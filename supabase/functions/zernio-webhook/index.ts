@@ -192,7 +192,20 @@ async function guardar(supabase: any, ev: any) {
       .eq('tenant_id', cuenta.tenant_id).eq('platform', platform).eq('external_message_id', idMensaje).maybeSingle();
     nuevoId = previo?.id;
   }
-  if (entrante && nuevoId) await despertarAgente(supabase, cuenta.tenant_id, conversacionId, nuevoId);
+  if (entrante && nuevoId) {
+    // (28/11/2026) Nota de voz: se transcribe DESPUÉS de contestarle a Zernio y
+    // solo entonces se despierta al agente, que ya la lee como texto ("🎤 …").
+    // Si la transcripción falla, el agente igual se despierta y la escala.
+    if (tipoAdj === 'audio' && !texto && adj?.url) {
+      const tarea = transcribirAudio(supabase, cuenta.tenant_id, conversacionId, nuevoId, String(adj.url), etiquetaAdj)
+        .catch((e) => console.warn('[zernio-webhook] audio', e?.message || e))
+        .then(() => despertarAgente(supabase, cuenta.tenant_id, conversacionId, nuevoId));
+      // @ts-ignore EdgeRuntime existe en Supabase
+      try { EdgeRuntime.waitUntil(tarea); } catch { await tarea; }
+    } else {
+      await despertarAgente(supabase, cuenta.tenant_id, conversacionId, nuevoId);
+    }
+  }
 
   if (entrante) {
     await supabase.from('sales_notifications').insert({
@@ -204,6 +217,63 @@ async function guardar(supabase: any, ev: any) {
     }).then(() => {}, () => {});
   }
   return { conversacion: conversacionId, entrante };
+}
+
+// ── Notas de voz → texto ─────────────────────────────────────────────
+// WhatsApp por Zernio da el audio en su API (https://zernio.com/api/v1/whatsapp/media/…)
+// y hay que pedirlo con la llave de Zernio; Instagram/Messenger dan un enlace
+// de Meta que se baja tal cual. El texto queda en el mismo mensaje como
+// "🎤 …" (lo ven el Sales Hub, Hermes y el agente). Si algo falla se queda
+// como "📎 Audio": nunca se pierde.
+const MAX_AUDIO = 20 * 1024 * 1024;
+const PISTA_TRANSCRIPCION = 'Cliente de una tienda de repuestos de motocicletas en República Dominicana. '
+  + 'Habla de piezas y modelos: CG150, AX100, Boxer, GN125, Suzuki, Honda, Yamaha, TVS, Bajaj, '
+  + 'cadena, piñón, cloche, carburador, bandas de freno, gomas, aros, RD$, pesos.';
+
+async function transcribirAudio(supabase: any, tenantId: string, conversacionId: string, messageId: string, url: string, etiqueta: string) {
+  const clave = Deno.env.get('OPENAI_API_KEY');
+  if (!clave) { console.warn('[zernio-webhook] sin OPENAI_API_KEY: audio sin transcribir'); return; }
+  let u: URL;
+  try { u = new URL(url); } catch { return; }
+  if (u.protocol !== 'https:') return;
+  const headers: Record<string, string> = {};
+  // La llave de Zernio solo va a Zernio, nunca a otro dominio.
+  if (u.hostname === 'zernio.com' || u.hostname.endsWith('.zernio.com')) {
+    const llave = Deno.env.get('ZERNIO_API_KEY');
+    if (!llave) { console.warn('[zernio-webhook] sin ZERNIO_API_KEY: audio sin transcribir'); return; }
+    headers.Authorization = `Bearer ${llave}`;
+  }
+  const archivo = await fetch(u.toString(), { headers });
+  if (!archivo.ok) { console.warn('[zernio-webhook] descarga del audio', archivo.status); return; }
+  if (Number(archivo.headers.get('content-length') || 0) > MAX_AUDIO) return;
+  const bytes = await archivo.arrayBuffer();
+  if (!bytes.byteLength || bytes.byteLength > MAX_AUDIO) return;
+
+  const mime = String(archivo.headers.get('content-type') || 'audio/ogg').split(';')[0].trim().toLowerCase();
+  // Si devolvió JSON o HTML (un error con 200) no es un audio.
+  if (/json|html|^text\//.test(mime)) { console.warn('[zernio-webhook] el audio vino como', mime); return; }
+  const ext = mime.includes('mpeg') ? 'mp3' : mime.includes('mp4') || mime.includes('aac') || mime.includes('m4a') ? 'm4a'
+    : mime.includes('wav') ? 'wav' : mime.includes('webm') ? 'webm' : mime.includes('amr') ? 'amr' : 'ogg';
+  const modelo = Deno.env.get('WHATSAPP_TRANSCRIPCION_MODELO') || Deno.env.get('JARVIS_TRANSCRIPTION_MODEL') || 'gpt-4o-mini-transcribe';
+  const form = new FormData();
+  form.append('file', new Blob([bytes], { type: mime.startsWith('audio/') ? mime : 'audio/ogg' }), `nota.${ext}`);
+  form.append('model', modelo);
+  form.append('language', 'es');
+  form.append('prompt', PISTA_TRANSCRIPCION);
+  const r = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+    method: 'POST', headers: { Authorization: `Bearer ${clave}` }, body: form,
+  });
+  const j = await r.json().catch(() => null);
+  const texto = String(j?.text || '').trim();
+  if (!r.ok || !texto) { console.warn('[zernio-webhook] transcripción', r.status, j?.error?.message); return; }
+
+  const nuevo = `🎤 ${texto}`.slice(0, 4000);
+  const { data: filas, error } = await supabase.from('sales_messages').update({ message_text: nuevo })
+    .eq('id', messageId).eq('tenant_id', tenantId).eq('message_type', 'audio').select('id');
+  if (error || !filas?.length) { console.warn('[zernio-webhook] no se guardó la transcripción', messageId, error?.message); return; }
+  // La vista previa de la lista decía "📎 Audio": si sigue siendo ese, se cambia.
+  await supabase.from('sales_conversations').update({ last_message_preview: nuevo.slice(0, 180) })
+    .eq('id', conversacionId).eq('last_message_preview', etiqueta.slice(0, 180)).select('id');
 }
 
 async function despertarAgente(supabase: any, tenantId: string, conversacionId: string, messageId: string) {

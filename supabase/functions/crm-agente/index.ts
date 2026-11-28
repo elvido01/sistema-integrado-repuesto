@@ -95,8 +95,11 @@ async function atender(conversationId: string, messageId: string) {
   };
 
   try {
-    // Audio, video o archivo: el agente no lo ve ni lo oye.
-    if (p.tipo_mensaje && !['text', 'image'].includes(p.tipo_mensaje)) {
+    // (28/11/2026) Nota de voz YA transcrita (zernio-webhook la deja como
+    // "🎤 texto" antes de despertar al agente): se atiende como texto.
+    const audioTranscrito = p.tipo_mensaje === 'audio' && esTranscripcion(p.pregunta);
+    // Audio sin transcribir, video o archivo: el agente no lo ve ni lo oye.
+    if (p.tipo_mensaje && !['text', 'image'].includes(p.tipo_mensaje) && !audioTranscrito) {
       await cerrar({ decision: 'escalo', intencion: 'foto_o_audio', motivo: `mandó un ${p.tipo_mensaje}: lo tiene que ver una persona` });
       await avisar(admin, conversationId, p.cliente, `mandó un ${p.tipo_mensaje} que el agente no puede ver ni oír`);
       return;
@@ -115,7 +118,7 @@ async function atender(conversationId: string, messageId: string) {
     const tienda = await datosTienda(admin, p.tenant_id);
     const dec = await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
-      tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image',
+      tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
       tienda,
     });
     const base = { intencion: dec.intencion, respuesta: sug.sugerencia, herramientas: resumenHerramientas(sug.herramientas), modelo: MODELO };
@@ -220,7 +223,13 @@ async function datosTienda(admin: any, tenantId: string) {
   ].filter(Boolean).join('\n').slice(0, 1800);
 }
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string }) {
+// "🎤 Audio" (o "📎 Audio") es la etiqueta de un audio que no se pudo transcribir.
+function esTranscripcion(t: unknown) {
+  const x = String(t || '').trim();
+  return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
+}
+
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
@@ -251,6 +260,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     x.tienda ? `DATOS DE LA TIENDA (verdaderos):
 ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
     x.huboFoto ? 'El cliente mandó una foto.' : '',
+    x.fueAudio ? 'La pregunta es la TRANSCRIPCIÓN automática de una nota de voz: puede tener palabras mal oídas. Si no se entiende bien qué pieza o qué moto pide, seguro = false.' : '',
   ].filter(Boolean).join('\n\n');
 
   const r = await fetch('https://api.openai.com/v1/chat/completions', {
