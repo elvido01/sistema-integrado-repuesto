@@ -492,16 +492,10 @@
     "sql/motoprestamos_caminero_morla_carta_ruta.sql": "1a3bba7838d9c930",
     "sql/motoprestamos_caminero_morla_financiera.sql": "8e99bc6c588fdf49",
     "sql/motoprestamos_caminero_morla_nombre.sql": "b859f77ba202d5dd",
-    "sql/motoprestamos_caminero_morla_solicitudes_compras.sql": "65aa94cf847cd0dc"
+    "sql/motoprestamos_caminero_morla_solicitudes_compras.sql": "65aa94cf847cd0dc",
+    "sql/zernio_cuentas_whatsapp.sql": "5c73cb62857145f0"
   },
   "historial": [
-    {
-      "fecha": "2026-11-12",
-      "nota": "code-review high: sello de la empresa; 10 hallazgos, arreglados: sello en consulta aparte (no tumba config si falta columna), no se borra el sello viejo antes de guardar, refresco de sesion al guardar, sello tambien en factura dealer, impresion espera imagenes (4s max), sello achicado a 600px, SQL al git; aceptado: limpieza de fondo puede aclarar sellos muy palidos; duplicacion de subida firma/sello pendiente",
-      "archivos": [
-        "src/components/common/pdf/facturaCartaPDF.js"
-      ]
-    },
     {
       "fecha": "2026-11-12",
       "nota": "code-review high (3 pasadas) VentasPage vendedor: arreglado auto-asignar silencioso, recarga de vendedores, doble guardado durante await, try/catch, aviso antes de NCF/RNC; quedan previos: editar factura reasigna vendedor, vendedor desactivado en cache",
@@ -1039,6 +1033,13 @@
       "nota": "code-review high: Carta de Ruta y Solicitudes de Compras filtradas por empresa activa (superadmin veia todas); 2 importantes corregidos (spinner sin empresa, busqueda sin empresa) + vendedores por empresa",
       "archivos": [
         "src/pages/SolicitudesComprasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-11-28",
+      "nota": "code-review high: WhatsApp por Zernio (zernio-admin, webhook, meta-send-queued, check whatsapp en zernio_cuentas); 5 importantes corregidos (telefono/nombre de la tienda en message.sent, tipo no texto, no mover cuentas entre empresas + error de lectura, webhook fallido con sincronizar, cuenta inactiva cae al oficial) + update con select, digitos, codigos 24h",
+      "archivos": [
+        "sql/zernio_cuentas_whatsapp.sql"
       ]
     }
   ]

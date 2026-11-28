@@ -15,7 +15,12 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 
-const PLATAFORMAS = new Set(['instagram', 'facebook']);
+// (28/11/2026) + WhatsApp: el número de la tienda conectado por Zernio en
+// coexistencia (sigue en la app WhatsApp Business). Lo que se manda desde el
+// teléfono llega como message.sent y queda como respuesta de una persona: el
+// agente no se mete.
+const PLATAFORMAS = new Set(['instagram', 'facebook', 'whatsapp']);
+const NOMBRE_RED: Record<string, string> = { instagram: 'Instagram', facebook: 'Messenger', whatsapp: 'WhatsApp' };
 
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return new Response('method', { status: 405 });
@@ -56,16 +61,31 @@ async function guardar(supabase: any, ev: any) {
 
   const entrante = msg.direction !== 'outgoing';
   // El aviso en vivo trae sender{}/text; la lista de mensajes (historial), senderId/message.
-  const participante = String(conv.participantId || (entrante ? (msg.sender?.id || msg.senderId) : '') || '');
+  let participante = String(conv.participantId || (entrante ? (msg.sender?.id || msg.senderId) : '') || '');
+  // Una respuesta desde el teléfono (WhatsApp) puede no traer al cliente: se
+  // reconoce la conversación por su id de Zernio.
+  const zConvId = String(conv.id || msg.conversationId || '');
+  if (!participante && zConvId) {
+    const { data: porZ } = await supabase.from('sales_conversations').select('customer_external_id')
+      .eq('tenant_id', cuenta.tenant_id).eq('platform', platform).eq('metadata->>zernio_conversation_id', zConvId)
+      .order('created_at', { ascending: true }).limit(1);
+    participante = String(porZ?.[0]?.customer_external_id || '');
+  }
   if (!participante) return { ignorado: 'sin participante' };
   const claveConv = `${platform}:${cuenta.external_account_id}:${participante}`;
+  const telefono = platform === 'whatsapp'
+    // Solo de lo que ENTRA: en un message.sent el remitente es la tienda.
+    ? (entrante ? (String(msg.sender?.phoneNumber || (/^\d{8,15}$/.test(participante) ? `+${participante}` : '')).trim() || null) : null)
+    : null;
 
   const texto = String(msg.text ?? msg.message ?? '').trim();
   const adj = Array.isArray(msg.attachments) ? msg.attachments[0] : null;
   const tipoAdj = adj ? String(adj.type || adj.originalType || 'file').toLowerCase() : null;
   const etiquetaAdj = adj ? ({ image: '📎 Imagen', video: '📎 Video', audio: '📎 Audio' }[tipoAdj] || '📎 Archivo') : '';
   if (!texto && !adj) return { ignorado: 'vacío' };
-  const nombre = String(conv.participantName || msg.sender?.name || (entrante ? msg.senderName : '') || conv.participantUsername || msg.sender?.username || '').trim();
+  // (28/11/2026) El remitente solo cuenta en lo que ENTRA: en un message.sent
+  // es la tienda, y renombraba al cliente con el nombre del negocio.
+  const nombre = String(conv.participantName || (entrante ? (msg.sender?.name || msg.senderName || msg.sender?.username) : '') || conv.participantUsername || '').trim();
 
   // La conversación: si ya existe (vino por Meta o por un mensaje anterior)
   // solo se le añade lo de Zernio y el nombre, si el que tenía era un número.
@@ -78,7 +98,10 @@ async function guardar(supabase: any, ev: any) {
   if (previa) {
     const cambios: any = { metadata: { ...(previa.metadata || {}), ...metaZernio } };
     if (nombre && (!previa.customer_name || /^\d+$/.test(previa.customer_name))) cambios.customer_name = nombre;
-    await supabase.from('sales_conversations').update(cambios).eq('id', previa.id);
+    if (telefono) cambios.customer_phone = telefono;
+    const { data: act, error: errAct } = await supabase.from('sales_conversations').update(cambios).eq('id', previa.id).select('id');
+    // Sin los ids de Zernio la respuesta no sabría por dónde salir: que se vea.
+    if (errAct || !act?.length) console.error('[zernio-webhook] no se actualizó la conversación', previa.id, errAct?.message);
   } else {
     const { data: canal } = await supabase.from('sales_channels').select('id')
       .eq('tenant_id', cuenta.tenant_id).eq('platform', platform).limit(1);
@@ -89,6 +112,7 @@ async function guardar(supabase: any, ev: any) {
       external_conversation_id: claveConv,
       customer_name: nombre || participante,
       customer_external_id: participante,
+      ...(telefono ? { customer_phone: telefono } : {}),
       status: 'nuevo',
       bot_enabled: false,
       last_message_preview: (texto || etiquetaAdj).slice(0, 180),
@@ -156,7 +180,7 @@ async function guardar(supabase: any, ev: any) {
       tenant_id: cuenta.tenant_id,
       conversation_id: conversacionId,
       type: 'new_message',
-      title: `Nuevo mensaje en ${platform === 'instagram' ? 'Instagram' : 'Messenger'}${nombre ? ` · ${nombre}` : ''}`,
+      title: `Nuevo mensaje en ${NOMBRE_RED[platform] || platform}${nombre ? ` · ${nombre}` : ''}`,
       message: (texto || etiquetaAdj).slice(0, 180),
     }).then(() => {}, () => {});
   }

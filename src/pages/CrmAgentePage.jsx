@@ -16,7 +16,96 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Bot, Loader2, RefreshCw, RotateCcw, Save, Send, ShieldCheck, UserRound, AlertTriangle } from 'lucide-react';
+import { Bot, Loader2, RefreshCw, RotateCcw, Save, Send, ShieldCheck, UserRound, AlertTriangle, Link2, Smartphone } from 'lucide-react';
+import { useAuth } from '@/contexts/SupabaseAuthContext';
+
+// (28/11/2026) Solo superadmin: las redes conectadas por Zernio (función
+// zernio-admin, que usa la llave guardada en Supabase). Aquí se conecta el
+// WhatsApp de la tienda (coexistencia) y se liga cada cuenta a su empresa.
+const RED_NOMBRE = { whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Messenger' };
+function RedesZernio({ tenantId }) {
+  const { toast } = useToast();
+  const [st, setSt] = useState(null);
+  const [cargando, setCargando] = useState(false);
+  const [trabajando, setTrabajando] = useState('');
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    try {
+      const r = await invocarConSesion('zernio-admin', { accion: 'estado' });
+      if (!r?.ok) throw new Error(r?.error || 'Sin respuesta');
+      setSt(r);
+    } catch (e) { toast({ variant: 'destructive', title: 'No se pudo leer Zernio', description: e.message }); }
+    setCargando(false);
+  }, [toast]);
+  useEffect(() => { cargar(); }, [cargar]);
+  const conectar = async () => {
+    setTrabajando('conectar');
+    try {
+      const r = await invocarConSesion('zernio-admin', { accion: 'conectar_whatsapp' });
+      if (!r?.ok) throw new Error(r?.error || 'Sin enlace');
+      window.open(r.authUrl, '_blank', 'noopener');
+      toast({ title: 'Se abrió Meta', description: 'Entra con la cuenta de Facebook del negocio, escoge el número y escanea el QR con WhatsApp Business. Al terminar vuelve aquí y pulsa Actualizar.', duration: 12000 });
+    } catch (e) { toast({ variant: 'destructive', title: 'No se pudo abrir la conexión', description: e.message, duration: 10000 }); }
+    setTrabajando('');
+  };
+  const vincular = async (c) => {
+    setTrabajando(c.id);
+    try {
+      const r = await invocarConSesion('zernio-admin', { accion: 'vincular', zernio_account_id: c.id, tenant_id: tenantId });
+      if (!r?.ok) throw new Error(r?.error || 'No se ligó');
+      toast({ title: 'Cuenta ligada a esta empresa', description: r.aviso || 'Desde ahora sus mensajes entran al Sales Hub.' });
+      cargar();
+    } catch (e) { toast({ variant: 'destructive', title: 'No se pudo ligar', description: e.message, duration: 10000 }); }
+    setTrabajando('');
+  };
+  const sincronizar = async () => {
+    setTrabajando('sync');
+    try {
+      const r = await invocarConSesion('zernio-admin', { accion: 'sincronizar_webhook' });
+      if (!r?.ok) throw new Error(r?.error || 'No se sincronizó');
+      toast({ title: 'Webhook al día', description: `Escucha ${r.webhook_cuentas} cuenta(s).` });
+      cargar();
+    } catch (e) { toast({ variant: 'destructive', title: 'No se pudo sincronizar', description: e.message, duration: 10000 }); }
+    setTrabajando('');
+  };
+  const enWebhook = new Set(st?.webhook?.cuentas || []);
+  const faltan = st?.faltan_en_webhook || [];
+  return (
+    <div className="border rounded-lg bg-white p-4 space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold text-slate-800 flex items-center gap-2"><Link2 className="w-4 h-4" />Redes conectadas por Zernio <span className="text-[10px] font-normal text-slate-400">(solo superadmin)</span></h2>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={cargar} disabled={cargando}><RefreshCw className={`w-4 h-4 mr-1 ${cargando ? 'animate-spin' : ''}`} />Actualizar</Button>
+          <Button size="sm" onClick={conectar} disabled={!!trabajando}>{trabajando === 'conectar' ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Smartphone className="w-4 h-4 mr-1" />}Conectar WhatsApp</Button>
+        </div>
+      </div>
+      <p className="text-[11px] text-slate-500">El número sigue funcionando en la app WhatsApp Business del teléfono (coexistencia). Al conectarlo, lígalo a la empresa en esta lista para que sus mensajes entren.</p>
+      {faltan.length > 0 && (
+        <div className="text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded p-2 flex items-center justify-between gap-2">
+          <span>{faltan.length} cuenta(s) ligada(s) que el webhook no está escuchando: sus mensajes no entran.</span>
+          <Button size="sm" variant="outline" className="h-7" disabled={!!trabajando} onClick={sincronizar}>{trabajando === 'sync' ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Sincronizar webhook'}</Button>
+        </div>
+      )}
+      <table className="w-full text-xs">
+        <thead className="text-slate-500"><tr><th className="text-left py-1">Red</th><th className="text-left">Cuenta</th><th className="text-left">Empresa</th><th className="text-left">Webhook</th><th /></tr></thead>
+        <tbody>
+          {(st?.cuentas || []).map((c) => (
+            <tr key={c.id} className="border-t">
+              <td className="py-1.5">{RED_NOMBRE[c.platform] || c.platform}</td>
+              <td>{c.nombre || '—'}{c.telefono ? <span className="text-slate-500"> · {c.telefono}</span> : null}{!c.activo ? <span className="text-red-600"> · desconectada</span> : null}</td>
+              <td>{c.ligada ? c.ligada.empresa : <span className="text-amber-700">sin ligar</span>}</td>
+              <td>{enWebhook.has(c.id) ? <span className="text-green-700">escucha</span> : <span className="text-slate-400">no</span>}</td>
+              <td className="text-right">{!c.ligada && ['whatsapp', 'instagram', 'facebook'].includes(c.platform) && (
+                <Button size="sm" variant="outline" className="h-7" disabled={!!trabajando} onClick={() => vincular(c)}>{trabajando === c.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Ligar a esta empresa'}</Button>
+              )}</td>
+            </tr>
+          ))}
+          {!cargando && !(st?.cuentas || []).length && <tr><td colSpan={5} className="py-3 text-center text-slate-400">Sin cuentas en Zernio</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 const MODOS = [
   { id: 'apagado', titulo: 'Apagado', texto: 'El agente no hace nada.' },
@@ -36,6 +125,7 @@ const hora = (t) => (t ? new Date(t).toLocaleString('es-DO', { day: '2-digit', m
 
 export default function CrmAgentePage() {
   const { toast } = useToast();
+  const { isSuperAdmin, tenantId } = useAuth();
   const [estado, setEstado] = useState(null);
   const [form, setForm] = useState({ modo: 'apagado', canales: ['instagram', 'facebook'], tope: 60, info: '' });
   const [guardando, setGuardando] = useState(false);
@@ -220,6 +310,8 @@ export default function CrmAgentePage() {
           </div>
         </div>
       </div>
+
+      {isSuperAdmin && <RedesZernio tenantId={tenantId} />}
 
       {/* Bitácora */}
       <div className="border rounded-lg bg-white">

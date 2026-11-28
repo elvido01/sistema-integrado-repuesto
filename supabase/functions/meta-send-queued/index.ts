@@ -93,7 +93,13 @@ async function dispatchMessage(supabase: any, tenantId: string, messageId: strin
   if (message.sender_type !== 'agent') return failMessage(supabase, message, 'sender_no_soportado');
   // (19/11/2026) WhatsApp oficial: el número de la empresa conectado en
   // Perfil Empresa → Conexiones (whatsapp_conexiones). El espejo no pasa por aquí.
-  if (message.platform === 'whatsapp') return dispatchWhatsAppOficial(supabase, tenantId, message, userId);
+  // (28/11/2026) Si la conversación entró por ZERNIO (número de la tienda en
+  // coexistencia), la respuesta sale por Zernio; si no, por el oficial.
+  if (message.platform === 'whatsapp') {
+    const porZernio = await dispatchWhatsAppZernio(supabase, tenantId, message, userId);
+    if (porZernio) return porZernio;
+    return dispatchWhatsAppOficial(supabase, tenantId, message, userId);
+  }
   if (!META_PLATFORMS.has(message.platform)) return failMessage(supabase, message, 'canal_no_meta');
   if (!SUPPORTED_TYPES.has(message.message_type)) return failMessage(supabase, message, 'tipo_no_soportado');
 
@@ -252,6 +258,39 @@ async function dispatchMessage(supabase: any, tenantId: string, messageId: strin
 // Fuera de las 24 h del último mensaje del cliente Meta lo rechaza (131047):
 // queda 'failed' con dispatch_error='ventana_24h_cerrada' y la pantalla lo
 // explica. Plantillas: pendiente.
+// WhatsApp por Zernio: solo si la conversación ya tiene su id de Zernio (entró
+// por zernio-webhook). Devuelve null si no aplica, para seguir por el oficial.
+async function dispatchWhatsAppZernio(supabase: any, tenantId: string, message: any, userId: string) {
+  if (!hayZernio()) return null;
+  const { data: conv } = await supabase.from('sales_conversations')
+    .select('id, metadata').eq('id', message.conversation_id).eq('tenant_id', tenantId).maybeSingle();
+  const zConv = conv?.metadata?.zernio_conversation_id;
+  const zCuenta = conv?.metadata?.zernio_account_id;
+  if (!zConv || !zCuenta) return null;
+  // La cuenta tiene que seguir ligada y activa en ESTA empresa; si no, sigue por el oficial.
+  const { data: ligada } = await supabase.from('zernio_cuentas').select('zernio_account_id')
+    .eq('zernio_account_id', zCuenta).eq('tenant_id', tenantId).eq('activo', true).maybeSingle();
+  if (!ligada) return null;
+  if (message.message_type !== 'text') return failMessage(supabase, message, 'tipo_no_soportado');
+  const text = String(message.message_text || '').trim();
+  if (!text) return failMessage(supabase, message, 'texto_vacio');
+  const z = await enviarPorZernio({ conversationId: zConv, accountId: zCuenta, texto: text.slice(0, 4000), idMensaje: message.id });
+  if (z.ok && z.body?.success !== false) {
+    const { data: enviado, error } = await supabase.from('sales_messages').update({
+      status: 'sent',
+      external_message_id: z.body?.data?.messageId || null,
+      raw_data: { ...(message.raw_data || {}), source: 'meta_send_queued', via: 'zernio', sent_by: userId, provider_response: z.body, zernio_conversation_id: zConv },
+    }).eq('id', message.id).eq('tenant_id', tenantId).select('id, status, external_message_id').single();
+    if (error) throw new Error(error.message);
+    return enviado;
+  }
+  // Fuera de las 24 h WhatsApp exige plantilla aprobada (Meta 131047).
+  const b: any = z.body || {};
+  const codigos = [b.code, b.errorCode, b.error?.code, b.platformError?.code, b.platformError?.subcode].map((x) => String(x ?? ''));
+  const cerrada = codigos.some((c) => c === '131047' || c === 'TEMPLATE_REQUIRED');
+  return failMessage(supabase, message, cerrada ? 'ventana_24h_whatsapp' : 'zernio_whatsapp', { zernio: { status: z.status, body: z.body } });
+}
+
 async function dispatchWhatsAppOficial(supabase: any, tenantId: string, message: any, userId: string) {
   if (message.message_type !== 'text') return failMessage(supabase, message, 'tipo_no_soportado');
   const text = String(message.message_text || '').trim();
