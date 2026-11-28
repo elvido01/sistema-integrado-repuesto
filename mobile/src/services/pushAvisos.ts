@@ -96,8 +96,10 @@ export function engancharAvisos(abrir: (ruta: string) => void) {
   limpiarAvisos();
   const estado = AppState.addEventListener('change', (s) => { if (s === 'active') limpiarAvisos(); });
   const toque = Notifications.addNotificationResponseReceivedListener((r) => {
-    const ruta = (r.notification.request.content.data as any)?.ruta;
-    abrir(typeof ruta === 'string' && ruta.startsWith('/') ? ruta : '/(tabs)');
+    const data = (r.notification.request.content.data as any) || {};
+    // (28/11/2026) Un aviso de la campanita abre la pantalla de Avisos.
+    const ruta = typeof data.ruta === 'string' ? data.ruta : data.origen === 'notificacion' ? '/avisos' : '';
+    abrir(ruta.startsWith('/') ? ruta : '/(tabs)');
   });
   return () => {
     estado.remove();

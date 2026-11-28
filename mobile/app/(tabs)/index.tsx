@@ -16,6 +16,7 @@ import VentanasInicio from '@/src/components/ventanas/VentanasInicio';
 import PrimerosPasosInicio from '@/src/components/PrimerosPasosInicio';
 import PromesasInicio from '@/src/components/PromesasInicio';
 import PorConfirmarInicio from '@/src/components/PorConfirmarInicio';
+import AvisosInicio from '@/src/components/AvisosInicio';
 
 const money = (value: number) =>
   `RD$${Number(value || 0).toLocaleString('es-DO', {
@@ -368,6 +369,9 @@ function SellerDashboard({
       </View>
 
       {/* (23/11/2026) Listas de inventario por confirmar (las mandan desde la PC). */}
+      {/* (28/11/2026) Avisos sin ver (clientes esperando respuesta en rojo). */}
+      <AvisosInicio />
+
       <PorConfirmarInicio />
 
       <VentanasInicio />
@@ -640,6 +644,9 @@ export default function DashboardScreen() {
       </Modal>
 
       {/* (23/11/2026) Listas de inventario que mandaron desde la PC para confirmar. */}
+      {/* (28/11/2026) Avisos sin ver (clientes esperando respuesta en rojo). */}
+      <AvisosInicio />
+
       <PorConfirmarInicio />
 
       {/* (23/11/2026) "Le prometí…": promesas a clientes con aviso el día que toca. */}

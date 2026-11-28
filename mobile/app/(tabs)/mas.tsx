@@ -3,7 +3,7 @@ import { Alert, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useAuthStore } from '@/src/store/useAuthStore';
-import { Bot, LogOut, Settings, PackageOpen, MapPin, Barcode, FileText, Boxes, Printer, Receipt, ClipboardList, Pin, PinOff, Users, Repeat, Calculator, GraduationCap } from 'lucide-react-native';
+import { Bot, LogOut, Settings, PackageOpen, MapPin, Barcode, FileText, Boxes, Printer, Receipt, ClipboardList, Pin, PinOff, Users, Repeat, Calculator, GraduationCap, Bell } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { canAccessModule } from '@/src/services/permissions';
 import { supabase } from '@/src/supabase/client';
@@ -61,6 +61,8 @@ export default function MasScreen() {
       : []),
     // Hermes primero: es lo que se abre a diario. moduleKey propio para
     // que se pueda quitar por permisos como cualquier otro modulo.
+    // (28/11/2026) Avisos de la campanita: para todos (cada quien ve los suyos).
+    { title: 'Avisos', icon: Bell, route: '/avisos', color: '#dc2626', moduleKey: '', clave: 'avisos' },
     { title: 'Hermes', icon: Bot, route: '/hermes', color: '#059669', moduleKey: 'hermes-chat', quickName: 'hermes' },
     ...(conSeguimientos
       ? [{ title: segPendientes > 0 ? `Seguimientos (${segPendientes})` : 'Seguimientos', icon: Repeat, route: '/seguimientos', color: '#059669', moduleKey: 'clientes' }]
