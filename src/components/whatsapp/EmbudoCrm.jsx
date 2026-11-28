@@ -142,7 +142,7 @@ export function TableroEtapas({ activo = true, onAbrirConversacion }) {
     const { error } = await supabase.rpc('crm_agente_pausar', { p_conversation_id: fila.id, p_pausado: pausado });
     if (error) { toast({ variant: 'destructive', title: 'No se pudo cambiar', description: error.message }); return; }
     setFilas((prev) => prev.map((f) => (f.id === fila.id ? { ...f, metadata: { ...(f.metadata || {}), agente_pausado: pausado } } : f)));
-    toast({ title: pausado ? 'Agente pausado en esta conversación' : 'El agente vuelve a contestar aquí' });
+    toast({ title: pausado ? 'Agente pausado en esta conversación' : 'El agente vuelve a contestar aquí', description: pausado ? undefined : 'Desde ya, aunque una persona haya escrito hace poco.' });
   };
 
   const soltar = (etapa) => {
@@ -310,9 +310,15 @@ export function TableroEtapas({ activo = true, onAbrirConversacion }) {
                       {conAgente && (
                         <div className={`mt-1 flex items-center justify-between gap-1 rounded px-1.5 py-0.5 text-[10px] ${pausado ? 'bg-slate-100 text-slate-600' : 'bg-blue-50 text-blue-800'}`}>
                           <span className="flex items-center gap-1"><Bot className="h-3 w-3" />{pausado ? 'Agente pausado aquí' : 'El agente contesta aquí'}</span>
-                          <button type="button" className="flex items-center gap-0.5 font-semibold hover:underline" onClick={() => pausar(f, !pausado)}>
-                            {pausado ? <><PlayCircle className="h-3 w-3" />Reanudar</> : <><PauseCircle className="h-3 w-3" />Pausar</>}
-                          </button>
+                          <span className="flex items-center gap-2">
+                            {/* Devolver: el agente vuelve a contestar aunque una persona haya escrito hace poco (no espera las 6 h). */}
+                            {!pausado && (
+                              <button type="button" className="font-semibold hover:underline" title="El agente vuelve a contestar aquí ya, sin esperar 6 horas desde lo último que escribió una persona" onClick={() => pausar(f, false)}>Devolver</button>
+                            )}
+                            <button type="button" className="flex items-center gap-0.5 font-semibold hover:underline" onClick={() => pausar(f, !pausado)}>
+                              {pausado ? <><PlayCircle className="h-3 w-3" />Reanudar</> : <><PauseCircle className="h-3 w-3" />Pausar</>}
+                            </button>
+                          </span>
                         </div>
                       )}
                       <div className="mt-2 flex items-center gap-1">
