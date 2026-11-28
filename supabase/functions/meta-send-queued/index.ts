@@ -58,13 +58,26 @@ async function authenticateCaller(supabase: any, req: Request) {
   if (userError || !userData?.user) return { ok: false, status: 401, error: 'invalid_token' };
 
   const userId = userData.user.id;
-  const tenantId = await getTenantId(supabase, userId);
+  const tenantId = await getTenantId(supabase, userId, token);
   if (!tenantId) return { ok: false, status: 403, error: 'sin_tenant' };
 
   return { ok: true, user_id: userId, tenant_id: tenantId };
 }
 
-async function getTenantId(supabase: any, userId: string) {
+// (28/11/2026) La empresa ACTIVA primero (get_user_tenant con la sesión del
+// usuario), como el resto del sistema. Antes: profiles.tenant_id, que es NULL
+// para el dueño/superadmin, y usuarios_empresas con maybeSingle, que falla si
+// tiene varias empresas → 'sin_tenant' al contestar desde el Sales Hub.
+async function getTenantId(supabase: any, userId: string, token?: string) {
+  if (token) {
+    try {
+      const comoUsuario = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+        global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false },
+      });
+      const { data: activa } = await comoUsuario.rpc('get_user_tenant');
+      if (activa) return activa;
+    } catch (_) { /* sigue con el respaldo de siempre */ }
+  }
   const { data: profile } = await supabase
     .from('profiles')
     .select('tenant_id')
