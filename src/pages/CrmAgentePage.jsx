@@ -113,7 +113,68 @@ const MODOS = [
   { id: 'auto_limitado', titulo: 'Automático limitado', texto: 'Contesta solo precio, existencia, horario, ubicación, envío y saludos. Lo demás lo pasa a una persona.' },
   { id: 'auto', titulo: 'Automático', texto: 'Contesta todo lo que sea seguro. Reclamos, rebajas, pagos y lo que no sabe los pasa a una persona.' },
 ];
-const CANALES = [{ id: 'instagram', nombre: 'Instagram' }, { id: 'facebook', nombre: 'Messenger' }];
+const CANALES = [{ id: 'whatsapp', nombre: 'WhatsApp' }, { id: 'instagram', nombre: 'Instagram' }, { id: 'facebook', nombre: 'Messenger' }];
+
+// (28/11/2026) Conversaciones PRIVADAS: el agente no las toca y por WhatsApp
+// ni siquiera entran a MotoFlow (familia, proveedores, amigos). Es la misma
+// lista "No copiar" que usaba el espejo (omni_chats_excluidos).
+function ChatsPrivados() {
+  const { toast } = useToast();
+  const [lista, setLista] = useState([]);
+  const [nombre, setNombre] = useState('');
+  const [tel, setTel] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  const cargar = useCallback(async () => {
+    const { data, error } = await supabase.from('omni_chats_excluidos').select('id, clave, nombre, created_at')
+      .like('clave', 'whatsapp:%').order('nombre', { ascending: true });
+    if (error) { toast({ variant: 'destructive', title: 'No se pudo leer la lista', description: error.message }); return; }
+    // Por número y también las que el espejo guardó POR NOMBRE (whatsapp:name:…).
+    setLista(data || []);
+  }, [toast]);
+  useEffect(() => { cargar(); }, [cargar]);
+  const agregar = async () => {
+    if (!tel.trim()) return;
+    setGuardando(true);
+    const { data, error } = await supabase.rpc('crm_chat_privado_agregar', { p_nombre: nombre, p_telefono: tel });
+    setGuardando(false);
+    if (error) { toast({ variant: 'destructive', title: 'No se agregó', description: error.message }); return; }
+    setNombre(''); setTel('');
+    const b = Number(data?.conversaciones_borradas || 0);
+    toast({ title: 'Chat privado agregado', description: `El agente no lo toca y sus WhatsApp ya no entran a MotoFlow.${b ? ` Se quitó del Sales Hub la conversación que ya había (${b}).` : ''}` });
+    cargar();
+  };
+  const quitar = async (r) => {
+    if (!window.confirm(`¿Quitar a ${r.nombre || r.clave} de los privados? Sus mensajes volverán a entrar al Sales Hub.`)) return;
+    const { error } = await supabase.rpc('crm_chat_privado_quitar', { p_id: r.id });
+    if (error) { toast({ variant: 'destructive', title: 'No se quitó', description: error.message }); return; }
+    cargar();
+  };
+  const fmt = (c) => {
+    if (c.startsWith('whatsapp:name:')) return 'por nombre';
+    const d = c.replace('whatsapp:', '');
+    return d.length === 11 && d.startsWith('1') ? `${d.slice(1, 4)}-${d.slice(4, 7)}-${d.slice(7)}` : `+${d}`;
+  };
+  return (
+    <div className="border rounded-lg bg-white p-4 space-y-2">
+      <h2 className="font-semibold text-slate-800">Conversaciones privadas</h2>
+      <p className="text-[11px] text-slate-500">Familia, proveedores, amigos: el agente nunca les contesta, Hermes no aprende de esos chats y sus WhatsApp (por Zernio) no entran al Sales Hub. Al agregar uno se quita la conversación que ya hubiera entrado.</p>
+      <div className="flex flex-wrap gap-2 items-end">
+        <div className="flex-1 min-w-[160px]"><Label className="text-xs">Nombre</Label><Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej.: Mami" /></div>
+        <div className="w-44"><Label className="text-xs">Teléfono</Label><Input value={tel} onChange={(e) => setTel(e.target.value)} placeholder="8095551234" inputMode="tel" /></div>
+        <Button onClick={agregar} disabled={guardando || !tel.trim()}>{guardando ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Agregar'}</Button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {lista.map((r) => (
+          <span key={r.id} className="inline-flex items-center gap-1 text-xs border rounded-full px-2 py-1 bg-slate-50">
+            <b>{r.nombre || 'Sin nombre'}</b><span className="text-slate-500">{fmt(r.clave)}</span>
+            <button type="button" className="ml-1 text-red-600 hover:underline" onClick={() => quitar(r)} title="Quitar de privados">×</button>
+          </span>
+        ))}
+        {!lista.length && <span className="text-xs text-slate-400">Ninguna todavía.</span>}
+      </div>
+    </div>
+  );
+}
 const DECISION = {
   respondio: { txt: 'Contestó solo', cls: 'bg-green-50 text-green-700 border-green-200' },
   escalo: { txt: 'Pasó a una persona', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
@@ -125,7 +186,7 @@ const hora = (t) => (t ? new Date(t).toLocaleString('es-DO', { day: '2-digit', m
 
 export default function CrmAgentePage() {
   const { toast } = useToast();
-  const { isSuperAdmin, tenantId } = useAuth();
+  const { isSuperAdmin, tenantId, profile } = useAuth();
   const [estado, setEstado] = useState(null);
   const [form, setForm] = useState({ modo: 'apagado', canales: ['instagram', 'facebook'], tope: 60, info: '' });
   const [guardando, setGuardando] = useState(false);
@@ -246,7 +307,7 @@ export default function CrmAgentePage() {
               <Input type="number" min={0} max={1000} value={form.tope} onChange={(e) => setForm((f) => ({ ...f, tope: e.target.value }))} />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500">WhatsApp todavía no: hoy entra por el espejo de la extensión y desde ahí solo se puede sugerir. Para que conteste solo hay que conectar un número de WhatsApp Business.</p>
+          <p className="text-[11px] text-slate-500">WhatsApp: solo en el número conectado por Zernio. Los chats copiados por el espejo de la extensión no se pueden contestar desde aquí.</p>
           <div>
             <Label className="text-xs">Información de la tienda (horario, envíos, formas de pago)</Label>
             <Textarea rows={4} value={form.info} onChange={(e) => setForm((f) => ({ ...f, info: e.target.value }))}
@@ -310,6 +371,9 @@ export default function CrmAgentePage() {
           </div>
         </div>
       </div>
+
+      {/* Nombres y teléfonos de la familia: solo dueño, administrador o superadmin. */}
+      {(isSuperAdmin || ['owner', 'admin'].includes(profile?.role)) && <ChatsPrivados />}
 
       {isSuperAdmin && <RedesZernio tenantId={tenantId} />}
 

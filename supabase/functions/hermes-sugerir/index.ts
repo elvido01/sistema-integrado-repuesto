@@ -140,7 +140,11 @@ Deno.serve(async (req: Request) => {
       .slice(0, 8)
       .map(({ customer_message, bot_reply, human_reply }: any) => ({ customer_message, bot_reply, human_reply }));
 
-    const { texto, usadas, modelo } = await redactar(ctx, apiKey, mcpUrl, token);
+    const borrador = await redactar(ctx, apiKey, mcpUrl, token);
+    const { usadas, modelo } = borrador;
+    // (28/11/2026) Regla 16 a la fuerza: precios SIN centavos. El modelo la
+    // saltaba ("RD$ 3,279.69" para el asiento de la Platina): se redondea.
+    const texto = sinCentavos(borrador.texto);
     if (!texto) return json({ ok: false, error: 'La IA no devolvio texto' }, 502);
     if (sim) {
       // Simulación: no se guarda nada.
@@ -206,6 +210,16 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, error: e?.message || String(e) }, 500);
   }
 });
+
+// "RD$ 3,279.69" → "RD$ 3,280"; "RD$241.23" → "RD$ 241". Solo montos con RD$.
+export function sinCentavos(t: string) {
+  // "RD$ 3,279.69", "RD $3,279.69", "$3,279.69" → "RD$ 3,280". Solo el punto es
+  // decimal: "RD$ 12,500" son miles y no se toca.
+  return String(t || '').replace(/(RD\s*\$|\$)\s*(\d{1,3}(?:,\d{3})+|\d+)\.(\d{1,2})(?!\d)/g, (_m, _p, entero, cent) => {
+    const n = Math.round(Number(String(entero).replace(/,/g, '')) + Number(`0.${cent}`));
+    return `RD$ ${n.toLocaleString('en-US')}`;
+  });
+}
 
 // ── El MCP ──────────────────────────────────────────────────
 async function mcp(url: string, token: string, method: string, params: any) {

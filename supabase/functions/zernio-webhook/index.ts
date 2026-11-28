@@ -78,6 +78,25 @@ async function guardar(supabase: any, ev: any) {
     ? (entrante ? (String(msg.sender?.phoneNumber || (/^\d{8,15}$/.test(participante) ? `+${participante}` : '')).trim() || null) : null)
     : null;
 
+  // (28/11/2026) Chats PRIVADOS (lista 'No copiar': familia, proveedores…):
+  // por WhatsApp no entran a MotoFlow, igual que con el espejo.
+  // Por teléfono (solo si de verdad es un número) o por el nombre (clave
+  // whatsapp:name:… del espejo). Una respuesta desde el teléfono no trae al
+  // cliente: se mira la conversación que ya existe con ese id de Zernio.
+  if (platform === 'whatsapp') {
+    let telPrivado = telefono || (/^\d{8,15}$/.test(participante) ? participante : null);
+    let nombrePrivado = String(conv.participantName || (entrante ? (msg.sender?.name || '') : '') || '').trim() || null;
+    if (!entrante && zConvId) {
+      const { data: c0 } = await supabase.from('sales_conversations').select('customer_phone, customer_name')
+        .eq('tenant_id', cuenta.tenant_id).eq('platform', 'whatsapp').eq('metadata->>zernio_conversation_id', zConvId)
+        .order('created_at', { ascending: true }).limit(1);
+      telPrivado = telPrivado || c0?.[0]?.customer_phone || null;
+      nombrePrivado = nombrePrivado || c0?.[0]?.customer_name || null;
+    }
+    const { data: esPrivado } = await supabase.rpc('_crm_chat_privado', { p_tenant: cuenta.tenant_id, p_telefono: telPrivado, p_nombre: nombrePrivado });
+    if (esPrivado === true) return { ignorado: 'chat privado' };
+  }
+
   const texto = String(msg.text ?? msg.message ?? '').trim();
   const adj = Array.isArray(msg.attachments) ? msg.attachments[0] : null;
   const tipoAdj = adj ? String(adj.type || adj.originalType || 'file').toLowerCase() : null;
