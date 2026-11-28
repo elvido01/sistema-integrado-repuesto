@@ -128,6 +128,7 @@ const navItems = [
     subItems: [
       { title: 'Sales Hub', id: 'whatsapp-crm', icon: MessageCircle },
       // (28/11/2026) Agente IA: mismo permiso que el Sales Hub.
+      { title: 'Tablero de etapas', id: 'crm-tablero', icon: ListChecks, permissionKey: 'whatsapp-crm' },
       { title: 'Agente IA', id: 'crm-agente', icon: Bot, permissionKey: 'whatsapp-crm' },
       { title: 'Seguimientos de Hoy', id: 'seguimientos-hoy', icon: CalendarClock, permissionKey: 'clientes', modulo: 'seguimientos_hoy' },
       { title: 'Clientes', id: 'clientes', icon: Users },

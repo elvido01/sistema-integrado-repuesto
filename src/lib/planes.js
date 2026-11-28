@@ -48,6 +48,13 @@ export const FUNCIONES_PLAN = {
     descripcion: 'Los mensajes de WhatsApp, Instagram y Facebook en una sola bandeja, con seguimiento de cada cliente.',
     incluye: { PRO: ['Nómina del personal', 'Más usuarios'], 'EDUCA PRO': ['Recordatorios de pago por WhatsApp', 'Nómina del personal', 'Hasta 800 estudiantes'] },
   },
+  // (28/11/2026) Tablero de etapas: va con el Sales Hub.
+  'crm-tablero': {
+    planes: PLANES_CRM,
+    titulo: 'Tablero de etapas',
+    descripcion: 'Cada cliente en el paso en que va, del primer mensaje a la venta. Se mueve solo y lo puedes arrastrar.',
+    incluye: { PRO: ['Sales Hub: WhatsApp, Instagram y Facebook en una bandeja', 'Agente IA del CRM'] },
+  },
   // (28/11/2026) Agente IA del CRM: va con el Sales Hub.
   'crm-agente': {
     planes: PLANES_CRM,
@@ -165,7 +172,7 @@ export function accesoFuncion(id, { planActual, especial = null, superAdmin = fa
   }
   const f = FUNCIONES_PLAN[id];
   if (!f) return { estado: 'libre' };
-  const permitido = (id === 'whatsapp-crm' || id === 'crm-agente') ? puedeCrm(actual, especial) : f.planes.includes(actual);
+  const permitido = ['whatsapp-crm', 'crm-agente', 'crm-tablero'].includes(id) ? puedeCrm(actual, especial) : f.planes.includes(actual);
   if (permitido) return { estado: 'libre' };
   if (f.planes.includes(actual)) return { estado: 'oculta' }; // lo quita el precio especial
   // La prueba gratis no se ofrece como plan a contratar.
