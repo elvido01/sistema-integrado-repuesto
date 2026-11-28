@@ -479,12 +479,14 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
         .limit(80),
       // WhatsApp oficial: solo los que entraron por la conexión de la empresa.
       // Los del espejo (misma tabla) se siguen contestando en WhatsApp Web.
+      // (28/11/2026) + los que entran por ZERNIO (número de la tienda en
+      // coexistencia): se contestan desde aquí y salen por Zernio.
       supabase
         .from('sales_conversations_view')
         .select('*')
         .eq('tenant_id', tenantId)
         .eq('platform', 'whatsapp')
-        .eq('metadata->>source', 'whatsapp_oficial')
+        .in('metadata->>source', ['whatsapp_oficial', 'zernio'])
         .order('last_message_at', { ascending: false })
         .limit(80),
     ]);
