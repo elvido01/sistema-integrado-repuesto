@@ -112,9 +112,11 @@ async function atender(conversationId: string, messageId: string) {
     if (sug?.no_responder) { await cerrar({ decision: 'no_responder', motivo: 'no parece un mensaje de cliente' }); return; }
     if (!sug?.ok || !sug?.sugerencia) throw new Error(sug?.error || `hermes-sugerir HTTP ${r.status}`);
 
+    const tienda = await datosTienda(admin, p.tenant_id);
     const dec = await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image',
+      tienda,
     });
     const base = { intencion: dec.intencion, respuesta: sug.sugerencia, herramientas: resumenHerramientas(sug.herramientas), modelo: MODELO };
 
@@ -181,7 +183,9 @@ async function simular(token: string, s: any) {
   if (!sug?.ok) return json({ ok: false, error: sug?.error || `hermes-sugerir HTTP ${r.status}` }, 502);
   if (sug.no_responder) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'No parece un mensaje de cliente: no contestaría.' });
 
-  const dec = await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false });
+  const { data: tenantActivo } = await usuario.rpc('get_user_tenant');
+  const tienda = tenantActivo ? await datosTienda(createClient(URL_BASE, SERVICE, { auth: { persistSession: false } }), tenantActivo) : '';
+  const dec = await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda });
   return json({
     ok: true, modo, respuesta: sug.sugerencia, decision: dec.enviar ? 'respondio' : 'escalo',
     intencion: dec.intencion, motivo: dec.motivo, productos: (sug.productos || []).slice(0, 6),
@@ -203,7 +207,20 @@ const ESQUEMA = {
   },
 };
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean }) {
+// (28/11/2026) Lo que el supervisor tiene que VER para no tomar por inventado
+// un horario o una dirección verdaderos: datos de la empresa + lo que escribió
+// en Agente IA. Sin esto escaló "Abrimos los domingos de 8:00 a 1:00" (correcto).
+async function datosTienda(admin: any, tenantId: string) {
+  const { data: c } = await admin.from('config_empresa')
+    .select('nombre, direccion1, direccion, telefono, crm_agente_info').eq('tenant_id', tenantId).maybeSingle();
+  if (!c) return '';
+  return [
+    [c.nombre, c.direccion1 || c.direccion, c.telefono ? `tel. ${c.telefono}` : null].filter(Boolean).join(' · '),
+    c.crm_agente_info || '',
+  ].filter(Boolean).join('\n').slice(0, 1800);
+}
+
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
@@ -223,6 +240,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     '- duda_tecnica: cómo instalar, compatibilidad dudosa, diagnóstico. - otro.',
     'seguro = true SOLO si la respuesta contesta de verdad lo que pidió, no promete nada que la tienda no haya confirmado,',
     'no inventa precios ni existencias (deben venir de las consultas al sistema), y no inventa horarios, direcciones ni condiciones.',
+    'Horario, dirección, teléfono, envíos y formas de pago son VERDADEROS si coinciden con los DATOS DE LA TIENDA que se te dan: eso no es inventar.',
     'Si la pregunta es ambigua, la respuesta adivina, o el cliente parece molesto: seguro = false.',
     'motivo: una frase corta en español explicando la decisión.',
   ].join('\n');
@@ -230,6 +248,8 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     `PREGUNTA DEL CLIENTE:\n${String(x.pregunta || '').slice(0, 800)}`,
     `RESPUESTA PROPUESTA:\n${borrador}`,
     `CONSULTAS AL SISTEMA QUE HIZO EL VENDEDOR: ${consultas}`,
+    x.tienda ? `DATOS DE LA TIENDA (verdaderos):
+${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
     x.huboFoto ? 'El cliente mandó una foto.' : '',
   ].filter(Boolean).join('\n\n');
 
