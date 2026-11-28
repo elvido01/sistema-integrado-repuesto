@@ -89,11 +89,10 @@
       "src/pages/SolicitudesComprasPage.jsx": 2,
       "mobile/src/services/reciboIngresoService.ts": 1,
       "supabase/functions/dgii-receptor/index.ts": 1,
-      "supabase/functions/hermes-sugerir/index.ts": 1,
       "supabase/functions/meta-messages-webhook/index.ts": 1,
       "supabase/functions/publicar-promociones/index.ts": 2,
       "supabase/functions/social-oauth/index.ts": 1,
-      "supabase/functions/zernio-webhook/index.ts": 3
+      "supabase/functions/zernio-webhook/index.ts": 2
     },
     "teclado-sin-panel": {
       "src/components/compras/AgenteCambioSuplidor.jsx": 1,
@@ -120,5 +119,5 @@
       "registrar_pago_prestamo"
     ]
   },
-  "actualizado": "2026-11-21"
+  "actualizado": "2026-11-28"
 }

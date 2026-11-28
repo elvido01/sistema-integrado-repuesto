@@ -65,6 +65,7 @@ import PlanProGate from '@/components/common/PlanProGate';
 const ContratosAlquilerPage = lazy(() => import('@/pages/ContratosAlquilerPage'));
 const DocumentacionClientePage = lazy(() => import('@/pages/DocumentacionClientePage'));
 const PlacasMatriculasPage = lazy(() => import('@/pages/PlacasMatriculasPage'));
+const CrmAgentePage = lazy(() => import('@/pages/CrmAgentePage'));
 const ReportesDGIIPage = lazy(() => import('@/pages/ReportesDGIIPage'));
 const MiContabilidadPage = lazy(() => import('@/pages/MiContabilidadPage'));
 const ComprobantesGastosPage = lazy(() => import('@/pages/ComprobantesGastosPage'));
@@ -217,6 +218,8 @@ const componentMapping = {
   // El permiso real vive en la base (public.equipo_ia_permitido). Aquí solo
   // se registra el panel: la propia página enseña "es del dueño" si no toca.
   'equipo-ia': { component: () => <EquipoIAPage />, icon: Brain, name: 'Equipo IA' },
+  // (28/11/2026) Agente IA del CRM: mismo permiso y plan que el Sales Hub.
+  'crm-agente': { component: () => <Protected module="whatsapp-crm"><PlanGate nombre="Agente IA del CRM" crm><CrmAgentePage /></PlanGate></Protected>, icon: Brain, name: 'Agente IA' },
   'whatsapp-crm': { component: ({ extraData }) => <Protected module="whatsapp-crm"><PlanGate nombre="Sales Hub / CRM" crm><WhatsAppCrmPage extraData={extraData} /></PlanGate></Protected>, icon: MessageCircle, name: 'Sales Hub' },
   'seguimientos-hoy': { component: () => <Protected module="clientes"><SeguimientosHoyPage /></Protected>, icon: CalendarClock, name: 'Seguimientos de Hoy' },
   'gps-dashboard': { component: () => <Protected module="gps-dashboard"><GpsDashboardPage /></Protected>, icon: RadioTower, name: 'GPS Dashboard' },

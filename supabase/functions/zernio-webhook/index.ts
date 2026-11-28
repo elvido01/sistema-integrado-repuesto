@@ -106,10 +106,21 @@ async function guardar(supabase: any, ev: any) {
   if (!entrante) {
     const ids = [msg.id, msg.platformMessageId].filter(Boolean).map(String);
     const { data: ya } = await supabase.from('sales_messages').select('id')
-      .eq('conversation_id', conversacionId).in('external_message_id', ids).limit(1);
+      .eq('conversation_id', conversacionId).in('external_message_id', ids).limit(1); // revisado: existencia, cualquier fila sirve
     if (ya?.length) return { conversacion: conversacionId, entrante, ya_estaba: true };
+    // (28/11/2026) El eco puede llegar ANTES de que meta-send-queued cambie el id
+    // provisional (p. ej. "agente:<id>"): mismo texto, en esta conversación, en
+    // los últimos 5 min, ya en cola o enviado → es el mismo mensaje. Sin esto el
+    // eco entraba como respuesta de una PERSONA y frenaba al agente 6 h.
+    if (texto) {
+      const { data: igual } = await supabase.from('sales_messages').select('id')
+        .eq('conversation_id', conversacionId).eq('sender_type', 'agent').eq('message_text', texto)
+        .in('status', ['queued', 'sent']).gte('created_at', new Date(Date.now() - 5 * 60_000).toISOString())
+        .order('created_at', { ascending: false }).limit(1);
+      if (igual?.length) return { conversacion: conversacionId, entrante, ya_estaba: true, por: 'texto' };
+    }
   }
-  const { error: errMsg } = await supabase.from('sales_messages').upsert({
+  const { data: guardados, error: errMsg } = await supabase.from('sales_messages').upsert({
     tenant_id: cuenta.tenant_id,
     conversation_id: conversacionId,
     platform,
@@ -123,8 +134,22 @@ async function guardar(supabase: any, ev: any) {
     status: entrante ? 'received' : 'sent',
     raw_data: { source: 'zernio', event: ev.event, event_id: ev.id, zernio_message_id: msg.id, sent_via: msg.sentVia || null },
     created_at: msg.sentAt || undefined,
-  }, { onConflict: 'tenant_id,platform,external_message_id', ignoreDuplicates: true });
+  }, { onConflict: 'tenant_id,platform,external_message_id', ignoreDuplicates: true }).select('id');
   if (errMsg) throw new Error(`mensaje: ${errMsg.message}`);
+
+  // (28/11/2026) El agente del CRM: si la empresa lo tiene en automático, se le
+  // avisa del mensaje NUEVO (un duplicado no trae fila). La función responde al
+  // momento y trabaja por detrás; aquí no se espera a que conteste.
+  let nuevoId = guardados?.[0]?.id;
+  // Si el webhook de Meta lo guardó primero (mismo id de la red), igual se le
+  // avisa al agente con esa fila: el índice único de crm_agente_acciones evita
+  // que lo conteste dos veces.
+  if (entrante && !nuevoId) {
+    const { data: previo } = await supabase.from('sales_messages').select('id')
+      .eq('tenant_id', cuenta.tenant_id).eq('platform', platform).eq('external_message_id', idMensaje).maybeSingle();
+    nuevoId = previo?.id;
+  }
+  if (entrante && nuevoId) await despertarAgente(supabase, cuenta.tenant_id, conversacionId, nuevoId);
 
   if (entrante) {
     await supabase.from('sales_notifications').insert({
@@ -136,6 +161,23 @@ async function guardar(supabase: any, ev: any) {
     }).then(() => {}, () => {});
   }
   return { conversacion: conversacionId, entrante };
+}
+
+async function despertarAgente(supabase: any, tenantId: string, conversacionId: string, messageId: string) {
+  try {
+    const { data: cfg } = await supabase.from('config_empresa').select('crm_agente_modo').eq('tenant_id', tenantId).maybeSingle();
+    if (!['auto_limitado', 'auto'].includes(cfg?.crm_agente_modo)) return;
+    const llave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/crm-agente`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${llave}`, apikey: llave },
+      body: JSON.stringify({ conversation_id: conversacionId, message_id: messageId }),
+    });
+    if (!r.ok) console.warn('[zernio-webhook] crm-agente', r.status);
+  } catch (e) {
+    // El mensaje ya quedó guardado: un fallo del agente no lo pierde.
+    console.warn('[zernio-webhook] crm-agente', e?.message || e);
+  }
 }
 
 // HMAC-SHA256 del cuerpo crudo; Zernio la manda en hex (con o sin "sha256=").

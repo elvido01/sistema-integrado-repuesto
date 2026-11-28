@@ -1,0 +1,296 @@
+// ============================================================
+// crm-agente — el agente del CRM contesta solo (con frenos)
+// ------------------------------------------------------------
+// (28/11/2026) Dos entradas:
+//
+//  1. AUTOMÁTICO { conversation_id, message_id } con la llave de servicio.
+//     La llama zernio-webhook cuando entra un mensaje de Instagram/Messenger
+//     y la empresa tiene el agente en automático. Responde al momento y
+//     trabaja por detrás:
+//       espera 12 s (si el cliente manda 3 mensajes seguidos, contesta al último)
+//       → crm_agente_puede (frenos de la base: persona atendiendo, topes…)
+//       → hermes-sugerir con la sesión del usuario Hermes de la empresa
+//         (mismas reglas, herramientas del inventario y lecciones)
+//       → DECIDE: ¿es algo que puede contestar solo en este modo?
+//       → si sí: lo manda por meta-send-queued (Zernio); si no: avisa en la
+//         campanita para que conteste una persona.
+//     Todo queda en crm_agente_acciones.
+//
+//  2. SIMULACIÓN { simular: { historial, pregunta, canal, modo? } } con la
+//     sesión del usuario. Redacta y decide igual, pero NO envía ni guarda.
+//     Es el simulador de la pantalla Agente IA (demos y pruebas).
+// ============================================================
+
+// @ts-nocheck
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+
+const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
+const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+const MODELO = 'gpt-4o-mini';
+const ESPERA_MS = 12_000;
+
+// Lo que el modo limitado contesta solo. Todo lo demás va a una persona.
+const SEGURAS_LIMITADO = new Set(['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo']);
+// Lo que NUNCA contesta solo, en ningún modo.
+const SIEMPRE_PERSONA = new Set(['reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona']);
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+const json = (payload: unknown, status = 200) =>
+  new Response(JSON.stringify(payload), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+
+Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
+  if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
+  const token = req.headers.get('Authorization')?.replace('Bearer ', '').trim() || '';
+  let body: any = {};
+  try { body = await req.json(); } catch { return json({ ok: false, error: 'json_invalido' }, 400); }
+
+  if (body?.simular) return simular(token, body.simular);
+
+  // Automático: solo con la llave de servicio (lo llama zernio-webhook).
+  if (!SERVICE || token !== SERVICE) return json({ ok: false, error: 'no_autorizado' }, 401);
+  const conversationId = String(body?.conversation_id || '');
+  const messageId = String(body?.message_id || '');
+  if (!conversationId || !messageId) return json({ ok: false, error: 'faltan ids' }, 400);
+
+  const trabajo = atender(conversationId, messageId).catch((e) => console.error('[crm-agente]', e?.message || e));
+  // @ts-ignore EdgeRuntime existe en Supabase
+  if (typeof EdgeRuntime !== 'undefined' && EdgeRuntime.waitUntil) { EdgeRuntime.waitUntil(trabajo); return json({ ok: true, aceptado: true }, 202); }
+  await trabajo;
+  return json({ ok: true });
+});
+
+// ── Automático ───────────────────────────────────────────────
+async function atender(conversationId: string, messageId: string) {
+  await new Promise((r) => setTimeout(r, ESPERA_MS));
+  const admin = createClient(URL_BASE, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  const { data: p, error: ep } = await admin.rpc('crm_agente_puede', { p_conversation_id: conversationId, p_message_id: messageId });
+  if (ep) throw new Error(`puede: ${ep.message}`);
+  if (!p?.actuar) {
+    // Lo silencioso (apagado, otro canal, el cliente escribió después) no ensucia la bitácora.
+    if (!p?.silencioso) {
+      const { data: c } = await admin.from('sales_conversations').select('tenant_id').eq('id', conversationId).maybeSingle();
+      if (c?.tenant_id) await registrar(admin, { tenant_id: c.tenant_id, conversation_id: conversationId, message_id: messageId, decision: 'omitido', motivo: p?.motivo });
+    }
+    return;
+  }
+
+  // Se reserva el mensaje (índice único): si llega otra llamada por el mismo, sale.
+  const { data: reserva, error: er } = await admin.from('crm_agente_acciones').insert({
+    tenant_id: p.tenant_id, conversation_id: conversationId, message_id: messageId,
+    modo: p.modo, decision: 'omitido', motivo: 'procesando', pregunta: String(p.pregunta || '').slice(0, 1000),
+  }).select('id').single();
+  if (er) return; // ya lo está atendiendo otra llamada
+  const accionId = reserva.id;
+  // Con .select(): si no cerró la fila (no debería: service_role y la acabamos de crear), que se vea en el log.
+  const cerrar = async (campos: any) => {
+    const { data, error } = await admin.from('crm_agente_acciones').update(campos).eq('id', accionId).select('id');
+    if (error || !data?.length) console.error('[crm-agente] no se cerró la acción', accionId, error?.message);
+  };
+
+  try {
+    // Audio, video o archivo: el agente no lo ve ni lo oye.
+    if (p.tipo_mensaje && !['text', 'image'].includes(p.tipo_mensaje)) {
+      await cerrar({ decision: 'escalo', intencion: 'foto_o_audio', motivo: `mandó un ${p.tipo_mensaje}: lo tiene que ver una persona` });
+      await avisar(admin, conversationId, p.cliente, `mandó un ${p.tipo_mensaje} que el agente no puede ver ni oír`);
+      return;
+    }
+
+    const tokenHermes = await sesionDe(admin, p.hermes_user_id);
+    const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenHermes}`, apikey: ANON },
+      body: JSON.stringify({ conversation_id: conversationId }),
+    });
+    const sug = await r.json().catch(() => null);
+    if (sug?.no_responder) { await cerrar({ decision: 'no_responder', motivo: 'no parece un mensaje de cliente' }); return; }
+    if (!sug?.ok || !sug?.sugerencia) throw new Error(sug?.error || `hermes-sugerir HTTP ${r.status}`);
+
+    const dec = await decidir({
+      pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
+      tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image',
+    });
+    const base = { intencion: dec.intencion, respuesta: sug.sugerencia, herramientas: resumenHerramientas(sug.herramientas), modelo: MODELO };
+
+    if (!dec.enviar) {
+      await cerrar({ ...base, decision: 'escalo', motivo: dec.motivo });
+      await avisar(admin, conversationId, p.cliente, dec.motivo, sug.sugerencia);
+      return;
+    }
+
+    // Antes de mandar, otra vez los frenos: pudo contestar una persona mientras redactaba.
+    // p_accion_id: su propia reserva no cuenta; cualquier otro "no" detiene el envío.
+    const { data: p2, error: ep2 } = await admin.rpc('crm_agente_puede', { p_conversation_id: conversationId, p_message_id: messageId, p_accion_id: accionId });
+    if (ep2 || !p2?.actuar) {
+      await cerrar({ ...base, decision: 'omitido', motivo: `al enviar: ${ep2?.message || p2?.motivo}` });
+      // Si el cliente escribió otra cosa mientras redactaba, la llamada de ese mensaje lo atiende.
+      return;
+    }
+
+    const { data: conv } = await admin.from('sales_conversations').select('platform').eq('id', conversationId).single();
+    const { data: msg, error: em } = await admin.from('sales_messages').insert({
+      tenant_id: p.tenant_id, conversation_id: conversationId, platform: conv.platform,
+      sender_type: 'agent', message_type: 'text', message_text: sug.sugerencia, status: 'queued',
+      external_message_id: `agente:${accionId}`,
+      raw_data: { autor: 'agente', accion_id: accionId, intencion: dec.intencion },
+    }).select('id').single();
+    if (em) throw new Error(`mensaje: ${em.message}`);
+
+    const env = await fetch(`${URL_BASE}/functions/v1/meta-send-queued`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenHermes}`, apikey: ANON },
+      body: JSON.stringify({ message_id: msg.id }),
+    });
+    const ej = await env.json().catch(() => null);
+    if (!ej?.ok) {
+      await cerrar({ ...base, decision: 'error', motivo: `no salió: ${ej?.message?.error || ej?.error || env.status}`, enviado_message_id: msg.id });
+      await avisar(admin, conversationId, p.cliente, 'el agente contestó pero el mensaje NO SALIÓ: contéstale tú', sug.sugerencia);
+      return;
+    }
+    await cerrar({ ...base, decision: 'respondio', motivo: dec.motivo, enviado_message_id: msg.id });
+  } catch (e) {
+    const m = String(e?.message || e).slice(0, 400);
+    await cerrar({ decision: 'error', motivo: m });
+    await avisar(admin, conversationId, p.cliente, 'el agente tuvo un error y no contestó');
+  }
+}
+
+// ── Simulación ───────────────────────────────────────────────
+async function simular(token: string, s: any) {
+  if (!token) return json({ ok: false, error: 'Falta la sesión' }, 401);
+  const pregunta = String(s?.pregunta || '').trim();
+  if (!pregunta) return json({ ok: false, error: 'Escribe lo que pregunta el cliente' }, 400);
+  const usuario = createClient(URL_BASE, ANON, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false } });
+  const { data: estado, error } = await usuario.rpc('crm_agente_estado');
+  if (error) return json({ ok: false, error: error.message }, 400);
+  if (!estado?.plan_ok) return json({ ok: false, error: 'El agente viene con el plan Pro o Enterprise' }, 403);
+  const modo = ['auto_limitado', 'auto'].includes(s?.modo) ? s.modo : (['auto_limitado', 'auto'].includes(estado?.modo) ? estado.modo : 'auto_limitado');
+
+  const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, apikey: ANON },
+    body: JSON.stringify({ simulacion: { historial: s?.historial || [], pregunta, canal: s?.canal || 'Instagram' } }),
+  });
+  const sug = await r.json().catch(() => null);
+  if (!sug?.ok) return json({ ok: false, error: sug?.error || `hermes-sugerir HTTP ${r.status}` }, 502);
+  if (sug.no_responder) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'No parece un mensaje de cliente: no contestaría.' });
+
+  const dec = await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false });
+  return json({
+    ok: true, modo, respuesta: sug.sugerencia, decision: dec.enviar ? 'respondio' : 'escalo',
+    intencion: dec.intencion, motivo: dec.motivo, productos: (sug.productos || []).slice(0, 6),
+    herramientas: resumenHerramientas(sug.herramientas),
+  });
+}
+
+// ── La decisión: ¿lo manda solo? ─────────────────────────────
+const ESQUEMA = {
+  name: 'decision', strict: true,
+  schema: {
+    type: 'object', additionalProperties: false,
+    required: ['intencion', 'seguro', 'motivo'],
+    properties: {
+      intencion: { type: 'string', enum: ['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'duda_tecnica', 'otro'] },
+      seguro: { type: 'boolean' },
+      motivo: { type: 'string' },
+    },
+  },
+};
+
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean }) {
+  const borrador = String(x.borrador || '');
+  // Frenos que no dependen de la IA.
+  if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
+  if (borrador.length > 700) return { enviar: false, intencion: 'otro', motivo: 'la respuesta salió demasiado larga' };
+
+  const apiKey = Deno.env.get('OPENAI_API_KEY');
+  if (!apiKey) return { enviar: false, intencion: 'otro', motivo: 'falta OPENAI_API_KEY' };
+  const consultas = (x.herramientas || []).map((h: any) => `${h.herramienta}: ${h.error ? 'ERROR' : `${(h.piezas || []).length} resultado(s)`}`).join('; ') || 'ninguna';
+  const sistema = [
+    'Eres el supervisor de un vendedor de IA en una tienda de repuestos de motos en República Dominicana.',
+    'Clasificas la pregunta del cliente y dices si la respuesta propuesta es SEGURA para enviarla sin que la revise una persona.',
+    'intencion: la intención principal de la PREGUNTA del cliente.',
+    '- precio / existencia: pregunta cuánto cuesta o si hay una pieza.',
+    '- horario, ubicacion, envio, saludo (solo saluda o da las gracias).',
+    '- reclamo: queja, garantía, devolución, pieza mala. - negociacion: pide rebaja, descuento o precio especial.',
+    '- pago_financiamiento: formas de pago, cuotas, crédito, transferencias. - pide_persona: quiere hablar con alguien.',
+    '- duda_tecnica: cómo instalar, compatibilidad dudosa, diagnóstico. - otro.',
+    'seguro = true SOLO si la respuesta contesta de verdad lo que pidió, no promete nada que la tienda no haya confirmado,',
+    'no inventa precios ni existencias (deben venir de las consultas al sistema), y no inventa horarios, direcciones ni condiciones.',
+    'Si la pregunta es ambigua, la respuesta adivina, o el cliente parece molesto: seguro = false.',
+    'motivo: una frase corta en español explicando la decisión.',
+  ].join('\n');
+  const usuario = [
+    `PREGUNTA DEL CLIENTE:\n${String(x.pregunta || '').slice(0, 800)}`,
+    `RESPUESTA PROPUESTA:\n${borrador}`,
+    `CONSULTAS AL SISTEMA QUE HIZO EL VENDEDOR: ${consultas}`,
+    x.huboFoto ? 'El cliente mandó una foto.' : '',
+  ].filter(Boolean).join('\n\n');
+
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({ model: MODELO, temperature: 0, max_tokens: 150, response_format: { type: 'json_schema', json_schema: ESQUEMA },
+      messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
+  });
+  if (!r.ok) return { enviar: false, intencion: 'otro', motivo: `no se pudo revisar (OpenAI ${r.status})` };
+  let d: any;
+  try { d = JSON.parse((await r.json())?.choices?.[0]?.message?.content || '{}'); } catch { d = {}; }
+  const intencion = d.intencion || 'otro';
+  const motivo = String(d.motivo || '').slice(0, 300);
+
+  if (SIEMPRE_PERSONA.has(intencion)) return { enviar: false, intencion, motivo: `${etiqueta(intencion)}: lo atiende una persona` };
+  if (x.modo === 'auto_limitado' && !SEGURAS_LIMITADO.has(intencion)) return { enviar: false, intencion, motivo: `${etiqueta(intencion)}: en modo limitado lo atiende una persona` };
+  if (x.modo === 'auto_limitado' && x.huboFoto) return { enviar: false, intencion, motivo: 'mandó una foto: en modo limitado la revisa una persona' };
+  if (intencion === 'horario' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó el horario y la empresa no lo ha escrito en Agente IA' };
+  // Envíos: sin lo que la empresa escribió, el agente no sabe si envía ni a dónde.
+  if (intencion === 'envio' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó por envíos y la empresa no los ha escrito en Agente IA' };
+  if (['precio', 'existencia'].includes(intencion)) {
+    const consulto = (x.herramientas || []).some((h: any) => !h.error);
+    if (!consulto) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
+  }
+  if (!d.seguro) return { enviar: false, intencion, motivo: motivo || 'la respuesta no es segura' };
+  return { enviar: true, intencion, motivo: motivo || 'pregunta sencilla, contestada con datos del sistema' };
+}
+
+const etiqueta = (i: string) => ({
+  precio: 'Precio', existencia: 'Existencia', horario: 'Horario', ubicacion: 'Ubicación', envio: 'Envío', saludo: 'Saludo',
+  reclamo: 'Reclamo', negociacion: 'Pide rebaja', pago_financiamiento: 'Pago o financiamiento', pide_persona: 'Pide hablar con una persona',
+  duda_tecnica: 'Duda técnica', otro: 'Otra cosa', foto_o_audio: 'Foto o audio',
+}[i] || i);
+
+function resumenHerramientas(h: any[]) {
+  return (Array.isArray(h) ? h : []).slice(0, 6).map((u: any) => ({
+    herramienta: u.herramienta, argumentos: u.argumentos, resultados: Array.isArray(u.piezas) ? u.piezas.length : undefined, error: u.error ? String(u.error).slice(0, 160) : undefined,
+  }));
+}
+
+async function registrar(admin: any, fila: any) {
+  await admin.from('crm_agente_acciones').insert(fila).then(() => {}, () => {});
+}
+
+async function avisar(admin: any, conversationId: string, cliente: string, motivo: string, borrador?: string) {
+  await admin.rpc('crm_agente_avisar', {
+    p_conversation_id: conversationId,
+    p_titulo: `🤖 Contesta tú: ${cliente || 'un cliente'}`,
+    p_mensaje: `El agente no le contestó: ${motivo}.${borrador ? ` Lo que habría dicho: «${String(borrador).slice(0, 220)}»` : ''} Ábrelo en el Sales Hub.`,
+  }).then(() => {}, () => {});
+}
+
+// Sesión del usuario Hermes sin contraseña (igual que hermes-sombra).
+async function sesionDe(admin: any, userId: string): Promise<string> {
+  const { data: u, error: eu } = await admin.auth.admin.getUserById(userId);
+  if (eu || !u?.user?.email) throw new Error(`usuario Hermes: ${eu?.message || 'sin correo'}`);
+  const { data: link, error: el } = await admin.auth.admin.generateLink({ type: 'magiclink', email: u.user.email });
+  if (el || !link?.properties?.hashed_token) throw new Error(`enlace: ${el?.message || 'sin token'}`);
+  const publico = createClient(URL_BASE, ANON, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: s, error: es } = await publico.auth.verifyOtp({ token_hash: link.properties.hashed_token, type: 'magiclink' });
+  if (es || !s?.session?.access_token) throw new Error(`sesión: ${es?.message || 'sin sesión'}`);
+  return s.session.access_token;
+}

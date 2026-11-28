@@ -488,23 +488,13 @@
     "sql/anular_cobro_prestamo_caido_en_motoprestamos_2511.sql": "f4a9f8f4db1033e5",
     "sql/blindaje_cobro_prestamo_otra_empresa.sql": "85c821649f108ef0",
     "sql/cxp_motores_del_sur_28845_en_pagares.sql": "b906b50584ff0a20",
-    "sql/cxp_motores_del_sur_28895_en_pagares.sql": "42d17593f7be56bc"
+    "sql/cxp_motores_del_sur_28895_en_pagares.sql": "42d17593f7be56bc",
+    "sql/motoprestamos_caminero_morla_carta_ruta.sql": "1a3bba7838d9c930",
+    "sql/motoprestamos_caminero_morla_financiera.sql": "8e99bc6c588fdf49",
+    "sql/motoprestamos_caminero_morla_nombre.sql": "b859f77ba202d5dd",
+    "sql/motoprestamos_caminero_morla_solicitudes_compras.sql": "65aa94cf847cd0dc"
   },
   "historial": [
-    {
-      "fecha": "2026-11-12",
-      "nota": "code-review high: vista de telefono en Ventas; 10 hallazgos, arreglados 8 (edicion de linea vs -/+ y papelera, pago mixto y referencia, Eliminar linea, teclado al editar, doble toque cliente, etiqueta comprobante, Safari viejo, archivo sin git); 1 aceptado (ventana <768px en PC cambia a vista telefono sin perder la venta); 1 menor sin cambio (calculadora duplicada)",
-      "archivos": [
-        "src/components/ventas/ClienteSearchModal.jsx",
-        "src/components/ventas/LineasServicios.jsx",
-        "src/components/ventas/ProductSearchModal.jsx",
-        "src/components/ventas/VentasFooter.jsx",
-        "src/components/ventas/VentasHeader.jsx",
-        "src/components/ventas/VentasTable.jsx",
-        "src/hooks/useVentas.js",
-        "src/pages/VentasPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-12",
       "nota": "code-review high: DGII recogida en produccion; 10 hallazgos: se esconde con CSS (no desmonta runners), barra arriba de la guia, botones de prueba (XML/Enviar/Firmar) ocultos en produccion, ambiente local + modo fiscal, sin cert no recoge, reset por empresa, aria-expanded y flex-wrap",
@@ -1039,6 +1029,16 @@
       "archivos": [
         "sql/cxp_motores_del_sur_28895_en_pagares.sql",
         "src/hooks/useVentas.js"
+      ]
+    },
+    {
+      "fecha": "2026-11-28",
+      "nota": "code-review high: 4 SQL de config de MotoPrestamos Caminero Morla sin hallazgos (tipo, nombre, carta_ruta, solicitudes_compras); agente CRM: 7 importantes corregidos (re-chequeo antes de enviar, carrera con webhook Meta, mensajes viejos, envio sin info, eco del agente, avisos, plan en la base) + config_empresa por tenant en hermes-sugerir",
+      "archivos": [
+        "sql/motoprestamos_caminero_morla_carta_ruta.sql",
+        "sql/motoprestamos_caminero_morla_financiera.sql",
+        "sql/motoprestamos_caminero_morla_nombre.sql",
+        "sql/motoprestamos_caminero_morla_solicitudes_compras.sql"
       ]
     }
   ]

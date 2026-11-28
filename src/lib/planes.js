@@ -48,6 +48,13 @@ export const FUNCIONES_PLAN = {
     descripcion: 'Los mensajes de WhatsApp, Instagram y Facebook en una sola bandeja, con seguimiento de cada cliente.',
     incluye: { PRO: ['Nómina del personal', 'Más usuarios'], 'EDUCA PRO': ['Recordatorios de pago por WhatsApp', 'Nómina del personal', 'Hasta 800 estudiantes'] },
   },
+  // (28/11/2026) Agente IA del CRM: va con el Sales Hub.
+  'crm-agente': {
+    planes: PLANES_CRM,
+    titulo: 'Agente IA del CRM',
+    descripcion: 'Contesta solo a los clientes de Instagram y Messenger con tus precios y tu inventario reales, y te pasa lo que no sabe.',
+    incluye: { PRO: ['Sales Hub: WhatsApp, Instagram y Facebook en una bandeja', 'Nómina del personal'] },
+  },
   // (07/11/2026) Contabilidad: del plan Pro en adelante (los reportes DGII
   // 606/607/608 quedan en todos los planes: son obligación).
   'cuentas-bancarias': {
@@ -158,7 +165,7 @@ export function accesoFuncion(id, { planActual, especial = null, superAdmin = fa
   }
   const f = FUNCIONES_PLAN[id];
   if (!f) return { estado: 'libre' };
-  const permitido = id === 'whatsapp-crm' ? puedeCrm(actual, especial) : f.planes.includes(actual);
+  const permitido = (id === 'whatsapp-crm' || id === 'crm-agente') ? puedeCrm(actual, especial) : f.planes.includes(actual);
   if (permitido) return { estado: 'libre' };
   if (f.planes.includes(actual)) return { estado: 'oculta' }; // lo quita el precio especial
   // La prueba gratis no se ofrece como plan a contratar.

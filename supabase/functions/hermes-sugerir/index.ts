@@ -17,6 +17,10 @@
 //
 // Body: { conversation_id }
 //
+// (28/11/2026) SIMULACIÓN: { simulacion: { historial: [{quien, texto}], pregunta, canal } }
+// Para el simulador del Agente IA: redacta igual (reglas, herramientas,
+// lecciones) sobre una conversación inventada y NO guarda nada.
+//
 // (22/11/2026) MODO SOMBRA: { conversation_id, hasta_message_id, sombra: true }
 // Lo llama hermes-sombra con la sesión del usuario "Hermes" de la empresa,
 // para CADA pregunta que entra por el espejo. Redacta viendo la conversación
@@ -52,8 +56,10 @@ Deno.serve(async (req: Request) => {
   let body: any = {};
   try { body = await req.json(); } catch { return json({ ok: false, error: 'json_invalido' }, 400); }
   const conversationId = String(body?.conversation_id || '').trim();
-  if (!conversationId) return json({ ok: false, error: 'conversation_id_requerido' }, 400);
-  const sombra = body?.sombra === true;
+  const sim = body?.simulacion && typeof body.simulacion === 'object' ? body.simulacion : null;
+  if (!conversationId && !sim) return json({ ok: false, error: 'conversation_id_requerido' }, 400);
+  if (sim && !String(sim.pregunta || '').trim()) return json({ ok: false, error: 'pregunta_requerida' }, 400);
+  const sombra = !sim && body?.sombra === true;
   const hastaMessageId = String(body?.hasta_message_id || '').trim() || null;
   if (sombra && !hastaMessageId) return json({ ok: false, error: 'hasta_message_id_requerido' }, 400);
 
@@ -71,12 +77,25 @@ Deno.serve(async (req: Request) => {
   });
 
   try {
-    const { data: ctx, error } = await supabase.rpc('hermes_contexto_sugerencia', {
-      p_conversation_id: conversationId,
-      ...(hastaMessageId ? { p_hasta_message: hastaMessageId } : {}),
-    });
-    if (error) return json({ ok: false, error: error.message }, 400);
-    if (!ctx?.ok) return json({ ok: false, error: ctx?.motivo || 'Sin contexto' }, 400);
+    let ctx: any;
+    if (sim) {
+      // Conversación inventada: sin ejemplos de la casa (salen de chats reales).
+      ctx = {
+        ok: true, canal: String(sim.canal || 'Instagram'), pregunta: String(sim.pregunta).slice(0, 1000),
+        historial: (Array.isArray(sim.historial) ? sim.historial : []).slice(-12)
+          .map((h: any) => ({ quien: h?.quien === 'cliente' ? 'cliente' : 'nosotros', texto: String(h?.texto || '').slice(0, 600) }))
+          .filter((h: any) => h.texto),
+        ejemplos: [], fotos: [], hubo_foto: false,
+      };
+    } else {
+      const { data, error } = await supabase.rpc('hermes_contexto_sugerencia', {
+        p_conversation_id: conversationId,
+        ...(hastaMessageId ? { p_hasta_message: hastaMessageId } : {}),
+      });
+      if (error) return json({ ok: false, error: error.message }, 400);
+      if (!data?.ok) return json({ ok: false, error: data?.motivo || 'Sin contexto' }, 400);
+      ctx = data;
+    }
 
     // Lo publicado esta semana. Si falla, Hermes contesta igual, sin ofertas.
     const { data: promos } = await supabase.rpc('hermes_promociones_activas');
@@ -84,9 +103,14 @@ Deno.serve(async (req: Request) => {
 
     // (23/10/2026) La dirección REAL: sin ella le dijo a un cliente "Avenida
     // Duarte esquina 27 de Febrero" (es esq. Baldemiro Rijo, Higüey).
-    const { data: tienda } = await supabase.from('config_empresa')
-      .select('nombre, direccion1, direccion, telefono').limit(1).maybeSingle();
+    // (28/11/2026) De la empresa ACTIVA: con empresas hermanas, RLS deja ver
+    // más de una fila y limit(1) podía traer la dirección de la otra.
+    const { data: tenantActivo } = await supabase.rpc('get_user_tenant');
+    let consultaTienda = supabase.from('config_empresa').select('nombre, direccion1, direccion, telefono, crm_agente_info');
+    if (tenantActivo) consultaTienda = consultaTienda.eq('tenant_id', tenantActivo);
+    const { data: tienda } = await consultaTienda.order('tenant_id', { ascending: true }).limit(1).maybeSingle();
     ctx.tienda = tienda || null;
+    if (!ctx.empresa && tienda?.nombre) ctx.empresa = tienda.nombre;
 
     // (24/11/2026) Reglas aprobadas por el dueño (hermes_lecciones, RLS por
     // empresa). Si falla la lectura, Hermes contesta igual sin ellas.
@@ -118,6 +142,12 @@ Deno.serve(async (req: Request) => {
 
     const { texto, usadas, modelo } = await redactar(ctx, apiKey, mcpUrl, token);
     if (!texto) return json({ ok: false, error: 'La IA no devolvio texto' }, 502);
+    if (sim) {
+      // Simulación: no se guarda nada.
+      const noResp = /^\s*NO_RESPONDER\s*$/i.test(texto);
+      return json({ ok: true, simulacion: true, no_responder: noResp, sugerencia: noResp ? null : texto,
+        pregunta: ctx.pregunta, herramientas: usadas, productos: usadas.flatMap((u: any) => u.piezas || []), modelo });
+    }
     if (/^\s*NO_RESPONDER\s*$/i.test(texto)) {
       if (sombra) {
         await supabase.rpc('hermes_guardar_sombra', {
@@ -269,7 +299,8 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '14. Plasticos, carroceria, colores o calcomanias: hay muchas variantes. Pide que te',
     '   mande una FOTO de la pieza que necesita y el color, antes de ofrecer nada.',
     '15. Ubicacion, telefono y envios: usa SOLO los DATOS DE LA TIENDA de abajo. Nunca',
-    '   inventes una direccion. Envio: "si enviamos, dime a donde y te digo el costo".',
+    '   inventes una direccion. Envio: si hay INFORMACION DE LA TIENDA, di SOLO lo que dice ahi;',
+    '   si no la hay: "si enviamos, dime a donde y te digo el costo".',
     '16. Precios SIN centavos: RD$ 241, no RD$ 241,23.',
     '17. Si el mensaje NO es de un cliente (cadena, noticia, publicidad, enlace suelto,',
     '   mensaje personal o del sistema), escribe solo: NO_RESPONDER',
@@ -286,6 +317,15 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
       '',
       `DATOS DE LA TIENDA: ${[ctx.tienda.nombre, ctx.tienda.direccion1 || ctx.tienda.direccion, ctx.tienda.telefono ? `tel. ${ctx.tienda.telefono}` : null].filter(Boolean).join(' · ')}.`,
     ] : []),
+    // (28/11/2026) Lo que la empresa escribió para su agente (horario, envíos,
+    // pagos). Horario y formas de pago SOLO de aquí: sin esto, no se inventan.
+    ...(ctx.tienda?.crm_agente_info ? [
+      '',
+      'INFORMACION DE LA TIENDA (horario, envios, pagos; usala tal cual, no agregues nada):',
+      String(ctx.tienda.crm_agente_info).slice(0, 1500),
+    ] : []),
+    '19. Horario, dias de apertura y formas de pago: usa SOLO la INFORMACION DE LA TIENDA.',
+    '   Si no aparece ahi, escribe "deja que te confirmo" y nada mas. Nunca inventes un horario.',
     // (24/11/2026) Lo que el dueño aprobó en "Lo que aprende Hermes" (Sales
     // Hub): lecciones del juez del modo sombra o reglas que escribió él.
     // Mandan sobre los ejemplos; las reglas 1, 4 y 5 (no inventar precios ni

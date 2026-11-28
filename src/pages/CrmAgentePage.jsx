@@ -1,0 +1,256 @@
+// =====================================================================
+// AGENTE IA DEL CRM (28/11/2026)
+// =====================================================================
+// Cómo trabaja el agente de esta empresa (apagado / sugerir / automático
+// limitado / automático), lo que hizo hoy, un SIMULADOR para probarlo sin
+// conectar redes (demos de venta y pruebas antes de soltarlo) y la bitácora
+// de lo que contestó o pasó a una persona. El agente vive en la función
+// crm-agente; aquí solo se configura y se mira.
+// =====================================================================
+import React, { useCallback, useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet';
+import { supabase } from '@/lib/customSupabaseClient';
+import { invocarConSesion } from '@/lib/edgeInvoke';
+import { useToast } from '@/components/ui/use-toast';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Bot, Loader2, RefreshCw, RotateCcw, Save, Send, ShieldCheck, UserRound, AlertTriangle } from 'lucide-react';
+
+const MODOS = [
+  { id: 'apagado', titulo: 'Apagado', texto: 'El agente no hace nada.' },
+  { id: 'sugerir', titulo: 'Solo sugerir', texto: 'Redacta la respuesta y una persona la manda. Nada sale solo.' },
+  { id: 'auto_limitado', titulo: 'Automático limitado', texto: 'Contesta solo precio, existencia, horario, ubicación, envío y saludos. Lo demás lo pasa a una persona.' },
+  { id: 'auto', titulo: 'Automático', texto: 'Contesta todo lo que sea seguro. Reclamos, rebajas, pagos y lo que no sabe los pasa a una persona.' },
+];
+const CANALES = [{ id: 'instagram', nombre: 'Instagram' }, { id: 'facebook', nombre: 'Messenger' }];
+const DECISION = {
+  respondio: { txt: 'Contestó solo', cls: 'bg-green-50 text-green-700 border-green-200' },
+  escalo: { txt: 'Pasó a una persona', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+  no_responder: { txt: 'No era cliente', cls: 'bg-slate-50 text-slate-500 border-slate-200' },
+  omitido: { txt: 'No actuó', cls: 'bg-slate-50 text-slate-500 border-slate-200' },
+  error: { txt: 'Error', cls: 'bg-red-50 text-red-700 border-red-200' },
+};
+const hora = (t) => (t ? new Date(t).toLocaleString('es-DO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
+
+export default function CrmAgentePage() {
+  const { toast } = useToast();
+  const [estado, setEstado] = useState(null);
+  const [form, setForm] = useState({ modo: 'apagado', canales: ['instagram', 'facebook'], tope: 60, info: '' });
+  const [guardando, setGuardando] = useState(false);
+  const [acciones, setAcciones] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  // Simulador
+  const [chat, setChat] = useState([]);
+  const [texto, setTexto] = useState('');
+  const [modoSim, setModoSim] = useState('');
+  const [probando, setProbando] = useState(false);
+
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    const [{ data: e, error: ee }, { data: a }] = await Promise.all([
+      supabase.rpc('crm_agente_estado'),
+      supabase.from('crm_agente_acciones')
+        .select('id, created_at, decision, intencion, motivo, pregunta, respuesta, conversation:conversation_id (customer_name, platform)')
+        .neq('decision', 'simulacion')
+        .order('created_at', { ascending: false }).limit(50),
+    ]);
+    if (ee) toast({ variant: 'destructive', title: 'No se pudo leer el agente', description: ee.message });
+    if (e) {
+      setEstado(e);
+      setForm({ modo: e.modo || 'apagado', canales: e.canales || [], tope: e.tope_dia ?? 60, info: e.info || '' });
+    }
+    setAcciones(a || []);
+    setCargando(false);
+  }, [toast]);
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const guardar = async () => {
+    const tope = Number(form.tope);
+    if (String(form.tope).trim() === '' || !Number.isInteger(tope) || tope < 0 || tope > 1000) {
+      toast({ variant: 'destructive', title: 'Máximo al día', description: 'Pon un número de 0 a 1000. Con 0 el agente no contesta nada solo.' });
+      return;
+    }
+    setGuardando(true);
+    const { error } = await supabase.rpc('crm_agente_config_guardar', {
+      p_modo: form.modo, p_canales: form.canales, p_tope: tope, p_info: form.info,
+    });
+    setGuardando(false);
+    if (error) { toast({ variant: 'destructive', title: 'No se guardó', description: error.message }); return; }
+    toast({ title: 'Agente guardado', description: MODOS.find((m) => m.id === form.modo)?.titulo });
+    cargar();
+  };
+
+  const probar = async () => {
+    const pregunta = texto.trim();
+    if (!pregunta || probando) return;
+    const historial = chat.flatMap((c) => [{ quien: 'cliente', texto: c.pregunta }, ...(c.respuesta ? [{ quien: 'nosotros', texto: c.respuesta }] : [])]);
+    setProbando(true);
+    setTexto('');
+    try {
+      const r = await invocarConSesion('crm-agente', { simular: { historial, pregunta, canal: 'Instagram', modo: modoSim || undefined } });
+      if (!r?.ok) throw new Error(r?.error || 'Sin respuesta');
+      setChat((c) => [...c, { pregunta, ...r }]);
+    } catch (e) {
+      setChat((c) => [...c, { pregunta, error: e.message }]);
+    } finally {
+      setProbando(false);
+    }
+  };
+
+  const hoy = estado?.hoy || {};
+  const autom = ['auto_limitado', 'auto'].includes(form.modo);
+  const sinCanal = autom && !(estado?.canales_conectados || []).some((c) => form.canales.includes(c));
+
+  return (
+    <div className="p-3 md:p-4 space-y-4 max-w-6xl">
+      <Helmet><title>Agente IA</title></Helmet>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Bot className="w-6 h-6 text-blue-600" />
+          <div>
+            <h1 className="text-lg font-bold text-slate-800">Agente IA del CRM</h1>
+            <p className="text-xs text-slate-500">Contesta a los clientes con el inventario y los precios reales. Tú decides hasta dónde llega solo.</p>
+          </div>
+        </div>
+        <Button variant="outline" size="sm" onClick={cargar} disabled={cargando}><RefreshCw className={`w-4 h-4 mr-1 ${cargando ? 'animate-spin' : ''}`} />Actualizar</Button>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        {[['Contestó solo hoy', hoy.respondio, 'text-green-700'], ['Pasó a una persona', hoy.escalo, 'text-amber-700'], ['No actuó', hoy.omitido, 'text-slate-600'], ['Errores', hoy.error, 'text-red-700']].map(([t, n, c]) => (
+          <div key={t} className="border rounded-lg bg-white p-3">
+            <div className="text-[11px] text-slate-500">{t}</div>
+            <div className={`text-2xl font-bold ${c}`}>{n ?? 0}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-4">
+        {/* Configuración */}
+        <div className="border rounded-lg bg-white p-4 space-y-3">
+          <h2 className="font-semibold text-slate-800">Cómo trabaja</h2>
+          <div className="space-y-2">
+            {MODOS.map((m) => (
+              <label key={m.id} className={`flex gap-2 items-start border rounded-md p-2 cursor-pointer ${form.modo === m.id ? 'border-blue-500 bg-blue-50' : 'border-slate-200'}`}>
+                <input type="radio" name="modo" className="mt-1" checked={form.modo === m.id} onChange={() => setForm((f) => ({ ...f, modo: m.id }))} />
+                <span><b className="text-sm">{m.titulo}</b><span className="block text-xs text-slate-600">{m.texto}</span></span>
+              </label>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-4 items-end">
+            <div>
+              <Label className="text-xs">Contesta en</Label>
+              <div className="flex gap-3 mt-1">
+                {CANALES.map((c) => (
+                  <label key={c.id} className="flex items-center gap-1 text-sm">
+                    <input type="checkbox" checked={form.canales.includes(c.id)}
+                      onChange={(e) => setForm((f) => ({ ...f, canales: e.target.checked ? [...f.canales, c.id] : f.canales.filter((x) => x !== c.id) }))} />
+                    {c.nombre}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="w-36">
+              <Label className="text-xs">Máximo al día</Label>
+              <Input type="number" min={0} max={1000} value={form.tope} onChange={(e) => setForm((f) => ({ ...f, tope: e.target.value }))} />
+            </div>
+          </div>
+          <p className="text-[11px] text-slate-500">WhatsApp todavía no: hoy entra por el espejo de la extensión y desde ahí solo se puede sugerir. Para que conteste solo hay que conectar un número de WhatsApp Business.</p>
+          <div>
+            <Label className="text-xs">Información de la tienda (horario, envíos, formas de pago)</Label>
+            <Textarea rows={4} value={form.info} onChange={(e) => setForm((f) => ({ ...f, info: e.target.value }))}
+              placeholder={'Ej.: Abrimos de lunes a sábado de 8:00 a 6:00. Domingo cerrado.\nEnviamos a todo el país por Caribe Tours.\nAceptamos efectivo, tarjeta y transferencia.'} />
+            <p className="text-[11px] text-slate-500 mt-1">Horario y envíos: el agente los contesta solo si están escritos aquí. Precios, existencias y dirección los saca del sistema. Pagos, cuotas y rebajas siempre los pasa a una persona.</p>
+          </div>
+          {estado && !estado.tiene_hermes && autom && (
+            <div className="text-xs bg-red-50 border border-red-200 text-red-800 rounded p-2 flex gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />Esta empresa no tiene usuario Hermes: el agente no puede consultar el inventario. Hay que crearlo antes de encenderlo.</div>
+          )}
+          {sinCanal && (
+            <div className="text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded p-2 flex gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />Ninguna de esas redes está conectada por Zernio en esta empresa: no le va a llegar ningún mensaje.</div>
+          )}
+          <div className="flex justify-end">
+            <Button onClick={guardar} disabled={guardando}>{guardando ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}Guardar</Button>
+          </div>
+        </div>
+
+        {/* Simulador */}
+        <div className="border rounded-lg bg-white p-4 flex flex-col min-h-[420px]">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <h2 className="font-semibold text-slate-800">Simulador</h2>
+            <div className="flex items-center gap-2">
+              <select className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs" value={modoSim} onChange={(e) => setModoSim(e.target.value)}>
+                <option value="">Probar con: el modo guardado</option>
+                <option value="auto_limitado">Probar con: automático limitado</option>
+                <option value="auto">Probar con: automático</option>
+              </select>
+              <Button variant="ghost" size="sm" title="Empezar de nuevo" onClick={() => setChat([])}><RotateCcw className="w-4 h-4" /></Button>
+            </div>
+          </div>
+          <p className="text-[11px] text-slate-500 mb-2">Escribe como si fueras un cliente. Usa el inventario y los precios reales, pero no envía nada ni guarda nada.</p>
+          <div className="flex-1 overflow-auto space-y-3 border rounded-md bg-slate-50 p-2">
+            {chat.length === 0 && <div className="text-xs text-slate-400 text-center py-10">Prueba: «tienen banda de freno para CG150?» o «a qué hora abren?»</div>}
+            {chat.map((c, i) => (
+              <div key={i} className="space-y-1">
+                <div className="flex justify-start"><div className="max-w-[85%] bg-white border rounded-lg px-3 py-1.5 text-sm"><UserRound className="w-3 h-3 inline mr-1 text-slate-400" />{c.pregunta}</div></div>
+                {c.error ? (
+                  <div className="text-xs text-red-700">No se pudo probar: {c.error}</div>
+                ) : c.no_responder ? (
+                  <div className="text-xs text-slate-500">{c.motivo}</div>
+                ) : (
+                  <div className="flex justify-end">
+                    <div className="max-w-[85%] space-y-1">
+                      <div className="bg-blue-600 text-white rounded-lg px-3 py-1.5 text-sm whitespace-pre-wrap">{c.respuesta}</div>
+                      <div className={`text-[11px] border rounded px-2 py-1 ${c.decision === 'respondio' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+                        {c.decision === 'respondio' ? <><ShieldCheck className="w-3 h-3 inline mr-1" />La mandaría sola</> : <><UserRound className="w-3 h-3 inline mr-1" />Se la pasaría a una persona</>}
+                        {' · '}{c.motivo}
+                        {c.productos?.length ? <div className="text-slate-600 mt-0.5">Consultó: {c.productos.slice(0, 3).map((p) => p.descripcion || p.codigo).filter(Boolean).join(' · ')}</div> : null}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+            {probando && <div className="text-xs text-slate-500 flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" />El agente está consultando el sistema…</div>}
+          </div>
+          <div className="flex gap-2 mt-2">
+            <Input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Lo que escribe el cliente…"
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); probar(); } }} disabled={probando} />
+            <Button onClick={probar} disabled={probando || !texto.trim()}><Send className="w-4 h-4" /></Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Bitácora */}
+      <div className="border rounded-lg bg-white">
+        <div className="px-4 py-2 border-b font-semibold text-slate-800">Lo que hizo el agente</div>
+        <div className="overflow-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-xs text-slate-600">
+              <tr><th className="text-left px-3 py-2">Cuándo</th><th className="text-left px-3 py-2">Cliente</th><th className="text-left px-3 py-2">Preguntó</th><th className="text-left px-3 py-2">Qué hizo</th><th className="text-left px-3 py-2">Respuesta / motivo</th></tr>
+            </thead>
+            <tbody>
+              {acciones.length === 0 ? (
+                <tr><td colSpan={5} className="text-center text-slate-400 py-6 text-xs">{cargando ? 'Cargando…' : 'Todavía no ha atendido a nadie.'}</td></tr>
+              ) : acciones.map((a) => {
+                const d = DECISION[a.decision] || DECISION.omitido;
+                return (
+                  <tr key={a.id} className="border-t align-top">
+                    <td className="px-3 py-2 text-xs whitespace-nowrap">{hora(a.created_at)}</td>
+                    <td className="px-3 py-2 text-xs">{a.conversation?.customer_name || '—'}<div className="text-slate-400">{a.conversation?.platform === 'facebook' ? 'Messenger' : a.conversation?.platform}</div></td>
+                    <td className="px-3 py-2 text-xs max-w-[220px]">{a.pregunta}</td>
+                    <td className="px-3 py-2"><span className={`text-[11px] border rounded px-1.5 py-0.5 whitespace-nowrap ${d.cls}`}>{d.txt}</span></td>
+                    <td className="px-3 py-2 text-xs max-w-[380px]">
+                      {a.respuesta && <div className="whitespace-pre-wrap">{a.respuesta}</div>}
+                      {a.motivo && <div className="text-slate-500 mt-0.5">{a.motivo}</div>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
