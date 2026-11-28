@@ -88,11 +88,16 @@ const CartaRutaPage = ({ extraData }) => {
   const searchRef = useRef(null);
 
   // ── Cargar lista de cartas existentes ──
+  // (28/11/2026) Solo las cartas de la empresa ACTIVA. RLS deja al superadmin
+  // ver las de todas (política cartas_ruta_superadmin) y en MotoPréstamos
+  // Caminero Morla salían las de Los Naranjos y Caminero.
   const fetchCartas = useCallback(async () => {
+    if (!tenantId) { setCartas([]); return; }
     setIsLoadingList(true);
     const { data, error } = await supabase
       .from('cartas_ruta')
       .select('*')
+      .eq('tenant_id', tenantId)
       .order('created_at', { ascending: false })
       .limit(6);
 
@@ -104,7 +109,7 @@ const CartaRutaPage = ({ extraData }) => {
       setCartas(data || []);
     }
     setIsLoadingList(false);
-  }, []);
+  }, [tenantId]);
 
   useEffect(() => { fetchCartas(); }, [fetchCartas]);
 
@@ -116,6 +121,7 @@ const CartaRutaPage = ({ extraData }) => {
   const handleSearch = async () => {
     const term = searchTerm.trim();
     if (!term) return;
+    if (!tenantId) { toast({ variant: 'destructive', title: 'Sin empresa activa', description: 'Escoge la empresa antes de buscar.' }); return; }
     setIsSearching(true);
 
     try {
@@ -132,7 +138,7 @@ const CartaRutaPage = ({ extraData }) => {
       const results = [];
 
       // 1) Buscar en cartas existentes primero (para renovaciones)
-      let cartasQuery = supabase.from('cartas_ruta').select('*');
+      let cartasQuery = supabase.from('cartas_ruta').select('*').eq('tenant_id', tenantId);
 
       if (isDocumentLike) {
         const identityFilters = buildIlikeOr('cliente_cedula', documentVariants);
@@ -168,6 +174,7 @@ const CartaRutaPage = ({ extraData }) => {
         const { data: facturaData } = await supabase
           .from('facturas')
           .select('*, clientes(*), facturas_detalle(*, productos(*))')
+          .eq('tenant_id', tenantId)
           .eq('numero', term)
           .neq('estado', 'ANULADA')
           .maybeSingle();
@@ -177,6 +184,7 @@ const CartaRutaPage = ({ extraData }) => {
         const { data: clientesByDoc } = await supabase
           .from('clientes')
           .select('id')
+          .eq('tenant_id', tenantId)
           .or(buildIlikeOr('rnc', documentVariants))
           .limit(25);
 
@@ -185,6 +193,7 @@ const CartaRutaPage = ({ extraData }) => {
           const { data: facturasByDoc } = await supabase
             .from('facturas')
             .select('*, clientes(*), facturas_detalle(*, productos(*))')
+            .eq('tenant_id', tenantId)
             .in('cliente_id', clienteIds)
             .neq('estado', 'ANULADA')
             .order('fecha', { ascending: false })
@@ -194,7 +203,7 @@ const CartaRutaPage = ({ extraData }) => {
       }
 
       // 3) Buscar en solicitudes por # solicitud o chasis
-      let solQuery = supabase.from('solicitudes_compras').select('*, clientes(nombre, rnc)');
+      let solQuery = supabase.from('solicitudes_compras').select('*, clientes(nombre, rnc)').eq('tenant_id', tenantId);
       if (isDocumentLike) {
         const docFilters = [
           buildIlikeOr('cliente_rnc', documentVariants),

@@ -833,22 +833,25 @@ const SolicitudesComprasPage = () => {
   const { activePanel, openPanel } = usePanels();
 
   const fetchData = useCallback(async () => {
+    if (!tenantId) { setSolicitudes([]); setClientes([]); setVendedores([]); setLoading(false); return; }
     setLoading(true);
     const [solRes, cliRes, venRes] = await Promise.all([
       supabase
         .from('solicitudes_compras')
         .select('*')
+        // (28/11/2026) Solo la empresa activa: RLS deja al superadmin ver todas.
+        .eq('tenant_id', tenantId)
         .in('estado', ['Pendiente', 'C/RUTA'])
         .order('fecha', { ascending: false }),
-      supabase.from('clientes').select('*').eq('activo', true),
-      supabase.from('vendedores').select('id, nombre').eq('activo', true).order('nombre'),
+      supabase.from('clientes').select('*').eq('tenant_id', tenantId).eq('activo', true),
+      supabase.from('vendedores').select('id, nombre').eq('tenant_id', tenantId).eq('activo', true).order('nombre'),
     ]);
     if (solRes.error) toast({ variant: 'destructive', title: 'Error', description: 'No se pudieron cargar las solicitudes.' });
     else setSolicitudes(solRes.data);
     setClientes(cliRes.data || []);
     setVendedores(venRes.data || []);
     setLoading(false);
-  }, [toast]);
+  }, [toast, tenantId]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 

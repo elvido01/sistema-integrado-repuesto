@@ -376,7 +376,7 @@
     "src/pages/ReciboPagoFinancieraPage.jsx": "89ab565477cf48ea",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
-    "src/pages/SolicitudesComprasPage.jsx": "df1e84e13153f69d",
+    "src/pages/SolicitudesComprasPage.jsx": "6d275e5a377ac1d4",
     "src/pages/VentasPage.jsx": "a384c4a826551a59",
     "src/pages/gps/GpsFinancingPage.jsx": "aafaa511e2938686",
     "src/repositories/compras/ordenesCompraRepository.js": "49a433f44e6b6ec6",
@@ -495,13 +495,6 @@
     "sql/motoprestamos_caminero_morla_solicitudes_compras.sql": "65aa94cf847cd0dc"
   },
   "historial": [
-    {
-      "fecha": "2026-11-12",
-      "nota": "code-review high: DGII recogida en produccion; 10 hallazgos: se esconde con CSS (no desmonta runners), barra arriba de la guia, botones de prueba (XML/Enviar/Firmar) ocultos en produccion, ambiente local + modo fiscal, sin cert no recoge, reset por empresa, aria-expanded y flex-wrap",
-      "archivos": [
-        "src/components/configuracion/DgiiCertificadoUploader.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-12",
       "nota": "code-review high: sello de la empresa; 10 hallazgos, arreglados: sello en consulta aparte (no tumba config si falta columna), no se borra el sello viejo antes de guardar, refresco de sesion al guardar, sello tambien en factura dealer, impresion espera imagenes (4s max), sello achicado a 600px, SQL al git; aceptado: limpieza de fondo puede aclarar sellos muy palidos; duplicacion de subida firma/sello pendiente",
@@ -1039,6 +1032,13 @@
         "sql/motoprestamos_caminero_morla_financiera.sql",
         "sql/motoprestamos_caminero_morla_nombre.sql",
         "sql/motoprestamos_caminero_morla_solicitudes_compras.sql"
+      ]
+    },
+    {
+      "fecha": "2026-11-28",
+      "nota": "code-review high: Carta de Ruta y Solicitudes de Compras filtradas por empresa activa (superadmin veia todas); 2 importantes corregidos (spinner sin empresa, busqueda sin empresa) + vendedores por empresa",
+      "archivos": [
+        "src/pages/SolicitudesComprasPage.jsx"
       ]
     }
   ]
