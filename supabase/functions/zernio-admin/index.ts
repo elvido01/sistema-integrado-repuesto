@@ -13,6 +13,8 @@
 //                                       → enlace de Meta para conectar un
 //                                         número (coexistencia: sigue en la
 //                                         app WhatsApp Business del teléfono)
+//   { accion: 'conectar_tiktok', profileId? }  (29/11/2026)
+//                                       → enlace de TikTok (cuenta Business) para los DM
 //   { accion: 'vincular', zernio_account_id, tenant_id }
 //                                       → liga la cuenta a la empresa
 //                                         (zernio_cuentas) y la añade al webhook
@@ -50,6 +52,7 @@ Deno.serve(async (req: Request) => {
   try {
     if (body.accion === 'estado') return json({ ok: true, ...(await estado(admin)) });
     if (body.accion === 'conectar_whatsapp') return json(await conectarWhatsapp(admin, body));
+    if (body.accion === 'conectar_tiktok') return json(await conectarTiktok(admin, body));
     if (body.accion === 'vincular') return json(await vincular(admin, body));
     if (body.accion === 'sincronizar_webhook') return json(await sincronizarWebhook(admin));
     return json({ ok: false, error: 'accion desconocida' }, 400);
@@ -113,6 +116,27 @@ async function estado(admin: any) {
   };
 }
 
+// El perfil de Zernio de las cuentas que ya están ligadas (Repuestos Morla).
+async function perfilLigado(admin: any) {
+  const { lista } = await cuentasZernio();
+  const { data: ligadas } = await admin.from('zernio_cuentas').select('zernio_account_id').eq('activo', true);
+  const ids = new Set((ligadas || []).map((l: any) => l.zernio_account_id));
+  return lista.find((c: any) => ids.has(c.id) && c.profileId)?.profileId || '';
+}
+
+// (29/11/2026) TikTok: los DM exigen la conexión por la app Business de TikTok
+// (Zernio la usa al conectar desde aquí); cuenta Business, fuera de UE/UK/CH.
+async function conectarTiktok(admin: any, body: any) {
+  const profileId = String(body.profileId || '') || await perfilLigado(admin);
+  if (!profileId) return { ok: false, error: 'No sé en qué perfil de Zernio conectarlo: pasa profileId' };
+  const q = new URLSearchParams({ profileId, redirect_url: 'https://motoflow.com.do/' });
+  const r = await zernio(`/connect/tiktok?${q.toString()}`);
+  if (!r.ok) return { ok: false, error: `Zernio ${r.status}: ${JSON.stringify(r.body).slice(0, 300)}`, status: r.status };
+  const url = r.body?.authUrl || r.body?.url;
+  if (!url) return { ok: false, error: `Zernio no devolvió el enlace: ${JSON.stringify(r.body).slice(0, 300)}` };
+  return { ok: true, authUrl: url, profileId };
+}
+
 async function conectarWhatsapp(admin: any, body: any) {
   let profileId = String(body.profileId || '');
   if (!profileId) {
@@ -150,7 +174,7 @@ async function vincular(admin: any, body: any) {
   const { lista } = await cuentasZernio();
   const c = lista.find((x: any) => x.id === id);
   if (!c) return { ok: false, error: 'Esa cuenta no está en Zernio' };
-  if (!['whatsapp', 'instagram', 'facebook'].includes(c.platform)) return { ok: false, error: `Red ${c.platform} no soportada todavía` };
+  if (!['whatsapp', 'instagram', 'facebook', 'tiktok'].includes(c.platform)) return { ok: false, error: `Red ${c.platform} no soportada todavía` };
 
   // Nunca mover una cuenta de una empresa a otra desde aquí.
   const { data: previa, error: ep } = await admin.from('zernio_cuentas').select('tenant_id').eq('zernio_account_id', id).maybeSingle();

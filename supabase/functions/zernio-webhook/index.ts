@@ -19,8 +19,10 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 // coexistencia (sigue en la app WhatsApp Business). Lo que se manda desde el
 // teléfono llega como message.sent y queda como respuesta de una persona: el
 // agente no se mete.
-const PLATAFORMAS = new Set(['instagram', 'facebook', 'whatsapp']);
-const NOMBRE_RED: Record<string, string> = { instagram: 'Instagram', facebook: 'Messenger', whatsapp: 'WhatsApp' };
+// (29/11/2026) + TikTok (DM de una cuenta Business): solo se contesta a quien
+// escribe primero, hasta 10 mensajes en 48 h.
+const PLATAFORMAS = new Set(['instagram', 'facebook', 'whatsapp', 'tiktok']);
+const NOMBRE_RED: Record<string, string> = { instagram: 'Instagram', facebook: 'Messenger', whatsapp: 'WhatsApp', tiktok: 'TikTok' };
 
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return new Response('method', { status: 405 });
@@ -100,7 +102,7 @@ async function guardar(supabase: any, ev: any) {
   const texto = String(msg.text ?? msg.message ?? '').trim();
   const adj = Array.isArray(msg.attachments) ? msg.attachments[0] : null;
   const tipoAdj = adj ? String(adj.type || adj.originalType || 'file').toLowerCase() : null;
-  const etiquetaAdj = adj ? ({ image: '📎 Imagen', video: '📎 Video', audio: '📎 Audio' }[tipoAdj] || '📎 Archivo') : '';
+  const etiquetaAdj = adj ? ({ image: '📎 Imagen', video: '📎 Video', audio: '📎 Audio', share: '📎 Video compartido' }[tipoAdj] || '📎 Archivo') : '';
   if (!texto && !adj) return { ignorado: 'vacío' };
   // (28/11/2026) El remitente solo cuenta en lo que ENTRA: en un message.sent
   // es la tienda, y renombraba al cliente con el nombre del negocio.
@@ -192,7 +194,9 @@ async function guardar(supabase: any, ev: any) {
       .eq('tenant_id', cuenta.tenant_id).eq('platform', platform).eq('external_message_id', idMensaje).maybeSingle();
     nuevoId = previo?.id;
   }
-  if (entrante && nuevoId) {
+  // (29/11/2026) TikTok/Meta "standby": otra app maneja ese hilo; el agente no se mete.
+  const enEspera = msg.metadata?.standby === true;
+  if (entrante && nuevoId && !enEspera) {
     // (28/11/2026) Nota de voz: se transcribe DESPUÉS de contestarle a Zernio y
     // solo entonces se despierta al agente, que ya la lee como texto ("🎤 …").
     // Si la transcripción falla, el agente igual se despierta y la escala.

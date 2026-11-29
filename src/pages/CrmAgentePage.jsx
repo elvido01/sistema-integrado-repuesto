@@ -22,7 +22,7 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 // (28/11/2026) Solo superadmin: las redes conectadas por Zernio (función
 // zernio-admin, que usa la llave guardada en Supabase). Aquí se conecta el
 // WhatsApp de la tienda (coexistencia) y se liga cada cuenta a su empresa.
-const RED_NOMBRE = { whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Messenger' };
+const RED_NOMBRE = { whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Messenger', tiktok: 'TikTok' };
 function RedesZernio({ tenantId }) {
   const { toast } = useToast();
   const [st, setSt] = useState(null);
@@ -38,13 +38,15 @@ function RedesZernio({ tenantId }) {
     setCargando(false);
   }, [toast]);
   useEffect(() => { cargar(); }, [cargar]);
-  const conectar = async () => {
-    setTrabajando('conectar');
+  const conectar = async (red = 'whatsapp') => {
+    setTrabajando(`conectar_${red}`);
     try {
-      const r = await invocarConSesion('zernio-admin', { accion: 'conectar_whatsapp' });
+      const r = await invocarConSesion('zernio-admin', { accion: red === 'tiktok' ? 'conectar_tiktok' : 'conectar_whatsapp' });
       if (!r?.ok) throw new Error(r?.error || 'Sin enlace');
       window.open(r.authUrl, '_blank', 'noopener');
-      toast({ title: 'Se abrió Meta', description: 'Entra con la cuenta de Facebook del negocio, escoge el número y escanea el QR con WhatsApp Business. Al terminar vuelve aquí y pulsa Actualizar.', duration: 12000 });
+      toast(red === 'tiktok'
+        ? { title: 'Se abrió TikTok', description: 'Entra con la cuenta del negocio (tiene que ser cuenta de empresa/Business) y acepta TODOS los permisos, también los de mensajes. Al terminar vuelve aquí, pulsa Actualizar y liga la cuenta.', duration: 12000 }
+        : { title: 'Se abrió Meta', description: 'Entra con la cuenta de Facebook del negocio, escoge el número y escanea el QR con WhatsApp Business. Al terminar vuelve aquí y pulsa Actualizar.', duration: 12000 });
     } catch (e) { toast({ variant: 'destructive', title: 'No se pudo abrir la conexión', description: e.message, duration: 10000 }); }
     setTrabajando('');
   };
@@ -76,10 +78,11 @@ function RedesZernio({ tenantId }) {
         <h2 className="font-semibold text-slate-800 flex items-center gap-2"><Link2 className="w-4 h-4" />Redes conectadas por Zernio <span className="text-[10px] font-normal text-slate-400">(solo superadmin)</span></h2>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={cargar} disabled={cargando}><RefreshCw className={`w-4 h-4 mr-1 ${cargando ? 'animate-spin' : ''}`} />Actualizar</Button>
-          <Button size="sm" onClick={conectar} disabled={!!trabajando}>{trabajando === 'conectar' ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Smartphone className="w-4 h-4 mr-1" />}Conectar WhatsApp</Button>
+          <Button size="sm" onClick={() => conectar('whatsapp')} disabled={!!trabajando}>{trabajando === 'conectar_whatsapp' ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Smartphone className="w-4 h-4 mr-1" />}Conectar WhatsApp</Button>
+          <Button size="sm" variant="outline" onClick={() => conectar('tiktok')} disabled={!!trabajando}>{trabajando === 'conectar_tiktok' ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Link2 className="w-4 h-4 mr-1" />}Conectar TikTok</Button>
         </div>
       </div>
-      <p className="text-[11px] text-slate-500">El número sigue funcionando en la app WhatsApp Business del teléfono (coexistencia). Al conectarlo, lígalo a la empresa en esta lista para que sus mensajes entren.</p>
+      <p className="text-[11px] text-slate-500">El número sigue funcionando en la app WhatsApp Business del teléfono (coexistencia). TikTok: cuenta de empresa; solo se contesta a quien escribe primero, hasta 10 mensajes en 48 h. Al conectar una cuenta, lígala a la empresa en esta lista para que sus mensajes entren.</p>
       {faltan.length > 0 && (
         <div className="text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded p-2 flex items-center justify-between gap-2">
           <span>{faltan.length} cuenta(s) ligada(s) que el webhook no está escuchando: sus mensajes no entran.</span>
@@ -95,7 +98,7 @@ function RedesZernio({ tenantId }) {
               <td>{c.nombre || '—'}{c.telefono ? <span className="text-slate-500"> · {c.telefono}</span> : null}{!c.activo ? <span className="text-red-600"> · desconectada</span> : null}</td>
               <td>{c.ligada ? c.ligada.empresa : <span className="text-amber-700">sin ligar</span>}</td>
               <td>{enWebhook.has(c.id) ? <span className="text-green-700">escucha</span> : <span className="text-slate-400">no</span>}</td>
-              <td className="text-right">{!c.ligada && ['whatsapp', 'instagram', 'facebook'].includes(c.platform) && (
+              <td className="text-right">{!c.ligada && ['whatsapp', 'instagram', 'facebook', 'tiktok'].includes(c.platform) && (
                 <Button size="sm" variant="outline" className="h-7" disabled={!!trabajando} onClick={() => vincular(c)}>{trabajando === c.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Ligar a esta empresa'}</Button>
               )}</td>
             </tr>
@@ -113,7 +116,7 @@ const MODOS = [
   { id: 'auto_limitado', titulo: 'Automático limitado', texto: 'Contesta solo precio, existencia, horario, ubicación, envío y saludos. Lo demás lo pasa a una persona.' },
   { id: 'auto', titulo: 'Automático', texto: 'Contesta todo lo que sea seguro. Reclamos, rebajas, pagos y lo que no sabe los pasa a una persona.' },
 ];
-const CANALES = [{ id: 'whatsapp', nombre: 'WhatsApp' }, { id: 'instagram', nombre: 'Instagram' }, { id: 'facebook', nombre: 'Messenger' }];
+const CANALES = [{ id: 'whatsapp', nombre: 'WhatsApp' }, { id: 'instagram', nombre: 'Instagram' }, { id: 'facebook', nombre: 'Messenger' }, { id: 'tiktok', nombre: 'TikTok' }];
 
 // (28/11/2026) Conversaciones PRIVADAS: el agente no las toca y por WhatsApp
 // ni siquiera entran a MotoFlow (familia, proveedores, amigos). Es la misma

@@ -70,7 +70,8 @@ export default function AvisosScreen() {
         ]);
         return;
       }
-      await Linking.openURL(BANDEJA_META);
+      // (29/11/2026) TikTok: la bandeja de mensajes (abre la app si está instalada).
+      await Linking.openURL(a.platform === 'tiktok' ? 'https://www.tiktok.com/messages' : BANDEJA_META);
     } catch {
       Alert.alert('No se pudo abrir', `Abre ${NOMBRE_RED[a.platform || ''] || 'la app'} y busca a ${nombre}.`);
     }

@@ -113,6 +113,13 @@ async function dispatchMessage(supabase: any, tenantId: string, messageId: strin
     if (porZernio) return porZernio;
     return dispatchWhatsAppOficial(supabase, tenantId, message, userId);
   }
+  // (29/11/2026) TikTok: solo por Zernio (la conversación tiene que haber entrado
+  // por zernio-webhook). Lo que vino por el espejo de la extensión no se puede enviar.
+  if (message.platform === 'tiktok') {
+    const porZernio = await dispatchWhatsAppZernio(supabase, tenantId, message, userId);
+    if (porZernio) return porZernio;
+    return failMessage(supabase, message, 'tiktok_sin_zernio');
+  }
   if (!META_PLATFORMS.has(message.platform)) return failMessage(supabase, message, 'canal_no_meta');
   if (!SUPPORTED_TYPES.has(message.message_type)) return failMessage(supabase, message, 'tipo_no_soportado');
 
@@ -271,8 +278,8 @@ async function dispatchMessage(supabase: any, tenantId: string, messageId: strin
 // Fuera de las 24 h del último mensaje del cliente Meta lo rechaza (131047):
 // queda 'failed' con dispatch_error='ventana_24h_cerrada' y la pantalla lo
 // explica. Plantillas: pendiente.
-// WhatsApp por Zernio: solo si la conversación ya tiene su id de Zernio (entró
-// por zernio-webhook). Devuelve null si no aplica, para seguir por el oficial.
+// WhatsApp (y TikTok, 29/11) por Zernio: solo si la conversación ya tiene su id de
+// Zernio (entró por zernio-webhook). Devuelve null si no aplica, para seguir por el oficial.
 async function dispatchWhatsAppZernio(supabase: any, tenantId: string, message: any, userId: string) {
   if (!hayZernio()) return null;
   const { data: conv } = await supabase.from('sales_conversations')
@@ -301,6 +308,10 @@ async function dispatchWhatsAppZernio(supabase: any, tenantId: string, message: 
   const b: any = z.body || {};
   const codigos = [b.code, b.errorCode, b.error?.code, b.platformError?.code, b.platformError?.subcode].map((x) => String(x ?? ''));
   const cerrada = codigos.some((c) => c === '131047' || c === 'TEMPLATE_REQUIRED');
+  if (message.platform === 'tiktok') {
+    // TikTok: hasta 10 mensajes en las 48 h después del último del cliente.
+    return failMessage(supabase, message, 'zernio_tiktok', { zernio: { status: z.status, body: z.body }, nota: 'TikTok solo deja contestar 10 mensajes en las 48 h después del último del cliente' });
+  }
   return failMessage(supabase, message, cerrada ? 'ventana_24h_whatsapp' : 'zernio_whatsapp', { zernio: { status: z.status, body: z.body } });
 }
 
