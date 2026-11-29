@@ -206,6 +206,15 @@ async function guardar(supabase: any, ev: any) {
       await despertarAgente(supabase, cuenta.tenant_id, conversacionId, nuevoId);
     }
   }
+  // (29/11/2026) El audio que manda la TIENDA (el dueño contesta de voz desde el
+  // teléfono) también se transcribe: es lo que aprende Hermes. No despierta al agente.
+  const salienteId = !entrante ? guardados?.[0]?.id : null;
+  if (salienteId && tipoAdj === 'audio' && !texto && adj?.url) {
+    const tarea = transcribirAudio(supabase, cuenta.tenant_id, conversacionId, salienteId, String(adj.url), etiquetaAdj)
+      .catch((e) => console.warn('[zernio-webhook] audio de la tienda', e?.message || e));
+    // @ts-ignore EdgeRuntime existe en Supabase
+    try { EdgeRuntime.waitUntil(tarea); } catch { await tarea; }
+  }
 
   if (entrante) {
     await supabase.from('sales_notifications').insert({

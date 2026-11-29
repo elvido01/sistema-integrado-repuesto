@@ -254,4 +254,23 @@ export const TOOLS = [
     rpc: 'mcp_verificar_entidad',
     args: (a) => ({ p_tipo: String(a.tipo || ''), p_id: String(a.id || '') }),
   },
+  {
+    // (29/11/2026) Repuestos Morla y MotoPréstamos Caminero Morla comparten
+    // WhatsApp: el agente también contesta por las motocicletas a la venta.
+    name: 'motos_disponibles',
+    description:
+      'Motocicletas A LA VENTA (de la empresa de motos del grupo): modelo, color, año y PRECIO DE CONTADO, solo las que hay. ' +
+      'Devuelve tambien las condiciones de financiamiento (inicial, cuotas, requisitos) si la empresa las escribio. ' +
+      'Usala cuando el cliente quiere COMPRAR una moto o pregunta precio, inicial, cuotas o financiamiento de una moto. ' +
+      'NO es para repuestos (para piezas usa buscar_piezas).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        texto: { type: 'string', description: 'Opcional. Marca, modelo o color que pide. Ej: "navi", "honda blanca". Vacio = todas las disponibles' },
+        limite: { type: 'integer', description: 'Cuantas motos devolver (1-25, por defecto 10)' },
+      },
+    },
+    rpc: 'mcp_motos_disponibles',
+    args: (a) => ({ p_texto: a.texto ? String(a.texto) : null, p_limite: a.limite ?? 10 }),
+  },
 ];

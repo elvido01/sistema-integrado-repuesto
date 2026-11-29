@@ -33,7 +33,9 @@ const ESPERA_MS = 12_000;
 // Lo que el modo limitado contesta solo. Todo lo demás va a una persona.
 const SEGURAS_LIMITADO = new Set(['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo']);
 // Lo que NUNCA contesta solo, en ningún modo.
-const SIEMPRE_PERSONA = new Set(['reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona']);
+// (29/11/2026) 'moto': venta de motocicletas (MotoPréstamos Caminero Morla). Por
+// ahora el agente redacta y la decide una persona: así aprende de lo que contesta.
+const SIEMPRE_PERSONA = new Set(['reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'moto']);
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -203,7 +205,7 @@ const ESQUEMA = {
     type: 'object', additionalProperties: false,
     required: ['intencion', 'seguro', 'motivo'],
     properties: {
-      intencion: { type: 'string', enum: ['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'duda_tecnica', 'otro'] },
+      intencion: { type: 'string', enum: ['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'duda_tecnica', 'moto', 'otro'] },
       seguro: { type: 'boolean' },
       motivo: { type: 'string' },
     },
@@ -246,7 +248,8 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     '- horario, ubicacion, envio, saludo (solo saluda o da las gracias).',
     '- reclamo: queja, garantía, devolución, pieza mala. - negociacion: pide rebaja, descuento o precio especial.',
     '- pago_financiamiento: formas de pago, cuotas, crédito, transferencias. - pide_persona: quiere hablar con alguien.',
-    '- duda_tecnica: cómo instalar, compatibilidad dudosa, diagnóstico. - otro.',
+    '- duda_tecnica: cómo instalar, compatibilidad dudosa, diagnóstico.',
+    '- moto: quiere COMPRAR una motocicleta (no una pieza): precio de una moto, inicial, cuotas, financiamiento o requisitos para sacarla. - otro.',
     'seguro = true SOLO si la respuesta contesta de verdad lo que pidió, no promete nada que la tienda no haya confirmado,',
     'no inventa precios ni existencias (deben venir de las consultas al sistema), y no inventa horarios, direcciones ni condiciones.',
     'Horario, dirección, teléfono, envíos y formas de pago son VERDADEROS si coinciden con los DATOS DE LA TIENDA que se te dan: eso no es inventar.',
@@ -292,7 +295,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
 const etiqueta = (i: string) => ({
   precio: 'Precio', existencia: 'Existencia', horario: 'Horario', ubicacion: 'Ubicación', envio: 'Envío', saludo: 'Saludo',
   reclamo: 'Reclamo', negociacion: 'Pide rebaja', pago_financiamiento: 'Pago o financiamiento', pide_persona: 'Pide hablar con una persona',
-  duda_tecnica: 'Duda técnica', otro: 'Otra cosa', foto_o_audio: 'Foto o audio',
+  duda_tecnica: 'Duda técnica', moto: 'Venta de moto', otro: 'Otra cosa', foto_o_audio: 'Foto o audio',
 }[i] || i);
 
 function resumenHerramientas(h: any[]) {

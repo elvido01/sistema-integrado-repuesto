@@ -340,6 +340,11 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     ] : []),
     '19. Horario, dias de apertura y formas de pago: usa SOLO la INFORMACION DE LA TIENDA.',
     '   Si no aparece ahi, escribe "deja que te confirmo" y nada mas. Nunca inventes un horario.',
+    // (29/11/2026) Repuestos Morla y MotoPréstamos Caminero Morla comparten WhatsApp.
+    '20. Si quiere COMPRAR una motocicleta (no una pieza), usa motos_disponibles: dale el',
+    '   modelo y el precio de contado de lo que hay. Inicial, cuotas y requisitos: SOLO los',
+    '   que trae "financiamiento"; si no hay condiciones escritas, di que se las confirmas.',
+    '   Nunca calcules cuotas por tu cuenta. Pregunta si la quiere de contado o financiada.',
     // (24/11/2026) Lo que el dueño aprobó en "Lo que aprende Hermes" (Sales
     // Hub): lecciones del juez del modo sombra o reglas que escribió él.
     // Mandan sobre los ejemplos; las reglas 1, 4 y 5 (no inventar precios ni
