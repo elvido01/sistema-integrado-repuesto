@@ -107,7 +107,8 @@ export const generatePagoSuplidorPDF = (pago, suplidor, detalles, formasPago, em
     const paymentRows = formasPago.map(f => [
         String(f.forma || '').toUpperCase(),
         f.referencia || '---',
-        formatCurrency(f.monto)
+        // El monto va en pesos: junto a "dólares" hay que decirlo.
+        /d[oó]lares/i.test(f.forma || '') ? `RD$ ${formatCurrency(f.monto)}` : formatCurrency(f.monto)
     ]);
 
     autoTable(doc, {

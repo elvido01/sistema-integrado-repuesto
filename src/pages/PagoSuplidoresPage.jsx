@@ -17,7 +17,7 @@ import { generatePagoSuplidorPDF } from '@/components/common/PDFGenerator';
 import { printPagoSuplidorPOS } from '@/lib/printPOS';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import CuentaBancariaSelect from '@/components/bancos/CuentaBancariaSelect';
-import { salidaParaLaCuenta, hayQuePreguntarCuenta } from '@/lib/saleDeLaCuenta';
+import { formasParaGuardar, salidaParaLaCuenta, hayQuePreguntarCuenta } from '@/lib/saleDeLaCuenta';
 import CorregirFormaPagoModal from '@/components/suplidores/CorregirFormaPagoModal';
 import { fmtMontoInput, parseMontoInput } from '@/lib/numberFormat';
 
@@ -332,10 +332,10 @@ const PagoSuplidoresPage = () => {
       suplidor_id: pago.suplidorId,
       total_pagado: totalAbonos,
       concepto: 'Pago a suplidor',
-      formas_pago: formasFinales,
+      formas_pago: formasParaGuardar(formasFinales, cuentaPago),
       // Pago en dólares: tasa de HOY y total en US$ (la diferencia cambiaria
       // la calcula y guarda el RPC contra la tasa de cada compra)
-      tasa_cambio: totalAbonosUsd > 0 ? tasa : null,
+      tasa_cambio: totalAbonosUsd > 0 || cuentaPago?.moneda === 'USD' ? tasa : null,
       total_usd: totalAbonosUsd > 0 ? toMoney(totalAbonosUsd) : null,
     };
 
@@ -374,11 +374,14 @@ const PagoSuplidoresPage = () => {
       // dejarle el saldo inventado. Y el efectivo cuenta como salida cuando
       // la cuenta es en divisa: ver src/lib/saleDeLaCuenta.js.
       const { monto: montoCuenta } = salidaParaLaCuenta(formasFinales, cuentaPago, tasa);
+      let movFallo = null;
       if (cuentaPagoId && montoCuenta > 0) {
         const ref = formasFinales.find(f => f.forma === 'Transferencia' || f.forma === 'Cheque')?.referencia || String(data || '');
         // RPC COMPARTIDO: la cuenta puede ser la de la financiera vinculada
         // (ej. Caminero paga desde la 004 de MotoPréstamos).
-        supabase.rpc('registrar_movimiento_bancario_compartido', {
+        // Se espera: los dólares en mano no los resta el cierre, este movimiento es
+        // lo único que los baja. Si falla se dice; el pago ya quedó grabado.
+        const { error: eMov } = await supabase.rpc('registrar_movimiento_bancario_compartido', {
           p_cuenta_id: cuentaPagoId, p_tipo: 'SALIDA', p_monto: montoCuenta,
           p_concepto: `Pago suplidor ${pago.suplidorNombre || ''} (${data || ''})`.trim(),
           // Con origen_id el movimiento queda atado al pago: el indice unico
@@ -386,7 +389,8 @@ const PagoSuplidoresPage = () => {
           // guardado, asi que un doble clic no saca el dinero dos veces.
           p_referencia: ref, p_origen_tipo: 'pago_suplidor',
           p_origen_id: pagoRow?.id ?? null, p_fecha: null,
-        }).then(() => {}, () => {});
+        });
+        if (eMov) movFallo = eMov.message;
       }
 
       // >>> QUE EL DINERO LLEGUE A LA OTRA EMPRESA <<<
@@ -469,6 +473,11 @@ const PagoSuplidoresPage = () => {
         toast({ title: 'Éxito', description: `Pago ${data} guardado correctamente.` });
       }
 
+      // El último: solo cabe un aviso a la vez y este no se puede perder.
+      if (movFallo) {
+        toast({ variant: 'destructive', duration: 15000, title: 'El pago se grabó, pero la cuenta NO bajó', description: `Pago ${data}: arréglalo en «Corregir forma de pago». (${movFallo})` });
+      }
+
       if (pago.imprimir) {
         const enrichedDetalles = detallesData.map(d => {
           const original = compras.find(c => c.id === d.compra_id);
@@ -480,7 +489,7 @@ const PagoSuplidoresPage = () => {
             { ...pagoData, numero: data },
             pago.suplidorNombre,
             enrichedDetalles,
-            formasFinales,
+            pagoData.formas_pago,
             empresa
           );
         } else {
@@ -488,7 +497,7 @@ const PagoSuplidoresPage = () => {
             { ...pagoData, numero: data },
             pago.suplidorNombre,
             enrichedDetalles,
-            formasFinales,
+            pagoData.formas_pago,
             paperSize
           );
         }

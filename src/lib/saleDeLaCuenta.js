@@ -19,6 +19,29 @@
 
 const POR_BANCO = (forma) => forma === 'Transferencia' || forma === 'Cheque';
 
+// (30/11/2026) Cómo se GUARDA el efectivo que salió de la caja en dólares. Con
+// la forma "Efectivo" el cierre (que es en pesos) y la caja del día lo restaban
+// además de la caja en dólares: se contaba dos veces (PS-000026 y PS-000032 de
+// Caminero). Los pagos viejos no se tocan. No lleva la palabra "efectivo" a
+// propósito: es lo que buscan el cierre y la caja de hoy del panel (el EXCEDENTE
+// no: ese resta todos los pagos sin mirar la forma).
+export const DOLARES_EN_MANO = 'Dólares en mano';
+const enMano = (forma) => forma === 'Efectivo' || forma === DOLARES_EN_MANO;
+
+// En un pago MIXTO (efectivo + transferencia…) hay una sola cuenta, la del banco:
+// el efectivo es de la gaveta en pesos. Dólares en mano + banco = dos pagos.
+const soloEnMano = (formas) => (formas || []).length > 0 && formas.every((f) => enMano(f?.forma));
+
+/** Las formas como van a la base, sabiendo de qué cuenta salieron. */
+export function formasParaGuardar(formas, cuenta) {
+  const enDivisa = !!cuenta?.moneda && cuenta.moneda !== 'DOP' && soloEnMano(formas);
+  return (formas || []).map((f) => (enMano(f?.forma)
+    ? { ...f, forma: enDivisa ? DOLARES_EN_MANO : 'Efectivo' } : f));
+}
+
+/** Al revés: en pantalla siempre se ve "Efectivo" y la cuenta dice de dónde. */
+export const formaEnPantalla = (forma) => (forma === DOLARES_EN_MANO ? 'Efectivo' : forma);
+
 /**
  * Cuánto de las formas de pago sale de la cuenta elegida, en RD$.
  *
@@ -28,9 +51,9 @@ const POR_BANCO = (forma) => forma === 'Transferencia' || forma === 'Cheque';
  */
 export function montoQueSaleDeLaCuenta(formas, cuenta) {
   if (!cuenta) return 0;
-  const enDivisa = cuenta.moneda && cuenta.moneda !== 'DOP';
+  const enDivisa = cuenta.moneda && cuenta.moneda !== 'DOP' && soloEnMano(formas);
   return (formas || []).reduce((s, f) => {
-    const sale = POR_BANCO(f?.forma) || (enDivisa && f?.forma === 'Efectivo');
+    const sale = POR_BANCO(f?.forma) || (enDivisa && enMano(f?.forma));
     return sale ? s + (Number(f?.monto) || 0) : s;
   }, 0);
 }
@@ -73,5 +96,5 @@ export function abonoDeFactura(factura, monto, tasa) {
  * dólares de por medio: es el caso en que el efectivo tiene una cuenta.
  */
 export function hayQuePreguntarCuenta(formas, hayDolares) {
-  return (formas || []).some((f) => POR_BANCO(f?.forma) || (hayDolares && f?.forma === 'Efectivo'));
+  return (formas || []).some((f) => POR_BANCO(f?.forma) || (hayDolares && enMano(f?.forma)));
 }

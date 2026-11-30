@@ -289,7 +289,7 @@
     "src/components/common/pdf/facturaCartaPDF.js": "9268cebc44ed6364",
     "src/components/common/pdf/facturaPDF.js": "43171a4cdf6579ba",
     "src/components/common/pdf/pagoCompromisoPDF.js": "a72bd506ffd4865d",
-    "src/components/common/pdf/pagoSuplidorPDF.js": "a943bcfbb57b7ea0",
+    "src/components/common/pdf/pagoSuplidorPDF.js": "b04402ad4e3de5f5",
     "src/components/common/pdf/reciboPDF.js": "5f98be62fb5785d5",
     "src/components/common/pdf/reciboPagoFinancieraPDF.js": "2406de5e17bc89cc",
     "src/components/compras/AgenteCambioSuplidor.jsx": "5a6e7b9765ba4f47",
@@ -324,7 +324,7 @@
     "src/components/inventario/SalidaDetalles.jsx": "7ff42c001722ae5c",
     "src/components/inventario/SalidaFooter.jsx": "1ee188fedb993648",
     "src/components/inventario/SalidaHeader.jsx": "4b5f9bee96a9359c",
-    "src/components/suplidores/CorregirFormaPagoModal.jsx": "be996f0907cddd88",
+    "src/components/suplidores/CorregirFormaPagoModal.jsx": "1909625320d6177c",
     "src/components/suscripcion/AdminCuentasBancarias.jsx": "09c92f2d9f3b6262",
     "src/components/suscripcion/AdminPagosReview.jsx": "f544b6f5e6a2f1a6",
     "src/components/suscripcion/PagoTransferenciaModal.jsx": "5c151a306c9eeb05",
@@ -371,7 +371,7 @@
     "src/pages/OrdenCompraPage.jsx": "858956afad6efba2",
     "src/pages/OrdenCompraPage.jsx.bak": "110571cb948515bc",
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
-    "src/pages/PagoSuplidoresPage.jsx": "ce75df509b098944",
+    "src/pages/PagoSuplidoresPage.jsx": "8290321e0af3cc8c",
     "src/pages/ReciboIngresoPage.jsx": "a6cf1133831acff8",
     "src/pages/ReciboPagoFinancieraPage.jsx": "89ab565477cf48ea",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
@@ -496,14 +496,6 @@
     "sql/zernio_cuentas_whatsapp.sql": "5c73cb62857145f0"
   },
   "historial": [
-    {
-      "fecha": "2026-11-13",
-      "nota": "code-review high fase 2 ayudante contable (ReportesDGII + comprobantes de gastos): arreglado lista por fecha de factura, cuadre de montos, doble conteo RNC+NCF, propina col.22, error callado del 606, fecha real, RNC del cliente, HEIC, etiqueta 'va al 606' (entra_606), notas credito/debito fuera, fotos huerfanas",
-      "archivos": [
-        "src/lib/dgiiExport.js",
-        "src/pages/ReportesDGIIPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-13",
       "nota": "code-review high (2 pasadas): 10 + 10 hallazgos; arreglados: paginacion >1000 filas, lotes de documentos_fiscales, respuestas viejas, notas/retencion ISR aparte, por_revisar solo entra_606, gastos ya documentados, avisos aislados por empresa, reposicion sin servicios. Sin tocar: consultas en fila (rendimiento)",
@@ -1038,6 +1030,15 @@
       "nota": "code-review high 30/11: efectivo de caja en pago a suplidores; corregidos 7 hallazgos (cuenta desconocida no es caja, no pisar cuenta escogida, tasa visible en panel, comprobante); quedan 2 pre-existentes: cierre resta el efectivo que salió de la caja en dólares, y pago mixto",
       "archivos": [
         "src/components/bancos/CuentaBancariaSelect.jsx",
+        "src/components/suplidores/CorregirFormaPagoModal.jsx",
+        "src/pages/PagoSuplidoresPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-11-30",
+      "nota": "code-review high 30/11 (2a pasada): dolares en mano; corregidos 8 hallazgos (pago mixto, guardado trabado, movimiento bancario con error visible, RPC normaliza, comprobante, tasa, varias formas). Pre-existente sin tocar: el excedente resta todos los pagos",
+      "archivos": [
+        "src/components/common/pdf/pagoSuplidorPDF.js",
         "src/components/suplidores/CorregirFormaPagoModal.jsx",
         "src/pages/PagoSuplidoresPage.jsx"
       ]

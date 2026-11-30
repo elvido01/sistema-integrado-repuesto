@@ -4,7 +4,7 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  abonoDeFactura, montoQueSaleDeLaCuenta, salidaParaLaCuenta, hayQuePreguntarCuenta,
+  DOLARES_EN_MANO, abonoDeFactura, formaEnPantalla, formasParaGuardar, montoQueSaleDeLaCuenta, salidaParaLaCuenta, hayQuePreguntarCuenta,
 } from '../src/lib/saleDeLaCuenta';
 
 const USD = { moneda: 'USD', banco: 'CAJA CHICA', alias: 'Dólares' };
@@ -60,12 +60,12 @@ describe('un pago mixto reparte bien', () => {
     expect(montoQueSaleDeLaCuenta(formas, DOP)).toBe(100000);
   });
 
-  it('de una caja en dolares sale todo', () => {
+  it('de una cuenta en dolares tambien sale solo la transferencia: el efectivo es de la gaveta', () => {
     const formas = [
       { forma: 'Transferencia', monto: 100000 },
       { forma: 'Efectivo', monto: 50000 },
     ];
-    expect(montoQueSaleDeLaCuenta(formas, USD)).toBe(150000);
+    expect(montoQueSaleDeLaCuenta(formas, USD)).toBe(100000);
   });
 });
 
@@ -80,6 +80,25 @@ describe('cuando hay que preguntar de que cuenta salio', () => {
 
   it('con efectivo y dolares de por medio, si', () => {
     expect(hayQuePreguntarCuenta(efectivo(1), true)).toBe(true);
+  });
+});
+
+// (30/11/2026) El cierre en pesos restaba también el efectivo en dólares.
+describe('dólares en mano', () => {
+  const mixto = [{ forma: 'Transferencia', monto: 1 }, { forma: 'Efectivo', monto: 2 }];
+  it('se marca solo si salió de una cuenta en divisa', () => {
+    expect(formasParaGuardar(efectivo(5), USD)[0].forma).toBe(DOLARES_EN_MANO);
+    expect(formasParaGuardar(mixto, USD)).toEqual(mixto);
+    expect(formasParaGuardar(mixto, DOP)).toEqual(mixto);
+    expect(formasParaGuardar(efectivo(5), null)).toEqual(efectivo(5));
+  });
+  it('corregir a la caja en pesos lo devuelve a Efectivo', () => {
+    expect(formasParaGuardar([{ forma: DOLARES_EN_MANO, monto: 1 }], null)[0].forma).toBe('Efectivo');
+    expect(formaEnPantalla(DOLARES_EN_MANO)).toBe('Efectivo');
+  });
+  it('ni el cierre ni la caja del día lo ven, y la caja en dólares sí baja', () => {
+    expect(DOLARES_EN_MANO.toLowerCase()).not.toContain('efectivo');
+    expect(salidaParaLaCuenta([{ forma: DOLARES_EN_MANO, monto: 6000 }], USD, 60)).toEqual({ monto: 100, faltaTasa: false });
   });
 });
 

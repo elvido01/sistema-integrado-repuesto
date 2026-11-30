@@ -2765,7 +2765,7 @@ export const printPagoSuplidorPOS = (pago, suplidorNombre, detalles, formasPago,
             <tr>
               <td>${(f.forma || '').toUpperCase()}</td>
               <td>${f.referencia || '---'}</td>
-              <td class="text-right num">${formatCurrency(f.monto)}</td>
+              <td class="text-right num">${/d[oó]lares/i.test(f.forma || '') ? 'RD$ ' : ''}${formatCurrency(f.monto)}</td>
             </tr>
           `).join('')}
         </tbody>

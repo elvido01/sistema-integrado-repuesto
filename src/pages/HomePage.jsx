@@ -548,8 +548,9 @@ const HomePage = () => {
         .maybeSingle();
 
       // Si fue transferencia/cheque, restar de la cuenta bancaria.
+      let movFallo = null;
       if (cuenta_bancaria_id) {
-        supabase.rpc('registrar_movimiento_bancario', {
+        const { error: eMov } = await supabase.rpc('registrar_movimiento_bancario', {
           p_cuenta_id: cuenta_bancaria_id, p_tipo: 'SALIDA', p_monto: monto_cuenta,
           p_concepto: `Pago suplidor ${c.suplidor_nombre || c.proveedores?.nombre || ''} — ${c.numero || c.referencia || ''}`.trim(),
           p_referencia: referencia_pago || String(data || ''),
@@ -557,7 +558,8 @@ const HomePage = () => {
           // (tenant, origen_tipo, origen_id) hace idempotente el guardado: un
           // doble clic ya no saca el dinero del banco dos veces. Iba en null.
           p_origen_tipo: 'pago_suplidor', p_origen_id: pagoRow?.id ?? null, p_fecha: null,
-        }).then(() => {}, () => {});
+        });
+        if (eMov) movFallo = eMov.message;
       }
 
       // La tasa usada queda como la del día (igual que Pago a Suplidores).
@@ -624,6 +626,10 @@ const HomePage = () => {
           title: "Pago a suplidor registrado",
           description: `Pago ${data} aplicado a factura ${c.numero || c.referencia} (${forma_pago}).`,
         });
+      }
+
+      if (movFallo) {
+        toast({ variant: 'destructive', duration: 15000, title: 'El pago se grabó, pero la cuenta NO bajó', description: `Pago ${data}: arréglalo en Pago a Suplidores → Corregir forma de pago. (${movFallo})` });
       }
 
       // Comprobante de pago a suplidor (PDF o ticket POS según configuración).

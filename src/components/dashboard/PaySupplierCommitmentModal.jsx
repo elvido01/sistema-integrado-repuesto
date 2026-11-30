@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Wallet, ArrowDownToLine, FileCheck } from 'lucide-react';
 import CuentaBancariaSelect from '@/components/bancos/CuentaBancariaSelect';
-import { abonoDeFactura, salidaParaLaCuenta } from '@/lib/saleDeLaCuenta';
+import { abonoDeFactura, formasParaGuardar, salidaParaLaCuenta } from '@/lib/saleDeLaCuenta';
 
 const FORMAS_PAGO = [
   { value: 'Efectivo', label: 'Efectivo de caja', icon: Wallet, requiereRef: false },
@@ -68,7 +68,7 @@ const PaySupplierCommitmentModal = ({ isOpen, onClose, commitment, onConfirm }) 
     setSubmitting(true);
     try {
       await onConfirm({
-        forma_pago: formaPago,
+        forma_pago: formasParaGuardar([{ forma: formaPago }], cuentaSel)[0].forma,
         referencia_pago: referencia.trim() || null,
         monto_abonado: Math.min(montoNum, pendiente),
         tasa: esUSD ? tasaNum : null,

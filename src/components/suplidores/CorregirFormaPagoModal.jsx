@@ -28,7 +28,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Loader2, RefreshCw, Wallet } from 'lucide-react';
 import CuentaBancariaSelect from '@/components/bancos/CuentaBancariaSelect';
 import { formatInTimeZone } from '@/lib/dateUtils';
-import { hayQuePreguntarCuenta, salidaParaLaCuenta } from '@/lib/saleDeLaCuenta';
+import { formaEnPantalla, formasParaGuardar, hayQuePreguntarCuenta, salidaParaLaCuenta } from '@/lib/saleDeLaCuenta';
 
 const FORMAS = ['Efectivo', 'Transferencia', 'Cheque', 'Tarjeta'];
 // (2026-08-28) Antes esto era `forma === Transferencia || Cheque` a secas y
@@ -86,6 +86,7 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
   // "Salió de la caja" se escoge a propósito: sin escoger, la cuenta es
   // DESCONOCIDA, y guardarla como caja le devolvía los dólares a la caja en US$.
   const [enCaja, setEnCaja] = useState(false);
+  const [vez, setVez] = useState(0); // cada pago abierto vuelve a leer su cuenta
   const tocado = useRef(false); // ya se movió algo: no completar la cuenta vieja encima
   const [guardando, setGuardando] = useState(false);
 
@@ -112,12 +113,13 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
   const elegir = useCallback((p) => {
     setSeleccion(p);
     const arr = Array.isArray(p?.formas_pago) ? p.formas_pago : [];
-    setForma(arr[0]?.forma || 'Efectivo');
+    setForma(formaEnPantalla(arr[0]?.forma) || 'Efectivo');
     setReferencia(arr[0]?.referencia || '');
     setCuentaId(p?.cuenta_id || null);
     setCuentaSel(null);
     setEnCaja(false);
     tocado.current = false;
+    setVez((v) => v + 1);
   }, []);
 
   useEffect(() => {
@@ -146,6 +148,13 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
       toast({ variant: 'destructive', title: 'Falta de dónde salió', description: forma === 'Efectivo' ? 'Escoge si el efectivo salió de la caja en pesos o de una caja en dólares.' : 'Dime de qué cuenta salió el dinero.' });
       return;
     }
+    // Con cuenta puesta hace falta saber su moneda (la lista puede estar cargando).
+    if (forma === 'Efectivo' && cuentaId && cuentaSel?.id !== cuentaId) {
+      toast({ variant: 'destructive', title: 'Espera un momento', description: 'Se están cargando las cuentas. Si no aparece, escógela otra vez.' });
+      return;
+    }
+    if ((seleccion.formas_pago || []).length > 1
+      && !window.confirm(`Este pago tiene ${seleccion.formas_pago.length} formas. Quedará UNA sola (${forma}) por todo el monto. ¿Seguir?`)) return;
     setGuardando(true);
     try {
       // Una sola forma por el monto completo: es lo que cubre el error que
@@ -160,7 +169,7 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
 
       const { data, error } = await supabase.rpc('corregir_forma_pago_suplidor', {
         p_pago_id: seleccion.id,
-        p_formas_pago: formas,
+        p_formas_pago: formasParaGuardar(formas, cuentaId ? cuentaSel : null),
         // La cuenta va siempre que se haya elegido: el RPC decide si le
         // toca el saldo (una caja en dólares sí, aunque sea efectivo; una
         // cuenta en pesos con efectivo no, que ya lo resta el cierre).
@@ -276,7 +285,7 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
               // Y sin filtro de moneda: con moneda="DOP" la caja en dólares
               // ni salía en la lista, que es justo la que hacía falta para
               // arreglar un pago hecho con billetes verdes.
-              <CuentaBancariaSelect value={cuentaId} onSelect={setCuentaSel}
+              <CuentaBancariaSelect key={vez} value={cuentaId} onSelect={setCuentaSel}
                                     onChange={(id) => { tocado.current = true; setCuentaId(id); setEnCaja(!id); }}
                                     contexto="pago_suplidor"
                                     autoDefault={false}
