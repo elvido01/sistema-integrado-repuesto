@@ -115,6 +115,8 @@ const formatVoiceError = async (err) => {
   return rawMessage || 'No pude consultar el sistema.';
 };
 
+const AVISO_LECTURA = 'No puedo leer la conversación';
+
 export default function JarvisAdminAssistant() {
   const { profile, isSuperAdmin, user, tenantId } = useAuth();
   const { openPanel } = usePanels();
@@ -158,6 +160,19 @@ export default function JarvisAdminAssistant() {
   const [notaCambios, setNotaCambios] = useState('');
   const [lastMessage, setLastMessage] = useState('');
   const [error, setError] = useState('');
+  // (30/11/2026) "No puedo leer la conversación" se quita solo a los 10 s. El
+  // sondeo reintenta cada 4 s: se avisa UNA vez por corte, no en cada intento.
+  const lecturaAvisadaRef = useRef(false);
+  const avisarLectura = (e) => {
+    if (lecturaAvisadaRef.current) return;
+    lecturaAvisadaRef.current = true;
+    setError(`${AVISO_LECTURA}: ${e.message}`);
+  };
+  useEffect(() => {
+    if (!String(error || '').startsWith(AVISO_LECTURA)) return undefined;
+    const t = setTimeout(() => setError((actual) => (actual === error ? '' : actual)), 10000);
+    return () => clearTimeout(t);
+  }, [error]);
   // La sesión se recuerda entre recargas. Sin esto, cada F5 empezaba una
   // conversación nueva: el historial seguía en la base pero sin su
   // identificador no había forma de volver a encontrarlo, y además Jarvis
@@ -349,7 +364,7 @@ export default function JarvisAdminAssistant() {
       if (e) {
         if (/imagen_id/.test(e.message || '')) { sinImagenRef.current = true; return; }
         if (/acciones/.test(e.message || '')) { sinAccionesRef.current = true; return; }
-        setError(`No puedo leer la conversación: ${e.message}`);
+        avisarLectura(e);
         return;
       }
 
@@ -414,9 +429,10 @@ export default function JarvisAdminAssistant() {
           if (/imagen_id/.test(e.message || '')) { sinImagenRef.current = true; return; }
           if (/message_type|media_id/.test(e.message || '')) { sinVozRef.current = true; return; }
           if (/acciones/.test(e.message || '')) { sinAccionesRef.current = true; return; }
-          setError(`No puedo leer la conversación: ${e.message}`);
+          avisarLectura(e);
           return;
         }
+        lecturaAvisadaRef.current = false;   // volvió: un corte nuevo vuelve a avisar
         incorporar(data);
       });
 
