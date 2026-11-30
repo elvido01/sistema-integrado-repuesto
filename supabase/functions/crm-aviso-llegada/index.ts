@@ -33,7 +33,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false, autoRefreshToken: false } });
 
   // Que la plantilla esté lista ANTES de que llegue la primera pieza.
-  await asegurarPlantillas(admin).catch((e) => console.warn('[crm-aviso-llegada] plantilla', e?.message || e));
+  const plantillas = await asegurarPlantillas(admin).catch((e) => [`error: ${String(e?.message || e).slice(0, 200)}`]);
 
   const { data: lista, error } = await admin.rpc('crm_llegadas_tomar', { p_limite: 10 });
   if (error) return json({ ok: false, error: error.message }, 500);
@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
     if (ec) console.error('[crm-aviso-llegada] cerrar', x.solicitud_id, ec.message);
     if (r.ok) enviados += 1;
   }
-  return json({ ok: true, tomados: (lista || []).length, enviados });
+  return json({ ok: true, tomados: (lista || []).length, enviados, plantillas });
 });
 
 async function avisar(admin: any, x: any): Promise<{ ok: boolean; detalle: string }> {
@@ -119,16 +119,19 @@ async function estadoPlantilla(zCuenta: string): Promise<string | null> {
 // (en cualquier estado, también RECHAZADA) no se vuelve a crear.
 async function asegurarPlantillas(admin: any) {
   const { data: cuentas } = await admin.from('zernio_cuentas').select('zernio_account_id, tenant_id').eq('platform', 'whatsapp').eq('activo', true);
+  const salida: string[] = [];
   for (const c of cuentas || []) {
     const { data: cfg } = await admin.from('config_empresa').select('nombre, crm_agente_modo, crm_agente_canales').eq('tenant_id', c.tenant_id).maybeSingle();
     if (!['auto_limitado', 'auto'].includes(cfg?.crm_agente_modo) || !(cfg?.crm_agente_canales || []).includes('whatsapp') || !cfg?.nombre) continue;
-    if (await estadoPlantilla(c.zernio_account_id)) continue;
+    const estado = await estadoPlantilla(c.zernio_account_id);
+    if (estado) { salida.push(estado); continue; }
     const r = await zernio('/whatsapp/templates', { method: 'POST', idempotencia: `${c.zernio_account_id}:${PLANTILLA}`, body: {
       accountId: c.zernio_account_id, name: PLANTILLA, category: 'UTILITY', language: IDIOMA, parameter_format: 'POSITIONAL',
       components: [{ type: 'body',
         text: `Hola, te escribimos de ${limpio(cfg.nombre, 60)}: ya llegó la pieza que nos encargaste: {{1}}. Precio: RD$ {{2}}. Si quieres que te la guardemos, respóndenos por aquí.`,
         example: { body_text: [['FILTRO ACEITE ADDRESS 125', '125']] } }],
     } });
-    if (!r.ok) console.warn('[crm-aviso-llegada] crear plantilla', r.status, JSON.stringify(r.body).slice(0, 300));
+    salida.push(r.ok ? 'creada' : `no se creó ${r.status}: ${JSON.stringify(r.body).slice(0, 250)}`);
   }
+  return salida;
 }
