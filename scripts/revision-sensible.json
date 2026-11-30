@@ -376,7 +376,7 @@
     "src/pages/ReciboPagoFinancieraPage.jsx": "89ab565477cf48ea",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
-    "src/pages/SolicitudesComprasPage.jsx": "6d275e5a377ac1d4",
+    "src/pages/SolicitudesComprasPage.jsx": "4b0097e357e2965b",
     "src/pages/VentasPage.jsx": "a384c4a826551a59",
     "src/pages/gps/GpsFinancingPage.jsx": "aafaa511e2938686",
     "src/repositories/compras/ordenesCompraRepository.js": "49a433f44e6b6ec6",
@@ -496,13 +496,6 @@
     "sql/zernio_cuentas_whatsapp.sql": "5c73cb62857145f0"
   },
   "historial": [
-    {
-      "fecha": "2026-11-12",
-      "nota": "code-review high (3 pasadas) VentasPage vendedor: arreglado auto-asignar silencioso, recarga de vendedores, doble guardado durante await, try/catch, aviso antes de NCF/RNC; quedan previos: editar factura reasigna vendedor, vendedor desactivado en cache",
-      "archivos": [
-        "src/pages/VentasPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-12",
       "nota": "code-review high InteresesCobradosPage + get_intereses_cobrados + desglose-pagos-siif: arreglado filas viejas al cambiar filtro, cliente escrito sin buscar, pago solo a cargos marcado 'sin', LIMIT silencioso (ahora excepcion), recibos duplicados entre bases, mora en idempotencia, paginado del detalle, lotes de update, nota PDF fuera de pagina, helpers de fecha. Aceptado: en pagos SiiF los cargos van dentro de capital (igual que el reporte del SiiF)",
@@ -1040,6 +1033,13 @@
       "nota": "code-review high: WhatsApp por Zernio (zernio-admin, webhook, meta-send-queued, check whatsapp en zernio_cuentas); 5 importantes corregidos (telefono/nombre de la tienda en message.sent, tipo no texto, no mover cuentas entre empresas + error de lectura, webhook fallido con sincronizar, cuenta inactiva cae al oficial) + update con select, digitos, codigos 24h",
       "archivos": [
         "sql/zernio_cuentas_whatsapp.sql"
+      ]
+    },
+    {
+      "fecha": "2026-11-30",
+      "nota": "code-review high 30/11: 9 hallazgos + 1 viejo en ficha de cliente desde solicitud/carta, todos corregidos y con pruebas (12)",
+      "archivos": [
+        "src/pages/SolicitudesComprasPage.jsx"
       ]
     }
   ]

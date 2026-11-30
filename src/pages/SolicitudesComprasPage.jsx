@@ -21,6 +21,7 @@ import ClienteFormModal from '@/components/catalogo/ClienteFormModal';
 import ClienteSearchModal from '@/components/ventas/ClienteSearchModal';
 import { usePanels } from '@/contexts/PanelContext';
 import { ID_GENERICO_FINAL } from '@/lib/clienteGenerico';
+import { DIAS_POR_PERIODO, EVENTO_SOLICITUD_CLIENTE, buscarClienteExistente, buscarClientePorDocumento, documentoUtil, frecTxt, prefillCliente, vincularSolicitud } from '@/lib/clienteDesdeSolicitud';
 
 // Normaliza una fecha (Date, 'YYYY-MM-DD' o timestamp ISO) al inicio del día local.
 // Devuelve null si es inválida. Evita el "Invalid time value" y desfases de zona.
@@ -33,26 +34,6 @@ const toLocalMidnight = (value) => {
   const d = new Date(`${datePart}T00:00:00`);
   return isNaN(d.getTime()) ? null : d;
 };
-
-// Días que dura cada cuota según la frecuencia. Es lo que convierte "número
-// de cuotas" en "meses de plazo": 365 cuotas diarias son 12 meses, no 365.
-const DIAS_POR_PERIODO = { diario: 1, semanal: 7, quincenal: 15, mensual: 30 };
-
-// >>> "tiempo_meses" NO SON MESES: SON CUOTAS <<<
-// La columna se llamó así cuando todo era mensual y daba igual. Con cuotas
-// diarias deja de dar igual: una solicitud de 365 cuotas de RD$300 se
-// enseñaba —y se IMPRIMÍA, en el papel que firma el cliente— como
-// "Tiempo: 365 meses" y "Cuota Mensual: RD$300". Ni el plazo ni la cuota
-// eran ciertos. El nombre de la columna no se toca (la usan la aprobación,
-// el pedido y los pagarés); lo que se arregla es lo que se lee.
-const FRECUENCIA_TXT = {
-  diario:    { cuota: 'Diaria',    plural: 'cuotas diarias',     pagares: 'DIARIOS' },
-  semanal:   { cuota: 'Semanal',   plural: 'cuotas semanales',   pagares: 'SEMANALES' },
-  quincenal: { cuota: 'Quincenal', plural: 'cuotas quincenales', pagares: 'QUINCENALES' },
-  mensual:   { cuota: 'Mensual',   plural: 'cuotas mensuales',   pagares: 'MENSUALES' },
-};
-
-const frecTxt = (sol) => FRECUENCIA_TXT[sol?.frecuencia] || FRECUENCIA_TXT.mensual;
 
 // "365 cuotas diarias (≈ 12 meses)". Con frecuencia mensual el paréntesis
 // sobra, porque cuota y mes son la misma cosa.
@@ -830,6 +811,8 @@ const SolicitudesComprasPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [clienteModalOpen, setClienteModalOpen] = useState(false);
   const [clientePrefill, setClientePrefill] = useState(null);
+  const [clienteActual, setClienteActual] = useState(null); // el que ya existía
+  const [fichaDe, setFichaDe] = useState(null); // solicitud de la ficha abierta
   const { activePanel, openPanel } = usePanels();
 
   const fetchData = useCallback(async () => {
@@ -847,13 +830,37 @@ const SolicitudesComprasPage = () => {
       supabase.from('vendedores').select('id, nombre').eq('tenant_id', tenantId).eq('activo', true).order('nombre'),
     ]);
     if (solRes.error) toast({ variant: 'destructive', title: 'Error', description: 'No se pudieron cargar las solicitudes.' });
-    else setSolicitudes(solRes.data);
+    else {
+      setSolicitudes(solRes.data);
+      // La escogida también se refresca: con la copia vieja, aprobar o
+      // modificar pisaba el cliente que le acababan de poner.
+      setSelectedSolicitud((prev) => (prev ? (solRes.data || []).find((x) => x.id === prev.id) || null : prev));
+    }
     setClientes(cliRes.data || []);
     setVendedores(venRes.data || []);
     setLoading(false);
   }, [toast, tenantId]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
+  // La Carta de Ruta le puso cliente a una solicitud.
+  useEffect(() => {
+    window.addEventListener(EVENTO_SOLICITUD_CLIENTE, fetchData);
+    return () => window.removeEventListener(EVENTO_SOLICITUD_CLIENTE, fetchData);
+  }, [fetchData]);
+
+  const handleFichaCerrada = async (guardado, cliente) => {
+    const solicitud = fichaDe;
+    setClienteModalOpen(false);
+    setClientePrefill(null);
+    setClienteActual(null);
+    setFichaDe(null);
+    if (guardado === true && cliente?.id) {
+      const porque = await vincularSolicitud(supabase, { tenantId, solicitud, cliente });
+      if (porque) toast({ variant: 'destructive', title: 'Cliente guardado, pero la solicitud no quedó a su nombre', description: porque });
+    }
+    fetchData();
+  };
 
   const handleSaveSolicitud = async (data) => {
     try {
@@ -896,23 +903,28 @@ const SolicitudesComprasPage = () => {
   const handleAprobar = async () => {
     if (!selectedSolicitud) return;
     try {
-      const s = selectedSolicitud;
+      // Se lee de la base: la de la pantalla puede ser vieja (la Carta de Ruta
+      // le pone cédula y cliente desde otra pestaña).
+      const { data: s, error: sErr } = await supabase
+        .from('solicitudes_compras').select('*')
+        .eq('tenant_id', tenantId).eq('id', selectedSolicitud.id).maybeSingle();
+      if (sErr) throw sErr;
+      if (!s || !['Pendiente', 'C/RUTA'].includes(s.estado)) {
+        fetchData();
+        throw new Error('Esa solicitud ya no está pendiente. Se actualizó la lista.');
+      }
 
       // 0. Asegurar el cliente: si la solicitud no tiene cliente vinculado,
       //    buscar por cédula/RNC; si no existe, crearlo con el nombre manual,
       //    crédito = total pagarés y SIN teléfono (se salta la validación del alta normal).
       let clienteId = s.cliente_id || null;
-      const rncCli = (s.cliente_rnc || '').trim();
+      const rncCli = documentoUtil(s.cliente_rnc);
       const nombreManual = (s.cliente_nombre || '').trim();
       if (!clienteId && rncCli) {
-        const { data: existentes } = await supabase
-          .from('clientes')
-          .select('id, codigo')
-          .eq('tenant_id', tenantId)
-          .or(`rnc.eq.${rncCli},codigo.eq.${rncCli}`)
-          .limit(1);
-        if (existentes && existentes.length) {
-          clienteId = existentes[0].id;
+        // Con o sin guiones: buscando el texto exacto se creaba un duplicado.
+        const existe = await buscarClientePorDocumento(supabase, { tenantId, doc: rncCli });
+        if (existe) {
+          clienteId = existe.id;
         } else {
           const { data: nuevoCli, error: cErr } = await supabase
             .from('clientes')
@@ -1108,7 +1120,8 @@ const SolicitudesComprasPage = () => {
       {/* Completar datos del cliente (precargado desde la solicitud) */}
       <ClienteFormModal
         isOpen={clienteModalOpen}
-        onClose={() => { setClienteModalOpen(false); setClientePrefill(null); fetchData(); }}
+        onClose={handleFichaCerrada}
+        cliente={clienteActual}
         prefill={clientePrefill}
       />
 
@@ -1310,20 +1323,19 @@ const SolicitudesComprasPage = () => {
               variant="outline"
               disabled={!selectedSolicitud}
               className="w-full justify-between border-emerald-500 text-emerald-700 hover:bg-emerald-50"
-              onClick={() => {
-                if (!selectedSolicitud) return;
-                const ced = (selectedSolicitud.cliente_rnc || '').trim();
-                const nCuotas = parseInt(selectedSolicitud.tiempo_meses) || 0;
-                const diasPorPeriodo = DIAS_POR_PERIODO[selectedSolicitud.frecuencia] || 30;
-                setClientePrefill({
-                  nombre: selectedSolicitud.cliente_nombre || '',
-                  rnc: ced,
-                  codigo: ced,
-                  autorizar_credito: true,
-                  limite_credito: parseFloat(selectedSolicitud.total_pagares) || 0,
-                  dias_credito: nCuotas * diasPorPeriodo,
-                });
-                setClienteModalOpen(true);
+              onClick={async () => {
+                const s = selectedSolicitud;
+                if (!s) return;
+                try {
+                  const { cliente, otraCedula } = await buscarClienteExistente(supabase, { tenantId, clienteId: s.cliente_id, doc: s.cliente_rnc });
+                  if (otraCedula) toast({ variant: 'destructive', title: 'La cédula no coincide', description: `La solicitud dice ${s.cliente_rnc} y su cliente ${cliente.nombre} tiene ${cliente.rnc}. Corrige la que esté mal; no se llenó nada más.` });
+                  setFichaDe(s);
+                  setClienteActual(cliente);
+                  setClientePrefill(otraCedula ? null : prefillCliente({ solicitud: s }));
+                  setClienteModalOpen(true);
+                } catch (err) {
+                  toast({ variant: 'destructive', title: 'No se pudo buscar el cliente', description: err.message });
+                }
               }}
             >
               <span>Completar Datos del Cliente</span><User />

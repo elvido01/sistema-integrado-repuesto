@@ -85,7 +85,7 @@
       "src/pages/OrdenCompraPage.jsx": 3,
       "src/pages/ReciboPagoFinancieraPage.jsx": 5,
       "src/pages/SeguimientosHoyPage.jsx": 1,
-      "src/pages/SolicitudesComprasPage.jsx": 2,
+      "src/pages/SolicitudesComprasPage.jsx": 1,
       "mobile/src/services/reciboIngresoService.ts": 1,
       "supabase/functions/dgii-receptor/index.ts": 1,
       "supabase/functions/meta-messages-webhook/index.ts": 1,
@@ -118,5 +118,5 @@
       "registrar_pago_prestamo"
     ]
   },
-  "actualizado": "2026-11-28"
+  "actualizado": "2026-11-30"
 }

@@ -12,8 +12,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from '@/components/ui/textarea';
 import { problemaDocFiscal } from '@/lib/docFiscal';
+import { esDelDocumento, mezclarCliente, usaFichaCompleta } from '@/lib/clienteDesdeSolicitud';
 
-// Ficha extendida (formulario fisico "DATOS DE CLIENTE") — solo empresas dealer.
+// Ficha extendida (formulario fisico "DATOS DE CLIENTE") — empresas dealer y financieras.
 const emptyFicha = () => ({
   apodo: '',
   // Direccion desglosada
@@ -55,7 +56,8 @@ const emptyFicha = () => ({
 const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
   const { toast } = useToast();
   const { empresa } = useAuth();
-  const isDealer = !!empresa?.feat_cliente_dealer;
+  // (30/11/2026) Toda empresa financiera usa la ficha completa, no solo las dealer.
+  const isDealer = usaFichaCompleta(empresa);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Cliente existente detectado al teclear el código (para cargar sus datos y
   // actualizarlo en vez de crear un duplicado).
@@ -96,50 +98,12 @@ const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
     if (isOpen) {
       setActiveTab('personal');
       setMatchedId(null);
-      if (cliente) {
-        setFormData({
-          codigo: cliente.codigo || '',
-          nombre: cliente.nombre || '',
-          rnc: cliente.rnc || '',
-          telefono: cliente.telefono || '',
-          email: cliente.email || '',
-          logo_url: cliente.logo_url || '',
-          direccion: cliente.direccion || '',
-          activo: cliente.activo ?? true,
-          autorizar_credito: cliente.autorizar_credito ?? false,
-          limite_credito: cliente.limite_credito || 0,
-          dias_credito: cliente.dias_credito || 0,
-          mora_pct: cliente.mora_pct || 0,
-          generar_mora: cliente.generar_mora ?? true,
-          agente_retencion: !!cliente.agente_retencion,
-          tipo_ncf: cliente.tipo_ncf || '02',
-          precio_nivel: cliente.precio_nivel || 1,
-        });
-        // Mezcla con la ficha vacia para garantizar todas las llaves
-        setFicha({ ...emptyFicha(), ...(cliente.ficha_dealer || {}) });
-      } else {
-        // Cliente nuevo. Si viene prefill (ej. desde Solicitudes), precargar
-        // nombre + cedula/RNC (codigo = cedula) manteniendo modo INSERTAR.
-        setFormData({
-          codigo: prefill?.codigo || prefill?.rnc || '',
-          nombre: prefill?.nombre || '',
-          rnc: prefill?.rnc || '',
-          telefono: prefill?.telefono || '',
-          email: '',
-          logo_url: '',
-          direccion: '',
-          activo: true,
-          autorizar_credito: prefill?.autorizar_credito ?? false,
-          limite_credito: prefill?.limite_credito || 0,
-          dias_credito: prefill?.dias_credito || 0,
-          mora_pct: prefill?.mora_pct || 0,
-          generar_mora: prefill?.generar_mora ?? true,
-          agente_retencion: false,
-          tipo_ncf: '02',
-          precio_nivel: 1,
-        });
-        setFicha(emptyFicha());
-      }
+      // Editar (cliente), o crear con lo que venga de la Solicitud / Carta de
+      // Ruta (prefill). Con los dos: lo guardado manda y el prefill llena lo vacío.
+      const { datos, ficha: f } = mezclarCliente(cliente, prefill);
+      setFormData(datos);
+      // Mezcla con la ficha vacia para garantizar todas las llaves
+      setFicha({ ...emptyFicha(), ...f });
     }
   }, [cliente, isOpen, prefill]);
 
@@ -161,32 +125,18 @@ const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
       const row = data && data[0];
       if (error || !row) { setMatchedId(null); return; }
       setMatchedId(row.id);
-      setFormData({
-        codigo: row.codigo || '',
-        nombre: row.nombre || '',
-        rnc: row.rnc || '',
-        telefono: row.telefono || '',
-        email: row.email || '',
-        logo_url: row.logo_url || '',
-        direccion: row.direccion || '',
-        activo: row.activo ?? true,
-        autorizar_credito: row.autorizar_credito ?? false,
-        limite_credito: row.limite_credito || 0,
-        dias_credito: row.dias_credito || 0,
-        mora_pct: row.mora_pct || 0,
-        generar_mora: row.generar_mora ?? true,
-        agente_retencion: !!row.agente_retencion,
-        tipo_ncf: row.tipo_ncf || '02',
-        precio_nivel: row.precio_nivel || 1,
-      });
-      setFicha({ ...emptyFicha(), ...(row.ficha_dealer || {}) });
+      // El prefill solo si es de ESTA persona (no si se tecleó el código de otra).
+      const suyo = esDelDocumento(row, prefill?.rnc);
+      const { datos, ficha: f } = mezclarCliente(row, suyo ? prefill : null);
+      setFormData(datos);
+      setFicha({ ...emptyFicha(), ...f });
       toast({
         title: 'Cliente existente',
         description: `Se cargaron los datos de "${row.nombre}". Al guardar se actualizarán.`,
       });
     }, 450);
     return () => { cancel = true; clearTimeout(timer); };
-  }, [formData.codigo, isOpen, cliente]);
+  }, [formData.codigo, isOpen, cliente, prefill]);
 
   const handleChange = (e) => {
     const { name, value, type } = e.target;
@@ -303,7 +253,9 @@ const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
       result = await supabase.from('clientes').insert(dataToSubmit).select();
     }
 
-    const { error } = result;
+    // Sin error y sin filas = no se guardó nada (lo borraron o cambió la empresa).
+    const error = result.error
+      || (result.data?.length ? null : { message: 'No se guardó: el cliente ya no está en esta empresa. Recarga e intenta de nuevo.' });
 
     if (error) {
       let msg = error.message;
@@ -324,7 +276,8 @@ const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
         title: 'Éxito',
         description: `Cliente ${targetId ? 'actualizado' : 'creado'} correctamente.`,
       });
-      onClose(true); // pass true to indicate success and trigger refresh
+      // true = guardado (refrescar); el segundo es el cliente como quedó.
+      onClose(true, result.data?.[0] || null);
     }
     setIsSubmitting(false);
   };
@@ -470,6 +423,14 @@ const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
               </TabsContent>
             )}
             <TabsContent value="credito" className="py-4 space-y-4">
+              {prefill?.resumen && (
+                <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950">
+                  <b>Financiamiento:</b> {prefill.resumen}
+                  {prefill.autorizar_credito && !formData.autorizar_credito && (
+                    <div className="mt-1 font-semibold text-amber-800">Este cliente tiene el crédito apagado: márcalo aquí abajo si procede.</div>
+                  )}
+                </div>
+              )}
               {showRetencion && (
                 <div className="flex items-start space-x-2 rounded-md border border-amber-200 bg-amber-50 p-3">
                   <Checkbox id="agente_retencion" checked={!!formData.agente_retencion} onCheckedChange={(checked) => handleCheckedChange('agente_retencion', checked)} />

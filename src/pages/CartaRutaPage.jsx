@@ -8,10 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, Printer, Save, RefreshCw, FileText, Edit, Loader2, X, RotateCw, FileDown, Image as ImageIcon, Upload, Trash2 } from 'lucide-react';
+import { Search, Printer, Save, RefreshCw, FileText, Edit, Loader2, X, RotateCw, FileDown, UserPlus, Image as ImageIcon, Upload, Trash2 } from 'lucide-react';
 import { formatInTimeZone, getCurrentDateInTimeZone, formatDateForSupabase } from '@/lib/dateUtils';
 import { format } from 'date-fns';
 import { cargarLogoCarta, direccionesCarta, generarCartaRutaPDF, nombreArchivoCarta } from '@/lib/cartaRutaPDF';
+import { buscarClienteExistente, frecTxt, prefillCliente, vincularSolicitud } from '@/lib/clienteDesdeSolicitud';
+import ClienteFormModal from '@/components/catalogo/ClienteFormModal';
 import { es } from 'date-fns/locale';
 
 const CLAUSULAS_DEFAULT = [
@@ -51,6 +53,9 @@ const CartaRutaPage = ({ extraData }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
   const [bajandoPdf, setBajandoPdf] = useState(false);
+  // Ficha del cliente abierta desde la carta: { cliente, prefill, solicitud }
+  const [fichaCliente, setFichaCliente] = useState(null);
+  const [abriendoFicha, setAbriendoFicha] = useState(false);
   const [isUploadingImg, setIsUploadingImg] = useState(false);
   const imgInputRef = useRef(null);
 
@@ -324,7 +329,7 @@ const CartaRutaPage = ({ extraData }) => {
     // Generar descripción de factura automática
     let descFactura = '';
     if (meses > 0 && cuota > 0) {
-      descFactura = `UN INICIAL DE ${inicial.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Y RESTA ${meses} PAGOS DE ${cuota.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} PESOS MENSUALES.`;
+      descFactura = `UN INICIAL DE ${inicial.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Y RESTA ${meses} PAGOS DE ${cuota.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} PESOS ${frecTxt(sol).pagares}.`;
     } else {
       descFactura = `VENTA DE CONTADO POR RD$ ${valorContado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`;
     }
@@ -355,6 +360,8 @@ const CartaRutaPage = ({ extraData }) => {
       clausulas: CLAUSULAS_DEFAULT.join('\n'),
     });
 
+    // Es una carta NUEVA: con la anterior escogida, Guardar la pisaba.
+    setSelectedCarta(null);
     setSearchResults([]);
     toast({ title: 'Solicitud cargada', description: `Solicitud #${sol.numero} — ${clienteNombre}` });
   };
@@ -418,6 +425,51 @@ const CartaRutaPage = ({ extraData }) => {
     } catch (e) {
       console.warn('[CartaRuta] No se pudo copiar la cédula a la solicitud:', e?.message);
     }
+  };
+
+  // ── Crear / completar el cliente con lo de la carta y su solicitud (30/11/2026) ──
+  const handleFichaCliente = async () => {
+    if (!form.cliente_nombre.trim() || abriendoFicha) return;
+    setAbriendoFicha(true);
+    try {
+      const carta = { ...form };
+      let solicitud = null;
+      if (carta.solicitud_id) {
+        const { data, error } = await supabase
+          .from('solicitudes_compras').select('*')
+          .eq('tenant_id', tenantId).eq('id', carta.solicitud_id).maybeSingle();
+        if (error) throw error;
+        // Sin ella no se sabe si las cuotas son diarias o mensuales: no se adivina.
+        if (!data) throw new Error('No se encontró la solicitud de esta carta.');
+        solicitud = data;
+      }
+      let clienteId = solicitud?.cliente_id || null;
+      if (!clienteId && carta.venta_id) {
+        const { data, error } = await supabase
+          .from('facturas').select('cliente_id')
+          .eq('tenant_id', tenantId).eq('id', carta.venta_id).maybeSingle();
+        if (error) throw error;
+        clienteId = data?.cliente_id || null;
+      }
+      const doc = carta.cliente_cedula || solicitud?.cliente_rnc;
+      const { cliente, otraCedula } = await buscarClienteExistente(supabase, { tenantId, clienteId, doc });
+      if (otraCedula) {
+        toast({ variant: 'destructive', title: 'La cédula no coincide', description: `La carta dice ${doc} y su cliente ${cliente.nombre} tiene ${cliente.rnc}. Corrige la que esté mal; no se llenó nada más.` });
+      }
+      setFichaCliente({ cliente, prefill: otraCedula ? null : prefillCliente({ solicitud, carta }), solicitud });
+    } catch (err) {
+      toast({ variant: 'destructive', title: 'No se pudo abrir la ficha', description: err.message });
+    } finally {
+      setAbriendoFicha(false);
+    }
+  };
+
+  const handleFichaCerrada = async (guardado, cliente) => {
+    const solicitud = fichaCliente?.solicitud;
+    setFichaCliente(null);
+    if (guardado !== true || !cliente?.id || !solicitud) return;
+    const porque = await vincularSolicitud(supabase, { tenantId, solicitud, cliente });
+    if (porque) toast({ variant: 'destructive', title: 'Cliente guardado, pero la solicitud no quedó a su nombre', description: porque });
   };
 
   // ── Guardar carta de ruta ──
@@ -773,6 +825,13 @@ const CartaRutaPage = ({ extraData }) => {
     <>
       <Helmet><title>Carta de Ruta — MotoFlow</title></Helmet>
 
+      <ClienteFormModal
+        isOpen={!!fichaCliente}
+        cliente={fichaCliente?.cliente || null}
+        prefill={fichaCliente?.prefill || null}
+        onClose={handleFichaCerrada}
+      />
+
       <div className="h-full flex flex-col p-4 bg-gray-50 space-y-3">
         {/* Header */}
         <div className="bg-white p-3 rounded-lg shadow-sm border flex justify-between items-center">
@@ -1048,6 +1107,9 @@ const CartaRutaPage = ({ extraData }) => {
               </Button>
               <Button className="w-full h-10 bg-red-700 hover:bg-red-800 text-white font-bold" onClick={handleDescargarPdf} disabled={!form.cliente_nombre || bajandoPdf}>
                 {bajandoPdf ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <FileDown className="h-4 w-4 mr-2" />} DESCARGAR PDF
+              </Button>
+              <Button variant="outline" className="w-full h-10 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold" onClick={handleFichaCliente} disabled={!form.cliente_nombre || abriendoFicha}>
+                {abriendoFicha ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <UserPlus className="h-4 w-4 mr-2" />} CREAR / COMPLETAR CLIENTE
               </Button>
               <Button variant="outline" className="w-full h-9" onClick={handleNew}>
                 <RefreshCw className="h-4 w-4 mr-2" /> NUEVA CARTA
