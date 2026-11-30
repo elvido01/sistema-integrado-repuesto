@@ -266,7 +266,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     'Clasificas la pregunta del cliente y dices si la respuesta propuesta es SEGURA para enviarla sin que la revise una persona.',
     'intencion: la intención principal de la PREGUNTA del cliente.',
     '- precio / existencia: pregunta cuánto cuesta o si hay una pieza.',
-    '- horario, ubicacion, envio, saludo (solo saluda o da las gracias).',
+    '- horario, ubicacion, envio (también si dice que le queda lejos o que es de otra ciudad), saludo (solo saluda o da las gracias).',
     '- reclamo: queja, garantía, devolución, pieza mala. - negociacion: pide rebaja, descuento o precio especial.',
     '- pago_financiamiento: formas de pago, cuotas, crédito, transferencias. - pide_persona: quiere hablar con alguien.',
     '- duda_tecnica: cómo instalar, compatibilidad dudosa, diagnóstico.',
@@ -280,6 +280,8 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     'Decir "no la tengo, te la puedo conseguir" es una respuesta clara y SEGURA si en la lista esa pieza está AGOTADA o no aparece; NO lo es si aparece HAY.',
     // (30/11/2026) Forma que pidió el dueño para ganar pedidos con lo agotado.
     'También es clara y SEGURA: "El último precio de esa pieza es RD$ X, pero ahora no la tengo. Es posible que el precio haya cambiado. ¿Te la consigo?", si esa misma pieza está AGOTADA en la lista con ese precio. Decir que el precio pudo cambiar u ofrecer conseguirla NO es ambiguo ni es prometer.',
+    // (30/11/2026) Seguimiento de vendedor: proponer el paso siguiente no es inventar.
+    'Cerrar con una pregunta de venta ("¿te lo pido?", "¿a qué ciudad te lo mando?", "¿para cuándo la necesitas?") u ofrecer el envío que está en los DATOS DE LA TIENDA es SEGURO. Dar costo de envío, fecha de llegada, descuento o garantía que no esté en los datos o ya dicho en la conversación NO lo es.',
     'Si la respuesta da un precio o dice que hay, tiene que coincidir con esa pieza en la lista (el precio puede ir redondeado sin centavos).',
     'Si la pregunta es ambigua, la respuesta adivina, o el cliente parece molesto: seguro = false.',
     'motivo: una frase corta en español explicando la decisión.',

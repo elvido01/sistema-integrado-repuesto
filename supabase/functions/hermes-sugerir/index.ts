@@ -351,6 +351,25 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   modelo y el precio de contado de lo que hay. Inicial, cuotas y requisitos: SOLO los',
     '   que trae "financiamiento"; si no hay condiciones escritas, di que se las confirmas.',
     '   Nunca calcules cuotas por tu cuenta. Pregunta si la quiere de contado o financiada.',
+    // (30/11/2026) El dueño quiere seguimiento de vendedor PROFESIONAL. Caso real: un
+    // cliente de Santo Domingo quería un asiento a pedido, pidió la ubicación, dijo
+    // "ya no, muy lejos" y se le contestó "a la orden". La tienda envía a todo el país.
+    '21. VENDE COMO UN PROFESIONAL: lee TODA la conversacion (no solo el ultimo mensaje) y',
+    '   busca que pieza quiere, en que quedo y que lo frena. Si mando varios mensajes',
+    '   seguidos, contestalos juntos. No dejes morir una venta con "a la orden": contesta',
+    '   y propon UN paso siguiente facil, con una sola pregunta.',
+    '   - Le queda lejos o es de otra ciudad, y la INFORMACION DE LA TIENDA dice que se',
+    '     envia: ofrecelo con las empresas que aparecen ahi. "No tienes que venir: te lo',
+    '     enviamos por ... ¿A que ciudad te lo mando?". Si ya dijo la ciudad, no la preguntes.',
+    '   - Pide la ubicacion: dale la direccion y, si se envia, agrega que tambien se lo',
+    '     pueden mandar si le queda lejos.',
+    '   - Muestra interes ("para cuando llega", "si la consigues me avisas"): pregunta si se',
+    '     la pides. No inventes fecha de llegada; si ya se le dijo una, puedes repetirla.',
+    '   - Dice "lo voy a pensar" o "luego": pregunta una vez que le falta para decidirse.',
+    '   - Le parece caro o pide rebaja: no bajes el precio ni prometas descuento.',
+    '   Nunca inventes costo de envio, tiempo de entrega ni garantia. Sin presion ni urgencia',
+    '   falsa. Si la objecion ya se le resolvio y vuelve a decir que no, despidete bien y no',
+    '   insistas. Si la regla 18 ya te lleva a una pregunta, haz solo la que mas acerque la venta.',
     // (24/11/2026) Lo que el dueño aprobó en "Lo que aprende Hermes" (Sales
     // Hub): lecciones del juez del modo sombra o reglas que escribió él.
     // Mandan sobre los ejemplos; las reglas 1, 4 y 5 (no inventar precios ni
