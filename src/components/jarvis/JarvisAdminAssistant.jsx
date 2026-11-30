@@ -168,11 +168,6 @@ export default function JarvisAdminAssistant() {
     lecturaAvisadaRef.current = true;
     setError(`${AVISO_LECTURA}: ${e.message}`);
   };
-  useEffect(() => {
-    if (!String(error || '').startsWith(AVISO_LECTURA)) return undefined;
-    const t = setTimeout(() => setError((actual) => (actual === error ? '' : actual)), 10000);
-    return () => clearTimeout(t);
-  }, [error]);
   // La sesión se recuerda entre recargas. Sin esto, cada F5 empezaba una
   // conversación nueva: el historial seguía en la base pero sin su
   // identificador no había forma de volver a encontrarlo, y además Jarvis
@@ -240,6 +235,13 @@ export default function JarvisAdminAssistant() {
   // visible no es un canal de comunicación, es un altavoz. La conversación
   // ya se guardaba en ai_chat_messages; solo faltaba mostrarla.
   const [chatAbierto, setChatAbierto] = useState(false);
+  // La burbuja roja de la esquina no se queda tapando la pantalla: 10 s. Con el
+  // chat abierto los demás errores sí se quedan (ahí no estorban).
+  useEffect(() => {
+    if (!error || (chatAbierto && !String(error).startsWith(AVISO_LECTURA))) return undefined;
+    const t = setTimeout(() => setError((actual) => (actual === error ? '' : actual)), 10000);
+    return () => clearTimeout(t);
+  }, [error, chatAbierto]);
   const [mensajes, setMensajes] = useState([]);
   const [texto, setTexto] = useState('');
   const finRef = useRef(null);
@@ -808,7 +810,7 @@ export default function JarvisAdminAssistant() {
     // Solo con el botón principal y desde la barrita: si el círculo entero
     // arrastrara, no se podría pulsar para hablar.
     if (e.button !== 0) return;
-    const caja = e.currentTarget.parentElement.getBoundingClientRect();
+    const caja = e.currentTarget.closest('[data-jarvis-caja]').getBoundingClientRect();
     arrastreRef.current = { dx: e.clientX - caja.left, dy: e.clientY - caja.top };
 
     const mover = (ev) => {
@@ -1580,6 +1582,10 @@ export default function JarvisAdminAssistant() {
       // Gritarle "no pude escuchar" encima de lo que está leyendo estorba.
       if (esperandoAutorizacionRef.current && event?.error === 'no-speech') return;
 
+      // (30/11/2026) "aborted" = se apagó la escucha (la persona, o el navegador
+      // al cambiar de pestaña). No es un fallo que haya que anunciar.
+      if (event?.error === 'aborted') return;
+
       // "not-allowed" es el micrófono bloqueado en el navegador, y decirlo así
       // no ayuda a nadie. Importa sobre todo con una autorización en pantalla:
       // el agente pregunta hablando, abre el micrófono, no puede oír, y desde
@@ -1727,6 +1733,7 @@ export default function JarvisAdminAssistant() {
       `}</style>
 
       <div
+        data-jarvis-caja
         className="pointer-events-none fixed z-50 flex flex-col items-end gap-2"
         style={pos ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto' } : { right: 20, bottom: 20 }}
       >
@@ -2275,15 +2282,6 @@ export default function JarvisAdminAssistant() {
           </div>
         )}
 
-        {/* El asa para moverlo. Aparte del círculo a propósito: si arrastrara
-            el círculo entero, no se podría pulsar para hablarle. */}
-        <div
-          onMouseDown={alBajarRaton}
-          onDoubleClick={() => { setPos(null); try { localStorage.removeItem('jarvis_pos'); } catch { /* da igual */ } }}
-          title="Arrástrame para moverme · doble clic para volver a la esquina"
-          className="pointer-events-auto h-4 w-12 cursor-move rounded-full border border-cyan-300/25 bg-slate-900/80 opacity-40 transition-opacity hover:opacity-100"
-        />
-
         {/* La esfera ocupa el sitio del micrófono y hace lo mismo que hacía él:
             pulsar enciende y apaga la voz, y crece al estar activa. Los anillos
             rojos giratorios se van con el micrófono — eran su lenguaje, no el
@@ -2293,6 +2291,10 @@ export default function JarvisAdminAssistant() {
             resplandor siguen siendo rojos en reposo y verdes al encender, y en
             reposo la esfera va desaturada. Sin eso habría que pulsarla para
             saber si te está oyendo, que en un mostrador no vale. */}
+        {/* (30/11/2026) El asa y los tres iconos van DENTRO del círculo para que
+            ocupe menos pantalla. Son hermanos de la esfera, puestos encima: un
+            botón dentro de otro no es válido y el clic encendería la voz. */}
+        <div className="pointer-events-none relative">
         <button
           type="button"
           onClick={toggleVoice}
@@ -2300,7 +2302,7 @@ export default function JarvisAdminAssistant() {
           className={`pointer-events-auto relative flex aspect-square items-center justify-center overflow-hidden rounded-full bg-slate-900 outline-none transition-all duration-300 ${
             activeCore
               ? 'h-32 w-32 border border-emerald-300/40 shadow-[0_0_42px_rgba(16,185,129,0.45)]'
-              : 'h-14 w-14 border border-red-400/35 shadow-[0_0_24px_rgba(239,68,68,0.32)] saturate-[0.35] opacity-90'
+              : 'h-[76px] w-[76px] border border-red-400/35 shadow-[0_0_24px_rgba(239,68,68,0.32)] saturate-[0.35] opacity-90'
           }`}
           // Sin hover:scale-105: la esfera ya respira con una animación de
           // transform, y las dos peleándose por la misma propiedad daba un
@@ -2312,32 +2314,40 @@ export default function JarvisAdminAssistant() {
           }}
           title={activeCore ? `Apagar la voz de ${nombreAgente}` : `Hablarle a ${nombreAgente}`}
         >
-          {capasEsfera(activeCore ? 12 : 6)}
+          {capasEsfera(activeCore ? 12 : 7)}
 
           {activeCore && (
             // Texto oscuro: la esfera es clara y el blanco de antes —que se
             // leía sobre el núcleo rojo— aquí desaparecería.
-            <span className="relative z-10 px-1 text-center text-sm font-black uppercase tracking-[0.2em] text-slate-900/85 drop-shadow-[0_1px_6px_rgba(255,255,255,0.9)]">
+            <span className="relative z-10 -translate-y-4 px-1 text-center text-sm font-black uppercase tracking-[0.2em] text-slate-900/85 drop-shadow-[0_1px_6px_rgba(255,255,255,0.9)]">
               {nombreAgente}
             </span>
           )}
 
           {listening && (
-            <MicOff className="absolute bottom-[12%] right-[12%] z-10 h-[14%] w-[14%] min-h-3 min-w-3 text-slate-700/80" />
+            <MicOff className="absolute right-[14%] top-[20%] z-10 h-[14%] w-[14%] min-h-3 min-w-3 text-slate-700/80" />
           )}
         </button>
 
-        <div className="pointer-events-auto flex items-center gap-1.5">
+        <div
+          onMouseDown={alBajarRaton}
+          onDoubleClick={() => { setPos(null); try { localStorage.removeItem('jarvis_pos'); } catch { /* da igual */ } }}
+          title="Arrástrame para moverme · doble clic para volver a la esquina"
+          className="pointer-events-auto absolute left-1/2 top-[7%] z-20 flex h-3.5 w-9 -translate-x-1/2 cursor-move items-center justify-center"
+        >
+          <span className="h-1.5 w-6 rounded-full bg-slate-900/60" />
+        </div>
+
           <button
             type="button"
             onClick={() => setChatAbierto((v) => !v)}
             title={noLeidos > 0
               ? `${nombreAgente} tiene ${noLeidos} aviso(s) sin leer`
               : `Escribirle a ${nombreAgente}`}
-            className={`relative rounded-full border bg-slate-950/80 p-1.5 hover:text-cyan-100 ${
+            className={`pointer-events-auto absolute left-[21%] top-[63%] z-20 -translate-x-1/2 -translate-y-1/2 rounded-full border bg-slate-950/80 p-1 hover:text-cyan-100 ${
               noLeidos > 0
                 ? 'border-red-400/60 text-red-200 shadow-[0_0_12px_rgba(239,68,68,0.45)]'
-                : 'border-cyan-300/25 text-cyan-200/70'
+                : 'border-cyan-300/25 text-cyan-200'
             }`}
           >
             <MessageSquare className="h-3.5 w-3.5" />
@@ -2357,7 +2367,7 @@ export default function JarvisAdminAssistant() {
               if (!listening && !speaking && !loading) toggleVoice();
             }}
             title="A pantalla completa"
-            className="rounded-full border border-cyan-300/25 bg-slate-950/80 p-1.5 text-cyan-200/70 hover:text-cyan-100"
+            className="pointer-events-auto absolute left-1/2 top-[79%] z-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-300/25 bg-slate-950/80 p-1 text-cyan-200 hover:text-cyan-100"
           >
             {/* Era una esferita igual que la grande. Ahora que el botón
                 principal ES la esfera, dos esferas juntas no dicen cuál hace
@@ -2368,7 +2378,7 @@ export default function JarvisAdminAssistant() {
             type="button"
             onClick={() => setVerVoces((v) => !v)}
             title="Elegir la voz"
-            className="rounded-full border border-cyan-300/25 bg-slate-950/80 p-1.5 text-cyan-200/70 hover:text-cyan-100"
+            className="pointer-events-auto absolute left-[79%] top-[63%] z-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-300/25 bg-slate-950/80 p-1 text-cyan-200 hover:text-cyan-100"
           >
             <Settings2 className="h-3.5 w-3.5" />
           </button>
