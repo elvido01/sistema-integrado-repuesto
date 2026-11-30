@@ -8,9 +8,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, Printer, Save, RefreshCw, FileText, Edit, Loader2, X, RotateCw, Image as ImageIcon, Upload, Trash2 } from 'lucide-react';
+import { Search, Printer, Save, RefreshCw, FileText, Edit, Loader2, X, RotateCw, FileDown, Image as ImageIcon, Upload, Trash2 } from 'lucide-react';
 import { formatInTimeZone, getCurrentDateInTimeZone, formatDateForSupabase } from '@/lib/dateUtils';
 import { format } from 'date-fns';
+import { cargarLogoCarta, direccionesCarta, generarCartaRutaPDF, nombreArchivoCarta } from '@/lib/cartaRutaPDF';
 import { es } from 'date-fns/locale';
 
 const CLAUSULAS_DEFAULT = [
@@ -49,6 +50,7 @@ const CartaRutaPage = ({ extraData }) => {
   const [isLoadingList, setIsLoadingList] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
+  const [bajandoPdf, setBajandoPdf] = useState(false);
   const [isUploadingImg, setIsUploadingImg] = useState(false);
   const imgInputRef = useRef(null);
 
@@ -540,6 +542,25 @@ const CartaRutaPage = ({ extraData }) => {
     } catch { return '---'; }
   };
 
+  // ── Descargar la Carta de Ruta en PDF (30/11/2026) ──
+  const handleDescargarPdf = async () => {
+    if (!form.cliente_nombre || bajandoPdf) return;
+    setBajandoPdf(true);
+    try {
+      // Se toma lo que hay en pantalla AHORA: el logo tarda y la carta puede cambiar.
+      const carta = { ...form };
+      const numero = selectedCarta?.numero || null;
+      const fechaStr = formatFechaCarta(carta.fecha);
+      const logo = await cargarLogoCarta(empresa?.logo_url);
+      generarCartaRutaPDF({ carta, empresa, numero, fechaStr, logo }).save(nombreArchivoCarta(carta, numero));
+      toast({ title: 'PDF descargado', description: 'Está en la carpeta Descargas.' });
+    } catch (err) {
+      toast({ variant: 'destructive', title: 'No se pudo hacer el PDF', description: err.message });
+    } finally {
+      setBajandoPdf(false);
+    }
+  };
+
   // ── Imprimir Carta de Ruta ──
   const handlePrint = () => {
     if (!form.cliente_nombre) {
@@ -654,17 +675,7 @@ const CartaRutaPage = ({ extraData }) => {
         </div>
 
         <div class="footer">
-          ${(() => {
-            // (24/10/2026) MotoPréstamos tiene los teléfonos también en
-            // "Dirección 2" y salían dos veces. Lo que ya va en Teléfonos, o
-            // que son solo números de teléfono, no se repite como dirección.
-            const tel = String(empresa?.telefono || '').replace(/\D/g, '');
-            const soloTelefonos = (d) => /^[\d\s()\/+.,-]+$/.test(d) && d.replace(/\D/g, '').length >= 7;
-            const dirs = [...new Set([empresa?.direccion1, empresa?.direccion2, empresa?.direccion]
-              .map((d) => String(d || '').trim()).filter(Boolean))]
-              .filter((d) => !(tel && d.replace(/\D/g, '') === tel) && !soloTelefonos(d));
-            return dirs.length ? `${dirs.join(', ')}<br/>` : '';
-          })()}
+          ${direccionesCarta(empresa).length ? `${direccionesCarta(empresa).join(', ')}<br/>` : ''}
           ${empresa?.telefono ? `Teléfonos: ${empresa.telefono}` : ''}
           ${empresa?.email ? ` &bull; ${empresa.email}` : ''}
         </div>
@@ -1034,6 +1045,9 @@ const CartaRutaPage = ({ extraData }) => {
               )}
               <Button className="w-full h-10 bg-slate-800 hover:bg-slate-700 text-white font-bold" onClick={handlePrint} disabled={!form.cliente_nombre}>
                 <Printer className="h-4 w-4 mr-2" /> IMPRIMIR CARTA
+              </Button>
+              <Button className="w-full h-10 bg-red-700 hover:bg-red-800 text-white font-bold" onClick={handleDescargarPdf} disabled={!form.cliente_nombre || bajandoPdf}>
+                {bajandoPdf ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <FileDown className="h-4 w-4 mr-2" />} DESCARGAR PDF
               </Button>
               <Button variant="outline" className="w-full h-9" onClick={handleNew}>
                 <RefreshCw className="h-4 w-4 mr-2" /> NUEVA CARTA
