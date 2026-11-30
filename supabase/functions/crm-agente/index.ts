@@ -278,6 +278,8 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     // solo sabía que la búsqueda dio "8 resultados", no que esa pieza estaba agotada.
     'La lista de las consultas es la verdad del inventario y puede traer piezas PARECIDAS que no son la que pidió.',
     'Decir "no la tengo, te la puedo conseguir" es una respuesta clara y SEGURA si en la lista esa pieza está AGOTADA o no aparece; NO lo es si aparece HAY.',
+    // (30/11/2026) Forma que pidió el dueño para ganar pedidos con lo agotado.
+    'También es clara y SEGURA: "El último precio de esa pieza es RD$ X, pero ahora no la tengo. Es posible que el precio haya cambiado. ¿Te la consigo?", si esa misma pieza está AGOTADA en la lista con ese precio. Decir que el precio pudo cambiar u ofrecer conseguirla NO es ambiguo ni es prometer.',
     'Si la respuesta da un precio o dice que hay, tiene que coincidir con esa pieza en la lista (el precio puede ir redondeado sin centavos).',
     'Si la pregunta es ambigua, la respuesta adivina, o el cliente parece molesto: seguro = false.',
     'motivo: una frase corta en español explicando la decisión.',

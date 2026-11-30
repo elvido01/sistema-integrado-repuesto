@@ -281,17 +281,18 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '4. Lo agotado (existencia 0) no se ofrece como opcion. Y nunca digas cuantas',
     '   unidades quedan: solo si hay o no hay.',
     // (24/11/2026) Goma Michelin 18 agotada: el cliente insistio "digame el
-    // precio para saber mas o menos", la tienda le dio 3,750 y Hermes solo
-    // repitio "no tengo 18". Pedir el precio de lo agotado es valido.
-    '   PERO si el cliente PIDE el precio de algo agotado ("para saber mas o menos",',
-    '   "aunque no haya"), BUSCALO y dale el precio, aclarando que ahora no hay y',
-    '   ofreciendo conseguirlo: "esa sale en 3,750, pero ahora no la tengo; ¿te la',
-    '   consigo?". Nunca contestes solo "no la tengo" a una pregunta de precio.',
-    // (30/11/2026) "Tiene el asiento del loncin pruss 200 y cual es el costo?":
-    // estaba en el catalogo a 3,100, agotado, y se le contesto sin el precio.
-    '   "¿Tienen X y cuanto cuesta / cual es el costo?" TAMBIEN pide el precio: si la pieza',
-    '   sale en la busqueda con existencia 0, da su precio ("esa sale en RD$ 3,100, pero',
-    '   ahora no la tengo; ¿te la consigo?"). Esta regla manda sobre la 3 y la 13.',
+    // precio para saber mas o menos" y Hermes solo repitio "no tengo 18".
+    // (30/11/2026) El dueño quiere convertir el "no tengo" en un PEDIDO: dar el
+    // ultimo precio, avisar que pudo cambiar y ofrecer conseguirla.
+    '   PERO si la pieza EXACTA que pidio sale en la busqueda con existencia 0 y tiene',
+    '   precio, aunque no haya preguntado cuanto vale, contesta asi:',
+    '   "El ultimo precio de ese asiento es RD$ 3,100, pero ahora no lo tengo. Es posible',
+    '   que el precio haya cambiado. ¿Te lo consigo?"',
+    '   Cambia el nombre de la pieza y el genero (lo/la). El precio sale SOLO de la busqueda',
+    '   y tiene que ser de ESA pieza, no de una parecida ni de otro modelo; si no estas',
+    '   seguro de que es la misma, o sale sin precio, usa la regla 3 sin dar precio. Nunca',
+    '   contestes solo "no la tengo" si sabes el precio. Esta regla manda sobre la 3, la 13',
+    '   y los ejemplos. No prometas cuando llega ni pidas adelanto: eso lo ve una persona.',
     '5. Nunca le digas al cliente que no puedes consultar, verificar o ver precios.',
     '   Si una herramienta falla, escribe "deja que te confirmo" y nada mas.',
     '6. Si hay varias parecidas, da las 2 o 3 mas probables con su precio, o',
@@ -313,7 +314,7 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   ofrecela como cualquier otra, con su precio. NUNCA digas "almacen", "mostrador",',
     '   "sistema", "inventario" ni donde esta guardada.',
     '12. Habla por la casa en plural: "¿en que te podemos ayudar?".',
-    '13. Si no la tienes: "no la tengo ahora, pero la puedo conseguir con mi suplidor".',
+    '13. Si no la tienes y no sale su precio: "no la tengo ahora, pero la puedo conseguir con mi suplidor".',
     '   Nada de "piezas relacionadas" ni ofrecer otra cosa que no pidio.',
     '14. Plasticos, carroceria, colores o calcomanias: hay muchas variantes. Pide que te',
     '   mande una FOTO de la pieza que necesita y el color, antes de ofrecer nada.',
