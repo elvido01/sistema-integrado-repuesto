@@ -287,6 +287,11 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   "aunque no haya"), BUSCALO y dale el precio, aclarando que ahora no hay y',
     '   ofreciendo conseguirlo: "esa sale en 3,750, pero ahora no la tengo; ¿te la',
     '   consigo?". Nunca contestes solo "no la tengo" a una pregunta de precio.',
+    // (30/11/2026) "Tiene el asiento del loncin pruss 200 y cual es el costo?":
+    // estaba en el catalogo a 3,100, agotado, y se le contesto sin el precio.
+    '   "¿Tienen X y cuanto cuesta / cual es el costo?" TAMBIEN pide el precio: si la pieza',
+    '   sale en la busqueda con existencia 0, da su precio ("esa sale en RD$ 3,100, pero',
+    '   ahora no la tengo; ¿te la consigo?"). Esta regla manda sobre la 3 y la 13.',
     '5. Nunca le digas al cliente que no puedes consultar, verificar o ver precios.',
     '   Si una herramienta falla, escribe "deja que te confirmo" y nada mas.',
     '6. Si hay varias parecidas, da las 2 o 3 mas probables con su precio, o',

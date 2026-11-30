@@ -225,6 +225,29 @@ async function datosTienda(admin: any, tenantId: string) {
   ].filter(Boolean).join('\n').slice(0, 1800);
 }
 
+// Lo que de verdad devolvió cada consulta: sin esto el supervisor no puede saber
+// si un precio es inventado ni si "no la tengo" es cierto.
+function detalleConsultas(herramientas: any[]) {
+  const pieza = (p: any) => `  - ${String(p.descripcion || p.codigo || '').slice(0, 90)} | RD$ ${p.precio ?? p.precio_contado ?? '?'} | ${p.disponible === true || Number(p.existencia) > 0 ? 'HAY' : 'AGOTADA'}`;
+  const lineas = (Array.isArray(herramientas) ? herramientas : []).slice(0, 6).map((h: any) => {
+    const titulo = `${h.herramienta} ${JSON.stringify(h.argumentos || {}).slice(0, 120)}`;
+    if (h.error) return `${titulo}: ERROR`;
+    const lista = [...(Array.isArray(h.piezas) ? h.piezas : []), ...(Array.isArray(h.motos) ? h.motos : [])].slice(0, 12);
+    const vieja = (Array.isArray(h.piezas_en_la_vieja) ? h.piezas_en_la_vieja : []).slice(0, 4);
+    const partes = [`${titulo}:${lista.length ? '' : ' sin piezas'}`, ...lista.map(pieza)];
+    if (vieja.length) partes.push('  En el almacén viejo:', ...vieja.map(pieza));
+    // Herramientas que no devuelven lista (ver_pieza, tipos de piezas_por_moto…).
+    if (!lista.length && ['ver_pieza', 'piezas_por_moto'].includes(h.herramienta)) {
+      const { herramienta: _h, argumentos: _a, ...resto } = h;
+      partes.push(`  ${JSON.stringify(resto).slice(0, 600)}`);
+    }
+    return partes.join('
+');
+  });
+  return lineas.join('
+').slice(0, 5000) || 'ninguna';
+}
+
 // "🎤 Audio" (o "📎 Audio") es la etiqueta de un audio que no se pudo transcribir.
 function esTranscripcion(t: unknown) {
   const x = String(t || '').trim();
@@ -239,7 +262,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
 
   const apiKey = Deno.env.get('OPENAI_API_KEY');
   if (!apiKey) return { enviar: false, intencion: 'otro', motivo: 'falta OPENAI_API_KEY' };
-  const consultas = (x.herramientas || []).map((h: any) => `${h.herramienta}: ${h.error ? 'ERROR' : `${(h.piezas || []).length} resultado(s)`}`).join('; ') || 'ninguna';
+  const consultas = detalleConsultas(x.herramientas);
   const sistema = [
     'Eres el supervisor de un vendedor de IA en una tienda de repuestos de motos en República Dominicana.',
     'Clasificas la pregunta del cliente y dices si la respuesta propuesta es SEGURA para enviarla sin que la revise una persona.',
@@ -253,13 +276,19 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     'seguro = true SOLO si la respuesta contesta de verdad lo que pidió, no promete nada que la tienda no haya confirmado,',
     'no inventa precios ni existencias (deben venir de las consultas al sistema), y no inventa horarios, direcciones ni condiciones.',
     'Horario, dirección, teléfono, envíos y formas de pago son VERDADEROS si coinciden con los DATOS DE LA TIENDA que se te dan: eso no es inventar.',
+    // (30/11/2026) "No tengo el asiento" se escaló por "poco clara": el supervisor
+    // solo sabía que la búsqueda dio "8 resultados", no que esa pieza estaba agotada.
+    'La lista de las consultas es la verdad del inventario y puede traer piezas PARECIDAS que no son la que pidió.',
+    'Decir "no la tengo, te la puedo conseguir" es una respuesta clara y SEGURA si en la lista esa pieza está AGOTADA o no aparece; NO lo es si aparece HAY.',
+    'Si la respuesta da un precio o dice que hay, tiene que coincidir con esa pieza en la lista (el precio puede ir redondeado sin centavos).',
     'Si la pregunta es ambigua, la respuesta adivina, o el cliente parece molesto: seguro = false.',
     'motivo: una frase corta en español explicando la decisión.',
   ].join('\n');
   const usuario = [
     `PREGUNTA DEL CLIENTE:\n${String(x.pregunta || '').slice(0, 800)}`,
     `RESPUESTA PROPUESTA:\n${borrador}`,
-    `CONSULTAS AL SISTEMA QUE HIZO EL VENDEDOR: ${consultas}`,
+    `CONSULTAS AL SISTEMA QUE HIZO EL VENDEDOR:
+${consultas}`,
     x.tienda ? `DATOS DE LA TIENDA (verdaderos):
 ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
     x.huboFoto ? 'El cliente mandó una foto.' : '',
