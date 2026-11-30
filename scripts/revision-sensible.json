@@ -355,7 +355,7 @@
     "src/pages/AciertoComprasPage.jsx": "7c3682af253a7756",
     "src/pages/AprobacionesComprasPage.jsx": "8fa4055ebf10e96f",
     "src/pages/ComprasPage.jsx": "a5b0d4604acc39a6",
-    "src/pages/Configuracion/CierreCajaPage.jsx": "eaa522ac828bb2a3",
+    "src/pages/Configuracion/CierreCajaPage.jsx": "bd73e0b33bfeab8a",
     "src/pages/Configuracion/DgiiMonitorPage.jsx": "1a4368bbf78c9e1f",
     "src/pages/CuentasBancariasPage.jsx": "eb43979d505aac21",
     "src/pages/CuentasPorPagarPage.jsx": "efe77dc770754dee",
@@ -493,18 +493,11 @@
     "sql/motoprestamos_caminero_morla_financiera.sql": "8e99bc6c588fdf49",
     "sql/motoprestamos_caminero_morla_nombre.sql": "b859f77ba202d5dd",
     "sql/motoprestamos_caminero_morla_solicitudes_compras.sql": "65aa94cf847cd0dc",
-    "sql/zernio_cuentas_whatsapp.sql": "5c73cb62857145f0"
+    "sql/zernio_cuentas_whatsapp.sql": "5c73cb62857145f0",
+    "sql/nomina_una_vez_en_caja.sql": "3a6c42fc242cb6a8",
+    "sql/reparar_pagos_super_gato_30nov.sql": "f80495e8f91b90d3"
   },
   "historial": [
-    {
-      "fecha": "2026-11-13",
-      "nota": "code-review high (2 pasadas): 10 + 10 hallazgos; arreglados: paginacion >1000 filas, lotes de documentos_fiscales, respuestas viejas, notas/retencion ISR aparte, por_revisar solo entra_606, gastos ya documentados, avisos aislados por empresa, reposicion sin servicios. Sin tocar: consultas en fila (rendimiento)",
-      "archivos": [
-        "src/hooks/useVentas.js",
-        "src/lib/dgiiExport.js",
-        "src/pages/ReportesDGIIPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-13",
       "nota": "code-review high: 10 hallazgos (propina en e-CF al editar, pendiente a credito al editar con retencion, contado con retencion, decimales de la propina, US$ en impreso, naturaleza al editar, PDF POS, Excel 607, regla PF duplicada) arreglados; sin tocar: reportes de ventas que suman total con propina",
@@ -1041,6 +1034,15 @@
         "src/components/common/pdf/pagoSuplidorPDF.js",
         "src/components/suplidores/CorregirFormaPagoModal.jsx",
         "src/pages/PagoSuplidoresPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-11-30",
+      "nota": "code-review high 30/11: nomina una vez en caja; corregidos 7 (doble clic, varias cajas, error bloquea el cierre, permisos, empresa activa, dias anteriores, reimpresion). Los dos SQL de Super Gato ya se corrieron y se comprobaron fila por fila",
+      "archivos": [
+        "sql/nomina_una_vez_en_caja.sql",
+        "sql/reparar_pagos_super_gato_30nov.sql",
+        "src/pages/Configuracion/CierreCajaPage.jsx"
       ]
     }
   ]

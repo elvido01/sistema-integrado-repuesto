@@ -543,6 +543,33 @@ const CierreCajaPage = () => {
       console.warn('Exception cargando compromisos pagados:', e);
     }
 
+    // (30/11/2026) Lo que este usuario no puede ver (nómina y compromisos "solo
+    // administrador") también salió de la gaveta: se resta el TOTAL, sin nombres.
+    // Sin esto al gerente le faltaba y tecleaba la nómina otra vez como gasto.
+    // No al reconstruir un cierre viejo: ese se guardó sin esto.
+    let faltaNomina = null;
+    if (!soloCalcular) try {
+      const { data: ocultos, error: ocuErr } = await supabase
+        .rpc('cierre_compromisos_ocultos', { p_tenant: tenantId, p_desde: startOfDay, p_hasta: endOfDay });
+      if (ocuErr) faltaNomina = ocuErr.message;
+      const vistos = new Set(compromisosEfectivo.map((c) => c.id));
+      for (const c of (Array.isArray(ocultos) ? ocultos : [])) {
+        if (vistos.has(c.id)) continue;
+        compromisosEfectivo.push({
+          id: c.id,
+          tipo: c.tipo,
+          fecha_pago: c.fecha_pago,
+          nombre: String(c.tipo || '').toLowerCase() === 'nomina' ? 'Nómina (módulo Nómina)' : 'Compromiso (solo administrador)',
+          monto: Number(c.monto_efectivo) || 0,
+          monto_efectivo: Number(c.monto_efectivo) || 0,
+          empleados: null,
+          cubierto: 0,
+        });
+      }
+    } catch (e) {
+      faltaNomina = e?.message || 'sin conexión';
+    }
+
     // (24/10/2026) Efectivo que se SACÓ de la caja hacia una cuenta (compra de
     // dólares, depósito). No es gasto: cambia de lugar. Sale en su propia
     // línea y se resta del efectivo. Ver sql/efectivo_caja_a_cuenta.sql
@@ -774,6 +801,7 @@ const CierreCajaPage = () => {
       totalPrestamosEfectivo,
       prestamosEfectivo, // detalle para el impreso del cierre (financieras)
       totalCompromisosEfectivo,
+      faltaNomina, // no se pudo revisar la nómina: no se cierra así
       compromisosEfectivo, // detalle para el impreso del cierre (compromisos)
       totalEfectivoMovido,
       efectivoMovido, // detalle: efectivo pasado a cuentas (compra de dólares, depósitos)
@@ -865,6 +893,11 @@ const CierreCajaPage = () => {
     }
     if (conApertura && !estadoDelDia) {
       toast({ variant: 'destructive', title: 'Un momento', description: 'Todavía se está leyendo el turno de la caja de ese día. Vuelve a intentar.' });
+      return;
+    }
+    // Sin saber si salió la nómina, el cuadre puede pedir efectivo que ya no está.
+    if (resumen?.faltaNomina) {
+      toast({ variant: 'destructive', title: 'Recarga antes de cerrar', description: `No se pudo revisar la nómina pagada del día (${resumen.faltaNomina}).` });
       return;
     }
     setSaving(true);

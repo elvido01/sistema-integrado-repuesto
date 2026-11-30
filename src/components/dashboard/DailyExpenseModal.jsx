@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { generateGastoDiarioPDF } from '@/components/common/pdf/gastoDiarioPDF';
 import { printGastoDiarioPOS } from '@/lib/printPOS';
 import CuentaBancariaSelect from '@/components/bancos/CuentaBancariaSelect';
-import { formatFechaDMY, formatDateForSupabase } from '@/lib/dateUtils';
+import { formatFechaDMY, formatDateForSupabase, rangoDelDia } from '@/lib/dateUtils';
 import { subirComprobante } from '@/lib/subirComprobante';
 
 // Hoy en Santo Domingo. toISOString() da la fecha UTC: después de las 8 pm
@@ -584,6 +584,30 @@ const DailyExpenseModal = ({ isOpen, onClose, gasto = null }) => {
       return;
     }
     if (necesitaClave()) { pedirClave(); return; }
+
+    // (30/11/2026) La nómina del módulo Nómina ya sale de la caja sola: teclearla
+    // otra vez como gasto la resta dos veces (MotoPréstamos, 65,000).
+    if (!editandoId && pagaCon !== 'banco' && pagaCon !== 'externo'
+      && /n[oó]mina/i.test(`${formData.tipo_gasto || ''} ${formData.descripcion || ''}`)) {
+      setIsSubmitting(true); // antes de esperar: un doble clic lo guardaba dos veces
+      // Ese día y los dos de antes: la pagan de noche y la teclean al otro día.
+      const { desde, hasta } = rangoDelDia(formData.fecha);
+      const desde2 = new Date(new Date(desde).getTime() - 2 * 86400000).toISOString();
+      let ya = null;
+      let errNom = null;
+      try {
+        ({ data: ya, error: errNom } = await supabase.rpc('cierre_compromisos_ocultos', { p_tenant: tenantId, p_desde: desde2, p_hasta: hasta }));
+      } catch (err) { errNom = err; }
+      setIsSubmitting(false);
+      if (errNom && !window.confirm('No se pudo revisar si esa nómina ya se pagó en el módulo Nómina. Si ya se pagó ahí, se restaría dos veces.\n\n¿Registrar el gasto de todos modos?')) return;
+      const total = (Array.isArray(ya) ? ya : [])
+        .filter((c) => String(c.tipo || '').toLowerCase() === 'nomina')
+        .reduce((s, c) => s + (Number(c.monto_efectivo) || 0), 0);
+      if (total > 0 && !window.confirm(
+        `Ya salió de la caja una nómina pagada en el módulo Nómina (ese día o los dos anteriores): RD$ ${total.toLocaleString('en-US', { minimumFractionDigits: 2 })}.\n\n`
+        + 'Si es la misma, NO la registres: se restaría dos veces.\n\n'
+        + 'Cancelar = no registrarla.\nAceptar = es otro pago de nómina distinto.')) return;
+    }
 
     setIsSubmitting(true);
     try {
