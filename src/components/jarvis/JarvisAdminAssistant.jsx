@@ -115,6 +115,29 @@ const formatVoiceError = async (err) => {
   return rawMessage || 'No pude consultar el sistema.';
 };
 
+// Lado de la esfera en reposo (px): tiene que ser el mismo h-[76px] del botón.
+const LADO_ESFERA = 76;
+// (30/11/2026) Dónde se ancla la esfera y cuánto espacio le queda al panel. Antes
+// se anclaba siempre arriba-izquierda y el chat crecía hacia abajo y a la derecha:
+// con la esfera cerca de un borde se abría FUERA de la pantalla. Ahora se ancla al
+// borde más cercano y crece hacia adentro.
+function anclaEsfera(pos, vw, vh) {
+  const x = pos ? Math.max(4, Math.min(vw - LADO_ESFERA - 4, pos.x)) : vw - LADO_ESFERA - 20;
+  const y = pos ? Math.max(4, Math.min(vh - LADO_ESFERA - 4, pos.y)) : vh - LADO_ESFERA - 20;
+  const derecha = x + LADO_ESFERA / 2 >= vw / 2;
+  const abajo = y + LADO_ESFERA / 2 >= vh / 2;
+  return {
+    derecha, abajo,
+    estilo: {
+      ...(derecha ? { right: vw - x - LADO_ESFERA } : { left: x }),
+      ...(abajo ? { bottom: vh - y - LADO_ESFERA } : { top: y }),
+    },
+    // Lo que cabe del lado hacia donde se abre (8 de separación + 8 de margen).
+    alto: Math.max(0, (abajo ? y : vh - y - LADO_ESFERA) - 16),
+    ancho: Math.max(0, (derecha ? x + LADO_ESFERA : vw - x) - 8),
+  };
+}
+
 const AVISO_LECTURA = 'No puedo leer la conversación';
 
 export default function JarvisAdminAssistant() {
@@ -805,13 +828,25 @@ export default function JarvisAdminAssistant() {
     try { return JSON.parse(localStorage.getItem('jarvis_pos') || 'null'); } catch { return null; }
   });
   const arrastreRef = useRef(null);
+  // El tamaño de la ventana cambia (zoom, otra pantalla): se vuelve a anclar.
+  const [ventana, setVentana] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  useEffect(() => {
+    const medir = () => setVentana({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', medir);
+    return () => window.removeEventListener('resize', medir);
+  }, []);
+  const ancla = anclaEsfera(pos, ventana.w, ventana.h);
 
   const alBajarRaton = (e) => {
     // Solo con el botón principal y desde la barrita: si el círculo entero
     // arrastrara, no se podría pulsar para hablar.
     if (e.button !== 0) return;
-    const caja = e.currentTarget.closest('[data-jarvis-caja]').getBoundingClientRect();
-    arrastreRef.current = { dx: e.clientX - caja.left, dy: e.clientY - caja.top };
+    // Se mide la ESFERA, no la caja: con el chat abierto la caja es mucho mayor.
+    // Y encendida es más grande: cuenta su esquina anclada, al tamaño de reposo.
+    const r = e.currentTarget.closest('[data-jarvis-esfera]').getBoundingClientRect();
+    const izq = ancla.derecha ? r.right - LADO_ESFERA : r.left;
+    const arr = ancla.abajo ? r.bottom - LADO_ESFERA : r.top;
+    arrastreRef.current = { dx: e.clientX - izq, dy: e.clientY - arr };
 
     const mover = (ev) => {
       const a = arrastreRef.current;
@@ -1733,15 +1768,15 @@ export default function JarvisAdminAssistant() {
       `}</style>
 
       <div
-        data-jarvis-caja
-        className="pointer-events-none fixed z-50 flex flex-col items-end gap-2"
-        style={pos ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto' } : { right: 20, bottom: 20 }}
+        className={`pointer-events-none fixed z-50 flex gap-2 ${ancla.abajo ? 'flex-col' : 'flex-col-reverse'} ${ancla.derecha ? 'items-end' : 'items-start'}`}
+        style={ancla.estilo}
       >
         {/* Selector de voz. Existe porque las voces dependen de lo que tenga
             instalado ESTE Windows: no hay forma de saberlo desde el código,
             y la diferencia entre una neuronal y una vieja es abismal. */}
         {verVoces && (
-          <div className="pointer-events-auto w-[290px] rounded-lg border border-cyan-300/25 bg-slate-950/95 p-3 text-xs text-cyan-50 shadow-xl">
+          <div className="pointer-events-auto w-[290px] overflow-y-auto rounded-lg border border-cyan-300/25 bg-slate-950/95 p-3 text-xs text-cyan-50 shadow-xl"
+            style={{ maxHeight: ancla.alto, maxWidth: ancla.ancho }}>
             <div className="mb-2 font-bold uppercase tracking-wider text-cyan-300">Voz de {nombreAgente}</div>
             {/* (23/10/2026) La voz de mayordomo sale del servidor (jarvis-voz):
                 suena a persona y no depende de lo que tenga instalado Windows.
@@ -1828,7 +1863,8 @@ export default function JarvisAdminAssistant() {
           // por el techo de la pantalla y se llevaba consigo la cabecera: el
           // boton de reducir quedaba fuera del viewport, imposible de pulsar.
           // Fijada al viewport siempre tiene sus cuatro bordes dentro.
-          <div className={`pointer-events-auto flex flex-col overflow-hidden rounded-xl border border-cyan-300/25 bg-slate-950/95 shadow-2xl ${chatGrande ? "fixed right-4 top-4 bottom-24 z-[60] w-[46rem] max-w-[calc(100vw-2rem)]" : "h-[26rem] w-[22rem] max-w-[calc(100vw-2.5rem)]"}`}>
+          <div className={`pointer-events-auto flex flex-col overflow-hidden rounded-xl border border-cyan-300/25 bg-slate-950/95 shadow-2xl ${chatGrande ? "fixed right-4 top-4 bottom-24 z-[60] w-[46rem] max-w-[calc(100vw-2rem)]" : "h-[26rem] w-[22rem]"}`}
+            style={chatGrande ? undefined : { maxHeight: ancla.alto, maxWidth: ancla.ancho }}>
             <div className="flex items-center gap-2 border-b border-cyan-300/15 px-3 py-2">
               <span className="text-sm font-black uppercase tracking-widest text-cyan-300">{nombreAgente}</span>
               {/* El puesto tiene que seguir al canal, igual que el nombre. Con
@@ -2294,7 +2330,7 @@ export default function JarvisAdminAssistant() {
         {/* (30/11/2026) El asa y los tres iconos van DENTRO del círculo para que
             ocupe menos pantalla. Son hermanos de la esfera, puestos encima: un
             botón dentro de otro no es válido y el clic encendería la voz. */}
-        <div className="pointer-events-none relative">
+        <div data-jarvis-esfera className="pointer-events-none relative">
         <button
           type="button"
           onClick={toggleVoice}
@@ -2340,7 +2376,7 @@ export default function JarvisAdminAssistant() {
 
           <button
             type="button"
-            onClick={() => setChatAbierto((v) => !v)}
+            onClick={() => { setVerVoces(false); setChatAbierto((v) => !v); }}
             title={noLeidos > 0
               ? `${nombreAgente} tiene ${noLeidos} aviso(s) sin leer`
               : `Escribirle a ${nombreAgente}`}
@@ -2376,7 +2412,7 @@ export default function JarvisAdminAssistant() {
           </button>
           <button
             type="button"
-            onClick={() => setVerVoces((v) => !v)}
+            onClick={() => { setChatAbierto(false); setVerVoces((v) => !v); }}
             title="Elegir la voz"
             className="pointer-events-auto absolute left-[79%] top-[63%] z-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-300/25 bg-slate-950/80 p-1 text-cyan-200 hover:text-cyan-100"
           >
