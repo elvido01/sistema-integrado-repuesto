@@ -241,11 +241,9 @@ function detalleConsultas(herramientas: any[]) {
       const { herramienta: _h, argumentos: _a, ...resto } = h;
       partes.push(`  ${JSON.stringify(resto).slice(0, 600)}`);
     }
-    return partes.join('
-');
+    return partes.join('\n');
   });
-  return lineas.join('
-').slice(0, 5000) || 'ninguna';
+  return lineas.join('\n').slice(0, 5000) || 'ninguna';
 }
 
 // "🎤 Audio" (o "📎 Audio") es la etiqueta de un audio que no se pudo transcribir.
