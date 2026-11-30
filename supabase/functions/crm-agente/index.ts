@@ -31,7 +31,7 @@ const MODELO = 'gpt-4o-mini';
 const ESPERA_MS = 12_000;
 
 // Lo que el modo limitado contesta solo. Todo lo demás va a una persona.
-const SEGURAS_LIMITADO = new Set(['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo']);
+const SEGURAS_LIMITADO = new Set(['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'encargo']);
 // Lo que NUNCA contesta solo, en ningún modo.
 // (29/11/2026) 'moto': venta de motocicletas (MotoPréstamos Caminero Morla). Por
 // ahora el agente redacta y la decide una persona: así aprende de lo que contesta.
@@ -71,6 +71,12 @@ Deno.serve(async (req: Request) => {
 async function atender(conversationId: string, messageId: string) {
   await new Promise((r) => setTimeout(r, ESPERA_MS));
   const admin = createClient(URL_BASE, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
+
+  // (30/11/2026) ¿Aceptó esperar una pieza que le ofrecimos conseguir? Va a la
+  // orden de compra AUNQUE lo esté atendiendo una persona (el agente no habla,
+  // pero el encargo no se pierde). Si falla, se atiende igual.
+  const encargos = await capturarEncargo(admin, conversationId, messageId)
+    .catch((e) => { console.error('[crm-agente] encargo', e?.message || e); return []; });
 
   const { data: p, error: ep } = await admin.rpc('crm_agente_puede', { p_conversation_id: conversationId, p_message_id: messageId });
   if (ep) throw new Error(`puede: ${ep.message}`);
@@ -121,7 +127,7 @@ async function atender(conversationId: string, messageId: string) {
     const dec = await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
-      tienda,
+      tienda, encargos,
     });
     const base = { intencion: dec.intencion, respuesta: sug.sugerencia, herramientas: resumenHerramientas(sug.herramientas), modelo: MODELO };
 
@@ -168,6 +174,92 @@ async function atender(conversationId: string, messageId: string) {
   }
 }
 
+// ── Encargos: el cliente dijo que sí la espera ───────────────
+// (30/11/2026) crm_encargo_contexto filtra sin IA (solo si ya se le ofreció
+// conseguir algo). La IA dice si aceptó y qué pieza es; la base vuelve a
+// comprobar (existe, agotada, no pedida ya) y la pone en el BORRADOR del
+// suplidor. Nada se manda al suplidor solo: el dueño recibe el aviso.
+async function preguntarIA(sistema: string, usuario: string, nombre: string, schema: any) {
+  const apiKey = Deno.env.get('OPENAI_API_KEY');
+  if (!apiKey) throw new Error('falta OPENAI_API_KEY');
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({ model: MODELO, temperature: 0, max_tokens: 300,
+      response_format: { type: 'json_schema', json_schema: { name: nombre, strict: true, schema } },
+      messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
+  });
+  if (!r.ok) throw new Error(`OpenAI ${r.status}`);
+  return JSON.parse((await r.json())?.choices?.[0]?.message?.content || '{}');
+}
+
+const SISTEMA_ACEPTA = [
+  'Lees el chat de una tienda de repuestos de motos en República Dominicana.',
+  'Di si en su ÚLTIMO mensaje (o en los seguidos que lo acompañan) el cliente ACEPTA que la tienda le consiga, le pida o le avise de una pieza que la tienda ya le dijo que NO tiene.',
+  'decision = "acepta" SOLO si la tienda se lo ofreció y él dice que sí: "sí, hágame ese favor", "pídala", "ok, me avisa", "la espero", "dele".',
+  'Es "nada" si: pregunta otra cosa, pide precio o fecha, dice "lo voy a pensar", "luego", "gracias" a secas, acepta otra cosa (venir, un envío, otra pieza que SÍ hay), hay duda, o esa pieza ya está en los ENCARGOS YA REGISTRADOS.',
+  'Un "ok" o "está bien" a secas es "acepta" solo si contesta directamente a la oferta de conseguirla o avisarle.',
+  'decision = "cancela" si dice que ya NO quiere una pieza de los encargos registrados ("ya no", "ya la conseguí", "déjelo").',
+  'piezas: las que aceptó (o canceló). pieza = nombre corto para buscarla ("filtro de aceite"); moto = modelo como se dijo, corregido si está mal escrito ("suzuki address 125"); cantidad = las que pidió, 1 si no lo dijo.',
+].join('\n');
+const ESQUEMA_ACEPTA = {
+  type: 'object', additionalProperties: false, required: ['decision', 'piezas'],
+  properties: {
+    decision: { type: 'string', enum: ['acepta', 'cancela', 'nada'] },
+    piezas: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['pieza', 'moto', 'cantidad'],
+      properties: { pieza: { type: 'string' }, moto: { type: 'string' }, cantidad: { type: 'integer' } } } },
+  },
+};
+const SISTEMA_PIEZA = [
+  'De la LISTA, escoge el código de la pieza EXACTA que el cliente aceptó que le consigan.',
+  'Tiene que ser el mismo tipo de pieza (filtro de ACEITE no es filtro de aire, ni medidor, ni ring del filtro) y servir para su moto: la moto aparece en la descripción (a veces mal escrita: ANDRESS, ADRESS = Address) o en modelos.',
+  'Si en el chat se dijo un precio, marca, medida o color, tiene que coincidir. Entre varias iguales de distinta marca, la del precio que se le dijo.',
+  'Si ninguna lo es con seguridad, o hay varias posibles y el chat no dice cuál, codigo = "". Nunca adivines: se va a comprar.',
+].join('\n');
+
+async function capturarEncargo(admin: any, conversationId: string, messageId: string) {
+  const { data: c, error } = await admin.rpc('crm_encargo_contexto', { p_conversation_id: conversationId, p_message_id: messageId });
+  if (error) throw new Error(error.message);
+  if (!c?.ok) return [];
+  const charla = (c.historial || []).map((h: any) => `${h.quien}: ${h.texto}`).join('\n');
+  const ya = (c.encargos || []).map((e: any) => `${e.pieza} x${e.cantidad}`).join('; ') || 'ninguno';
+
+  const d = await preguntarIA(SISTEMA_ACEPTA, `ENCARGOS YA REGISTRADOS: ${ya}\n\nCHAT:\n${charla}`, 'encargo', ESQUEMA_ACEPTA);
+  const piezas = (Array.isArray(d.piezas) ? d.piezas : []).filter((x: any) => String(x?.pieza || '').trim()).slice(0, 3);
+
+  if (d.decision === 'cancela' && (c.encargos || []).length) {
+    await admin.rpc('crm_agente_avisar', {
+      p_conversation_id: conversationId, p_titulo: `🛒 ¿Ya no la quiere? ${c.cliente || 'Un cliente'}`,
+      p_mensaje: `Dijo: ${String(c.pregunta || '').slice(0, 160)}. Tiene encargado: ${ya}. No quité nada de la orden: decide tú.`,
+    });
+    return [];
+  }
+  if (d.decision !== 'acepta' || !piezas.length) return [];
+
+  const token = await sesionDe(admin, c.hermes_user_id);
+  const hermes = createClient(URL_BASE, ANON, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const enOrden: any[] = [];
+  for (const x of piezas) {
+    const nombre = [x.pieza, x.moto].map((t: any) => String(t || '').trim()).filter(Boolean).join(' ');
+    const { data: b, error: eb } = await hermes.rpc('mcp_buscar_piezas', { p_texto: nombre, p_limite: 12 });
+    if (eb) throw new Error(`buscar: ${eb.message}`);
+    const lista = Array.isArray(b?.piezas) ? b.piezas : [];
+    let codigo = '';
+    if (lista.length) {
+      const filas = lista.map((p: any) => `${p.codigo} | ${p.descripcion} | marca ${p.marca || '-'} | modelos ${p.modelos || '-'} | RD$ ${p.precio} | ${Number(p.existencia) > 0 ? 'HAY' : 'AGOTADA'}`).join('\n');
+      const e = await preguntarIA(SISTEMA_PIEZA, `PIEZA: ${nombre}\n\nCHAT:\n${charla}\n\nLISTA:\n${filas}`, 'pieza',
+        { type: 'object', additionalProperties: false, required: ['codigo'], properties: { codigo: { type: 'string' } } });
+      codigo = lista.some((p: any) => p.codigo === e.codigo) ? e.codigo : '';
+    }
+    const { data: r, error: er } = await hermes.rpc('crm_encargo_registrar', {
+      p_conversation_id: conversationId, p_codigo: codigo || null, p_cantidad: x.cantidad || 1, p_texto: nombre,
+    });
+    if (er) throw new Error(`registrar: ${er.message}`);
+    if (r?.ok && r.en_orden) enOrden.push({ pieza: r.pieza, cantidad: r.cantidad || x.cantidad || 1 });
+  }
+  return enOrden;
+}
+
 // ── Simulación ───────────────────────────────────────────────
 async function simular(token: string, s: any) {
   if (!token) return json({ ok: false, error: 'Falta la sesión' }, 401);
@@ -205,7 +297,7 @@ const ESQUEMA = {
     type: 'object', additionalProperties: false,
     required: ['intencion', 'seguro', 'motivo'],
     properties: {
-      intencion: { type: 'string', enum: ['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'duda_tecnica', 'moto', 'otro'] },
+      intencion: { type: 'string', enum: ['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'duda_tecnica', 'moto', 'encargo', 'otro'] },
       seguro: { type: 'boolean' },
       motivo: { type: 'string' },
     },
@@ -252,7 +344,7 @@ function esTranscripcion(t: unknown) {
   return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
 }
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean }) {
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[] }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
@@ -270,12 +362,15 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     '- reclamo: queja, garantía, devolución, pieza mala. - negociacion: pide rebaja, descuento o precio especial.',
     '- pago_financiamiento: formas de pago, cuotas, crédito, transferencias. - pide_persona: quiere hablar con alguien.',
     '- duda_tecnica: cómo instalar, compatibilidad dudosa, diagnóstico.',
+    '- encargo: ACEPTA que le consigamos, pidamos o le avisemos de una pieza que ya se le dijo que no hay ("sí, pídala", "hágame ese favor", "la espero").',
     '- moto: quiere COMPRAR una motocicleta (no una pieza): precio de una moto, inicial, cuotas, financiamiento o requisitos para sacarla. - otro.',
     'seguro = true SOLO si la respuesta contesta de verdad lo que pidió, no promete nada que la tienda no haya confirmado,',
     'no inventa precios ni existencias (deben venir de las consultas al sistema), y no inventa horarios, direcciones ni condiciones.',
     'Horario, dirección, teléfono, envíos y formas de pago son VERDADEROS si coinciden con los DATOS DE LA TIENDA que se te dan: eso no es inventar.',
     // (30/11/2026) "No tengo el asiento" se escaló por "poco clara": el supervisor
     // solo sabía que la búsqueda dio "8 resultados", no que esa pieza estaba agotada.
+    // (30/11/2026) Filtro de Address: salía AGOTADO como "APACHE/ANDRESS-125" y se escaló por "confusión".
+    'Una pieza que sirve a VARIAS motos las trae juntas en la descripción y a veces mal escritas (APACHE/ANDRESS-125 sirve a la Address): es la pieza de esa moto, no es confusión.',
     'La lista de las consultas es la verdad del inventario y puede traer piezas PARECIDAS que no son la que pidió.',
     'Decir "no la tengo, te la puedo conseguir" es una respuesta clara y SEGURA si en la lista esa pieza está AGOTADA o no aparece; NO lo es si aparece HAY.',
     // (30/11/2026) Forma que pidió el dueño para ganar pedidos con lo agotado.
@@ -293,6 +388,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
 ${consultas}`,
     x.tienda ? `DATOS DE LA TIENDA (verdaderos):
 ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
+    (x.encargos || []).length ? `YA QUEDÓ REGISTRADO EN EL SISTEMA (verdadero): se pidió para este cliente: ${(x.encargos || []).map((e: any) => `${e.pieza} x${e.cantidad || 1}`).join(', ')}. Confirmarle que quedó pedida y que se le avisa cuando llegue es SEGURO; dar fecha de llegada NO.` : '',
     x.huboFoto ? 'El cliente mandó una foto.' : '',
     x.fueAudio ? 'La pregunta es la TRANSCRIPCIÓN automática de una nota de voz: puede tener palabras mal oídas. Si no se entiende bien qué pieza o qué moto pide, seguro = false.' : '',
   ].filter(Boolean).join('\n\n');
@@ -315,6 +411,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   if (intencion === 'horario' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó el horario y la empresa no lo ha escrito en Agente IA' };
   // Envíos: sin lo que la empresa escribió, el agente no sabe si envía ni a dónde.
   if (intencion === 'envio' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó por envíos y la empresa no los ha escrito en Agente IA' };
+  if (intencion === 'encargo' && !(x.encargos || []).length) return { enviar: false, intencion, motivo: 'aceptó un encargo que no quedó en la orden: míralo tú' };
   if (['precio', 'existencia'].includes(intencion)) {
     const consulto = (x.herramientas || []).some((h: any) => !h.error);
     if (!consulto) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
@@ -326,7 +423,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
 const etiqueta = (i: string) => ({
   precio: 'Precio', existencia: 'Existencia', horario: 'Horario', ubicacion: 'Ubicación', envio: 'Envío', saludo: 'Saludo',
   reclamo: 'Reclamo', negociacion: 'Pide rebaja', pago_financiamiento: 'Pago o financiamiento', pide_persona: 'Pide hablar con una persona',
-  duda_tecnica: 'Duda técnica', moto: 'Venta de moto', otro: 'Otra cosa', foto_o_audio: 'Foto o audio',
+  duda_tecnica: 'Duda técnica', encargo: 'Acepta un encargo', moto: 'Venta de moto', otro: 'Otra cosa', foto_o_audio: 'Foto o audio',
 }[i] || i);
 
 function resumenHerramientas(h: any[]) {

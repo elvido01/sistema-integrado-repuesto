@@ -112,6 +112,20 @@ Deno.serve(async (req: Request) => {
     ctx.tienda = tienda || null;
     if (!ctx.empresa && tienda?.nombre) ctx.empresa = tienda.nombre;
 
+    // (30/11/2026) Encargos abiertos de esta conversación (los pone crm-agente).
+    if (!sim && !sombra && tenantActivo) {
+      const { data: enc } = await supabase.from('solicitudes_clientes').select('producto_texto')
+        .eq('tenant_id', tenantActivo).eq('source_conversation_id', conversationId)
+        .not('orden_compra_id', 'is', null).in('estado', ['abierta', 'solicitado'])
+        .order('created_at', { ascending: false }).limit(5);
+      ctx.encargos = (enc || []).filter((e: any) => e.producto_texto);
+    }
+
+    // (30/11/2026) Las fotos de WhatsApp por Zernio piden su llave: el modelo no
+    // podía bajarlas (401) y el agente se caía. Se bajan aquí; la que no se
+    // pueda se quita y se le dice al modelo que no la ve.
+    ctx.fotos = await fotosListas(ctx.fotos);
+
     // (24/11/2026) Reglas aprobadas por el dueño (hermes_lecciones, RLS por
     // empresa). Si falla la lectura, Hermes contesta igual sin ellas.
     const { data: lecc } = await supabase.from('hermes_lecciones')
@@ -198,7 +212,8 @@ Deno.serve(async (req: Request) => {
       sugerencia: texto,
       message_id: ctx.message_id,
       pregunta: ctx.pregunta,
-      fotos: ctx.fotos || [],
+      // La que se bajó va incrustada (pesada): a la pantalla solo van los enlaces.
+      fotos: (ctx.fotos || []).filter((f: any) => !String(f?.url || '').startsWith('data:')),
       hubo_foto: !!ctx.hubo_foto,
       herramientas: usadas,
       // Lo que el modelo consulto de verdad, para pintarlo en la pantalla.
@@ -219,6 +234,30 @@ export function sinCentavos(t: string) {
     const n = Math.round(Number(String(entero).replace(/,/g, '')) + Number(`0.${cent}`));
     return `RD$ ${n.toLocaleString('en-US')}`;
   });
+}
+
+const MAX_FOTO = 5 * 1024 * 1024;
+async function fotosListas(fotos: any[]) {
+  const listas = await Promise.all((Array.isArray(fotos) ? fotos : []).map(async (f: any) => {
+    let u: URL;
+    try { u = new URL(f?.url); } catch { return null; }
+    // Solo las de Zernio: las demás (Meta, nuestro almacén) el modelo las abre.
+    if (!(u.hostname === 'zernio.com' || u.hostname.endsWith('.zernio.com'))) return f;
+    try {
+      const llave = Deno.env.get('ZERNIO_API_KEY');
+      if (!llave || u.protocol !== 'https:') return null;
+      const r = await fetch(u.toString(), { headers: { Authorization: `Bearer ${llave}` } });
+      const mime = String(r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      if (!r.ok || !['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'].includes(mime)) { console.warn('[hermes-sugerir] foto', r.status, mime); return null; }
+      if (Number(r.headers.get('content-length') || 0) > MAX_FOTO) return null;
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      if (!bytes.length || bytes.length > MAX_FOTO) return null;
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return { ...f, url: `data:${mime === 'image/jpg' ? 'image/jpeg' : mime};base64,${btoa(bin)}` };
+    } catch (e) { console.warn('[hermes-sugerir] foto', e?.message || e); return null; }
+  }));
+  return listas.filter(Boolean);
 }
 
 // ── El MCP ──────────────────────────────────────────────────
@@ -248,7 +287,7 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
   // se sabe que existieron (ctx.hubo_foto), y eso tambien hay que decirlo —
   // callarlo es lo que hacia que contestara a otra pregunta.
   const fotos = (Array.isArray(ctx.fotos) ? ctx.fotos : [])
-    .filter((f: any) => typeof f?.url === 'string' && f.url.startsWith('http'));
+    .filter((f: any) => typeof f?.url === 'string' && (f.url.startsWith('http') || f.url.startsWith('data:image/')));
 
   const ejemplos = (Array.isArray(ctx.ejemplos) ? ctx.ejemplos : [])
     .map((e: any) => `Cliente: ${e.pregunta}\nVendedor: ${e.respuesta}`).join('\n\n');
@@ -292,7 +331,8 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   y tiene que ser de ESA pieza, no de una parecida ni de otro modelo; si no estas',
     '   seguro de que es la misma, o sale sin precio, usa la regla 3 sin dar precio. Nunca',
     '   contestes solo "no la tengo" si sabes el precio. Esta regla manda sobre la 3, la 13',
-    '   y los ejemplos. No prometas cuando llega ni pidas adelanto: eso lo ve una persona.',
+    '   y los ejemplos. Una descripcion con varias motos o mal escrita (APACHE/ANDRESS-125)',
+    '   ES la pieza de esa moto (Address). No prometas cuando llega ni pidas adelanto: eso lo ve una persona.',
     '5. Nunca le digas al cliente que no puedes consultar, verificar o ver precios.',
     '   Si una herramienta falla, escribe "deja que te confirmo" y nada mas.',
     '6. Si hay varias parecidas, da las 2 o 3 mas probables con su precio, o',
@@ -370,6 +410,12 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   Nunca inventes costo de envio, tiempo de entrega ni garantia. Sin presion ni urgencia',
     '   falsa. Si la objecion ya se le resolvio y vuelve a decir que no, despidete bien y no',
     '   insistas. Si la regla 18 ya te lleva a una pregunta, haz solo la que mas acerque la venta.',
+    // (30/11/2026) Lo que este cliente ya encargó por el chat (solicitudes abiertas).
+    ...(Array.isArray(ctx.encargos) && ctx.encargos.length ? [
+      `22. ESTE CLIENTE YA TIENE PEDIDO (quedo registrado): ${ctx.encargos.map((e: any) => e.producto_texto).join('; ')}.`,
+      '   Si acaba de aceptarlo: confirmale que ya quedo pedido y que le avisamos cuando llegue.',
+      '   No se lo vuelvas a ofrecer ni inventes fecha de llegada.',
+    ] : []),
     // (24/11/2026) Lo que el dueño aprobó en "Lo que aprende Hermes" (Sales
     // Hub): lecciones del juez del modo sombra o reglas que escribió él.
     // Mandan sobre los ejemplos; las reglas 1, 4 y 5 (no inventar precios ni
