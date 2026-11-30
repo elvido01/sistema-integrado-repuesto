@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Wallet, ArrowDownToLine, FileCheck } from 'lucide-react';
 import CuentaBancariaSelect from '@/components/bancos/CuentaBancariaSelect';
+import { abonoDeFactura, salidaParaLaCuenta } from '@/lib/saleDeLaCuenta';
 
 const FORMAS_PAGO = [
   { value: 'Efectivo', label: 'Efectivo de caja', icon: Wallet, requiereRef: false },
@@ -21,6 +22,8 @@ const PaySupplierCommitmentModal = ({ isOpen, onClose, commitment, onConfirm }) 
   const [referencia, setReferencia] = useState('');
   const [monto, setMonto] = useState('');
   const [cuentaId, setCuentaId] = useState(null);
+  const [cuentaSel, setCuentaSel] = useState(null);
+  const [tasa, setTasa] = useState(''); // RD$ por US$ de hoy (facturas en dólares)
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -29,6 +32,8 @@ const PaySupplierCommitmentModal = ({ isOpen, onClose, commitment, onConfirm }) 
       setReferencia('');
       setMonto((commitment.monto_pendiente || 0).toFixed(2));
       setCuentaId(null);
+      setCuentaSel(null);
+      setTasa(commitment.tasa_hoy ? String(commitment.tasa_hoy) : '');
       setSubmitting(false);
     }
   }, [isOpen, commitment]);
@@ -38,18 +43,37 @@ const PaySupplierCommitmentModal = ({ isOpen, onClose, commitment, onConfirm }) 
   const formaSelected = FORMAS_PAGO.find(f => f.value === formaPago);
   const referenciaRequerida = formaSelected?.requiereRef && !referencia.trim();
   const montoNum = parseFloat(monto) || 0;
-  const pendiente = commitment.monto_pendiente || 0;
-  const montoInvalido = montoNum <= 0 || montoNum > pendiente + 0.01;
+  // (30/11/2026) Factura en dólares: se ve la tasa, se puede cambiar, y se
+  // rebajan dólares. Antes el panel solo bajaba pesos.
+  const esUSD = commitment.moneda === 'USD' && Number(commitment.pendiente_usd) > 0;
+  const tasaNum = parseFloat(tasa) || 0;
+  const pendiente = esUSD
+    ? Math.round(Number(commitment.pendiente_usd) * tasaNum * 100) / 100
+    : (commitment.monto_pendiente || 0);
+  const abono = abonoDeFactura(commitment, montoNum, tasaNum);
+  const faltaTasa = esUSD && !(tasaNum > 0);
+  const cambiarTasa = (v) => {
+    setTasa(v);
+    // Si se iba a pagar completa, sigue completa a la tasa nueva.
+    if (Math.abs(montoNum - pendiente) < 0.02) {
+      setMonto((Number(commitment.pendiente_usd) * (parseFloat(v) || 0)).toFixed(2));
+    }
+  };
+  const esEfectivo = formaPago === 'Efectivo';
+  const salida = salidaParaLaCuenta([{ forma: formaPago, monto: abono.monto }], cuentaSel, tasaNum);
+  const montoInvalido = montoNum <= 0 || montoNum > pendiente + 0.01 || !(abono.monto > 0);
 
   const handleConfirm = async () => {
-    if (referenciaRequerida || montoInvalido) return;
+    if (referenciaRequerida || montoInvalido || faltaTasa || salida.faltaTasa) return;
     setSubmitting(true);
     try {
       await onConfirm({
         forma_pago: formaPago,
         referencia_pago: referencia.trim() || null,
         monto_abonado: Math.min(montoNum, pendiente),
-        cuenta_bancaria_id: formaSelected?.requiereRef ? cuentaId : null,
+        tasa: esUSD ? tasaNum : null,
+        cuenta_bancaria_id: salida.monto > 0 ? cuentaId : null,
+        monto_cuenta: salida.monto, // ya en la moneda de la cuenta
       });
     } finally {
       setSubmitting(false);
@@ -87,7 +111,16 @@ const PaySupplierCommitmentModal = ({ isOpen, onClose, commitment, onConfirm }) 
               onChange={(e) => setMonto(e.target.value)}
               className="text-right font-mono"
             />
-            {montoInvalido && (
+            {esUSD && (
+              <div className="flex items-center justify-between gap-2 rounded border border-emerald-300 bg-emerald-50 px-3 py-2">
+                <Label htmlFor="tasa-pago-supl" className="text-xs font-bold text-emerald-900">Tasa del día</Label>
+                <Input id="tasa-pago-supl" type="number" step="0.01" value={tasa} onChange={(e) => cambiarTasa(e.target.value)} className="h-8 w-24 text-right font-mono bg-white" />
+                <span className="text-xs text-emerald-900 text-right">
+                  {faltaTasa ? 'Escribe la tasa de hoy' : <>Se abonan <b>US$ {Number(abono.usd || 0).toFixed(2)}</b> de {Number(commitment.pendiente_usd).toFixed(2)} = {formatCurrency(abono.monto)}</>}
+                </span>
+              </div>
+            )}
+            {montoInvalido && !faltaTasa && (
               <p className="text-[11px] text-red-500">
                 El monto debe ser mayor a 0 y no exceder el pendiente.
               </p>
@@ -98,7 +131,7 @@ const PaySupplierCommitmentModal = ({ isOpen, onClose, commitment, onConfirm }) 
             <Label className="text-xs font-bold uppercase tracking-wide text-slate-600">
               Forma de pago
             </Label>
-            <Select value={formaPago} onValueChange={setFormaPago}>
+            <Select value={formaPago} onValueChange={(v) => { setFormaPago(v); if (v === 'Efectivo') { setCuentaId(null); setCuentaSel(null); } }}>
               <SelectTrigger className="h-10">
                 <SelectValue />
               </SelectTrigger>
@@ -129,8 +162,12 @@ const PaySupplierCommitmentModal = ({ isOpen, onClose, commitment, onConfirm }) 
                   placeholder={formaPago === 'Cheque' ? 'Ej: 0123456' : 'Ej: TRX20260427-0001'}
                 />
               </div>
-              <CuentaBancariaSelect value={cuentaId} onChange={setCuentaId} moneda="DOP" contexto="pago_suplidor" label="Sale de la cuenta" />
             </>
+          )}
+          {(formaSelected?.requiereRef || (esUSD && esEfectivo)) && (
+            <CuentaBancariaSelect value={cuentaId} onChange={setCuentaId} onSelect={setCuentaSel}
+              moneda={esUSD ? undefined : 'DOP'} contexto="pago_suplidor" opcionCaja={esEfectivo}
+              label={esEfectivo ? 'De dónde sale el efectivo' : 'Sale de la cuenta'} />
           )}
         </div>
 
@@ -140,7 +177,7 @@ const PaySupplierCommitmentModal = ({ isOpen, onClose, commitment, onConfirm }) 
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={submitting || referenciaRequerida || montoInvalido}
+            disabled={submitting || referenciaRequerida || montoInvalido || faltaTasa || salida.faltaTasa}
             className="bg-emerald-600 hover:bg-emerald-700 text-white"
           >
             {submitting ? 'Procesando...' : 'Confirmar pago'}

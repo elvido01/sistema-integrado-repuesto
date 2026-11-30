@@ -281,7 +281,7 @@
     "sql/whatsapp_extension_financiera_morosos.sql": "5ea44609d9a5e1a1",
     "sql/whatsapp_extension_gestion_cobro.sql": "1b8abb432a2be858",
     "src/components/ai-marketing/VentasPorCanalCard.jsx": "d2eaed0471b12bde",
-    "src/components/bancos/CuentaBancariaSelect.jsx": "02065c576fc486c1",
+    "src/components/bancos/CuentaBancariaSelect.jsx": "c3f5f9b2551e1502",
     "src/components/bancos/EfectivoDelDia.jsx": "e74854edc35b5c32",
     "src/components/common/pdf/comisionPDF.js": "9670fced39020a00",
     "src/components/common/pdf/compraPDF.js": "ebd11dd79e94430a",
@@ -324,7 +324,7 @@
     "src/components/inventario/SalidaDetalles.jsx": "7ff42c001722ae5c",
     "src/components/inventario/SalidaFooter.jsx": "1ee188fedb993648",
     "src/components/inventario/SalidaHeader.jsx": "4b5f9bee96a9359c",
-    "src/components/suplidores/CorregirFormaPagoModal.jsx": "9391e7f2890dcc15",
+    "src/components/suplidores/CorregirFormaPagoModal.jsx": "be996f0907cddd88",
     "src/components/suscripcion/AdminCuentasBancarias.jsx": "09c92f2d9f3b6262",
     "src/components/suscripcion/AdminPagosReview.jsx": "f544b6f5e6a2f1a6",
     "src/components/suscripcion/PagoTransferenciaModal.jsx": "5c151a306c9eeb05",
@@ -371,7 +371,7 @@
     "src/pages/OrdenCompraPage.jsx": "858956afad6efba2",
     "src/pages/OrdenCompraPage.jsx.bak": "110571cb948515bc",
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
-    "src/pages/PagoSuplidoresPage.jsx": "b949de6dd5010136",
+    "src/pages/PagoSuplidoresPage.jsx": "ce75df509b098944",
     "src/pages/ReciboIngresoPage.jsx": "a6cf1133831acff8",
     "src/pages/ReciboPagoFinancieraPage.jsx": "89ab565477cf48ea",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
@@ -496,15 +496,6 @@
     "sql/zernio_cuentas_whatsapp.sql": "5c73cb62857145f0"
   },
   "historial": [
-    {
-      "fecha": "2026-11-12",
-      "nota": "code-review high InteresesCobradosPage + get_intereses_cobrados + desglose-pagos-siif: arreglado filas viejas al cambiar filtro, cliente escrito sin buscar, pago solo a cargos marcado 'sin', LIMIT silencioso (ahora excepcion), recibos duplicados entre bases, mora en idempotencia, paginado del detalle, lotes de update, nota PDF fuera de pagina, helpers de fecha. Aceptado: en pagos SiiF los cargos van dentro de capital (igual que el reporte del SiiF)",
-      "archivos": [
-        "sql/reporte_intereses_cobrados.sql",
-        "src/components/common/pdf/interesesCobradosPDF.js",
-        "src/pages/InteresesCobradosPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-13",
       "nota": "code-review high fase 2 ayudante contable (ReportesDGII + comprobantes de gastos): arreglado lista por fecha de factura, cuadre de montos, doble conteo RNC+NCF, propina col.22, error callado del 606, fecha real, RNC del cliente, HEIC, etiqueta 'va al 606' (entra_606), notas credito/debito fuera, fotos huerfanas",
@@ -1040,6 +1031,15 @@
       "nota": "code-review high 30/11: 9 hallazgos + 1 viejo en ficha de cliente desde solicitud/carta, todos corregidos y con pruebas (12)",
       "archivos": [
         "src/pages/SolicitudesComprasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-11-30",
+      "nota": "code-review high 30/11: efectivo de caja en pago a suplidores; corregidos 7 hallazgos (cuenta desconocida no es caja, no pisar cuenta escogida, tasa visible en panel, comprobante); quedan 2 pre-existentes: cierre resta el efectivo que salió de la caja en dólares, y pago mixto",
+      "archivos": [
+        "src/components/bancos/CuentaBancariaSelect.jsx",
+        "src/components/suplidores/CorregirFormaPagoModal.jsx",
+        "src/pages/PagoSuplidoresPage.jsx"
       ]
     }
   ]

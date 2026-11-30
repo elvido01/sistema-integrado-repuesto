@@ -51,6 +51,23 @@ export function salidaParaLaCuenta(formas, cuenta, tasa) {
 }
 
 /**
+ * Abono a UNA factura, dicho en pesos (panel principal). Si la deuda está en
+ * dólares hay que rebajar DÓLARES: sin abonado_usd la base solo bajaba los
+ * pesos y la factura seguía debiendo lo mismo en US$.
+ * @returns {{monto:number, usd:number|null, tasa:number|null, faltaTasa:boolean}}
+ */
+export function abonoDeFactura(factura, monto, tasa) {
+  const m2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const pend = Number(factura?.pendiente_usd);
+  if (factura?.moneda !== 'USD' || !(pend > 0)) return { monto: m2(monto), usd: null, tasa: null, faltaTasa: false };
+  const t = Number(tasa);
+  if (!(t > 0)) return { monto: 0, usd: null, tasa: null, faltaTasa: true };
+  // Pagó todo (salvo el redondeo): se cierra exacta, sin centavos colgando.
+  const usd = Number(monto) >= m2(pend * t) - 0.02 ? m2(pend) : Math.min(m2(Number(monto) / t), m2(pend));
+  return { monto: m2(usd * t), usd, tasa: t, faltaTasa: false };
+}
+
+/**
  * ¿Hay que preguntar de qué cuenta salió?
  * Con una forma que va por banco, siempre. Con efectivo, solo cuando hay
  * dólares de por medio: es el caso en que el efectivo tiene una cuenta.

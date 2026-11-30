@@ -21,6 +21,8 @@ import InsightsBanner from '@/components/dashboard/InsightsBanner';
 import { generatePagoCompromisoPDF } from '@/components/common/pdf/pagoCompromisoPDF';
 import { generatePagoSuplidorPDF } from '@/components/common/pdf/pagoSuplidorPDF';
 import { printPagoCompromisoPOS, printPagoSuplidorPOS } from '@/lib/printPOS';
+import { abonoDeFactura } from '@/lib/saleDeLaCuenta';
+import { formatDateForSupabase } from '@/lib/dateUtils';
 
 import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
@@ -218,6 +220,8 @@ const HomePage = () => {
           return {
             ...c,
             monto_pendiente: pendiente,
+            // La tasa con la que se enseñó: con esa misma se paga.
+            tasa_hoy: enUSD ? tasaHoy : null,
             fecha_vencimiento: fechaVencimiento.toISOString(),
             isOverdue
           };
@@ -490,13 +494,24 @@ const HomePage = () => {
   // Confirmacion del modal: registra el pago a suplidor con la forma elegida.
   // Usa la misma RPC que el panel de Pago a Suplidores (procesar_pago_suplidor)
   // pero con un solo abono = monto pendiente.
-  const handleConfirmPaySupplier = async ({ forma_pago, referencia_pago, monto_abonado, cuenta_bancaria_id }) => {
+  const handleConfirmPaySupplier = async ({ forma_pago, referencia_pago, monto_abonado: montoTecleado, cuenta_bancaria_id, monto_cuenta, tasa }) => {
     const c = paySupplierTarget;
     if (!c) return;
+    const abono = abonoDeFactura(c, montoTecleado, tasa);
+    if (abono.faltaTasa) {
+      toast({ variant: 'destructive', title: 'Falta la tasa del día', description: 'Esta factura es en dólares. Págala desde Pago a Suplidores indicando la tasa de hoy.' });
+      return;
+    }
+    const monto_abonado = abono.monto;
+    if (!(monto_abonado > 0)) {
+      toast({ variant: 'destructive', title: 'Monto muy pequeño', description: 'Ese monto no llega a un centavo de dólar.' });
+      return;
+    }
 
     try {
       const pagoData = {
-        fecha: new Date().toISOString().split('T')[0],
+        // Hora local: en UTC, un pago después de las 8 pm caía en la caja de mañana.
+        fecha: formatDateForSupabase(new Date()),
         suplidor_id: c.suplidor_id,
         total_pagado: monto_abonado,
         concepto: `Pago factura ${c.numero || c.referencia || ''}`.trim(),
@@ -506,10 +521,13 @@ const HomePage = () => {
           monto: monto_abonado,
           referencia: referencia_pago || '',
         }],
+        tasa_cambio: abono.tasa,
+        total_usd: abono.usd,
       };
       const detallesData = [{
         compra_id: c.id,
         monto_abonado: monto_abonado,
+        ...(abono.usd ? { abonado_usd: abono.usd } : {}),
       }];
 
       const { data, error } = await supabase.rpc('procesar_pago_suplidor', {
@@ -532,7 +550,7 @@ const HomePage = () => {
       // Si fue transferencia/cheque, restar de la cuenta bancaria.
       if (cuenta_bancaria_id) {
         supabase.rpc('registrar_movimiento_bancario', {
-          p_cuenta_id: cuenta_bancaria_id, p_tipo: 'SALIDA', p_monto: monto_abonado,
+          p_cuenta_id: cuenta_bancaria_id, p_tipo: 'SALIDA', p_monto: monto_cuenta,
           p_concepto: `Pago suplidor ${c.suplidor_nombre || c.proveedores?.nombre || ''} — ${c.numero || c.referencia || ''}`.trim(),
           p_referencia: referencia_pago || String(data || ''),
           // Con origen_id el movimiento queda atado al pago, y el indice unico
@@ -541,6 +559,9 @@ const HomePage = () => {
           p_origen_tipo: 'pago_suplidor', p_origen_id: pagoRow?.id ?? null, p_fecha: null,
         }).then(() => {}, () => {});
       }
+
+      // La tasa usada queda como la del día (igual que Pago a Suplidores).
+      if (abono.tasa) supabase.rpc('set_tasa_dia', { p_tasa: abono.tasa }).then(() => {}, () => {});
 
       // >>> QUE EL DINERO LLEGUE A LA OTRA EMPRESA <<<
       // Esta pantalla registraba el pago y ahi terminaba. Por eso PS-000004
@@ -608,12 +629,15 @@ const HomePage = () => {
       // Comprobante de pago a suplidor (PDF o ticket POS según configuración).
       try {
         const nombreSuplidor = c.suplidor_nombre || c.proveedores?.nombre;
-        const pagoComprobante = { numero: data, fecha: pagoData.fecha, total_pagado: monto_abonado };
+        const pagoComprobante = { numero: data, fecha: pagoData.fecha, total_pagado: monto_abonado, tasa_cambio: abono.tasa, total_usd: abono.usd };
         const detallesComprobante = [{
           fecha_emision: c.fecha,
           referencia: c.numero || c.referencia,
           monto_pendiente: c.monto_pendiente,
           monto_abonado: monto_abonado,
+          moneda: c.moneda,
+          pendiente_usd: c.pendiente_usd,
+          ...(abono.usd ? { abonado_usd: abono.usd } : {}),
         }];
         const formasComprobante = [{ forma: forma_pago, referencia: referencia_pago, monto: monto_abonado }];
 

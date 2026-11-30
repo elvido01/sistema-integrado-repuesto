@@ -4,7 +4,7 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  montoQueSaleDeLaCuenta, salidaParaLaCuenta, hayQuePreguntarCuenta,
+  abonoDeFactura, montoQueSaleDeLaCuenta, salidaParaLaCuenta, hayQuePreguntarCuenta,
 } from '../src/lib/saleDeLaCuenta';
 
 const USD = { moneda: 'USD', banco: 'CAJA CHICA', alias: 'Dólares' };
@@ -80,5 +80,25 @@ describe('cuando hay que preguntar de que cuenta salio', () => {
 
   it('con efectivo y dolares de por medio, si', () => {
     expect(hayQuePreguntarCuenta(efectivo(1), true)).toBe(true);
+  });
+});
+
+// (30/11/2026) El panel principal pagaba facturas en US$ solo en pesos.
+describe('abonoDeFactura (panel principal)', () => {
+  const gato = { moneda: 'USD', pendiente_usd: 946.42 };
+  it('pagarla completa cierra los dólares exactos', () => {
+    expect(abonoDeFactura(gato, 57069.13, 60.3)).toEqual({ monto: 57069.13, usd: 946.42, tasa: 60.3, faltaTasa: false });
+  });
+  it('un abono baja los dólares que alcanza, y los pesos cuadran con ellos', () => {
+    const r = abonoDeFactura(gato, 20000, 60.3);
+    expect(r.usd).toBe(331.67);
+    expect(r.monto).toBe(19999.7);
+  });
+  it('sin tasa no se paga; nunca abona más de lo que se debe', () => {
+    expect(abonoDeFactura(gato, 1000, 0).faltaTasa).toBe(true);
+    expect(abonoDeFactura(gato, 99999999, 60.3).usd).toBe(946.42);
+  });
+  it('en pesos no cambia nada', () => {
+    expect(abonoDeFactura({ moneda: 'DOP', pendiente_usd: null }, 1500.5, 60)).toEqual({ monto: 1500.5, usd: null, tasa: null, faltaTasa: false });
   });
 });

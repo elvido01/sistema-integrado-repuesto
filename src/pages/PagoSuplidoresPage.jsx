@@ -277,6 +277,12 @@ const PagoSuplidoresPage = () => {
     }
   };
 
+  // Al volver a efectivo, sale de la CAJA mientras no se escoja otra cosa: no
+  // se queda puesta la cuenta de una transferencia anterior.
+  useEffect(() => {
+    if (soloEfectivo) { setCuentaId(null); setCuentaSel(null); }
+  }, [soloEfectivo, pago.suplidorId]);
+
   const totalPagadoFormas = useMemo(() => {
     return formasPago.reduce((sum, p) => sum + Number(p.monto), 0);
   }, [formasPago]);
@@ -310,8 +316,13 @@ const PagoSuplidoresPage = () => {
     }
     // Sin tasa no hay forma de saber cuántos dólares salen de la cuenta, y
     // grabarlo en pesos le dejaría el saldo inventado.
-    if (cuentaSel?.moneda === 'USD' && !(tasa > 0)) {
-      toast({ variant: 'destructive', title: 'Falta la tasa del día', description: `La cuenta ${cuentaSel.banco} está en dólares: indica la tasa de HOY para saber cuánto sale de ella.` });
+    // La cuenta solo vale si la pregunta está en pantalla: una elegida para un
+    // pago anterior en dólares le restaba a esa caja un pago en pesos.
+    const preguntada = hayQuePreguntarCuenta(formasFinales, totalAbonosUsd > 0);
+    const cuentaPago = preguntada ? cuentaSel : null;
+    const cuentaPagoId = preguntada ? cuentaId : null;
+    if (cuentaPago?.moneda === 'USD' && !(tasa > 0)) {
+      toast({ variant: 'destructive', title: 'Falta la tasa del día', description: `La cuenta ${cuentaPago.banco} está en dólares: indica la tasa de HOY para saber cuánto sale de ella.` });
       return;
     }
 
@@ -362,13 +373,13 @@ const PagoSuplidoresPage = () => {
       // se calculó el pago, para no restarle pesos a una cuenta en US$ y
       // dejarle el saldo inventado. Y el efectivo cuenta como salida cuando
       // la cuenta es en divisa: ver src/lib/saleDeLaCuenta.js.
-      const { monto: montoCuenta } = salidaParaLaCuenta(formasFinales, cuentaSel, tasa);
-      if (cuentaId && montoCuenta > 0) {
+      const { monto: montoCuenta } = salidaParaLaCuenta(formasFinales, cuentaPago, tasa);
+      if (cuentaPagoId && montoCuenta > 0) {
         const ref = formasFinales.find(f => f.forma === 'Transferencia' || f.forma === 'Cheque')?.referencia || String(data || '');
         // RPC COMPARTIDO: la cuenta puede ser la de la financiera vinculada
         // (ej. Caminero paga desde la 004 de MotoPréstamos).
         supabase.rpc('registrar_movimiento_bancario_compartido', {
-          p_cuenta_id: cuentaId, p_tipo: 'SALIDA', p_monto: montoCuenta,
+          p_cuenta_id: cuentaPagoId, p_tipo: 'SALIDA', p_monto: montoCuenta,
           p_concepto: `Pago suplidor ${pago.suplidorNombre || ''} (${data || ''})`.trim(),
           // Con origen_id el movimiento queda atado al pago: el indice unico
           // (tenant, origen_tipo, origen_id) ademas hace idempotente el
@@ -494,6 +505,9 @@ const PagoSuplidoresPage = () => {
         suplidorNombre: currentSuplidorNombre,
       });
       setFormasPago([{ id: 1, forma: 'Efectivo', monto: 0, referencia: '' }]);
+
+      setCuentaId(null);
+      setCuentaSel(null);
 
       // Re-cargar compras pendientes
       handleSuplidorSelect(currentSuplidorId);
@@ -711,18 +725,18 @@ const PagoSuplidoresPage = () => {
                       el único sitio donde viven (el cierre de caja es en
                       pesos y no los ve). Ver src/lib/saleDeLaCuenta.js. */}
                   <CuentaBancariaSelect value={cuentaId} onChange={setCuentaId} onSelect={setCuentaSel}
-                    contexto="pago_suplidor"
-                    label={soloEfectivo ? 'Sale de la caja en dólares' : 'Sale de la cuenta'} />
+                    contexto="pago_suplidor" opcionCaja={soloEfectivo}
+                    label={soloEfectivo ? 'De dónde sale el efectivo' : 'Sale de la cuenta'} />
                   {cuentaSel?.moneda === 'USD' && (
                     <p className="mt-1 text-[11px] text-blue-700">
                       Es una cuenta en dólares: se le descuenta el equivalente en US$ a la tasa de {formatCurrency(tasa)}.
                       {!(tasa > 0) && <b className="block text-rose-600">Falta la tasa del día.</b>}
                     </p>
                   )}
-                  {soloEfectivo && cuentaSel && cuentaSel.moneda === 'DOP' && (
+                  {soloEfectivo && !cuentaId && (
                     <p className="mt-1 text-[11px] text-slate-500">
-                      Es una cuenta en pesos: el efectivo en pesos ya lo resta el cierre
-                      de caja, así que a esta cuenta no se le toca el saldo.
+                      Sale de la caja del día en pesos: lo resta el cierre de caja y no
+                      toca ninguna cuenta.
                     </p>
                   )}
                 </div>

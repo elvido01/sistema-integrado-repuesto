@@ -17,7 +17,7 @@
 // Equivocarse de forma de pago no cambia cuánto se pagó ni a quién: solo de
 // dónde salió. Por eso se arregla sin deshacer nada.
 // ============================================================
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
@@ -83,6 +83,10 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
   const [referencia, setReferencia] = useState('');
   const [cuentaId, setCuentaId] = useState(null);
   const [cuentaSel, setCuentaSel] = useState(null); // completa: hace falta su MONEDA
+  // "Salió de la caja" se escoge a propósito: sin escoger, la cuenta es
+  // DESCONOCIDA, y guardarla como caja le devolvía los dólares a la caja en US$.
+  const [enCaja, setEnCaja] = useState(false);
+  const tocado = useRef(false); // ya se movió algo: no completar la cuenta vieja encima
   const [guardando, setGuardando] = useState(false);
 
   // Un pago en dólares: la deuda vivía en US$ y se pagó a una tasa. Eso es lo
@@ -112,6 +116,8 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
     setReferencia(arr[0]?.referencia || '');
     setCuentaId(p?.cuenta_id || null);
     setCuentaSel(null);
+    setEnCaja(false);
+    tocado.current = false;
   }, []);
 
   useEffect(() => {
@@ -131,13 +137,13 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
     setSeleccion((s) => (s && s.id === conCuenta.id && s.cuenta_nombre == null
       ? { ...s, cuenta_id: conCuenta.cuenta_id, cuenta_nombre: conCuenta.cuenta_nombre }
       : s));
-    setCuentaId((c) => c ?? conCuenta.cuenta_id ?? null);
+    if (!tocado.current) setCuentaId((c) => c ?? conCuenta.cuenta_id ?? null);
   }, [pagos, pagoInicial]);
 
   const guardar = async () => {
     if (!seleccion) return;
-    if (SALE_DE_CUENTA(forma, enDolares) && !cuentaId) {
-      toast({ variant: 'destructive', title: 'Falta la cuenta', description: 'Dime de qué cuenta salió el dinero.' });
+    if (SALE_DE_CUENTA(forma, enDolares) && !cuentaId && !(forma === 'Efectivo' && enCaja)) {
+      toast({ variant: 'destructive', title: 'Falta de dónde salió', description: forma === 'Efectivo' ? 'Escoge si el efectivo salió de la caja en pesos o de una caja en dólares.' : 'Dime de qué cuenta salió el dinero.' });
       return;
     }
     setGuardando(true);
@@ -248,7 +254,7 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">Forma de pago</Label>
-                <Select value={forma} onValueChange={setForma}>
+                <Select value={forma} onValueChange={(v) => { tocado.current = true; setForma(v); setEnCaja(false); if (v === 'Efectivo') { setCuentaId(null); setCuentaSel(null); } }}>
                   <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {FORMAS.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}
@@ -270,10 +276,12 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
               // Y sin filtro de moneda: con moneda="DOP" la caja en dólares
               // ni salía en la lista, que es justo la que hacía falta para
               // arreglar un pago hecho con billetes verdes.
-              <CuentaBancariaSelect value={cuentaId} onChange={setCuentaId} onSelect={setCuentaSel}
+              <CuentaBancariaSelect value={cuentaId} onSelect={setCuentaSel}
+                                    onChange={(id) => { tocado.current = true; setCuentaId(id); setEnCaja(!id); }}
                                     contexto="pago_suplidor"
                                     autoDefault={false}
-                                    label={forma === 'Efectivo' ? 'Sale de la caja en dólares' : 'Sale de la cuenta'} />
+                                    opcionCaja={forma === 'Efectivo'} cajaPuesta={enCaja} avisarInicial
+                                    label={forma === 'Efectivo' ? 'De dónde sale el efectivo' : 'Sale de la cuenta'} />
             )}
 
             {/* Lo que va a pasar, dicho antes de que pase. Este botón mueve el
@@ -283,6 +291,8 @@ export default function CorregirFormaPagoModal({ open, onClose, onCorregido, pag
                 ? <b className="text-rose-600">Este pago no tiene tasa del día guardada: no se puede saber cuántos dólares salieron de la caja.</b>
                 : salida.monto > 0
                   ? `Se le restarán ${cuentaSel?.moneda === 'USD' ? `US$ ${dolares(salida.monto)}` : `RD$ ${pesos(salida.monto)}`} a la cuenta elegida${seleccion.cuenta_nombre ? `, y se le devolverán a ${seleccion.cuenta_nombre}` : ''}.`
+                  : SALE_DE_CUENTA(forma, enDolares) && !cuentaId && !enCaja
+                    ? 'Escoge de dónde salió el dinero.'
                   : `Dejará de restarle a ${seleccion.cuenta_nombre || 'cualquier cuenta'} y pasará a contar como efectivo del día.`}
             </p>
 
