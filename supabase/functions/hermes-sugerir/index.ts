@@ -176,7 +176,7 @@ Deno.serve(async (req: Request) => {
 
     // Primero se MIRA la foto con el modelo fuerte: con el chico y a baja calidad,
     // ante una careta de Bajaj escribió "no distingo bien, parece del Navi".
-    if (fotoPendiente && ctx.fotos.length) {
+    if (conFoto && !sombra && ctx.fotos.length) {
       ctx.foto_vista = await mirarFoto(ctx.fotos, apiKey).catch((e) => { console.warn('[hermes-sugerir] mirar', e?.message || e); return null; });
     }
     const borrador = await redactar(ctx, apiKey, mcpUrl, token);
