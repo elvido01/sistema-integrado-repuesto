@@ -558,6 +558,9 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   paso siguiente: "Perfecto, la careta negra azul de la Platina 125, RD$ 1,658. ¿Pasas a',
     '   buscarla o te la enviamos?". Ofrece el envio solo si la INFORMACION DE LA TIENDA dice que se',
     '   envia; si no: "¿Cuando pasas a buscarla?". No digas que quedo separada. Manda sobre la 18.',
+    '27. SI DICE QUE PASA POR LA TIENDA y pide la ubicacion o el horario: dale la direccion completa y',
+    '   el horario de la INFORMACION DE LA TIENDA, y cierra con "te esperamos". No le preguntes otra vez',
+    '   si la quiere, no repitas el precio y no digas que quedo separada.',
     // (30/11/2026) Lo que este cliente ya encargó por el chat (solicitudes abiertas).
     ...(Array.isArray(ctx.encargos) && ctx.encargos.length ? [
       `22. ESTE CLIENTE YA TIENE PEDIDO (quedo registrado): ${ctx.encargos.map((e: any) => e.producto_texto).join('; ')}.`,

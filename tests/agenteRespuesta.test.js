@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preciosYaDichos, preguntaDeFoto, repite, soloDelModelo, soloInteres, soloPregunta, traeFoto, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, soloDelModelo, soloInteres, soloPregunta, traeFoto, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -167,6 +167,10 @@ describe('fotos', () => {
     expect(preciosYaDichos('Está a RD$ 1,658. ¿Pasas a buscarla?', u)).toBe(true);
     expect(preciosYaDichos('Está a RD$ 1,700', u)).toBe(false);
     expect(preciosYaDichos('¿Pasas a buscarla?', u)).toBe(true);
+  });
+  it('pide cómo llegar', () => {
+    for (const x of ['pasare por la tienda, mandame la ubicacion', '¿Dónde están?', 'a qué hora cierran', 'cómo llego']) expect([x, pideLlegar(x)]).toEqual([x, true]);
+    for (const x of ['sepáramela', 'paso a buscarla', 'mándame la cuenta']) expect([x, pideLlegar(x)]).toEqual([x, false]);
   });
   it('la misma lista con otra pregunta al final es repetir', () => {
     expect(repite(CORRIDO.replace('¿Te interesa alguna de estas?', '¿Te interesa la careta negra azul?'), CORRIDO)).toBe(true);

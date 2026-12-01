@@ -253,6 +253,9 @@ export function soloInteres(texto, ultimoNuestro) {
   return !CIERRA.test(simple(texto)) && !/pasas?\b[^?]*\?|env[ií](?:o|amos|en|e)\b[^?]*\?|separ[^?]*\?/i.test(String(ultimoNuestro || ''));
 }
 
+/** Al cerrar pide dónde queda o a qué hora abren: eso se le contesta (y se avisa igual). */
+export const pideLlegar = (t) => /ubica|direcci|donde (?:es|estan?|queda|se encuentran)|como (?:llego|llegar)|horario|a que hora|hasta que hora|abren|cierran/.test(simple(t));
+
 /** ¿Todos los precios de la respuesta ya se le habían dicho? */
 export function preciosYaDichos(respuesta, charla) {
   const dichos = new Set(montos(charla).split('|'));

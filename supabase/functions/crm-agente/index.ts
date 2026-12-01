@@ -23,7 +23,7 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
-import { diceCuantas, esIlegible, preciosYaDichos, soloInteres, soloPregunta } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, esIlegible, pideLlegar, preciosYaDichos, soloInteres, soloPregunta } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -189,6 +189,12 @@ async function atender(conversationId: string, messageId: string) {
       return;
     }
     await cerrar({ ...base, decision: 'respondio', motivo: dec.motivo, enviado_message_id: msg.id });
+    if (dec.avisarCompra) {
+      await admin.rpc('crm_agente_avisar', {
+        p_conversation_id: conversationId, p_titulo: `🛍️ Quiere comprar: ${p.cliente || 'un cliente'}`,
+        p_mensaje: `Dijo: «${String(sug.pregunta || p.pregunta || '').slice(0, 160)}». El agente le contestó: «${String(sug.sugerencia).slice(0, 220)}». Ábrelo en el Sales Hub.`,
+      }).then(() => {}, () => {});
+    }
   } catch (e) {
     const m = String(e?.message || e).slice(0, 400);
     await cerrar({ decision: 'error', motivo: m });
@@ -476,6 +482,13 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   if (intencion === 'cierre' && x.ultimo && soloInteres(x.pregunta, x.ultimo)) intencion = 'escoge';
   if (intencion === 'escoge' && /separad|apartad|guardad|reservad|te l[oa]s? (?:separ|apart|guard|reserv)/i.test(borrador)) return { enviar: false, intencion: 'cierre', motivo: 'Quiere comprar: lo atiende una persona' };
   const motivo = String(d.motivo || '').slice(0, 300);
+
+  // (01/12/2026) "Pasaré por la tienda, mándame la ubicación": se le da, y se avisa igual.
+  // Si además habla de separar, pagar o una cuenta, va entero a una persona.
+  if (intencion === 'cierre' && x.tienda && d.seguro && pideLlegar(x.pregunta) && !/separ|apart|guard|reserv|cuenta|transfer|deposit|pag[aoue]/i.test(x.pregunta)
+    && !/separ|apart|guard|reserv/i.test(borrador) && preciosYaDichos(borrador, x.charla) && (x.tieneInfo || !/hora|abr|cierr/i.test(x.pregunta))) {
+    return { enviar: true, intencion, avisarCompra: true, motivo: 'va a pasar por la tienda: se le contestó cómo llegar o el horario' };
+  }
 
   // porIA: la intención la dijo la IA (no un freno técnico): "otro" puede ser personal.
   if (SIEMPRE_PERSONA.has(intencion)) return { enviar: false, intencion, motivo: `${etiqueta(intencion)}: lo atiende una persona` };
