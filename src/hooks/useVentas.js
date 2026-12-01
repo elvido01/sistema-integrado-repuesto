@@ -497,6 +497,7 @@ export const useVentas = () => {
     setCliente(CLIENTE_GENERICO);
     setVendedor(null);
     setCotizacionId(null);
+    setCotizacionMagnaId(null); // (01/12/2026) se quedaba: la venta siguiente marcaba Facturada esa cotización
     setSolicitudCompraId(null);
     setCurrentItem(null);
     setEditingItemIndex(null);
