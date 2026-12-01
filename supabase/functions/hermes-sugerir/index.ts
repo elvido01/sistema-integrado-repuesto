@@ -265,6 +265,7 @@ Deno.serve(async (req: Request) => {
       con_foto: conFoto,
       pregunta_foto: !!preguntaFoto,
       escogio: ctx.escogio || null,
+      ultimo_nuestro: ctx.ultimo_nuestro || '',
       foto,
       // Las últimas líneas, para que el supervisor entienda "el de alante y el de atrás".
       charla: charla.slice(-8).map((h: any) => `${h.quien === 'cliente' ? 'Cliente' : 'Nosotros'}: ${String(h.texto || '').slice(0, 200)}`).join('\n'),

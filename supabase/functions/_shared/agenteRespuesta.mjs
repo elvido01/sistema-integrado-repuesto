@@ -165,7 +165,13 @@ export function ofrecidas(ultimoNuestro) {
     for (const m of linea.matchAll(/([^$]*?)(?:RD\s*)?\$\s*(\d[\d,]*)(?:\.\d{1,2})?/gi)) {
       if (cortado && t.endsWith(m[0])) continue; // el precio pudo quedar a la mitad
       // Lo que va después del último punto, sin "(disponible)" ni "también tengo la…".
-      const pieza = m[1].split(/[.!?:](?:\s+|$)/).pop()
+      const frases = m[1].split(/[.!?:](?:\s+|$)/).filter((f) => f.trim());
+      let cruda = frases.pop() || '';
+      // "…es la careta negra azul. La tengo disponible a RD$ 1,658": la pieza está antes.
+      if (/^[\s,]*(?:(?:s[ií]|la|lo|el|las|los|tengo|tenemos|hay|est[aá]|es|son|cuesta|vale|sale|disponibles?|en|a|por|y|te|su|precio|de|ahora|mismo)(?=[\s,]|$)[\s,]*)*$/i.test(cruda)) {
+        cruda = (frases.pop() || '').replace(/^.*\bes\s+/i, '');
+      }
+      const pieza = cruda
         .replace(/\([^)]*\)/g, ' ')
         .replace(/^[\s,;-]*(?:(?:y|o|s[ií]|claro|perfecto|tambi[eé]n|adem[aá]s|te|le|lo|la|tengo|tenemos|hay|est[aá]|esta|este|otra|otro|el|los|las|una|un|en)(?=[\s,])[\s,]*)*/i, '')
         .replace(/[\s,;-]*(?:\b(?:a|por|en|est[aá]|cuesta|vale|son|sale)\b\s*)*[\s,:;-]*$/i, '')
@@ -177,7 +183,7 @@ export function ofrecidas(ultimoNuestro) {
   return out;
 }
 
-const NADA = new Set('la el las los lo esa ese esta este eso de del con por favor quiero prefiero dame deme me interesa gusta quedo mejor seria entonces ok okey dale bien si claro yo una un opcion numero que es para porfa rd pesos'.split(' '));
+const NADA = new Set('la el las los lo esa ese esta este eso de del con por favor quiero prefiero dame deme me interesa gusta quedo mejor seria entonces ok okey dale bien si claro yo una un opcion numero que es para porfa rd pesos misma mismo mismita intereza interesa interesada interesado perfecto sirve asi exacto correcto vale'.split(' '));
 /**
  * ¿Escogió una de las que le ofrecimos? "la 1", "la segunda", "la negra azul", "la de
  * 1,658"; o "me interesa" / "sí" si solo había una. null si no está claro, si pregunta,
@@ -235,6 +241,22 @@ export function soloDelModelo(texto, modelo) {
     const m = l.match(LINEA);
     return !m || quedan.some((q) => q.n === Number(m[1]));
   }).map((l) => (LINEA.test(l) ? l.replace(/\d/, () => String(i += 1)) : l)).join('\n');
+}
+
+/** Ya cierra de verdad: separar, pagar, pasar a buscarla. Eso lo ve una persona. */
+const CIERRA = /separ|apart|guard|reserv|cuenta|transfer|deposit|\bpag[aoue]|tarjeta|efectivo|\b(?:paso|pasar|pasare|voy|vamos|vengo|ire|busco|buscar|buscarla|buscarlo|recoger|recojo|manda|mandame|mandala|envia|enviame|enviala|enviamela|mandamela|llevo|factura|compro|comprar)\b/;
+/**
+ * ¿Solo mostró interés ("sí, esa misma me interesa") y todavía no se le preguntó cómo la
+ * recibe? Entonces la venta sigue; no es el cierre.
+ */
+export function soloInteres(texto, ultimoNuestro) {
+  return !CIERRA.test(simple(texto)) && !/pasas?\b[^?]*\?|env[ií](?:o|amos|en|e)\b[^?]*\?|separ[^?]*\?/i.test(String(ultimoNuestro || ''));
+}
+
+/** ¿Todos los precios de la respuesta ya se le habían dicho? */
+export function preciosYaDichos(respuesta, charla) {
+  const dichos = new Set(montos(charla).split('|'));
+  return montos(respuesta).split('|').filter(Boolean).every((x) => dichos.has(x));
 }
 
 /** Dice que no hay. */

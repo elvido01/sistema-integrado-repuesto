@@ -23,7 +23,7 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
-import { diceCuantas, esIlegible, soloPregunta } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, esIlegible, preciosYaDichos, soloInteres, soloPregunta } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -140,7 +140,7 @@ async function atender(conversationId: string, messageId: string) {
     const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
-      tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, charla: sug.charla || '',
+      tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, ultimo: sug.ultimo_nuestro || '', charla: sug.charla || '',
     });
     // La foto se reconoce pero falta la moto: se pregunta (una vez) en vez de callarse.
     const pideModelo = !dec.enviar && dec.porFoto && sug.foto?.pregunta && !/de qu[eé] (marca|moto|modelo)/i.test(ultimaNuestra(sug.charla));
@@ -399,7 +399,7 @@ function esTranscripcion(t: unknown) {
   return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
 }
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; foto?: any; conFoto?: boolean; charla?: string }) {
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; foto?: any; conFoto?: boolean; ultimo?: string; charla?: string }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
@@ -471,6 +471,10 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   let intencion = d.intencion || 'otro';
   // Aceptó algo que ya quedó pedido al suplidor: es el encargo, no una compra.
   if (intencion === 'cierre' && (x.encargos || []).length) intencion = 'encargo';
+  // (01/12/2026) "si esa misma me intereza" caía en cierre y se quedaba sin respuesta.
+  // Si solo muestra interés, la venta sigue; separar, pagar o venir lo ve una persona.
+  if (intencion === 'cierre' && x.ultimo && soloInteres(x.pregunta, x.ultimo)) intencion = 'escoge';
+  if (intencion === 'escoge' && /separad|apartad|guardad|reservad|te l[oa]s? (?:separ|apart|guard|reserv)/i.test(borrador)) return { enviar: false, intencion: 'cierre', motivo: 'Quiere comprar: lo atiende una persona' };
   const motivo = String(d.motivo || '').slice(0, 300);
 
   // porIA: la intención la dijo la IA (no un freno técnico): "otro" puede ser personal.
@@ -484,7 +488,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   // Envíos: sin lo que la empresa escribió, el agente no sabe si envía ni a dónde.
   if (intencion === 'envio' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó por envíos y la empresa no los ha escrito en Agente IA' };
   if (intencion === 'encargo' && !(x.encargos || []).length) return { enviar: false, intencion, motivo: 'aceptó un encargo que no quedó en la orden: míralo tú' };
-  if (['precio', 'existencia', 'escoge'].includes(intencion) || (intencion === 'pedido' && !soloPregunta(borrador))) {
+  if (['precio', 'existencia'].includes(intencion) || (intencion === 'escoge' && !preciosYaDichos(borrador, x.charla)) || (intencion === 'pedido' && !soloPregunta(borrador))) {
     const consulto = (x.herramientas || []).some((h: any) => !h.error);
     if (!consulto) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
   }

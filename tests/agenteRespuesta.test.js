@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloDelModelo, soloPregunta, traeFoto, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preciosYaDichos, preguntaDeFoto, repite, soloDelModelo, soloInteres, soloPregunta, traeFoto, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -155,6 +155,18 @@ describe('fotos', () => {
     expect(confirmaEscogida({ pieza: 'x', monto: '5' }, 'Abrimos de 8 a 6')).toContain('¿Cuándo pasas');
     expect(confirmaEscogida({ pieza: 'x', monto: '5' }, 'No hacemos envíos')).toContain('¿Cuándo pasas');
     expect(repite(c, CORRIDO)).toBe(false);
+  });
+  it('si esa misma me intereza', () => {
+    const u = 'La careta que me muestras es la careta negra azul para la Platina 125. La tengo disponible a RD$ 1,658. ¿Te interesa?';
+    for (const x of ['si esa misma me intereza', 'sí', 'esa misma', 'perfecto me interesa']) expect([x, cual(x, u)]).toEqual([x, 'careta negra azul para la Platina 125']);
+    expect(cual('sí', 'Sí, la tengo a RD$ 1,658. ¿Te interesa?')).toBe(null);
+    for (const x of ['si esa misma me intereza', 'ta buena esa', 'esa es la mia', 'la quiero']) expect([x, soloInteres(x, u)]).toEqual([x, true]);
+    for (const x of ['sepáramela', 'paso a buscarla', 'mándame la cuenta', 'cómo pago', 'voy para allá', 'envíamela']) expect([x, soloInteres(x, u)]).toEqual([x, false]);
+    expect(soloInteres('sí', 'Perfecto: careta, RD$ 1,658. ¿Pasas por la tienda o te hacemos el envío?')).toBe(false);
+    expect(soloInteres('sí', '¿Te la separamos?')).toBe(false);
+    expect(preciosYaDichos('Está a RD$ 1,658. ¿Pasas a buscarla?', u)).toBe(true);
+    expect(preciosYaDichos('Está a RD$ 1,700', u)).toBe(false);
+    expect(preciosYaDichos('¿Pasas a buscarla?', u)).toBe(true);
   });
   it('la misma lista con otra pregunta al final es repetir', () => {
     expect(repite(CORRIDO.replace('¿Te interesa alguna de estas?', '¿Te interesa la careta negra azul?'), CORRIDO)).toBe(true);
