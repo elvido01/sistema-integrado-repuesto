@@ -141,6 +141,47 @@ export function preguntaDeFoto(vista, ultimoNuestro) {
     : `En la foto veo ${pieza}, ¿de qué marca y modelo es la moto?`;
 }
 
+// "1. Careta negra a RD$ 1,658": las líneas numeradas de una lista.
+const LINEA = /^\s*(\d)[.)]\s+(.+?)\s*$/;
+const opciones = (t) => String(t || '').split('\n').map((l) => l.match(LINEA)).filter(Boolean).map((m) => ({ n: Number(m[1]), texto: m[2] }));
+const simple = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+const ORDINAL = { uno: 1, primera: 1, primero: 1, dos: 2, segunda: 2, segundo: 2, tres: 3, tercera: 3, tercero: 3 };
+/**
+ * "la 1", "quiero la segunda", "opción 2" después de una lista nuestra: escogió.
+ * Devuelve la línea escogida, o null. "Dame 2" es cantidad; "sepárame la 1" es cierre.
+ */
+export function escogeOpcion(texto, ultimoNuestro) {
+  const lista = opciones(ultimoNuestro);
+  if (!lista.length) return null;
+  const t = simple(texto).replace(/por favor|[.,!¡¿*]/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^(?:(?:si|ok|okey|dale|bien|entonces) )*(?:(?:(?:yo )?(?:quiero|prefiero|dame|deme|me interesa|me gusta|me quedo con|mejor|seria) )?(?:la|el|opcion|la opcion|numero|la numero|el numero|#) ?)?(\d|uno|dos|tres|primer[oa]|segund[oa]|tercer[oa])$/);
+  if (!m) return null;
+  const n = ORDINAL[m[1]] || Number(m[1]);
+  return lista.find((o) => o.n === n)?.texto || null;
+}
+
+/**
+ * La foto es de una Platina 125: de la lista se quedan las que dicen Platina 125
+ * (máximo 2). Si ninguna lo dice no se toca: puede estar mal escrita en el catálogo.
+ */
+export function soloDelModelo(texto, modelo) {
+  const trozos = (t) => new Set(simple(t).match(/[a-z]+|\d+/g) || []);
+  const pide = [...trozos(modelo)];
+  const lista = opciones(texto);
+  if (!pide.length || lista.length < 2) return texto;
+  const dice = (o) => { const x = trozos(o.texto.replace(/(?:RD)?\$\s*[\d,.]+/gi, ' ')); return pide.every((p) => x.has(p)); };
+  const si = lista.filter(dice);
+  const quedan = (si.length ? si : lista).slice(0, 2);
+  if (quedan.length === lista.length) return texto;
+  if (quedan.length === 1) return `Tengo esta: ${quedan[0].texto.replace(/[.\s]+$/, '')}. ¿Es la que buscas?`;
+  let i = 0;
+  return String(texto).split('\n').filter((l) => {
+    const m = l.match(LINEA);
+    return !m || quedan.some((q) => q.n === Number(m[1]));
+  }).map((l) => (LINEA.test(l) ? l.replace(/\d/, () => String(i += 1)) : l)).join('\n');
+}
+
 /** Dice que no hay. */
 export const diceQueNoHay = (t) => /\bno\s+(?:la|lo|las|los|me|nos)?\s*(?:tengo|tenemos|hay|queda[n]?|aparece[n]?|encuentro|contamos)\b|agotad/i.test(String(t || ''));
 

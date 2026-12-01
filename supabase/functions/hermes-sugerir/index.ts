@@ -31,7 +31,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, esAutomatico, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, esAutomatico, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloDelModelo, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -168,6 +168,9 @@ Deno.serve(async (req: Request) => {
     const nuestros = charla.filter((h: any) => h.quien !== 'cliente');
     ctx.ultimo_nuestro = nuestros.length ? String(nuestros[nuestros.length - 1].texto || '') : '';
 
+    // (01/12/2026) "la 1" después de la lista: escogió, la venta sigue.
+    ctx.escogio = escogeOpcion(ctx.pregunta, ctx.ultimo_nuestro);
+
     // Mandó foto en lo que falta por contestar, o la respuesta se escribió MIRANDO una
     // de las últimas 24 h ("¿de qué moto es?" → "Platina": la foto sigue mandando).
     const fotoPendiente = !!ctx.hubo_foto || traeFoto(pendientes);
@@ -186,7 +189,9 @@ Deno.serve(async (req: Request) => {
     // (28/11/2026) Regla 16 a la fuerza: precios SIN centavos. El modelo la
     // saltaba ("RD$ 3,279.69" para el asiento de la Platina): se redondea.
     // (01/12/2026) Y sin negritas ni cuántas quedan, aunque el modelo lo escriba.
-    const texto = limpiarRespuesta(sinCentavos(borrador.texto));
+    const limpia = limpiarRespuesta(sinCentavos(borrador.texto));
+    const deLaFoto = fotoPendiente || /de qu[eé] (?:marca|moto|modelo)/i.test(ctx.ultimo_nuestro);
+    const texto = ctx.foto_vista?.modelo && deLaFoto ? soloDelModelo(limpia, ctx.foto_vista.modelo) : limpia;
     const repetida = repite(texto, ctx.ultimo_nuestro);
     if (!texto) return json({ ok: false, error: 'La IA no devolvio texto' }, 502);
     if (sim) {
@@ -253,6 +258,7 @@ Deno.serve(async (req: Request) => {
       hubo_foto: fotoPendiente,
       con_foto: conFoto,
       pregunta_foto: !!preguntaFoto,
+      escogio: ctx.escogio || null,
       foto,
       // Las últimas líneas, para que el supervisor entienda "el de alante y el de atrás".
       charla: charla.slice(-8).map((h: any) => `${h.quien === 'cliente' ? 'Cliente' : 'Nosotros'}: ${String(h.texto || '').slice(0, 200)}`).join('\n'),
@@ -540,6 +546,12 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '25. Si el mensaje es personal o no pide nada de la tienda (avisa que viene, habla de su dia,',
     '   manda un sticker, cadena o video), escribe solo: NO_RESPONDER. "Voy para alla" de un cliente',
     '   que ya estaba comprando SI se contesta ("te esperamos").',
+    '26. SI EL CLIENTE ESCOGE una de las opciones que le diste ("la 1", "la negra", "esa me interesa"),',
+    '   no repitas la lista ni vuelvas a ofrecer otras: confirma ESA con su precio y pregunta el',
+    '   paso siguiente: "Perfecto, la careta negra azul de la Platina 125, RD$ 1,658. ¿Pasas a',
+    '   buscarla o te la enviamos?". Ofrece el envio solo si la INFORMACION DE LA TIENDA dice que se',
+    '   envia; si no: "¿Cuando pasas a buscarla?". No digas que quedo separada. Manda sobre la 18.',
+    ...(ctx.escogio ? [`   AHORA ESCOGIO: ${ctx.escogio}. Verifica con buscar_piezas que hay y cuanto vale.`] : []),
     // (30/11/2026) Lo que este cliente ya encargó por el chat (solicitudes abiertas).
     ...(Array.isArray(ctx.encargos) && ctx.encargos.length ? [
       `22. ESTE CLIENTE YA TIENE PEDIDO (quedo registrado): ${ctx.encargos.map((e: any) => e.producto_texto).join('; ')}.`,

@@ -32,7 +32,7 @@ const MODELO = 'gpt-4o-mini';
 const ESPERA_MS = 20_000; // (01/12) eran 12: contestaba a medio escribir
 
 // Lo que el modo limitado contesta solo. Todo lo demás va a una persona.
-const SEGURAS_LIMITADO = new Set(['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'encargo', 'pedido']);
+const SEGURAS_LIMITADO = new Set(['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'encargo', 'pedido', 'escoge']);
 // Lo que NUNCA contesta solo, en ningún modo.
 // (29/11/2026) 'moto': venta de motocicletas (MotoPréstamos Caminero Morla). Por
 // ahora el agente redacta y la decide una persona: así aprende de lo que contesta.
@@ -138,7 +138,7 @@ async function atender(conversationId: string, messageId: string) {
     const dec = sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
-      tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, charla: sug.charla || '',
+      tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, escogio: !!sug.escogio, charla: sug.charla || '',
     });
     // La foto se reconoce pero falta la moto: se pregunta (una vez) en vez de callarse.
     const pideModelo = !dec.enviar && dec.porFoto && sug.foto?.pregunta && !/de qu[eé] (marca|moto|modelo)/i.test(ultimaNuestra(sug.charla));
@@ -343,7 +343,7 @@ const ESQUEMA = {
     type: 'object', additionalProperties: false,
     required: ['intencion', 'seguro', 'motivo'],
     properties: {
-      intencion: { type: 'string', enum: ['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'duda_tecnica', 'moto', 'encargo', 'pedido', 'cierre', 'otro'] },
+      intencion: { type: 'string', enum: ['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'duda_tecnica', 'moto', 'encargo', 'pedido', 'escoge', 'cierre', 'otro'] },
       seguro: { type: 'boolean' },
       motivo: { type: 'string' },
     },
@@ -397,7 +397,7 @@ function esTranscripcion(t: unknown) {
   return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
 }
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; foto?: any; conFoto?: boolean; charla?: string }) {
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; foto?: any; conFoto?: boolean; escogio?: boolean; charla?: string }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
@@ -420,7 +420,9 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     // (01/12/2026) "Necesito esto para rápido", "es el plástico que necesito" y "¿el de
     // PGO sí lo tiene?" caían en "otro" y se iban a una persona: son ventas.
     '- pedido: pide, describe o aclara una PIEZA que necesita aunque no pregunte precio ni si hay ("necesito esto", "es el plástico que busco", "el de alante y el de atrás", contesta de qué moto o de qué color es).',
-    '- cierre: YA quiere comprar una pieza que SÍ hay: que se la separen, la quiere, va a pasar a buscarla, pide la cuenta para pagar. Si la pieza NO hay y acepta que se la consigan es encargo. Si pregunta si se la mandan, a dónde o cuánto cuesta el envío es envio.',
+    // (01/12/2026) "la 1" caía en cierre y el cliente se quedaba sin respuesta.
+    '- escoge: dice CUÁL de las opciones que le dimos le interesa ("la 1", "la negra", "esa", "la de 1,658", "me interesa"), sin pedir que se la separen, sin pagar y sin decir que viene.',
+    '- cierre: YA quiere comprar una pieza que SÍ hay: que se la separen, va a pasar a buscarla, pide la cuenta para pagar. Si la pieza NO hay y acepta que se la consigan es encargo. Si pregunta si se la mandan, a dónde o cuánto cuesta el envío es envio.',
     '- otro: solo si no tiene que ver con comprar piezas (algo personal, del negocio, proveedores).',
     '- moto: quiere COMPRAR una motocicleta (no una pieza): precio de una moto, inicial, cuotas, financiamiento o requisitos para sacarla. - otro.',
     'seguro = true SOLO si la respuesta contesta de verdad lo que pidió, no promete nada que la tienda no haya confirmado,',
@@ -437,6 +439,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     // (30/11/2026) Seguimiento de vendedor: proponer el paso siguiente no es inventar.
     'Cerrar con una pregunta de venta ("¿te lo pido?", "¿a qué ciudad te lo mando?", "¿para cuándo la necesitas?") u ofrecer el envío que está en los DATOS DE LA TIENDA es SEGURO. Dar costo de envío, fecha de llegada, descuento o garantía que no esté en los datos o ya dicho en la conversación NO lo es.',
     'Dar una o dos opciones (marca, color o calidad) de la pieza y la moto que el cliente dijo y preguntar cuál quiere es SEGURO.',
+    'Si escogió una opción, confirmar ESA con su precio y preguntar si pasa a buscarla o se la envían (el envío solo si está en los DATOS DE LA TIENDA) es SEGURO. Decir que ya quedó separada NO.',
     'Si la respuesta da un precio o dice que hay, tiene que coincidir con esa pieza en la lista (el precio puede ir redondeado sin centavos).',
     'Si la pregunta es ambigua, la respuesta adivina, o el cliente parece molesto: seguro = false.',
     'motivo: una frase corta en español explicando la decisión.',
@@ -466,6 +469,8 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   let intencion = d.intencion || 'otro';
   // Aceptó algo que ya quedó pedido al suplidor: es el encargo, no una compra.
   if (intencion === 'cierre' && (x.encargos || []).length) intencion = 'encargo';
+  // "la 1" a secas lo reconoce el código: escogió, no es el cierre.
+  if (x.escogio && intencion !== 'encargo') intencion = 'escoge';
   const motivo = String(d.motivo || '').slice(0, 300);
 
   // porIA: la intención la dijo la IA (no un freno técnico): "otro" puede ser personal.
@@ -479,7 +484,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   // Envíos: sin lo que la empresa escribió, el agente no sabe si envía ni a dónde.
   if (intencion === 'envio' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó por envíos y la empresa no los ha escrito en Agente IA' };
   if (intencion === 'encargo' && !(x.encargos || []).length) return { enviar: false, intencion, motivo: 'aceptó un encargo que no quedó en la orden: míralo tú' };
-  if (['precio', 'existencia'].includes(intencion) || (intencion === 'pedido' && !soloPregunta(borrador))) {
+  if (['precio', 'existencia', 'escoge'].includes(intencion) || (intencion === 'pedido' && !soloPregunta(borrador))) {
     const consulto = (x.herramientas || []).some((h: any) => !h.error);
     if (!consulto) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
   }
@@ -490,7 +495,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
 const etiqueta = (i: string) => ({
   precio: 'Precio', existencia: 'Existencia', horario: 'Horario', ubicacion: 'Ubicación', envio: 'Envío', saludo: 'Saludo',
   reclamo: 'Reclamo', negociacion: 'Pide rebaja', pago_financiamiento: 'Pago o financiamiento', pide_persona: 'Pide hablar con una persona',
-  duda_tecnica: 'Duda técnica', encargo: 'Acepta un encargo', pedido: 'Pide una pieza', cierre: 'Quiere comprar', moto: 'Venta de moto', otro: 'Otra cosa', foto_o_audio: 'Foto o audio',
+  duda_tecnica: 'Duda técnica', encargo: 'Acepta un encargo', pedido: 'Pide una pieza', escoge: 'Escogió una opción', cierre: 'Quiere comprar', moto: 'Venta de moto', otro: 'Otra cosa', foto_o_audio: 'Foto o audio',
 }[i] || i);
 
 function resumenHerramientas(h: any[]) {

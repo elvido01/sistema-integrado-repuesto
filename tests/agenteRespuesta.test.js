@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloPregunta, traeFoto, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloDelModelo, soloPregunta, traeFoto, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -133,6 +133,23 @@ describe('fotos', () => {
     expect(preguntaDeFoto({ ...v, marca: '' }, '')).toBe('En la foto veo una careta negra, ¿de qué marca y modelo es la moto?');
     expect(preguntaDeFoto({ ...v, es_pieza: false }, '')).toBe(null);
     expect(preguntaDeFoto(null, '')).toBe(null);
+  });
+  const LISTA = 'Tengo varias opciones de careta para la Platina 125:\n\n1. Careta negra azul Platina 125 Bajaj a RD$ 1,658 (disponible).\n2. Careta negro/rojo Platina CBS Bajaj original a RD$ 1,591 (disponible).\n3. Careta delantera baja con foco LED GTS a RD$ 1,450 (disponible).\n\n¿Te interesa alguna de estas?';
+  it('"la 1" escoge; cantidad, cierre o número que no está, no', () => {
+    for (const x of ['la 1', 'La 1.', 'quiero la primera', 'opción 1', '1', 'ok la numero 1 por favor', 'me interesa la 1']) expect(escogeOpcion(x, LISTA)).toMatch(/^Careta negra azul/);
+    expect(escogeOpcion('la segunda', LISTA)).toMatch(/CBS/);
+    for (const x of ['dame 2', 'sepárame la 1', 'la 1 y la 2', 'la 7', 'la 125', 'paso a buscarla', '']) expect(escogeOpcion(x, LISTA)).toBe(null);
+    expect(escogeOpcion('la 1', '¿De qué modelo es la moto?')).toBe(null);
+  });
+  it('solo las del modelo de la foto, máximo 2', () => {
+    expect(soloDelModelo(LISTA, 'Platina 125')).toBe('Tengo esta: Careta negra azul Platina 125 Bajaj a RD$ 1,658 (disponible). ¿Es la que buscas?');
+    expect(soloDelModelo(LISTA, 'Platina')).toContain('2. Careta negro/rojo');
+    expect(soloDelModelo(LISTA, 'Platina')).not.toContain('LED');
+    expect(soloDelModelo(LISTA, 'Address')).toContain('2. Careta negro/rojo');
+    expect(soloDelModelo(LISTA, 'Address')).not.toContain('3.');
+    expect(soloDelModelo('a\n1. x CG-150\n2. y CBS\n3. z CG 150\nb', 'CG150')).toBe('a\n1. x CG-150\n2. z CG 150\nb');
+    expect(soloDelModelo('Está a RD$ 1,200', 'Navi')).toBe('Está a RD$ 1,200');
+    expect(soloDelModelo(LISTA, '')).toBe(LISTA);
   });
   it('una pregunta no afirma nada; un precio o un "no hay" sí', () => {
     for (const x of ['¿De qué moto es?', 'En la foto se ve una careta, ¿de qué modelo es?', 'Buenas tardes. ¿De qué moto es y de qué color la quieres?', 'Claro. Mándame otra foto más de cerca.']) expect(soloPregunta(x)).toBe(true);
