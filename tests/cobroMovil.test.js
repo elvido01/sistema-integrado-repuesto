@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  coincide, diaRD, dinero, enPestana, estadoCobro, mensajeDeCobro, prioridad, proximosDias, resumen, telefonoWhatsApp, tocaEscribir,
+  coincide, diaRD, dinero, enPestana, estadoCobro, mensajeDeCobro, prioridad, proximosDias, resumen, telefonoWhatsApp,
 } from '../mobile/src/lib/cobro';
 
 const hoy = '2026-12-01';
@@ -16,13 +16,7 @@ describe('Gestión de Cobro en la app', () => {
     expect(mensajeDeCobro(caso({ recordatorio: true, monto: 286 }))).toBe('Hola JUAN PÉREZ, le recordamos que su cuota del prestamo PT-0000755 tiene 3 dias vencida por RD$ 286. Por favor indiquenos cuando realizara el pago.\n\nEste mensaje fue generado automaticamente por el sistema.');
     expect(mensajeDeCobro(caso())).toContain('atraso de RD$ 1,286 en el prestamo PT-0000755');
   });
-  it('toca escribir: sin mensaje en 7 días y sin promesa pendiente', () => {
-    expect(tocaEscribir(caso({ recordatorio: true }), hoy)).toBe(true);
-    expect(tocaEscribir(caso({ ultimo_mensaje: '2026-11-25T15:00:00+00:00' }), hoy)).toBe(false); // 6 días
-    expect(tocaEscribir(caso({ ultimo_mensaje: '2026-11-24T15:00:00+00:00' }), hoy)).toBe(true); // 7 días
-    expect(tocaEscribir(caso({ promesa: { fecha: '2026-12-01' } }), hoy)).toBe(false);
-    expect(tocaEscribir(caso({ promesa: { fecha: '2026-11-30' } }), hoy)).toBe(true);
-    expect(tocaEscribir(caso({ robado: true }), hoy)).toBe(false);
+  it('el día de aquí', () => {
     expect(diaRD('2026-12-01T01:30:00+00:00')).toBe('2026-11-30'); // 9:30 PM de aquí
     expect(diaRD(null)).toBe('');
   });

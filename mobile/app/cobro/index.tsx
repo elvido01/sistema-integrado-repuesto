@@ -47,7 +47,7 @@ export default function CobroScreen() {
   const [cargando, setCargando] = useState(true);
   const [refrescando, setRefrescando] = useState(false);
   const [error, setError] = useState('');
-  const [pestana, setPestana] = useState<Pestana>('por_escribir');
+  const [pestana, setPestana] = useState<Pestana>('todos');
   const [busca, setBusca] = useState('');
   const [abierto, setAbierto] = useState<string | null>(null);
   const [accion, setAccion] = useState<{ caso: CasoCobro; tipo: Accion; tenant: string } | null>(null);
@@ -321,9 +321,6 @@ export default function CobroScreen() {
                   placeholderTextColor="#9ca3af" className="flex-1 py-2.5 ml-2 text-gray-900" />
                 {busca ? <TouchableOpacity onPress={() => setBusca('')}><Feather name="x" size={18} color="#6b7280" /></TouchableOpacity> : null}
               </View>
-              {pestana === 'por_escribir' ? (
-                <Text className="text-[11px] text-gray-500 mb-2">3 días o más de atraso, sin mensaje en los últimos 7 días y sin promesa pendiente.</Text>
-              ) : null}
             </View>
           )}
           ListEmptyComponent={error ? null : (

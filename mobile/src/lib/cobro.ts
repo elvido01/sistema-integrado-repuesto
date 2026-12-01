@@ -19,9 +19,6 @@ export type CasoCobro = {
   robado: boolean; ultimo_mensaje: string | null; gestiones: GestionCobro[];
 };
 
-// Cada cuánto vuelve un cliente a "Por escribir" después de escribirle.
-export const DIAS_ENTRE_MENSAJES = 7;
-
 const FIRMA_AUTOMATICA = '\n\nEste mensaje fue generado automaticamente por el sistema.';
 
 const miles = (n: number) => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -40,9 +37,6 @@ export const diaRD = (iso?: string | null): string => {
   const t = iso ? new Date(iso).getTime() : NaN;
   return Number.isNaN(t) ? '' : new Date(t - 4 * 3600000).toISOString().slice(0, 10);
 };
-
-export const diasEntre = (desde: string, hasta: string) =>
-  Math.round((Date.parse(`${hasta}T12:00:00Z`) - Date.parse(`${desde}T12:00:00Z`)) / 86400000);
 
 /** Número para wa.me, o null si no sirve (sin teléfono, incompleto). */
 export const telefonoWhatsApp = (tel?: string | null): string | null => {
@@ -75,19 +69,7 @@ export const estadoCobro = (c: CasoCobro, hoy: string): string => {
   return c.pagos_vencidos >= 2 ? 'Moroso' : 'Seguimiento';
 };
 
-/**
- * Toca escribirle: 3 días o más de atraso, sin mensaje en los últimos 7 días,
- * y sin una promesa de hoy o futura (prometió: se espera ese día).
- */
-export const tocaEscribir = (c: CasoCobro, hoy: string): boolean => {
-  if (c.robado) return false;
-  if (c.promesa?.fecha && c.promesa.fecha >= hoy) return false;
-  const ult = diaRD(c.ultimo_mensaje);
-  return !ult || diasEntre(ult, hoy) >= DIAS_ENTRE_MENSAJES;
-};
-
 export const PESTANAS = [
-  { key: 'por_escribir', label: 'Por escribir' },
   { key: 'todos', label: 'Todos los atrasados' },
   { key: 'recordatorio_pago', label: 'Recordatorio 3 dias' },
   { key: 'promesas_hoy', label: 'Promesas para hoy' },
@@ -101,7 +83,6 @@ export const PESTANAS = [
 export type Pestana = (typeof PESTANAS)[number]['key'];
 
 export const enPestana = (c: CasoCobro, p: Pestana, hoy: string): boolean => {
-  if (p === 'por_escribir') return tocaEscribir(c, hoy);
   if (p === 'recordatorio_pago') return c.recordatorio;
   // Igual que la web: el robado vive SOLO en su pestaña.
   if (p === 'robados') return c.robado && !c.recordatorio;
