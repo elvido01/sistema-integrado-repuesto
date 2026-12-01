@@ -217,6 +217,15 @@ describe('fotos', () => {
     expect(soloLaPieza(l, [u('zapata')])).not.toContain('GOMITA');
     expect(soloLaPieza(l, [])).toBe(l);
   });
+  it('segunda venta en el mismo chat: la banda sale con nombre y precio', () => {
+    const perf = 'Perfecto: careta negra azul para la Platina 125, RD$ 1,658. ¿Pasas por la tienda o te hacemos el envío?';
+    const banda = 'Tengo esta: BANDA DELANTERA PLATINA 125 BAJAJ ORG a RD$ 330 (disponible). ¿Es la que buscas?';
+    const r = confirmaEscogida(escogeOpcion('si', banda), 'Enviamos a todo el país');
+    expect(r).toBe('Perfecto: BANDA DELANTERA PLATINA 125 BAJAJ ORG, RD$ 330. ¿Pasas por la tienda o te hacemos el envío?');
+    expect(sinLoNoEscogido(r, [CORRIDO, perf, banda], 'si')).toBe(r);
+    expect(sinLoNoEscogido('Está a RD$ 330.', [CORRIDO, perf, banda], 'ok')).toBe('Está a RD$ 330.');
+    expect(limpiarRespuesta('Av. Duarte.\n\n¿Te esperamos?')).toBe('Av. Duarte.\n\n¡Te esperamos!');
+  });
   it('pide cómo llegar', () => {
     for (const x of ['pasare por la tienda, mandame la ubicacion', '¿Dónde están?', 'a qué hora cierran', 'cómo llego']) expect([x, pideLlegar(x)]).toEqual([x, true]);
     for (const x of ['sepáramela', 'paso a buscarla', 'mándame la cuenta']) expect([x, pideLlegar(x)]).toEqual([x, false]);

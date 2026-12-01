@@ -211,7 +211,7 @@ Deno.serve(async (req: Request) => {
     const limpia = limpiarRespuesta(sinCentavos(borrador.texto));
     const deLaFoto = fotoPendiente || /de qu[eé] (?:marca|moto|modelo)/i.test(ctx.ultimo_nuestro);
     const delModelo = ctx.foto_vista?.modelo && deLaFoto ? soloDelModelo(limpia, ctx.foto_vista.modelo) : limpia;
-    const texto = sombra ? delModelo : sinLoNoEscogido(soloLaPieza(delModelo, usadas), nuestros.map((h: any) => h.texto), ctx.pregunta);
+    const texto = sombra ? delModelo : ctx.escogio ? limpia : sinLoNoEscogido(soloLaPieza(delModelo, usadas), nuestros.map((h: any) => h.texto), ctx.pregunta);
     const repetida = repite(texto, ctx.ultimo_nuestro);
     if (!texto) return json({ ok: false, error: 'La IA no devolvio texto' }, 502);
     if (sim) {

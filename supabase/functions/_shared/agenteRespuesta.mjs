@@ -46,7 +46,7 @@ export const diceCuantas = (t) => CUANTAS.some((r) => r.test(String(t || '')));
 // crm-agente y la ve una persona. Nunca se arregla una frase por dentro.
 const SOLO_CANTIDAD = new RegExp(`^(?:y )?(?:solo |nada m[aá]s |[uú]nicamente )?(?:me |nos )?(?:tengo|tenemos|hay|queda[n]?)\\s+(?:solo )?${NUM}(?:\\s+${COSA})?\\s*[.!]?$`, 'i');
 export function limpiarRespuesta(texto) {
-  const base = String(texto || '').replace(/\*\*/g, '').trim();
+  const base = String(texto || '').replace(/\*\*/g, '').replace(/¿\s*te esperamos\s*\?/gi, '¡Te esperamos!').trim();
   const limpio = base.split('\n').map((l) => l.replace(PAREN, '').split(/(?<=[.!?])\s+/)
     .filter((f) => !SOLO_CANTIDAD.test(f.trim()))
     .join(' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -268,17 +268,22 @@ export const pideLlegar = (t) => /ubica|direcci|donde (?:es|estan?|queda|se encu
  */
 export function sinLoNoEscogido(texto, nuestros, pregunta) {
   const l = (Array.isArray(nuestros) ? nuestros : []).slice(-5).map((x) => String(x || ''));
-  const esc = l.map((x) => x.match(/^perfecto: [^$]*RD\$ (\d[\d,]*)/i)).filter(Boolean).pop();
+  const es = l.map((x) => x.match(/^perfecto: [^$]*RD\$ (\d[\d,]*)/i));
+  const i = es.reduce((a, m, k) => (m ? k : a), -1);
+  const esc = es[i];
   if (!esc || /\b(?:otr[oa]s?|tambien|cuanto|precio|cual|cuesta|vale|tienes?|tienen|hay|roj[oa]|negr[oa]|original)\b/.test(simple(pregunta))) return texto;
   const mio = esc[1].replace(/\D/g, '');
-  const dichos = new Set(montos(l.join('\n')).split('|'));
+  // Solo lo ofrecido ANTES de escoger: lo que se le ofreció después es otra venta (la
+  // banda de freno salió sin nombre ni precio porque ya había escogido una careta).
+  const dichos = new Set(montos(l.slice(0, i).join('\n')).split('|'));
+  l.slice(i + 1).forEach((x) => montos(x).split('|').forEach((m) => dichos.delete(m)));
   const quita = (f) => { const m = montos(f).split('|').filter(Boolean); return m.length > 0 && m.every((x) => x !== mio && dichos.has(x)); };
   const out = String(texto || '').split('\n').map((x) => x.split(/(?<=[.!?])\s+/).filter((f) => !quita(f)).join(' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return out || texto;
 }
 
 /** "Pasaré por la tienda, mándame la ubicación" después de darle un precio: viene a comprar. */
-export const vieneAComprar = (t, ultimoNuestro) => /\b(?:paso|pasare|pasaria|pasar|voy|vamos|ire|vengo|me llego)\b/.test(simple(t)) && !/\bno (?:paso|voy|vamos|puedo|ire)\b/.test(simple(t)) && montos(ultimoNuestro) !== '';
+export const vieneAComprar = (t, dicho) => /\b(?:paso|pasare|pasaria|pasar|voy|vamos|ire|vengo|me llego)\b/.test(simple(t)) && !/\bno (?:paso|voy|vamos|puedo|ire)\b/.test(simple(t)) && montos(dicho) !== '';
 
 /** Lo que habló otros días (crm_memoria_cliente), en texto. '' si no hay nada. */
 export function textoMemoria(m) {

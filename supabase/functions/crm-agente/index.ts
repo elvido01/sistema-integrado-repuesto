@@ -516,7 +516,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   }
   if (!d.seguro) return { enviar: false, porIA: true, intencion, motivo: motivo || 'la respuesta no es segura' };
   // Lo clasificó como ubicación y no avisaba: si viene a comprar, que se sepa.
-  const avisarCompra = ['ubicacion', 'horario', 'saludo', 'escoge', 'pedido'].includes(intencion) && vieneAComprar(x.pregunta, x.ultimo || '');
+  const avisarCompra = ['ubicacion', 'horario', 'saludo', 'escoge', 'pedido'].includes(intencion) && vieneAComprar(x.pregunta, String(x.charla || '').split('\nCliente:').slice(-6).join('\n'));
   return { enviar: true, avisarCompra, intencion, motivo: motivo || 'pregunta sencilla, contestada con datos del sistema' };
 }
 
