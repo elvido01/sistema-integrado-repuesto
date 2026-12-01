@@ -377,7 +377,7 @@
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
     "src/pages/SolicitudesComprasPage.jsx": "4b0097e357e2965b",
-    "src/pages/VentasPage.jsx": "a384c4a826551a59",
+    "src/pages/VentasPage.jsx": "212b1c05e75538bd",
     "src/pages/gps/GpsFinancingPage.jsx": "aafaa511e2938686",
     "src/repositories/compras/ordenesCompraRepository.js": "49a433f44e6b6ec6",
     "src/repositories/inventario/productosRepository.js": "76ff7ca5354624bf",
@@ -497,19 +497,12 @@
     "sql/nomina_una_vez_en_caja.sql": "3a6c42fc242cb6a8",
     "sql/reparar_pagos_super_gato_30nov.sql": "f80495e8f91b90d3",
     "sql/mora_caminero_morla.sql": "91d0b2632ec2a319",
-    "sql/nomina_28_amarrada_a_sus_gastos.sql": "e0deb1688f629594"
+    "sql/nomina_28_amarrada_a_sus_gastos.sql": "e0deb1688f629594",
+    "sql/tambien_se_lleva_ventas.sql": "223dd4fe8ca349b2",
+    "src/components/ventas/TambienSeLleva.jsx": "d95d2f4a008c5acd",
+    "src/lib/complementosVenta.js": "9eb7984800dc602d"
   },
   "historial": [
-    {
-      "fecha": "2026-11-13",
-      "nota": "code-review high: 10 hallazgos; arreglados: validacion antes de tomar el e-NCF, pendiente sin e-NCF tratado como e-CF, e-CF emitido no cambia propina, boton 10% (se apagaba, tasa, factura cargada), misma base de redondeo venta/XML (lib/propinaLegal), XML sin propina byte a byte igual (verificado contra HEAD), regla E31 desde ncfPreview/docFiscal. Pendiente: notas de credito 33/34 no llevan la propina",
-      "archivos": [
-        "src/components/ventas/LineasServicios.jsx",
-        "src/hooks/useVentas.js",
-        "supabase/functions/emitir-fiscal/dgii_xml_builder.ts",
-        "supabase/functions/emitir-fiscal/index.ts"
-      ]
-    },
     {
       "fecha": "2026-11-13",
       "nota": "code-review high (2 pasadas sobre contado con retencion): enfoque descartado y revertido; se conserva solo el calculo de la retencion estimada (hallazgos 2, 3 y 5 de la primera pasada)",
@@ -1037,6 +1030,16 @@
       "archivos": [
         "sql/mora_caminero_morla.sql",
         "sql/nomina_28_amarrada_a_sus_gastos.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-01",
+      "nota": "code-review high: 10 hallazgos (8 importantes) en También se lleva, todos arreglados y probados (token de venta, aceite 2T, sin buscador que traspasa, servicios, fijos, tipos de toda la factura, precio por nivel, permiso de la empresa activa)",
+      "archivos": [
+        "sql/tambien_se_lleva_ventas.sql",
+        "src/components/ventas/TambienSeLleva.jsx",
+        "src/lib/complementosVenta.js",
+        "src/pages/VentasPage.jsx"
       ]
     }
   ]
