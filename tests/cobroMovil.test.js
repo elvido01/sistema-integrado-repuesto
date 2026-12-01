@@ -43,7 +43,13 @@ describe('Gestión de Cobro en la app', () => {
   it('teléfonos', () => {
     expect(telefonoWhatsApp('(809) 555-1234')).toBe('18095551234');
     expect(telefonoWhatsApp('+1 (829) 555-1234')).toBe('18295551234');
-    for (const t of [null, '', '0', '5551234']) expect(telefonoWhatsApp(t)).toBe(null);
+    expect(telefonoWhatsApp('809-555-1234 / 829-555-9876')).toBe('18095551234');
+    expect(telefonoWhatsApp('809-555-1234 ext 2')).toBe('18095551234');
+    expect(telefonoWhatsApp('18495551234')).toBe('18495551234');
+    expect(telefonoWhatsApp('8095551234')).toBe('18095551234');
+    expect(telefonoWhatsApp('7875551234')).toBe('17875551234');
+    expect(telefonoWhatsApp('+34 612 345 678')).toBe('34612345678');
+    for (const t of [null, '', '0', '5551234', '80955512342']) expect(telefonoWhatsApp(t)).toBe(null);
   });
   it('búsqueda y resumen', () => {
     expect(coincide(caso(), 'juan perez')).toBe(true);

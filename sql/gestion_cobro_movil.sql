@@ -25,7 +25,9 @@ AS $fn$
   SELECT m.tenant_id, m.nombre, m.activa
   FROM public.get_mis_empresas() m
   JOIN public.config_empresa ce ON ce.tenant_id = m.tenant_id
-  WHERE ce.tipo_negocio = 'financiera'
+  -- Lo mismo que la web: feat_financiera y el módulo sin apagar para la empresa.
+  WHERE COALESCE(ce.feat_financiera, false)
+    AND NOT ('gestion-cobro' = ANY (COALESCE(ce.modulos_deshabilitados, '{}'::text[])))
     AND EXISTS (SELECT 1 FROM public.prestamos p WHERE p.tenant_id = m.tenant_id AND p.estado = 'activo')
     AND (
       EXISTS (SELECT 1 FROM public.profiles pr
@@ -138,18 +140,20 @@ BEGIN
     SELECT g.* FROM public.cobro_gestiones g
      WHERE g.tenant_id = p_tenant AND g.cliente_id IN (SELECT casos.cliente_id FROM casos)
   ), pg AS MATERIALIZED (
-    SELECT pp.cliente_id, pp.fecha, pp.total_pagado, pp.created_at FROM public.prestamo_pagos pp
+    -- Una sola pasada por los pagos: el último y cuántos en 15 días.
+    SELECT pp.cliente_id, count(*) FILTER (WHERE pp.fecha >= v_hoy - 15) AS n15,
+           (array_agg(jsonb_build_object('fecha', pp.fecha, 'monto', pp.total_pagado) ORDER BY pp.fecha DESC, pp.created_at DESC))[1] AS ultimo
+      FROM public.prestamo_pagos pp
      WHERE pp.tenant_id = p_tenant AND NOT COALESCE(pp.anulado, false)
        AND pp.cliente_id IN (SELECT casos.cliente_id FROM casos)
+     GROUP BY 1
   )
   SELECT COALESCE(jsonb_agg(jsonb_build_object(
     'prestamo_id', c.prestamo_id, 'cliente_id', c.cliente_id, 'numero', c.numero, 'tipo', c.tipo, 'garantia', c.garantia,
     'recordatorio', c.recordatorio, 'cuota_id', c.cuota_id, 'cuota_vence', c.cuota_vence,
     'cuotas', c.cuotas, 'pagos_vencidos', c.cuotas + c.interes_eq, 'monto', c.monto, 'dias', c.dias,
     'nombre', cl.nombre, 'telefono', cl.telefono, 'cedula', cl.rnc, 'codigo', cl.codigo, 'direccion', cl.direccion,
-    'ultimo_pago', (SELECT jsonb_build_object('fecha', pg.fecha, 'monto', pg.total_pagado) FROM pg
-                     WHERE pg.cliente_id = c.cliente_id ORDER BY pg.fecha DESC, pg.created_at DESC LIMIT 1),
-    'pagos15', (SELECT count(*) FROM pg WHERE pg.cliente_id = c.cliente_id AND pg.fecha >= v_hoy - 15),
+    'ultimo_pago', pg.ultimo, 'pagos15', COALESCE(pg.n15, 0),
     -- Igual que la página: la última sin cerrar de cada clase.
     'promesa', (SELECT jsonb_build_object('fecha', g.fecha_promesa, 'monto', g.monto_promesa, 'nota', g.nota) FROM g
                  WHERE g.cliente_id = c.cliente_id AND g.tipo = 'promesa_pago' AND g.estado NOT IN ('cumplida', 'cancelada')
@@ -168,7 +172,8 @@ BEGIN
   ) ORDER BY c.dias DESC, c.monto DESC, cl.nombre), '[]'::jsonb)
     INTO v
     FROM casos c
-    LEFT JOIN public.clientes cl ON cl.id = c.cliente_id AND cl.tenant_id = p_tenant;
+    LEFT JOIN public.clientes cl ON cl.id = c.cliente_id AND cl.tenant_id = p_tenant
+    LEFT JOIN pg ON pg.cliente_id = c.cliente_id;
 
   RETURN jsonb_build_object('hoy', v_hoy, 'casos', v);
 END;

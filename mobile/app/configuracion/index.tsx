@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowDown, ArrowLeft, ArrowUp, RefreshCw, Save, Settings, Shield, UserCog } from 'lucide-react-native';
@@ -65,9 +65,21 @@ export default function ConfiguracionMobileScreen() {
     return [...enabled, ...disabled];
   }, [tabsActivos, opcionesQuickAccess]);
 
+  const modulosVisibles = useMemo(
+    () => MOBILE_MODULES.filter((m) => (m.key !== 'gestion-cobro' || empresa?.tipo_negocio === 'financiera' || tenantId === CAMINERO_MOTORS_TENANT) && accesoAplica(({ 'vent-proyectos': 'proyectos', 'solicitudes-compras': 'solicitudes' } as Record<string, string>)[m.key] || 'index', { tenantId, tipoNegocio: empresa?.tipo_negocio })),
+    [tenantId, empresa?.tipo_negocio]
+  );
+  // De quién son los permisos cargados. Sin cargar los del empleado escogido no
+  // se guarda: se le borrarían todos (o se le pondrían los de otro).
+  const [permisosDe, setPermisosDe] = useState<string | null>(null);
+  const pidiendo = useRef<string | null>(null);
+
   const selectUser = useCallback(async (user: EmployeeProfile) => {
     setSelectedUser(user);
     setSelectedRole(user.role || 'seller');
+    setPermisosDe(null);
+    setSelectedPermissions([]);
+    pidiendo.current = user.id;
     try {
       const { data, error } = await supabase
         .from('user_module_permissions')
@@ -75,9 +87,11 @@ export default function ConfiguracionMobileScreen() {
         .eq('user_id', user.id);
 
       if (error) throw error;
+      if (pidiendo.current !== user.id) return;
       setSelectedPermissions((data || []) as ModulePermission[]);
+      setPermisosDe(user.id);
     } catch (error: any) {
-      setSelectedPermissions([]);
+      if (pidiendo.current !== user.id) return;
       Alert.alert('Error', error?.message || 'No se pudieron cargar los permisos.');
     }
   }, []);
@@ -180,6 +194,10 @@ export default function ConfiguracionMobileScreen() {
 
   const saveChanges = async () => {
     if (!selectedUser) return;
+    if (permisosDe !== selectedUser.id) {
+      Alert.alert('Permisos sin cargar', 'Toca otra vez al empleado para cargar sus permisos antes de guardar.');
+      return;
+    }
     setSaving(true);
     try {
       const { data: rolOk, error: profileError } = await supabase
@@ -191,7 +209,8 @@ export default function ConfiguracionMobileScreen() {
       if (profileError) throw profileError;
       if (!rolOk?.length) throw new Error('No se cambió el cargo (sin permiso sobre ese usuario).');
 
-      const payload = MOBILE_MODULES.map((module) => {
+      // Solo lo que se ve en pantalla: lo escondido no se toca.
+      const payload = modulosVisibles.map((module) => {
         const perm = selectedPermissionMap.get(module.key);
         return {
           user_id: selectedUser.id,
@@ -351,7 +370,7 @@ export default function ConfiguracionMobileScreen() {
                 </View>
               ) : null}
 
-              {MOBILE_MODULES.filter((m) => (m.key !== 'gestion-cobro' || empresa?.tipo_negocio === 'financiera' || tenantId === CAMINERO_MOTORS_TENANT) && accesoAplica(({ 'vent-proyectos': 'proyectos', 'solicitudes-compras': 'solicitudes' } as Record<string, string>)[m.key] || 'index', { tenantId, tipoNegocio: empresa?.tipo_negocio })).map((module) => {
+              {modulosVisibles.map((module) => {
                 const perm = selectedPermissionMap.get(module.key);
                 const canView = selectedHasFullAccess || !!perm?.can_view;
                 const canEdit = selectedHasFullAccess || !!perm?.can_edit;

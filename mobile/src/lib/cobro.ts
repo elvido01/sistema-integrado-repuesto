@@ -40,9 +40,15 @@ export const diaRD = (iso?: string | null): string => {
 
 /** Número para wa.me, o null si no sirve (sin teléfono, incompleto). */
 export const telefonoWhatsApp = (tel?: string | null): string | null => {
-  let d = String(tel || '').replace(/\D/g, '');
-  if (d.length === 10) d = `1${d}`;
-  return /^1(809|829|849)\d{7}$/.test(d) || (d.length >= 11 && d.length <= 15 && !/^0/.test(d)) ? d : null;
+  const t = String(tel || '');
+  // El primer número dominicano que aparezca ("809-555-1234 / 829-…", "… ext 2").
+  const m = /(?:^|\D|\b1)(8[024]9)[\s().-]*(\d{3})[\s.-]*(\d{4})(?!\d)/.exec(t);
+  if (m) return `1${m[1]}${m[2]}${m[3]}`;
+  // Otro país: solo si está escrito con + o es de EE. UU./PR (1 + 10, o 10 dígitos).
+  const d = t.replace(/\D/g, '');
+  if (/^[2-9]\d{9}$/.test(d)) return `1${d}`;
+  if (/^1[2-9]\d{9}$/.test(d)) return d;
+  return /^\s*\+/.test(t) && d.length >= 11 && d.length <= 15 ? d : null;
 };
 
 export const mensajeDeCobro = (c: CasoCobro): string => {
@@ -85,7 +91,7 @@ export type Pestana = (typeof PESTANAS)[number]['key'];
 export const enPestana = (c: CasoCobro, p: Pestana, hoy: string): boolean => {
   if (p === 'recordatorio_pago') return c.recordatorio;
   // Igual que la web: el robado vive SOLO en su pestaña.
-  if (p === 'robados') return c.robado && !c.recordatorio;
+  if (p === 'robados') return c.robado;
   if (c.recordatorio || c.robado) return false;
   if (p === 'promesas_hoy') return c.promesa?.fecha === hoy;
   if (p === 'promesas_vencidas') return !!c.promesa?.fecha && c.promesa.fecha < hoy;

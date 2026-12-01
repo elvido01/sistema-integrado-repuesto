@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useAuthStore } from '@/src/store/useAuthStore';
 import { Bot, LogOut, Settings, PackageOpen, MapPin, Barcode, FileText, Boxes, Printer, Receipt, ClipboardList, Pin, PinOff, Users, Repeat, Calculator, GraduationCap, Bell, HandCoins } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { canAccessModule } from '@/src/services/permissions';
 import { supabase } from '@/src/supabase/client';
 import { hoyRD } from '@/src/lib/seguimientos';
@@ -46,12 +46,15 @@ export default function MasScreen() {
   // (aunque ahora esté en el dealer; la pantalla trae su propio selector).
   const puedeCobro = canAccessModule(profile, permissions, 'gestion-cobro');
   const [conCobro, setConCobro] = useState(false);
+  const [enfoque, setEnfoque] = useState(0);
+  useFocusEffect(useCallback(() => { setEnfoque((n) => n + 1); }, []));
   useEffect(() => {
     if (!puedeCobro || !user?.id) { setConCobro(false); return; }
     let vivo = true;
-    supabase.rpc('cobro_movil_empresas').then(({ data }) => { if (vivo) setConCobro((data || []).length > 0); });
+    // Si falla (sin señal) se deja como estaba; se vuelve a mirar al entrar a Más.
+    supabase.rpc('cobro_movil_empresas').then(({ data, error }) => { if (vivo && !error) setConCobro((data || []).length > 0); });
     return () => { vivo = false; };
-  }, [puedeCobro, user?.id, tenantId]);
+  }, [puedeCobro, user?.id, tenantId, enfoque]);
 
   useEffect(() => {
     let mounted = true;

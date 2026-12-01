@@ -503,24 +503,12 @@
     "src/lib/complementosVenta.js": "9cc9bf87e0ac73bd",
     "sql/vende_esta_primero_ventas.sql": "f6ec30e15974b269",
     "sql/compra_oc0404_fecha_2026.sql": "190fab6bb464f589",
-    "src/lib/fechaFacturaLeida.js": "4ae42bccb27dffbd"
+    "src/lib/fechaFacturaLeida.js": "4ae42bccb27dffbd",
+    "mobile/app/cobro/index.tsx": "e6e8a8d9bbfd7fa9",
+    "mobile/src/lib/cobro.ts": "61dd8222e81bd217",
+    "sql/gestion_cobro_movil.sql": "dddcfa1ed62d3b3d"
   },
   "historial": [
-    {
-      "fecha": "2026-11-14",
-      "nota": "code-review high: 10 hallazgos. Arreglados: offset 200M de prestamos_02 en el script SiiF (lo aplicado en Naranjos verificado sin choques: 0 cuotas en riesgo; falta completar prestamos_02 con el disco), cuota debe cuadrar con el pendiente del SiiF, script se detiene sin respaldo, aviso de vencido sin monto (no incluia mora/interes corriente) y con descarte de respuesta vieja, codigo muerto en la extension. Aceptados como limitacion: reporte recalcula por empresa (rendimiento), reimpresion sigue con abono_interes (decision solo-reporte), re-migracion con --force borra siif_interes (anotado).",
-      "archivos": [
-        "mobile/app/recibo-pago-financiera/index.tsx",
-        "mobile/src/services/reciboPagoFinancieraService.ts",
-        "sql/interes_siif_reporte_inversiones.sql",
-        "sql/interes_siif_reporte_naranjos.sql",
-        "sql/interes_siif_reporte_odalys.sql",
-        "sql/prestamos_vencidos_renovar.sql",
-        "sql/prestamos_vencidos_renovar_movil.sql",
-        "sql/reporte_interes_siif_cuotas.sql",
-        "src/pages/ReciboPagoFinancieraPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-14",
       "nota": "code-review high (estilo POS): 9 hallazgos. Arreglados: regla global de radio/foco quitada (tapaba focus:ring-green del Monto y navy de Notas, rompia grupos campo+boton, tocaba SelectTrigger); foco por defecto movido a @layer components con outline transparente (alto contraste); padding superior de la tabla; quitado override de bordes y transicion de la tabla. Solo quedan cambios de clases en contenedores (redondeo, sombra, bordes finos, espaciado). Sin cambios de logica.",
@@ -1047,6 +1035,15 @@
         "src/components/compras/CompraHeader.jsx",
         "src/lib/fechaFacturaLeida.js",
         "src/pages/ComprasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-01",
+      "nota": "code-review high: 10 hallazgos, 9 arreglados (mensaje perdido, permisos, feat_financiera y modulo apagado, velocidad, menu sin señal, datos viejos, telefonos, robados); queda el de los lunes con cuota diaria, igual que la web",
+      "archivos": [
+        "mobile/app/cobro/index.tsx",
+        "mobile/src/lib/cobro.ts",
+        "sql/gestion_cobro_movil.sql"
       ]
     }
   ]

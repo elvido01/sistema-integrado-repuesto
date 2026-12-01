@@ -9,7 +9,7 @@
 // ============================================================
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Linking, Modal, Platform, RefreshControl, ScrollView,
+  ActivityIndicator, Alert, AppState, FlatList, KeyboardAvoidingView, Linking, Modal, Platform, RefreshControl, ScrollView,
   Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -118,11 +118,21 @@ export default function CobroScreen() {
     });
     if (e) { Alert.alert('No se pudo guardar', e.message); return false; }
     // Si ya se cambió de financiera, no se recarga la que no se está viendo.
-    if (t === empresaRef.current) await cargar(t);
+    if (t === empresaRef.current) cargar(t);
     return true;
   };
   const empresaRef = useRef<string | null>(null);
   useEffect(() => { empresaRef.current = empresa; }, [empresa]);
+
+  // Al volver a la app se recarga: montos y fechas de ayer no sirven hoy.
+  const ultimaCarga = useRef(0);
+  useEffect(() => { ultimaCarga.current = Date.now(); }, [casos]);
+  useEffect(() => {
+    const s = AppState.addEventListener('change', (e) => {
+      if (e === 'active' && empresaRef.current && Date.now() - ultimaCarga.current > 5 * 60000) cargar(empresaRef.current);
+    });
+    return () => s.remove();
+  }, [cargar]);
 
   // El mensaje se abre escrito en WhatsApp; se anota solo si dice que lo envió.
   const escribir = async (c: CasoCobro) => {
@@ -136,20 +146,18 @@ export default function CobroScreen() {
       { text: 'No', style: 'cancel' },
       {
         text: 'Sí, enviado',
-        onPress: async () => {
-          if (ocupado.current) return;
-          ocupado.current = true;
-          try { await registrar(t, c, 'mensaje_enviado', { nota: texto, cuota: c.recordatorio ? c.cuota_id : null }); }
-          finally { ocupado.current = false; }
-        },
+        // Sin candado: el aviso se toca una sola vez, y no se puede perder un
+        // mensaje que la persona dice que envió porque otro se esté guardando.
+        onPress: () => { registrar(t, c, 'mensaje_enviado', { nota: texto, cuota: c.recordatorio ? c.cuota_id : null }); },
       },
     ], { cancelable: false });
   };
 
   const llamar = async (c: CasoCobro) => {
     const tel = telefonoWhatsApp(c.telefono);
-    if (!tel) { Alert.alert('Sin teléfono', 'Este cliente no tiene un número válido.'); return; }
-    try { await Linking.openURL(`tel:+${tel}`); } catch { Alert.alert('No se pudo llamar', `Marca: ${c.telefono}`); }
+    const crudo = String(c.telefono || '').replace(/[^\d+]/g, '');
+    if (!tel && crudo.length < 7) { Alert.alert('Sin teléfono', 'Este cliente no tiene un número válido.'); return; }
+    try { await Linking.openURL(`tel:${tel ? `+${tel}` : crudo}`); } catch { Alert.alert('No se pudo llamar', `Marca: ${c.telefono}`); }
   };
 
   const abrirAccion = (caso: CasoCobro, tipo: Accion) => {
