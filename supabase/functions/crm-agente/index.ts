@@ -87,6 +87,14 @@ async function atender(conversationId: string, messageId: string) {
     if (!p?.silencioso) {
       const { data: c } = await admin.from('sales_conversations').select('tenant_id').eq('id', conversationId).maybeSingle();
       if (c?.tenant_id) await registrar(admin, { tenant_id: c.tenant_id, conversation_id: conversationId, message_id: messageId, decision: 'omitido', motivo: p?.motivo });
+      // (01/12/2026) Llegó al tope: callado sí, pero que una persona se entere.
+      if (/veces hoy en esta conversaci|tope diario/i.test(String(p?.motivo || ''))) {
+        const [{ data: cv }, { data: ms }] = await Promise.all([
+          admin.from('sales_conversations').select('customer_name').eq('id', conversationId).maybeSingle(),
+          admin.from('sales_messages').select('message_text').eq('id', messageId).maybeSingle(),
+        ]);
+        await avisar(admin, conversationId, cv?.customer_name, `${p.motivo}. Escribió: «${String(ms?.message_text || '').replace(/\s+/g, ' ').slice(0, 160)}»`);
+      }
     }
     return;
   }
