@@ -23,7 +23,7 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
-import { diceCuantas, esIlegible, pideLlegar, preciosYaDichos, soloInteres, soloPregunta } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, esIlegible, pideLlegar, preciosYaDichos, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -514,7 +514,9 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
     if (!consulto) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
   }
   if (!d.seguro) return { enviar: false, porIA: true, intencion, motivo: motivo || 'la respuesta no es segura' };
-  return { enviar: true, intencion, motivo: motivo || 'pregunta sencilla, contestada con datos del sistema' };
+  // Lo clasificó como ubicación y no avisaba: si viene a comprar, que se sepa.
+  const avisarCompra = ['ubicacion', 'horario', 'saludo', 'escoge', 'pedido'].includes(intencion) && vieneAComprar(x.pregunta, x.ultimo || '');
+  return { enviar: true, avisarCompra, intencion, motivo: motivo || 'pregunta sencilla, contestada con datos del sistema' };
 }
 
 const etiqueta = (i: string) => ({

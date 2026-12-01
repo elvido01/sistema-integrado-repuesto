@@ -256,6 +256,25 @@ export function soloInteres(texto, ultimoNuestro) {
 /** Al cerrar pide dónde queda o a qué hora abren: eso se le contesta (y se avisa igual). */
 export const pideLlegar = (t) => /ubica|direcci|donde (?:es|estan?|queda|se encuentran)|como (?:llego|llegar)|horario|a que hora|hasta que hora|abren|cierran/.test(simple(t));
 
+/**
+ * Ya escogió ("Perfecto: careta negra azul, RD$ 1,658"): no se le vuelve a ofrecer lo que
+ * no escogió. Quita las frases con un precio YA dicho que no es el de la escogida, salvo
+ * que pregunte por otra cosa.
+ */
+export function sinLoNoEscogido(texto, nuestros, pregunta) {
+  const l = (Array.isArray(nuestros) ? nuestros : []).slice(-5).map((x) => String(x || ''));
+  const esc = l.map((x) => x.match(/^perfecto: [^$]*RD\$ (\d[\d,]*)/i)).filter(Boolean).pop();
+  if (!esc || /\b(?:otr[oa]s?|tambien|cuanto|precio|cual|cuesta|vale|tienes?|tienen|hay|roj[oa]|negr[oa]|original)\b/.test(simple(pregunta))) return texto;
+  const mio = esc[1].replace(/\D/g, '');
+  const dichos = new Set(montos(l.join('\n')).split('|'));
+  const quita = (f) => { const m = montos(f).split('|').filter(Boolean); return m.length > 0 && m.every((x) => x !== mio && dichos.has(x)); };
+  const out = String(texto || '').split('\n').map((x) => x.split(/(?<=[.!?])\s+/).filter((f) => !quita(f)).join(' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return out || texto;
+}
+
+/** "Pasaré por la tienda, mándame la ubicación" después de darle un precio: viene a comprar. */
+export const vieneAComprar = (t, ultimoNuestro) => /\b(?:paso|pasare|pasaria|pasar|voy|vamos|ire|vengo|me llego)\b/.test(simple(t)) && !/\bno (?:paso|voy|vamos|puedo|ire)\b/.test(simple(t)) && montos(ultimoNuestro) !== '';
+
 /** ¿Todos los precios de la respuesta ya se le habían dicho? */
 export function preciosYaDichos(respuesta, charla) {
   const dichos = new Set(montos(charla).split('|'));

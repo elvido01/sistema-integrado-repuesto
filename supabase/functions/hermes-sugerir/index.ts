@@ -31,7 +31,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloDelModelo, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, sinLoNoEscogido, soloDelModelo, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -197,7 +197,8 @@ Deno.serve(async (req: Request) => {
     // (01/12/2026) Y sin negritas ni cuántas quedan, aunque el modelo lo escriba.
     const limpia = limpiarRespuesta(sinCentavos(borrador.texto));
     const deLaFoto = fotoPendiente || /de qu[eé] (?:marca|moto|modelo)/i.test(ctx.ultimo_nuestro);
-    const texto = ctx.foto_vista?.modelo && deLaFoto ? soloDelModelo(limpia, ctx.foto_vista.modelo) : limpia;
+    const delModelo = ctx.foto_vista?.modelo && deLaFoto ? soloDelModelo(limpia, ctx.foto_vista.modelo) : limpia;
+    const texto = sombra ? delModelo : sinLoNoEscogido(delModelo, nuestros.map((h: any) => h.texto), ctx.pregunta);
     const repetida = repite(texto, ctx.ultimo_nuestro);
     if (!texto) return json({ ok: false, error: 'La IA no devolvio texto' }, 502);
     if (sim) {

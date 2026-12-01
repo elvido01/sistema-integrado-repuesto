@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, soloDelModelo, soloInteres, soloPregunta, traeFoto, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, sinLoNoEscogido, soloDelModelo, soloInteres, soloPregunta, traeFoto, vieneAComprar, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -167,6 +167,23 @@ describe('fotos', () => {
     expect(preciosYaDichos('Está a RD$ 1,658. ¿Pasas a buscarla?', u)).toBe(true);
     expect(preciosYaDichos('Está a RD$ 1,700', u)).toBe(false);
     expect(preciosYaDichos('¿Pasas a buscarla?', u)).toBe(true);
+  });
+  it('después de escoger no ofrece la otra', () => {
+    const n = [CORRIDO, 'Perfecto: careta negra azul para la Platina 125, RD$ 1,658. ¿Pasas por la tienda o te hacemos el envío?'];
+    const r = 'La careta negra azul para la Platina 125 está disponible a RD$ 1,658. También tengo la careta negro/rojo Platina CBS original a RD$ 1,591.\n\nEstamos ubicados en Av. Duarte. Abrimos de 8:00 a.m. a 7:00 p.m.\n\n¡Te esperamos!';
+    const q = 'pasare por la tienda, mandame la ubicacion';
+    expect(sinLoNoEscogido(r, n, q)).toBe('La careta negra azul para la Platina 125 está disponible a RD$ 1,658.\n\nEstamos ubicados en Av. Duarte. Abrimos de 8:00 a.m. a 7:00 p.m.\n\n¡Te esperamos!');
+    expect(sinLoNoEscogido(r, [CORRIDO], q)).toBe(r);
+    expect(sinLoNoEscogido(r, n, '¿y la otra?')).toBe(r);
+    const nuevo = 'La goma está a RD$ 900.';
+    expect(sinLoNoEscogido(nuevo, n, 'mándame una goma')).toBe(nuevo);
+  });
+  it('viene a comprar', () => {
+    const u = 'Perfecto: careta negra azul para la Platina 125, RD$ 1,658. ¿Pasas por la tienda o te hacemos el envío?';
+    for (const x of ['Pasaré por la tienda, mándame la ubicación', 'voy para allá']) expect([x, vieneAComprar(x, u)]).toEqual([x, true]);
+    expect(vieneAComprar('mándame la ubicación', u)).toBe(false);
+    expect(vieneAComprar('no voy hoy', u)).toBe(false);
+    expect(vieneAComprar('voy para allá', 'Buenas tardes, ¿en qué te ayudamos?')).toBe(false);
   });
   it('pide cómo llegar', () => {
     for (const x of ['pasare por la tienda, mandame la ubicacion', '¿Dónde están?', 'a qué hora cierran', 'cómo llego']) expect([x, pideLlegar(x)]).toEqual([x, true]);
