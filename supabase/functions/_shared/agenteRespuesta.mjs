@@ -124,6 +124,23 @@ export const soloPregunta = (t) => {
   return s.split(/(?<=[.!?])\s+|\n+/).map((f) => f.trim()).filter(Boolean).every((f) => f.endsWith('?') || CORTESIA.test(f));
 };
 
+/**
+ * Se ve la pieza pero no se sabe el MODELO de la moto: se pregunta, en vez de listar
+ * caretas de cuatro motos distintas. null si ya se sabe o ya se le preguntó.
+ */
+export function preguntaDeFoto(vista, ultimoNuestro) {
+  if (!vista?.es_pieza || !vista.pieza || vista.modelo) return null;
+  if (/de qu[eé] (?:marca|moto|modelo)/i.test(String(ultimoNuestro || ''))) return null;
+  const limpia = (t) => String(t || '').replace(/[^\p{L}\p{N} /-]/gu, '').replace(/\s+/g, ' ').trim();
+  const pieza = limpia(vista.pieza).toLowerCase().slice(0, 50);
+  const marca = limpia(vista.marca).slice(0, 20);
+  if (!pieza || /\d{4,}/.test(pieza)) return null;
+  const yaTiene = marca && pieza.includes(marca.toLowerCase());
+  return marca
+    ? `En la foto veo ${pieza}${yaTiene ? '' : ` ${marca}`}, ¿de qué modelo es la moto?`
+    : `En la foto veo ${pieza}, ¿de qué marca y modelo es la moto?`;
+}
+
 /** Dice que no hay. */
 export const diceQueNoHay = (t) => /\bno\s+(?:la|lo|las|los|me|nos)?\s*(?:tengo|tenemos|hay|queda[n]?|aparece[n]?|encuentro|contamos)\b|agotad/i.test(String(t || ''));
 

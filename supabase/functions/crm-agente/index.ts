@@ -134,7 +134,8 @@ async function atender(conversationId: string, messageId: string) {
     if (!sug?.ok || !sug?.sugerencia) throw new Error(sug?.error || `hermes-sugerir HTTP ${r.status}`);
 
     const tienda = await datosTienda(admin, p.tenant_id);
-    const dec = sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
+    // La pregunta de la foto la arma el código (no promete nada): no pasa por la IA.
+    const dec = sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
       tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, charla: sug.charla || '',
@@ -435,6 +436,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     'También es clara y SEGURA: "El último precio de esa pieza es RD$ X, pero ahora no la tengo. Es posible que el precio haya cambiado. ¿Te la consigo?", si esa misma pieza está AGOTADA en la lista con ese precio. Decir que el precio pudo cambiar u ofrecer conseguirla NO es ambiguo ni es prometer.',
     // (30/11/2026) Seguimiento de vendedor: proponer el paso siguiente no es inventar.
     'Cerrar con una pregunta de venta ("¿te lo pido?", "¿a qué ciudad te lo mando?", "¿para cuándo la necesitas?") u ofrecer el envío que está en los DATOS DE LA TIENDA es SEGURO. Dar costo de envío, fecha de llegada, descuento o garantía que no esté en los datos o ya dicho en la conversación NO lo es.',
+    'Dar una o dos opciones (marca, color o calidad) de la pieza y la moto que el cliente dijo y preguntar cuál quiere es SEGURO.',
     'Si la respuesta da un precio o dice que hay, tiene que coincidir con esa pieza en la lista (el precio puede ir redondeado sin centavos).',
     'Si la pregunta es ambigua, la respuesta adivina, o el cliente parece molesto: seguro = false.',
     'motivo: una frase corta en español explicando la decisión.',

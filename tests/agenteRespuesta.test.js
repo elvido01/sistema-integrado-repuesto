@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, repite, soloPregunta, traeFoto, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloPregunta, traeFoto, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -122,6 +122,17 @@ describe('fotos', () => {
     expect(traeFoto(['📎 Imagen', 'Necesito esto para rápido'])).toBe(true);
     expect(traeFoto(['[mandó una foto]'])).toBe(true);
     expect(traeFoto(['¿te mando una foto?'])).toBe(false);
+  });
+  it('careta Bajaj sin modelo: pregunta, una vez', () => {
+    const v = { es_pieza: true, pieza: 'una careta negra', marca: 'Bajaj', modelo: '', texto: '' };
+    const p = preguntaDeFoto(v, '');
+    expect(p).toBe('En la foto veo una careta negra Bajaj, ¿de qué modelo es la moto?');
+    expect(soloPregunta(p)).toBe(true);
+    expect(preguntaDeFoto(v, p)).toBe(null);
+    expect(preguntaDeFoto({ ...v, modelo: 'Platina 125' }, '')).toBe(null);
+    expect(preguntaDeFoto({ ...v, marca: '' }, '')).toBe('En la foto veo una careta negra, ¿de qué marca y modelo es la moto?');
+    expect(preguntaDeFoto({ ...v, es_pieza: false }, '')).toBe(null);
+    expect(preguntaDeFoto(null, '')).toBe(null);
   });
   it('una pregunta no afirma nada; un precio o un "no hay" sí', () => {
     for (const x of ['¿De qué moto es?', 'En la foto se ve una careta, ¿de qué modelo es?', 'Buenas tardes. ¿De qué moto es y de qué color la quieres?', 'Claro. Mándame otra foto más de cerca.']) expect(soloPregunta(x)).toBe(true);
