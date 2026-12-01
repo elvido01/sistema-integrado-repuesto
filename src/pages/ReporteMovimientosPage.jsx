@@ -26,7 +26,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { formatDateForSupabase, formatInTimeZone, getCurrentDateInTimeZone, rangoDelDia } from '@/lib/dateUtils';
+import { formatDateForSupabase, formatInTimeZone, getCurrentDateInTimeZone, rangoDeMovimientos, enPeriodo, diaDelMovimiento, formatFechaDMY } from '@/lib/dateUtils';
 
 const fmtNumber = (value) => Number(value || 0).toLocaleString('es-DO', {
   minimumFractionDigits: 2,
@@ -130,12 +130,11 @@ const MovimientoMercanciasPage = () => {
 
       // inventario_movimientos.fecha lleva hora: los extremos van en
       // instantes de aquí, no en texto sin zona. Ver rangoDeFechas().
-      if (filters.dateRange?.from) {
-        query = query.gte('fecha', rangoDelDia(formatDateForSupabase(filters.dateRange.from)).desde);
-      }
-      if (filters.dateRange?.to) {
-        query = query.lte('fecha', rangoDelDia(formatDateForSupabase(filters.dateRange.to)).hasta);
-      }
+      const desde = filters.dateRange?.from ? formatDateForSupabase(filters.dateRange.from) : null;
+      const hasta = filters.dateRange?.to ? formatDateForSupabase(filters.dateRange.to) : null;
+      const rango = rangoDeMovimientos(desde, hasta);
+      if (rango.desde) query = query.gte('fecha', rango.desde);
+      if (rango.hasta) query = query.lte('fecha', rango.hasta);
       if (filters.productoId) {
         query = query.eq('producto_id', filters.productoId);
       }
@@ -155,7 +154,8 @@ const MovimientoMercanciasPage = () => {
       const { data, error } = await query;
       if (error) throw error;
 
-      setMovimientos(data || []);
+      // Las que guardan solo el día caen en SU día (ver diaDelMovimiento).
+      setMovimientos(enPeriodo(data, desde, hasta));
       setHasSearched(true);
       setLastSync(new Date());
     } catch (error) {
@@ -458,7 +458,7 @@ const MovimientoMercanciasPage = () => {
                     return (
                       <TableRow key={mov.id} className="hover:bg-slate-50">
                         <TableCell className={cn(TD, 'whitespace-nowrap')}>
-                          {mov.fecha ? formatInTimeZone(new Date(mov.fecha), 'dd/MM/yyyy') : 'N/A'}
+                          {mov.fecha ? formatFechaDMY(diaDelMovimiento(mov.fecha)) : 'N/A'}
                         </TableCell>
                         <TableCell className={cn(TD, 'font-mono whitespace-nowrap')}>
                           <div className="font-bold text-slate-700">{cleanDoc(mov.referencia_doc)}</div>

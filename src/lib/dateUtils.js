@@ -53,6 +53,31 @@ export const rangoDeFechas = (desdeStr, hastaStr) => ({
   hasta: rangoDelDia(hastaStr).hasta,
 });
 
+// ── Movimientos de inventario ──
+// (01/12/2026) inventario_movimientos.fecha es timestamptz, pero compras, entradas,
+// salidas y devoluciones guardan SOLO el día, que queda a las 00:00 UTC = 8:00 PM del día
+// ANTERIOR aquí. Las ventas sí llevan su hora. Por eso una compra del 27 salía el 26 (y la
+// del día 1, en el mes pasado). Se corrige al LEER, que vale también para lo viejo.
+const SOLO_DIA = /^(\d{4}-\d{2}-\d{2})(?:[T ]00:00(?::00(?:\.0+)?)?(?:Z|\+00(?::?00)?))?$/;
+
+/** El día (yyyy-MM-dd) al que pertenece un movimiento. */
+export const diaDelMovimiento = (fecha) => {
+  if (!fecha) return '';
+  const m = String(fecha).match(SOLO_DIA);
+  return m ? m[1] : formatInTimeZone(new Date(fecha), 'yyyy-MM-dd');
+};
+
+/** Extremos para pedirlos: más anchos por debajo; después se filtra con enPeriodo. */
+export const rangoDeMovimientos = (desdeStr, hastaStr) => ({
+  desde: desdeStr ? `${desdeStr}T00:00:00.000Z` : null,
+  hasta: hastaStr ? rangoDelDia(hastaStr).hasta : null,
+});
+
+export const enPeriodo = (lista, desdeStr, hastaStr) => (Array.isArray(lista) ? lista : []).filter((x) => {
+  const d = diaDelMovimiento(x?.fecha);
+  return (!desdeStr || d >= desdeStr) && (!hastaStr || d <= hastaStr);
+});
+
 // Formatea una fecha SOLO para mostrar, en dd/MM/yyyy. No usar para guardar.
 // Acepta Date o string ISO ('2026-06-30' o con hora). Devuelve '' si viene vacía.
 export const formatFechaDMY = (value) => {

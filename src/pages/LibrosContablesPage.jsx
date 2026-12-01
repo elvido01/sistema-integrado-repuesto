@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FileSpreadsheet, Loader2, BookOpen, Download } from 'lucide-react';
 import ExcelJS from 'exceljs';
-import { rangoDeFechas } from '@/lib/dateUtils';
+import { rangoDeFechas, rangoDeMovimientos, enPeriodo, diaDelMovimiento, formatFechaDMY } from '@/lib/dateUtils';
 
 const hoyISO = () => new Date().toISOString().slice(0, 10);
 const primerDiaMesISO = () => {
@@ -22,6 +22,8 @@ const fmtNum = (v) => parseFloat(v || 0);
 const fmtRD = (v) => fmtNum(v).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtFechaCorta = (d) => {
   if (!d) return '';
+  // Fecha sin hora ('2026-11-27'): tal cual. new Date() la lee en UTC y salía un día antes.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(d))) return formatFechaDMY(String(d));
   const dt = d instanceof Date ? d : new Date(d);
   if (isNaN(dt.getTime())) return '';
   return dt.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -72,6 +74,7 @@ const LibrosContablesPage = () => {
       // recibos_ingreso, pagos_suplidores) guardan fecha sin hora y se
       // comparan con el texto tal cual.
       const periodo = rangoDeFechas(desde, hasta);
+      const periodoMov = rangoDeMovimientos(desde, hasta);
       const [v, c, ri, ps, im] = await Promise.all([
         supabase.from('facturas')
           .select('id, numero, fecha, ncf, subtotal, descuento, itbis, total, forma_pago, tipo_pago, estado, clientes(nombre, rnc)')
@@ -93,7 +96,7 @@ const LibrosContablesPage = () => {
           .order('fecha', { ascending: true }),
         supabase.from('inventario_movimientos')
           .select('id, fecha, tipo, cantidad, costo_unitario, referencia_doc, productos(codigo, descripcion)')
-          .gte('fecha', periodo.desde).lte('fecha', periodo.hasta)
+          .gte('fecha', periodoMov.desde).lte('fecha', periodoMov.hasta)
           .order('fecha', { ascending: true })
           .limit(5000),
       ]);
@@ -108,7 +111,7 @@ const LibrosContablesPage = () => {
       setCompras(c.data || []);
       setCobros(ri.data || []);
       setPagos(ps.data || []);
-      setMovimientos(im.data || []);
+      setMovimientos(enPeriodo(im.data, desde, hasta));
     } catch (error) {
       toast({ variant: 'destructive', title: 'Error al cargar', description: error.message });
     } finally {
@@ -327,7 +330,7 @@ const LibrosContablesPage = () => {
       { header: 'Referencia', key: 'ref', width: 20 },
     ],
     rows: movimientos.map(m => ({
-      fecha: fmtFechaCorta(m.fecha),
+      fecha: formatFechaDMY(diaDelMovimiento(m.fecha)),
       codigo: m.productos?.codigo || '',
       producto: m.productos?.descripcion || '',
       tipo: m.tipo || '',
@@ -624,7 +627,7 @@ const LibrosContablesPage = () => {
                   <TableBody>
                     {movimientos.map(m => (
                       <TableRow key={m.id}>
-                        <TableCell>{fmtFechaCorta(m.fecha)}</TableCell>
+                        <TableCell>{formatFechaDMY(diaDelMovimiento(m.fecha))}</TableCell>
                         <TableCell className="font-mono">{m.productos?.codigo}</TableCell>
                         <TableCell className="truncate max-w-[240px]">{m.productos?.descripcion}</TableCell>
                         <TableCell><span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${String(m.tipo).toUpperCase().includes('ENTRADA') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{m.tipo}</span></TableCell>
