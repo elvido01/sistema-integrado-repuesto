@@ -12,6 +12,7 @@ import VentaTactil from '@/components/ventas/VentaTactil';
 import ClienteSearchModal from '@/components/ventas/ClienteSearchModal';
 import DocumentSearchModal from '@/components/ventas/DocumentSearchModal';
 import SugerenciasEquivalentesModal from '@/components/ventas/SugerenciasEquivalentesModal';
+import TambienSeLleva from '@/components/ventas/TambienSeLleva';
 import { generateFacturaPDF, generateFacturaCartaPDF } from '@/components/common/PDFGenerator';
 import { imprimirFactura } from '@/lib/printPOS';
 import { registrarError } from '@/lib/registroErrores';
@@ -360,6 +361,40 @@ const VentasPage = () => {
       toast({ variant: 'destructive', title: 'Error', description: 'No se pudo aplicar el equivalente.' });
     }
   }, [addProductToInvoice, clearCurrentItem, toast]);
+
+  // (01/12/2026) "También se lleva": entra derecho como línea, sin tocar lo que haya en
+  // la fila amarilla. Mismo precio, promoción y bloqueo bajo costo que agregarla a mano.
+  // La venta de ahora: lo que se pidió para una no puede caer en la del cliente siguiente.
+  const ventaAhora = useRef({});
+  ventaAhora.current = { items, currentItem, isSaving, editingFacturaId };
+  const ventaVez = useRef(0);
+  useEffect(() => { if (!items.length) ventaVez.current += 1; }, [items.length]);
+  useEffect(() => { if (isSaving) ventaVez.current += 1; }, [isSaving]);
+  const agregarComplemento = useCallback(async (c) => {
+    const sigue = () => {
+      const v = ventaAhora.current;
+      return !v.isSaving && [...v.items, v.currentItem].some((x) => x?.producto_id === c.con_id);
+    };
+    const factura = ventaAhora.current.editingFacturaId;
+    const vez = ventaVez.current;
+    if (!sigue()) return;
+    const [{ data: prod, error }, { data: ex }] = await Promise.all([
+      supabase.from('productos').select('*, presentaciones(*)').eq('id', c.id).maybeSingle(),
+      supabase.rpc('get_stock_actual', { producto_uuid: c.id }),
+    ]);
+    if (!sigue() || ventaAhora.current.editingFacturaId !== factura || ventaVez.current !== vez) return;
+    if (error || !prod) {
+      toast({ title: 'No se pudo agregar', description: error?.message || 'Producto no encontrado.', variant: 'destructive' });
+      return;
+    }
+    if (!(Number(ex) > 0)) {
+      toast({ title: 'Se agotó', description: `${prod.codigo} ya no tiene existencia.`, variant: 'destructive' });
+      return;
+    }
+    if (agregarLineaDirecta({ ...prod, presentaciones: prod.presentaciones || [], existencia: Number(ex) })) {
+      toast({ title: 'Agregada', description: `${prod.codigo} — ${prod.descripcion}`, duration: 2000 });
+    }
+  }, [agregarLineaDirecta, toast]);
   const { pedidoParaFacturar, setPedidoParaFacturar } = useFacturacion();
 
   const [loadingInitialData, setLoadingInitialData] = useState(true);
@@ -1102,6 +1137,20 @@ const VentasPage = () => {
         </div>
       </main>
       </div>
+
+      {/* Fuera de la tabla: que se vea sin bajar. */}
+      {!['servicios', 'inmobiliaria', 'aluminio', 'cafeteria'].includes(empresa?.tipo_negocio) && (
+        <TambienSeLleva
+          items={items}
+          currentItem={currentItem}
+          activo={activePanel === 'ventas' && !empresa?.solo_consulta}
+          tenantId={tenantId}
+          nivel={Number(cliente?.precio_nivel) || 1}
+          bloqueado={isSaving}
+          movil={movil}
+          onAgregar={agregarComplemento}
+        />
+      )}
 
       <VentasFooter
         cliente={cliente}
