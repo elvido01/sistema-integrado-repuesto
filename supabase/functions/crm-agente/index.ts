@@ -23,12 +23,13 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { diceCuantas } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const MODELO = 'gpt-4o-mini';
-const ESPERA_MS = 12_000;
+const ESPERA_MS = 20_000; // (01/12) eran 12: contestaba a medio escribir
 
 // Lo que el modo limitado contesta solo. Todo lo demás va a una persona.
 const SEGURAS_LIMITADO = new Set(['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'encargo']);
@@ -110,6 +111,7 @@ async function atender(conversationId: string, messageId: string) {
     if (p.tipo_mensaje && !['text', 'image'].includes(p.tipo_mensaje) && !audioTranscrito) {
       await cerrar({ decision: 'escalo', intencion: 'foto_o_audio', motivo: `mandó un ${p.tipo_mensaje}: lo tiene que ver una persona` });
       await avisar(admin, conversationId, p.cliente, `mandó un ${p.tipo_mensaje} que el agente no puede ver ni oír`);
+      if (p.tipo_mensaje !== 'sticker') await avisarCerrado(admin, conversationId, p);
       return;
     }
 
@@ -124,7 +126,7 @@ async function atender(conversationId: string, messageId: string) {
     if (!sug?.ok || !sug?.sugerencia) throw new Error(sug?.error || `hermes-sugerir HTTP ${r.status}`);
 
     const tienda = await datosTienda(admin, p.tenant_id);
-    const dec = await decidir({
+    const dec = sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
       tienda, encargos,
@@ -134,6 +136,8 @@ async function atender(conversationId: string, messageId: string) {
     if (!dec.enviar) {
       await cerrar({ ...base, decision: 'escalo', motivo: dec.motivo });
       await avisar(admin, conversationId, p.cliente, dec.motivo, sug.sugerencia);
+      // "Otra cosa" y los saludos pueden ser personales: a esos no se les manda.
+      if (!['otro', 'saludo'].includes(dec.intencion) || sug.hubo_foto) await avisarCerrado(admin, conversationId, p, tokenHermes);
       return;
     }
 
@@ -171,7 +175,33 @@ async function atender(conversationId: string, messageId: string) {
     const m = String(e?.message || e).slice(0, 400);
     await cerrar({ decision: 'error', motivo: m });
     await avisar(admin, conversationId, p.cliente, 'el agente tuvo un error y no contestó');
+    await avisarCerrado(admin, conversationId, p);
   }
+}
+
+// ── Cerrados: que el cliente sepa cuándo se le contesta ──────
+// (01/12/2026) Solo si el agente no pudo contestar, la tienda está cerrada y no
+// se le avisó en 12 h (crm_agente_fuera_de_horario). Nunca tumba nada.
+async function avisarCerrado(admin: any, conversationId: string, p: any, token?: string) {
+  try {
+    const { data: texto, error } = await admin.rpc('crm_agente_fuera_de_horario', { p_conversation_id: conversationId });
+    if (error || !texto) return;
+    const t = token || await sesionDe(admin, p.hermes_user_id);
+    const { data: msg, error: em } = await admin.from('sales_messages').insert({
+      tenant_id: p.tenant_id, conversation_id: conversationId, platform: p.platform,
+      sender_type: 'agent', message_type: 'text', message_text: texto, status: 'queued',
+      external_message_id: `cerrado:${crypto.randomUUID()}`,
+      raw_data: { autor: 'agente', tipo: 'fuera_de_horario' },
+    }).select('id').single();
+    if (em) throw new Error(em.message);
+    const r = await fetch(`${URL_BASE}/functions/v1/meta-send-queued`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}`, apikey: ANON },
+      body: JSON.stringify({ message_id: msg.id }),
+    });
+    const j = await r.json().catch(() => null);
+    if (!j?.ok) console.error('[crm-agente] aviso de cerrado no salió', r.status, j?.error);
+  } catch (e) { console.error('[crm-agente] aviso de cerrado', e?.message || e); }
 }
 
 // ── Encargos: el cliente dijo que sí la espera ───────────────
@@ -348,6 +378,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
+  if (diceCuantas(borrador)) return { enviar: false, intencion: 'existencia', motivo: 'decía cuántas quedan' };
   if (borrador.length > 700) return { enviar: false, intencion: 'otro', motivo: 'la respuesta salió demasiado larga' };
 
   const apiKey = Deno.env.get('OPENAI_API_KEY');

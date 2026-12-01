@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import {
+  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, limpiarRespuesta, pendientesDelCliente, repite, vistaParaModelo,
+} from '../supabase/functions/_shared/agenteRespuesta.mjs';
+
+describe('privacidad', () => {
+  it('nada de cartera, ventas ni documentos', () => {
+    for (const h of ['cartera_cobrar', 'estado_cliente', 'resumen_dia', 'ventas_periodo', 'cuentas_pagar', 'buscar_documento', 'buscar_cotizacion', 'buscar_ayuda', 'piezas_criticas', 'resolver_entidad', 'verificar_entidad']) {
+      expect(HERRAMIENTAS_CLIENTE.has(h)).toBe(false);
+    }
+    expect(HERRAMIENTAS_CLIENTE.has('buscar_piezas')).toBe(true);
+  });
+  it('el modelo ve si hay, no cuántas ni dónde', () => {
+    const v = vistaParaModelo({ piezas: [{ codigo: 'A', precio: 100, existencia: 6, ubicacion: 'TVG-1', costo: 50 }, { codigo: 'B', existencia: 0 }], nota: 'x' });
+    expect(v).toEqual({ piezas: [{ codigo: 'A', precio: 100, disponible: 'HAY' }, { codigo: 'B', disponible: 'AGOTADA' }], nota: 'x' });
+  });
+});
+
+describe('cuántas quedan', () => {
+  it('los casos reales', () => {
+    expect(limpiarRespuesta('Tengo el ribete para el LEAD150 a RD$ 1,200. Solo tengo uno disponible. ¿Te gustaría que te lo separemos?'))
+      .toBe('Tengo el ribete para el LEAD150 a RD$ 1,200. ¿Te gustaría que te lo separemos?');
+    const l = limpiarRespuesta('Opciones:\n- **Clip para plástico** a RD$ 5 (365 disponibles).\n- **Acero negro** a RD$ 200 (12 disponibles).');
+    expect(l).toBe('Opciones:\n- Clip para plástico a RD$ 5.\n- Acero negro a RD$ 200.');
+    expect(diceCuantas(l)).toBe(false);
+  });
+  it('con precio en la misma frase conserva el precio', () => {
+    expect(limpiarRespuesta('Hay 12 disponibles a RD$ 200.')).toContain('RD$ 200');
+    expect(diceCuantas(limpiarRespuesta('Me quedan 3 a RD$ 200 cada una.'))).toBe(false);
+  });
+  it('no toca lo que no es cantidad', () => {
+    for (const t of ['Tengo el aceite 20W50 a RD$ 350.', 'La goma 2.75-18 está a RD$ 1,400.', 'Son dos piezas, la de alante y la de atrás.', 'Solo tengo la Michelin 18.',
+      'Hay original y económica.', 'El juego trae 4 rolos.', 'No la tengo ahora, ¿te la consigo?', 'Tenemos dos: la negra y la azul.']) {
+      expect(limpiarRespuesta(t)).toBe(t);
+    }
+  });
+});
+
+describe('no repetirse y contestar junto', () => {
+  it('detecta la misma respuesta (Carlos Javier)', () => {
+    const a = 'Tengo el ribete de la tapa frontal para el VINI LEAD150 a RD$ 1,200. ¿Te gustaría que te lo separemos?';
+    expect(repite(a, `${a} Solo tengo uno disponible.`)).toBe(true);
+    expect(repite('¿Para qué moto es? Mándame una foto y te digo el precio.', a)).toBe(false);
+    expect(repite('Hola, ¿en qué te ayudamos?', 'Hola, ¿en qué te ayudamos?')).toBe(false);
+  });
+  it('junta lo que falta por contestar (Reginald)', () => {
+    expect(pendientesDelCliente([
+      { quien: 'nosotros', texto: 'Hola' }, { quien: 'cliente', texto: 'Quiero una careta de baja 125 azul negro' },
+      { quien: 'cliente', texto: 'Completa' }, { quien: 'cliente', texto: 'Y cuánto cuesta' },
+    ])).toEqual(['Quiero una careta de baja 125 azul negro', 'Completa', 'Y cuánto cuesta']);
+    expect(pendientesDelCliente([{ quien: 'cliente', texto: 'a' }, { quien: 'nosotros', texto: 'b' }])).toEqual([]);
+  });
+});
+
+describe('antes de decir que no hay', () => {
+  it('reconoce el no', () => {
+    for (const t of ['No la tengo ahora', 'No tengo plásticos de esa', 'Esa está agotada', 'No hay en este momento', 'no contamos con ese']) expect(diceQueNoHay(t)).toBe(true);
+    for (const t of ['Sí la tengo', 'No tienes que venir', 'Tengo la careta']) expect(diceQueNoHay(t)).toBe(false);
+  });
+  it('piezas_por_moto en cero no basta (la careta Baja 125)', () => {
+    expect(buscoBastante([{ herramienta: 'piezas_por_moto', piezas: [] }])).toBe(false);
+    expect(buscoBastante([{ herramienta: 'buscar_piezas', piezas: [{}] }])).toBe(true);
+    expect(buscoBastante([{ herramienta: 'buscar_piezas', piezas: [] }])).toBe(false);
+    expect(buscoBastante([{ herramienta: 'buscar_piezas', piezas: [] }, { herramienta: 'buscar_piezas', piezas: [] }])).toBe(true);
+    expect(buscoBastante([{ herramienta: 'buscar_piezas', error: 'x' }])).toBe(false);
+  });
+});

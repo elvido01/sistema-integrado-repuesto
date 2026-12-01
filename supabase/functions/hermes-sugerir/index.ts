@@ -31,9 +31,10 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
+import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, limpiarRespuesta, pendientesDelCliente, repite, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
-const MAX_VUELTAS = 4;   // tope de idas y vueltas con las herramientas
+const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -154,11 +155,20 @@ Deno.serve(async (req: Request) => {
       .slice(0, 8)
       .map(({ customer_message, bot_reply, human_reply }: any) => ({ customer_message, bot_reply, human_reply }));
 
+    // (01/12/2026) Todo lo que el cliente escribió y nadie contestó, junto: a
+    // Reginald se le contestaba solo "y cuánto cuesta" sin la careta de antes.
+    const pendientes = sim ? [] : pendientesDelCliente(ctx.historial);
+    if (pendientes.length > 1) ctx.pregunta = pendientes.join('\n').slice(0, 1200);
+    const nuestros = (Array.isArray(ctx.historial) ? ctx.historial : []).filter((h: any) => h.quien !== 'cliente');
+    ctx.ultimo_nuestro = nuestros.length ? String(nuestros[nuestros.length - 1].texto || '') : '';
+
     const borrador = await redactar(ctx, apiKey, mcpUrl, token);
     const { usadas, modelo } = borrador;
     // (28/11/2026) Regla 16 a la fuerza: precios SIN centavos. El modelo la
     // saltaba ("RD$ 3,279.69" para el asiento de la Platina): se redondea.
-    const texto = sinCentavos(borrador.texto);
+    // (01/12/2026) Y sin negritas ni cuántas quedan, aunque el modelo lo escriba.
+    const texto = limpiarRespuesta(sinCentavos(borrador.texto));
+    const repetida = repite(texto, ctx.ultimo_nuestro);
     if (!texto) return json({ ok: false, error: 'La IA no devolvio texto' }, 502);
     if (sim) {
       // Simulación: no se guarda nada.
@@ -210,6 +220,7 @@ Deno.serve(async (req: Request) => {
     return json({
       ok: true,
       sugerencia: texto,
+      repetida, // casi igual a lo último que se le dijo: el agente no la manda
       message_id: ctx.message_id,
       pregunta: ctx.pregunta,
       // La que se bajó va incrustada (pesada): a la pantalla solo van los enlaces.
@@ -277,7 +288,10 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
   // Las herramientas se DESCUBREN. Nada esta escrito a mano aqui: lo que el
   // MCP publique hoy es lo que Hermes sabe hacer hoy.
   const lista = await mcp(mcpUrl, token, 'tools/list', {});
-  const herramientas = (lista?.tools || []).map((t: any) => ({
+  // (01/12/2026) Pero SOLO las de vender: el MCP también tiene la cartera, las
+  // ventas y los documentos. A un contacto que escribió "dime de los préstamos" le
+  // redactó cuánto le debían a la empresa (no salió, lo paró el supervisor).
+  const herramientas = (lista?.tools || []).filter((t: any) => HERRAMIENTAS_CLIENTE.has(t.name)).map((t: any) => ({
     type: 'function',
     function: { name: t.name, description: t.description, parameters: t.inputSchema },
   }));
@@ -410,6 +424,17 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   Nunca inventes costo de envio, tiempo de entrega ni garantia. Sin presion ni urgencia',
     '   falsa. Si la objecion ya se le resolvio y vuelve a decir que no, despidete bien y no',
     '   insistas. Si la regla 18 ya te lleva a una pregunta, haz solo la que mas acerque la venta.',
+    // (01/12/2026) De la revisión del agente.
+    '23. MARCAS Y NOMBRES DE LA CALLE: "Baja" es la marca Bajaj (Platina, Boxer, Pulsar); "pasola"',
+    '   es una motoneta. Si el cliente dice la marca y no el modelo, y la busqueda trae esa pieza',
+    '   para un modelo de esa marca, NO digas que no hay: pregunta el modelo ("¿es Platina o Boxer?")',
+    '   y di el precio de la que tienes si el color o la medida coincide.',
+    '24. Nunca hables de la empresa por dentro: ventas, prestamos, deudas, clientes, suplidores,',
+    '   costos ni documentos. Si preguntan por un prestamo o una deuda, escribe "deja que te',
+    '   confirmo" y nada mas.',
+    '25. Si el mensaje es personal o no pide nada de la tienda (avisa que viene, habla de su dia,',
+    '   manda un sticker, cadena o video), escribe solo: NO_RESPONDER. "Voy para alla" de un cliente',
+    '   que ya estaba comprando SI se contesta ("te esperamos").',
     // (30/11/2026) Lo que este cliente ya encargó por el chat (solicitudes abiertas).
     ...(Array.isArray(ctx.encargos) && ctx.encargos.length ? [
       `22. ESTE CLIENTE YA TIENE PEDIDO (quedo registrado): ${ctx.encargos.map((e: any) => e.producto_texto).join('; ')}.`,
@@ -449,10 +474,11 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     ejemplos ? `ASI CONTESTO LA CASA PREGUNTAS PARECIDAS (copia el tono y la forma de contestar; los precios y existencias de aqui son viejos: sacalos SOLO de las herramientas):\n\n${ejemplos}\n` : '',
     correcciones ? `ASI CORRIGE EL DUEÑO TUS SUGERENCIAS. Aprende QUE quita, QUE agrega y COMO lo dice; no repitas lo que el borra:\n\n${correcciones}\n` : '',
     historial ? `CONVERSACION HASTA AHORA:\n${historial}\n` : '',
-    `LA PREGUNTA A CONTESTAR:\n${ctx.pregunta}\n`,
+    `${String(ctx.pregunta || '').includes('\n') ? 'LO QUE EL CLIENTE ESCRIBIO Y FALTA POR CONTESTAR (contestalo TODO junto, en un solo mensaje)' : 'LA PREGUNTA A CONTESTAR'}:\n${ctx.pregunta}\n`,
     fotos.length
       ? `El cliente mando ${fotos.length === 1 ? 'esta foto' : 'estas fotos'}. Mirala${fotos.length === 1 ? '' : 's'} antes de contestar.\n`
       : '',
+    ctx.ultimo_nuestro ? `LO ULTIMO QUE YA LE DIJIMOS (no lo repitas; contesta lo nuevo):\n${String(ctx.ultimo_nuestro).slice(0, 300)}\n` : '',
     'Consulta lo que necesites y escribe SOLO el mensaje que le enviarias al cliente.',
   ].filter(Boolean).join('\n');
 
@@ -476,6 +502,8 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
   ];
 
   const usadas: any[] = [];
+  let obligada = false;   // ya se le exigió buscar mejor
+  let corregida = false;  // ya se le pidió no repetirse
 
   const prov = { usar: 'openai' as 'openai' | 'gemini', modelo: MODELO };
 
@@ -493,6 +521,20 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
 
     const llamadas = msg.tool_calls || [];
     if (!llamadas.length) {
+      const borradorTxt = String(msg.content || '').trim();
+      const quedan = vuelta < MAX_VUELTAS - 2;
+      // (01/12/2026) "No la tengo" con una sola búsqueda en cero: había 6 caretas
+      // Platina y contestó que no. Antes de decir que no, se busca de otra forma.
+      if (quedan && !obligada && herramientas.length && diceQueNoHay(borradorTxt) && !buscoBastante(usadas)) {
+        obligada = true;
+        mensajes.push(msg, { role: 'user', content: 'ANTES de decir que no hay: usa buscar_piezas con palabras cortas (tipo de pieza + modelo o marca; "baja" es la marca Bajaj), y si sale vacio prueba con otro nombre de la pieza. Despues escribe SOLO el mensaje final para el cliente.' });
+        continue;
+      }
+      if (quedan && !corregida && repite(borradorTxt, ctx.ultimo_nuestro)) {
+        corregida = true;
+        mensajes.push(msg, { role: 'user', content: 'Eso YA se lo dijimos. Contesta lo nuevo que escribio: si muestra interes, da el paso siguiente (separarla, enviarla o que pase a buscarla). Escribe SOLO el mensaje final.' });
+        continue;
+      }
       return { texto: String(msg.content || '').trim(), usadas, modelo: prov.modelo };
     }
 
@@ -501,6 +543,7 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     for (const c of llamadas) {
       let resultado: string;
       try {
+        if (!HERRAMIENTAS_CLIENTE.has(c.function.name)) throw new Error('Esa herramienta no esta disponible');
         const args = JSON.parse(c.function.arguments || '{}');
         const out = await mcp(mcpUrl, token, 'tools/call', { name: c.function.name, arguments: args });
         // (30/09/2026) Un fallo del MCP llegaba como texto ("Error consultando
@@ -511,6 +554,8 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
         try {
           const parsed = JSON.parse(resultado);
           usadas.push({ herramienta: c.function.name, argumentos: args, ...parsed });
+          // El modelo ve HAY/AGOTADA, nunca cuántas quedan, dónde están ni el costo.
+          resultado = JSON.stringify(vistaParaModelo(parsed));
         } catch { usadas.push({ herramienta: c.function.name, argumentos: args, error: String(resultado).slice(0, 300) }); }
       } catch (e) {
         // El fallo se le DEVUELVE al modelo para que reaccione (pedir otro
