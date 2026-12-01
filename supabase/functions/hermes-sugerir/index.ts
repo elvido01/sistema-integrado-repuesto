@@ -31,7 +31,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -183,7 +183,16 @@ Deno.serve(async (req: Request) => {
     const hace = Date.now() - Date.parse(ultimo?.cuando);
     const reciente = !Number.isFinite(hace) || hace < 2 * 3600_000; // el precio y la existencia son de hace poco
     ctx.escogio = !sombra && reciente && (sim || charla[charla.length - 1]?.quien === 'cliente') && !ctx.hubo_foto && !traeFoto(pendientes) && !fotoVigente(fotosCuando, ultimo).pendiente
-      ? escogeOpcion(ctx.pregunta, ctx.ultimo_nuestro) : null;
+      ? respondeComplemento(ctx.pregunta, ctx.ultimo_nuestro) || escogeOpcion(ctx.pregunta, ctx.ultimo_nuestro) : null;
+    // (01/12/2026) Al escoger se le ofrece UN complemento con existencia, una sola vez.
+    let oferta: string | null = null;
+    if (ctx.escogio?.n && !sim) {
+      const { data: comp, error: errComp } = await supabase.rpc('crm_agente_complemento', {
+        p_pieza: ctx.escogio.pieza, p_monto: Number(String(ctx.escogio.monto).replace(/,/g, '')) || 0,
+      });
+      if (errComp) console.warn('[hermes-sugerir] complemento', errComp.message);
+      oferta = ofreceComplemento(ctx.escogio, comp, nuestros.map((h: any) => h.texto));
+    }
 
     // Mandó foto en lo que falta por contestar, o la respuesta se escribió MIRANDO una
     // de las últimas 24 h ("¿de qué moto es?" → "Platina": la foto sigue mandando).
@@ -201,7 +210,7 @@ Deno.serve(async (req: Request) => {
       ctx.foto_vista = await mirarFoto(ctx.fotos, apiKey, charla.slice(-8)).catch((e) => { console.warn('[hermes-sugerir] mirar', e?.message || e); return null; });
     }
     const preguntaFoto = fotoPendiente ? preguntaDeFoto(ctx.foto_vista, ctx.ultimo_nuestro) : null;
-    const borrador = ctx.escogio ? { texto: confirmaEscogida(ctx.escogio, ctx.tienda?.crm_agente_info), usadas: [], modelo: 'codigo' }
+    const borrador = ctx.escogio ? { texto: oferta || confirmaEscogida(ctx.escogio, ctx.tienda?.crm_agente_info), usadas: [], modelo: 'codigo' }
       : preguntaFoto ? { texto: preguntaFoto, usadas: [], modelo: MODELO_FOTO }
       : await redactar(ctx, apiKey, mcpUrl, token);
     const { usadas, modelo } = borrador;

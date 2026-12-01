@@ -219,8 +219,44 @@ export function escogeOpcion(texto, ultimoNuestro) {
 /** Lo que se le contesta cuando escoge. Sin artículos: no se sabe si es "la" o "el". */
 export function confirmaEscogida(o, info) {
   const envia = /\benv[ií](?:o|a|os|as|amos|an)\b/i.test(String(info || '')) && !/\bno (?:hacemos|tenemos|se hacen) env[ií]o|\bno enviamos/i.test(String(info || ''));
-  return `Perfecto: ${o.pieza}, RD$ ${o.monto}. ${envia ? '¿Pasas por la tienda o te hacemos el envío?' : '¿Cuándo pasas por la tienda?'}`;
+  const entrega = envia ? '¿Pasas por la tienda o te hacemos el envío?' : '¿Cuándo pasas por la tienda?';
+  if (o.extra) return `Perfecto: ${o.pieza}, RD$ ${o.monto}, y ${o.extra}, RD$ ${o.montoExtra}. Total RD$ ${miles(aNumero(o.monto) + aNumero(o.montoExtra))}. ${entrega}`;
+  return `Perfecto: ${o.pieza}, RD$ ${o.monto}. ${entrega}`;
 }
+
+const aNumero = (x) => Number(String(x || '').replace(/,/g, '')) || 0;
+const miles = (n) => Math.round(n).toLocaleString('en-US');
+
+/**
+ * Al escoger, UN complemento: "Perfecto: banda, RD$ 330. Con esa también se lleva: spring,
+ * RD$ 27. ¿Te lo agregamos?". null si no cabe en el historial (300) o ya se le ofreció uno.
+ */
+export function ofreceComplemento(o, c, nuestros) {
+  if (!o?.pieza || o.extra || !c?.pieza || !(Number(c.monto) > 0)) return null;
+  if ((Array.isArray(nuestros) ? nuestros : []).some((t) => /también se lleva:/i.test(String(t || '')))) return null;
+  if (/[.?$]/.test(c.pieza) || simple(c.pieza) === simple(o.pieza)) return null;
+  const t = `Perfecto: ${o.pieza}, RD$ ${o.monto}. Con esa también se lleva: ${c.pieza}, RD$ ${miles(c.monto)}. ¿Te lo agregamos?`;
+  return t.length < 290 ? t : null;
+}
+
+const OFERTA = /^Perfecto: (.+), RD\$ (\d[\d,]*)\. Con esa también se lleva: (.+), RD\$ (\d[\d,]*)\. ¿Te lo agregamos\?$/;
+const SI = new Set('si sii siii ok okey okay dale claro perfecto bien esta bueno agregalo agregala agregamelo agregamela agrega ponlo ponla ponmelo ponmela incluyelo incluyela tambien las los dos ambas ambos todo por favor porfa gracias seguro vamos manito hermano mio amigo lo la quiero'.split(' '));
+const NO = new Set('no nop gracias solo solamente la el lo esa ese eso nada mas asi esta bien por ahora luego despues con primera primero mismo ok tengo ya'.split(' '));
+/**
+ * Contestó la oferta del complemento: { pieza, monto, extra?, montoExtra? } listo para
+ * confirmaEscogida, o null si dijo otra cosa (pregunta, pide rebaja, dice que pasa…).
+ */
+export function respondeComplemento(texto, ultimoNuestro) {
+  const m = String(ultimoNuestro || '').trim().match(OFERTA);
+  if (!m || /\?/.test(String(texto || ''))) return null;
+  const p = simple(texto).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+  if (!p.length || p.length > 8) return null;
+  const base = { pieza: m[1], monto: m[2] };
+  if (p.some((x) => ['no', 'nop', 'solo', 'solamente'].includes(x)) || /^(?:nada mas|asi esta bien)/.test(p.join(' '))) return p.every((x) => NO.has(x)) ? base : null;
+  return p.every((x) => SI.has(x)) && p.some((x) => !['la', 'lo', 'los', 'las', 'por', 'gracias', 'mio', 'amigo', 'hermano', 'manito'].includes(x))
+    ? { ...base, extra: m[3], montoExtra: m[4] } : null;
+}
+
 
 /**
  * La foto es de una Platina 125: de la lista se quedan las que dicen Platina 125
@@ -269,15 +305,18 @@ export const pideLlegar = (t) => /ubica|direcci|donde (?:es|estan?|queda|se encu
 export function sinLoNoEscogido(texto, nuestros, pregunta) {
   const l = (Array.isArray(nuestros) ? nuestros : []).slice(-5).map((x) => String(x || ''));
   const es = l.map((x) => x.match(/^perfecto: [^$]*RD\$ (\d[\d,]*)/i));
+  const suyos = new Set();
   const i = es.reduce((a, m, k) => (m ? k : a), -1);
   const esc = es[i];
   if (!esc || /\b(?:otr[oa]s?|tambien|cuanto|precio|cual|cuesta|vale|tienes?|tienen|hay|roj[oa]|negr[oa]|original)\b/.test(simple(pregunta))) return texto;
-  const mio = esc[1].replace(/\D/g, '');
+  // Con complemento aceptado son varios precios suyos (pieza, extra y total).
+  if (!/también se lleva:/i.test(l[i])) montos(l[i]).split('|').forEach((x) => suyos.add(x));
+  suyos.add(esc[1].replace(/\D/g, ''));
   // Solo lo ofrecido ANTES de escoger: lo que se le ofreció después es otra venta (la
   // banda de freno salió sin nombre ni precio porque ya había escogido una careta).
   const dichos = new Set(montos(l.slice(0, i).join('\n')).split('|'));
   l.slice(i + 1).forEach((x) => montos(x).split('|').forEach((m) => dichos.delete(m)));
-  const quita = (f) => { const m = montos(f).split('|').filter(Boolean); return m.length > 0 && m.every((x) => x !== mio && dichos.has(x)); };
+  const quita = (f) => { const m = montos(f).split('|').filter(Boolean); return m.length > 0 && m.every((x) => !suyos.has(x) && dichos.has(x)); };
   const out = String(texto || '').split('\n').map((x) => x.split(/(?<=[.!?])\s+/).filter((f) => !quita(f)).join(' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return out || texto;
 }

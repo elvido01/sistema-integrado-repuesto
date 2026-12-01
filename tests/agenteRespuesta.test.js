@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vieneAComprar, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vieneAComprar, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -225,6 +225,29 @@ describe('fotos', () => {
     expect(sinLoNoEscogido(r, [CORRIDO, perf, banda], 'si')).toBe(r);
     expect(sinLoNoEscogido('Está a RD$ 330.', [CORRIDO, perf, banda], 'ok')).toBe('Está a RD$ 330.');
     expect(limpiarRespuesta('Av. Duarte.\n\n¿Te esperamos?')).toBe('Av. Duarte.\n\n¡Te esperamos!');
+  });
+  it('ofrece un complemento y entiende la respuesta', () => {
+    const info = 'Enviamos a todo el país';
+    const o = { n: 1, pieza: 'BANDA DELANTERA PLATINA 125 BAJAJ ORG', monto: '1,330' };
+    const c = { pieza: 'SPRING BANDA FRENO PLATINA 100/125 ES BAJAJ', monto: 27 };
+    const t = ofreceComplemento(o, c, []);
+    expect(t).toBe('Perfecto: BANDA DELANTERA PLATINA 125 BAJAJ ORG, RD$ 1,330. Con esa también se lleva: SPRING BANDA FRENO PLATINA 100/125 ES BAJAJ, RD$ 27. ¿Te lo agregamos?');
+    expect(ofreceComplemento(o, c, ['hola', t])).toBe(null);
+    expect(ofreceComplemento(o, null, [])).toBe(null);
+    expect(ofreceComplemento(o, { pieza: 'X'.repeat(250), monto: 5 }, [])).toBe(null);
+    expect(escogeOpcion('si', t)).toBe(null);
+    for (const x of ['si', 'Sí, agrégalo', 'ok dale', 'los dos', 'claro por favor', 'si ponlo']) {
+      expect([x, confirmaEscogida(respondeComplemento(x, t), info)]).toEqual([x, 'Perfecto: BANDA DELANTERA PLATINA 125 BAJAJ ORG, RD$ 1,330, y SPRING BANDA FRENO PLATINA 100/125 ES BAJAJ, RD$ 27. Total RD$ 1,357. ¿Pasas por la tienda o te hacemos el envío?']);
+    }
+    for (const x of ['no', 'No gracias', 'solo la banda'.replace(' banda', ''), 'nada más', 'no por ahora', 'así está bien']) {
+      expect([x, confirmaEscogida(respondeComplemento(x, t), info)]).toEqual([x, 'Perfecto: BANDA DELANTERA PLATINA 125 BAJAJ ORG, RD$ 1,330. ¿Pasas por la tienda o te hacemos el envío?']);
+    }
+    for (const x of ['¿y sirve para la 100?', 'si, la paso a buscar', 'sepáramela', 'no me la baja?', 'cuánto todo', 'gracias', '']) expect([x, respondeComplemento(x, t)]).toEqual([x, null]);
+    expect(respondeComplemento('si', '¿Te lo agregamos?')).toBe(null);
+    const si = confirmaEscogida(respondeComplemento('si', t), info);
+    expect(sinLoNoEscogido('Son RD$ 1,357. El spring está a RD$ 27.', [t, si], 'ok')).toBe('Son RD$ 1,357. El spring está a RD$ 27.');
+    const no = confirmaEscogida(respondeComplemento('no', t), info);
+    expect(sinLoNoEscogido('La banda a RD$ 1,330. También el spring a RD$ 27.', [t, no], 'mándame la ubicación')).toBe('La banda a RD$ 1,330.');
   });
   it('pide cómo llegar', () => {
     for (const x of ['pasare por la tienda, mandame la ubicacion', '¿Dónde están?', 'a qué hora cierran', 'cómo llego']) expect([x, pideLlegar(x)]).toEqual([x, true]);
