@@ -593,6 +593,7 @@ export const useVentas = () => {
       return {
         ...item,
         precio: priceToUse,
+        precio_lista: priceToUse, // también lo puso el sistema (nivel del cliente)
         descuento: 0,
         itbis_pct,
         itbis: montoItbis,

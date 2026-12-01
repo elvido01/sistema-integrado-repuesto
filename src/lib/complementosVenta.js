@@ -21,6 +21,7 @@ export function lineaACambiar(items, currentItem, editandoIndex, conId, promoId 
   const item = fila ? currentItem : en[0];
   if (item.id !== item.producto_id || item.naturaleza === 'servicio') return null;
   if (promoId && conId === promoId) return null;
+  if (!(Number(item.cantidad) > 0)) return null; // borró la cantidad para teclear otra
   if (Number(item.descuento) > 0 || item.precio_lista === undefined || item.precio_lista === null) return null;
   if (Math.abs(Number(item.precio) - Number(item.precio_lista)) > 0.005) return null;
   return { tipo: fila ? 'fila' : 'linea', item };
@@ -33,7 +34,7 @@ export function paradasQueSirven(paradas, items, currentItem, editandoIndex, pro
   for (const c of Array.isArray(paradas) ? paradas : []) {
     if (out.has(c.con_id) || en.has(c.id) || [...out.values()].some((o) => o.id === c.id)) continue;
     const l = lineaACambiar(items, currentItem, editandoIndex, c.con_id, promoId);
-    if (l && Number(c.existencia) >= (Number(l.item.cantidad) || 1)) out.set(c.con_id, c);
+    if (l && Number(c.existencia) >= Number(l.item.cantidad)) out.set(c.con_id, c);
   }
   return [...out.values()].slice(0, 2);
 }

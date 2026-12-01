@@ -40,7 +40,8 @@ BEGIN
      WHERE m2.producto_id <> ALL (p_ids)
        -- Si la que se está vendiendo también está parada, no hay por qué cambiarla.
        AND EXISTS (SELECT 1 FROM public.inventario_movimientos i
-                    WHERE i.tenant_id = v_tenant AND i.producto_id = src.id AND i.tipo = 'SALIDA' AND i.cantidad < 0
+                    -- En la empresa hermana también cuenta (antes de compartir inventario no se copiaba).
+                    WHERE i.producto_id = ANY (ARRAY(SELECT src.id UNION ALL SELECT e.par_id FROM public.productos_espejo e WHERE e.producto_id = src.id)) AND i.tipo = 'SALIDA' AND i.cantidad < 0
                       AND i.fecha > now() - interval '180 days')
   ),
   cand AS (
@@ -55,11 +56,16 @@ BEGIN
       JOIN public.productos p ON p.id = par.b AND p.tenant_id = v_tenant AND COALESCE(p.activo, true)
                              AND COALESCE(p.naturaleza, 'bien') = 'bien'
       CROSS JOIN LATERAL (
-        SELECT sum(i.cantidad) AS ex,
+        SELECT sum(i.cantidad) FILTER (WHERE i.producto_id = p.id AND i.tenant_id = v_tenant) AS ex,
                max(i.fecha) FILTER (WHERE i.tipo = 'SALIDA' AND i.cantidad < 0) AS ult_salida,
-               -- Un conteo físico o un saldo inicial (AJUSTE) no es una entrada de mercancía.
-               COALESCE(max(i.fecha) FILTER (WHERE i.cantidad > 0 AND i.tipo <> 'AJUSTE'), min(i.fecha)) AS ult_entrada
-          FROM public.inventario_movimientos i WHERE i.tenant_id = v_tenant AND i.producto_id = p.id) mv
+               -- Mercancía que llegó: compras, traslados y Entradas (que se graban como AJUSTE
+               -- "ENTRADA-EN-…"). Un conteo, un saldo inicial o el reverso de una factura
+               -- editada, anulada o devuelta no es mercancía nueva.
+               COALESCE(max(i.fecha) FILTER (WHERE i.cantidad > 0
+                          AND (i.tipo <> 'AJUSTE' OR i.referencia_doc LIKE 'ENTRADA-EN-%')
+                          AND COALESCE(i.referencia_doc, '') !~* '^(FT-EDIT-REV|FT-ANUL|DEVOLUCION)'), min(i.fecha)) AS ult_entrada
+          FROM public.inventario_movimientos i
+         WHERE i.producto_id = ANY (ARRAY(SELECT p.id UNION ALL SELECT e.par_id FROM public.productos_espejo e WHERE e.producto_id = p.id))) mv
       LEFT JOIN LATERAL (SELECT x.id, x.precio1, x.precio2, x.precio3, x.auto_precio2, x.auto_precio3
                            FROM public.presentaciones x WHERE x.producto_id = p.id
                           ORDER BY x.afecta_ft DESC NULLS LAST, x.id LIMIT 1) pr ON true
@@ -68,7 +74,7 @@ BEGIN
        AND mv.ult_entrada < now() - interval '180 days'
   ),
   uno AS (
-    -- Hasta 4 por pieza, donde más dinero hay parado; la pantalla usa la primera que alcance.
+    -- Hasta 8 por pieza, donde más dinero hay parado; la pantalla usa la primera que alcance.
     SELECT c.*, row_number() OVER (PARTITION BY c.a ORDER BY c.ex * c.costo DESC, c.cb) AS rn FROM cand c
      WHERE c.pv > 0 AND COALESCE(c.costo, 0) > 0 AND c.pv >= c.costo * COALESCE(v_piso, 1)
        -- No se cambia un Motul de 1,100 por un Abro de 230 (baja la venta), ni por una 4 veces más cara.
@@ -76,7 +82,7 @@ BEGIN
   )
   SELECT u.b, u.cb::text, u.db::text, u.ex, u.pv, u.a, u.ca::text, u.da::text,
          GREATEST(6, round(extract(epoch FROM now() - u.desde) / 2629800))::int
-    FROM uno u WHERE u.rn <= 4 ORDER BY u.pos DESC, u.rn LIMIT 24;
+    FROM uno u WHERE u.rn <= 8 ORDER BY u.pos DESC, u.rn LIMIT 40;
 END $function$;
 
 REVOKE ALL ON FUNCTION public.get_vender_primero(uuid[], int) FROM PUBLIC, anon;

@@ -10,6 +10,7 @@ describe('También se lleva', () => {
   });
   it('qué línea se cambia', () => {
     const a = { id: 'a', producto_id: 'a', cantidad: 3, precio: 100, precio_lista: 100, descuento: 0 };
+    expect(lineaACambiar([{ ...a, cantidad: 0 }], null, null, 'a')).toBe(null);
     expect(lineaACambiar([{ ...a, descuento: 5 }], null, null, 'a')).toBe(null);
     expect(lineaACambiar([{ ...a, precio: 90 }], null, null, 'a')).toBe(null); // precio acordado
     expect(lineaACambiar([{ ...a, precio_lista: undefined }], null, null, 'a')).toBe(null); // de una cotización

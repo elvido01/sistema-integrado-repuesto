@@ -33,17 +33,17 @@ const TambienSeLleva = ({ items, currentItem, activo, tenantId, nivel, bloqueado
   useEffect(() => {
     const n = (pedido.current += 1);
     if (!activo || !clave) { setLista([]); setParadas([]); setRelacionar(null); return undefined; }
-    const t = setTimeout(async () => {
-      try {
-        const p_ids = clave.split(',');
-        const [c, v] = await Promise.all([
-          supabase.rpc('get_complementos_venta', { p_ids, p_limite: 3, p_nivel: nivel }),
-          supabase.rpc('get_vender_primero', { p_ids, p_nivel: nivel }),
-        ]);
-        if (n !== pedido.current) return;
-        setLista(c.error ? [] : (c.data || []));
-        setParadas(v.error ? [] : (v.data || []));
-      } catch { if (n === pedido.current) { setLista([]); setParadas([]); } }
+    const t = setTimeout(() => {
+      const p_ids = clave.split(',');
+      // Cada una por su lado: que una lenta o caída no se lleve a la otra.
+      const pedir = async (funcion, args, poner) => {
+        try {
+          const { data, error } = await supabase.rpc(funcion, args);
+          if (n === pedido.current) poner(error ? [] : (data || []));
+        } catch { if (n === pedido.current) poner([]); }
+      };
+      pedir('get_complementos_venta', { p_ids, p_limite: 3, p_nivel: nivel }, setLista);
+      pedir('get_vender_primero', { p_ids, p_nivel: nivel }, setParadas);
     }, 350);
     return () => clearTimeout(t);
   }, [clave, activo, nivel, vuelta]);

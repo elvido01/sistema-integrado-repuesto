@@ -340,7 +340,7 @@
     "src/components/ventas/VentasTable.jsx": "ea37ab94cbea29f8",
     "src/contexts/ComprasContext.jsx": "b13374173cfc10f7",
     "src/contexts/FacturacionContext.jsx": "62d061043619e679",
-    "src/hooks/useVentas.js": "3d3d2ff420121c32",
+    "src/hooks/useVentas.js": "e68c357bec612f15",
     "src/lib/almacenUtils.js": "8db6d7fc5022fc4f",
     "src/lib/chasisFactura.js": "f2bdf117932626a9",
     "src/lib/comisionUnidad.js": "dedd9a888a8d9320",
@@ -377,7 +377,7 @@
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
     "src/pages/SolicitudesComprasPage.jsx": "4b0097e357e2965b",
-    "src/pages/VentasPage.jsx": "212b1c05e75538bd",
+    "src/pages/VentasPage.jsx": "2ef61b3d6c338ca4",
     "src/pages/gps/GpsFinancingPage.jsx": "aafaa511e2938686",
     "src/repositories/compras/ordenesCompraRepository.js": "49a433f44e6b6ec6",
     "src/repositories/inventario/productosRepository.js": "76ff7ca5354624bf",
@@ -499,17 +499,11 @@
     "sql/mora_caminero_morla.sql": "91d0b2632ec2a319",
     "sql/nomina_28_amarrada_a_sus_gastos.sql": "e0deb1688f629594",
     "sql/tambien_se_lleva_ventas.sql": "223dd4fe8ca349b2",
-    "src/components/ventas/TambienSeLleva.jsx": "d95d2f4a008c5acd",
-    "src/lib/complementosVenta.js": "9eb7984800dc602d"
+    "src/components/ventas/TambienSeLleva.jsx": "d5597c55139c1413",
+    "src/lib/complementosVenta.js": "9cc9bf87e0ac73bd",
+    "sql/vende_esta_primero_ventas.sql": "f6ec30e15974b269"
   },
   "historial": [
-    {
-      "fecha": "2026-11-13",
-      "nota": "code-review high (2 pasadas sobre contado con retencion): enfoque descartado y revertido; se conserva solo el calculo de la retencion estimada (hallazgos 2, 3 y 5 de la primera pasada)",
-      "archivos": [
-        "src/components/ventas/LineasServicios.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-13",
       "nota": "code-review high: 10 hallazgos; arreglados: propina ya no se enciende sola al editar ni queda al cambiar de cliente, calculo sobre la factura completa (varias lineas), redondeo de la propina igual al e-CF (barrido 57k precios), solo pesos, propina solo si el e-CF la admite, regla de retencion unica por linea, netos se limpian al quitar linea",
@@ -1038,6 +1032,17 @@
       "archivos": [
         "sql/tambien_se_lleva_ventas.sql",
         "src/components/ventas/TambienSeLleva.jsx",
+        "src/lib/complementosVenta.js",
+        "src/pages/VentasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-01",
+      "nota": "code-review high x2 de Vende esta primero: 1a 10 hallazgos, 2a 10 (5 importantes, 3 nits, 2 preexistentes de Magna sin tocar); todo lo del cambio arreglado y probado",
+      "archivos": [
+        "sql/vende_esta_primero_ventas.sql",
+        "src/components/ventas/TambienSeLleva.jsx",
+        "src/hooks/useVentas.js",
         "src/lib/complementosVenta.js",
         "src/pages/VentasPage.jsx"
       ]

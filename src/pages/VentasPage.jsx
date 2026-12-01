@@ -373,6 +373,8 @@ const VentasPage = () => {
     clienteId: cliente?.id || null, promoId: promoAplicada?.producto_id || null,
   };
   const ventaVez = useRef(0);
+  const movilRef = useRef(false);
+  movilRef.current = movil;
   useEffect(() => { if (!items.length) ventaVez.current += 1; }, [items.length]);
   useEffect(() => { if (isSaving) ventaVez.current += 1; }, [isSaving]);
   const agregarComplemento = useCallback(async (c) => {
@@ -385,7 +387,7 @@ const VentasPage = () => {
     const vez = ventaVez.current;
     if (!sigue()) return;
     const [{ data: prod, error }, { data: ex }] = await Promise.all([
-      supabase.from('productos').select('*, presentaciones(*)').eq('id', c.id).maybeSingle(),
+      supabase.from('productos').select('*, presentaciones(*)').eq('id', c.id).order('id', { referencedTable: 'presentaciones' }).maybeSingle(),
       supabase.rpc('get_stock_actual', { producto_uuid: c.id }),
     ]);
     if (!sigue() || ventaAhora.current.editingFacturaId !== factura || ventaVez.current !== vez || ventaAhora.current.clienteId !== clienteId) return;
@@ -415,7 +417,7 @@ const VentasPage = () => {
     const vez = ventaVez.current;
     const clienteId = ventaAhora.current.clienteId;
     const [{ data: prod, error }, { data: ex }] = await Promise.all([
-      supabase.from('productos').select('*, presentaciones(*)').eq('id', c.id).maybeSingle(),
+      supabase.from('productos').select('*, presentaciones(*)').eq('id', c.id).order('id', { referencedTable: 'presentaciones' }).maybeSingle(),
       supabase.rpc('get_stock_actual', { producto_uuid: c.id }),
     ]);
     const l = busca();
@@ -427,7 +429,7 @@ const VentasPage = () => {
       toast({ title: 'No se pudo cambiar', description: error?.message || 'Producto no encontrado.', variant: 'destructive' });
       return;
     }
-    const cantidad = Number(l.item.cantidad) || 1;
+    const cantidad = Number(l.item.cantidad);
     if (Number(ex) < cantidad) {
       toast({ title: 'No alcanza', description: `De ${prod.codigo} solo hay ${Number(ex) || 0} y la línea lleva ${cantidad}.`, variant: 'destructive' });
       return;
@@ -435,7 +437,11 @@ const VentasPage = () => {
     // Primero entra la nueva (si queda bajo costo no entra y no se quita nada).
     if (!ventaAhora.current.agregarLineaDirecta({ ...prod, presentaciones: prod.presentaciones || [], existencia: Number(ex) })) return;
     if (cantidad !== 1) handleUpdateItem(prod.id, 'cantidad', cantidad);
-    if (l.tipo === 'fila') clearCurrentItem(); else handleDeleteItem(l.item.id);
+    if (l.tipo === 'fila') {
+      clearCurrentItem();
+      // La cantidad se deshabilita al vaciar la fila: el cursor vuelve al código (no en el teléfono).
+      if (!movilRef.current) setTimeout(() => document.getElementById('input-codigo')?.focus(), 50);
+    } else handleDeleteItem(l.item.id);
     toast({ title: 'Cambiada', description: `${prod.codigo} en vez de ${c.con_codigo}`, duration: 2500 });
   }, [clearCurrentItem, handleDeleteItem, handleUpdateItem, toast]);
   const { pedidoParaFacturar, setPedidoParaFacturar } = useFacturacion();
