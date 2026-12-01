@@ -495,25 +495,11 @@
     "sql/motoprestamos_caminero_morla_solicitudes_compras.sql": "65aa94cf847cd0dc",
     "sql/zernio_cuentas_whatsapp.sql": "5c73cb62857145f0",
     "sql/nomina_una_vez_en_caja.sql": "3a6c42fc242cb6a8",
-    "sql/reparar_pagos_super_gato_30nov.sql": "f80495e8f91b90d3"
+    "sql/reparar_pagos_super_gato_30nov.sql": "f80495e8f91b90d3",
+    "sql/mora_caminero_morla.sql": "91d0b2632ec2a319",
+    "sql/nomina_28_amarrada_a_sus_gastos.sql": "e0deb1688f629594"
   },
   "historial": [
-    {
-      "fecha": "2026-11-13",
-      "nota": "code-review high: 10 hallazgos (propina en e-CF al editar, pendiente a credito al editar con retencion, contado con retencion, decimales de la propina, US$ en impreso, naturaleza al editar, PDF POS, Excel 607, regla PF duplicada) arreglados; sin tocar: reportes de ventas que suman total con propina",
-      "archivos": [
-        "sql/retencion_tecnicos_y_propina.sql",
-        "src/components/common/pdf/facturaCartaPDF.js",
-        "src/components/common/pdf/facturaPDF.js",
-        "src/components/ventas/LineasServicios.jsx",
-        "src/components/ventas/VentasFooter.jsx",
-        "src/hooks/useVentas.js",
-        "src/lib/dgiiExport.js",
-        "src/lib/ecfImpresion.js",
-        "src/pages/ReportesDGIIPage.jsx",
-        "src/pages/VentasPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-13",
       "nota": "code-review high: 10 hallazgos; arreglados: validacion antes de tomar el e-NCF, pendiente sin e-NCF tratado como e-CF, e-CF emitido no cambia propina, boton 10% (se apagaba, tasa, factura cargada), misma base de redondeo venta/XML (lib/propinaLegal), XML sin propina byte a byte igual (verificado contra HEAD), regla E31 desde ncfPreview/docFiscal. Pendiente: notas de credito 33/34 no llevan la propina",
@@ -1043,6 +1029,14 @@
         "sql/nomina_una_vez_en_caja.sql",
         "sql/reparar_pagos_super_gato_30nov.sql",
         "src/pages/Configuracion/CierreCajaPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-01",
+      "nota": "code-review high 01/12: mora_caminero_morla y nomina_28 ya corridos y comprobados fila por fila (4%; 3,000 y 5,000 amarrados, pendiente 0); resto del agente corregido",
+      "archivos": [
+        "sql/mora_caminero_morla.sql",
+        "sql/nomina_28_amarrada_a_sus_gastos.sql"
       ]
     }
   ]

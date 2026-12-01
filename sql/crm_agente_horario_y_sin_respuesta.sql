@@ -144,6 +144,35 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.trg_crm_caso_respondido()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF NEW.sender_type = 'agent' AND NEW.status IN ('sent', 'queued')
+     -- (01/12/2026) "Ahora estamos cerrados" no resuelve el caso.
+     AND COALESCE(NEW.raw_data ->> 'tipo', '') <> 'fuera_de_horario' THEN
+    UPDATE public.crm_casos
+       SET estado = 'resuelto', resuelto_at = now(), resuelto_como = 'respondido'
+     WHERE conversation_id = NEW.conversation_id AND estado = 'abierto'
+       AND creado_at <= NEW.created_at;
+  END IF;
+  RETURN NEW;
+END $function$;
+
+-- "Ok", "gracias hermano", un emoji: no esperan respuesta. "Gracias, ¿y cuánto vale?" sí.
+CREATE OR REPLACE FUNCTION public._crm_despedida(p_texto text)
+RETURNS boolean
+LANGUAGE sql
+IMMUTABLE
+AS $function$
+  SELECT btrim(COALESCE(p_texto, '')) ~* '^(🎤 *)?(ok+(ey|i|s)?|okay|dale( pues)?|bien|est[aá] bien|perfecto|listo|bueno|de nada|am[eé]n|bendiciones|igual(mente)?|[^[:alnum:]?¿]+)[[:space:].!¡,]*$'
+      OR (btrim(COALESCE(p_texto, '')) ~* '^(🎤 *)?((ok+(ey|i|s)?|perfecto|listo|bien|dale|bueno|est[aá] bien)[ ,.!]*)?((muchas|mil) )?gracias.{0,45}$'
+          AND COALESCE(p_texto, '') !~* '([?¿0-9]|cu[aá]n|preci|tien|hay[^a-z]|d[oó]nde|pued|quier|necesit|mand|env[ií]|consig|busc|llam|falta)')
+$function$;
+
 CREATE TABLE IF NOT EXISTS public.crm_sin_respuesta_avisos (
   conversation_id uuid NOT NULL REFERENCES public.sales_conversations(id) ON DELETE CASCADE,
   mensaje_id      uuid NOT NULL,
@@ -163,7 +192,7 @@ DECLARE r record; n int := 0; v_h numeric;
 BEGIN
   FOR r IN
     SELECT c.id, c.platform, COALESCE(NULLIF(btrim(c.customer_name), ''), c.customer_phone, 'un cliente') AS cliente,
-           u.id AS msg, u.cuando, u.texto, u.tipo
+           u.id AS msg, u.cuando, u.texto, u.tipo, c.last_user_message_at AS ultimo
       FROM public.sales_conversations c
       JOIN public.config_empresa e ON e.tenant_id = c.tenant_id
       JOIN LATERAL (
@@ -172,15 +201,20 @@ BEGIN
          WHERE m.conversation_id = c.id AND m.sender_type = 'user'
            AND COALESCE(m.message_type, 'text') NOT IN ('comment', 'sticker')
            -- Despedidas y "ok" no esperan respuesta; se mira el mensaje de ANTES.
-           AND btrim(COALESCE(m.message_text, '')) !~* '^(🎤 *)?(ok+(ey|i|s)?|okay|dale( pues)?|((muchas|mil) )?gracias( (mi )?(hermano|amig[oa]|se[ñn]or[a]?|bro|manin|jefe|amor|dios|igual(mente)?|a usted|a ti))?|bien|est[aá] bien|perfecto|listo|bueno|de nada|am[eé]n|bendiciones|igual(mente)?|[^[:alnum:]?¿]+)[[:space:].!¡,]*$'
-           AND NOT EXISTS (SELECT 1 FROM public.crm_agente_acciones x WHERE x.message_id = m.id AND x.decision = 'no_responder')
+           AND NOT public._crm_despedida(m.message_text)
+           -- Lo que el agente juzgó que no era para contestar, y lo de antes.
+           AND COALESCE(m.enviado_en, m.created_at) > COALESCE((
+             SELECT max(COALESCE(nr.enviado_en, nr.created_at)) FROM public.crm_agente_acciones x
+               JOIN public.sales_messages nr ON nr.id = x.message_id
+              WHERE x.conversation_id = c.id AND x.decision = 'no_responder'), '-infinity'::timestamptz)
          ORDER BY COALESCE(m.enviado_en, m.created_at) DESC, m.created_at DESC LIMIT 1) u ON true
      WHERE e.crm_agente_modo IN ('auto_limitado', 'auto')
        AND c.platform = ANY (e.crm_agente_canales)
-       AND c.last_user_message_at > now() - interval '26 hours'
+       -- La ventana de 24 h corre desde su ÚLTIMO mensaje, sea el que sea.
+       AND c.last_user_message_at > now() - interval '24 hours'
        AND public._crm_agente_plan_ok(c.tenant_id)
        AND (public._crm_horario(c.tenant_id) ->> 'abierta')::boolean
-       AND u.cuando BETWEEN now() - interval '24 hours' AND now() - interval '2 hours'
+       AND u.cuando BETWEEN now() - interval '48 hours' AND now() - interval '2 hours'
        AND COALESCE(c.etapa, '') <> 'spam'
        -- Ya compró: solo se calla lo de ANTES de la venta, no el pedido nuevo.
        AND NOT (COALESCE(c.etapa, '') = 'ganado' AND COALESCE(c.etapa_cambiada_at, '-infinity'::timestamptz) > u.cuando)
@@ -200,7 +234,7 @@ BEGIN
     PERFORM public.crm_agente_avisar(r.id, '⏳ Sin contestar: ' || r.cliente,
       'Escribió hace ' || v_h || ' horas' || ' (' || initcap(CASE r.platform WHEN 'facebook' THEN 'messenger' ELSE r.platform END) || '): '
       || COALESCE(NULLIF(left(r.texto, 160), ''), '[' || COALESCE(r.tipo, 'mensaje') || ']')
-      || '. Le quedan ' || GREATEST(0, 24 - v_h) || ' h para poder escribirle.');
+      || '. Le quedan ' || GREATEST(0, 24 - ceil(extract(epoch FROM now() - r.ultimo) / 3600)) || ' h para poder escribirle.');
     n := n + 1;
   END LOOP;
   RETURN n;

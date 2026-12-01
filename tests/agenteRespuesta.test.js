@@ -30,6 +30,11 @@ describe('cuántas quedan', () => {
       expect(diceCuantas(x)).toBe(true);
     }
   });
+  it('nunca manda solo la pregunta del final', () => {
+    for (const x of ['Sí, en azul me queda una. ¿Para cuándo la necesitas?', 'No, en rojo no; en azul me queda una. ¿Te sirve?', 'Sí, 12 disponibles', 'Hay 3 gomas disponibles', 'En existencia: 12', 'Me quedan 1,200 unidades', 'Quedan aproximadamente 12 unidades']) {
+      expect(diceCuantas(limpiarRespuesta(x))).toBe(true);
+    }
+  });
   it('lo que la primera versión dañaba', () => {
     for (const x of ['El clutch está a RD$ 1,200 disponible para hoy.', 'Tengo el filtro a RD$ 350 disponible.', 'Filtro para Pulsar 150 disponible a RD$ 350',
       '¡Hola! Sí, tengo la careta Platina 125 disponible en azul.', 'El juego trae 4 unidades a RD$ 500', 'Sí, pero me queda una económica a RD$ 400']) {
@@ -56,6 +61,12 @@ describe('no repetirse y contestar junto', () => {
       ['No la tengo ahora, pero la puedo conseguir con mi suplidor, te aviso', 'No la tengo ahora, pero la puedo conseguir con mi suplidor, te aviso']]) {
       expect(repite(x, y)).toBe(false);
     }
+    const dos = 'Tengo la careta Platina 125 negra a RD$ 1,658 y la azul a RD$ 1,700. ¿Para cuándo la necesitas?';
+    expect(repite('Tengo la careta Platina 125 azul a RD$ 1,700. ¿Para cuándo la necesitas?', dos)).toBe(false);
+    expect(repite('Tengo la careta Platina 125 negra a RD$ 1,700 y la azul a RD$ 1,658. ¿Para cuándo la necesitas?', dos)).toBe(false);
+    expect(repite('Sí, la careta negra Platina 125 Bajaj original está a RD$ 1,658', 'Tengo la careta negra Platina 125 Bajaj original a RD$ 1,658')).toBe(true);
+    const largo = 'Tenemos el juego de plásticos completo para la Platina 125 en negro, azul y rojo, con careta, tapas laterales, guardalodo delantero y trasero, falda de asiento y tanque, todos originales Bajaj. El juego sale en RD$ 12,500 y las piezas sueltas desde RD$ 1,200. Hacemos envío a todo el país por Caribe Pack. ¿Cuál color prefieres y a qué ciudad te lo mandamos hoy mismo?';
+    expect(repite(largo, largo.slice(0, 300))).toBe(true);
     expect(repite('Hola, ¿en qué te ayudamos?', 'Hola, ¿en qué te ayudamos?')).toBe(false);
   });
   it('junta lo que falta por contestar (Reginald)', () => {

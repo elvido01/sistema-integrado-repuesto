@@ -32,20 +32,23 @@ const COSA = '(?:unidad(?:es)?(?:\\s+disponibles?)?|disponibles?|en (?:existenci
 const PAREN = new RegExp(`\\s*\\(\\s*(?:solo |quedan? )?${NUM}\\s*${COSA}\\s*\\)`, 'gi');
 const CUANTAS = [
   new RegExp(`\\(\\s*(?:solo |quedan? )?${NUM}\\s*${COSA}\\s*\\)`, 'i'),
-  new RegExp(`\\b(?:hay|tengo|tenemos|contamos con|disponemos de)\\s+(?:solo |unas |como )?${NUM}\\s+${COSA}(?![a-z])`, 'i'),
+  new RegExp(`\\b(?:hay|tengo|tenemos|contamos con|disponemos de)\\s+(?:solo |unas |como )?${NUM}\\s+(?:[a-záéíóúñ]+\\s+)?${COSA}(?![a-z])`, 'i'),
   new RegExp(`\\b(?:solo|nada m[aá]s|[uú]nicamente)\\s+(?:me queda[n]?|nos queda[n]?|queda[n]?|tengo|tenemos|hay)\\s+${NUM}(?=\\s*(?:${COSA}|[.,!]|$))`, 'i'),
-  new RegExp(`\\bqueda[n]?\\s+(?:solo |nada m[aá]s )?(?:\\d{1,4}(?![\\d,.]\\d)|${NUM}(?=\\s*(?:${COSA}|[.,!]|$)))`, 'i'),
+  new RegExp(`(?:^|[:;,(–-]\\s*)\\d{1,4}\\s+(?:unidades|disponibles|en (?:existencia|inventario|stock))(?![a-z])`, 'i'),
+  /\ben (?:existencia|inventario|stock)\s*:?\s*\d/i,
+  new RegExp(`\\bqueda[n]?\\s+(?:solo |nada m[aá]s |como |unas |aproximadamente )?(?:\\d{1,3}(?:,\\d{3})+|\\d{1,4}(?![\\d,.]\\d)|${NUM}(?=\\s*(?:${COSA}|[.,!]|$)))`, 'i'),
 ];
 
 export const diceCuantas = (t) => CUANTAS.some((r) => r.test(String(t || '')));
 
-// Quita negritas, los "(365 disponibles)" y las frases sueltas que SOLO dicen
-// cuántas quedan. Nada más: si la frase trae precio o es larga no se toca (la para
-// el freno de crm-agente y la ve una persona). Nunca se arregla una frase por dentro.
+// Quita negritas, los "(365 disponibles)" y la frase que dice SOLO eso ("Solo tengo
+// uno disponible."). Si la frase dice algo más no se toca: la para el freno de
+// crm-agente y la ve una persona. Nunca se arregla una frase por dentro.
+const SOLO_CANTIDAD = new RegExp(`^(?:y )?(?:solo |nada m[aá]s |[uú]nicamente )?(?:me |nos )?(?:tengo|tenemos|hay|queda[n]?)\\s+(?:solo )?${NUM}(?:\\s+${COSA})?\\s*[.!]?$`, 'i');
 export function limpiarRespuesta(texto) {
   const base = String(texto || '').replace(/\*\*/g, '').trim();
   const limpio = base.split('\n').map((l) => l.replace(PAREN, '').split(/(?<=[.!?])\s+/)
-    .filter((f) => !(diceCuantas(f) && f.length <= 60 && !/\$|\d{3,}/.test(f)))
+    .filter((f) => !SOLO_CANTIDAD.test(f.trim()))
     .join(' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return limpio || base;
 }
@@ -54,18 +57,28 @@ const VACIAS = new Set(['para', 'por', 'con', 'que', 'una', 'uno', 'los', 'las',
 const palabras = (t) => new Set(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[^a-z0-9.,-]+/g, ' ').split(/\s+/).map((x) => x.replace(/^[.,-]+|[.,-]+$/g, '')).filter((x) => x && !VACIAS.has(x)));
 
+// Palabras que se pueden agregar sin decir nada nuevo.
+const RELLENO = new Set(['si', 'claro', 'hola', 'ok', 'buenas', 'buenos', 'dias', 'tardes', 'noches', 'perfecto', 'bien', 'esta', 'es', 'se', 'te', 'le', 'lo', 'la', 'el', 'de', 'a', 'y', 'o', 'en', 'al', 'tambien', 'solo', 'disponible', 'ya', 'rd', 'mi', 'nos']);
+const montos = (t) => (String(t || '').match(/\$\s*[\d,.]*\d/g) || []).map((m) => m.replace(/\D/g, '')).join('|');
+
 /**
- * ¿Es lo mismo que ya se le dijo? Solo si no trae NADA nuevo: otra pieza, color,
- * medida o precio ya no es repetir. Los saludos cortos y los "no hay" (que se
- * parecen entre sí aunque sean de piezas distintas) no cuentan.
+ * ¿Es lo mismo que ya se le dijo? Tiene que coincidir en los dos sentidos: una
+ * pieza, color, medida o precio distinto (o escoger UNA de dos opciones) no es
+ * repetir. Los saludos cortos y los "no hay" no cuentan. El historial trae cada
+ * mensaje cortado a 300: se compara hasta ahí.
  */
 export function repite(nueva, anterior) {
   if (diceQueNoHay(nueva)) return false;
-  const a = palabras(nueva);
-  const b = palabras(anterior);
+  const ant = String(anterior || '');
+  const nue = ant.length >= 295 ? String(nueva || '').slice(0, ant.length) : String(nueva || '');
+  const a = palabras(nue);
+  const b = palabras(ant);
   if (a.size < 6 || b.size < 6) return false;
-  for (const x of a) if (!b.has(x)) return false;
-  return a.size / b.size >= 0.6;
+  const cortado = ant.length >= 295; // la última palabra pudo quedar a la mitad
+  const deMas = [...a].filter((x) => !b.has(x) && !RELLENO.has(x));
+  const deMenos = [...b].filter((x) => !a.has(x) && !RELLENO.has(x));
+  if (deMas.length > (cortado ? 1 : 0) || deMenos.length > (cortado ? 1 : 0)) return false;
+  return montos(nue) === montos(ant);
 }
 
 // Lo mismo que _crm_msg_automatico en la base: no es una respuesta.
