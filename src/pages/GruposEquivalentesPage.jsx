@@ -15,10 +15,12 @@ import {
   CheckCircle2, X, Star, ChevronRight, AlertTriangle, Palette, Layers
 } from 'lucide-react';
 import SugerenciasEquivalentes from '@/components/products/SugerenciasEquivalentes';
+import PiezasParadas from '@/components/products/PiezasParadas';
 
 const TABS = [
   { key: 'grupos', label: 'Mis Grupos' },
   { key: 'sugerencias', label: 'Sugeridos por el sistema' },
+  { key: 'paradas', label: 'Paradas' },
 ];
 
 const formatRD = (n) => `RD$ ${(Number(n) || 0).toLocaleString('es-DO', { minimumFractionDigits: 2 })}`;
@@ -29,6 +31,16 @@ export default function GruposEquivalentesPage() {
   const { tenantId } = useAuth();
 
   const [tab, setTab] = useState('grupos');
+  // La campanita de piezas paradas abre esta pantalla en su pestaña (NotificationBell).
+  useEffect(() => {
+    const abrir = () => {
+      try { if (sessionStorage.getItem('equivalentes_tab') !== 'paradas') return; sessionStorage.removeItem('equivalentes_tab'); } catch { return; }
+      setTab('paradas');
+    };
+    abrir();
+    window.addEventListener('equivalentes:tab', abrir);
+    return () => window.removeEventListener('equivalentes:tab', abrir);
+  }, []);
   const [grupos, setGrupos] = useState([]);
   const [loadingGrupos, setLoadingGrupos] = useState(true);
 
@@ -258,6 +270,9 @@ export default function GruposEquivalentesPage() {
         {/* La misma pantalla que sale desde el menu AGRUPANDO del Maestro de
             Articulos: una sola, para que no haya dos formas de confirmar. */}
         {tab === 'sugerencias' && <SugerenciasEquivalentes onCambio={fetchGrupos} />}
+
+        {/* === TAB: PARADAS === */}
+        {tab === 'paradas' && <PiezasParadas tenantId={tenantId} />}
 
       </motion.div>
 

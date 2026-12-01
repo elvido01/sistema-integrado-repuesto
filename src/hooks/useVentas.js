@@ -1599,34 +1599,57 @@ export const useVentas = () => {
         }
       }
 
+      // (01/12/2026) La venta YA está grabada: si el documento no se pudo marcar (error o
+      // cero filas), se avisa para que no se facture dos veces. Nunca tumba la venta.
+      const avisarSinMarcar = (que, err) => {
+        console.warn('[Ventas] No se pudo marcar', que, err?.message || 'cero filas');
+        toast({
+          variant: 'destructive',
+          title: 'La venta se grabó, pero falta marcar el documento',
+          description: `No se pudo marcar ${que} como facturado. No lo factures otra vez.`,
+          duration: 12000,
+        });
+      };
+
       // Marcar pedido como Facturado si la venta vino de un pedido
       // (independiente de si quien factura es el mismo vendedor que lo creo).
       if (pedidoId && !editingFacturaId) {
         try {
-          const { error: pedidoUpdErr } = await supabase
+          const { data: pedidoMarcado, error: pedidoUpdErr } = await supabase
             .from('pedidos')
             .update({ estado: 'Facturado' })
-            .eq('id', pedidoId);
-          if (pedidoUpdErr) {
-            console.warn('[Ventas] No se pudo marcar el pedido como Facturado:', pedidoUpdErr.message);
-          }
+            .eq('id', pedidoId)
+            .select('id');
+          if (pedidoUpdErr || !pedidoMarcado?.length) avisarSinMarcar('el pedido', pedidoUpdErr);
         } catch (e) {
-          console.warn('[Ventas] Error inesperado actualizando pedido:', e.message);
+          avisarSinMarcar('el pedido', e);
         }
       }
 
       if (cotizacionMagnaId && !editingFacturaId) {
-        await supabase
-          .from('cotizaciones_magna')
-          .update({ estado: 'Facturada', updated_at: new Date().toISOString() })
-          .eq('id', cotizacionMagnaId);
+        try {
+          const { data: magnaMarcada, error: magnaErr } = await supabase
+            .from('cotizaciones_magna')
+            .update({ estado: 'Facturada', updated_at: new Date().toISOString() })
+            .eq('id', cotizacionMagnaId)
+            .select('id');
+          if (magnaErr || !magnaMarcada?.length) avisarSinMarcar('la cotización Magna', magnaErr);
+        } catch (e) {
+          avisarSinMarcar('la cotización Magna', e);
+        }
       }
 
       if (cotizacionId && !editingFacturaId) {
-        await supabase
-          .from('cotizaciones')
-          .update({ estado: 'Facturada' })
-          .eq('id', cotizacionId);
+        try {
+          const { data: cotMarcada, error: cotErr } = await supabase
+            .from('cotizaciones')
+            .update({ estado: 'Facturada' })
+            .eq('id', cotizacionId)
+            .select('id');
+          if (cotErr || !cotMarcada?.length) avisarSinMarcar('la cotización', cotErr);
+        } catch (e) {
+          avisarSinMarcar('la cotización', e);
+        }
 
         try {
           const { error: cotizacionComercialError } = await supabase
@@ -2006,7 +2029,7 @@ export const useVentas = () => {
 
       const itbis_pct = normalizeItbisPct(servicio.itbis_pct);
 
-      const newItems = lineas.map((l) => {
+      const newItems = lineas.map((l, idx) => {
         // En la cotizacion los valores van SIN ITBIS (subtotal + itbis =
         // total). La factura trabaja con precios CON ITBIS incluido, asi que
         // se convierte aqui: si no, el ITBIS saldria descontado del monto
@@ -2020,7 +2043,8 @@ export const useVentas = () => {
         if (l.chasis) partes.push(l.chasis);
 
         return {
-          id: servicio.id,
+          // Cada orden con su id: con el mismo, borrar una las borraba todas.
+          id: idx === 0 ? servicio.id : `${servicio.id}-L${idx}`,
           producto_id: servicio.id,
           codigo: servicio.codigo,
           descripcion: partes.length ? partes.join(' · ') : 'Servicio de taller',

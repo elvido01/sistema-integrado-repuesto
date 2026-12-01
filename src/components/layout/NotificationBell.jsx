@@ -39,7 +39,13 @@ const NotificationBell = () => {
             // (21/11/2026) Las secuencias e-CF vencen: donde se cargan y se pone la fecha.
             openPanel('config_sistema');
             setPanelOpen(false);
-        } else if (['crm_caliente', 'crm_reporte', 'crm_embudo'].includes(notif.tipo)) {
+        } else if (notif.tipo === 'piezas_paradas') {
+            // (01/12/2026) Lunes: piezas paradas que tienen otra igual que se vende.
+            try { sessionStorage.setItem('equivalentes_tab', 'paradas'); } catch { /* sin memoria: abre en la primera pestaña */ }
+            openPanel('grupos-equivalentes');
+            window.dispatchEvent(new Event('equivalentes:tab'));
+            setPanelOpen(false);
+        } else if (['crm_caliente', 'crm_reporte', 'crm_embudo', 'crm_agente'].includes(notif.tipo)) {
             // (12/11/2026) Avisos del CRM (cliente esperando, resumen del
             // embudo, quiere comprar / reclamo): al Sales Hub.
             openPanel('whatsapp-crm');
@@ -142,7 +148,8 @@ const NotificationBell = () => {
                                                     : n.tipo === 'contab_compromiso' ? 'Doble clic para abrir Mi Contabilidad'
                                                     : n.tipo === 'inv_verificacion' ? 'Doble clic para abrir Inventario Inteligente'
                                                     : n.tipo === 'ecf_vencimiento' ? 'Doble clic para abrir Configuración del Sistema'
-                                                    : ['crm_caliente', 'crm_reporte', 'crm_embudo'].includes(n.tipo) ? 'Doble clic para abrir el Sales Hub'
+                                                    : n.tipo === 'piezas_paradas' ? 'Doble clic para ver las piezas paradas'
+                                                    : ['crm_caliente', 'crm_reporte', 'crm_embudo', 'crm_agente'].includes(n.tipo) ? 'Doble clic para abrir el Sales Hub'
                                                     : 'Doble clic para ir al módulo'
                                                 }
                                                 className={`px-4 py-3.5 hover:bg-blue-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer select-none ${
