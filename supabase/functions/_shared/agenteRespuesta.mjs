@@ -234,7 +234,12 @@ export function soloDelModelo(texto, modelo) {
   const dice = (o) => { const x = trozos(o.texto.replace(/(?:RD)?\$\s*[\d,.]+/gi, ' ')); return pide.every((p) => x.has(p)); };
   const si = lista.filter(dice);
   const quedan = (si.length ? si : lista).slice(0, 2);
-  if (quedan.length === lista.length) return texto;
+  return dejarOpciones(texto, quedan);
+}
+
+// Deja en la lista numerada solo esas opciones, renumeradas.
+function dejarOpciones(texto, quedan) {
+  if (quedan.length === opciones(texto).length) return texto;
   if (quedan.length === 1) return `Tengo esta: ${quedan[0].texto.replace(/[.\s]+$/, '')}. ¿Es la que buscas?`;
   let i = 0;
   return String(texto).split('\n').filter((l) => {
@@ -298,6 +303,37 @@ export function fechaSiNoEsHoy(cuando, ahora = Date.now()) {
   const dia = (x) => new Date(x - 4 * 3600_000).toISOString().slice(0, 10);
   const d = dia(t);
   return d === dia(ahora) ? '' : `[${d.slice(8, 10)}/${d.slice(5, 7)}] `;
+}
+
+/**
+ * ¿La foto sigue mandando? Sí si nadie la ha contestado, o si lo último que le dijimos
+ * fue preguntarle por ella ("¿de qué modelo es?" → "Platina"). Si ya se le contestó y
+ * ahora pide otra cosa ("¿tienen banda de freno?"), no.
+ */
+export function fotoVigente(fotos, ultimoNuestro) {
+  const l = Array.isArray(fotos) ? fotos : [];
+  if (!l.length) return { pendiente: false, sigue: false };
+  const t = Date.parse(ultimoNuestro?.cuando);
+  const pendiente = !ultimoNuestro || (Number.isFinite(t) && l.some((f) => Date.parse(f?.cuando) > t));
+  const pregunto = /de qu[eé] (?:marca|moto|modelo)|otra foto|no distingo|¿es para (?:la|el|una?)\b/i.test(String(ultimoNuestro?.texto || ''));
+  return { pendiente, sigue: pendiente || pregunto };
+}
+
+/**
+ * Pidió "banda de freno" y la lista traía tuercas, tornillos y gomitas: se quedan las que
+ * EMPIEZAN con la pieza que se buscó (si alguna empieza así), máximo 3. Si buscó dos
+ * piezas distintas no se toca.
+ */
+export function soloLaPieza(texto, usadas) {
+  const lista = opciones(texto);
+  if (lista.length < 2) return texto;
+  const raiz = (x) => x.replace(/(?:es|s)$/, '');
+  const cabeza = (t) => raiz((simple(t).match(/[a-z]{3,}/g) || [])[0] || '');
+  const busco = [...new Set((Array.isArray(usadas) ? usadas : []).filter((u) => u?.herramienta === 'buscar_piezas' && !u.error && (u.piezas || []).length)
+    .map((u) => cabeza(u.argumentos?.texto)).filter(Boolean))];
+  if (busco.length !== 1) return texto;
+  const si = lista.filter((o) => cabeza(o.texto) === busco[0]);
+  return dejarOpciones(texto, (si.length ? si : lista).slice(0, 3));
 }
 
 /** ¿Todos los precios de la respuesta ya se le habían dicho? */

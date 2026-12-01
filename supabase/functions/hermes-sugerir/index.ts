@@ -31,7 +31,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, sinLoNoEscogido, soloDelModelo, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -134,6 +134,7 @@ Deno.serve(async (req: Request) => {
     // podía bajarlas (401) y el agente se caía. Se bajan aquí; la que no se
     // pueda se quita y se le dice al modelo que no la ve.
     ctx.fotos = fotosDeAhora(ctx.fotos);
+    const fotosCuando = ctx.fotos || [];
     const fotosRecibidas = (Array.isArray(ctx.fotos) ? ctx.fotos : []).length;
     ctx.fotos = await fotosListas(ctx.fotos);
     ctx.fotos_perdidas = fotosRecibidas - ctx.fotos.length; // no se pudieron abrir
@@ -181,13 +182,17 @@ Deno.serve(async (req: Request) => {
     const ultimo = nuestros[nuestros.length - 1];
     const hace = Date.now() - Date.parse(ultimo?.cuando);
     const reciente = !Number.isFinite(hace) || hace < 2 * 3600_000; // el precio y la existencia son de hace poco
-    ctx.escogio = !sombra && reciente && (sim || charla[charla.length - 1]?.quien === 'cliente') && !ctx.hubo_foto && !traeFoto(pendientes)
+    ctx.escogio = !sombra && reciente && (sim || charla[charla.length - 1]?.quien === 'cliente') && !ctx.hubo_foto && !traeFoto(pendientes) && !fotoVigente(fotosCuando, ultimo).pendiente
       ? escogeOpcion(ctx.pregunta, ctx.ultimo_nuestro) : null;
 
     // Mandó foto en lo que falta por contestar, o la respuesta se escribió MIRANDO una
     // de las últimas 24 h ("¿de qué moto es?" → "Platina": la foto sigue mandando).
-    const fotoPendiente = !!ctx.hubo_foto || traeFoto(pendientes);
-    const conFoto = fotoPendiente || fotosRecibidas > 0;
+    // (01/12/2026) La foto ya contestada no cuenta: a "¿tienen banda de freno?" se le
+    // comparaba con la careta de media hora antes y el agente se callaba.
+    const vigente = fotoVigente(fotosCuando, ultimo);
+    const fotoPendiente = !!ctx.hubo_foto || traeFoto(pendientes) || vigente.pendiente;
+    const conFoto = fotoPendiente || vigente.sigue;
+    if (!conFoto) { ctx.fotos = []; ctx.fotos_perdidas = 0; }
     ctx.fotos_pendientes = pendientes.filter((t: string) => traeFoto([t])).length;
 
     // Primero se MIRA la foto con el modelo fuerte: con el chico y a baja calidad,
@@ -206,7 +211,7 @@ Deno.serve(async (req: Request) => {
     const limpia = limpiarRespuesta(sinCentavos(borrador.texto));
     const deLaFoto = fotoPendiente || /de qu[eé] (?:marca|moto|modelo)/i.test(ctx.ultimo_nuestro);
     const delModelo = ctx.foto_vista?.modelo && deLaFoto ? soloDelModelo(limpia, ctx.foto_vista.modelo) : limpia;
-    const texto = sombra ? delModelo : sinLoNoEscogido(delModelo, nuestros.map((h: any) => h.texto), ctx.pregunta);
+    const texto = sombra ? delModelo : sinLoNoEscogido(soloLaPieza(delModelo, usadas), nuestros.map((h: any) => h.texto), ctx.pregunta);
     const repetida = repite(texto, ctx.ultimo_nuestro);
     if (!texto) return json({ ok: false, error: 'La IA no devolvio texto' }, 502);
     if (sim) {
@@ -477,6 +482,8 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   ES la pieza de esa moto (Address). No prometas cuando llega ni pidas adelanto: eso lo ve una persona.',
     '5. Nunca le digas al cliente que no puedes consultar, verificar o ver precios.',
     '   Si una herramienta falla, escribe "deja que te confirmo" y nada mas.',
+    '   Da SOLO la pieza que pidio: si pidio banda de freno, no ofrezcas tuercas, tornillos,',
+    '   resortes ni gomitas que salgan en la misma busqueda.',
     '6. Si hay varias parecidas, da las 2 o 3 mas probables con su precio, o',
     '   pregunta cual necesita. No pegues listas largas ni uses negritas (**).',
     '7. Escribe como los ejemplos: corto, directo, dominicano. Nada de "Estimado',

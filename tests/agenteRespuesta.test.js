@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloPregunta, textoMemoria, traeFoto, vieneAComprar, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vieneAComprar, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -198,6 +198,24 @@ describe('fotos', () => {
     expect(fechaSiNoEsHoy('2026-12-01T13:00:00Z', ahora)).toBe('');
     expect(fechaSiNoEsHoy('2026-12-01T03:00:00Z', ahora)).toBe('[30/11] ');
     expect(fechaSiNoEsHoy(undefined, ahora)).toBe('');
+  });
+  it('la foto ya contestada no manda', () => {
+    const f = [{ url: 'careta', cuando: '2026-12-01T15:47:00Z' }];
+    expect(fotoVigente(f, { cuando: '2026-12-01T16:10:00Z', texto: '¡Te esperamos!' })).toEqual({ pendiente: false, sigue: false });
+    expect(fotoVigente(f, { cuando: '2026-12-01T15:30:00Z', texto: 'Hola' })).toEqual({ pendiente: true, sigue: true });
+    expect(fotoVigente(f, { cuando: '2026-12-01T15:48:00Z', texto: 'En la foto veo una careta, ¿de qué modelo es la moto?' })).toEqual({ pendiente: false, sigue: true });
+    expect(fotoVigente(f, undefined).sigue).toBe(true);
+    expect(fotoVigente([], undefined).sigue).toBe(false);
+  });
+  it('banda de freno: ni tuercas ni gomitas', () => {
+    const l = 'Tengo varias opciones de banda de freno para la Platina 125:\n\n1. BANDA DELANTERA PLATINA 125 BAJAJ ORG a RD$ 330 (disponible).\n2. SPRING BANDA FRENO PLATINA 100/125 ES BAJAJ a RD$ 27 (disponible).\n3. TUERCA BARRILLA FRENO PLATINA 125 BAJAJ a RD$ 315 (disponible).\n4. GOMITA PEDAL FRENO PLATINA 100/125 ENDURIX a RD$ 50 (disponible).\n\n¿Te interesa alguna de estas?';
+    const u = (t) => ({ herramienta: 'buscar_piezas', argumentos: { texto: t }, piezas: [{}] });
+    expect(soloLaPieza(l, [u('banda de freno platina 125')])).toBe('Tengo esta: BANDA DELANTERA PLATINA 125 BAJAJ ORG a RD$ 330 (disponible). ¿Es la que buscas?');
+    expect(soloLaPieza(l, [u('bandas freno'), u('banda platina')])).toContain('Tengo esta: BANDA');
+    expect(soloLaPieza(l, [u('banda de freno'), u('gomita')])).toBe(l);
+    expect(soloLaPieza(l, [u('zapata')])).toContain('3. TUERCA');
+    expect(soloLaPieza(l, [u('zapata')])).not.toContain('GOMITA');
+    expect(soloLaPieza(l, [])).toBe(l);
   });
   it('pide cómo llegar', () => {
     for (const x of ['pasare por la tienda, mandame la ubicacion', '¿Dónde están?', 'a qué hora cierran', 'cómo llego']) expect([x, pideLlegar(x)]).toEqual([x, true]);
