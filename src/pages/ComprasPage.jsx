@@ -20,6 +20,7 @@ import CompraDetalles from '@/components/compras/CompraDetalles';
 import CompraFooter from '@/components/compras/CompraFooter';
 import SuplidorSearchModal from '@/components/compras/SuplidorSearchModal';
 import { getCurrentDateInTimeZone, formatDateForSupabase } from '@/lib/dateUtils';
+import { fechaFacturaLeida } from '@/lib/fechaFacturaLeida';
 import InvoiceUploadModal from '@/components/compras/InvoiceUploadModal';
 import ProductFormModal from '@/components/products/ProductFormModal';
 import SuplidorFormModal from '@/components/catalogo/SuplidorFormModal';
@@ -104,6 +105,8 @@ const ComprasPage = () => {
   const [selectedSuplidorToEdit, setSelectedSuplidorToEdit] = useState(null);
   const [activeLineId, setActiveLineId] = useState(null);
   const [ocrData, setOcrData] = useState(null);
+  // Por qué la fecha de la foto no se puso sola (regla: hoy o hasta 7 días atrás).
+  const [fechaPorPoner, setFechaPorPoner] = useState(null);
 
   const initialState = {
     numero: '',
@@ -234,6 +237,7 @@ const ComprasPage = () => {
 
   const resetForm = useCallback(async () => {
     setCompra(initialState);
+    setFechaPorPoner(null);
     setDetalles([]);
     setCurrentDetalle(initialDetalleState);
     setEditingDetalleIndex(null);
@@ -1004,13 +1008,16 @@ const ComprasPage = () => {
     // Solo actualizamos datos de encabezado de la factura
 
     // 2. Mapear Datos de Encabezado
+    const fechaLeida = fechaFacturaLeida(invoice.date, getCurrentDateInTimeZone());
+    // Editando una compra ya grabada, su fecha no se borra: la puso una persona.
+    setFechaPorPoner(fechaLeida.manual && !isEditMode ? fechaLeida.motivo : null);
     setCompra(prev => ({
       ...prev,
       // No reemplazamos 'numero' para mantener el orden del sistema
       ncf: invoice.ncf || prev.ncf,
       referencia: invoice.invoice_number || invoice.reference || prev.referencia, // Factura subida va a referencia
       // Añadimos T12:00:00 para evitar que el ajuste de zona horaria retrase la fecha un día
-      fecha: invoice.date ? new Date(`${invoice.date}T12:00:00`) : prev.fecha,
+      fecha: fechaLeida.usar || (fechaLeida.manual && !isEditMode ? null : prev.fecha),
     }));
 
     // Descuento general al pie de la factura, en fracción. Se pide en
@@ -1317,6 +1324,17 @@ const ComprasPage = () => {
         title: "Datos incompletos", 
         description: "Debe seleccionar un suplidor, añadir al menos un producto y especificar la Referencia (No. Factura)." 
       });
+      return;
+    }
+
+    if (!compra.fecha || Number.isNaN(new Date(compra.fecha).getTime())) {
+      toast({
+        variant: "destructive",
+        title: "Pon la fecha de la factura",
+        description: `${fechaPorPoner ? `${fechaPorPoner}. ` : ''}Escríbela a mano, como dice la factura, antes de grabar.`,
+        duration: 9000,
+      });
+      document.getElementById('fecha')?.focus();
       return;
     }
 
@@ -2202,6 +2220,7 @@ const ComprasPage = () => {
             <CompraHeader
               compra={compra}
               setCompra={setCompra}
+              avisoFecha={compra.fecha ? null : fechaPorPoner}
               proveedores={proveedores}
               almacenes={almacenes}
               onOpenSuplidorSearch={() => setIsSuplidorModalOpen(true)}

@@ -71,7 +71,10 @@ const CompraFooter = ({
   const addMonthsISO = (iso, m) => { const d = new Date(`${iso}T00:00:00`); d.setMonth(d.getMonth() + m); return toISO(d); };
   const addDaysISO = (iso, days) => { const d = new Date(`${iso}T00:00:00`); d.setDate(d.getDate() + days); return toISO(d); };
 
+  // Sin la fecha de la factura no se calculan vencimientos (saldrían desde hoy).
+  const sinFecha = !compra?.fecha;
   const generarPagares = () => {
+    if (sinFecha) return;
     const n = Math.max(2, parseInt(financiamiento.num_cuotas, 10) || 2);
     const total = Number(totals.total) || 0;
     if (total <= 0) return;
@@ -89,6 +92,7 @@ const CompraFooter = ({
   };
 
   const toggleFinanciar = (checked) => {
+    if (checked && sinFecha) return;
     setFinanciamiento((f) => ({ ...f, activo: !!checked, fecha_primera: f.fecha_primera || addMonthsISO(baseFechaISO(), 1) }));
     if (checked) setActiveTab('financiamiento');
   };
@@ -328,7 +332,7 @@ const CompraFooter = ({
                         </div>
 
                         <div className="flex items-center gap-3">
-                          <Button onClick={generarPagares} className="h-8 text-xs bg-morla-blue text-white hover:bg-morla-blue/90">
+                          <Button onClick={generarPagares} disabled={sinFecha} title={sinFecha ? 'Pon primero la fecha de la factura' : undefined} className="h-8 text-xs bg-morla-blue text-white hover:bg-morla-blue/90">
                             Generar {financiamiento.num_cuotas || 0} pagarés
                           </Button>
                           <span className="text-[11px] text-gray-500">
