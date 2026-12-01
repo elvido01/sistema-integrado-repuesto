@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, limpiarRespuesta, pendientesDelCliente, repite, soloPregunta, traeFoto, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, repite, soloPregunta, traeFoto, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -96,6 +96,24 @@ describe('antes de decir que no hay', () => {
     expect(buscoBastante([{ herramienta: 'buscar_piezas', piezas: [] }])).toBe(false);
     expect(buscoBastante([{ herramienta: 'buscar_piezas', piezas: [] }, { herramienta: 'buscar_piezas', piezas: [] }])).toBe(true);
     expect(buscoBastante([{ herramienta: 'buscar_piezas', error: 'x' }])).toBe(false);
+  });
+});
+
+describe('lo de ahora', () => {
+  it('la foto de hace horas no se mezcla (documento de la Navi + careta)', () => {
+    const f = [{ url: 'careta', cuando: '2026-12-01T14:56:02+00:00' }, { url: 'documento', cuando: '2026-12-01T01:00:00+00:00' }];
+    expect(fotosDeAhora(f).map((x) => x.url)).toEqual(['careta']);
+    expect(fotosDeAhora([f[0], { url: 'b', cuando: '2026-12-01T14:50:00+00:00' }])).toHaveLength(2);
+    expect(fotosDeAhora([{ url: 'x' }])).toHaveLength(1);
+  });
+  it('lo ilegible y lo de ayer no cuentan como pregunta', () => {
+    expect(esIlegible('[Unsupported message]')).toBe(true);
+    expect(esIlegible('mensaje')).toBe(false);
+    expect(pendientesDelCliente([
+      { quien: 'cliente', texto: 'de ayer', cuando: '2026-11-30T14:00:00Z' },
+      { quien: 'cliente', texto: '[Unsupported message]', cuando: '2026-12-01T14:54:00Z' },
+      { quien: 'cliente', texto: 'necesito esto', cuando: '2026-12-01T14:56:00Z' },
+    ])).toEqual(['necesito esto']);
   });
 });
 

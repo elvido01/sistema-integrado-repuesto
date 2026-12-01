@@ -31,7 +31,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, esAutomatico, limpiarRespuesta, pendientesDelCliente, repite, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, esAutomatico, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, repite, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -125,6 +125,7 @@ Deno.serve(async (req: Request) => {
     // (30/11/2026) Las fotos de WhatsApp por Zernio piden su llave: el modelo no
     // podía bajarlas (401) y el agente se caía. Se bajan aquí; la que no se
     // pueda se quita y se le dice al modelo que no la ve.
+    ctx.fotos = fotosDeAhora(ctx.fotos);
     const fotosRecibidas = (Array.isArray(ctx.fotos) ? ctx.fotos : []).length;
     ctx.fotos = await fotosListas(ctx.fotos);
     ctx.fotos_perdidas = fotosRecibidas - ctx.fotos.length; // no se pudieron abrir
@@ -173,6 +174,11 @@ Deno.serve(async (req: Request) => {
     const conFoto = fotoPendiente || fotosRecibidas > 0;
     ctx.fotos_pendientes = pendientes.filter((t: string) => traeFoto([t])).length;
 
+    // Primero se MIRA la foto con el modelo fuerte: con el chico y a baja calidad,
+    // ante una careta de Bajaj escribió "no distingo bien, parece del Navi".
+    if (fotoPendiente && ctx.fotos.length) {
+      ctx.foto_vista = await mirarFoto(ctx.fotos, apiKey).catch((e) => { console.warn('[hermes-sugerir] mirar', e?.message || e); return null; });
+    }
     const borrador = await redactar(ctx, apiKey, mcpUrl, token);
     const { usadas, modelo } = borrador;
     // (28/11/2026) Regla 16 a la fuerza: precios SIN centavos. El modelo la
@@ -268,6 +274,28 @@ export function sinCentavos(t: string) {
   });
 }
 
+// Qué se ve en la foto, dicho por el modelo fuerte (para buscar la pieza correcta).
+async function mirarFoto(fotos: any[], apiKey: string) {
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model: MODELO_FOTO, temperature: 0, max_tokens: 150,
+      response_format: { type: 'json_schema', json_schema: { name: 'vista', strict: true, schema: {
+        type: 'object', additionalProperties: false, required: ['es_pieza', 'pieza', 'texto', 'moto'],
+        properties: { es_pieza: { type: 'boolean' }, pieza: { type: 'string' }, texto: { type: 'string' }, moto: { type: 'string' } } } } },
+      messages: [
+        { role: 'system', content: 'Eres experto en repuestos de motocicletas en República Dominicana. Di qué pieza se ve: nombre corto dominicano y color ("careta negra", "banda de freno trasera", "farol delantero"). texto: lo que se LEE en la pieza o el empaque (marca, código), o vacío. moto: solo si se lee o se reconoce sin duda la marca y modelo; si no, vacío. es_pieza: false si es un documento, una pantalla, una persona o la moto completa. No adivines.' },
+        { role: 'user', content: fotos.slice(0, 2).map((x: any) => ({ type: 'image_url', image_url: { url: x.url, detail: 'high' } })) },
+      ],
+    }),
+  });
+  if (!r.ok) throw new Error(`OpenAI ${r.status}`);
+  const d = JSON.parse((await r.json())?.choices?.[0]?.message?.content || '{}');
+  const t = (x: any, n: number) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  return { es_pieza: d.es_pieza === true, pieza: t(d.pieza, 60), texto: t(d.texto, 80), moto: t(d.moto, 40) };
+}
+
 // ¿La pieza de la foto es la que dice la respuesta? Modelo más fuerte y estricto:
 // ante la duda, no. Si la respuesta solo PREGUNTA (¿de qué moto es?), no hay riesgo.
 const MODELO_FOTO = 'gpt-4o';
@@ -287,13 +315,14 @@ async function verificarFoto(ctx: any, respuesta: string, usadas: any[], apiKey:
     body: JSON.stringify({
       model: MODELO_FOTO, temperature: 0, max_tokens: 200,
       response_format: { type: 'json_schema', json_schema: { name: 'foto', strict: true, schema: {
-        type: 'object', additionalProperties: false, required: ['pieza_en_foto', 'moto_segura', 'coincide', 'certeza', 'motivo'],
-        properties: { pieza_en_foto: { type: 'string' }, moto_segura: { type: 'boolean' }, coincide: { type: 'boolean' },
+        type: 'object', additionalProperties: false, required: ['es_pieza', 'pieza_en_foto', 'moto_segura', 'coincide', 'certeza', 'motivo'],
+        properties: { es_pieza: { type: 'boolean' }, pieza_en_foto: { type: 'string' }, moto_segura: { type: 'boolean' }, coincide: { type: 'boolean' },
           certeza: { type: 'string', enum: ['alta', 'media', 'baja'] }, motivo: { type: 'string' } } } } },
       messages: [
         { role: 'system', content: [
           'Eres experto en repuestos de motocicletas. Un vendedor de IA contestó a un cliente que mandó una foto. Di si la respuesta habla de LA MISMA pieza de la foto.',
-          'pieza_en_foto: qué pieza se ve. Si hay varias o no se distingue, dilo.',
+          'es_pieza: true solo si en la foto se ve claramente UNA pieza de motocicleta (no un documento, una pantalla, una persona ni la moto completa).',
+          'pieza_en_foto: nombre corto de la pieza como se le dice en República Dominicana, sin la moto ("careta negra", "cloche trasero"). Si no se distingue, vacío.',
           'moto_segura: true solo si el modelo de la moto lo dijo el cliente en el chat o se lee claro en la foto (etiqueta, empaque, logo con modelo).',
           'coincide: true solo si es el mismo tipo de pieza, para esa misma moto, y la pieza de la respuesta está en la LISTA. Una pieza parecida o de otro modelo: false.',
           'Si las fotos son de piezas DISTINTAS, la respuesta tiene que ser de la de lo último que pide el chat; si no está claro, coincide: false.',
@@ -308,7 +337,12 @@ async function verificarFoto(ctx: any, respuesta: string, usadas: any[], apiKey:
   });
   if (!r.ok) throw new Error(`OpenAI ${r.status}`);
   const d = JSON.parse((await r.json())?.choices?.[0]?.message?.content || '{}');
-  return { ok: d.coincide === true && d.moto_segura === true && d.certeza === 'alta', pieza: String(d.pieza_en_foto || '').slice(0, 120), motivo: String(d.motivo || '').slice(0, 200) };
+  // Se ve la pieza pero no se sabe la moto: en vez de callarse, se pregunta.
+  const pieza = String(d.pieza_en_foto || '').replace(/[^\p{L}\p{N} /-]/gu, '').trim().toLowerCase().slice(0, 40);
+  const ok = d.coincide === true && d.moto_segura === true && d.certeza === 'alta';
+  const pregunta = !ok && d.es_pieza === true && d.moto_segura !== true && d.certeza !== 'baja' && pieza
+    ? `En la foto veo ${pieza}. ¿De qué marca y modelo es la moto?` : null;
+  return { ok, pregunta, pieza: String(d.pieza_en_foto || '').slice(0, 120), motivo: String(d.motivo || '').slice(0, 200) };
 }
 
 const MAX_FOTO = 5 * 1024 * 1024;
@@ -519,6 +553,11 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
       '   antes de preguntar nada: para eso la mando, porque no sabe como se',
       '   llama. Buscala con las herramientas usando el nombre que le des TU,',
       '   no el que escribio el.',
+      ...(ctx.foto_vista ? [
+        `   UN EXPERTO YA LA MIRO: ${ctx.foto_vista.es_pieza ? ctx.foto_vista.pieza : 'no se ve una pieza de moto'}${ctx.foto_vista.texto ? `; se lee: ${ctx.foto_vista.texto}` : ''}${ctx.foto_vista.moto ? `; moto: ${ctx.foto_vista.moto}` : '; la moto NO se sabe por la foto'}. Guiate por eso.`,
+        '   Si la moto no se sabe ni por la foto ni por el chat de HOY, pregunta la marca y el',
+        '   modelo; no la adivines ni uses la moto de otra consulta.',
+      ] : []),
       '   Si de la foto no se distingue, dilo asi: "en la foto no distingo bien",',
       '   y pide otra o el modelo. Nunca finjas que la viste.',
     ] : ctx.hubo_foto ? [

@@ -84,12 +84,28 @@ export function repite(nueva, anterior) {
 // Lo mismo que _crm_msg_automatico en la base: no es una respuesta.
 export const esAutomatico = (t) => /^\s*(gracias por comunicarte con|gracias por tu mensaje\. en este momento|se acept[oó] la solicitud de env[ií]o de mensajes|gracias por escribirnos\. ahora estamos cerrados)/i.test(String(t || ''));
 
-/** Los mensajes del cliente que nadie ha contestado, juntos (máximo 8). */
+/** WhatsApp no dejó leerlo (encuesta, contacto, mensaje temporal…). */
+export const esIlegible = (t) => /^\s*\[?\s*unsupported message\s*\]?\s*$/i.test(String(t || ''));
+
+/** Solo las fotos de AHORA: la de hace horas es de otra cosa (un documento de una Navi
+ * se mezcló con la careta que acababa de mandar). Vienen de más nueva a más vieja. */
+export function fotosDeAhora(fotos, minutos = 30) {
+  const l = Array.isArray(fotos) ? fotos : [];
+  const t = l.map((f) => Date.parse(f?.cuando)).filter((x) => Number.isFinite(x));
+  if (t.length !== l.length || !l.length) return l;
+  const nueva = Math.max(...t);
+  return l.filter((f) => nueva - Date.parse(f.cuando) <= minutos * 60_000);
+}
+
+/** Los mensajes del cliente que nadie ha contestado, juntos (máximo 8, de las últimas 6 h). */
 export function pendientesDelCliente(historial) {
   const h = Array.isArray(historial) ? historial : [];
   const out = [];
   for (let i = h.length - 1; i >= 0 && out.length < 8; i -= 1) {
     if (h[i]?.quien !== 'cliente') break;
+    const gap = Date.parse(h[h.length - 1]?.cuando) - Date.parse(h[i]?.cuando);
+    if (Number.isFinite(gap) && gap > 6 * 3600_000) break;
+    if (esIlegible(h[i]?.texto)) continue;
     out.unshift(String(h[i]?.texto || '').trim());
   }
   return out.filter(Boolean);

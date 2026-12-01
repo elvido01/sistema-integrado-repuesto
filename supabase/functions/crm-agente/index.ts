@@ -23,7 +23,7 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
-import { diceCuantas, soloPregunta } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, esIlegible, soloPregunta } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -115,6 +115,14 @@ async function atender(conversationId: string, messageId: string) {
       return;
     }
 
+    // (01/12/2026) "[Unsupported message]": WhatsApp no dejó leer lo que mandó.
+    if (esIlegible(p.pregunta)) {
+      await cerrar({ decision: 'escalo', intencion: 'foto_o_audio', motivo: 'WhatsApp no dejó leer el mensaje: míralo en el teléfono' });
+      await avisar(admin, conversationId, p.cliente, 'WhatsApp no dejó leer lo que mandó: míralo en el teléfono');
+      await avisarCerrado(admin, conversationId, p);
+      return;
+    }
+
     const tokenHermes = await sesionDe(admin, p.hermes_user_id);
     const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
       method: 'POST',
@@ -131,6 +139,13 @@ async function atender(conversationId: string, messageId: string) {
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
       tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, charla: sug.charla || '',
     });
+    // La foto se reconoce pero falta la moto: se pregunta (una vez) en vez de callarse.
+    const pideModelo = !dec.enviar && dec.porFoto && sug.foto?.pregunta && !/de qu[eé] (marca|moto|modelo)/i.test(ultimaNuestra(sug.charla));
+    if (pideModelo) {
+      dec.enviar = true;
+      dec.motivo = 'reconoció la pieza en la foto y preguntó de qué moto es';
+      sug.sugerencia = sug.foto.pregunta;
+    }
     const base = { intencion: dec.intencion, respuesta: sug.sugerencia, herramientas: resumenHerramientas(sug.herramientas), modelo: MODELO };
 
     if (!dec.enviar) {
@@ -369,6 +384,12 @@ function detalleConsultas(herramientas: any[]) {
   return lineas.join('\n').slice(-7000) || 'ninguna';
 }
 
+// Lo último que le dijimos, sacado de la charla que devuelve hermes-sugerir.
+function ultimaNuestra(charla: string) {
+  const l = String(charla || '').split('\n').filter((x) => x.startsWith('Nosotros:'));
+  return l[l.length - 1] || '';
+}
+
 // "🎤 Audio" (o "📎 Audio") es la etiqueta de un audio que no se pudo transcribir.
 function esTranscripcion(t: unknown) {
   const x = String(t || '').trim();
@@ -451,7 +472,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   // (01/12/2026) Con foto, solo si la segunda mirada confirmó que es esa pieza.
   // Una foto de hace rato solo estorba si la respuesta es sobre una pieza.
   const sobrePieza = ['precio', 'existencia', 'pedido', 'encargo', 'duda_tecnica'].includes(intencion);
-  if ((x.huboFoto || (x.conFoto && sobrePieza)) && !x.foto?.ok) return { enviar: false, intencion, porIA: true, motivo: `mandó una foto y no es seguro que sea esa pieza${x.foto?.pieza ? ` (parece: ${x.foto.pieza})` : ''}${x.foto?.motivo ? `: ${x.foto.motivo}` : ''}`.slice(0, 300) };
+  if ((x.huboFoto || (x.conFoto && sobrePieza)) && !x.foto?.ok) return { enviar: false, intencion, porIA: true, porFoto: true, motivo: `mandó una foto y no es seguro que sea esa pieza${x.foto?.pieza ? ` (parece: ${x.foto.pieza})` : ''}${x.foto?.motivo ? `: ${x.foto.motivo}` : ''}`.slice(0, 300) };
   if (intencion === 'horario' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó el horario y la empresa no lo ha escrito en Agente IA' };
   // Envíos: sin lo que la empresa escribió, el agente no sabe si envía ni a dónde.
   if (intencion === 'envio' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó por envíos y la empresa no los ha escrito en Agente IA' };
