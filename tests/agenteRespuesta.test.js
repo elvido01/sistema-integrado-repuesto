@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, afirmaAlgo, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, limpiarRespuesta, pendientesDelCliente, repite, traeFoto, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, limpiarRespuesta, pendientesDelCliente, repite, soloPregunta, traeFoto, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -106,7 +106,8 @@ describe('fotos', () => {
     expect(traeFoto(['¿te mando una foto?'])).toBe(false);
   });
   it('una pregunta no afirma nada; un precio o un "no hay" sí', () => {
-    for (const x of ['¿De qué moto es?', 'En la foto se ve una careta, ¿de qué modelo es?']) expect(afirmaAlgo(x)).toBe(false);
-    for (const x of ['Está a RD$ 1,200', 'Sí la tengo', 'No tengo esa', 'Está agotada', 'Hay en negro']) expect(afirmaAlgo(x)).toBe(true);
+    for (const x of ['¿De qué moto es?', 'En la foto se ve una careta, ¿de qué modelo es?', 'Buenas tardes. ¿De qué moto es y de qué color la quieres?', 'Claro. Mándame otra foto más de cerca.']) expect(soloPregunta(x)).toBe(true);
+    for (const x of ['Está a RD$ 1,200', 'Sí la tengo', 'No tengo esa', 'Está agotada', 'Hay en negro', 'Sí, esa le sirve a tu CG150, ¿te la separo?', 'Esa le sirve a tu Platina, ¿te la separo?',
+      'Esa es la careta de la Platina, son 1,200 pesos', 'Las gomas cuestan 1,500', 'Están disponibles', 'Esa es la careta de la Platina. ¿La quieres?', '']) expect(soloPregunta(x)).toBe(false);
   });
 });

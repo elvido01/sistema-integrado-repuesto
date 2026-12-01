@@ -86,6 +86,11 @@ async function guardar(supabase: any, ev: any) {
   // whatsapp:name:… del espejo). Una respuesta desde el teléfono no trae al
   // cliente: se mira la conversación que ya existe con ese id de Zernio.
   if (platform === 'whatsapp') {
+    // (01/12/2026) El número de cada conversación de Zernio, para reconocer un chat
+    // privado cuando WhatsApp manda solo el id "DO.…" (los privados no se guardan).
+    if (zConvId && telefono) {
+      await supabase.from('zernio_conversacion_tel').upsert({ zernio_conversation_id: zConvId, tenant_id: cuenta.tenant_id, telefono }, { onConflict: 'tenant_id,zernio_conversation_id' }).select('telefono');
+    }
     let telPrivado = telefono || (/^\d{8,15}$/.test(participante) ? participante : null);
     let nombrePrivado = String(conv.participantName || (entrante ? (msg.sender?.name || '') : '') || '').trim() || null;
     // (01/12/2026) WhatsApp a veces no da el número (solo un id "DO.…"): el chat
@@ -95,6 +100,11 @@ async function guardar(supabase: any, ev: any) {
         .eq('tenant_id', cuenta.tenant_id).eq('platform', 'whatsapp').eq('metadata->>zernio_conversation_id', zConvId)
         .order('created_at', { ascending: true }).limit(1);
       telPrivado = telPrivado || c0?.[0]?.customer_phone || null;
+      if (!telPrivado) {
+        const { data: t0 } = await supabase.from('zernio_conversacion_tel').select('telefono')
+          .eq('tenant_id', cuenta.tenant_id).eq('zernio_conversation_id', zConvId).maybeSingle();
+        telPrivado = t0?.telefono || null;
+      }
       nombrePrivado = nombrePrivado || c0?.[0]?.customer_name || null;
     }
     const { data: esPrivado } = await supabase.rpc('_crm_chat_privado', { p_tenant: cuenta.tenant_id, p_telefono: telPrivado, p_nombre: nombrePrivado });
@@ -112,20 +122,23 @@ async function guardar(supabase: any, ev: any) {
 
   // La conversación: si ya existe (vino por Meta o por un mensaje anterior)
   // solo se le añade lo de Zernio y el nombre, si el que tenía era un número.
-  const { data: porClave } = await supabase.from('sales_conversations')
+  const { data: porClave, error: errClave } = await supabase.from('sales_conversations')
     .select('id, customer_name, customer_phone, customer_external_id, metadata')
     .eq('tenant_id', cuenta.tenant_id).eq('platform', platform).eq('external_conversation_id', claveConv)
     .maybeSingle();
   // (01/12/2026) El mismo cliente puede llegar primero con un id "DO.…" y luego con
   // su número: es la MISMA conversación de Zernio. Sin esto salía en dos chats (el
   // saludo en uno y la venta en otro).
+  // Un fallo al buscar no es "no existe": que Zernio reintente en vez de duplicar.
+  if (errClave) throw new Error(`buscar conversación: ${errClave.message}`);
   let previa = porClave;
   if (!previa && zConvId && platform === 'whatsapp') {
-    const { data: porZ } = await supabase.from('sales_conversations')
+    const { data: porZ, error: errZ } = await supabase.from('sales_conversations')
       .select('id, customer_name, customer_phone, customer_external_id, metadata')
       .eq('tenant_id', cuenta.tenant_id).eq('platform', platform)
       .eq('metadata->>zernio_conversation_id', zConvId).eq('metadata->>zernio_account_id', zernioAccountId)
       .order('created_at', { ascending: true }).limit(1);
+    if (errZ) throw new Error(`buscar por Zernio: ${errZ.message}`);
     previa = porZ?.[0] || null;
   }
   let conversacionId = previa?.id;
@@ -155,8 +168,17 @@ async function guardar(supabase: any, ev: any) {
       last_message_preview: (texto || etiquetaAdj).slice(0, 180),
       metadata: { source: 'zernio', ...metaZernio },
     }, { onConflict: 'tenant_id,platform,external_conversation_id' }).select('id').single();
-    if (error) throw new Error(`conversación: ${error.message}`);
-    conversacionId = nueva.id;
+    if (error && error.code === '23505' && zConvId) {
+      // Dos mensajes a la vez, uno con "DO.…" y otro con el número: ya la creó el otro.
+      const { data: otra } = await supabase.from('sales_conversations').select('id')
+        .eq('tenant_id', cuenta.tenant_id).eq('platform', platform).eq('metadata->>zernio_conversation_id', zConvId)
+        .order('created_at', { ascending: true }).limit(1);
+      if (!otra?.[0]) throw new Error(`conversación: ${error.message}`);
+      conversacionId = otra[0].id;
+    } else {
+      if (error) throw new Error(`conversación: ${error.message}`);
+      conversacionId = nueva.id;
+    }
   }
 
   // El mensaje, con el id de la red (el mismo que pone el webhook de Meta).
@@ -188,7 +210,8 @@ async function guardar(supabase: any, ev: any) {
     sender_type: entrante ? 'user' : 'agent',
     // Los tipos que acepta sales_messages (CHECK): un reel compartido o una
     // mención en historia entran como 'unknown' con su etiqueta.
-    message_type: adj && !texto ? ({ image: 'image', video: 'video', audio: 'audio', file: 'document', document: 'document', sticker: 'sticker' }[tipoAdj] || 'unknown') : 'text',
+    // (01/12/2026) Una foto CON texto es foto: como 'text' el agente no la veía.
+    message_type: adj && texto && tipoAdj === 'image' ? 'image' : adj && !texto ? ({ image: 'image', video: 'video', audio: 'audio', file: 'document', document: 'document', sticker: 'sticker' }[tipoAdj] || 'unknown') : 'text',
     message_text: texto || etiquetaAdj,
     media_url: adj?.url || null,
     external_message_id: idMensaje,

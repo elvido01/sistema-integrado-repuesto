@@ -31,7 +31,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, esAutomatico, limpiarRespuesta, afirmaAlgo, pendientesDelCliente, repite, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, esAutomatico, limpiarRespuesta, pendientesDelCliente, repite, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -125,7 +125,9 @@ Deno.serve(async (req: Request) => {
     // (30/11/2026) Las fotos de WhatsApp por Zernio piden su llave: el modelo no
     // podía bajarlas (401) y el agente se caía. Se bajan aquí; la que no se
     // pueda se quita y se le dice al modelo que no la ve.
+    const fotosRecibidas = (Array.isArray(ctx.fotos) ? ctx.fotos : []).length;
     ctx.fotos = await fotosListas(ctx.fotos);
+    ctx.fotos_perdidas = fotosRecibidas - ctx.fotos.length; // no se pudieron abrir
 
     // (24/11/2026) Reglas aprobadas por el dueño (hermes_lecciones, RLS por
     // empresa). Si falla la lectura, Hermes contesta igual sin ellas.
@@ -165,7 +167,11 @@ Deno.serve(async (req: Request) => {
     const nuestros = charla.filter((h: any) => h.quien !== 'cliente');
     ctx.ultimo_nuestro = nuestros.length ? String(nuestros[nuestros.length - 1].texto || '') : '';
 
+    // Mandó foto en lo que falta por contestar, o la respuesta se escribió MIRANDO una
+    // de las últimas 24 h ("¿de qué moto es?" → "Platina": la foto sigue mandando).
     const fotoPendiente = !!ctx.hubo_foto || traeFoto(pendientes);
+    const conFoto = fotoPendiente || fotosRecibidas > 0;
+    ctx.fotos_pendientes = pendientes.filter((t: string) => traeFoto([t])).length;
 
     const borrador = await redactar(ctx, apiKey, mcpUrl, token);
     const { usadas, modelo } = borrador;
@@ -213,7 +219,7 @@ Deno.serve(async (req: Request) => {
 
     // (01/12/2026) Con foto, el agente solo contesta solo si OTRA mirada confirma que
     // la pieza de la foto es la de la respuesta. Lo pide crm-agente.
-    const foto = body?.verificar_foto === true && fotoPendiente
+    const foto = body?.verificar_foto === true && conFoto
       ? await verificarFoto(ctx, texto, usadas, apiKey).catch((e) => ({ ok: false, motivo: `no se pudo revisar la foto (${String(e?.message || e).slice(0, 80)})` }))
       : null;
 
@@ -237,6 +243,7 @@ Deno.serve(async (req: Request) => {
       // La que se bajó va incrustada (pesada): a la pantalla solo van los enlaces.
       fotos: (ctx.fotos || []).filter((f: any) => !String(f?.url || '').startsWith('data:')),
       hubo_foto: fotoPendiente,
+      con_foto: conFoto,
       foto,
       // Las últimas líneas, para que el supervisor entienda "el de alante y el de atrás".
       charla: charla.slice(-8).map((h: any) => `${h.quien === 'cliente' ? 'Cliente' : 'Nosotros'}: ${String(h.texto || '').slice(0, 200)}`).join('\n'),
@@ -265,7 +272,10 @@ export function sinCentavos(t: string) {
 // ante la duda, no. Si la respuesta solo PREGUNTA (¿de qué moto es?), no hay riesgo.
 const MODELO_FOTO = 'gpt-4o';
 async function verificarFoto(ctx: any, respuesta: string, usadas: any[], apiKey: string) {
-  if (!afirmaAlgo(respuesta)) return { ok: true, motivo: 'solo pregunta' };
+  if (soloPregunta(respuesta)) return { ok: true, motivo: 'solo pregunta' };
+  // Se tiene que ver TODO lo que mandó: con una foto menos se aprobaba mirando otra.
+  if (ctx.fotos_perdidas > 0) return { ok: false, motivo: 'no se pudo abrir una foto' };
+  if (ctx.fotos_pendientes > 2) return { ok: false, motivo: 'mandó más de dos fotos' };
   const fotos = (ctx.fotos || []).filter((f: any) => typeof f?.url === 'string').slice(0, 2);
   if (!fotos.length) return { ok: false, motivo: 'no se pudo ver la foto' };
   const piezas = usadas.flatMap((u: any) => u.piezas || []).slice(0, 15)
@@ -286,6 +296,7 @@ async function verificarFoto(ctx: any, respuesta: string, usadas: any[], apiKey:
           'pieza_en_foto: qué pieza se ve. Si hay varias o no se distingue, dilo.',
           'moto_segura: true solo si el modelo de la moto lo dijo el cliente en el chat o se lee claro en la foto (etiqueta, empaque, logo con modelo).',
           'coincide: true solo si es el mismo tipo de pieza, para esa misma moto, y la pieza de la respuesta está en la LISTA. Una pieza parecida o de otro modelo: false.',
+          'Si las fotos son de piezas DISTINTAS, la respuesta tiene que ser de la de lo último que pide el chat; si no está claro, coincide: false.',
           'certeza: "alta" solo si no tienes dudas. Una foto oscura, de lejos, de la moto completa, o de una pieza que se parece entre modelos: "media" o "baja".',
         ].join('\n') },
         { role: 'user', content: [

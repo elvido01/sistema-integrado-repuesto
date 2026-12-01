@@ -98,8 +98,15 @@ export function pendientesDelCliente(historial) {
 /** ¿Lo que falta por contestar trae una foto? ("[mandó una foto]" o "📎 Imagen") */
 export const traeFoto = (pendientes) => (Array.isArray(pendientes) ? pendientes : []).some((t) => /^\[mand[oó] una foto\]$|^📎 imagen$/iu.test(String(t || '').trim()));
 
-/** Afirma precio o existencia (no es solo una pregunta). */
-export const afirmaAlgo = (t) => /RD\s*\$|\$\s*\d|\b(?:tengo|tenemos|hay|s[ií] la|s[ií] lo|disponible|cuesta|vale|sale en|est[aá] a)\b|agotad/i.test(String(t || ''));
+// Al revés de una lista de "palabras peligrosas": se da por segura SOLO la respuesta
+// que es pura pregunta (o un saludo), sin números ni nada que afirme.
+const CORTESIA = /^(?:¡?hola|buen[oa]s(?: tardes| d[ií]as| noches)?|claro(?: que s[ií])?|ok(?:ey)?|perfecto|con gusto|gracias|m[aá]ndame (?:una|otra) foto[^?]*)[.,!\s]*$/i;
+const COMPROMETE = /\d|\$|\bRD\b|sirve|separ|consig|guard|cuesta|cuestan|vale|valen|precio|pesos|disponib|agotad|\b(?:tengo|tenemos|hay|queda|quedan)\b|\bes (?:la|el|un|una)\b.*\bde (?:la|el|tu)\b/i;
+export const soloPregunta = (t) => {
+  const s = String(t || '').trim();
+  if (!s || COMPROMETE.test(s)) return false;
+  return s.split(/(?<=[.!?])\s+|\n+/).map((f) => f.trim()).filter(Boolean).every((f) => f.endsWith('?') || CORTESIA.test(f));
+};
 
 /** Dice que no hay. */
 export const diceQueNoHay = (t) => /\bno\s+(?:la|lo|las|los|me|nos)?\s*(?:tengo|tenemos|hay|queda[n]?|aparece[n]?|encuentro|contamos)\b|agotad/i.test(String(t || ''));

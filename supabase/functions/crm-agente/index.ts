@@ -23,7 +23,7 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
-import { afirmaAlgo, diceCuantas } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, soloPregunta } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -129,7 +129,7 @@ async function atender(conversationId: string, messageId: string) {
     const dec = sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
-      tienda, encargos, foto: sug.foto || null, charla: sug.charla || '',
+      tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, charla: sug.charla || '',
     });
     const base = { intencion: dec.intencion, respuesta: sug.sugerencia, herramientas: resumenHerramientas(sug.herramientas), modelo: MODELO };
 
@@ -375,7 +375,7 @@ function esTranscripcion(t: unknown) {
   return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
 }
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; foto?: any; charla?: string }) {
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; foto?: any; conFoto?: boolean; charla?: string }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
@@ -398,7 +398,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     // (01/12/2026) "Necesito esto para rápido", "es el plástico que necesito" y "¿el de
     // PGO sí lo tiene?" caían en "otro" y se iban a una persona: son ventas.
     '- pedido: pide, describe o aclara una PIEZA que necesita aunque no pregunte precio ni si hay ("necesito esto", "es el plástico que busco", "el de alante y el de atrás", contesta de qué moto o de qué color es).',
-    '- cierre: YA quiere comprar lo que se le ofreció: que se la separen, se la manden, la quiere, va a pasar a buscarla, pide la cuenta para pagar.',
+    '- cierre: YA quiere comprar una pieza que SÍ hay: que se la separen, la quiere, va a pasar a buscarla, pide la cuenta para pagar. Si la pieza NO hay y acepta que se la consigan es encargo. Si pregunta si se la mandan, a dónde o cuánto cuesta el envío es envio.',
     '- otro: solo si no tiene que ver con comprar piezas (algo personal, del negocio, proveedores).',
     '- moto: quiere COMPRAR una motocicleta (no una pieza): precio de una moto, inicial, cuotas, financiamiento o requisitos para sacarla. - otro.',
     'seguro = true SOLO si la respuesta contesta de verdad lo que pidió, no promete nada que la tienda no haya confirmado,',
@@ -440,19 +440,23 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   if (!r.ok) return { enviar: false, intencion: 'otro', motivo: `no se pudo revisar (OpenAI ${r.status})` };
   let d: any;
   try { d = JSON.parse((await r.json())?.choices?.[0]?.message?.content || '{}'); } catch { d = {}; }
-  const intencion = d.intencion || 'otro';
+  let intencion = d.intencion || 'otro';
+  // Aceptó algo que ya quedó pedido al suplidor: es el encargo, no una compra.
+  if (intencion === 'cierre' && (x.encargos || []).length) intencion = 'encargo';
   const motivo = String(d.motivo || '').slice(0, 300);
 
   // porIA: la intención la dijo la IA (no un freno técnico): "otro" puede ser personal.
   if (SIEMPRE_PERSONA.has(intencion)) return { enviar: false, intencion, motivo: `${etiqueta(intencion)}: lo atiende una persona` };
   if (x.modo === 'auto_limitado' && !SEGURAS_LIMITADO.has(intencion)) return { enviar: false, porIA: true, intencion, motivo: `${etiqueta(intencion)}: en modo limitado lo atiende una persona` };
   // (01/12/2026) Con foto, solo si la segunda mirada confirmó que es esa pieza.
-  if (x.modo === 'auto_limitado' && x.huboFoto && !x.foto?.ok) return { enviar: false, intencion, motivo: `mandó una foto y no es seguro que sea esa pieza${x.foto?.pieza ? ` (parece: ${x.foto.pieza})` : ''}${x.foto?.motivo ? `: ${x.foto.motivo}` : ''}`.slice(0, 300) };
+  // Una foto de hace rato solo estorba si la respuesta es sobre una pieza.
+  const sobrePieza = ['precio', 'existencia', 'pedido', 'encargo', 'duda_tecnica'].includes(intencion);
+  if ((x.huboFoto || (x.conFoto && sobrePieza)) && !x.foto?.ok) return { enviar: false, intencion, porIA: true, motivo: `mandó una foto y no es seguro que sea esa pieza${x.foto?.pieza ? ` (parece: ${x.foto.pieza})` : ''}${x.foto?.motivo ? `: ${x.foto.motivo}` : ''}`.slice(0, 300) };
   if (intencion === 'horario' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó el horario y la empresa no lo ha escrito en Agente IA' };
   // Envíos: sin lo que la empresa escribió, el agente no sabe si envía ni a dónde.
   if (intencion === 'envio' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó por envíos y la empresa no los ha escrito en Agente IA' };
   if (intencion === 'encargo' && !(x.encargos || []).length) return { enviar: false, intencion, motivo: 'aceptó un encargo que no quedó en la orden: míralo tú' };
-  if (['precio', 'existencia'].includes(intencion) || (intencion === 'pedido' && afirmaAlgo(borrador))) {
+  if (['precio', 'existencia'].includes(intencion) || (intencion === 'pedido' && !soloPregunta(borrador))) {
     const consulto = (x.herramientas || []).some((h: any) => !h.error);
     if (!consulto) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
   }
