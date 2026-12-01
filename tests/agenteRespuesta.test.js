@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloDelModelo, soloPregunta, traeFoto, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloDelModelo, soloPregunta, traeFoto, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -135,11 +135,30 @@ describe('fotos', () => {
     expect(preguntaDeFoto(null, '')).toBe(null);
   });
   const LISTA = 'Tengo varias opciones de careta para la Platina 125:\n\n1. Careta negra azul Platina 125 Bajaj a RD$ 1,658 (disponible).\n2. Careta negro/rojo Platina CBS Bajaj original a RD$ 1,591 (disponible).\n3. Careta delantera baja con foco LED GTS a RD$ 1,450 (disponible).\n\n¿Te interesa alguna de estas?';
-  it('"la 1" escoge; cantidad, cierre o número que no está, no', () => {
-    for (const x of ['la 1', 'La 1.', 'quiero la primera', 'opción 1', '1', 'ok la numero 1 por favor', 'me interesa la 1']) expect(escogeOpcion(x, LISTA)).toMatch(/^Careta negra azul/);
-    expect(escogeOpcion('la segunda', LISTA)).toMatch(/CBS/);
-    for (const x of ['dame 2', 'sepárame la 1', 'la 1 y la 2', 'la 7', 'la 125', 'paso a buscarla', '']) expect(escogeOpcion(x, LISTA)).toBe(null);
-    expect(escogeOpcion('la 1', '¿De qué modelo es la moto?')).toBe(null);
+  const CORRIDO = 'Tengo la careta negra azul para la Platina 125 a RD$ 1,658 (disponible). También tengo la careta negro/rojo Platina CBS original a RD$ 1,591 (disponible).\n\n¿Te interesa alguna de estas?';
+  const cual = (x, u) => escogeOpcion(x, u)?.pieza || null;
+  it('"la 1" o "la negra azul" escoge; cantidad, cierre, pregunta o lo que no está claro, no', () => {
+    for (const x of ['la 1', 'La 1.', 'quiero la primera', 'opción 1', '1', 'ok la numero 1 por favor', 'me interesa la 1', 'la negra azul', 'la azul por favor', 'quiero la de 1,658', 'la de RD$ 1658', 'para platina 125']) expect([x, cual(x, LISTA)]).toEqual([x, 'Careta negra azul Platina 125 Bajaj']);
+    for (const x of ['la negra azul', 'la negra', 'la primera', 'la azul', 'la de 1658']) expect([x, cual(x, CORRIDO)]).toEqual([x, 'careta negra azul para la Platina 125']);
+    for (const x of ['la segunda', 'la roja', 'la original', 'la CBS']) expect([x, cual(x, CORRIDO)]).toEqual([x, 'careta negro/rojo Platina CBS original']);
+    for (const x of ['dame 2', 'sepárame la 1', 'la 1 y la 2', 'la 7', 'la 125', 'paso a buscarla', '', 'me interesa', 'sí', 'no', 'no la negra', 'gracias', '¿la negra azul?', 'la careta', 'cuanto la azul', 'la azul de boxer', 'la negra la mandan']) expect([x, cual(x, LISTA)]).toEqual([x, null]);
+    expect(cual('la 1', '¿De qué modelo es la moto?')).toBe(null);
+  });
+  it('una sola ofrecida: "me interesa" vale; agotada o ya confirmada, no', () => {
+    const una = 'Tengo esta: Careta negra azul Platina 125 Bajaj a RD$ 1,658 (disponible). ¿Es la que buscas?';
+    for (const x of ['sí', 'me interesa', 'esa', 'ok dale']) expect([x, cual(x, una)]).toEqual([x, 'Careta negra azul Platina 125 Bajaj']);
+    expect(cual('sí', 'Está a RD$ 1,658. ¿Para cuándo la necesitas?')).toBe(null);
+    expect(cual('sí', 'El último precio de esa careta es RD$ 3,100, pero ahora no la tengo. ¿Te la consigo? ¿Te interesa?')).toBe(null);
+    const c = confirmaEscogida(escogeOpcion('la negra azul', CORRIDO), 'Hacemos envíos a todo el país');
+    expect(c).toBe('Perfecto: careta negra azul para la Platina 125, RD$ 1,658. ¿Pasas por la tienda o te hacemos el envío?');
+    expect(cual('la negra azul', c)).toBe(null);
+    expect(confirmaEscogida({ pieza: 'x', monto: '5' }, 'Abrimos de 8 a 6')).toContain('¿Cuándo pasas');
+    expect(confirmaEscogida({ pieza: 'x', monto: '5' }, 'No hacemos envíos')).toContain('¿Cuándo pasas');
+    expect(repite(c, CORRIDO)).toBe(false);
+  });
+  it('la misma lista con otra pregunta al final es repetir', () => {
+    expect(repite(CORRIDO.replace('¿Te interesa alguna de estas?', '¿Te interesa la careta negra azul?'), CORRIDO)).toBe(true);
+    expect(repite('Tengo la careta negra azul para la Platina 125 a RD$ 1,658. ¿Pasas a buscarla?', CORRIDO)).toBe(false);
   });
   it('solo las del modelo de la foto, máximo 2', () => {
     expect(soloDelModelo(LISTA, 'Platina 125')).toBe('Tengo esta: Careta negra azul Platina 125 Bajaj a RD$ 1,658 (disponible). ¿Es la que buscas?');

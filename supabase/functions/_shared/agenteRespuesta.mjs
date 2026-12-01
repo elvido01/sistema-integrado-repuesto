@@ -71,6 +71,12 @@ export function repite(nueva, anterior) {
   if (diceQueNoHay(nueva)) return false;
   const ant = String(anterior || '');
   const nue = ant.length >= 295 ? String(nueva || '').slice(0, ant.length) : String(nueva || '');
+  // La misma lista con otra pregunta al final ("¿te interesa alguna?" → "¿te interesa
+  // la negra?") es repetir: con dos o más precios se compara sin las preguntas.
+  if (ant.length < 295 && montos(nue).includes('|') && montos(nue) === montos(ant)) {
+    const sinPreguntas = (t) => [...palabras(t.replace(/¿[^?]*\?/g, ' '))].filter((x) => !RELLENO.has(x)).sort().join(' ');
+    if (sinPreguntas(nue) === sinPreguntas(ant)) return true;
+  }
   const a = palabras(nue);
   const b = palabras(ant);
   if (a.size < 6 || b.size < 6) return false;
@@ -147,18 +153,67 @@ const opciones = (t) => String(t || '').split('\n').map((l) => l.match(LINEA)).f
 const simple = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 const ORDINAL = { uno: 1, primera: 1, primero: 1, dos: 2, segunda: 2, segundo: 2, tres: 3, tercera: 3, tercero: 3 };
+
+/** Las piezas con precio que le ofrecimos, en lista o en texto corrido: [{ n, pieza, monto }]. */
+export function ofrecidas(ultimoNuestro) {
+  const t = String(ultimoNuestro || '');
+  const cortado = t.length >= 295; // el historial viene cortado a 300
+  const out = [];
+  for (const l of t.split('\n')) {
+    const num = l.match(/^\s*(\d)[.)]\s+/);
+    const linea = num ? l.slice(num[0].length) : l;
+    for (const m of linea.matchAll(/([^$]*?)(?:RD\s*)?\$\s*(\d[\d,]*)(?:\.\d{1,2})?/gi)) {
+      if (cortado && t.endsWith(m[0])) continue; // el precio pudo quedar a la mitad
+      // Lo que va después del último punto, sin "(disponible)" ni "también tengo la…".
+      const pieza = m[1].split(/[.!?:](?:\s+|$)/).pop()
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/^[\s,;-]*(?:(?:y|o|s[ií]|claro|perfecto|tambi[eé]n|adem[aá]s|te|le|lo|la|tengo|tenemos|hay|est[aá]|esta|este|otra|otro|el|los|las|una|un|en)(?=[\s,])[\s,]*)*/i, '')
+        .replace(/[\s,;-]*(?:\b(?:a|por|en|est[aá]|cuesta|vale|son|sale)\b\s*)*[\s,:;-]*$/i, '')
+        .replace(/\s+/g, ' ').trim();
+      if (pieza.length < 4 || pieza.length > 90 || !/[a-z]{3}/i.test(pieza)) continue;
+      out.push({ n: num ? Number(num[1]) : out.length + 1, pieza, monto: m[2].replace(/,+$/, '') });
+    }
+  }
+  return out;
+}
+
+const NADA = new Set('la el las los lo esa ese esta este eso de del con por favor quiero prefiero dame deme me interesa gusta quedo mejor seria entonces ok okey dale bien si claro yo una un opcion numero que es para porfa rd pesos'.split(' '));
 /**
- * "la 1", "quiero la segunda", "opción 2" después de una lista nuestra: escogió.
- * Devuelve la línea escogida, o null. "Dame 2" es cantidad; "sepárame la 1" es cierre.
+ * ¿Escogió una de las que le ofrecimos? "la 1", "la segunda", "la negra azul", "la de
+ * 1,658"; o "me interesa" / "sí" si solo había una. null si no está claro, si pregunta,
+ * si lo ofrecido no hay (eso es encargo), o si ya se le confirmó.
  */
 export function escogeOpcion(texto, ultimoNuestro) {
-  const lista = opciones(ultimoNuestro);
+  const ult = String(ultimoNuestro || '');
+  if (/\?/.test(String(texto || '')) || diceQueNoHay(ult) || /^perfecto:/i.test(ult)) return null;
+  const lista = ofrecidas(ult);
   if (!lista.length) return null;
-  const t = simple(texto).replace(/por favor|[.,!¡¿*]/g, ' ').replace(/\s+/g, ' ').trim();
-  const m = t.match(/^(?:(?:si|ok|okey|dale|bien|entonces) )*(?:(?:(?:yo )?(?:quiero|prefiero|dame|deme|me interesa|me gusta|me quedo con|mejor|seria) )?(?:la|el|opcion|la opcion|numero|la numero|el numero|#) ?)?(\d|uno|dos|tres|primer[oa]|segund[oa]|tercer[oa])$/);
-  if (!m) return null;
-  const n = ORDINAL[m[1]] || Number(m[1]);
-  return lista.find((o) => o.n === n)?.texto || null;
+  const t = simple(texto).replace(/[.,](?=\d{3}\b)/g, '').replace(/[^a-z0-9# /-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  // Por número de la lista. "Dame 2" es cantidad: hace falta "la", "opción" o el número solo.
+  const m = t.replace(/ ?por favor ?|^(?:(?:si|ok|okey|dale|bien|entonces) )+/g, '').match(/^(?:(?:(?:yo )?(?:quiero|prefiero|dame|deme|me interesa|me gusta|me quedo con|mejor|seria) )?(?:la|el|opcion|la opcion|numero|la numero|el numero|#) ?)?(\d|uno|dos|tres|primer[oa]|segund[oa]|tercer[oa])$/);
+  if (m) return lista.find((o) => o.n === (ORDINAL[m[1]] || Number(m[1]))) || null;
+  const dichas = t.split(/[ /-]+/).filter((x) => x && !NADA.has(x));
+  if (!dichas.length) {
+    // "me interesa", "sí", "esa": vale si había UNA y se le preguntó por ella.
+    return lista.length === 1 && /interesa|es la que buscas|la quieres|te gusta/i.test(ult) ? lista[0] : null;
+  }
+  const raiz = (x) => x.replace(/(?:as|os|a|o|s)$/, '');
+  const casan = (f) => lista.filter((o) => {
+    const tiene = new Set([...(simple(o.pieza).match(/[a-z]+|\d+/g) || []).map(f), o.monto.replace(/\D/g, '')]);
+    return dichas.flatMap((d) => d.match(/[a-z]+|\d+/g) || [d]).every((d) => tiene.has(f(d)));
+  });
+  // "2" o "125" sueltos no dicen cuál: hace falta una palabra o el precio.
+  if (!dichas.some((d) => /[a-z]{3}/.test(d) || lista.some((o) => o.monto.replace(/\D/g, '') === d))) return null;
+  let si = casan((x) => x);
+  if (!si.length) si = casan(raiz);
+  return si.length === 1 ? si[0] : null;
+}
+
+/** Lo que se le contesta cuando escoge. Sin artículos: no se sabe si es "la" o "el". */
+export function confirmaEscogida(o, info) {
+  const envia = /\benv[ií](?:o|a|os|as|amos|an)\b/i.test(String(info || '')) && !/\bno (?:hacemos|tenemos|se hacen) env[ií]o|\bno enviamos/i.test(String(info || ''));
+  return `Perfecto: ${o.pieza}, RD$ ${o.monto}. ${envia ? '¿Pasas por la tienda o te hacemos el envío?' : '¿Cuándo pasas por la tienda?'}`;
 }
 
 /**

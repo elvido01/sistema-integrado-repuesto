@@ -31,7 +31,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, esAutomatico, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloDelModelo, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, preguntaDeFoto, repite, soloDelModelo, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -169,7 +169,12 @@ Deno.serve(async (req: Request) => {
     ctx.ultimo_nuestro = nuestros.length ? String(nuestros[nuestros.length - 1].texto || '') : '';
 
     // (01/12/2026) "la 1" después de la lista: escogió, la venta sigue.
-    ctx.escogio = escogeOpcion(ctx.pregunta, ctx.ultimo_nuestro);
+    // La respuesta la arma el código: la IA le repitió la lista entera ("la negra azul").
+    const ultimo = nuestros[nuestros.length - 1];
+    const hace = Date.now() - Date.parse(ultimo?.cuando);
+    const reciente = !Number.isFinite(hace) || hace < 2 * 3600_000; // el precio y la existencia son de hace poco
+    ctx.escogio = !sombra && reciente && (sim || charla[charla.length - 1]?.quien === 'cliente') && !ctx.hubo_foto && !traeFoto(pendientes)
+      ? escogeOpcion(ctx.pregunta, ctx.ultimo_nuestro) : null;
 
     // Mandó foto en lo que falta por contestar, o la respuesta se escribió MIRANDO una
     // de las últimas 24 h ("¿de qué moto es?" → "Platina": la foto sigue mandando).
@@ -179,11 +184,12 @@ Deno.serve(async (req: Request) => {
 
     // Primero se MIRA la foto con el modelo fuerte: con el chico y a baja calidad,
     // ante una careta de Bajaj escribió "no distingo bien, parece del Navi".
-    if (conFoto && !sombra && ctx.fotos.length) {
+    if (conFoto && !sombra && ctx.fotos.length && !ctx.escogio) {
       ctx.foto_vista = await mirarFoto(ctx.fotos, apiKey, charla.slice(-8)).catch((e) => { console.warn('[hermes-sugerir] mirar', e?.message || e); return null; });
     }
     const preguntaFoto = fotoPendiente ? preguntaDeFoto(ctx.foto_vista, ctx.ultimo_nuestro) : null;
-    const borrador = preguntaFoto ? { texto: preguntaFoto, usadas: [], modelo: MODELO_FOTO }
+    const borrador = ctx.escogio ? { texto: confirmaEscogida(ctx.escogio, ctx.tienda?.crm_agente_info), usadas: [], modelo: 'codigo' }
+      : preguntaFoto ? { texto: preguntaFoto, usadas: [], modelo: MODELO_FOTO }
       : await redactar(ctx, apiKey, mcpUrl, token);
     const { usadas, modelo } = borrador;
     // (28/11/2026) Regla 16 a la fuerza: precios SIN centavos. El modelo la
@@ -197,7 +203,7 @@ Deno.serve(async (req: Request) => {
     if (sim) {
       // Simulación: no se guarda nada.
       const noResp = /^\s*NO_RESPONDER\s*$/i.test(texto);
-      return json({ ok: true, simulacion: true, no_responder: noResp, sugerencia: noResp ? null : texto,
+      return json({ ok: true, simulacion: true, escogio: ctx.escogio || null, no_responder: noResp, sugerencia: noResp ? null : texto,
         pregunta: ctx.pregunta, herramientas: usadas, productos: usadas.flatMap((u: any) => u.piezas || []), modelo });
     }
     if (/^\s*NO_RESPONDER\s*$/i.test(texto)) {
@@ -232,7 +238,7 @@ Deno.serve(async (req: Request) => {
 
     // (01/12/2026) Con foto, el agente solo contesta solo si OTRA mirada confirma que
     // la pieza de la foto es la de la respuesta. Lo pide crm-agente.
-    const foto = body?.verificar_foto === true && conFoto
+    const foto = body?.verificar_foto === true && conFoto && !ctx.escogio
       ? await verificarFoto(ctx, texto, usadas, apiKey).catch((e) => ({ ok: false, motivo: `no se pudo revisar la foto (${String(e?.message || e).slice(0, 80)})` }))
       : null;
 
@@ -551,7 +557,6 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   paso siguiente: "Perfecto, la careta negra azul de la Platina 125, RD$ 1,658. ¿Pasas a',
     '   buscarla o te la enviamos?". Ofrece el envio solo si la INFORMACION DE LA TIENDA dice que se',
     '   envia; si no: "¿Cuando pasas a buscarla?". No digas que quedo separada. Manda sobre la 18.',
-    ...(ctx.escogio ? [`   AHORA ESCOGIO: ${ctx.escogio}. Verifica con buscar_piezas que hay y cuanto vale.`] : []),
     // (30/11/2026) Lo que este cliente ya encargó por el chat (solicitudes abiertas).
     ...(Array.isArray(ctx.encargos) && ctx.encargos.length ? [
       `22. ESTE CLIENTE YA TIENE PEDIDO (quedo registrado): ${ctx.encargos.map((e: any) => e.producto_texto).join('; ')}.`,

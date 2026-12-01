@@ -29,6 +29,7 @@ const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const MODELO = 'gpt-4o-mini';
+const ESCOGIO = { enviar: true, intencion: 'escoge', motivo: 'escogió una de las que se le ofrecieron: se le confirmó y se le preguntó cómo la recibe' };
 const ESPERA_MS = 20_000; // (01/12) eran 12: contestaba a medio escribir
 
 // Lo que el modo limitado contesta solo. Todo lo demás va a una persona.
@@ -135,10 +136,11 @@ async function atender(conversationId: string, messageId: string) {
 
     const tienda = await datosTienda(admin, p.tenant_id);
     // La pregunta de la foto la arma el código (no promete nada): no pasa por la IA.
-    const dec = sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
+    // Tampoco la confirmación de lo que escogió: repite la pieza y el precio que ya se le dio.
+    const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
-      tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, escogio: !!sug.escogio, charla: sug.charla || '',
+      tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, charla: sug.charla || '',
     });
     // La foto se reconoce pero falta la moto: se pregunta (una vez) en vez de callarse.
     const pideModelo = !dec.enviar && dec.porFoto && sug.foto?.pregunta && !/de qu[eé] (marca|moto|modelo)/i.test(ultimaNuestra(sug.charla));
@@ -328,7 +330,7 @@ async function simular(token: string, s: any) {
 
   const { data: tenantActivo } = await usuario.rpc('get_user_tenant');
   const tienda = tenantActivo ? await datosTienda(createClient(URL_BASE, SERVICE, { auth: { persistSession: false } }), tenantActivo) : '';
-  const dec = await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda });
+  const dec = sug.escogio ? ESCOGIO : await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda });
   return json({
     ok: true, modo, respuesta: sug.sugerencia, decision: dec.enviar ? 'respondio' : 'escalo',
     intencion: dec.intencion, motivo: dec.motivo, productos: (sug.productos || []).slice(0, 6),
@@ -397,7 +399,7 @@ function esTranscripcion(t: unknown) {
   return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
 }
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; foto?: any; conFoto?: boolean; escogio?: boolean; charla?: string }) {
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; foto?: any; conFoto?: boolean; charla?: string }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
@@ -469,8 +471,6 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   let intencion = d.intencion || 'otro';
   // Aceptó algo que ya quedó pedido al suplidor: es el encargo, no una compra.
   if (intencion === 'cierre' && (x.encargos || []).length) intencion = 'encargo';
-  // "la 1" a secas lo reconoce el código: escogió, no es el cierre.
-  if (x.escogio && intencion !== 'encargo') intencion = 'escoge';
   const motivo = String(d.motivo || '').slice(0, 300);
 
   // porIA: la intención la dijo la IA (no un freno técnico): "otro" puede ser personal.
