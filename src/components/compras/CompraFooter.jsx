@@ -88,12 +88,13 @@ const CompraFooter = ({
       const fecha = financiamiento.frecuencia === 'quincenal' ? addDaysISO(fecha1, 15 * i) : addMonthsISO(fecha1, i);
       cuotas.push({ n: i + 1, fecha, monto });
     }
-    setFinanciamiento((f) => ({ ...f, fecha_primera: fecha1, cuotas }));
+    setFinanciamiento((f) => ({ ...f, cuotas }));
   };
 
   const toggleFinanciar = (checked) => {
     if (checked && sinFecha) return;
-    setFinanciamiento((f) => ({ ...f, activo: !!checked, fecha_primera: f.fecha_primera || addMonthsISO(baseFechaISO(), 1) }));
+    // fecha_primera solo guarda lo que la persona escogió; si no, sale de la fecha de la factura.
+    setFinanciamiento((f) => ({ ...f, activo: !!checked }));
     if (checked) setActiveTab('financiamiento');
   };
 
@@ -290,10 +291,11 @@ const CompraFooter = ({
                         id="fin-activo"
                         checked={financiamiento.activo}
                         onCheckedChange={toggleFinanciar}
+                        disabled={sinFecha && !financiamiento.activo}
                         className="h-5 w-5 border-2 border-gray-300 data-[state=checked]:bg-morla-blue data-[state=checked]:border-morla-blue"
                       />
                       <Label htmlFor="fin-activo" className="text-[11px] font-black text-gray-700 uppercase cursor-pointer">
-                        Financiar esta compra en pagarés ({moneda})
+                        Financiar esta compra en pagarés ({moneda}){sinFecha ? ' — pon primero la fecha de la factura' : ''}
                       </Label>
                     </div>
 
@@ -324,7 +326,7 @@ const CompraFooter = ({
                             <Label className="text-[10px] font-bold text-gray-500 uppercase">1er vencimiento</Label>
                             <Input
                               type="date"
-                              value={financiamiento.fecha_primera}
+                              value={financiamiento.fecha_primera || (sinFecha ? '' : addMonthsISO(baseFechaISO(), 1))}
                               onChange={e => setFinanciamiento(f => ({ ...f, fecha_primera: e.target.value }))}
                               className="h-8 text-xs"
                             />

@@ -40,7 +40,7 @@ const Caja = ({ titulo, className = '', children }) => (
   </fieldset>
 );
 
-const CompraHeader = ({ compra, setCompra, avisoFecha = null, proveedores, almacenes, onOpenSuplidorSearch, onEditSuplidor }) => {
+const CompraHeader = ({ compra, setCompra, avisoFecha = null, onFechaEscrita, proveedores, almacenes, onOpenSuplidorSearch, onEditSuplidor }) => {
   const selectedProveedor = proveedores.find(p => p.id === compra.suplidor_id);
   const conRetencionIsr = Number(compra.isr_retenido_pct) > 0;
   const telefonos = [selectedProveedor?.telefono, selectedProveedor?.celular].filter(Boolean).join(' · ');
@@ -111,7 +111,9 @@ const CompraHeader = ({ compra, setCompra, avisoFecha = null, proveedores, almac
       <Caja titulo="Detalles de la compra" className="lg:order-1">
         {avisoFecha && (
           <div role="alert" className="mb-1.5 rounded border border-red-300 bg-red-50 px-2 py-1 text-xs font-semibold text-red-800">
-            {avisoFecha}. El sistema solo pone fechas de hasta 7 días atrás: mira la factura y <u>escribe la fecha a mano</u>.
+            {compra.fecha
+              ? <>{avisoFecha}, y aquí hay otra. No se cambió: revisa cuál es la buena.</>
+              : <>{avisoFecha}. El sistema solo pone fechas de hasta 7 días atrás: mira la factura y <u>escribe la fecha a mano</u>.</>}
           </div>
         )}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-1.5 items-end">
@@ -123,14 +125,19 @@ const CompraHeader = ({ compra, setCompra, avisoFecha = null, proveedores, almac
               type="date"
               id="fecha"
               value={compra.fecha ? format(compra.fecha, 'yyyy-MM-dd') : ''}
-              className={`h-8 text-xs ${compra.fecha ? '' : 'border-2 border-red-500 bg-red-50'}`}
+              className={`h-8 text-xs ${compra.fecha && compra.fecha.getFullYear?.() >= 2000 ? '' : 'border-2 border-red-500 bg-red-50'}`}
               onChange={e => {
                 if (!e.target.value) {
+                  onFechaEscrita?.(false);
                   setCompra({ ...compra, fecha: null });
                   return;
                 }
                 const [y, m, d] = e.target.value.split('-').map(Number);
-                setCompra({ ...compra, fecha: new Date(y, m - 1, d, 12, 0, 0) });
+                // new Date(26, …) es 1926: con setFullYear se puede teclear el año número por número.
+                const f = new Date(2000, m - 1, d, 12, 0, 0);
+                f.setFullYear(y, m - 1, d);
+                onFechaEscrita?.(true);
+                setCompra({ ...compra, fecha: f });
               }}
             />
           </Campo>

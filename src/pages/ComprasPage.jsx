@@ -20,7 +20,7 @@ import CompraDetalles from '@/components/compras/CompraDetalles';
 import CompraFooter from '@/components/compras/CompraFooter';
 import SuplidorSearchModal from '@/components/compras/SuplidorSearchModal';
 import { getCurrentDateInTimeZone, formatDateForSupabase } from '@/lib/dateUtils';
-import { fechaFacturaLeida } from '@/lib/fechaFacturaLeida';
+import { fechaTrasLeer, revisarFechaCompra } from '@/lib/fechaFacturaLeida';
 import InvoiceUploadModal from '@/components/compras/InvoiceUploadModal';
 import ProductFormModal from '@/components/products/ProductFormModal';
 import SuplidorFormModal from '@/components/catalogo/SuplidorFormModal';
@@ -107,6 +107,8 @@ const ComprasPage = () => {
   const [ocrData, setOcrData] = useState(null);
   // Por qué la fecha de la foto no se puso sola (regla: hoy o hasta 7 días atrás).
   const [fechaPorPoner, setFechaPorPoner] = useState(null);
+  const fechaEscritaRef = useRef(false); // la tecleó la persona: una foto no la cambia
+  const fechaDeFotoRef = useRef(false);
 
   const initialState = {
     numero: '',
@@ -236,8 +238,12 @@ const ComprasPage = () => {
   }), []);
 
   const resetForm = useCallback(async () => {
-    setCompra(initialState);
+    // initialState es el del render en que se creó: la fecha se pide de nuevo (pestaña abierta días).
+    setCompra({ ...initialState, fecha: getCurrentDateInTimeZone() });
     setFechaPorPoner(null);
+    fechaEscritaRef.current = false;
+    fechaDeFotoRef.current = false;
+    setOcrData(null); // la foto de esta compra no se graba en la siguiente
     setDetalles([]);
     setCurrentDetalle(initialDetalleState);
     setEditingDetalleIndex(null);
@@ -309,7 +315,7 @@ const ComprasPage = () => {
         // T12:00:00 a proposito: new Date('2026-07-22') se lee como medianoche
         // UTC y en Santo Domingo (UTC-4) cae el dia 21. Al guardar se grababa
         // corrido, asi que cada edicion retrocedia la fecha un dia.
-        fecha: new Date(`${String(filaDetalle.fecha).slice(0, 10)}T12:00:00`),
+        fecha: filaDetalle.fecha ? new Date(`${String(filaDetalle.fecha).slice(0, 10)}T12:00:00`) : null,
         ncf: filaDetalle.ncf || '',
         ncf_modificado: filaDetalle.ncf_modificado || '',
         isr_retenido_pct: Number(filaDetalle.isr_retenido_pct) || 0,
@@ -1008,16 +1014,21 @@ const ComprasPage = () => {
     // Solo actualizamos datos de encabezado de la factura
 
     // 2. Mapear Datos de Encabezado
-    const fechaLeida = fechaFacturaLeida(invoice.date, getCurrentDateInTimeZone());
-    // Editando una compra ya grabada, su fecha no se borra: la puso una persona.
-    setFechaPorPoner(fechaLeida.manual && !isEditMode ? fechaLeida.motivo : null);
+    const nuevaFecha = fechaTrasLeer({
+      leida: invoice.date, hoy: getCurrentDateInTimeZone(), actual: compra.fecha, editando: isEditMode,
+      escrita: fechaEscritaRef.current, deFoto: fechaDeFotoRef.current, motivoAnterior: fechaPorPoner,
+    });
+    setFechaPorPoner(nuevaFecha.motivo);
+    fechaDeFotoRef.current = !!nuevaFecha.deFoto;
+    // Los pagarés ya generados salían de la fecha anterior.
+    if (!isEditMode && nuevaFecha.fecha !== compra.fecha) setFinanciamiento((f) => (f.cuotas?.length ? { ...f, fecha_primera: '', cuotas: [] } : f));
     setCompra(prev => ({
       ...prev,
       // No reemplazamos 'numero' para mantener el orden del sistema
       ncf: invoice.ncf || prev.ncf,
       referencia: invoice.invoice_number || invoice.reference || prev.referencia, // Factura subida va a referencia
       // Añadimos T12:00:00 para evitar que el ajuste de zona horaria retrase la fecha un día
-      fecha: fechaLeida.usar || (fechaLeida.manual && !isEditMode ? null : prev.fecha),
+      fecha: nuevaFecha.fecha,
     }));
 
     // Descuento general al pie de la factura, en fracción. Se pide en
@@ -1327,13 +1338,18 @@ const ComprasPage = () => {
       return;
     }
 
-    if (!compra.fecha || Number.isNaN(new Date(compra.fecha).getTime())) {
+    const revFecha = revisarFechaCompra(compra.fecha, getCurrentDateInTimeZone());
+    if (revFecha.error) {
       toast({
         variant: "destructive",
         title: "Pon la fecha de la factura",
-        description: `${fechaPorPoner ? `${fechaPorPoner}. ` : ''}Escríbela a mano, como dice la factura, antes de grabar.`,
+        description: `${fechaPorPoner && !compra.fecha ? `${fechaPorPoner}. ` : ''}${revFecha.error}`,
         duration: 9000,
       });
+      document.getElementById('fecha')?.focus();
+      return;
+    }
+    if (revFecha.confirmar && !isEditMode && !window.confirm(revFecha.confirmar)) {
       document.getElementById('fecha')?.focus();
       return;
     }
@@ -2220,7 +2236,8 @@ const ComprasPage = () => {
             <CompraHeader
               compra={compra}
               setCompra={setCompra}
-              avisoFecha={compra.fecha ? null : fechaPorPoner}
+              avisoFecha={fechaPorPoner}
+              onFechaEscrita={(escrita) => { fechaEscritaRef.current = escrita; if (escrita) setFechaPorPoner(null); }}
               proveedores={proveedores}
               almacenes={almacenes}
               onOpenSuplidorSearch={() => setIsSuplidorModalOpen(true)}
