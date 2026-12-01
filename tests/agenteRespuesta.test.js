@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, limpiarRespuesta, pendientesDelCliente, repite, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, afirmaAlgo, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, limpiarRespuesta, pendientesDelCliente, repite, traeFoto, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -96,5 +96,17 @@ describe('antes de decir que no hay', () => {
     expect(buscoBastante([{ herramienta: 'buscar_piezas', piezas: [] }])).toBe(false);
     expect(buscoBastante([{ herramienta: 'buscar_piezas', piezas: [] }, { herramienta: 'buscar_piezas', piezas: [] }])).toBe(true);
     expect(buscoBastante([{ herramienta: 'buscar_piezas', error: 'x' }])).toBe(false);
+  });
+});
+
+describe('fotos', () => {
+  it('reconoce la foto pendiente aunque después escriba', () => {
+    expect(traeFoto(['📎 Imagen', 'Necesito esto para rápido'])).toBe(true);
+    expect(traeFoto(['[mandó una foto]'])).toBe(true);
+    expect(traeFoto(['¿te mando una foto?'])).toBe(false);
+  });
+  it('una pregunta no afirma nada; un precio o un "no hay" sí', () => {
+    for (const x of ['¿De qué moto es?', 'En la foto se ve una careta, ¿de qué modelo es?']) expect(afirmaAlgo(x)).toBe(false);
+    for (const x of ['Está a RD$ 1,200', 'Sí la tengo', 'No tengo esa', 'Está agotada', 'Hay en negro']) expect(afirmaAlgo(x)).toBe(true);
   });
 });

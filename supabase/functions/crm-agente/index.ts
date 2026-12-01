@@ -23,7 +23,7 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
-import { diceCuantas } from '../_shared/agenteRespuesta.mjs';
+import { afirmaAlgo, diceCuantas } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -32,11 +32,11 @@ const MODELO = 'gpt-4o-mini';
 const ESPERA_MS = 20_000; // (01/12) eran 12: contestaba a medio escribir
 
 // Lo que el modo limitado contesta solo. Todo lo demás va a una persona.
-const SEGURAS_LIMITADO = new Set(['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'encargo']);
+const SEGURAS_LIMITADO = new Set(['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'encargo', 'pedido']);
 // Lo que NUNCA contesta solo, en ningún modo.
 // (29/11/2026) 'moto': venta de motocicletas (MotoPréstamos Caminero Morla). Por
 // ahora el agente redacta y la decide una persona: así aprende de lo que contesta.
-const SIEMPRE_PERSONA = new Set(['reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'moto']);
+const SIEMPRE_PERSONA = new Set(['reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'moto', 'cierre']);
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -119,7 +119,7 @@ async function atender(conversationId: string, messageId: string) {
     const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenHermes}`, apikey: ANON },
-      body: JSON.stringify({ conversation_id: conversationId }),
+      body: JSON.stringify({ conversation_id: conversationId, verificar_foto: true }),
     });
     const sug = await r.json().catch(() => null);
     if (sug?.no_responder) { await cerrar({ decision: 'no_responder', motivo: 'no parece un mensaje de cliente' }); return; }
@@ -129,13 +129,13 @@ async function atender(conversationId: string, messageId: string) {
     const dec = sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
-      tienda, encargos,
+      tienda, encargos, foto: sug.foto || null, charla: sug.charla || '',
     });
     const base = { intencion: dec.intencion, respuesta: sug.sugerencia, herramientas: resumenHerramientas(sug.herramientas), modelo: MODELO };
 
     if (!dec.enviar) {
       await cerrar({ ...base, decision: 'escalo', motivo: dec.motivo });
-      await avisar(admin, conversationId, p.cliente, dec.motivo, sug.sugerencia);
+      await avisar(admin, conversationId, p.cliente, dec.motivo, sug.sugerencia, dec.intencion === 'cierre' ? '🛍️ Quiere comprar' : undefined);
       // "Otra cosa" y los saludos pueden ser personales: a esos no se les manda.
       if (!(dec.porIA && ['otro', 'saludo'].includes(dec.intencion)) || sug.hubo_foto) await avisarCerrado(admin, conversationId, p, tokenHermes);
       return;
@@ -327,7 +327,7 @@ const ESQUEMA = {
     type: 'object', additionalProperties: false,
     required: ['intencion', 'seguro', 'motivo'],
     properties: {
-      intencion: { type: 'string', enum: ['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'duda_tecnica', 'moto', 'encargo', 'otro'] },
+      intencion: { type: 'string', enum: ['precio', 'existencia', 'horario', 'ubicacion', 'envio', 'saludo', 'reclamo', 'negociacion', 'pago_financiamiento', 'pide_persona', 'duda_tecnica', 'moto', 'encargo', 'pedido', 'cierre', 'otro'] },
       seguro: { type: 'boolean' },
       motivo: { type: 'string' },
     },
@@ -375,7 +375,7 @@ function esTranscripcion(t: unknown) {
   return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
 }
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[] }) {
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; foto?: any; charla?: string }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
@@ -395,6 +395,11 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     '- pago_financiamiento: formas de pago, cuotas, crédito, transferencias. - pide_persona: quiere hablar con alguien.',
     '- duda_tecnica: cómo instalar, compatibilidad dudosa, diagnóstico.',
     '- encargo: ACEPTA que le consigamos, pidamos o le avisemos de una pieza que ya se le dijo que no hay ("sí, pídala", "hágame ese favor", "la espero").',
+    // (01/12/2026) "Necesito esto para rápido", "es el plástico que necesito" y "¿el de
+    // PGO sí lo tiene?" caían en "otro" y se iban a una persona: son ventas.
+    '- pedido: pide, describe o aclara una PIEZA que necesita aunque no pregunte precio ni si hay ("necesito esto", "es el plástico que busco", "el de alante y el de atrás", contesta de qué moto o de qué color es).',
+    '- cierre: YA quiere comprar lo que se le ofreció: que se la separen, se la manden, la quiere, va a pasar a buscarla, pide la cuenta para pagar.',
+    '- otro: solo si no tiene que ver con comprar piezas (algo personal, del negocio, proveedores).',
     '- moto: quiere COMPRAR una motocicleta (no una pieza): precio de una moto, inicial, cuotas, financiamiento o requisitos para sacarla. - otro.',
     'seguro = true SOLO si la respuesta contesta de verdad lo que pidió, no promete nada que la tienda no haya confirmado,',
     'no inventa precios ni existencias (deben venir de las consultas al sistema), y no inventa horarios, direcciones ni condiciones.',
@@ -414,6 +419,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     'motivo: una frase corta en español explicando la decisión.',
   ].join('\n');
   const usuario = [
+    x.charla ? `CHAT HASTA AHORA (para entender a qué se refiere):\n${String(x.charla).slice(-1500)}` : '',
     `PREGUNTA DEL CLIENTE:\n${String(x.pregunta || '').slice(-1200)}`,
     `RESPUESTA PROPUESTA:\n${borrador}`,
     `CONSULTAS AL SISTEMA QUE HIZO EL VENDEDOR:
@@ -440,12 +446,13 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   // porIA: la intención la dijo la IA (no un freno técnico): "otro" puede ser personal.
   if (SIEMPRE_PERSONA.has(intencion)) return { enviar: false, intencion, motivo: `${etiqueta(intencion)}: lo atiende una persona` };
   if (x.modo === 'auto_limitado' && !SEGURAS_LIMITADO.has(intencion)) return { enviar: false, porIA: true, intencion, motivo: `${etiqueta(intencion)}: en modo limitado lo atiende una persona` };
-  if (x.modo === 'auto_limitado' && x.huboFoto) return { enviar: false, intencion, motivo: 'mandó una foto: en modo limitado la revisa una persona' };
+  // (01/12/2026) Con foto, solo si la segunda mirada confirmó que es esa pieza.
+  if (x.modo === 'auto_limitado' && x.huboFoto && !x.foto?.ok) return { enviar: false, intencion, motivo: `mandó una foto y no es seguro que sea esa pieza${x.foto?.pieza ? ` (parece: ${x.foto.pieza})` : ''}${x.foto?.motivo ? `: ${x.foto.motivo}` : ''}`.slice(0, 300) };
   if (intencion === 'horario' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó el horario y la empresa no lo ha escrito en Agente IA' };
   // Envíos: sin lo que la empresa escribió, el agente no sabe si envía ni a dónde.
   if (intencion === 'envio' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó por envíos y la empresa no los ha escrito en Agente IA' };
   if (intencion === 'encargo' && !(x.encargos || []).length) return { enviar: false, intencion, motivo: 'aceptó un encargo que no quedó en la orden: míralo tú' };
-  if (['precio', 'existencia'].includes(intencion)) {
+  if (['precio', 'existencia'].includes(intencion) || (intencion === 'pedido' && afirmaAlgo(borrador))) {
     const consulto = (x.herramientas || []).some((h: any) => !h.error);
     if (!consulto) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
   }
@@ -456,7 +463,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
 const etiqueta = (i: string) => ({
   precio: 'Precio', existencia: 'Existencia', horario: 'Horario', ubicacion: 'Ubicación', envio: 'Envío', saludo: 'Saludo',
   reclamo: 'Reclamo', negociacion: 'Pide rebaja', pago_financiamiento: 'Pago o financiamiento', pide_persona: 'Pide hablar con una persona',
-  duda_tecnica: 'Duda técnica', encargo: 'Acepta un encargo', moto: 'Venta de moto', otro: 'Otra cosa', foto_o_audio: 'Foto o audio',
+  duda_tecnica: 'Duda técnica', encargo: 'Acepta un encargo', pedido: 'Pide una pieza', cierre: 'Quiere comprar', moto: 'Venta de moto', otro: 'Otra cosa', foto_o_audio: 'Foto o audio',
 }[i] || i);
 
 function resumenHerramientas(h: any[]) {
@@ -469,10 +476,10 @@ async function registrar(admin: any, fila: any) {
   await admin.from('crm_agente_acciones').insert(fila).then(() => {}, () => {});
 }
 
-async function avisar(admin: any, conversationId: string, cliente: string, motivo: string, borrador?: string) {
+async function avisar(admin: any, conversationId: string, cliente: string, motivo: string, borrador?: string, titulo = '🤖 Contesta tú') {
   await admin.rpc('crm_agente_avisar', {
     p_conversation_id: conversationId,
-    p_titulo: `🤖 Contesta tú: ${cliente || 'un cliente'}`,
+    p_titulo: `${titulo}: ${cliente || 'un cliente'}`,
     p_mensaje: `El agente no le contestó: ${motivo}.${borrador ? ` Lo que habría dicho: «${String(borrador).slice(0, 220)}»` : ''} Ábrelo en el Sales Hub.`,
   }).then(() => {}, () => {});
 }

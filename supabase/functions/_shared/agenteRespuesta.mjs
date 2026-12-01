@@ -95,6 +95,12 @@ export function pendientesDelCliente(historial) {
   return out.filter(Boolean);
 }
 
+/** ¿Lo que falta por contestar trae una foto? ("[mandó una foto]" o "📎 Imagen") */
+export const traeFoto = (pendientes) => (Array.isArray(pendientes) ? pendientes : []).some((t) => /^\[mand[oó] una foto\]$|^📎 imagen$/iu.test(String(t || '').trim()));
+
+/** Afirma precio o existencia (no es solo una pregunta). */
+export const afirmaAlgo = (t) => /RD\s*\$|\$\s*\d|\b(?:tengo|tenemos|hay|s[ií] la|s[ií] lo|disponible|cuesta|vale|sale en|est[aá] a)\b|agotad/i.test(String(t || ''));
+
 /** Dice que no hay. */
 export const diceQueNoHay = (t) => /\bno\s+(?:la|lo|las|los|me|nos)?\s*(?:tengo|tenemos|hay|queda[n]?|aparece[n]?|encuentro|contamos)\b|agotad/i.test(String(t || ''));
 

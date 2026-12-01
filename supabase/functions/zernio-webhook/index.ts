@@ -88,7 +88,9 @@ async function guardar(supabase: any, ev: any) {
   if (platform === 'whatsapp') {
     let telPrivado = telefono || (/^\d{8,15}$/.test(participante) ? participante : null);
     let nombrePrivado = String(conv.participantName || (entrante ? (msg.sender?.name || '') : '') || '').trim() || null;
-    if (!entrante && zConvId) {
+    // (01/12/2026) WhatsApp a veces no da el número (solo un id "DO.…"): el chat
+    // privado se reconoce por la conversación que ya existe.
+    if ((!entrante || !telPrivado) && zConvId) {
       const { data: c0 } = await supabase.from('sales_conversations').select('customer_phone, customer_name')
         .eq('tenant_id', cuenta.tenant_id).eq('platform', 'whatsapp').eq('metadata->>zernio_conversation_id', zConvId)
         .order('created_at', { ascending: true }).limit(1);
@@ -110,16 +112,30 @@ async function guardar(supabase: any, ev: any) {
 
   // La conversación: si ya existe (vino por Meta o por un mensaje anterior)
   // solo se le añade lo de Zernio y el nombre, si el que tenía era un número.
-  const { data: previa } = await supabase.from('sales_conversations')
-    .select('id, customer_name, metadata')
+  const { data: porClave } = await supabase.from('sales_conversations')
+    .select('id, customer_name, customer_phone, customer_external_id, metadata')
     .eq('tenant_id', cuenta.tenant_id).eq('platform', platform).eq('external_conversation_id', claveConv)
     .maybeSingle();
+  // (01/12/2026) El mismo cliente puede llegar primero con un id "DO.…" y luego con
+  // su número: es la MISMA conversación de Zernio. Sin esto salía en dos chats (el
+  // saludo en uno y la venta en otro).
+  let previa = porClave;
+  if (!previa && zConvId && platform === 'whatsapp') {
+    const { data: porZ } = await supabase.from('sales_conversations')
+      .select('id, customer_name, customer_phone, customer_external_id, metadata')
+      .eq('tenant_id', cuenta.tenant_id).eq('platform', platform)
+      .eq('metadata->>zernio_conversation_id', zConvId).eq('metadata->>zernio_account_id', zernioAccountId)
+      .order('created_at', { ascending: true }).limit(1);
+    previa = porZ?.[0] || null;
+  }
   let conversacionId = previa?.id;
   const metaZernio = { zernio_conversation_id: conv.id || msg.conversationId || null, zernio_account_id: zernioAccountId };
   if (previa) {
     const cambios: any = { metadata: { ...(previa.metadata || {}), ...metaZernio } };
-    if (nombre && (!previa.customer_name || /^\d+$/.test(previa.customer_name))) cambios.customer_name = nombre;
+    if (nombre && (!previa.customer_name || /^\d+$|^DO\./.test(previa.customer_name))) cambios.customer_name = nombre;
     if (telefono) cambios.customer_phone = telefono;
+    // Ya se sabe el número: el id "DO.…" deja de ser su identidad.
+    if (telefono && /^\d{8,15}$/.test(participante) && !/^\d{8,15}$/.test(String(previa.customer_external_id || ''))) cambios.customer_external_id = participante;
     const { data: act, error: errAct } = await supabase.from('sales_conversations').update(cambios).eq('id', previa.id).select('id');
     // Sin los ids de Zernio la respuesta no sabría por dónde salir: que se vea.
     if (errAct || !act?.length) console.error('[zernio-webhook] no se actualizó la conversación', previa.id, errAct?.message);

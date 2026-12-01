@@ -31,7 +31,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, esAutomatico, limpiarRespuesta, pendientesDelCliente, repite, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, esAutomatico, limpiarRespuesta, afirmaAlgo, pendientesDelCliente, repite, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -165,6 +165,8 @@ Deno.serve(async (req: Request) => {
     const nuestros = charla.filter((h: any) => h.quien !== 'cliente');
     ctx.ultimo_nuestro = nuestros.length ? String(nuestros[nuestros.length - 1].texto || '') : '';
 
+    const fotoPendiente = !!ctx.hubo_foto || traeFoto(pendientes);
+
     const borrador = await redactar(ctx, apiKey, mcpUrl, token);
     const { usadas, modelo } = borrador;
     // (28/11/2026) Regla 16 a la fuerza: precios SIN centavos. El modelo la
@@ -209,6 +211,12 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, sombra: true, message_id: ctx.message_id });
     }
 
+    // (01/12/2026) Con foto, el agente solo contesta solo si OTRA mirada confirma que
+    // la pieza de la foto es la de la respuesta. Lo pide crm-agente.
+    const foto = body?.verificar_foto === true && fotoPendiente
+      ? await verificarFoto(ctx, texto, usadas, apiKey).catch((e) => ({ ok: false, motivo: `no se pudo revisar la foto (${String(e?.message || e).slice(0, 80)})` }))
+      : null;
+
     await supabase.rpc('hermes_guardar_sugerencia', {
       p_message_id: ctx.message_id,
       p_sugerencia: texto,
@@ -228,7 +236,10 @@ Deno.serve(async (req: Request) => {
       pregunta: ctx.pregunta,
       // La que se bajó va incrustada (pesada): a la pantalla solo van los enlaces.
       fotos: (ctx.fotos || []).filter((f: any) => !String(f?.url || '').startsWith('data:')),
-      hubo_foto: !!ctx.hubo_foto,
+      hubo_foto: fotoPendiente,
+      foto,
+      // Las últimas líneas, para que el supervisor entienda "el de alante y el de atrás".
+      charla: charla.slice(-8).map((h: any) => `${h.quien === 'cliente' ? 'Cliente' : 'Nosotros'}: ${String(h.texto || '').slice(0, 200)}`).join('\n'),
       herramientas: usadas,
       // Lo que el modelo consulto de verdad, para pintarlo en la pantalla.
       productos: usadas.flatMap((u: any) => u.piezas || []),
@@ -248,6 +259,45 @@ export function sinCentavos(t: string) {
     const n = Math.round(Number(String(entero).replace(/,/g, '')) + Number(`0.${cent}`));
     return `RD$ ${n.toLocaleString('en-US')}`;
   });
+}
+
+// ¿La pieza de la foto es la que dice la respuesta? Modelo más fuerte y estricto:
+// ante la duda, no. Si la respuesta solo PREGUNTA (¿de qué moto es?), no hay riesgo.
+const MODELO_FOTO = 'gpt-4o';
+async function verificarFoto(ctx: any, respuesta: string, usadas: any[], apiKey: string) {
+  if (!afirmaAlgo(respuesta)) return { ok: true, motivo: 'solo pregunta' };
+  const fotos = (ctx.fotos || []).filter((f: any) => typeof f?.url === 'string').slice(0, 2);
+  if (!fotos.length) return { ok: false, motivo: 'no se pudo ver la foto' };
+  const piezas = usadas.flatMap((u: any) => u.piezas || []).slice(0, 15)
+    .map((p: any) => `- ${p.descripcion} | modelos ${p.modelos || '-'} | RD$ ${p.precio}`).join('\n');
+  const charla = (ctx.historial || []).slice(-8).map((h: any) => `${h.quien === 'cliente' ? 'Cliente' : 'Nosotros'}: ${String(h.texto || '').slice(0, 200)}`).join('\n');
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model: MODELO_FOTO, temperature: 0, max_tokens: 200,
+      response_format: { type: 'json_schema', json_schema: { name: 'foto', strict: true, schema: {
+        type: 'object', additionalProperties: false, required: ['pieza_en_foto', 'moto_segura', 'coincide', 'certeza', 'motivo'],
+        properties: { pieza_en_foto: { type: 'string' }, moto_segura: { type: 'boolean' }, coincide: { type: 'boolean' },
+          certeza: { type: 'string', enum: ['alta', 'media', 'baja'] }, motivo: { type: 'string' } } } } },
+      messages: [
+        { role: 'system', content: [
+          'Eres experto en repuestos de motocicletas. Un vendedor de IA contestó a un cliente que mandó una foto. Di si la respuesta habla de LA MISMA pieza de la foto.',
+          'pieza_en_foto: qué pieza se ve. Si hay varias o no se distingue, dilo.',
+          'moto_segura: true solo si el modelo de la moto lo dijo el cliente en el chat o se lee claro en la foto (etiqueta, empaque, logo con modelo).',
+          'coincide: true solo si es el mismo tipo de pieza, para esa misma moto, y la pieza de la respuesta está en la LISTA. Una pieza parecida o de otro modelo: false.',
+          'certeza: "alta" solo si no tienes dudas. Una foto oscura, de lejos, de la moto completa, o de una pieza que se parece entre modelos: "media" o "baja".',
+        ].join('\n') },
+        { role: 'user', content: [
+          { type: 'text', text: `CHAT:\n${charla}\n\nRESPUESTA PROPUESTA:\n${respuesta}\n\nLISTA DEL SISTEMA:\n${piezas || 'nada'}` },
+          ...fotos.map((f: any) => ({ type: 'image_url', image_url: { url: f.url, detail: 'high' } })),
+        ] },
+      ],
+    }),
+  });
+  if (!r.ok) throw new Error(`OpenAI ${r.status}`);
+  const d = JSON.parse((await r.json())?.choices?.[0]?.message?.content || '{}');
+  return { ok: d.coincide === true && d.moto_segura === true && d.certeza === 'alta', pieza: String(d.pieza_en_foto || '').slice(0, 120), motivo: String(d.motivo || '').slice(0, 200) };
 }
 
 const MAX_FOTO = 5 * 1024 * 1024;
