@@ -275,6 +275,31 @@ export function sinLoNoEscogido(texto, nuestros, pregunta) {
 /** "Pasaré por la tienda, mándame la ubicación" después de darle un precio: viene a comprar. */
 export const vieneAComprar = (t, ultimoNuestro) => /\b(?:paso|pasare|pasaria|pasar|voy|vamos|ire|vengo|me llego)\b/.test(simple(t)) && !/\bno (?:paso|voy|vamos|puedo|ire)\b/.test(simple(t)) && montos(ultimoNuestro) !== '';
 
+/** Lo que habló otros días (crm_memoria_cliente), en texto. '' si no hay nada. */
+export function textoMemoria(m) {
+  const lineas = (Array.isArray(m?.lineas) ? m.lineas : []).filter((l) => l?.texto)
+    .map((l) => `[${l.cuando}] ${l.quien === 'cliente' ? 'Cliente' : 'Nosotros'}: ${String(l.texto).slice(0, 150)}`);
+  const motos = (Array.isArray(m?.motos) ? m.motos : []).filter(Boolean).slice(0, 4).map(String);
+  if (!lineas.length && !motos.length) return '';
+  return [motos.length ? `Motos que ha nombrado: ${motos.join(', ')}.` : '', ...lineas].filter(Boolean).join('\n').slice(0, 3500);
+}
+
+/** "¿es para la Platina 125?" es solo pregunta: el 125 es la moto que ya había nombrado. */
+export function sinMotosRecordadas(texto, memoria) {
+  const l = String(memoria || '').match(/^Motos que ha nombrado: (.+)[.]$/m);
+  return (l ? l[1].split(', ') : []).sort((a, b) => b.length - a.length)
+    .reduce((t, x) => t.split(new RegExp(x.replace(/[^a-z0-9áéíóúñ]+/gi, '[^a-z0-9]+'), 'gi')).join('moto'), String(texto || ''));
+}
+
+/** "[28/11] " si el mensaje no es de hoy (hora dominicana), para no mezclar días. */
+export function fechaSiNoEsHoy(cuando, ahora = Date.now()) {
+  const t = Date.parse(cuando);
+  if (!Number.isFinite(t)) return '';
+  const dia = (x) => new Date(x - 4 * 3600_000).toISOString().slice(0, 10);
+  const d = dia(t);
+  return d === dia(ahora) ? '' : `[${d.slice(8, 10)}/${d.slice(5, 7)}] `;
+}
+
 /** ¿Todos los precios de la respuesta ya se le habían dicho? */
 export function preciosYaDichos(respuesta, charla) {
   const dichos = new Set(montos(charla).split('|'));

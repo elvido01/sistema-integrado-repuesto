@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, sinLoNoEscogido, soloDelModelo, soloInteres, soloPregunta, traeFoto, vieneAComprar, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotosDeAhora, limpiarRespuesta, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloPregunta, textoMemoria, traeFoto, vieneAComprar, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -184,6 +184,20 @@ describe('fotos', () => {
     expect(vieneAComprar('mándame la ubicación', u)).toBe(false);
     expect(vieneAComprar('no voy hoy', u)).toBe(false);
     expect(vieneAComprar('voy para allá', 'Buenas tardes, ¿en qué te ayudamos?')).toBe(false);
+  });
+  it('memoria de otros días', () => {
+    expect(textoMemoria(null)).toBe('');
+    expect(textoMemoria({ lineas: [], motos: [] })).toBe('');
+    expect(textoMemoria({ motos: ['Platina 125'], lineas: [{ cuando: '28/11/2026', quien: 'cliente', texto: 'tienen tanque' }] }))
+      .toBe('Motos que ha nombrado: Platina 125.\n[28/11/2026] Cliente: tienen tanque');
+    const mm = 'Motos que ha nombrado: Platina 125.';
+    expect(soloPregunta(sinMotosRecordadas('Buenas tardes. ¿Es para la Platina 125?', mm))).toBe(true);
+    expect(soloPregunta(sinMotosRecordadas('¿Es para la Platina 125? Está a RD$ 900', mm))).toBe(false);
+    expect(soloPregunta(sinMotosRecordadas('¿Es para la Platina 125?', ''))).toBe(false);
+    const ahora = Date.parse('2026-12-02T01:00:00Z'); // 9 pm del 1 en RD
+    expect(fechaSiNoEsHoy('2026-12-01T13:00:00Z', ahora)).toBe('');
+    expect(fechaSiNoEsHoy('2026-12-01T03:00:00Z', ahora)).toBe('[30/11] ');
+    expect(fechaSiNoEsHoy(undefined, ahora)).toBe('');
   });
   it('pide cómo llegar', () => {
     for (const x of ['pasare por la tienda, mandame la ubicacion', '¿Dónde están?', 'a qué hora cierran', 'cómo llego']) expect([x, pideLlegar(x)]).toEqual([x, true]);
