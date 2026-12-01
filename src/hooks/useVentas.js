@@ -2186,6 +2186,8 @@ export const useVentas = () => {
     addProductToInvoice,
     agregarProductoPorId,
     agregarLineaDirecta,
+    // Cotización, pedido, orden de taller o solicitud financiada: sus precios ya se acordaron.
+    vieneDeDocumento: !!(cotizacionId || cotizacionMagnaId || pedidoId || solicitudCompraId),
     setInterceptorProducto,
     handleUpdateItem,
     handleDeleteItem,

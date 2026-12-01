@@ -105,6 +105,7 @@ const VentasPage = () => {
     canalOrigen,
     agregarProductoPorId,
     agregarLineaDirecta,
+    vieneDeDocumento,
     setInterceptorProducto,
   } = useVentas();
 
@@ -367,7 +368,10 @@ const VentasPage = () => {
   // la fila amarilla. Mismo precio, promoción y bloqueo bajo costo que agregarla a mano.
   // La venta de ahora: lo que se pidió para una no puede caer en la del cliente siguiente.
   const ventaAhora = useRef({});
-  ventaAhora.current = { items, currentItem, isSaving, editingFacturaId, editingItemIndex };
+  ventaAhora.current = {
+    items, currentItem, isSaving, editingFacturaId, editingItemIndex, agregarLineaDirecta, vieneDeDocumento,
+    clienteId: cliente?.id || null, promoId: promoAplicada?.producto_id || null,
+  };
   const ventaVez = useRef(0);
   useEffect(() => { if (!items.length) ventaVez.current += 1; }, [items.length]);
   useEffect(() => { if (isSaving) ventaVez.current += 1; }, [isSaving]);
@@ -377,13 +381,14 @@ const VentasPage = () => {
       return !v.isSaving && [...v.items, v.currentItem].some((x) => x?.producto_id === c.con_id);
     };
     const factura = ventaAhora.current.editingFacturaId;
+    const clienteId = ventaAhora.current.clienteId;
     const vez = ventaVez.current;
     if (!sigue()) return;
     const [{ data: prod, error }, { data: ex }] = await Promise.all([
       supabase.from('productos').select('*, presentaciones(*)').eq('id', c.id).maybeSingle(),
       supabase.rpc('get_stock_actual', { producto_uuid: c.id }),
     ]);
-    if (!sigue() || ventaAhora.current.editingFacturaId !== factura || ventaVez.current !== vez) return;
+    if (!sigue() || ventaAhora.current.editingFacturaId !== factura || ventaVez.current !== vez || ventaAhora.current.clienteId !== clienteId) return;
     if (error || !prod) {
       toast({ title: 'No se pudo agregar', description: error?.message || 'Producto no encontrado.', variant: 'destructive' });
       return;
@@ -392,30 +397,32 @@ const VentasPage = () => {
       toast({ title: 'Se agotó', description: `${prod.codigo} ya no tiene existencia.`, variant: 'destructive' });
       return;
     }
-    if (agregarLineaDirecta({ ...prod, presentaciones: prod.presentaciones || [], existencia: Number(ex) })) {
+    if (ventaAhora.current.agregarLineaDirecta({ ...prod, presentaciones: prod.presentaciones || [], existencia: Number(ex) })) {
       toast({ title: 'Agregada', description: `${prod.codigo} — ${prod.descripcion}`, duration: 2000 });
     }
-  }, [agregarLineaDirecta, toast]);
+  }, [toast]);
 
   // (01/12/2026) "Vende esta primero": cambia la línea por su equivalente parado, con la
   // misma cantidad. Si no alcanza la existencia o queda bajo costo, no se cambia nada.
   const cambiarPorParada = useCallback(async (c) => {
     const busca = () => {
       const v = ventaAhora.current;
-      if (v.isSaving || v.editingFacturaId) return null;
-      return lineaACambiar(v.items, v.currentItem, v.editingItemIndex, c.con_id);
+      if (v.isSaving || v.editingFacturaId || v.vieneDeDocumento) return null;
+      if ([...v.items, v.currentItem].some((x) => x?.producto_id === c.id)) return null; // ya la lleva
+      return lineaACambiar(v.items, v.currentItem, v.editingItemIndex, c.con_id, v.promoId);
     };
-    if (!busca()) {
-      toast({ title: 'Termina primero esa línea', description: 'Pasa la fila amarilla con Enter y vuelve a intentarlo.' });
-      return;
-    }
+    if (!busca()) return;
     const vez = ventaVez.current;
+    const clienteId = ventaAhora.current.clienteId;
     const [{ data: prod, error }, { data: ex }] = await Promise.all([
       supabase.from('productos').select('*, presentaciones(*)').eq('id', c.id).maybeSingle(),
       supabase.rpc('get_stock_actual', { producto_uuid: c.id }),
     ]);
     const l = busca();
-    if (!l || ventaVez.current !== vez) return;
+    if (!l || ventaVez.current !== vez || ventaAhora.current.clienteId !== clienteId) {
+      toast({ title: 'No se cambió', description: 'La factura cambió mientras tanto. Vuelve a intentarlo si todavía hace falta.' });
+      return;
+    }
     if (error || !prod) {
       toast({ title: 'No se pudo cambiar', description: error?.message || 'Producto no encontrado.', variant: 'destructive' });
       return;
@@ -425,17 +432,12 @@ const VentasPage = () => {
       toast({ title: 'No alcanza', description: `De ${prod.codigo} solo hay ${Number(ex) || 0} y la línea lleva ${cantidad}.`, variant: 'destructive' });
       return;
     }
-    const nueva = { ...prod, presentaciones: prod.presentaciones || [], existencia: Number(ex) };
-    if (l.tipo === 'fila') {
-      clearCurrentItem();
-      addProductToInvoice(nueva, { cantidad, directo: true });
-    } else {
-      if (!agregarLineaDirecta(nueva)) return; // bajo costo: ya avisó
-      if (cantidad !== 1) handleUpdateItem(prod.id, 'cantidad', cantidad);
-      handleDeleteItem(l.item.id);
-    }
+    // Primero entra la nueva (si queda bajo costo no entra y no se quita nada).
+    if (!ventaAhora.current.agregarLineaDirecta({ ...prod, presentaciones: prod.presentaciones || [], existencia: Number(ex) })) return;
+    if (cantidad !== 1) handleUpdateItem(prod.id, 'cantidad', cantidad);
+    if (l.tipo === 'fila') clearCurrentItem(); else handleDeleteItem(l.item.id);
     toast({ title: 'Cambiada', description: `${prod.codigo} en vez de ${c.con_codigo}`, duration: 2500 });
-  }, [addProductToInvoice, agregarLineaDirecta, clearCurrentItem, handleDeleteItem, handleUpdateItem, toast]);
+  }, [clearCurrentItem, handleDeleteItem, handleUpdateItem, toast]);
   const { pedidoParaFacturar, setPedidoParaFacturar } = useFacturacion();
 
   const [loadingInitialData, setLoadingInitialData] = useState(true);
@@ -1188,7 +1190,9 @@ const VentasPage = () => {
           tenantId={tenantId}
           nivel={Number(cliente?.precio_nivel) || 1}
           bloqueado={isSaving}
-          sinCambios={!!editingFacturaId}
+          sinCambios={!!editingFacturaId || vieneDeDocumento}
+          editandoIndex={editingItemIndex}
+          promoId={promoAplicada?.producto_id || null}
           movil={movil}
           onAgregar={agregarComplemento}
           onCambiar={cambiarPorParada}

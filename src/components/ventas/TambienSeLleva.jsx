@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link2, Plus, Repeat2, X } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
-import { idsParaComplementos, motivoComplemento } from '@/lib/complementosVenta';
+import { idsParaComplementos, motivoComplemento, paradasQueSirven } from '@/lib/complementosVenta';
 
 // (01/12/2026) "También se lleva": hasta 3 piezas con existencia que van con lo que
 // se está facturando (historial de 12 meses + reglas por tipo; get_complementos_venta).
 // Es una franja: no abre ventana, no roba el foco y no toca la fila amarilla.
 // Si algo falla, simplemente no sale.
-const TambienSeLleva = ({ items, currentItem, activo, tenantId, nivel, bloqueado, sinCambios, movil, onAgregar, onCambiar }) => {
+const TambienSeLleva = ({ items, currentItem, activo, tenantId, nivel, bloqueado, sinCambios, editandoIndex, promoId, movil, onAgregar, onCambiar }) => {
   const { toast } = useToast();
   const [lista, setLista] = useState([]);
   const [paradas, setParadas] = useState([]); // "Vende esta primero": el equivalente que no se mueve
@@ -51,7 +51,7 @@ const TambienSeLleva = ({ items, currentItem, activo, tenantId, nivel, bloqueado
   // Lo que se muestra nunca puede ser algo que ya está en la factura.
   const enFactura = new Set(ids);
   const visibles = lista.filter((c) => !enFactura.has(c.id) && enFactura.has(c.con_id));
-  const primero = sinCambios ? [] : paradas.filter((c) => !enFactura.has(c.id) && enFactura.has(c.con_id));
+  const primero = sinCambios ? [] : paradasQueSirven(paradas, items, currentItem, editandoIndex, promoId);
   const ultimoId = ids[ids.length - 1];
   const ultima = [...items, currentItem].find((x) => String(x?.producto_id) === ultimoId);
   const puedeRelacionar = esAdmin && !movil && !!ultima;
