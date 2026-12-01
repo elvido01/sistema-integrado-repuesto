@@ -33,7 +33,8 @@ import { indicadoresRedes } from '@/lib/estadoRedesSociales';
 import ConectarRedes from './ConectarRedes';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, Search, Upload, CheckCircle2, AlertTriangle, Clock, RotateCcw, Ban, Film } from 'lucide-react';
+import { Loader2, Search, Upload, CheckCircle2, AlertTriangle, Clock, RotateCcw, Ban, Film, Copy, Download } from 'lucide-react';
+import { enlaceDescarga } from '@/lib/enlaceDescarga';
 import { videoDesdeImagen, formatoDeVideo } from '@/lib/videoDesdeImagen';
 import TikTokOpciones, { OPCIONES_TIKTOK_INICIALES } from '@/components/equipo/TikTokOpciones';
 
@@ -258,6 +259,28 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
   const [titulo, setTitulo] = useState('');
   const [textos, setTextos] = useState({ facebook: '', instagram: '', tiktok: '', youtube: '' });
   const [media, setMedia] = useState({ imagen_feed: '', imagen_historia: '', video: '' });
+
+  // Copiada, se pega en WhatsApp Web o Escritorio (Ctrl+V) sin guardar archivo.
+  const copiarImagen = async (url) => {
+    try {
+      // El portapapeles solo acepta PNG: si viene en otro formato, se convierte.
+      const png = async () => {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const b = await r.blob();
+        if (b.type === 'image/png') return b;
+        const img = await createImageBitmap(b);
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        c.getContext('2d').drawImage(img, 0, 0);
+        return new Promise((ok, mal) => c.toBlob((x) => (x ? ok(x) : mal(new Error('no se pudo convertir'))), 'image/png'));
+      };
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]);
+      toast({ title: 'Imagen copiada', description: 'Pégala con Ctrl+V en WhatsApp.' });
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No se pudo copiar', description: 'Usa "Descargar imagen".' });
+    }
+  };
   const [subiendo, setSubiendo] = useState('');
   const [elegidos, setElegidos] = useState(() => REDES.map((r) => `${r.platform}:${r.placement}`));
   // (01/11/2026) Cómo sale a TikTok: a la bandeja o directo con sus opciones.
@@ -926,6 +949,29 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
                         {p.whatsapp_estado.archivo
                           ? <>En tu PC: <b>C:\RepuestosMorla\Publicaciones\Pendientes\{p.whatsapp_estado.archivo}</b>. Súbela a tu Estado y pulsa "ya lo publiqué".</>
                           : 'La imagen todavía no bajó a la carpeta de la PC (se descarga en menos de un minuto si el programa está abierto).'}
+                        {/* (01/12/2026) Desde cualquier PC, aunque no tenga el programa. */}
+                        {(p.whatsapp_estado.imagen_url || p.whatsapp_estado.video_url) && (
+                          <div className="mt-1 flex flex-wrap gap-2">
+                            {p.whatsapp_estado.imagen_url && (
+                              <a href={enlaceDescarga(p.whatsapp_estado.imagen_url, p.whatsapp_estado.archivo || p.titulo)}
+                                className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-0.5 font-bold text-white hover:bg-emerald-700">
+                                <Download className="h-3 w-3" /> Descargar imagen
+                              </a>
+                            )}
+                            {p.whatsapp_estado.imagen_url && (
+                              <button type="button" onClick={() => copiarImagen(p.whatsapp_estado.imagen_url)}
+                                className="inline-flex items-center gap-1 rounded border border-emerald-600 px-2 py-0.5 font-bold text-emerald-700 hover:bg-emerald-50">
+                                <Copy className="h-3 w-3" /> Copiar imagen
+                              </button>
+                            )}
+                            {p.whatsapp_estado.video_url && (
+                              <a href={enlaceDescarga(p.whatsapp_estado.video_url, p.titulo)}
+                                className="inline-flex items-center gap-1 rounded border border-fuchsia-600 px-2 py-0.5 font-bold text-fuchsia-800 hover:bg-fuchsia-50">
+                                <Download className="h-3 w-3" /> Descargar video
+                              </a>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
