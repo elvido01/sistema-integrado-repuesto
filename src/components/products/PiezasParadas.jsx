@@ -4,7 +4,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { consejoParada, textoParadas, totalParado } from '@/lib/piezasParadas';
+import { consejoParada, porMover, textoParadas, totalParado } from '@/lib/piezasParadas';
 
 // (01/12/2026) Piezas con 6 meses o más en el estante, sin venta ni entrada, que tienen
 // en su grupo otra que SÍ se vende. Sale de get_piezas_paradas (sql/piezas_paradas_semanal.sql).
@@ -49,7 +49,7 @@ const PiezasParadas = ({ tenantId }) => {
 
   const copiar = async () => {
     try {
-      await navigator.clipboard.writeText(textoParadas(lista));
+      await navigator.clipboard.writeText(textoParadas(porMover(lista)));
       toast({ title: 'Lista copiada', description: 'Pégala donde quieras.' });
     } catch { toast({ variant: 'destructive', title: 'No se pudo copiar' }); }
   };
@@ -61,7 +61,7 @@ const PiezasParadas = ({ tenantId }) => {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-        <span><b className="text-slate-800">{lista.length} piezas · RD$ {rd(totalParado(lista))}</b> al costo. Llevan 6 meses o más sin moverse y tienen otra igual que sí se vende.</span>
+        <span><b className="text-slate-800">{porMover(lista).length} piezas · RD$ {rd(totalParado(porMover(lista)))}</b> al costo{lista.length > porMover(lista).length ? ` (y ${lista.length - porMover(lista).length} que ya no se piden)` : ''}. Llevan 6 meses o más sin moverse y tienen otra igual que sí se vende.</span>
         <Button size="sm" variant="outline" className="ml-auto h-7 text-xs" onClick={copiar}><Copy className="mr-1 h-3 w-3" /> Copiar lista</Button>
         <Button size="sm" variant="outline" className="h-7 text-xs" onClick={cargar}><RefreshCw className="mr-1 h-3 w-3" /> Actualizar</Button>
       </div>
@@ -85,7 +85,7 @@ const PiezasParadas = ({ tenantId }) => {
                 <TableCell><span className="font-mono">{p.hermana_codigo}</span> {p.hermana_descripcion} · {rd(p.hermana_precio)} · vendidas {Number(p.hermana_vendidas)}</TableCell>
                 <TableCell>{consejoParada(p)}</TableCell>
                 <TableCell>
-                  <button type="button" disabled={guardando === p.id} onClick={() => alternar(p)}
+                  <button type="button" disabled={!!guardando} onClick={() => alternar(p)}
                     title={p.solo_por_encargo ? 'Ya no se sugiere en las órdenes. Clic para volver a pedirla.' : 'Que la Orden Automática no la vuelva a sugerir'}
                     className={`whitespace-nowrap rounded border px-2 py-0.5 font-semibold disabled:opacity-50 ${p.solo_por_encargo ? 'border-slate-300 bg-slate-100 text-slate-600' : 'border-rose-300 text-rose-700 hover:bg-rose-50'}`}>
                     {p.solo_por_encargo ? 'No se pide ✓' : 'No pedir más'}

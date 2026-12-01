@@ -8,11 +8,12 @@
 -- Faltaba: buscar el precio de una pieza recorría las 10,700 presentaciones.
 CREATE INDEX IF NOT EXISTS idx_presentaciones_producto ON public.presentaciones (producto_id);
 
+DROP FUNCTION IF EXISTS public._piezas_paradas(uuid);
 CREATE OR REPLACE FUNCTION public._piezas_paradas(p_tenant uuid)
 RETURNS TABLE (id uuid, codigo text, descripcion text, existencia numeric, costo numeric, precio numeric,
                valor numeric, meses int, solo_por_encargo boolean, grupo text,
                hermana_id uuid, hermana_codigo text, hermana_descripcion text, hermana_precio numeric,
-               hermana_vendidas numeric, hermana_existencia numeric)
+               hermana_vendidas numeric, hermana_existencia numeric, minimo numeric)
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path TO 'pg_catalog', 'public'
 AS $function$
@@ -44,7 +45,12 @@ AS $function$
   ),
   -- Lo vendido de verdad en 90 días (facturas no anuladas), aquí y en la hermana.
   ven AS MATERIALIZED (
-    SELECT ids.id, sum(d.cantidad) AS v90
+    SELECT ids.id, sum(d.cantidad) - COALESCE((
+             -- Lo devuelto no se vendió.
+             SELECT sum(dd.cantidad) FROM ids i2
+               JOIN public.devoluciones_detalle dd ON dd.producto_id = i2.uno
+               JOIN public.devoluciones dv ON dv.id = dd.devolucion_id AND dv.created_at > now() - interval '90 days'
+              WHERE i2.id = ids.id), 0) AS v90
       FROM ids
       JOIN public.facturas_detalle d ON d.producto_id = ids.uno
       JOIN public.facturas f ON f.id = d.factura_id AND f.fecha > now() - interval '90 days' AND COALESCE(f.estado, '') !~* 'anul'
@@ -64,7 +70,9 @@ AS $function$
   SELECT DISTINCT ON (par.id) par.id, par.codigo::text, par.descripcion::text, par.ex, par.costo, par.precio,
          round(par.ex * par.costo, 2), GREATEST(6, round(extract(epoch FROM now() - par.desde) / 2629800))::int,
          par.encargo, par.grupo::text,
-         h.id, h.codigo::text, h.descripcion::text, h.precio, h.v90, h.ex
+         h.id, h.codigo::text, h.descripcion::text, h.precio, h.v90, h.ex,
+         -- El mismo piso que el bloqueo bajo costo de Ventas.
+         round(par.costo * (1 + COALESCE((SELECT c.margen_minimo_pct FROM public.config_empresa c WHERE c.tenant_id = p_tenant), 0) / 100.0), 2)
     FROM par
     JOIN her h ON h.grupo_id = par.grupo_id AND h.id <> par.id
    ORDER BY par.id, h.v90 DESC, h.codigo
@@ -89,7 +97,7 @@ RETURNS int
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path TO 'pg_catalog', 'public'
 AS $function$
-DECLARE t record; v_n int; v_valor numeric; v_top text; v_total int := 0; k int;
+DECLARE t record; v_emp text; v_n int; v_valor numeric; v_top text; v_total int := 0; k int;
 BEGIN
   FOR t IN
     SELECT DISTINCT g.tenant_id FROM public.producto_grupos g
@@ -102,12 +110,13 @@ BEGIN
         INTO v_n, v_valor, v_top
         FROM (SELECT y.*, row_number() OVER (ORDER BY y.valor DESC, y.codigo) AS rn
                 FROM public._piezas_paradas(t.tenant_id) y WHERE NOT y.solo_por_encargo) x;
+      SELECT c.nombre INTO v_emp FROM public.config_empresa c WHERE c.tenant_id = t.tenant_id LIMIT 1;
       IF v_n = 0 THEN CONTINUE; END IF;
 
       INSERT INTO public.notificaciones (tenant_id, user_id, tipo, titulo, mensaje)
       SELECT t.tenant_id, u.user_id, 'piezas_paradas',
              left('📦 ' || v_n || CASE WHEN v_n = 1 THEN ' pieza parada' ELSE ' piezas paradas' END || ': RD$ ' || to_char(v_valor, 'FM999,999,990'), 120),
-             left('Llevan 6 meses o más sin moverse y tienen otra igual que sí se vende. Las de más dinero: ' || v_top || '. Míralas en Productos Equivalentes → Paradas.', 500)
+             left(COALESCE(v_emp || ': ', '') || 'llevan 6 meses o más sin moverse y tienen otra igual que sí se vende. Las de más dinero: ' || v_top || '. Míralas en Productos Equivalentes → Paradas.', 500)
         FROM (SELECT p.id AS user_id FROM public.profiles p WHERE p.tenant_id = t.tenant_id AND p.role IN ('owner', 'admin')
               UNION
               SELECT ue.user_id FROM public.usuarios_empresas ue WHERE ue.tenant_id = t.tenant_id AND ue.rol IN ('owner', 'admin')) u

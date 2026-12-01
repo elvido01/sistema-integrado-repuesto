@@ -4,11 +4,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { useToast } from '@/components/ui/use-toast';
 import { useNotifications } from '@/hooks/useNotifications';
 import { usePanels } from '@/contexts/PanelContext';
 
 const NotificationBell = () => {
-    const { user } = useAuth();
+    const { user, tenantId } = useAuth();
+    const { toast } = useToast();
     const { unreadCount, notifications, panelOpen, togglePanel, setPanelOpen } = useNotifications(user?.id);
     const { openPanel } = usePanels();
 
@@ -41,6 +43,10 @@ const NotificationBell = () => {
             setPanelOpen(false);
         } else if (notif.tipo === 'piezas_paradas') {
             // (01/12/2026) Lunes: piezas paradas que tienen otra igual que se vende.
+            if (notif.tenant_id && tenantId && notif.tenant_id !== tenantId) {
+                toast({ title: 'Ese aviso es de otra empresa', description: 'Cámbiate a la empresa que dice el aviso y vuelve a abrirlo.' });
+                return;
+            }
             try { sessionStorage.setItem('equivalentes_tab', 'paradas'); } catch { /* sin memoria: abre en la primera pestaña */ }
             openPanel('grupos-equivalentes');
             window.dispatchEvent(new Event('equivalentes:tab'));

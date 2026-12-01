@@ -1027,7 +1027,7 @@ export const useVentas = () => {
 
     const { data: productos, error } = await supabase
       .from('productos')
-      .select('id, codigo, descripcion, min_stock, max_stock, suplidor_id, activo, traido_de, naturaleza')
+      .select('id, codigo, descripcion, min_stock, max_stock, suplidor_id, activo, traido_de, naturaleza, solo_por_encargo')
       .in('id', productIds);
 
     if (error || !productos?.length) {
@@ -1045,7 +1045,8 @@ export const useVentas = () => {
     // empresa, no esta (sql/vender_catalogo_hermano.sql).
     // (13/11/2026) Un servicio o un inmueble no tiene existencia que reponer:
     // antes salia el aviso rojo 'Reposicion pendiente ... SERV-GENERAL' en cada venta.
-    const activos = productos.filter((p) => p.activo && !p.traido_de && (p.naturaleza || 'bien') === 'bien');
+    // (01/12/2026) "Solo por encargo" (No pedir más): vender la última no la vuelve a pedir.
+    const activos = productos.filter((p) => p.activo && !p.traido_de && !p.solo_por_encargo && (p.naturaleza || 'bien') === 'bien');
     const existencias = await Promise.all(activos.map(async (p) => {
       const { data, error } = await supabase.rpc('get_stock_actual', { producto_uuid: p.id });
       return { id: p.id, existencia: Number(data || 0), error };
@@ -1609,6 +1610,17 @@ export const useVentas = () => {
           description: `No se pudo marcar ${que} como facturado. No lo factures otra vez.`,
           duration: 12000,
         });
+        // Y a la campanita: otro aviso de esta misma venta puede tapar el de pantalla.
+        (async () => {
+          const { data: { user: u } } = await supabase.auth.getUser();
+          if (!u) return;
+          const { error: errAviso } = await supabase.from('notificaciones').insert({
+            user_id: u.id, tipo: 'documento_sin_marcar', tenant_id: tenantId || null,
+            titulo: `⚠️ Factura #${activeFactura?.numero ?? ''}: falta marcar ${que}`,
+            mensaje: `La venta se grabó, pero no se pudo marcar ${que} como facturado. No lo factures otra vez.`,
+          });
+          if (errAviso) console.warn('[Ventas] aviso sin marcar', errAviso.message);
+        })().catch(() => {});
       };
 
       // Marcar pedido como Facturado si la venta vino de un pedido

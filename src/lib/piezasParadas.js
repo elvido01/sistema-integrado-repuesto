@@ -8,12 +8,20 @@ export function consejoParada(p) {
   const costo = Number(p?.costo) || 0;
   const hermana = Number(p?.hermana_precio) || 0;
   if (!(costo > 0)) return 'Falta el costo: ponlo en su ficha';
-  if (precio < costo) return 'Está por debajo del costo: no se deja vender';
-  if (hermana > 0 && precio > hermana * 1.15) {
-    return hermana > costo ? `Cuesta más que la otra: se puede bajar hasta ${Math.ceil(hermana).toLocaleString('en-US')} sin perder` : 'Cuesta más que la otra y no da para igualarla: véndela por calidad';
+  // El piso es el de Ventas: costo más el margen mínimo de la empresa.
+  const minimo = Math.max(Number(p?.minimo) || 0, costo);
+  if (precio < minimo - 0.005) return `Por debajo del mínimo (${minimo.toLocaleString('en-US')}): no se deja vender`;
+  if (!(hermana > 0)) return 'Ofrécela (la otra no tiene precio)';
+  // Ni Ventas la propone: bajaría la venta.
+  if (precio < hermana * 0.6) return 'Mucho más barata: ofrécela solo al que busca economía';
+  if (precio > hermana * 1.15) {
+    return hermana > minimo ? `Cuesta más que la otra: se puede bajar hasta ${Math.ceil(hermana).toLocaleString('en-US')}` : 'Cuesta más que la otra y no da para igualarla: véndela por calidad';
   }
   return 'Ofrécela primero';
 }
+
+/** Las que todavía se piden: lo mismo que cuenta el aviso de los lunes. */
+export const porMover = (lista) => (Array.isArray(lista) ? lista : []).filter((p) => !p?.solo_por_encargo);
 
 /** Para pegar en un mensaje: una línea por pieza. */
 export function textoParadas(lista) {
