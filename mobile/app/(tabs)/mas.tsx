@@ -3,7 +3,7 @@ import { Alert, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useAuthStore } from '@/src/store/useAuthStore';
-import { Bot, LogOut, Settings, PackageOpen, MapPin, Barcode, FileText, Boxes, Printer, Receipt, ClipboardList, Pin, PinOff, Users, Repeat, Calculator, GraduationCap, Bell } from 'lucide-react-native';
+import { Bot, LogOut, Settings, PackageOpen, MapPin, Barcode, FileText, Boxes, Printer, Receipt, ClipboardList, Pin, PinOff, Users, Repeat, Calculator, GraduationCap, Bell, HandCoins } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { canAccessModule } from '@/src/services/permissions';
 import { supabase } from '@/src/supabase/client';
@@ -42,6 +42,17 @@ export default function MasScreen() {
     return () => { vivo = false; };
   }, [conSeguimientos, tenantId]);
 
+  // (01/12/2026) Gestión de Cobro: sale si el usuario tiene alguna financiera
+  // (aunque ahora esté en el dealer; la pantalla trae su propio selector).
+  const puedeCobro = canAccessModule(profile, permissions, 'gestion-cobro');
+  const [conCobro, setConCobro] = useState(false);
+  useEffect(() => {
+    if (!puedeCobro || !user?.id) { setConCobro(false); return; }
+    let vivo = true;
+    supabase.rpc('cobro_movil_empresas').then(({ data }) => { if (vivo) setConCobro((data || []).length > 0); });
+    return () => { vivo = false; };
+  }, [puedeCobro, user?.id, tenantId]);
+
   useEffect(() => {
     let mounted = true;
     getQuickAccessTabs(user?.id).then((tabs) => {
@@ -71,6 +82,9 @@ export default function MasScreen() {
     // Mismo permiso que Reportes DGII en la web.
     { title: 'Mi Contabilidad', icon: Calculator, route: '/contabilidad', color: '#1d4ed8', moduleKey: 'reportes-dgii' },
     { title: 'Comprobantes de gastos', icon: Receipt, route: '/comprobantes', color: '#0f766e', moduleKey: 'reportes-dgii', clave: 'comprobantes-gastos' },
+    ...(conCobro
+      ? [{ title: 'Gestión de Cobro', icon: HandCoins, route: '/cobro', color: '#b91c1c', moduleKey: 'gestion-cobro' }]
+      : []),
     { title: 'Scanner', icon: Barcode, route: '/(tabs)/scanner', color: '#8b5cf6', moduleKey: 'scanner', quickName: 'scanner' },
     {
       title: isCamineroMotors ? 'Recibo de Pago' : 'Recibo de Ingreso',

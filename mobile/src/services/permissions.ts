@@ -18,6 +18,7 @@ export const MOBILE_MODULES: MobileModule[] = [
   { key: 'cotizaciones', label: 'Cotizaciones', description: 'Crear y enviar cotizaciones.' },
   { key: 'pedidos', label: 'Pedidos', description: 'Crear pedidos moviles.' },
   { key: 'recibo-ingreso', label: 'Recibo de Ingreso', description: 'Cobros y recibos de clientes.' },
+  { key: 'gestion-cobro', label: 'Gestion de Cobro', description: 'Clientes atrasados: mensajes, promesas y seguimiento.' },
   { key: 'solicitudes-compras', label: 'Solicitudes de Compra', description: 'Solicitudes de vehiculos y financiamiento.' },
   { key: 'orden-compra', label: 'Orden de Compra', description: 'Crear ordenes de compra.' },
   { key: 'actualizar-ubicacion', label: 'Ubicacion de Productos', description: 'Cambiar ubicaciones de mercancias.' },

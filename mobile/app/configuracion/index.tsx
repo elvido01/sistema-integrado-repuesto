@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '@/src/supabase/client';
 import { useAuthStore } from '@/src/store/useAuthStore';
 import { MOBILE_MODULES, ModulePermission, canAccessModule, isFullAccessRole } from '@/src/services/permissions';
-import { DEFAULT_QUICK_ACCESS, MAX_QUICK_ACCESS, QUICK_ACCESS_OPTIONS, accesoAplica, getQuickAccessTabs, saveQuickAccessTabs, subscribeQuickAccess } from '@/src/services/quickAccess';
+import { CAMINERO_MOTORS_TENANT, DEFAULT_QUICK_ACCESS, MAX_QUICK_ACCESS, QUICK_ACCESS_OPTIONS, accesoAplica, getQuickAccessTabs, saveQuickAccessTabs, subscribeQuickAccess } from '@/src/services/quickAccess';
 
 type EmployeeProfile = {
   id: string;
@@ -351,7 +351,7 @@ export default function ConfiguracionMobileScreen() {
                 </View>
               ) : null}
 
-              {MOBILE_MODULES.filter((m) => accesoAplica(({ 'vent-proyectos': 'proyectos', 'solicitudes-compras': 'solicitudes' } as Record<string, string>)[m.key] || 'index', { tenantId, tipoNegocio: empresa?.tipo_negocio })).map((module) => {
+              {MOBILE_MODULES.filter((m) => (m.key !== 'gestion-cobro' || empresa?.tipo_negocio === 'financiera' || tenantId === CAMINERO_MOTORS_TENANT) && accesoAplica(({ 'vent-proyectos': 'proyectos', 'solicitudes-compras': 'solicitudes' } as Record<string, string>)[m.key] || 'index', { tenantId, tipoNegocio: empresa?.tipo_negocio })).map((module) => {
                 const perm = selectedPermissionMap.get(module.key);
                 const canView = selectedHasFullAccess || !!perm?.can_view;
                 const canEdit = selectedHasFullAccess || !!perm?.can_edit;
