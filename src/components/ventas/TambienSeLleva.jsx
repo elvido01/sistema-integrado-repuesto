@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link2, Plus, X } from 'lucide-react';
+import { Link2, Plus, Repeat2, X } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
 import { idsParaComplementos, motivoComplemento } from '@/lib/complementosVenta';
@@ -8,9 +8,10 @@ import { idsParaComplementos, motivoComplemento } from '@/lib/complementosVenta'
 // se está facturando (historial de 12 meses + reglas por tipo; get_complementos_venta).
 // Es una franja: no abre ventana, no roba el foco y no toca la fila amarilla.
 // Si algo falla, simplemente no sale.
-const TambienSeLleva = ({ items, currentItem, activo, tenantId, nivel, bloqueado, movil, onAgregar }) => {
+const TambienSeLleva = ({ items, currentItem, activo, tenantId, nivel, bloqueado, sinCambios, movil, onAgregar, onCambiar }) => {
   const { toast } = useToast();
   const [lista, setLista] = useState([]);
+  const [paradas, setParadas] = useState([]); // "Vende esta primero": el equivalente que no se mueve
   const [agregando, setAgregando] = useState(null);
   const [esAdmin, setEsAdmin] = useState(false);
   const [relacionar, setRelacionar] = useState(null); // { id, codigo, texto } de la pieza a la que se le pone pareja
@@ -31,12 +32,18 @@ const TambienSeLleva = ({ items, currentItem, activo, tenantId, nivel, bloqueado
 
   useEffect(() => {
     const n = (pedido.current += 1);
-    if (!activo || !clave) { setLista([]); setRelacionar(null); return undefined; }
+    if (!activo || !clave) { setLista([]); setParadas([]); setRelacionar(null); return undefined; }
     const t = setTimeout(async () => {
       try {
-        const { data, error } = await supabase.rpc('get_complementos_venta', { p_ids: clave.split(','), p_limite: 3, p_nivel: nivel });
-        if (n === pedido.current) setLista(error ? [] : (data || []));
-      } catch { if (n === pedido.current) setLista([]); }
+        const p_ids = clave.split(',');
+        const [c, v] = await Promise.all([
+          supabase.rpc('get_complementos_venta', { p_ids, p_limite: 3, p_nivel: nivel }),
+          supabase.rpc('get_vender_primero', { p_ids, p_nivel: nivel }),
+        ]);
+        if (n !== pedido.current) return;
+        setLista(c.error ? [] : (c.data || []));
+        setParadas(v.error ? [] : (v.data || []));
+      } catch { if (n === pedido.current) { setLista([]); setParadas([]); } }
     }, 350);
     return () => clearTimeout(t);
   }, [clave, activo, nivel, vuelta]);
@@ -44,14 +51,15 @@ const TambienSeLleva = ({ items, currentItem, activo, tenantId, nivel, bloqueado
   // Lo que se muestra nunca puede ser algo que ya está en la factura.
   const enFactura = new Set(ids);
   const visibles = lista.filter((c) => !enFactura.has(c.id) && enFactura.has(c.con_id));
+  const primero = sinCambios ? [] : paradas.filter((c) => !enFactura.has(c.id) && enFactura.has(c.con_id));
   const ultimoId = ids[ids.length - 1];
   const ultima = [...items, currentItem].find((x) => String(x?.producto_id) === ultimoId);
   const puedeRelacionar = esAdmin && !movil && !!ultima;
 
-  const agregar = async (c) => {
+  const hacer = async (c, accion) => {
     if (agregando || bloqueado) return;
     setAgregando(c.id);
-    try { await onAgregar(c); } finally { setAgregando(null); }
+    try { await accion(c); } finally { setAgregando(null); }
   };
 
   const marcar = async (a, b, estado, aviso) => {
@@ -76,17 +84,34 @@ const TambienSeLleva = ({ items, currentItem, activo, tenantId, nivel, bloqueado
     } finally { setGuardando(false); }
   };
 
-  if (!activo || !clave || (!visibles.length && !puedeRelacionar)) return null;
+  if (!activo || !clave || (!visibles.length && !primero.length && !puedeRelacionar)) return null;
 
   // Que el clic no le quite el cursor a la fila amarilla.
   const sinFoco = { tabIndex: -1, onMouseDown: (e) => e.preventDefault() };
 
   return (
+    <div>
+      {primero.length > 0 && (
+        <div className={`flex items-center gap-2 border-t border-amber-200 bg-amber-50 px-3 py-1 text-xs text-amber-900 ${movil ? 'overflow-x-auto' : 'flex-wrap'}`}>
+          <span className="shrink-0 font-bold">Vende esta primero:</span>
+          {primero.map((c) => (
+            <button key={c.con_id} type="button" {...sinFoco} disabled={!!agregando || bloqueado} onClick={() => hacer(c, onCambiar)}
+              title={`Es del mismo grupo que ${c.con_codigo}. Lleva ${c.meses} meses o más sin salir. Clic para cambiarla.`}
+              className="flex shrink-0 items-center gap-1 rounded border border-amber-300 bg-white px-2 py-0.5 hover:bg-amber-100 disabled:opacity-50">
+              <Repeat2 className="h-3 w-3" />
+              <span className="max-w-[260px] truncate">{c.descripcion}</span>
+              <b>{Number(c.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>
+              <span className="text-amber-700">hay {Number(c.existencia)} · {c.meses} meses parada · en vez de {c.con_codigo}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {(visibles.length > 0 || puedeRelacionar) && (
     <div className={`flex items-center gap-2 border-t border-sky-200 bg-sky-50 px-3 py-1 text-xs text-sky-900 ${movil ? 'overflow-x-auto' : 'flex-wrap'}`}>
       {visibles.length > 0 && <span className="shrink-0 font-bold">También se lleva:</span>}
       {visibles.map((c) => (
         <span key={c.id} className="flex shrink-0 items-center rounded border border-sky-300 bg-white">
-          <button type="button" {...sinFoco} disabled={!!agregando || bloqueado} onClick={() => agregar(c)}
+          <button type="button" {...sinFoco} disabled={!!agregando || bloqueado} onClick={() => hacer(c, onAgregar)}
             title={`${motivoComplemento(c)}. Hay ${Number(c.existencia)}. Clic para agregar 1.`}
             className="flex items-center gap-1 px-2 py-0.5 hover:bg-sky-100 disabled:opacity-50">
             <Plus className="h-3 w-3 text-emerald-700" />
@@ -122,6 +147,8 @@ const TambienSeLleva = ({ items, currentItem, activo, tenantId, nivel, bloqueado
             className="w-32 rounded border border-sky-300 bg-white px-1 py-0.5 uppercase" />
           <button type="button" {...sinFoco} title="Cancelar" onClick={() => setRelacionar(null)}><X className="h-3 w-3" /></button>
         </span>
+      )}
+    </div>
       )}
     </div>
   );
