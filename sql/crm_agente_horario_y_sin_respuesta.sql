@@ -78,12 +78,71 @@ BEGIN
                 AND m.raw_data ->> 'tipo' = 'fuera_de_horario' AND m.created_at > now() - interval '12 hours') THEN
     RETURN NULL;
   END IF;
+  -- Una persona (o el agente) le contestó mientras tanto: no se le dice "cerrados".
+  IF EXISTS (SELECT 1 FROM public.sales_messages a
+              WHERE a.conversation_id = p_conversation_id AND a.sender_type IN ('agent', 'assistant')
+                AND COALESCE(a.status, '') <> 'failed' AND NOT public._crm_msg_automatico(a.message_text)
+                AND COALESCE(a.enviado_en, a.created_at) >= (
+                  SELECT max(COALESCE(m.enviado_en, m.created_at)) FROM public.sales_messages m
+                   WHERE m.conversation_id = p_conversation_id AND m.sender_type = 'user')) THEN
+    RETURN NULL;
+  END IF;
   RETURN 'Gracias por escribirnos. Ahora estamos cerrados; ' || (h ->> 'abre')
     || ' te contestamos. Si quieres, déjanos dicho la pieza y el modelo de la moto para irlo buscando.';
 END $function$;
 
 REVOKE ALL ON FUNCTION public.crm_agente_fuera_de_horario(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.crm_agente_fuera_de_horario(uuid) TO service_role;
+
+-- El aviso de cerrado no mueve "último mensaje nuestro": las alertas lo siguen viendo sin contestar.
+CREATE OR REPLACE FUNCTION public.sales_touch_conversation()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_cuando timestamptz;
+BEGIN
+  -- La fecha que trae el mensaje. Si no es una fecha, se ignora: perder el
+  -- orden es un fastidio, perder el mensaje es un cliente sin contestar.
+  BEGIN
+    v_cuando := NULLIF(btrim(NEW.raw_data ->> 'ts'), '')::timestamptz;
+  EXCEPTION WHEN others THEN
+    v_cuando := NULL;
+  END;
+  -- Nunca del futuro: un reloj mal puesto en la PC del vendedor dejaría el
+  -- hilo clavado arriba de la lista para siempre.
+  v_cuando := LEAST(COALESCE(v_cuando, NEW.created_at), now());
+
+  UPDATE public.sales_conversations
+  SET last_message_at = GREATEST(COALESCE(last_message_at, v_cuando), v_cuando),
+      last_user_message_at = CASE WHEN NEW.sender_type = 'user'
+             THEN GREATEST(COALESCE(last_user_message_at, v_cuando), v_cuando)
+             ELSE last_user_message_at END,
+      last_agent_message_at = CASE WHEN NEW.sender_type IN ('assistant', 'agent')
+             -- (01/12/2026) "Ahora estamos cerrados" no es contestarle.
+             AND COALESCE(NEW.raw_data ->> 'tipo', '') <> 'fuera_de_horario'
+             THEN GREATEST(COALESCE(last_agent_message_at, v_cuando), v_cuando)
+             ELSE last_agent_message_at END,
+      -- La vista previa es la del mensaje más nuevo, no la del último que
+      -- se copió.
+      last_message_preview = CASE WHEN v_cuando >= COALESCE(last_message_at, v_cuando)
+             THEN LEFT(COALESCE(NEW.message_text, NEW.message_type), 180)
+             ELSE last_message_preview END,
+      intent = COALESCE(intent, CASE WHEN NEW.sender_type = 'user'
+             THEN public.sales_detect_basic_intent(NEW.message_text) ELSE intent END),
+      -- Solo desde 'nuevo': si alguien la marco 'seguimiento' o 'cotizando' a
+      -- mano, contestar no le pisa la decision.
+      status = CASE
+                 WHEN NEW.sender_type IN ('assistant', 'agent') AND status = 'nuevo'
+                  AND COALESCE(NEW.raw_data ->> 'tipo', '') <> 'fuera_de_horario'
+                 THEN 'en_atencion'
+                 ELSE status
+               END,
+      updated_at = NOW()
+  WHERE id = NEW.conversation_id;
+  RETURN NEW;
+END;
+$function$;
 
 CREATE TABLE IF NOT EXISTS public.crm_sin_respuesta_avisos (
   conversation_id uuid NOT NULL REFERENCES public.sales_conversations(id) ON DELETE CASCADE,
@@ -110,7 +169,11 @@ BEGIN
       JOIN LATERAL (
         SELECT m.id, COALESCE(m.enviado_en, m.created_at) AS cuando, btrim(COALESCE(m.message_text, '')) AS texto, m.message_type AS tipo
           FROM public.sales_messages m
-         WHERE m.conversation_id = c.id AND m.sender_type = 'user' AND COALESCE(m.message_type, 'text') <> 'comment'
+         WHERE m.conversation_id = c.id AND m.sender_type = 'user'
+           AND COALESCE(m.message_type, 'text') NOT IN ('comment', 'sticker')
+           -- Despedidas y "ok" no esperan respuesta; se mira el mensaje de ANTES.
+           AND btrim(COALESCE(m.message_text, '')) !~* '^(🎤 *)?(ok+(ey|i|s)?|okay|dale( pues)?|((muchas|mil) )?gracias( (mi )?(hermano|amig[oa]|se[ñn]or[a]?|bro|manin|jefe|amor|dios|igual(mente)?|a usted|a ti))?|bien|est[aá] bien|perfecto|listo|bueno|de nada|am[eé]n|bendiciones|igual(mente)?|[^[:alnum:]?¿]+)[[:space:].!¡,]*$'
+           AND NOT EXISTS (SELECT 1 FROM public.crm_agente_acciones x WHERE x.message_id = m.id AND x.decision = 'no_responder')
          ORDER BY COALESCE(m.enviado_en, m.created_at) DESC, m.created_at DESC LIMIT 1) u ON true
      WHERE e.crm_agente_modo IN ('auto_limitado', 'auto')
        AND c.platform = ANY (e.crm_agente_canales)
@@ -118,17 +181,15 @@ BEGIN
        AND public._crm_agente_plan_ok(c.tenant_id)
        AND (public._crm_horario(c.tenant_id) ->> 'abierta')::boolean
        AND u.cuando BETWEEN now() - interval '24 hours' AND now() - interval '2 hours'
-       AND COALESCE(u.tipo, 'text') <> 'sticker'
-       AND COALESCE(c.etapa, '') NOT IN ('ganado', 'spam')
+       AND COALESCE(c.etapa, '') <> 'spam'
+       -- Ya compró: solo se calla lo de ANTES de la venta, no el pedido nuevo.
+       AND NOT (COALESCE(c.etapa, '') = 'ganado' AND COALESCE(c.etapa_cambiada_at, '-infinity'::timestamptz) > u.cuando)
        AND NOT public._ia_conversacion_excluida(c.id)
-       -- Despedidas y "ok" no esperan respuesta.
-       AND u.texto !~* '^(🎤 *)?(ok+(ey|i|s)?|okay|dale( pues)?|(muchas |mil )?gracias.{0,25}|bien|est[aá] bien|perfecto|listo|bueno|de nada|amen|am[eé]n|bendiciones|igual(mente)?|[^[:alnum:]]+)[[:space:].!¡,]*$'
        AND NOT EXISTS (SELECT 1 FROM public.sales_messages a
                         WHERE a.conversation_id = c.id AND a.sender_type IN ('agent', 'assistant')
                           AND COALESCE(a.status, '') <> 'failed'
                           AND NOT public._crm_msg_automatico(a.message_text)
                           AND COALESCE(a.enviado_en, a.created_at) >= u.cuando)
-       AND NOT EXISTS (SELECT 1 FROM public.crm_agente_acciones x WHERE x.message_id = u.id AND x.decision = 'no_responder')
        AND NOT EXISTS (SELECT 1 FROM public.crm_sin_respuesta_avisos v WHERE v.conversation_id = c.id AND v.mensaje_id = u.id)
      ORDER BY u.cuando
      LIMIT GREATEST(1, LEAST(p_limite, 30))

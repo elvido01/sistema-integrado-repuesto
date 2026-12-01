@@ -137,7 +137,7 @@ async function atender(conversationId: string, messageId: string) {
       await cerrar({ ...base, decision: 'escalo', motivo: dec.motivo });
       await avisar(admin, conversationId, p.cliente, dec.motivo, sug.sugerencia);
       // "Otra cosa" y los saludos pueden ser personales: a esos no se les manda.
-      if (!['otro', 'saludo'].includes(dec.intencion) || sug.hubo_foto) await avisarCerrado(admin, conversationId, p, tokenHermes);
+      if (!(dec.porIA && ['otro', 'saludo'].includes(dec.intencion)) || sug.hubo_foto) await avisarCerrado(admin, conversationId, p, tokenHermes);
       return;
     }
 
@@ -351,7 +351,7 @@ async function datosTienda(admin: any, tenantId: string) {
 // si un precio es inventado ni si "no la tengo" es cierto.
 function detalleConsultas(herramientas: any[]) {
   const pieza = (p: any) => `  - ${String(p.descripcion || p.codigo || '').slice(0, 90)} | RD$ ${p.precio ?? p.precio_contado ?? '?'} | ${p.disponible === true || Number(p.existencia) > 0 ? 'HAY' : 'AGOTADA'}`;
-  const lineas = (Array.isArray(herramientas) ? herramientas : []).slice(0, 6).map((h: any) => {
+  const lineas = (Array.isArray(herramientas) ? herramientas : []).slice(-9).map((h: any) => {
     const titulo = `${h.herramienta} ${JSON.stringify(h.argumentos || {}).slice(0, 120)}`;
     if (h.error) return `${titulo}: ERROR`;
     const lista = [...(Array.isArray(h.piezas) ? h.piezas : []), ...(Array.isArray(h.motos) ? h.motos : [])].slice(0, 12);
@@ -365,7 +365,8 @@ function detalleConsultas(herramientas: any[]) {
     }
     return partes.join('\n');
   });
-  return lineas.join('\n').slice(0, 5000) || 'ninguna';
+  // Lo último que buscó es lo que sustenta la respuesta: si hay que cortar, lo viejo.
+  return lineas.join('\n').slice(-7000) || 'ninguna';
 }
 
 // "🎤 Audio" (o "📎 Audio") es la etiqueta de un audio que no se pudo transcribir.
@@ -413,7 +414,7 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     'motivo: una frase corta en español explicando la decisión.',
   ].join('\n');
   const usuario = [
-    `PREGUNTA DEL CLIENTE:\n${String(x.pregunta || '').slice(0, 800)}`,
+    `PREGUNTA DEL CLIENTE:\n${String(x.pregunta || '').slice(-1200)}`,
     `RESPUESTA PROPUESTA:\n${borrador}`,
     `CONSULTAS AL SISTEMA QUE HIZO EL VENDEDOR:
 ${consultas}`,
@@ -436,8 +437,9 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   const intencion = d.intencion || 'otro';
   const motivo = String(d.motivo || '').slice(0, 300);
 
+  // porIA: la intención la dijo la IA (no un freno técnico): "otro" puede ser personal.
   if (SIEMPRE_PERSONA.has(intencion)) return { enviar: false, intencion, motivo: `${etiqueta(intencion)}: lo atiende una persona` };
-  if (x.modo === 'auto_limitado' && !SEGURAS_LIMITADO.has(intencion)) return { enviar: false, intencion, motivo: `${etiqueta(intencion)}: en modo limitado lo atiende una persona` };
+  if (x.modo === 'auto_limitado' && !SEGURAS_LIMITADO.has(intencion)) return { enviar: false, porIA: true, intencion, motivo: `${etiqueta(intencion)}: en modo limitado lo atiende una persona` };
   if (x.modo === 'auto_limitado' && x.huboFoto) return { enviar: false, intencion, motivo: 'mandó una foto: en modo limitado la revisa una persona' };
   if (intencion === 'horario' && !x.tieneInfo) return { enviar: false, intencion, motivo: 'preguntó el horario y la empresa no lo ha escrito en Agente IA' };
   // Envíos: sin lo que la empresa escribió, el agente no sabe si envía ni a dónde.
@@ -447,7 +449,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
     const consulto = (x.herramientas || []).some((h: any) => !h.error);
     if (!consulto) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
   }
-  if (!d.seguro) return { enviar: false, intencion, motivo: motivo || 'la respuesta no es segura' };
+  if (!d.seguro) return { enviar: false, porIA: true, intencion, motivo: motivo || 'la respuesta no es segura' };
   return { enviar: true, intencion, motivo: motivo || 'pregunta sencilla, contestada con datos del sistema' };
 }
 
@@ -458,7 +460,7 @@ const etiqueta = (i: string) => ({
 }[i] || i);
 
 function resumenHerramientas(h: any[]) {
-  return (Array.isArray(h) ? h : []).slice(0, 6).map((u: any) => ({
+  return (Array.isArray(h) ? h : []).slice(-9).map((u: any) => ({
     herramienta: u.herramienta, argumentos: u.argumentos, resultados: Array.isArray(u.piezas) ? u.piezas.length : undefined, error: u.error ? String(u.error).slice(0, 160) : undefined,
   }));
 }

@@ -25,50 +25,51 @@ export function vistaParaModelo(v) {
   return out;
 }
 
-const NUM = '(?:\\d+|un[oa]?|dos|tres|cuatro|cinco)';
-// "(365 disponibles)", "12 disponibles", "3 unidades", "en existencia"
-const PAREN = new RegExp(`\\s*\\(\\s*(?:solo |quedan? )?${NUM}\\s*(?:unidad(?:es)?)?\\s*(?:disponibles?|en (?:existencia|inventario|stock))?\\s*\\)`, 'gi');
-const SUELTA = new RegExp(`\\b${NUM}\\s+(?:unidad(?:es)?(?:\\s+disponibles?)?|disponibles?|en (?:existencia|inventario|stock))\\b`, 'i');
-const QUEDAN = new RegExp(`\\b(?:solo|nada m[aá]s|[uú]nicamente)?\\s*(?:me |nos )?(?:quedan?|queda)\\s+${NUM}\\b`, 'i');
-const SOLO = new RegExp(`\\b(?:solo|nada m[aá]s|[uú]nicamente)\\s+(?:tengo|tenemos|hay)\\s+(?:${NUM})(?=\\s*(?:disponible|unidad|en (?:existencia|inventario|stock)|[.,!]|$))`, 'i');
+// Un número suelto: no "1,200", "150 disponible" (modelo) ni "2.75". Por eso hace
+// falta un verbo (hay, tengo, quedan) delante: sin él no se toca nada.
+const NUM = '(?:\\d{1,4}(?![\\d,.]\\d)|un[oa]?|dos|tres|cuatro|cinco)';
+const COSA = '(?:unidad(?:es)?(?:\\s+disponibles?)?|disponibles?|en (?:existencia|inventario|stock))';
+const PAREN = new RegExp(`\\s*\\(\\s*(?:solo |quedan? )?${NUM}\\s*${COSA}\\s*\\)`, 'gi');
+const CUANTAS = [
+  new RegExp(`\\(\\s*(?:solo |quedan? )?${NUM}\\s*${COSA}\\s*\\)`, 'i'),
+  new RegExp(`\\b(?:hay|tengo|tenemos|contamos con|disponemos de)\\s+(?:solo |unas |como )?${NUM}\\s+${COSA}(?![a-z])`, 'i'),
+  new RegExp(`\\b(?:solo|nada m[aá]s|[uú]nicamente)\\s+(?:me queda[n]?|nos queda[n]?|queda[n]?|tengo|tenemos|hay)\\s+${NUM}(?=\\s*(?:${COSA}|[.,!]|$))`, 'i'),
+  new RegExp(`\\bqueda[n]?\\s+(?:solo |nada m[aá]s )?(?:\\d{1,4}(?![\\d,.]\\d)|${NUM}(?=\\s*(?:${COSA}|[.,!]|$)))`, 'i'),
+];
 
-export const diceCuantas = (t) => {
-  const s = String(t || '');
-  PAREN.lastIndex = 0;
-  return (/\(\s*(?:solo |quedan? )?\d+\s*(?:unidad|disponible|en )/i.test(s)) || SUELTA.test(s) || QUEDAN.test(s) || SOLO.test(s);
-};
+export const diceCuantas = (t) => CUANTAS.some((r) => r.test(String(t || '')));
 
-// Quita negritas y las frases que dicen cuántas quedan. Si una frase trae además
-// el precio, solo se le quita la cantidad.
+// Quita negritas, los "(365 disponibles)" y las frases sueltas que SOLO dicen
+// cuántas quedan. Nada más: si la frase trae precio o es larga no se toca (la para
+// el freno de crm-agente y la ve una persona). Nunca se arregla una frase por dentro.
 export function limpiarRespuesta(texto) {
-  const lineas = String(texto || '').replace(/\*\*/g, '').split('\n').map((l) => {
-    let s = l;
-    if (/\(\s*(?:solo |quedan? )?(?:\d+|un[oa]?)\s*(?:unidad|disponible|en (?:existencia|inventario|stock))/i.test(s)) s = s.replace(PAREN, '');
-    const frases = s.split(/(?<=[.!?])\s+/).map((f) => {
-      if (!diceCuantas(f)) return f;
-      if (/RD\s*\$|\$\s*\d/.test(f)) {
-        return f.replace(new RegExp(SUELTA.source, 'gi'), 'disponible').replace(new RegExp(QUEDAN.source, 'gi'), 'hay').replace(/\s{2,}/g, ' ');
-      }
-      return '';
-    }).filter((f) => f !== '');
-    return frases.join(' ');
-  });
-  const limpio = lineas.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-  return limpio || String(texto || '').replace(/\*\*/g, '').trim();
+  const base = String(texto || '').replace(/\*\*/g, '').trim();
+  const limpio = base.split('\n').map((l) => l.replace(PAREN, '').split(/(?<=[.!?])\s+/)
+    .filter((f) => !(diceCuantas(f) && f.length <= 60 && !/\$|\d{3,}/.test(f)))
+    .join(' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return limpio || base;
 }
 
-const palabras = (t) => new Set(String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .replace(/[^a-z0-9$ ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2));
+const VACIAS = new Set(['para', 'por', 'con', 'que', 'una', 'uno', 'los', 'las', 'del', 'este', 'esta', 'ese', 'esa', 'pero', 'tambien', 'ahora', 'aqui', 'momento', 'gustaria', 'tenemos', 'tengo', 'hay']);
+const palabras = (t) => new Set(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9.,-]+/g, ' ').split(/\s+/).map((x) => x.replace(/^[.,-]+|[.,-]+$/g, '')).filter((x) => x && !VACIAS.has(x)));
 
-/** ¿Es casi lo mismo que ya se le dijo? (los saludos cortos no cuentan) */
+/**
+ * ¿Es lo mismo que ya se le dijo? Solo si no trae NADA nuevo: otra pieza, color,
+ * medida o precio ya no es repetir. Los saludos cortos y los "no hay" (que se
+ * parecen entre sí aunque sean de piezas distintas) no cuentan.
+ */
 export function repite(nueva, anterior) {
+  if (diceQueNoHay(nueva)) return false;
   const a = palabras(nueva);
   const b = palabras(anterior);
   if (a.size < 6 || b.size < 6) return false;
-  let comunes = 0;
-  for (const w of a) if (b.has(w)) comunes += 1;
-  return comunes / (a.size + b.size - comunes) >= 0.75;
+  for (const x of a) if (!b.has(x)) return false;
+  return a.size / b.size >= 0.6;
 }
+
+// Lo mismo que _crm_msg_automatico en la base: no es una respuesta.
+export const esAutomatico = (t) => /^\s*(gracias por comunicarte con|gracias por tu mensaje\. en este momento|se acept[oó] la solicitud de env[ií]o de mensajes|gracias por escribirnos\. ahora estamos cerrados)/i.test(String(t || ''));
 
 /** Los mensajes del cliente que nadie ha contestado, juntos (máximo 8). */
 export function pendientesDelCliente(historial) {

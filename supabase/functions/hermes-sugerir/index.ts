@@ -31,7 +31,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, limpiarRespuesta, pendientesDelCliente, repite, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, buscoBastante, diceQueNoHay, esAutomatico, limpiarRespuesta, pendientesDelCliente, repite, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -157,9 +157,12 @@ Deno.serve(async (req: Request) => {
 
     // (01/12/2026) Todo lo que el cliente escribió y nadie contestó, junto: a
     // Reginald se le contestaba solo "y cuánto cuesta" sin la careta de antes.
-    const pendientes = sim ? [] : pendientesDelCliente(ctx.historial);
-    if (pendientes.length > 1) ctx.pregunta = pendientes.join('\n').slice(0, 1200);
-    const nuestros = (Array.isArray(ctx.historial) ? ctx.historial : []).filter((h: any) => h.quien !== 'cliente');
+    // Los mensajes automáticos (bienvenida, "estamos cerrados") no contestan nada.
+    // Si hay que cortar, se corta lo más viejo: lo último es lo que manda.
+    const charla = (Array.isArray(ctx.historial) ? ctx.historial : []).filter((h: any) => h.quien === 'cliente' || !esAutomatico(h.texto));
+    const pendientes = sim ? [] : pendientesDelCliente(charla);
+    if (pendientes.length > 1) ctx.pregunta = pendientes.join('\n').slice(-1200);
+    const nuestros = charla.filter((h: any) => h.quien !== 'cliente');
     ctx.ultimo_nuestro = nuestros.length ? String(nuestros[nuestros.length - 1].texto || '') : '';
 
     const borrador = await redactar(ctx, apiKey, mcpUrl, token);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, limpiarRespuesta, pendientesDelCliente, repite, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, diceCuantas, diceQueNoHay, esAutomatico, limpiarRespuesta, pendientesDelCliente, repite, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -24,9 +24,18 @@ describe('cuántas quedan', () => {
     expect(l).toBe('Opciones:\n- Clip para plástico a RD$ 5.\n- Acero negro a RD$ 200.');
     expect(diceCuantas(l)).toBe(false);
   });
-  it('con precio en la misma frase conserva el precio', () => {
-    expect(limpiarRespuesta('Hay 12 disponibles a RD$ 200.')).toContain('RD$ 200');
-    expect(diceCuantas(limpiarRespuesta('Me quedan 3 a RD$ 200 cada una.'))).toBe(false);
+  it('con precio en la misma frase no se toca: la para el freno', () => {
+    for (const x of ['Hay 12 disponibles a RD$ 200.', 'Me quedan 3 a RD$ 200 cada una.']) {
+      expect(limpiarRespuesta(x)).toBe(x);
+      expect(diceCuantas(x)).toBe(true);
+    }
+  });
+  it('lo que la primera versión dañaba', () => {
+    for (const x of ['El clutch está a RD$ 1,200 disponible para hoy.', 'Tengo el filtro a RD$ 350 disponible.', 'Filtro para Pulsar 150 disponible a RD$ 350',
+      '¡Hola! Sí, tengo la careta Platina 125 disponible en azul.', 'El juego trae 4 unidades a RD$ 500', 'Sí, pero me queda una económica a RD$ 400']) {
+      expect(limpiarRespuesta(x)).toBe(x);
+      expect(diceCuantas(x)).toBe(false);
+    }
   });
   it('no toca lo que no es cantidad', () => {
     for (const t of ['Tengo el aceite 20W50 a RD$ 350.', 'La goma 2.75-18 está a RD$ 1,400.', 'Son dos piezas, la de alante y la de atrás.', 'Solo tengo la Michelin 18.',
@@ -41,6 +50,12 @@ describe('no repetirse y contestar junto', () => {
     const a = 'Tengo el ribete de la tapa frontal para el VINI LEAD150 a RD$ 1,200. ¿Te gustaría que te lo separemos?';
     expect(repite(a, `${a} Solo tengo uno disponible.`)).toBe(true);
     expect(repite('¿Para qué moto es? Mándame una foto y te digo el precio.', a)).toBe(false);
+    for (const [x, y] of [['el filtro de aceite para la Navi 2022 original Honda está a RD$ 450', 'el filtro de aire para la Navi 2022 original Honda está a RD$ 450'],
+      ['La goma Michelin trasera 2.75-17 original está a RD$ 2,400', 'La goma Michelin trasera 2.75-18 original está a RD$ 2,400'],
+      ['La careta negra de la Platina original Bajaj está a RD$ 1,658', 'La careta azul de la Platina original Bajaj está a RD$ 1,658'],
+      ['No la tengo ahora, pero la puedo conseguir con mi suplidor, te aviso', 'No la tengo ahora, pero la puedo conseguir con mi suplidor, te aviso']]) {
+      expect(repite(x, y)).toBe(false);
+    }
     expect(repite('Hola, ¿en qué te ayudamos?', 'Hola, ¿en qué te ayudamos?')).toBe(false);
   });
   it('junta lo que falta por contestar (Reginald)', () => {
@@ -49,6 +64,13 @@ describe('no repetirse y contestar junto', () => {
       { quien: 'cliente', texto: 'Completa' }, { quien: 'cliente', texto: 'Y cuánto cuesta' },
     ])).toEqual(['Quiero una careta de baja 125 azul negro', 'Completa', 'Y cuánto cuesta']);
     expect(pendientesDelCliente([{ quien: 'cliente', texto: 'a' }, { quien: 'nosotros', texto: 'b' }])).toEqual([]);
+  });
+});
+
+describe('automáticos', () => {
+  it('el aviso de cerrado no es una respuesta', () => {
+    expect(esAutomatico('Gracias por escribirnos. Ahora estamos cerrados; mañana a las 8:00 a.m. te contestamos.')).toBe(true);
+    expect(esAutomatico('Gracias por escribirnos, sí la tengo')).toBe(false);
   });
 });
 
