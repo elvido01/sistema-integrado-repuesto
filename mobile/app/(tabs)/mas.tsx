@@ -8,7 +8,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { canAccessModule } from '@/src/services/permissions';
 import { supabase } from '@/src/supabase/client';
 import { hoyRD } from '@/src/lib/seguimientos';
-import { CAMINERO_MOTORS_TENANT, MAX_QUICK_ACCESS, accesoAplica, getQuickAccessTabs, saveQuickAccessTabs, subscribeQuickAccess } from '@/src/services/quickAccess';
+import { MAX_QUICK_ACCESS, accesoAplica, cobraFinancieraVinculada, moduloApagado, tieneModulo, getQuickAccessTabs, saveQuickAccessTabs, subscribeQuickAccess } from '@/src/services/quickAccess';
 
 // De dónde salió el JavaScript que se está ejecutando. En desarrollo
 // expo-updates está apagado y no hay nada que decir; en una app instalada
@@ -24,7 +24,8 @@ const describirJs = () => {
 export default function MasScreen() {
   const { signOut, user, tenantId, profile, permissions, empresa } = useAuthStore();
   const router = useRouter();
-  const isCamineroMotors = tenantId === CAMINERO_MOTORS_TENANT;
+  // Recibo de Pago = cobra los préstamos de la financiera vinculada (Caminero).
+  const isCamineroMotors = cobraFinancieraVinculada(empresa);
   const [quickTabs, setQuickTabs] = useState<string[]>([]);
   const descripcionJs = describirJs();
   // (12/11/2026) Seguimientos del CRM: clientes a los que se les dio precio y
@@ -97,7 +98,7 @@ export default function MasScreen() {
       moduleKey: 'recibo-ingreso',
       quickName: isCamineroMotors ? 'recibo-pago-financiera' : 'recibo-ingreso',
     },
-    ...(isCamineroMotors
+    ...(tieneModulo(empresa, 'solicitudes_compras')
       ? [{ title: 'Solicitudes de Compra', icon: ClipboardList, route: '/(tabs)/solicitudes', color: '#1d4ed8', moduleKey: 'solicitudes-compras', quickName: 'solicitudes' }]
       : []),
     { title: 'Orden de Compra', icon: FileText, route: '/(tabs)/orden-compra', color: '#1f2937', moduleKey: 'orden-compra', quickName: 'orden-compra' },
@@ -111,8 +112,9 @@ export default function MasScreen() {
     { title: 'Usuarios', icon: Users, route: '/usuarios', color: '#7c3aed', moduleKey: 'usuarios' },
     // (20/11/2026) Guías paso a paso de la app: para todos.
     { title: 'Guías de la app', icon: GraduationCap, route: '/guias', color: '#1d4ed8', moduleKey: '', clave: 'guias' },
-  ].filter((item) => (!item.moduleKey || canAccessModule(profile, permissions, item.moduleKey))
-    && (!item.quickName || accesoAplica(item.quickName, { tenantId, tipoNegocio: empresa?.tipo_negocio })));
+  ].filter((item) => !moduloApagado(empresa, item.moduleKey)
+    && (!item.moduleKey || canAccessModule(profile, permissions, item.moduleKey))
+    && (!item.quickName || accesoAplica(item.quickName, { tenantId, tipoNegocio: empresa?.tipo_negocio, empresa })));
 
   const roleLabel = profile?.role === 'admin'
     ? 'Administrador'
@@ -122,7 +124,7 @@ export default function MasScreen() {
 
   const toggleQuickAccess = async (name: string) => {
     const exists = quickTabs.includes(name);
-    const fijos = quickTabs.filter((t) => accesoAplica(t, { tenantId, tipoNegocio: empresa?.tipo_negocio }));
+    const fijos = quickTabs.filter((t) => accesoAplica(t, { tenantId, tipoNegocio: empresa?.tipo_negocio, empresa }));
     if (!exists && fijos.length >= MAX_QUICK_ACCESS) {
       Alert.alert('Barra llena', `Abajo caben ${MAX_QUICK_ACCESS} accesos. Quita uno para fijar este.`);
       return;

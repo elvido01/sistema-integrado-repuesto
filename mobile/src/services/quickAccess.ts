@@ -73,10 +73,35 @@ export const CAMINERO_MOTORS_TENANT = 'b39506c3-27dc-467d-830b-096731b83113';
 // Más de 5 + "Mas" no caben: los nombres salen cortados ("Cotizaci…").
 export const MAX_QUICK_ACCESS = 5;
 
-export function accesoAplica(name: string, ctx: { tenantId?: string | null; tipoNegocio?: string | null }) {
+// (02/12/2026) El dueño: "la app debe tener los módulos de acuerdo a la
+// configuración de la compañía a la que pertenece el usuario". Antes
+// Solicitudes de Compra y el Recibo de Pago iban amarrados al uuid de Caminero
+// Motors, y MotoPréstamos Caminero Morla (que tiene el módulo) no lo veía.
+// Ahora, igual que el menú de la web (Sidebar.jsx): config_empresa.modulos,
+// modulos_deshabilitados y la financiera vinculada.
+export type EmpresaModulos = {
+  modulos?: string[] | null;
+  modulos_deshabilitados?: string[] | null;
+  financiera_tenant_id?: string | null;
+} | null | undefined;
+
+export const tieneModulo = (empresa: EmpresaModulos, modulo: string) =>
+  Array.isArray(empresa?.modulos) && empresa!.modulos!.includes(modulo);
+
+/** Apagado para toda la empresa (config_empresa.modulos_deshabilitados). */
+export const moduloApagado = (empresa: EmpresaModulos, moduleKey?: string | null) =>
+  !!moduleKey && Array.isArray(empresa?.modulos_deshabilitados) && empresa!.modulos_deshabilitados!.includes(moduleKey);
+
+/** Cobra préstamos de OTRA empresa (Caminero → MotoPréstamos): Recibo de Pago. */
+export const cobraFinancieraVinculada = (empresa: EmpresaModulos) => !!empresa?.financiera_tenant_id;
+
+export function accesoAplica(name: string, ctx: { tenantId?: string | null; tipoNegocio?: string | null; empresa?: EmpresaModulos }) {
+  const opcion = QUICK_ACCESS_OPTIONS.find((o) => o.name === name);
+  if (moduloApagado(ctx.empresa, opcion?.moduleKey)) return false;
   if (name === 'proyectos') return ctx.tipoNegocio === 'aluminio';
   if (name === 'hermes') return ctx.tenantId === MORLA_TENANT;   // prueba solo en Repuestos Morla
-  if (name === 'recibo-pago-financiera' || name === 'solicitudes') return ctx.tenantId === CAMINERO_MOTORS_TENANT;
-  if (name === 'recibo-ingreso') return ctx.tenantId !== CAMINERO_MOTORS_TENANT;
+  if (name === 'solicitudes') return tieneModulo(ctx.empresa, 'solicitudes_compras');
+  if (name === 'recibo-pago-financiera') return cobraFinancieraVinculada(ctx.empresa);
+  if (name === 'recibo-ingreso') return !cobraFinancieraVinculada(ctx.empresa);
   return true;
 }

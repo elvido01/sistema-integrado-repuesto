@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '@/src/supabase/client';
 import { useAuthStore } from '@/src/store/useAuthStore';
 import { MOBILE_MODULES, ModulePermission, canAccessModule, isFullAccessRole } from '@/src/services/permissions';
-import { CAMINERO_MOTORS_TENANT, DEFAULT_QUICK_ACCESS, MAX_QUICK_ACCESS, QUICK_ACCESS_OPTIONS, accesoAplica, getQuickAccessTabs, saveQuickAccessTabs, subscribeQuickAccess } from '@/src/services/quickAccess';
+import { DEFAULT_QUICK_ACCESS, MAX_QUICK_ACCESS, QUICK_ACCESS_OPTIONS, accesoAplica, getQuickAccessTabs, saveQuickAccessTabs, subscribeQuickAccess } from '@/src/services/quickAccess';
 
 type EmployeeProfile = {
   id: string;
@@ -50,9 +50,9 @@ export default function ConfiguracionMobileScreen() {
   // (09/11/2026) Solo lo que aplica a esta empresa y a este usuario (la misma
   // regla de la barra): antes salían Hermes o Proyectos en cualquier empresa.
   const opcionesQuickAccess = useMemo(
-    () => QUICK_ACCESS_OPTIONS.filter((o) => accesoAplica(o.name, { tenantId, tipoNegocio: empresa?.tipo_negocio })
+    () => QUICK_ACCESS_OPTIONS.filter((o) => accesoAplica(o.name, { tenantId, tipoNegocio: empresa?.tipo_negocio, empresa })
       && (!o.moduleKey || canAccessModule(profile, permissions, o.moduleKey))),
-    [tenantId, empresa?.tipo_negocio, profile, permissions]
+    [tenantId, empresa, profile, permissions]
   );
   const tabsActivos = useMemo(
     () => quickAccessTabs.filter((n) => opcionesQuickAccess.some((o) => o.name === n)).slice(0, MAX_QUICK_ACCESS),
@@ -66,8 +66,8 @@ export default function ConfiguracionMobileScreen() {
   }, [tabsActivos, opcionesQuickAccess]);
 
   const modulosVisibles = useMemo(
-    () => MOBILE_MODULES.filter((m) => (m.key !== 'gestion-cobro' || empresa?.tipo_negocio === 'financiera' || tenantId === CAMINERO_MOTORS_TENANT) && accesoAplica(({ 'vent-proyectos': 'proyectos', 'solicitudes-compras': 'solicitudes' } as Record<string, string>)[m.key] || 'index', { tenantId, tipoNegocio: empresa?.tipo_negocio })),
-    [tenantId, empresa?.tipo_negocio]
+    () => MOBILE_MODULES.filter((m) => (m.key !== 'gestion-cobro' || !!empresa?.feat_financiera || !!empresa?.financiera_tenant_id) && accesoAplica(({ 'vent-proyectos': 'proyectos', 'solicitudes-compras': 'solicitudes' } as Record<string, string>)[m.key] || 'index', { tenantId, tipoNegocio: empresa?.tipo_negocio, empresa })),
+    [tenantId, empresa]
   );
   // De quién son los permisos cargados. Sin cargar los del empleado escogido no
   // se guarda: se le borrarían todos (o se le pondrían los de otro).

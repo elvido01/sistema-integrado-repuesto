@@ -7,9 +7,9 @@ import * as Sharing from 'expo-sharing';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '@/src/supabase/client';
 import { useAuthStore } from '@/src/store/useAuthStore';
+import { tieneModulo } from '@/src/services/quickAccess';
 import { fetchProductos, Producto } from '@/src/services/productService';
 
-const CAMINERO_MOTORS_TENANT = 'b39506c3-27dc-467d-830b-096731b83113';
 
 type SolicitudCompra = {
   id?: string;
@@ -266,7 +266,8 @@ export default function SolicitudesCompraMobileScreen() {
   const productSearchRequestRef = useRef(0);
   const clientSearchRequestRef = useRef(0);
 
-  const isCaminero = tenantId === CAMINERO_MOTORS_TENANT;
+  // (02/12/2026) Por la configuración de la empresa, igual que la web.
+  const isCaminero = tieneModulo(empresa, 'solicitudes_compras');
   const visibleSolicitudes = useMemo(() => {
     const term = search.trim().toLowerCase();
     if (!term) return solicitudes;
@@ -293,7 +294,7 @@ export default function SolicitudesCompraMobileScreen() {
   }, [formOpen, form.fecha, form.frecuencia]);
 
   const loadData = useCallback(async () => {
-    if (!tenantId || tenantId !== CAMINERO_MOTORS_TENANT) return;
+    if (!tenantId || !isCaminero) return;
     setLoading(true);
     try {
       const [solRes, cliRes, venRes, cfgRes] = await Promise.all([
@@ -328,7 +329,7 @@ export default function SolicitudesCompraMobileScreen() {
     } finally {
       setLoading(false);
     }
-  }, [tenantId]);
+  }, [tenantId, isCaminero]);
 
   useEffect(() => {
     loadData();
@@ -619,7 +620,7 @@ export default function SolicitudesCompraMobileScreen() {
         <View className="flex-1 items-center justify-center p-8">
           <ClipboardList color="#94a3b8" size={48} />
           <Text className="text-slate-800 font-bold text-lg mt-4 text-center">Modulo no disponible</Text>
-          <Text className="text-slate-500 text-center mt-2">Este modulo solo aparece para usuarios de Caminero Motors.</Text>
+          <Text className="text-slate-500 text-center mt-2">Esta empresa no tiene el modulo de Solicitudes de Compra.</Text>
         </View>
       </View>
     );
@@ -718,7 +719,7 @@ export default function SolicitudesCompraMobileScreen() {
                 <View className="flex-1 bg-white px-6 py-7">
                   <View className="border-b border-blue-100 pb-4 mb-5">
                     <Text className="text-blue-900 text-xs font-black uppercase tracking-[2px]">Solicitud de compra</Text>
-                    <Text className="text-slate-900 text-2xl font-black mt-1">{empresa?.razon_social || empresa?.nombre || 'CAMINERO MOTORS'}</Text>
+                    <Text className="text-slate-900 text-2xl font-black mt-1">{empresa?.razon_social || empresa?.nombre || 'MotoFlow'}</Text>
                     <Text className="text-slate-500 text-xs mt-1">Fecha {formatDate(previewSolicitud?.fecha)}</Text>
                   </View>
 

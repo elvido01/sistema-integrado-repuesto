@@ -125,10 +125,10 @@ export default function TabLayout() {
       quickTabs.filter((name) => {
         const config = TAB_CONFIG[name as TabName];
         if (!config) return false;
-        if (!accesoAplica(name, { tenantId, tipoNegocio })) return false;
+        if (!accesoAplica(name, { tenantId, tipoNegocio, empresa })) return false;
         return !config.moduleKey || canAccessModule(profile, permissions, config.moduleKey);
       }).slice(0, MAX_QUICK_ACCESS),
-    [permissions, profile, quickTabs, tenantId, tipoNegocio]
+    [permissions, profile, quickTabs, tenantId, tipoNegocio, empresa]
   );
   const hiddenQuickTabs = QUICK_ACCESS_OPTIONS
     .map((option) => option.name)
