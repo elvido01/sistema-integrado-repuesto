@@ -17,7 +17,6 @@ import { supabase } from '@/src/supabase/client';
 import VarianteVenta from '@/src/components/ventanas/VarianteVenta';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const CAMINERO_MOTORS_TENANT = 'b39506c3-27dc-467d-830b-096731b83113';
 
 export default function CatalogoScreen() {
   const insets = useSafeAreaInsets();
@@ -25,7 +24,9 @@ export default function CatalogoScreen() {
   // (09/11/2026) Ventanas y aluminio: al agregar se escoge color y Unidad/Pies.
   const esAluminio = empresa?.tipo_negocio === 'aluminio';
   const [varianteDe, setVarianteDe] = useState<any | null>(null);
-  const includeZeroStock = tenantId !== CAMINERO_MOTORS_TENANT;
+  // (02/12/2026) Como la configuración de la empresa ("Incluir existencias en cero"),
+  // igual que el buscador de la web. Antes: fijo por el uuid de Caminero Motors.
+  const includeZeroStock = empresa?.incluir_existencias_cero_default ?? true;
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [marca, setMarca] = useState('');

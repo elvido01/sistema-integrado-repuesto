@@ -30,6 +30,7 @@ type EmpresaConfig = {
   modulos_deshabilitados?: string[] | null;
   feat_financiera?: boolean | null;
   financiera_tenant_id?: string | null;
+  incluir_existencias_cero_default?: boolean | null;
 };
 
 interface AuthState {
@@ -119,7 +120,7 @@ async function fetchProfileAndEmpresa(userId: string) {
   if (tenantId) {
     const { data, error } = await supabase
       .from('config_empresa')
-      .select('nombre, razon_social, rnc, direccion1, direccion2, telefono, email, logo_url, formato_factura, tipo_negocio, modulos, modulos_deshabilitados, feat_financiera, financiera_tenant_id')
+      .select('nombre, razon_social, rnc, direccion1, direccion2, telefono, email, logo_url, formato_factura, tipo_negocio, modulos, modulos_deshabilitados, feat_financiera, financiera_tenant_id, incluir_existencias_cero_default')
       .eq('tenant_id', tenantId)
       .maybeSingle();
 
