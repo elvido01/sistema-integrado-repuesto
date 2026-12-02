@@ -330,10 +330,31 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
     // suma, no borra. El arte del Paso 2 y el video del suplidor con tu cierre
     // llegan por botones distintos; el segundo borraba al primero.
     const mismaPieza = !!(prefill.producto?.id && producto?.id === prefill.producto.id);
-    // «completar»: llena solo lo que está vacío (el video del suplidor trae
-    // textos genéricos que no deben pisar los del Creativo).
-    const soloVacios = mismaPieza && !!prefill.completar;
-    const videoQueHabia = mismaPieza ? media.video : '';
+    // El video del suplidor puede enseñar varias piezas (el dueño: "en el video
+    // hay 2 piezas de diferentes colores, puedo usar cualquier código"). Si el
+    // Paso 3 ya tiene el arte de OTRA pieza, se le pregunta si lo junta ahí.
+    const unirOtra = !mismaPieza && !!prefill.completar && !!producto
+      && !!(media.imagen_feed || media.imagen_historia)
+      && window.confirm(`El Paso 3 ya tiene el arte de «${producto.descripcion || producto.codigo}».\n\n`
+        + 'Aceptar = ponerle este video a esa promoción (se queda esa pieza, su arte y sus textos).\n'
+        + `Cancelar = empezar de nuevo con «${prefill.producto?.descripcion || 'la pieza del video'}» (sin imágenes).`);
+    const unir = mismaPieza || unirOtra;
+    // «completar»: los textos solo llenan lo vacío (el video del suplidor trae
+    // textos genéricos que no deben pisar los del Creativo). El video sí entra.
+    const soloVacios = unir && !!prefill.completar;
+    const videoQueHabia = unir ? media.video : '';
+    if (unirOtra) {
+      // Se queda la pieza, el precio, el título y la hora; solo entra el video.
+      setMedia((m) => ({ ...m, video: prefill.media?.video || m.video }));
+      if (prefill.textos) {
+        setTextos((t) => {
+          const n = { ...t };
+          Object.entries(prefill.textos).forEach(([red, txt]) => { if (txt && !n[red]) n[red] = txt; });
+          return n;
+        });
+      }
+      return;
+    }
     if (prefill.producto) {
       setProducto(prefill.producto);
       setPrecio(String(prefill.producto.precio ?? ''));
@@ -356,7 +377,7 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
       setMedia((m) => {
         if (!mismaPieza) return { ...m, ...prefill.media };
         const n = { ...m };
-        Object.entries(prefill.media).forEach(([k, v]) => { if (v && !(soloVacios && n[k])) n[k] = v; });
+        Object.entries(prefill.media).forEach(([k, v]) => { if (v) n[k] = v; });
         return n;
       });
     }
