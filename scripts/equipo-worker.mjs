@@ -68,6 +68,7 @@ import { estudiarReel } from './estudioReel.mjs';
 import { armarReel, escribirGuion } from './armarReel.mjs';
 import { armarSemanal } from './armarSemanal.mjs';
 import { estudiarVideoSuplidor } from './estudioVideoSuplidor.mjs';
+import { armarCierreSuplidor } from './cierreSuplidor.mjs';
 
 const RAIZ = path.resolve(import.meta.dirname, '..');
 const require_ = createRequire(path.join(RAIZ, 'package.json'));
@@ -720,6 +721,35 @@ const estudiarVideoSuplidorPendiente = async () => {
   }
 };
 
+// ── EL VIDEO DEL SUPLIDOR CON NUESTRO CIERRE ─────────────────────────
+// (02/12/2026) «Usar su video» (sql/video_suplidor_con_cierre.sql): se baja el
+// reel, se le pega al final el logo entrando despacio + "DISPONIBLE EN
+// <EMPRESA>" con voz, y se sube por creativo-escena con un permiso de un uso.
+let ultimoCierre = 0;
+const armarCierrePendiente = async () => {
+  if (AGENTE !== 'comercial_creativo' || Date.now() - ultimoCierre < 30_000) return;
+  ultimoCierre = Date.now();
+  let v;
+  try {
+    v = (await escribir('SELECT hermes.equipo_video_sup_cierre_tomar() AS r')).rows[0]?.r;
+  } catch (e) { log('cierre del suplidor: no se pudo mirar la cola:', e.message); return; }
+  if (!v) return;
+  log(`cierre del suplidor ${v.url} (intento ${v.intento})`);
+  try {
+    const r = await armarCierreSuplidor({ url: v.url, empresa: v.empresa, logoUrl: v.logo_url, log });
+    const p = (await escribir('SELECT hermes.equipo_video_sup_permiso($1) AS r', [v.id])).rows[0]?.r;
+    if (!p?.ok) throw new Error(p?.motivo || 'la base no dio permiso para subir el video');
+    const sub = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'video/mp4', 'x-permiso-escena': p.token }, body: r.mp4 });
+    const j = await sub.json().catch(() => null);
+    if (!sub.ok || !j?.ok || !j.url) throw new Error(j?.error || `subida HTTP ${sub.status}`);
+    await escribir('SELECT hermes.equipo_video_sup_cierre_guardar($1,$2) AS r', [v.id, j.url]);
+    log(`  listo: ${j.url}`);
+  } catch (e) {
+    log('  no se pudo armar el cierre:', e.message);
+    await escribir('SELECT hermes.equipo_video_sup_cierre_error($1,$2)', [v.id, e.message]).catch(() => {});
+  }
+};
+
 // ── El ciclo ───────────────────────────────────────────────────────────
 let corriendo = true;
 process.on('SIGINT', () => { corriendo = false; log('parando…'); });
@@ -831,6 +861,7 @@ while (corriendo) {
     await armarSemanalPendiente();
     await estudiarReelPendiente();
     await estudiarVideoSuplidorPendiente();
+    await armarCierrePendiente();
     await new Promise((s) => setTimeout(s, ESPERA_VACIO_MS));
     continue;
   }

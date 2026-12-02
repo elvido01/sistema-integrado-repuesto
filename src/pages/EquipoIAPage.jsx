@@ -827,7 +827,7 @@ const EquipoIAPage = () => {
         {/* Lo que se vende y no está: no se promociona y se pide. */}
         <AgotadosQueSeVenden />
         {/* Lo que Pedro Racing anuncia: la demanda que él crea, para pedirla o promocionarla ya. */}
-        <AnunciosDelSuplidor onEncargado={() => cargar(true)} />
+        <AnunciosDelSuplidor onEncargado={() => cargar(true)} onPublicarVideo={usarEnPublicar} />
       </div>
 
       {/* ── ESTILO: cómo debe verse una promoción ── */}

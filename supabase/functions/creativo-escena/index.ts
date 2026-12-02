@@ -263,7 +263,7 @@ async function subirVideo(req: Request, sb: any, permiso: any) {
   if (new TextDecoder().decode(bytes.slice(4, 8)) !== 'ftyp') {
     return json({ ok: false, error: 'Eso no es un MP4.' }, 400);
   }
-  const ruta = `reels/${permiso.tenant_id}/${permiso.mensaje_id}-${Date.now()}.mp4`;
+  const ruta = `${permiso.formato === 'video_sup' ? 'suplidor' : 'reels'}/${permiso.tenant_id}/${permiso.mensaje_id}-${Date.now()}.mp4`;
   const { error } = await sb.storage.from('ai-marketing').upload(ruta, bytes, { contentType: 'video/mp4', upsert: false });
   if (error) return json({ ok: false, error: `No se pudo guardar el video: ${error.message}` }, 502);
   const { data } = sb.storage.from('ai-marketing').getPublicUrl(ruta);
@@ -446,7 +446,8 @@ Deno.serve(async (req: Request) => {
   if (pErr || !permiso?.ok) {
     return json({ ok: false, error: permiso?.motivo || pErr?.message || 'sin_permiso' }, 403);
   }
-  if (permiso.formato === 'video') return subirVideo(req, sb, permiso);
+  // (02/12/2026) 'video_sup': el reel del suplidor con nuestro cierre (mensaje_id = el renglón).
+  if (permiso.formato === 'video' || permiso.formato === 'video_sup') return subirVideo(req, sb, permiso);
   const esToma = permiso.formato === 'toma';
   const formato = permiso.formato === 'historia' || esToma ? 'historia' : 'feed';
 

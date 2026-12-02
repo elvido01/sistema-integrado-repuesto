@@ -3,7 +3,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, ExternalLink, Loader2, Megaphone, Plus, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, Clapperboard, Download, ExternalLink, Loader2, Megaphone, Plus, Send, Sparkles, X } from 'lucide-react';
 
 // LO QUE ANUNCIA TU SUPLIDOR — la demanda que crea Pedro Racing, aprovechada.
 //
@@ -33,7 +33,7 @@ function situacion(p) {
   return { tono: 'verde', texto: `Tienes ${ex} en el estante`, pedir: null };
 }
 
-export function AnunciosDelSuplidor({ onEncargado }) {
+export function AnunciosDelSuplidor({ onEncargado, onPublicarVideo }) {
   const { tenantId } = useAuth();
   const { toast } = useToast();
   const [videos, setVideos] = useState([]);
@@ -51,7 +51,8 @@ export function AnunciosDelSuplidor({ onEncargado }) {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  const enCola = videos.some((v) => v.estado === 'pendiente' || v.estado === 'estudiando');
+  const enCola = videos.some((v) => v.estado === 'pendiente' || v.estado === 'estudiando'
+    || v.cierre_estado === 'pendiente' || v.cierre_estado === 'armando');
   useEffect(() => {
     if (!enCola) return undefined;
     const t = setInterval(cargar, 15000);
@@ -111,6 +112,17 @@ export function AnunciosDelSuplidor({ onEncargado }) {
     toast({ title: data?.duplicado ? 'Ya estaba encargada hoy' : 'Promoción encargada',
       description: 'Las imágenes y el reel salen en el Paso 2, arriba, en unos cinco minutos.' });
     if (onEncargado) onEncargado(data?.trabajo_id);
+  };
+
+  // (02/12/2026) «Usar su video»: el reel del suplidor con NUESTRO cierre al final
+  // (logo entrando despacio + "Disponible en …" con voz). Lo arma el Creativo en la PC.
+  const usarVideo = async (v) => {
+    setOcupado(v.id);
+    const { error } = await supabase.rpc('equipo_video_sup_usar', { p_id: v.id });
+    setOcupado(null);
+    if (error) { toast({ variant: 'destructive', title: 'No se pudo pedir', description: error.message }); return; }
+    toast({ title: 'Armando el video', description: 'El Creativo le pone tu cierre en unos minutos (la PC encendida).' });
+    cargar();
   };
 
   const quitar = async (v) => {
@@ -202,6 +214,48 @@ export function AnunciosDelSuplidor({ onEncargado }) {
                     ))}
                     {v.fresco && sit.tono !== 'rojo' && p.foto && (
                       <span className="text-[10px] text-fuchsia-700">Sale primero en "Qué promocionar hoy" hasta 14 días</span>
+                    )}
+                  </div>
+                )}
+
+                {/* Su video, con nuestro cierre al final. */}
+                {v.estado === 'listo' && (
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                    {v.cierre_estado === 'listo' && v.cierre_url ? (
+                      <>
+                        <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
+                          <CheckCircle2 className="h-3 w-3" /> Su video con tu cierre
+                        </span>
+                        <a href={v.cierre_url} target="_blank" rel="noreferrer" className="text-[10px] text-blue-600 underline">verlo</a>
+                        <a href={`${v.cierre_url}?download=${encodeURIComponent(`${(p?.codigo || 'suplidor')}-disponible.mp4`)}`}
+                          className="flex items-center gap-1 text-[10px] text-blue-600 underline">
+                          <Download className="h-3 w-3" /> descargar
+                        </a>
+                        {p && onPublicarVideo && (
+                          <Button size="sm" variant="outline" className="h-6 px-2 text-[10px]"
+                            onClick={() => onPublicarVideo({ producto: p, titulo: p.descripcion, sinDescuento: true, media: { video: v.cierre_url } })}>
+                            <Send className="mr-1 h-3 w-3 text-emerald-600" /> Publicarlo (Paso 3)
+                          </Button>
+                        )}
+                        <button type="button" className="text-[10px] text-slate-500 hover:underline" disabled={trabajando} onClick={() => usarVideo(v)}>
+                          rehacer
+                        </button>
+                      </>
+                    ) : v.cierre_estado === 'pendiente' || v.cierre_estado === 'armando' ? (
+                      <span className="flex items-center gap-1 text-[10px] text-slate-500">
+                        <Loader2 className="h-3 w-3 animate-spin" /> Poniéndole tu cierre al video…
+                      </span>
+                    ) : (
+                      <>
+                        <Button size="sm" variant="outline" className="h-6 px-2 text-[10px]" disabled={trabajando} onClick={() => usarVideo(v)}
+                          title="Se baja su video y al final sale tu logo entrando despacio con «Disponible en …» y la voz que lo dice">
+                          {trabajando ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Clapperboard className="mr-1 h-3 w-3 text-fuchsia-600" />}
+                          Usar su video con tu cierre
+                        </Button>
+                        {v.cierre_estado === 'error' && (
+                          <span className="text-[10px] text-red-600">No salió: {v.cierre_error || 'inténtalo otra vez'}</span>
+                        )}
+                      </>
                     )}
                   </div>
                 )}
