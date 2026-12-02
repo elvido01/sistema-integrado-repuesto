@@ -747,6 +747,30 @@ const EquipoIAPage = () => {
         )}
 
 
+        {/* (02/12/2026) Un arte ya aprobado sale del Paso 2 y no había cómo
+            volver a él (el dueño: "no hay paso 2"). Aquí se reabre para
+            usarlo otra vez, p. ej. con el video del suplidor. */}
+        {(() => {
+          const limite = Date.now() - 3 * 24 * 3600 * 1000;
+          const recientes = trabajos
+            .filter((t) => t.tipo === 'promocion' && t.estado === 'completed'
+              && t.terminado_en && new Date(t.terminado_en).getTime() > limite)
+            .slice(0, 6);
+          if (!recientes.length) return null;
+          return (
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px]">
+              <span className="font-semibold text-slate-600">Artes aprobados (últimos 3 días):</span>
+              {recientes.map((t) => (
+                <button key={t.id} type="button" title="Abrirlo en el Paso 2 para volver a usarlo"
+                  onClick={() => setEnfocarPromo({ trabajoId: t.id, en: Date.now() })}
+                  className="max-w-[260px] truncate rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 font-medium text-violet-800 hover:bg-violet-100">
+                  {String(t.titulo || '').replace(/^Promoci[oó]n\s+/i, '')}
+                </button>
+              ))}
+            </div>
+          );
+        })()}
+
         <RecomendacionesDelDia
           trabajos={data?.trabajos}
           enfocar={enfocarPromo}
