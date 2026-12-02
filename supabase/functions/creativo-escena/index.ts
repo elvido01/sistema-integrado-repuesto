@@ -107,7 +107,7 @@ function promptCatalogo({ vertical }) {
 // formatos con texto y el catálogo, teniendo en cuenta cuáles salieron hace
 // poco. El catálogo solo en piezas de VENTA: las de conversación y las de
 // educar viven de su titular, que el catálogo no tiene.
-async function decidirFormato({ foto, mime, producto, objetivo, usados }) {
+async function decidirFormato({ foto, mime, producto, objetivo, usados, excluir = [], pedidoDueno = '' }) {
   const apiKey = Deno.env.get('OPENAI_API_KEY');
   if (!apiKey) throw new Error('sin clave');
   const opciones: Record<string, string> = {
@@ -120,6 +120,8 @@ async function decidirFormato({ foto, mime, producto, objetivo, usados }) {
   };
   // Sin los datos de la pieza no hay franja que dibujar.
   if ((objetivo && objetivo !== 'venta') || !producto?.descripcion) delete opciones.catalogo;
+  // (02/12/2026) Pidió otro estilo: lo que ya salió en esta pieza no se repite.
+  for (const k of excluir) if (Object.keys(opciones).length > 1) delete opciones[k];
   let b64 = '';
   const bytes = new Uint8Array(foto);
   for (let i = 0; i < bytes.length; i += 32768) b64 += String.fromCharCode(...bytes.subarray(i, i + 32768));
@@ -138,6 +140,7 @@ async function decidirFormato({ foto, mime, producto, objetivo, usados }) {
             'Pick the ad layout that will look BEST for this exact photo and product. Options:',
             ...Object.entries(opciones).map(([k, v]) => `- ${k}: ${v}`),
             `Recently used (avoid repeating the same one 3 times in a row): ${recientes.join(', ') || 'none'}.`,
+            pedidoDueno ? `The store owner REJECTED the previous version of this ad and asked (in Spanish): "${pedidoDueno}". Pick the option that best does what he asked.` : '',
             'Reply JSON {"formato": "<option>", "motivo": "<short reason in Spanish>"}.',
           ].join('\n') },
           { type: 'image_url', image_url: { url: `data:${mime};base64,${btoa(b64)}`, detail: 'low' } },
@@ -149,6 +152,7 @@ async function decidirFormato({ foto, mime, producto, objetivo, usados }) {
   const j = JSON.parse((await r.json()).choices?.[0]?.message?.content || '{}');
   const formato = String(j.formato || '');
   if (!opciones[formato]) throw new Error(`formato desconocido: ${formato}`);
+  if (pedidoDueno) return { formato, motivo: `pedido del dueño: ${String(j.motivo || '').slice(0, 170)}` };
   return { formato, motivo: String(j.motivo || '').slice(0, 200) };
 }
 
@@ -360,8 +364,29 @@ const FORMATOS_ANUNCIO: Record<string, { sobre: string; textos?: string; composi
 // la vez: el desempate no es al azar, sale del id del mensaje). Si no, el que
 // hace más tiempo que no sale en esta empresa.
 const ES_FORMATO = (k: string) => !!FORMATOS_ANUNCIO[k] || k === 'catalogo';
+
+// (02/12/2026) Lo que pidió el dueño al pulsar «Pedir cambios» (va dentro del encargo,
+// sql equipo_decidir) y los estilos que ya salieron en las rondas anteriores de la pieza.
+async function pedidoDelDueno(sb: any, mensajeId: string) {
+  if (!mensajeId) return { pedido: '', previos: [] };
+  const { data: m } = await sb.from('equipo_mensajes').select('trabajo_id, payload').eq('id', mensajeId).maybeSingle();
+  const texto = String(m?.payload?.texto || '');
+  const pedido = (texto.split('=== LO QUE PIDE EL DUEÑO, POR ENCIMA DE TODO LO ANTERIOR ===')[1] || '')
+    .split(/\n\s*Esto es la ronda/)[0].trim();
+  if (!pedido || /^No dio detalle/i.test(pedido) || !m?.trabajo_id) return { pedido: '', previos: [] };
+  const { data: otros } = await sb.from('equipo_mensajes').select('id')
+    .eq('trabajo_id', m.trabajo_id).eq('to_agent', 'comercial_creativo').neq('id', mensajeId);
+  const ids = (otros || []).map((x: any) => String(x.id));
+  let previos: string[] = [];
+  if (ids.length) {
+    const { data: runs } = await sb.from('ai_agent_runs').select('metadata')
+      .eq('herramienta', 'creativo-escena').in('metadata->>mensaje_id', ids);
+    previos = [...new Set((runs || []).map((x: any) => x.metadata?.formato_anuncio).filter(ES_FORMATO))] as string[];
+  }
+  return { pedido: pedido.slice(0, 300), previos };
+}
 async function elegirFormatoAnuncio(sb: any, tenantId: string, mensajeId: string, pedido?: string,
-  analisis: { foto?: Uint8Array; mime?: string; producto?: any; objetivo?: string } = {}) {
+  analisis: { foto?: Uint8Array; mime?: string; producto?: any; objetivo?: string; excluir?: string[]; pedidoDueno?: string } = {}) {
   if (pedido && ES_FORMATO(pedido)) return { formato: pedido, motivo: 'pedido' };
   const { data: filas } = await sb.from('ai_agent_runs').select('metadata, created_at')
     .eq('tenant_id', tenantId).eq('herramienta', 'creativo-escena').eq('status', 'completed')
@@ -373,10 +398,10 @@ async function elegirFormatoAnuncio(sb: any, tenantId: string, mensajeId: string
   // Lo decide quien mira la foto; si no puede, la rotación de siempre.
   if (analisis.foto) {
     try {
-      return await decidirFormato({ foto: analisis.foto, mime: analisis.mime || 'image/jpeg', producto: analisis.producto, objetivo: analisis.objetivo, usados });
+      return await decidirFormato({ foto: analisis.foto, mime: analisis.mime || 'image/jpeg', producto: analisis.producto, objetivo: analisis.objetivo, usados, excluir: analisis.excluir || [], pedidoDueno: analisis.pedidoDueno || '' });
     } catch (e) { console.log('decidirFormato:', String(e?.message || e)); }
   }
-  const claves = Object.keys(FORMATOS_ANUNCIO);
+  const claves = Object.keys(FORMATOS_ANUNCIO).filter((k) => !(analisis.excluir || []).includes(k));
   const hace = (k: string) => { const i = usados.findIndex((m: any) => m.formato_anuncio === k); return i < 0 ? 1e9 : i; };
   const mayor = Math.max(...claves.map(hace));
   const mejores = claves.filter((k) => hace(k) === mayor);
@@ -478,9 +503,15 @@ Deno.serve(async (req: Request) => {
       const t = String(emp?.telefono || '').trim();
       if (/^[0-9()+\-\s]{7,20}$/.test(t)) telefono = t;
     }
+    // (02/12/2026) "Dale otro estilo" llegaba al Creativo, que solo escoge título y
+    // colores; el estilo se decidía aquí mirando la foto y salía catálogo otra vez (que
+    // no usa ni colores ni título): el mismo arte. Ahora se lee lo que pidió el dueño en
+    // el encargo y, si pide otro estilo, no se repite el que ya salió en esta pieza.
+    const dueno = await pedidoDelDueno(sb, permiso.mensaje_id).catch(() => ({ pedido: '', previos: [] }));
+    const otroEstilo = !!dueno.pedido && /estilo|dise[nñ]o|formato|diferente|distint|otra cosa|otro arte|otra forma|cambi\w* (?:todo|el arte|la imagen)|no me gusta/i.test(dueno.pedido);
     const eleccion = conTexto
       ? await elegirFormatoAnuncio(sb, permiso.tenant_id, String(permiso.mensaje_id || ''), body?.formato_anuncio, {
-        foto, mime: mimeFoto,
+        foto, mime: mimeFoto, pedidoDueno: dueno.pedido, excluir: otroEstilo ? dueno.previos : [],
         producto: body?.producto && typeof body.producto === 'object' ? { descripcion: limpio(body.producto.descripcion, 120) } : null,
         objetivo: ['venta', 'educativo', 'interaccion'].includes(body?.objetivo) ? body.objetivo : null,
       }).catch(() => ({ formato: 'podio', motivo: 'respaldo' }))
@@ -516,7 +547,7 @@ Deno.serve(async (req: Request) => {
           sello: limpio(body?.sello, 24) || 'YA DISPONIBLE',
           telefono,
           formatoAnuncio,
-        })
+        }) + (dueno.pedido ? `\nThe store owner asked for these changes (Spanish), follow them as long as the product stays exactly as in its photo: "${dueno.pedido}".` : '')
         : promptEscena(comun),
       size: TAM[formato],
       quality: CALIDAD,
@@ -535,6 +566,7 @@ Deno.serve(async (req: Request) => {
         formato: esToma ? 'toma_reel' : formato, mensaje_id: permiso.mensaje_id, calidad: CALIDAD, costo_exacto: img.exacto,
         texto_en_escena: conTexto, telefono_en_escena: !!telefono, refs_estilo: estilo.map((r) => r.nombre),
         ...(formatoAnuncio ? { formato_anuncio: formatoAnuncio, formato_motivo: eleccion?.motivo || null } : {}),
+        ...(dueno.pedido ? { pedido_dueno: dueno.pedido, evito: otroEstilo ? dueno.previos : [] } : {}),
         ...(lineasCat ? { catalogo_lineas: lineasCat } : {}),
       },
     });
