@@ -33,7 +33,7 @@ import { indicadoresRedes } from '@/lib/estadoRedesSociales';
 import ConectarRedes from './ConectarRedes';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, Search, Upload, CheckCircle2, AlertTriangle, Clock, RotateCcw, Ban, Film, Copy, Download } from 'lucide-react';
+import { Loader2, Search, Upload, CheckCircle2, AlertTriangle, Clock, RotateCcw, Ban, Film, Copy, Download, Clapperboard } from 'lucide-react';
 import { enlaceDescarga } from '@/lib/enlaceDescarga';
 import { videoDesdeImagen, formatoDeVideo } from '@/lib/videoDesdeImagen';
 import TikTokOpciones, { OPCIONES_TIKTOK_INICIALES } from '@/components/equipo/TikTokOpciones';
@@ -292,6 +292,19 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
   const [conDescuento, setConDescuento] = useState(false);
   const [bundle, setBundle] = useState(null);
   const [creandoVideo, setCreandoVideo] = useState(false);
+  // Videos del suplidor que ya tienen tu cierre (Lo que anuncia tu suplidor).
+  const [videosSuplidor, setVideosSuplidor] = useState([]);
+  useEffect(() => {
+    let vivo = true;
+    supabase.rpc('equipo_videos_suplidor_lista').then(({ data, error }) => {
+      if (!vivo || error) return;
+      setVideosSuplidor((Array.isArray(data) ? data : [])
+        .filter((v) => v.cierre_estado === 'listo' && v.cierre_url)
+        .map((v) => ({ ...v, titulo: v.pieza }))
+        .slice(0, 8));
+    });
+    return () => { vivo = false; };
+  }, [prefill]);
   // Programar desde el historial una promoción ya aprobada: { id, cuando }.
   const [programandoHist, setProgramandoHist] = useState(null);
 
@@ -803,6 +816,27 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
               <a href={media.video} target="_blank" rel="noreferrer" className="text-blue-600 underline">ver el video</a>
             )}
             <span className="text-slate-400">Para TikTok y YouTube Short, mientras no haya video de verdad.</span>
+          </div>
+        )}
+        {/* (02/12/2026) El video del suplidor con tu cierre, directo aquí: se
+            pone como video vertical y no toca el arte ni los textos. */}
+        {videosSuplidor.length > 0 && !creandoVideo && (
+          <div className="mb-2 flex flex-wrap items-center gap-2 rounded border border-fuchsia-200 bg-fuchsia-50/60 px-2 py-1.5 text-[11px]">
+            <Clapperboard className="h-3.5 w-3.5 text-fuchsia-600" />
+            <span className="font-semibold text-fuchsia-900">Usar el video del suplidor con tu cierre:</span>
+            {videosSuplidor.map((v) => {
+              const puesto = media.video === v.cierre_url;
+              return (
+                <button key={v.id} type="button" disabled={puesto}
+                  onClick={() => setMedia((m) => ({ ...m, video: v.cierre_url }))}
+                  className={`max-w-[240px] truncate rounded-full border px-2 py-0.5 font-medium ${puesto ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-fuchsia-300 bg-white text-fuchsia-800 hover:bg-fuchsia-100'}`}>
+                  {puesto ? '✓ ' : ''}{v.titulo || v.producto?.descripcion || 'video'}
+                </button>
+              );
+            })}
+            {videosSuplidor.some((v) => v.cierre_url === media.video) && (
+              <a href={media.video} target="_blank" rel="noreferrer" className="text-blue-600 underline">ver el video</a>
+            )}
           </div>
         )}
         <div className="grid gap-2 md:grid-cols-2">
