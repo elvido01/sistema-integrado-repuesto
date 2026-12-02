@@ -162,12 +162,24 @@ const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
     setFicha((prev) => ({ ...prev, [name]: checked }));
   };
 
-  // Helper para renderizar un campo de la ficha (funcion, NO componente:
-  // llamarla inline no remonta el input ni pierde el foco al teclear).
-  const fField = (name, label, props = {}) => (
-    <div className="space-y-2" key={name}>
-      <Label htmlFor={`f_${name}`}>{label}</Label>
-      <Input id={`f_${name}`} name={name} value={ficha[name] || ''} onChange={handleFicha} {...props} />
+  // (02/12/2026) Ficha con el aspecto de la hoja de papel «DATOS DE CLIENTE»:
+  // mismo orden, mismas etiquetas, renglones con raya. Funciones (no
+  // componentes) para que el input no se remonte y pierda el foco.
+  const RAYA = 'h-8 w-full min-w-[3rem] flex-1 border-0 border-b border-slate-400 bg-transparent px-1 text-sm text-slate-900 outline-none focus:border-b-2 focus:border-blue-600';
+  const hCampo = (etiqueta, name, { de = 'ficha', grow = 1, ...props } = {}) => {
+    const datos = de === 'ficha' ? ficha : formData;
+    return (
+      <label key={name} className="flex min-w-0 items-end gap-2" style={{ flex: `${grow} 1 0%` }}>
+        <span className="whitespace-nowrap pb-1 text-[11px] font-bold uppercase tracking-wide text-slate-700">{etiqueta}</span>
+        <input name={name} value={datos[name] ?? ''} onChange={de === 'ficha' ? handleFicha : handleChange} className={RAYA} {...props} />
+      </label>
+    );
+  };
+  const hFila = (...celdas) => <div className="flex flex-wrap items-end gap-x-5 gap-y-3">{celdas}</div>;
+  const hHoja = (children, titulo = 'DATOS DE CLIENTE') => (
+    <div className="space-y-4 rounded-md border border-slate-300 bg-white px-5 py-4 shadow-sm">
+      <div className="text-center text-sm font-bold tracking-wide text-slate-800 underline underline-offset-4">{titulo}</div>
+      {children}
     </div>
   );
 
@@ -285,7 +297,7 @@ const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className={`${isDealer ? 'max-w-3xl' : 'max-w-2xl'} max-h-[90vh] overflow-y-auto`}>
         <DialogHeader>
           <DialogTitle>{(cliente || matchedId) ? 'Editar Cliente' : 'Crear Cliente'}</DialogTitle>
           <DialogDescription>
@@ -307,22 +319,47 @@ const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
               )}
               {isDealer ? (
                 <>
-                  <div className="grid grid-cols-[11rem_1fr] gap-4">
+                  {hHoja(<>
+                    {hFila(
+                      hCampo('Código', 'codigo', { de: 'datos', grow: 0.6, maxLength: 14, placeholder: 'Ej: C001' }),
+                      hCampo('Nombre y apellidos', 'nombre', { de: 'datos', grow: 2.2, required: true }),
+                    )}
+                    {hFila(
+                      hCampo('Apodo', 'apodo', { grow: 1 }),
+                      hCampo('Cédula de identidad', 'rnc', { de: 'datos', grow: 1.3, maxLength: 14 }),
+                    )}
+                    {hFila(hCampo('Calle', 'direccion', { de: 'datos' }))}
+                    {hFila(
+                      hCampo('Número', 'numero', { grow: 0.5 }),
+                      hCampo('Barrio y sector', 'barrio', { grow: 1.4 }),
+                    )}
+                    {hFila(
+                      hCampo('Ciudad', 'ciudad', { grow: 1.4 }),
+                      <label key="casa_propia" className="flex shrink-0 items-end gap-2 pb-1 pr-1">
+                        <span className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wide text-slate-700">Casa propia</span>
+                        <Checkbox checked={!!ficha.casa_propia} onCheckedChange={(checked) => handleFichaChecked('casa_propia', checked)} />
+                        <span className="text-xs text-slate-500">{ficha.casa_propia ? 'Sí' : 'No'}</span>
+                      </label>,
+                    )}
+                    {hFila(
+                      hCampo('Color casa:', 'color_casa', { grow: 1 }),
+                      hCampo('Nombre y color apart.', 'apartamento', { grow: 1.3 }),
+                    )}
+                    {hFila(hCampo('Cerca de', 'cerca_de'))}
+                    {hFila(
+                      hCampo('Celular', 'telefono', { de: 'datos', grow: 1 }),
+                      hCampo('Teléfono casa', 'telefono_casa', { grow: 1 }),
+                    )}
+                  </>)}
+                  <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="codigo">Código</Label>
-                      <Input id="codigo" name="codigo" value={formData.codigo} onChange={handleChange} maxLength={14} placeholder="Ej: C001" />
+                      <Label htmlFor="email">Email</Label>
+                      <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="nombre">Nombre/Razón Social</Label>
-                      <Input id="nombre" name="nombre" value={formData.nombre} onChange={handleChange} required />
+                      <Label htmlFor="logo_url">Logo / foto URL</Label>
+                      <Input id="logo_url" name="logo_url" value={formData.logo_url} onChange={handleChange} placeholder="https://..." />
                     </div>
-                  </div>
-                  <div className="grid grid-cols-[11rem_1fr] gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="rnc">RNC/Cédula</Label>
-                      <Input id="rnc" name="rnc" value={formData.rnc} onChange={handleChange} maxLength={14} />
-                    </div>
-                    {fField('apodo', 'Apodo')}
                   </div>
                 </>
               ) : (
@@ -341,86 +378,76 @@ const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
                   </div>
                 </div>
               )}
-              <div className="space-y-2">
-                <Label htmlFor="direccion">Dirección (calle)</Label>
-                <Textarea id="direccion" name="direccion" value={formData.direccion} onChange={handleChange} />
-              </div>
-              {isDealer && (
-                <div className="grid grid-cols-3 gap-4 p-3 border rounded-md bg-gray-50">
-                  {fField('numero', 'No. de casa')}
-                  {fField('barrio', 'Barrio / Sector')}
-                  {fField('ciudad', 'Ciudad')}
-                  {fField('color_casa', 'Color de la casa')}
-                  {fField('apartamento', 'Apartamento (nombre y color)')}
-                  {fField('cerca_de', 'Cerca de')}
-                  {fField('telefono_casa', 'Teléfono de casa')}
-                  <div className="flex items-center space-x-2 pt-7">
-                    <Checkbox id="casa_propia" checked={!!ficha.casa_propia} onCheckedChange={(checked) => handleFichaChecked('casa_propia', checked)} />
-                    <Label htmlFor="casa_propia">Casa propia</Label>
+              {!isDealer && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="direccion">Dirección (calle)</Label>
+                    <Textarea id="direccion" name="direccion" value={formData.direccion} onChange={handleChange} />
                   </div>
-                </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="telefono">Teléfono / Celular</Label>
+                      <Input id="telefono" name="telefono" value={formData.telefono} onChange={handleChange} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="email">Email</Label>
+                      <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="logo_url">Logo / foto URL</Label>
+                    <Input id="logo_url" name="logo_url" value={formData.logo_url} onChange={handleChange} placeholder="https://..." />
+                  </div>
+                </>
               )}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="telefono">Teléfono / Celular</Label>
-                  <Input id="telefono" name="telefono" value={formData.telefono} onChange={handleChange} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="logo_url">Logo / foto URL</Label>
-                <Input id="logo_url" name="logo_url" value={formData.logo_url} onChange={handleChange} placeholder="https://..." />
-              </div>
               <div className="flex items-center space-x-2 pt-2">
                 <Checkbox id="activo" checked={formData.activo} onCheckedChange={(checked) => handleCheckedChange('activo', checked)} />
                 <Label htmlFor="activo">Cliente Activo</Label>
               </div>
             </TabsContent>
             {isDealer && (
-              <TabsContent value="dealer" className="py-4 space-y-5">
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Trabajo</h4>
-                  <div className="grid grid-cols-3 gap-4">
-                    {fField('cargo', 'Cargo / Ocupación')}
-                    {fField('lugar_trabajo', 'Lugar de trabajo')}
-                    {fField('lugar_trabajo_tel', 'Tel. lugar de trabajo')}
-                    {fField('nombre_jefe', 'Nombre del jefe')}
-                    {fField('direccion_trabajo', 'Dirección del trabajo')}
-                    {fField('telefono_trabajo', 'Teléfono del trabajo')}
-                  </div>
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Cónyuge / Familia</h4>
-                  <div className="grid grid-cols-3 gap-4">
-                    {fField('conyuge_nombre', 'Nombre cónyuge (esposo/a)')}
-                    {fField('conyuge_tel', 'Tel. cónyuge')}
-                    <div />
-                    {fField('papa_nombre', 'Nombre del papá')}
-                    {fField('papa_tel', 'Tel. papá')}
-                    {fField('papa_direccion', 'Dirección del papá')}
-                    {fField('mama_nombre', 'Nombre de la mamá')}
-                    {fField('mama_tel', 'Tel. mamá')}
-                    {fField('mama_direccion', 'Dirección de la mamá')}
-                  </div>
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Referencias</h4>
-                  <div className="grid grid-cols-3 gap-4">
-                    {fField('ref1_nombre', 'Referente 1')}
-                    {fField('ref1_tel', 'Tel. referente 1')}
-                    {fField('ref1_direccion', 'Dirección referente 1')}
-                    {fField('ref2_nombre', 'Referente 2')}
-                    {fField('ref2_tel', 'Tel. referente 2')}
-                    {fField('ref2_direccion', 'Dirección referente 2')}
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="f_observaciones">Observaciones</Label>
-                  <Textarea id="f_observaciones" name="observaciones" value={ficha.observaciones || ''} onChange={handleFicha} />
-                </div>
+              <TabsContent value="dealer" className="py-4 space-y-4">
+                {hHoja(<>
+                  {hFila(
+                    hCampo('Lugar de trabajo', 'lugar_trabajo', { grow: 1.6 }),
+                    hCampo('Cargo', 'cargo', { grow: 1 }),
+                  )}
+                  {hFila(
+                    hCampo('Nombre del jefe', 'nombre_jefe', { grow: 1.6 }),
+                    hCampo('Tel:', 'lugar_trabajo_tel', { grow: 1 }),
+                  )}
+                  {hFila(hCampo('Dirección del trabajo', 'direccion_trabajo'))}
+                  {hFila(hCampo('Teléfono del trabajo', 'telefono_trabajo'))}
+                  {hFila(
+                    hCampo('Nombre y tel. de su esposo(a)', 'conyuge_nombre', { grow: 2 }),
+                    hCampo('Tel', 'conyuge_tel', { grow: 1 }),
+                  )}
+                  {hFila(
+                    hCampo('Nombre de su papá', 'papa_nombre', { grow: 1.6 }),
+                    hCampo('Tel', 'papa_tel', { grow: 1 }),
+                  )}
+                  {hFila(hCampo('Dirección del papá:', 'papa_direccion'))}
+                  {hFila(
+                    hCampo('Nombre de mamá:', 'mama_nombre', { grow: 1.6 }),
+                    hCampo('Tel', 'mama_tel', { grow: 1 }),
+                  )}
+                  {hFila(hCampo('Dirección de la mamá:', 'mama_direccion'))}
+                  {hFila(
+                    hCampo('Nombre de referente', 'ref1_nombre', { grow: 1.6 }),
+                    hCampo('Tel', 'ref1_tel', { grow: 1 }),
+                  )}
+                  {hFila(hCampo('Dirección del referente', 'ref1_direccion'))}
+                  {hFila(
+                    hCampo('Nombre de referente', 'ref2_nombre', { grow: 1.6 }),
+                    hCampo('Tel', 'ref2_tel', { grow: 1 }),
+                  )}
+                  {hFila(hCampo('Dirección del referente', 'ref2_direccion'))}
+                  <label className="block">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-slate-700">Observaciones</span>
+                    <textarea name="observaciones" rows={2} value={ficha.observaciones || ''} onChange={handleFicha}
+                      className="mt-1 w-full resize-y border-0 border-b border-slate-400 bg-[repeating-linear-gradient(transparent,transparent_27px,#cbd5e1_28px)] px-1 text-sm leading-7 outline-none focus:border-blue-600" />
+                  </label>
+                </>, 'DATOS DE CLIENTE (continuación)')}
               </TabsContent>
             )}
             <TabsContent value="credito" className="py-4 space-y-4">
