@@ -125,8 +125,8 @@ SECURITY DEFINER
 SET search_path TO 'public'
 AS $fn$
   UPDATE public.equipo_videos_suplidor
-     SET cierre_estado = CASE WHEN cierre_intentos >= 3 THEN 'error' ELSE 'pendiente' END,
-         cierre_error = left(p_error, 400)
+     SET cierre_estado = CASE WHEN cierre_intentos >= 3 OR p_error LIKE 'DEFINITIVO:%' THEN 'error' ELSE 'pendiente' END,
+         cierre_error = left(regexp_replace(p_error, '^DEFINITIVO:\s*', ''), 400)
    WHERE id = p_id AND cierre_estado = 'armando';
 $fn$;
 

@@ -401,7 +401,8 @@ async function elegirFormatoAnuncio(sb: any, tenantId: string, mensajeId: string
       return await decidirFormato({ foto: analisis.foto, mime: analisis.mime || 'image/jpeg', producto: analisis.producto, objetivo: analisis.objetivo, usados, excluir: analisis.excluir || [], pedidoDueno: analisis.pedidoDueno || '' });
     } catch (e) { console.log('decidirFormato:', String(e?.message || e)); }
   }
-  const claves = Object.keys(FORMATOS_ANUNCIO).filter((k) => !(analisis.excluir || []).includes(k));
+  const sinExcluidos = Object.keys(FORMATOS_ANUNCIO).filter((k) => !(analisis.excluir || []).includes(k));
+  const claves = sinExcluidos.length ? sinExcluidos : Object.keys(FORMATOS_ANUNCIO);
   const hace = (k: string) => { const i = usados.findIndex((m: any) => m.formato_anuncio === k); return i < 0 ? 1e9 : i; };
   const mayor = Math.max(...claves.map(hace));
   const mejores = claves.filter((k) => hace(k) === mayor);
@@ -509,13 +510,13 @@ Deno.serve(async (req: Request) => {
     // no usa ni colores ni título): el mismo arte. Ahora se lee lo que pidió el dueño en
     // el encargo y, si pide otro estilo, no se repite el que ya salió en esta pieza.
     const dueno = await pedidoDelDueno(sb, permiso.mensaje_id).catch(() => ({ pedido: '', previos: [] }));
-    const otroEstilo = !!dueno.pedido && /estilo|dise[nñ]o|formato|diferente|distint|otra cosa|otro arte|otra forma|cambi\w* (?:todo|el arte|la imagen)|no me gusta/i.test(dueno.pedido);
+    const otroEstilo = !!dueno.pedido && /\b(?:otro|nuevo|diferente|distinto)\s+(?:estilo|dise[nñ]o|arte|formato)\b|\bestilo\s+(?:diferente|distinto|nuevo)\b|\bcambi\w*\s+(?:el\s+)?(?:estilo|dise[nñ]o|arte\b|todo)|\bno me gusta (?:el|ese|este) (?:estilo|dise[nñ]o|arte)\b/i.test(dueno.pedido);
     const eleccion = conTexto
       ? await elegirFormatoAnuncio(sb, permiso.tenant_id, String(permiso.mensaje_id || ''), body?.formato_anuncio, {
         foto, mime: mimeFoto, pedidoDueno: dueno.pedido, excluir: otroEstilo ? dueno.previos : [],
         producto: body?.producto && typeof body.producto === 'object' ? { descripcion: limpio(body.producto.descripcion, 120) } : null,
         objetivo: ['venta', 'educativo', 'interaccion'].includes(body?.objetivo) ? body.objetivo : null,
-      }).catch(() => ({ formato: 'podio', motivo: 'respaldo' }))
+      }).catch(() => ({ formato: (otroEstilo && dueno.previos.includes('podio')) ? 'oferta' : 'podio', motivo: 'respaldo' }))
       : null;
     const formatoAnuncio = eleccion?.formato || null;
     const esCatalogo = formatoAnuncio === 'catalogo';

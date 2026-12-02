@@ -507,16 +507,10 @@
     "mobile/app/cobro/index.tsx": "e6e8a8d9bbfd7fa9",
     "mobile/src/lib/cobro.ts": "61dd8222e81bd217",
     "sql/gestion_cobro_movil.sql": "dddcfa1ed62d3b3d",
-    "sql/financiera_externa_por_vinculo.sql": "f4fb47d2deb48557"
+    "sql/financiera_externa_por_vinculo.sql": "f4fb47d2deb48557",
+    "sql/video_suplidor_con_cierre.sql": "529fc615a8793d6b"
   },
   "historial": [
-    {
-      "fecha": "2026-11-14",
-      "nota": "code-review high (607 tipo ingreso + comprobante en gasto diario): 10 hallazgos. Arreglados: gasto anulado descarta su comprobante (trigger en gastos_diarios), resumen y Pague menos excluyen gastos con comprobante unido y la resta aproximada usa solo los sueltos, forma de pago banco=02, no se inventa el total (monto del gasto en la nota), subida en segundo plano sin bloquear el PDF, un comprobante por gasto. SQL aplicado antes del deploy. Aceptados: 607 '1' (herramienta oficial + instructivo DGII; XML e-CF es otra especificacion), copia de subida en la app movil, hoyRD repetido.",
-      "archivos": [
-        "src/lib/dgiiExport.js"
-      ]
-    },
     {
       "fecha": "2026-11-14",
       "nota": "code-review high en tres rondas: (1) 606 notas/retencion ISR + app gasto: 10 hallazgos arreglados (Compras bloquea B04/E34, NCF modificado validado, textos, app Ninguno/guard/recalculo); (2) nota E34: 10 hallazgos, arreglados rechazada se rehace, guardados verificados con respaldo, plazo no frena reintento con numero, toma atomica, 607/IT-1 por emision y montos del e-CF, fecha RD, RNC resuelto, descripcion por producto+precio, updates con select; XML validado contra XSD oficial e-CF 34; 807 tests verdes.",
@@ -1043,6 +1037,13 @@
       "archivos": [
         "mobile/app/solicitudes-compra/index.tsx",
         "sql/financiera_externa_por_vinculo.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-02",
+      "nota": "code-review high: 9 hallazgos arreglados (limites de largo y peso, errores definitivos sin reintento, Paso 3 sin restos de otra promocion, nombre cortado por palabra, rotacion sin opciones, regex de otro estilo, texto bajo el logo real, formato del logo, guardar ok, mayusculas con tilde)",
+      "archivos": [
+        "sql/video_suplidor_con_cierre.sql"
       ]
     }
   ]

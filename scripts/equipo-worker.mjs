@@ -742,8 +742,8 @@ const armarCierrePendiente = async () => {
     const sub = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'video/mp4', 'x-permiso-escena': p.token }, body: r.mp4 });
     const j = await sub.json().catch(() => null);
     if (!sub.ok || !j?.ok || !j.url) throw new Error(j?.error || `subida HTTP ${sub.status}`);
-    await escribir('SELECT hermes.equipo_video_sup_cierre_guardar($1,$2) AS r', [v.id, j.url]);
-    log(`  listo: ${j.url}`);
+    const g = (await escribir('SELECT hermes.equipo_video_sup_cierre_guardar($1,$2) AS r', [v.id, j.url])).rows[0]?.r;
+    log(g?.ok ? `  listo: ${j.url}` : `  subido pero ya no se esperaba (lo quitaron o se reintentó): ${j.url}`);
   } catch (e) {
     log('  no se pudo armar el cierre:', e.message);
     await escribir('SELECT hermes.equipo_video_sup_cierre_error($1,$2)', [v.id, e.message]).catch(() => {});

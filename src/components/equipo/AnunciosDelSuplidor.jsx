@@ -34,7 +34,7 @@ function situacion(p) {
 }
 
 export function AnunciosDelSuplidor({ onEncargado, onPublicarVideo }) {
-  const { tenantId } = useAuth();
+  const { tenantId, empresa } = useAuth();
   const { toast } = useToast();
   const [videos, setVideos] = useState([]);
   const [cargando, setCargando] = useState(false);
@@ -233,7 +233,13 @@ export function AnunciosDelSuplidor({ onEncargado, onPublicarVideo }) {
                         </a>
                         {p && onPublicarVideo && (
                           <Button size="sm" variant="outline" className="h-6 px-2 text-[10px]"
-                            onClick={() => onPublicarVideo({ producto: p, titulo: p.descripcion, sinDescuento: true, media: { video: v.cierre_url } })}>
+                            onClick={() => {
+                              // Imágenes y textos vacíos de otra promoción no se arrastran: se manda todo.
+                              const texto = `${p.descripcion}\n${dinero(p.precio)} · Disponible en ${empresa?.nombre || 'nuestra tienda'}.${empresa?.telefono ? ` WhatsApp ${empresa.telefono}` : ''}`;
+                              onPublicarVideo({ producto: p, titulo: p.descripcion, sinDescuento: true,
+                                media: { imagen_feed: '', imagen_historia: '', video: v.cierre_url },
+                                textos: { facebook: texto, instagram: texto, tiktok: texto, youtube: texto } });
+                            }}>
                             <Send className="mr-1 h-3 w-3 text-emerald-600" /> Publicarlo (Paso 3)
                           </Button>
                         )}

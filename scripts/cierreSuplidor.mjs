@@ -72,8 +72,24 @@ async function grabarVoz(texto, archivo) {
 /** "REPUESTOS MORLA" desde el nombre de la empresa (sin SRL ni puntos raros). */
 export function nombreParaCierre(empresa) {
   const n = String(empresa || '').replace(/\b(?:s\.?\s?r\.?\s?l\.?|s\.?\s?a\.?|eirl)\b\.?/gi, '').replace(/\s+/g, ' ').trim();
-  return (n || 'NUESTRA TIENDA').toUpperCase().slice(0, 28);
+  return n || 'nuestra tienda';
 }
+
+/** Para la pantalla: en mayúsculas y, si es muy largo, cortado en una palabra entera. */
+export function nombreEnPantalla(nombre, max = 28) {
+  const N = String(nombre || '').toUpperCase();
+  if (N.length <= max) return N;
+  const corte = N.slice(0, max + 1).replace(/\s+\S*$/, '');
+  return corte || N.slice(0, max);
+}
+
+/** "repuestos morla" → "Repuestos Morla" (también con tildes y ñ). */
+export const tituloDe = (t) => String(t || '').toLowerCase().replace(/(^|\s)(\p{Ll})/gu, (_m, a, b) => a + b.toUpperCase());
+
+// Los errores que no se arreglan reintentando van directo a 'error'.
+const definitivo = (m) => new Error(`DEFINITIVO: ${m}`);
+const MAX_SEG = 120;           // un reel; un video largo no se le pone cierre
+const MAX_MB = 38;             // creativo-escena acepta hasta 40 MB
 
 /**
  * Baja el reel y le pega el cierre. Devuelve { mp4: Buffer, duracion, cierre }.
@@ -84,26 +100,35 @@ export async function armarCierreSuplidor({ url, empresa, logoUrl, archivo = nul
   try {
     // archivo: un MP4 ya bajado (pruebas).
     const video = archivo || path.join(dir, 'video.mp4');
-    if (!archivo) await correr(YTDLP, ['--no-playlist', '--no-warnings', '-f', 'bv*[height<=1280]+ba/b[height<=1280]/b',
+    if (!archivo) await correr(YTDLP, ['--no-playlist', '--no-warnings', '--max-filesize', '200M', '-f', 'bv*[height<=1280]+ba/b[height<=1280]/b',
       '--merge-output-format', 'mp4', '-o', video, url], { timeout: 240_000 });
     if (!(await stat(video).catch(() => null))) throw new Error('yt-dlp no dejó el video (¿es privado?).');
     const m = await medir(video);
     const W = m.ancho;
     const H = m.alto;
-    if (!(m.duracion > 1)) throw new Error('El video bajado no tiene duración.');
+    if (!(m.duracion > 1)) throw definitivo('El video bajado no tiene duración.');
+    if (m.duracion > MAX_SEG) throw definitivo(`El video dura ${Math.round(m.duracion)} s: el cierre es para reels de hasta ${MAX_SEG} s.`);
 
     // La última imagen del reel, de fondo del cierre.
     const ultima = path.join(dir, 'ultima.jpg');
     await correr(FFMPEG, ['-v', 'error', '-sseof', '-0.25', '-i', video, '-frames:v', '1', '-q:v', '3', '-y', ultima]);
 
-    if (!logoUrl) throw new Error('La empresa no tiene logo en Perfil de Empresa.');
+    if (!logoUrl) throw definitivo('La empresa no tiene logo en Perfil de Empresa.');
     const rl = await fetch(logoUrl);
     if (!rl.ok) throw new Error(`No se pudo bajar el logo: HTTP ${rl.status}`);
-    const logo = path.join(dir, 'logo.png');
-    await writeFile(logo, Buffer.from(await rl.arrayBuffer()));
+    const bytesLogo = Buffer.from(await rl.arrayBuffer());
+    const esPng = bytesLogo.subarray(0, 4).toString('hex') === '89504e47';
+    const esJpg = bytesLogo.subarray(0, 3).toString('hex') === 'ffd8ff';
+    const esWebp = bytesLogo.subarray(8, 12).toString('latin1') === 'WEBP';
+    if (!esPng && !esJpg && !esWebp) throw definitivo('El logo de la empresa tiene que ser PNG, JPG o WEBP.');
+    const logo = path.join(dir, esPng ? 'logo.png' : esJpg ? 'logo.jpg' : 'logo.webp');
+    await writeFile(logo, bytesLogo);
+    const ml = JSON.parse(await correr(FFPROBE, ['-v', 'error', '-print_format', 'json', '-show_streams', logo])).streams?.[0] || {};
+    const proporcion = Number(ml.height) > 0 && Number(ml.width) > 0 ? Number(ml.height) / Number(ml.width) : 1;
 
-    const nombre = nombreParaCierre(empresa);
-    const frase = `¡Disponible en ${nombre.toLowerCase().replace(/\b[a-záéíóúñ]/g, (c) => c.toUpperCase())}!`;
+    const nombreCompleto = nombreParaCierre(empresa);
+    const nombre = nombreEnPantalla(nombreCompleto);
+    const frase = `¡Disponible en ${tituloDe(nombreCompleto)}!`;
     // vozArchivo: una voz ya grabada (pruebas, sin gastar en la voz).
     const voz = vozArchivo || path.join(dir, 'voz.mp3');
     if (!vozArchivo) await grabarVoz(frase, voz);
@@ -115,11 +140,15 @@ export async function armarCierreSuplidor({ url, empresa, logoUrl, archivo = nul
     const lado = Math.min(W, H);
     const tam1 = Math.round(lado * 0.075);
     const tam2 = Math.round(lado * 0.105 * Math.min(1, 16 / Math.max(10, nombre.length)));
-    const anchoLogo = Math.round(W * (H > W ? 0.62 : 0.4));
+    let anchoLogo = Math.round(W * (H > W ? 0.62 : 0.4));
+    if (anchoLogo * proporcion > H * 0.36) anchoLogo = Math.round((H * 0.36) / proporcion);
+    anchoLogo -= anchoLogo % 2;
+    const altoLogo = Math.round(anchoLogo * proporcion);
+    const arribaLogo = Math.round((H - altoLogo) / 2 - H * 0.09);
     // El logo entra despacio: aparece en 1.3 s y sube un poco mientras aparece.
     const yLogo = `(H-h)/2-${Math.round(H * 0.09)}+${Math.round(H * 0.06)}*max(0,1-t/1.3)`;
     const alfaTexto = (desde) => `alpha='if(lt(t,${desde}),0,min(1,(t-${desde})/0.5))'`;
-    const yTexto1 = `h/2+${Math.round(anchoLogo * 0.35)}`;
+    const yTexto1 = String(arribaLogo + altoLogo + Math.round(H * 0.035));
     const filtro = [
       `[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},boxblur=24:2,eq=brightness=-0.32:saturation=0.7,setsar=1,fps=30[fondo]`,
       `[1:v]scale=${anchoLogo}:-1,format=rgba,fade=t=in:st=0.15:d=1.3:alpha=1[logo]`,
@@ -149,6 +178,7 @@ export async function armarCierreSuplidor({ url, empresa, logoUrl, archivo = nul
     '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-y', final], { timeout: 600_000 });
 
     const mp4 = await readFile(final);
+    if (mp4.length > MAX_MB * 1024 * 1024) throw definitivo(`El video con el cierre pesa ${(mp4.length / 1024 / 1024).toFixed(0)} MB; el máximo es ${MAX_MB} MB.`);
     log(`  cierre del suplidor: ${W}x${H}, ${(m.duracion + L).toFixed(1)} s, ${(mp4.length / 1024 / 1024).toFixed(1)} MB`);
     return { mp4, duracion: m.duracion + L, cierre: L };
   } finally {
