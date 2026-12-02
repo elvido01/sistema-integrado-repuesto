@@ -38,6 +38,18 @@ import { enlaceDescarga } from '@/lib/enlaceDescarga';
 import { videoDesdeImagen, formatoDeVideo } from '@/lib/videoDesdeImagen';
 import TikTokOpciones, { OPCIONES_TIKTOK_INICIALES } from '@/components/equipo/TikTokOpciones';
 
+// La hora de Santo Domingo (UTC-4, sin horario de verano) como la pide un
+// datetime-local: "AAAA-MM-DDTHH:MM".
+const enSantoDomingo = (fecha) => new Date(fecha.getTime() - 4 * 3600 * 1000).toISOString().slice(0, 16);
+const ahoraLocal = () => enSantoDomingo(new Date());
+// La próxima hora en punto con al menos 15 minutos de margen.
+const proximaHora = () => {
+  const d = new Date(Date.now() + 15 * 60 * 1000);
+  d.setUTCMinutes(0, 0, 0);
+  d.setUTCHours(d.getUTCHours() + 1);
+  return enSantoDomingo(d);
+};
+
 const REDES = [
   { platform: 'facebook', placement: 'feed', nombre: 'Facebook · feed', media: 'imagen_feed' },
   { platform: 'facebook', placement: 'story', nombre: 'Facebook · historia', media: 'imagen_historia' },
@@ -287,6 +299,8 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
   const [tiktokOpc, setTiktokOpc] = useState(OPCIONES_TIKTOK_INICIALES);
   const [tiktokProblema, setTiktokProblema] = useState(null);
   const [cuando, setCuando] = useState('');
+  const [dialogoProgramar, setDialogoProgramar] = useState(false);
+  const [cuandoDialogo, setCuandoDialogo] = useState('');
   // Con descuento nace el código (T101, I101…) y el texto lo dice; sin él, no.
   // (05/10/2026) El 5% solo a mano: desmarcada salvo que el encargo lo traiga.
   const [conDescuento, setConDescuento] = useState(false);
@@ -312,8 +326,8 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
   // TikTok y YouTube Shorts piden video y el creativo entrega imágenes. El
   // dueño pidió usar la misma imagen vertical: se graba un video de 8 s con
   // ella (con un acercamiento lento) y se sube igual que lo demás.
-  const crearVideo = useCallback(async (urlHistoria) => {
-    if (!urlHistoria) return;
+  const crearVideo = useCallback(async (urlHistoria, { lanzarError = false } = {}) => {
+    if (!urlHistoria) return '';
     setCreandoVideo(true);
     try {
       const { blob, mime, ext } = await videoDesdeImagen(urlHistoria);
@@ -322,8 +336,11 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
       if (error) throw error;
       const { data } = supabase.storage.from('ai-marketing').getPublicUrl(ruta);
       setMedia((m) => ({ ...m, video: data.publicUrl }));
+      return data.publicUrl;
     } catch (e) {
+      if (lanzarError) throw new Error(`No se pudo crear el video de 8 s: ${e.message}`);
       toast({ variant: 'destructive', title: 'No se pudo crear el video', description: e.message, duration: 10000 });
+      return '';
     } finally {
       setCreandoVideo(false);
     }
@@ -406,11 +423,12 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
         return nuevos;
       });
     }
-    // Con la historia en la mano, el video vertical sale solo.
-    // Si ya hay un video de esta misma pieza (p. ej. el del suplidor), se queda.
-    if (prefill.media?.imagen_historia && !prefill.media?.video && !videoQueHabia && formatoDeVideo()) {
+    // (02/12/2026) El video de 8 s YA NO se graba al aprobar la imagen: el
+    // dueño muchas veces usa el del suplidor o uno suyo y ese trabajo se
+    // botaba. Se hace al publicar, solo si hace falta y nadie eligió otro
+    // (ver «lanzar»). Si ya había un video de esta pieza, se queda.
+    if (prefill.media?.imagen_historia && !prefill.media?.video && !videoQueHabia) {
       setMedia((m) => ({ ...m, video: '' }));
-      crearVideo(prefill.media.imagen_historia);
     }
   }, [prefill]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -552,7 +570,9 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
     });
     if (destinos.some((d) => d.placement === 'feed') && !media.imagen_feed) p.push('Falta la imagen del feed.');
     if (destinos.some((d) => d.placement === 'story') && !media.imagen_historia) p.push('Falta la imagen de la historia.');
-    if (destinos.some((d) => ['reel', 'short'].includes(d.placement)) && !media.video) p.push('Falta el video vertical.');
+    // Sin video pero con la historia: el de 8 s se graba al publicar («lanzar»).
+    if (destinos.some((d) => ['reel', 'short'].includes(d.placement)) && !media.video
+      && !(media.imagen_historia && formatoDeVideo())) p.push('Falta el video vertical.');
     if (conEstadoWhatsapp && !media.imagen_historia && !media.video) p.push('Para el Estado de WhatsApp falta la imagen de la historia o el video.');
     if (plataformasElegidas.includes('tiktok') && tiktokProblema) p.push(tiktokProblema);
     return p;
@@ -580,12 +600,19 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
   // "Publicar ahora" no manda la hora desde aquí: la pone el servidor
   // (promo_publicar_ahora, un minuto de SU reloj). Con el de la PC atrasado,
   // "dentro de un minuto" llegaría como pasado y la base lo rechazaría.
-  const lanzar = async (modo) => {
+  const lanzar = async (modo, cuandoElegido = cuando) => {
     if (trabajando || problemas.length > 0) return;
-    if (modo === 'programar' && !cuando) return;
+    if (modo === 'programar' && !cuandoElegido) return;
     setTrabajando(true);
     try {
       let id = bundle;
+      // El video de 8 s con la historia: solo ahora y solo si hace falta.
+      let mediaFinal = media;
+      if (!id && !media.video && media.imagen_historia
+        && destinos.some((d) => ['reel', 'short'].includes(d.placement))) {
+        const url = await crearVideo(media.imagen_historia, { lanzarError: true });
+        mediaFinal = { ...media, video: url };
+      }
       if (!id) {
         const { data, error } = await supabase.rpc('promo_crear', {
           p_titulo: titulo.trim(),
@@ -593,7 +620,7 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
           p_precio: Number(precio) || null,
           p_textos: textos,
           p_media: {
-            ...media, sin_descuento: !conDescuento,
+            ...mediaFinal, sin_descuento: !conDescuento,
             ...(plataformasElegidas.includes('tiktok') ? { tiktok: tiktokOpc } : {}),
           },
           p_destinos: destinos,
@@ -609,7 +636,7 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
       if (conEstadoWhatsapp) {
         const { error } = await supabase.rpc('promo_whatsapp_pedir', {
           p_bundle_id: id, p_titulo: titulo.trim(),
-          p_imagen: media.imagen_historia || null, p_video: media.video || null,
+          p_imagen: mediaFinal.imagen_historia || null, p_video: mediaFinal.video || null,
         });
         if (error) throw error;
       }
@@ -619,7 +646,7 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
         modo === 'ahora'
           ? ['promo_publicar_ahora', { p_bundle_id: id }]
           // Hora de Santo Domingo, con su huso pegado. Aquí no hay horario de verano.
-          : ['promo_programar', { p_bundle_id: id, p_cuando: new Date(`${cuando}:00-04:00`).toISOString() }],
+          : ['promo_programar', { p_bundle_id: id, p_cuando: new Date(`${cuandoElegido}:00-04:00`).toISOString() }],
       ];
       let res = null;
       for (const [rpc, args] of pasos) {
@@ -815,7 +842,10 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
             {media.video && (
               <a href={media.video} target="_blank" rel="noreferrer" className="text-blue-600 underline">ver el video</a>
             )}
-            <span className="text-slate-400">Para TikTok y YouTube Short, mientras no haya video de verdad.</span>
+            <span className="text-slate-400">
+              {media.video ? 'Para TikTok, YouTube Short y los reels.'
+                : 'Gratis, en tu navegador. Si no eliges otro video (el del suplidor, o el tuyo en el cuadro «Video vertical»), se hace solo al publicar.'}
+            </span>
           </div>
         )}
         {/* (02/12/2026) El video del suplidor con tu cierre, directo aquí: se
@@ -891,12 +921,6 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
         {plataformasElegidas.includes('tiktok') && (
           <TikTokOpciones opciones={tiktokOpc} onChange={setTiktokOpc} video={media.video} onProblema={setTiktokProblema} />
         )}
-        <label className="flex flex-wrap items-center gap-2 text-xs">
-          <Clock className="h-4 w-4 text-slate-500" />
-          Hora (Santo Domingo):
-          <input type="datetime-local" className="rounded border px-2 py-1 text-xs"
-            value={cuando} onChange={(e) => setCuando(e.target.value)} />
-        </label>
         <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs"
           title="Con descuento, cada red lleva su código (T, I, F, Y, W) con 5% en caja. Sin descuento no hay código.">
           <input type="checkbox" checked={conDescuento} onChange={(e) => setConDescuento(e.target.checked)} />
@@ -918,12 +942,42 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
           {trabajando ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <CheckCircle2 className="mr-1 h-3.5 w-3.5" />}
           Publicar ahora
         </Button>
-        <Button size="sm" variant="outline" disabled={trabajando || problemas.length > 0 || !cuando}
-          title={!cuando ? 'Pon la hora en "Destinos y hora"' : undefined}
-          onClick={() => lanzar('programar')}>
+        {/* (02/12/2026) Programar: primero el botón, después el calendario y
+            «Aceptar». Antes había que poner la hora arriba y el botón quedaba
+            apagado sin que se viera por qué. */}
+        <Button size="sm" variant="outline" disabled={trabajando || problemas.length > 0}
+          onClick={() => { setCuandoDialogo(cuando && new Date(`${cuando}:00-04:00`) > new Date() ? cuando : proximaHora()); setDialogoProgramar(true); }}>
           <Clock className="mr-1 h-3.5 w-3.5" />
-          {cuando ? 'Programar' : 'Programar (pon la hora)'}
+          Programar publicación
         </Button>
+        {dialogoProgramar && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setDialogoProgramar(false)}>
+            <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+              <div className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-800">
+                <Clock className="h-4 w-4" /> ¿Cuándo sale?
+              </div>
+              <div className="mb-3 text-[11px] text-slate-500">Fecha y hora de Santo Domingo.</div>
+              <input type="datetime-local" autoFocus className="mb-2 w-full rounded border px-2 py-2 text-sm"
+                min={ahoraLocal()} value={cuandoDialogo} onChange={(e) => setCuandoDialogo(e.target.value)} />
+              {cuandoDialogo && new Date(`${cuandoDialogo}:00-04:00`) <= new Date() && (
+                <div className="mb-2 text-[11px] text-red-600">Esa hora ya pasó. Elige una más tarde o usa «Publicar ahora».</div>
+              )}
+              <div className="flex justify-end gap-2">
+                <Button size="sm" variant="ghost" onClick={() => setDialogoProgramar(false)}>Cancelar</Button>
+                <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700"
+                  disabled={trabajando || !cuandoDialogo || new Date(`${cuandoDialogo}:00-04:00`) <= new Date()}
+                  onClick={async () => { setCuando(cuandoDialogo); setDialogoProgramar(false); await lanzar('programar', cuandoDialogo); }}>
+                  Aceptar
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+        {cuando && (
+          <span className="text-[11px] text-slate-500">
+            Hora sugerida: {new Date(`${cuando}:00-04:00`).toLocaleString('es-DO', { timeZone: 'America/Santo_Domingo', dateStyle: 'short', timeStyle: 'short' })}
+          </span>
+        )}
         {bundle && (
           <span className="text-[11px] text-slate-500">
             Ya se creó y un paso falló: al pulsar otra vez sigue desde ahí.

@@ -85,7 +85,7 @@ export function GuionReel({ trabajoId, reelGuion, onPedido }) {
         <span className="flex-1 text-[10px] text-slate-500">
           {nClips
             ? `Con tu${nClips > 1 ? 's' : ''} ${nClips} video${nClips > 1 ? 's' : ''}. Revísalo y corrige lo que esté mal: solo se paga la voz (centavos).`
-            : 'Revísalo y corrige lo que esté mal. Las tomas y la voz se pagan solo al pulsar "Hacer el reel" (unos US$0.25).'}
+            : 'Opcional. Las tomas y la voz se pagan solo al pulsar "Hacer el reel" (unos US$0.25). ¿Vas a usar el video del suplidor o uno tuyo? No lo hagas: aprueba la imagen y elige el video en el Paso 3.'}
         </span>
       </div>
 
