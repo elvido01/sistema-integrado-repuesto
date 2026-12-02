@@ -7,7 +7,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogC
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Printer } from 'lucide-react';
+import { imprimirDatosCliente } from '@/lib/printDatosCliente';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from '@/components/ui/textarea';
@@ -499,6 +500,13 @@ const ClienteFormModal = ({ cliente, isOpen, onClose, prefill }) => {
             </TabsContent>
           </Tabs>
           <DialogFooter className="pt-4">
+            {/* (02/12/2026) La hoja de papel «DATOS DE CLIENTE», con lo que hay en pantalla. */}
+            {isDealer && (
+              <Button type="button" variant="outline" className="sm:mr-auto"
+                onClick={() => imprimirDatosCliente({ ...formData, id: cliente?.id || matchedId }, ficha, empresa)}>
+                <Printer className="mr-2 h-4 w-4" /> Imprimir datos del cliente
+              </Button>
+            )}
             <DialogClose asChild>
               <Button type="button" variant="secondary">Cancelar</Button>
             </DialogClose>
