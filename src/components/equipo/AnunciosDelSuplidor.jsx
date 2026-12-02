@@ -236,7 +236,8 @@ export function AnunciosDelSuplidor({ onEncargado, onPublicarVideo }) {
                             onClick={() => {
                               // Imágenes y textos vacíos de otra promoción no se arrastran: se manda todo.
                               const texto = `${p.descripcion}\n${dinero(p.precio)} · Disponible en ${empresa?.nombre || 'nuestra tienda'}.${empresa?.telefono ? ` WhatsApp ${empresa.telefono}` : ''}`;
-                              onPublicarVideo({ producto: p, titulo: p.descripcion, sinDescuento: true,
+                              // completar: si el Paso 3 ya tiene ESTA pieza con su arte, se le suma el video.
+                              onPublicarVideo({ producto: p, titulo: p.descripcion, sinDescuento: true, completar: true,
                                 media: { imagen_feed: '', imagen_historia: '', video: v.cierre_url },
                                 textos: { facebook: texto, instagram: texto, tiktok: texto, youtube: texto } });
                             }}>

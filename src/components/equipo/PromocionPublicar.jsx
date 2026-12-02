@@ -326,6 +326,14 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
   // sistema no prueba nada, y aceptar una imagen tampoco.
   useEffect(() => {
     if (!prefill) return;
+    // (02/12/2026) La MISMA pieza que ya está en el formulario: lo nuevo se
+    // suma, no borra. El arte del Paso 2 y el video del suplidor con tu cierre
+    // llegan por botones distintos; el segundo borraba al primero.
+    const mismaPieza = !!(prefill.producto?.id && producto?.id === prefill.producto.id);
+    // «completar»: llena solo lo que está vacío (el video del suplidor trae
+    // textos genéricos que no deben pisar los del Creativo).
+    const soloVacios = mismaPieza && !!prefill.completar;
+    const videoQueHabia = mismaPieza ? media.video : '';
     if (prefill.producto) {
       setProducto(prefill.producto);
       setPrecio(String(prefill.producto.precio ?? ''));
@@ -344,11 +352,18 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
       setCuando(prefill.programarPara);
     }
     if (prefill.titulo) setTitulo(prefill.titulo);
-    if (prefill.media) setMedia((m) => ({ ...m, ...prefill.media }));
+    if (prefill.media) {
+      setMedia((m) => {
+        if (!mismaPieza) return { ...m, ...prefill.media };
+        const n = { ...m };
+        Object.entries(prefill.media).forEach(([k, v]) => { if (v && !(soloVacios && n[k])) n[k] = v; });
+        return n;
+      });
+    }
     if (prefill.textos) {
       setTextos((t) => {
         const nuevos = { ...t };
-        Object.entries(prefill.textos).forEach(([red, txt]) => { if (txt) nuevos[red] = txt; });
+        Object.entries(prefill.textos).forEach(([red, txt]) => { if (txt && !(soloVacios && nuevos[red])) nuevos[red] = txt; });
         // TikTok y YouTube: el creativo solo escribe para Facebook e
         // Instagram. Se les pone el de Instagram, que es el que más se les
         // parece; el dueño lo cambia si quiere. Solo si están vacíos.
@@ -358,7 +373,8 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
       });
     }
     // Con la historia en la mano, el video vertical sale solo.
-    if (prefill.media?.imagen_historia && !prefill.media?.video && formatoDeVideo()) {
+    // Si ya hay un video de esta misma pieza (p. ej. el del suplidor), se queda.
+    if (prefill.media?.imagen_historia && !prefill.media?.video && !videoQueHabia && formatoDeVideo()) {
       setMedia((m) => ({ ...m, video: '' }));
       crearVideo(prefill.media.imagen_historia);
     }
