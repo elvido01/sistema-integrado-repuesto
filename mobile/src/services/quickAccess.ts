@@ -93,15 +93,18 @@ export const moduloApagado = (empresa: EmpresaModulos, moduleKey?: string | null
   !!moduleKey && Array.isArray(empresa?.modulos_deshabilitados) && empresa!.modulos_deshabilitados!.includes(moduleKey);
 
 /** Cobra préstamos de OTRA empresa (Caminero → MotoPréstamos): Recibo de Pago. */
-export const cobraFinancieraVinculada = (empresa: EmpresaModulos) => !!empresa?.financiera_tenant_id;
+export const cobraFinancieraVinculada = (empresa: EmpresaModulos, tenantId?: string | null) =>
+  !!empresa?.financiera_tenant_id && empresa.financiera_tenant_id !== tenantId;
 
 export function accesoAplica(name: string, ctx: { tenantId?: string | null; tipoNegocio?: string | null; empresa?: EmpresaModulos }) {
   const opcion = QUICK_ACCESS_OPTIONS.find((o) => o.name === name);
   if (moduloApagado(ctx.empresa, opcion?.moduleKey)) return false;
+  // Sin la configuración cargada no se adivina: un recibo equivocado cobra en la caja equivocada.
+  if (!ctx.empresa && ['solicitudes', 'recibo-pago-financiera', 'recibo-ingreso'].includes(name)) return false;
   if (name === 'proyectos') return ctx.tipoNegocio === 'aluminio';
   if (name === 'hermes') return ctx.tenantId === MORLA_TENANT;   // prueba solo en Repuestos Morla
   if (name === 'solicitudes') return tieneModulo(ctx.empresa, 'solicitudes_compras');
-  if (name === 'recibo-pago-financiera') return cobraFinancieraVinculada(ctx.empresa);
-  if (name === 'recibo-ingreso') return !cobraFinancieraVinculada(ctx.empresa);
+  if (name === 'recibo-pago-financiera') return cobraFinancieraVinculada(ctx.empresa, ctx.tenantId);
+  if (name === 'recibo-ingreso') return !cobraFinancieraVinculada(ctx.empresa, ctx.tenantId);
   return true;
 }

@@ -7,7 +7,7 @@ import * as Sharing from 'expo-sharing';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '@/src/supabase/client';
 import { useAuthStore } from '@/src/store/useAuthStore';
-import { tieneModulo } from '@/src/services/quickAccess';
+import { moduloApagado, tieneModulo } from '@/src/services/quickAccess';
 import { fetchProductos, Producto } from '@/src/services/productService';
 
 
@@ -267,7 +267,7 @@ export default function SolicitudesCompraMobileScreen() {
   const clientSearchRequestRef = useRef(0);
 
   // (02/12/2026) Por la configuración de la empresa, igual que la web.
-  const isCaminero = tieneModulo(empresa, 'solicitudes_compras');
+  const isCaminero = tieneModulo(empresa, 'solicitudes_compras') && !moduloApagado(empresa, 'solicitudes-compras');
   const visibleSolicitudes = useMemo(() => {
     const term = search.trim().toLowerCase();
     if (!term) return solicitudes;
@@ -607,6 +607,10 @@ export default function SolicitudesCompraMobileScreen() {
       Alert.alert('Error', error.message || 'No se pudo compartir.');
     }
   };
+
+  if (!empresa) {
+    return <View className="flex-1 items-center justify-center bg-gray-50"><ActivityIndicator size="large" color="#1d4ed8" /></View>;
+  }
 
   if (!isCaminero) {
     return (

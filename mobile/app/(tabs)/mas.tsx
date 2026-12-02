@@ -25,7 +25,7 @@ export default function MasScreen() {
   const { signOut, user, tenantId, profile, permissions, empresa } = useAuthStore();
   const router = useRouter();
   // Recibo de Pago = cobra los préstamos de la financiera vinculada (Caminero).
-  const isCamineroMotors = cobraFinancieraVinculada(empresa);
+  const isCamineroMotors = cobraFinancieraVinculada(empresa, tenantId);
   const [quickTabs, setQuickTabs] = useState<string[]>([]);
   const descripcionJs = describirJs();
   // (12/11/2026) Seguimientos del CRM: clientes a los que se les dio precio y

@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Modal, RefreshControl, ScrollView, Text, Touc
 import { useRouter } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
 import { useAuthStore } from '@/src/store/useAuthStore';
+import { cobraFinancieraVinculada } from '@/src/services/quickAccess';
 import {
   CompanyFinanceSummary,
   fetchMobileDashboard,
@@ -50,7 +51,6 @@ const initialData: MobileDashboardData = {
   vendedor: null,
 };
 
-const CAMINERO_MOTORS_TENANT = 'b39506c3-27dc-467d-830b-096731b83113';
 
 type MetricCardProps = {
   title: string;
@@ -548,7 +548,7 @@ export default function DashboardScreen() {
   const compromisosSemana = compromisosPagarVisible + data.compromisosSuplidores;
   const cajaVsCompromisos = data.excedente - compromisosSemana;
   const nombre = empresa?.nombre || empresa?.razon_social || user?.email?.split('@')[0] || 'MotoFlow';
-  const showFinancieraExterna = tenantId === CAMINERO_MOTORS_TENANT || data.financieraExternaRecibosDia > 0;
+  const showFinancieraExterna = cobraFinancieraVinculada(empresa, tenantId) || data.financieraExternaRecibosDia > 0;
   const shouldShowSellerDashboard = Boolean(data.vendedor && !isManagerRole);
 
   const projectionLabel = useMemo(() => {

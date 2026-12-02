@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '@/src/supabase/client';
 import { useAuthStore } from '@/src/store/useAuthStore';
 import { MOBILE_MODULES, ModulePermission, canAccessModule, isFullAccessRole } from '@/src/services/permissions';
-import { DEFAULT_QUICK_ACCESS, MAX_QUICK_ACCESS, QUICK_ACCESS_OPTIONS, accesoAplica, getQuickAccessTabs, saveQuickAccessTabs, subscribeQuickAccess } from '@/src/services/quickAccess';
+import { DEFAULT_QUICK_ACCESS, moduloApagado, MAX_QUICK_ACCESS, QUICK_ACCESS_OPTIONS, accesoAplica, getQuickAccessTabs, saveQuickAccessTabs, subscribeQuickAccess } from '@/src/services/quickAccess';
 
 type EmployeeProfile = {
   id: string;
@@ -66,7 +66,7 @@ export default function ConfiguracionMobileScreen() {
   }, [tabsActivos, opcionesQuickAccess]);
 
   const modulosVisibles = useMemo(
-    () => MOBILE_MODULES.filter((m) => (m.key !== 'gestion-cobro' || !!empresa?.feat_financiera || !!empresa?.financiera_tenant_id) && accesoAplica(({ 'vent-proyectos': 'proyectos', 'solicitudes-compras': 'solicitudes' } as Record<string, string>)[m.key] || 'index', { tenantId, tipoNegocio: empresa?.tipo_negocio, empresa })),
+    () => MOBILE_MODULES.filter((m) => !moduloApagado(empresa, m.key) && (m.key !== 'gestion-cobro' || empresa?.tipo_negocio === 'financiera' || !!empresa?.feat_financiera || !!empresa?.financiera_tenant_id) && accesoAplica(({ 'vent-proyectos': 'proyectos', 'solicitudes-compras': 'solicitudes' } as Record<string, string>)[m.key] || 'index', { tenantId, tipoNegocio: empresa?.tipo_negocio, empresa })),
     [tenantId, empresa]
   );
   // De quién son los permisos cargados. Sin cargar los del empleado escogido no
