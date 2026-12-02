@@ -397,3 +397,114 @@ export function buscoBastante(usadas) {
   if (buscar.some((u) => (u.piezas || []).length || (u.piezas_en_la_vieja || []).length)) return true;
   return buenas.filter((u) => ['buscar_piezas', 'piezas_por_moto'].includes(u.herramienta)).length >= 2;
 }
+
+// ── (02/12/2026) Revisión del dueño: sin relleno, pregunta antes de buscar, sin charla ──
+// En clientes reales: "gomas para Honda Lead 100" → le ofreció una correa y una batería;
+// "una batería para mi motor" → cuatro baterías al azar; "Ya voy, toy entregando la
+// ropa" → un borrador sobre otra pieza. El supervisor los frenaba y la campanita se llenaba.
+
+// Piezas que dependen de la moto. pide: cómo la nombra el cliente. primeras: con qué
+// palabra EMPIEZA en el catálogo (así "SPRING BANDA FRENO" no pasa por banda).
+const TIPOS = [
+  { k: 'bateria', pide: /\bbater[i]as?\b/, primeras: ['bateria'], nombre: 'esa batería', la: true },
+  { k: 'goma', pide: /\b(?:gomas?|llantas?|neumaticos?)\b(?!\s+(?:del?|para el)\s+(?:burro|amortiguador|manubrio|pedal|tanque|motor))/, primeras: ['goma', 'gomas', 'llanta', 'llantas', 'neumatico', 'tubo'], nombre: 'esa goma', la: true, medida: true },
+  { k: 'careta', pide: /\bcaretas?\b/, primeras: ['careta'], nombre: 'esa careta', la: true },
+  { k: 'banda', pide: /\bbandas?\b/, primeras: ['banda', 'bandas'], nombre: 'esa banda', la: true },
+  { k: 'asiento', pide: /\b(?:asientos?|sillin)\b/, primeras: ['asiento', 'sillin'], nombre: 'ese asiento' },
+  { k: 'farol', pide: /\bfarol(?:es)?\b/, primeras: ['farol', 'faro'], nombre: 'ese farol' },
+  { k: 'plastico', pide: /\b(?:plasticos?|carcasa|carenado)\b/, primeras: ['kit', 'plastico', 'plasticos', 'carcasa', 'carenado', 'juego'], nombre: 'ese kit de plásticos' },
+  { k: 'cadena', pide: /\b(?:cadena|kit de arrastre|arrastre)\b/, primeras: ['cadena', 'kit'], nombre: 'esa cadena', la: true },
+  { k: 'catalina', pide: /\bcatalinas?\b/, primeras: ['catalina', 'kit'], nombre: 'esa catalina', la: true },
+  { k: 'pinon', pide: /\bpinon(?:es)?\b/, primeras: ['pinon', 'kit'], nombre: 'ese piñón' },
+  { k: 'amortiguador', pide: /\bamortiguador(?:es)?\b/, primeras: ['amortiguador', 'amortiguadores'], nombre: 'ese amortiguador' },
+  { k: 'cloche', pide: /\b(?:cloche|clutch|embrague)\b/, primeras: ['cloche', 'clutch', 'embrague', 'disco', 'discos'], nombre: 'ese cloche' },
+  { k: 'carburador', pide: /\bcarburador(?:es)?\b/, primeras: ['carburador'], nombre: 'ese carburador' },
+  { k: 'piston', pide: /\bpiston(?:es)?\b/, primeras: ['piston', 'kit'], nombre: 'ese pistón' },
+  { k: 'cilindro', pide: /\bcilindros?\b/, primeras: ['cilindro', 'kit'], nombre: 'ese cilindro' },
+  { k: 'espejo', pide: /\b(?:espejos?|retrovisor(?:es)?)\b/, primeras: ['espejo', 'espejos', 'retrovisor'], nombre: 'ese espejo' },
+  { k: 'mofle', pide: /\b(?:mofle|muffler|escape)\b/, primeras: ['mofle', 'muffler', 'escape', 'silenciador'], nombre: 'ese mofle' },
+  { k: 'guardafango', pide: /\bguardafangos?\b/, primeras: ['guardafango', 'guardafangos'], nombre: 'ese guardafango' },
+  { k: 'tanque', pide: /\btanques?\b(?!\s+de\s+(?:agua|gas))/, primeras: ['tanque'], nombre: 'ese tanque' },
+];
+
+/** La pieza que pide (solo si pide UNA de la lista). null si ninguna o varias. */
+export function tipoPedido(texto) {
+  const s = simple(texto);
+  const t = TIPOS.filter((x) => x.pide.test(s));
+  return t.length === 1 ? t[0] : null;
+}
+
+// Modelos de moto (la marca sola o los cc solos no dicen cuál es).
+const MOTOS = /\b(?:platina|boxer|discover|pulsar|ct\s?1[02]0|navi|lead|address|adress|andress|wave|dio|jog|bws|ybr?\s?\d+|crypton|apache|tvs\s?(?:sport|star|\d+)|star\s?(?:city|\d+)|gts\s?\d+|rx\s?\d+|ax\s?\d+|dt\s?\d+|xtz\s?\d*|agility|runner|cg\s?\d+|gn\s?\d+|xr\s?\d+|c\s?(?:50|70|90)|super\s?cub|fz\s?\d*|t-?force|jincheng|haojue|loncin|kymco|keeway|lifan|zongshen|empire|daytona|jinlun|skygo|yumbo|en\s?125|bajaj\s?\d+|honda\s?\d+|yamaha\s?\d+|suzuki\s?\d+|pgo|striker|endurix|xpress|qm\s?\d+)\b/;
+export const mencionaMoto = (t) => MOTOS.test(simple(t));
+
+const MEDIDA = /\b\d[.,]?\d{0,2}\s*[-x/ ]\s*1[0-9]\b|\b\d{2,3}\s*\/\s*\d{2}\b/;
+
+/**
+ * Pide una pieza que depende de la moto y no se sabe cuál moto: se le pregunta antes de
+ * buscar. contexto = lo que se habló antes (y las motos que ya nombró otros días).
+ * Las gomas, por la medida. null si ya se sabe.
+ */
+export function faltaModelo(pregunta, contexto = '') {
+  const tipo = tipoPedido(pregunta);
+  if (!tipo) return null;
+  if (tipo.medida) {
+    if (MEDIDA.test(String(pregunta || '')) || MEDIDA.test(String(contexto || ''))) return null;
+    return '¿Qué medida es la goma? Viene escrita en el lado de la goma, por ejemplo 3.00-10.';
+  }
+  if (mencionaMoto(pregunta) || mencionaMoto(contexto)) return null;
+  return '¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo.';
+}
+
+// Una línea de lista: "1. …", "- …", "• …".
+const ITEM = /^\s*(?:\d[.)]|[-•*])\s+(.+?)\s*$/;
+const primera = (t) => (simple(t).replace(/[^a-z0-9 ]+/g, ' ').match(/[a-z]{3,}/g) || [])[0] || '';
+
+/**
+ * Pidió una pieza y la lista trae otras ("gomas" → correa, batería): se quedan solo las
+ * de esa pieza. Si no queda ninguna y SÍ buscó, se le dice que no la hay y se le ofrece
+ * conseguirla. Si no reconoce la pieza o no hay lista, no toca nada.
+ */
+export function sinRelleno(texto, pregunta, usadas) {
+  const tipo = tipoPedido(pregunta);
+  const lineas = String(texto || '').split('\n');
+  const items = lineas.map((l, i) => ({ i, m: l.match(ITEM) })).filter((x) => x.m);
+  if (!tipo || !items.length) return texto;
+  const es = (t) => {
+    if (!tipo.primeras.includes(primera(t))) return false;
+    // "GOMA DEL BURRO", "GOMA AMORTIGUADOR": gomitas, no la goma de la rueda.
+    return !(tipo.k === 'goma' && /^gomas?\s+(?:del?\b|para\b|amortig|pedal|manubr|tanque|burro|estribo|motor|base|cadena|cloche)/.test(simple(t)));
+  };
+  const si = items.filter((x) => es(x.m[1]));
+  if (si.length === items.length) return texto;
+  if (!si.length) {
+    if (!buscoBastante(usadas)) return texto;
+    const m = simple(pregunta).match(/\bpara (?:la |el |una? |mi )?([a-z0-9][a-z0-9 .-]{2,24})/);
+    const para = m && mencionaMoto(m[1]) ? ` para la ${m[1].trim().replace(/\b[a-z]/g, (c) => c.toUpperCase())}` : '';
+    return `Ahora no tengo ${tipo.nombre.replace(/^es[ae]\s+/, '')}${para}. ¿Te ${tipo.la ? 'la' : 'lo'} consigo?`;
+  }
+  if (si.length === 1) return `Tengo esta: ${si[0].m[1].replace(/[.\s]+$/, '')}. ¿Es la que buscas?`;
+  // Fuera las líneas de otras piezas y la frase que las presentaba ("Sin embargo, tengo…").
+  const fuera = new Set(items.filter((x) => !si.includes(x)).map((x) => x.i));
+  let n = 0;
+  return lineas.filter((_, i) => !fuera.has(i))
+    .filter((l) => !/^\s*(?:sin embargo|tambi[eé]n|adem[aá]s)\b.*(?:tengo|tenemos|hay)\b.*:\s*$/i.test(l))
+    .map((l) => (/^\s*\d[.)]\s/.test(l) ? l.replace(/\d/, () => String(n += 1)) : l))
+    .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
+ * Charla sin pregunta ("Ya voy, toy entregando la ropa", "Eso e gana de vender 👍"):
+ * no se contesta ni se avisa. Si lo último que le dijimos fue una pregunta, "ok" o "dale"
+ * SÍ es respuesta (acepta el encargo, viene): eso no es charla.
+ */
+export function esCharla(texto, ultimoNuestro) {
+  const t = String(texto || '').trim();
+  const s = simple(t);
+  if (!t || t.length > 90 || /\?/.test(t)) return false;
+  if (/\?[\s)!.]*$/.test(String(ultimoNuestro || '').replace(/\p{Extended_Pictographic}/gu, '').trim())) return false;
+  if (tipoPedido(t) || mencionaMoto(t)) return false;
+  if (/\b(?:precio|cuanto|cuesta|vale|tienes?|tienen|hay|necesito|quiero|busco|ocupo|manda|mandame|foto|pieza|repuesto|moto|motor|envio|envia|separ\w*|pago|pagar|transfer\w*|cuenta|direccion|ubicacion|horario)\b/.test(s)) return false;
+  const soloEmoji = !/[a-z0-9]/.test(s);
+  return soloEmoji || /^(?:ok+s?|okey|okay|dale|listo|gracias|muchas gracias|bendicion(?:es)?|amen|perfecto|esta bien|ta bien|ya voy|voy (?:en camino|saliendo|llegando)|toy\b|estoy (?:llegando|saliendo|ocupad)|jaja|jeje|eso e\b|eso es\b|que dios|dios (?:te|le|me))/.test(s);
+}

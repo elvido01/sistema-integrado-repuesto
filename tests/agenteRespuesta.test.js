@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vieneAComprar, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, esCharla, faltaModelo, sinRelleno, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vieneAComprar, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -271,5 +271,49 @@ describe('fotos', () => {
     for (const x of ['¿De qué moto es?', 'En la foto se ve una careta, ¿de qué modelo es?', 'Buenas tardes. ¿De qué moto es y de qué color la quieres?', 'Claro. Mándame otra foto más de cerca.']) expect(soloPregunta(x)).toBe(true);
     for (const x of ['Está a RD$ 1,200', 'Sí la tengo', 'No tengo esa', 'Está agotada', 'Hay en negro', 'Sí, esa le sirve a tu CG150, ¿te la separo?', 'Esa le sirve a tu Platina, ¿te la separo?',
       'Esa es la careta de la Platina, son 1,200 pesos', 'Las gomas cuestan 1,500', 'Están disponibles', 'Esa es la careta de la Platina. ¿La quieres?', '']) expect(soloPregunta(x)).toBe(false);
+  });
+});
+
+describe('revisión 02/12: sin relleno, pregunta antes de buscar, sin charla', () => {
+  const busco = [{ herramienta: 'buscar_piezas', argumentos: { texto: 'gomas honda lead 100' }, piezas: [{ descripcion: 'CORREA HONDA LED 100' }] }];
+  it('pide el modelo o la medida', () => {
+    expect(faltaModelo('🎤 Hey hermano, envíame una cotización de una batería para el motor mío')).toContain('¿De qué moto es?');
+    expect(faltaModelo('una batería para la platina 125')).toBe(null);
+    expect(faltaModelo('una batería', 'Cliente: es para un CG 150')).toBe(null);
+    expect(faltaModelo('una batería', 'Motos que ha nombrado: Navi 110.')).toBe(null);
+    expect(faltaModelo('una batería para una honda')).toContain('¿De qué moto es?'); // la marca sola no dice cuál
+    expect(faltaModelo('Buenas tarde, tienen gomas para Honda Lead 100')).toContain('medida');
+    expect(faltaModelo('goma 3.00-10')).toBe(null);
+    expect(faltaModelo('goma 90/90 18')).toBe(null);
+    expect(faltaModelo('la goma del burro')).toBe(null);
+    expect(faltaModelo('cuanto vale el aceite')).toBe(null);
+    expect(faltaModelo('careta y banda')).toBe(null); // dos piezas: que lo vea la IA
+  });
+  it('sin relleno: solo la pieza que pidió', () => {
+    const goma = 'Buenas tardes, tengo gomas para la Honda Lead 100. Aquí están:\n\n- CORREA HONDA LED 100 a RD$ 600 (disponible).\n- BATERIA 5 A-BS H-LEAD 100 GEL ECO a RD$ 1,075 (disponible).\n\n¿Te interesa alguna de estas?';
+    expect(sinRelleno(goma, 'tienen gomas 3.50-10 para lead 100', busco)).toBe('Ahora no tengo goma para la Lead 100. ¿Te la consigo?');
+    expect(sinRelleno(goma, 'tienen gomas', [])).toBe(goma); // no buscó: no se atreve a decir que no hay
+    const kit = 'Hola, el kit de plásticos para la Address está agotado. Sin embargo, tengo algunas piezas disponibles:\n\n- COVER SWITCH ADDRESS COLORES PC a RD$ 150 (disponible).\n- CADENITA DISTRIBUCION 92L a RD$ 350 (disponible).\n\n¿Para cuándo lo necesitas?';
+    expect(sinRelleno(kit, 'el kit de plástico de adress pico z rojos', busco)).toBe('Ahora no tengo kit de plásticos. ¿Te lo consigo?');
+    const bat = 'Tengo varias baterías:\n\n- BATERIA 6.5 AH GTS a RD$ 1,000.\n- FILTRO DE ACEITE a RD$ 158.\n- BATERIA YT4L-BS GEL ECO a RD$ 986.\n\n¿Te interesa alguna?';
+    expect(sinRelleno(bat, 'batería para la platina 100', busco)).toBe('Tengo varias baterías:\n\n- BATERIA 6.5 AH GTS a RD$ 1,000.\n- BATERIA YT4L-BS GEL ECO a RD$ 986.\n\n¿Te interesa alguna?');
+    const una = '1. BANDA DELANTERA PLATINA 125 BAJAJ ORG a RD$ 330 (disponible).\n2. SPRING BANDA FRENO PLATINA a RD$ 27 (disponible).';
+    expect(sinRelleno(una, '¿Tienen banda de freno?', busco)).toBe('Tengo esta: BANDA DELANTERA PLATINA 125 BAJAJ ORG a RD$ 330 (disponible). ¿Es la que buscas?');
+    const todas = '1. Careta negra azul a RD$ 1,658.\n2. Careta roja a RD$ 1,591.';
+    expect(sinRelleno(todas, 'careta platina 125', busco)).toBe(todas);
+    expect(sinRelleno('Tengo el filtro a RD$ 170.', 'filtro', busco)).toBe('Tengo el filtro a RD$ 170.');
+    expect(sinRelleno('- GOMA DEL BURRO a RD$ 50.\n- GOMA 300-17 a RD$ 1,200.', 'goma 300-17', busco)).toBe('Tengo esta: GOMA 300-17 a RD$ 1,200. ¿Es la que buscas?');
+  });
+  it('charla sin pregunta: no se contesta', () => {
+    expect(esCharla('Ya voy , toy entregando la ropa', 'Oks')).toBe(true);
+    expect(esCharla('Eso e gana de vender 👍🏼', 'disculpa pence que te habia respondido')).toBe(true);
+    expect(esCharla('👍🏼🙏', '')).toBe(true);
+    expect(esCharla('Bendiciones', '')).toBe(true);
+    expect(esCharla('Ok', 'Ahora no tengo esa goma. ¿Te la consigo?')).toBe(false); // acepta
+    expect(esCharla('dale', '¿Pasas por la tienda o te hacemos el envío? 🙂')).toBe(false);
+    expect(esCharla('Ok gracias, cuanto vale la banda', '')).toBe(false);
+    expect(esCharla('Gracias, y la careta?', '')).toBe(false);
+    expect(esCharla('Hermano bendiciones 🙏🙏', '')).toBe(false); // puede venir la pregunta
+    expect(esCharla('Necesito una banda', '')).toBe(false);
   });
 });

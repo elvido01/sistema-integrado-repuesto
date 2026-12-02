@@ -23,13 +23,15 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
-import { diceCuantas, esIlegible, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, esCharla, esIlegible, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const MODELO = 'gpt-4o-mini';
 const ESCOGIO = { enviar: true, intencion: 'escoge', motivo: 'escogió una de las que se le ofrecieron: se le confirmó y se le preguntó cómo la recibe' };
+// (02/12/2026) La pregunta la arma el código y no promete nada: de qué moto es, o la medida.
+const PIDE_DATO = { enviar: true, intencion: 'pedido', motivo: 'le preguntó de qué moto es (o la medida) antes de buscar' };
 const ESPERA_MS = 20_000; // (01/12) eran 12: contestaba a medio escribir
 
 // Lo que el modo limitado contesta solo. Todo lo demás va a una persona.
@@ -141,11 +143,14 @@ async function atender(conversationId: string, messageId: string) {
     const sug = await r.json().catch(() => null);
     if (sug?.no_responder) { await cerrar({ decision: 'no_responder', motivo: 'no parece un mensaje de cliente' }); return; }
     if (!sug?.ok || !sug?.sugerencia) throw new Error(sug?.error || `hermes-sugerir HTTP ${r.status}`);
+    // (02/12/2026) "Ya voy, toy entregando la ropa", "Eso e gana de vender 👍": no se
+    // contesta ni se avisa. Si lo último nuestro fue una pregunta, "ok" sí es respuesta.
+    if (!sug.hubo_foto && esCharla(p.pregunta, sug.ultimo_nuestro)) { await cerrar({ decision: 'no_responder', motivo: 'charla sin pregunta: no hace falta contestar' }); return; }
 
     const tienda = await datosTienda(admin, p.tenant_id);
     // La pregunta de la foto la arma el código (no promete nada): no pasa por la IA.
     // Tampoco la confirmación de lo que escogió: repite la pieza y el precio que ya se le dio.
-    const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
+    const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pide_dato && !sug.repetida ? PIDE_DATO : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
       tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, ultimo: sug.ultimo_nuestro || '', memoria: sug.memoria || '', charla: sug.charla || '',
@@ -344,7 +349,8 @@ async function simular(token: string, s: any) {
 
   const { data: tenantActivo } = await usuario.rpc('get_user_tenant');
   const tienda = tenantActivo ? await datosTienda(createClient(URL_BASE, SERVICE, { auth: { persistSession: false } }), tenantActivo) : '';
-  const dec = sug.escogio ? ESCOGIO : await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda });
+  if (esCharla(pregunta, sug.ultimo_nuestro)) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'Charla sin pregunta: no contestaría.' });
+  const dec = sug.escogio ? ESCOGIO : sug.pide_dato ? PIDE_DATO : await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda });
   return json({
     ok: true, modo, respuesta: sug.sugerencia, decision: dec.enviar ? 'respondio' : 'escalo',
     intencion: dec.intencion, motivo: dec.motivo, productos: (sug.productos || []).slice(0, 6),
