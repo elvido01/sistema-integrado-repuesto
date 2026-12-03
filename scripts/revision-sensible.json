@@ -8,7 +8,7 @@
     "mobile/app/existencia/index.tsx": "e00bf91a67289cd8",
     "mobile/app/recibo-ingreso/index.tsx": "ded4296193bd97d0",
     "mobile/app/recibo-pago-financiera/index.tsx": "6d5bf99ec22a1e33",
-    "mobile/app/solicitudes-compra/index.tsx": "8a274be2389f21d3",
+    "mobile/app/solicitudes-compra/index.tsx": "f2029ebd1f4c67cd",
     "mobile/services/printFactura.ts": "54b1417ac2daad3f",
     "mobile/services/printReciboFinanciera.ts": "d42fc2404d90363f",
     "mobile/services/printReciboIngreso.ts": "f45ebb063412733a",
@@ -376,7 +376,7 @@
     "src/pages/ReciboPagoFinancieraPage.jsx": "89ab565477cf48ea",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
-    "src/pages/SolicitudesComprasPage.jsx": "209d8129d2c79525",
+    "src/pages/SolicitudesComprasPage.jsx": "c51f59242bbd6afb",
     "src/pages/VentasPage.jsx": "2ef61b3d6c338ca4",
     "src/pages/gps/GpsFinancingPage.jsx": "aafaa511e2938686",
     "src/repositories/compras/ordenesCompraRepository.js": "49a433f44e6b6ec6",
@@ -514,13 +514,6 @@
     "sql/cxp_mds_029017_pagare5_febrero.sql": "e79bb513d71a9124"
   },
   "historial": [
-    {
-      "fecha": "2026-11-17",
-      "nota": "code-review high 4802f911d..HEAD: arreglados empresa explicita en consultas, carga solo del reporte pedido, doble clic (ref), descarga tras desmontar, Excel del mes con periodo cargado, redondeo del resumen; 608 fecha=updated_at es previo e igual al TXT (no se toca)",
-      "archivos": [
-        "src/pages/ReportesDGIIPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-18",
       "nota": "code-review high: orden de compra (descartadas fuera de la lista, sugerencias SV al final, revive descartada, SV descartado no se amarra) 5 hallazgos corregidos + SQL ajustes probado como usuario; colegio_prueba_borrar_ventas ya corrido 17/11 sin restos, se le agregan seguros (solo #1, exactamente 1, DGII ampliado, para si hay banco/recibos/edicion)",
@@ -1035,6 +1028,14 @@
       "archivos": [
         "src/pages/Configuracion/DgiiMonitorPage.jsx",
         "supabase/functions/emitir-fiscal/index.ts"
+      ]
+    },
+    {
+      "fecha": "2026-12-03",
+      "nota": "code-review high x3 sobre Solicitud a vencimiento (SolicitudesComprasPage, CartaRuta, clienteDesdeSolicitud, printPOS, móvil, SQL): corregidos textos carta/pedido/factura, plazo+1, fecha_inicio local, validaciones, app móvil bloquea editar; quedan nits (estimación del total, guarda en terceros) y previos (LIMIT 1 cliente, reimpresión por producto)",
+      "archivos": [
+        "mobile/app/solicitudes-compra/index.tsx",
+        "src/pages/SolicitudesComprasPage.jsx"
       ]
     }
   ]
