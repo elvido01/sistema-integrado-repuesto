@@ -30,6 +30,7 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
 import { HERRAMIENTAS_CLIENTE, faltaModelo, respuestaFija, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
@@ -330,7 +331,7 @@ export function sinCentavos(t: string) {
 // Qué se ve en la foto, dicho por el modelo fuerte (para buscar la pieza correcta).
 async function mirarFoto(fotos: any[], apiKey: string, charla: any[] = []) {
   const chat = charla.map((h: any) => `${h.quien === 'cliente' ? 'Cliente' : 'Nosotros'}: ${String(h.texto || '').slice(0, 160)}`).join('\n');
-  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+  const r = await fetchOpenAI('chat/completions', 'hermes-sugerir', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
@@ -366,7 +367,7 @@ async function verificarFoto(ctx: any, respuesta: string, usadas: any[], apiKey:
   const piezas = usadas.flatMap((u: any) => u.piezas || []).slice(0, 15)
     .map((p: any) => `- ${p.descripcion} | modelos ${p.modelos || '-'} | RD$ ${p.precio}`).join('\n');
   const charla = (ctx.historial || []).slice(-8).map((h: any) => `${h.quien === 'cliente' ? 'Cliente' : 'Nosotros'}: ${String(h.texto || '').slice(0, 200)}`).join('\n');
-  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+  const r = await fetchOpenAI('chat/completions', 'hermes-sugerir', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
@@ -764,7 +765,7 @@ const MODELO_GEMINI = 'gemini-2.5-flash';
 
 async function pedirAlModelo(prov: { usar: 'openai' | 'gemini'; modelo: string }, apiKey: string, peticion: any) {
   if (prov.usar === 'openai') {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    const r = await fetchOpenAI('chat/completions', 'hermes-sugerir', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({ model: MODELO, ...peticion }),

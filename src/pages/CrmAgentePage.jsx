@@ -16,7 +16,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Bot, Loader2, RefreshCw, RotateCcw, Save, Send, ShieldCheck, UserRound, AlertTriangle, Link2, Smartphone } from 'lucide-react';
+import { Bot, Loader2, RefreshCw, RotateCcw, Save, Send, ShieldCheck, UserRound, AlertTriangle, Link2, Smartphone, ClipboardCheck, CheckCircle2, XCircle } from 'lucide-react';
+import { CASOS_EXAMEN, correrExamen } from '@/lib/agenteExamen';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 
 // (28/11/2026) Solo superadmin: las redes conectadas por Zernio (función
@@ -200,6 +201,8 @@ export default function CrmAgentePage() {
   const [texto, setTexto] = useState('');
   const [modoSim, setModoSim] = useState('');
   const [probando, setProbando] = useState(false);
+  // Examen del agente (src/lib/agenteExamen.js)
+  const [examen, setExamen] = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -251,6 +254,18 @@ export default function CrmAgentePage() {
     } finally {
       setProbando(false);
     }
+  };
+
+  // Corre los casos fijos con el simulador: no envía ni guarda nada.
+  const correrElExamen = async () => {
+    if (examen?.corriendo) return;
+    setExamen({ corriendo: true, hechos: 0, total: CASOS_EXAMEN.length });
+    const modo = modoSim || (['auto_limitado', 'auto'].includes(form.modo) ? form.modo : 'auto_limitado');
+    const res = await correrExamen(
+      (caso) => invocarConSesion('crm-agente', { simular: { historial: caso.historial || [], pregunta: caso.pregunta, canal: 'WhatsApp', modo } }),
+      { alAvanzar: (hechos, total) => setExamen((e) => ({ ...e, hechos, total })) },
+    );
+    setExamen({ corriendo: false, modo, ...res });
   };
 
   const hoy = estado?.hoy || {};
@@ -338,6 +353,11 @@ export default function CrmAgentePage() {
                 <option value="auto_limitado">Probar con: automático limitado</option>
                 <option value="auto">Probar con: automático</option>
               </select>
+              <Button variant="outline" size="sm" title={`Prueba al agente con ${CASOS_EXAMEN.length} chats reales y dice cuántos hace bien. Córrelo antes de publicar un cambio del agente.`}
+                onClick={correrElExamen} disabled={examen?.corriendo}>
+                {examen?.corriendo ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ClipboardCheck className="w-4 h-4 mr-1" />}
+                {examen?.corriendo ? `${examen.hechos}/${examen.total}` : 'Examen'}
+              </Button>
               <Button variant="ghost" size="sm" title="Empezar de nuevo" onClick={() => setChat([])}><RotateCcw className="w-4 h-4" /></Button>
             </div>
           </div>
@@ -374,6 +394,31 @@ export default function CrmAgentePage() {
           </div>
         </div>
       </div>
+
+      {/* Resultado del examen */}
+      {examen && !examen.corriendo && examen.resultados && (
+        <div className="border rounded-lg bg-white">
+          <div className="px-4 py-2 border-b flex flex-wrap items-center justify-between gap-2">
+            <div className="font-semibold text-slate-800">
+              Examen del agente: <span className={examen.bien === examen.total ? 'text-green-700' : examen.bien >= examen.total * 0.85 ? 'text-amber-700' : 'text-red-700'}>{examen.bien} de {examen.total} bien</span>
+              <span className="ml-2 text-xs font-normal text-slate-500">modo {examen.modo === 'auto' ? 'automático' : 'automático limitado'} · chats reales de la semana del 27/11</span>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setExamen(null)}>Cerrar</Button>
+          </div>
+          <div className="divide-y text-xs">
+            {[...examen.resultados].sort((a, b) => Number(a.ok) - Number(b.ok)).map(({ caso, r, ok, fallas }) => (
+              <div key={caso.id} className="px-4 py-2 flex gap-2">
+                {ok ? <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" /> : <XCircle className="w-4 h-4 text-red-600 shrink-0" />}
+                <div className="min-w-0 flex-1">
+                  <div><span className="text-slate-400">{caso.tema} · </span><b>«{caso.pregunta}»</b></div>
+                  {!ok && <div className="text-red-700">{fallas.join(' · ')}</div>}
+                  {!ok && (r?.respuesta || r?.motivo) && <div className="text-slate-500 whitespace-pre-wrap line-clamp-3">{r.respuesta || r.motivo}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Nombres y teléfonos de la familia: solo dueño, administrador o superadmin. */}
       {(isSuperAdmin || ['owner', 'admin'].includes(profile?.role)) && <ChatsPrivados />}

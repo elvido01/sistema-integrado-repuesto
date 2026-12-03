@@ -97,5 +97,9 @@ hijo.on('exit', (codigo) => {
   console.log(codigo === 0
     ? `\n  ${funcion} desplegada.\n`
     : `\n  Falló el despliegue (código ${codigo}).\n`);
+  // (03/12/2026) Capa de evaluación: el agente se mide con el examen fijo.
+  if (codigo === 0 && ['crm-agente', 'hermes-sugerir'].includes(funcion)) {
+    console.log('  → Corre el examen: Agente IA → Simulador → «Examen». Si la nota baja, este cambio rompió algo.\n');
+  }
   process.exit(codigo ?? 1);
 });

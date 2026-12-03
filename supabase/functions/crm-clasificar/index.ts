@@ -15,6 +15,7 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 
 const MODELO = 'gpt-4o-mini';
 
@@ -108,7 +109,7 @@ async function clasificar(apiKey: string, conv: any) {
   const charla = (conv.mensajes || [])
     .map((m: any) => `[${m.cuando}] ${m.de === 'cliente' ? 'CLIENTE' : 'TIENDA'}: ${m.texto}`)
     .join('\n');
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+  const res = await fetchOpenAI('chat/completions', 'crm-clasificar', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({

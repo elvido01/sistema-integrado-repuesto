@@ -23,6 +23,7 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { diceCuantas, esCharla, esIlegible, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
@@ -256,7 +257,7 @@ async function avisarCerrado(admin: any, conversationId: string, p: any, token?:
 async function preguntarIA(sistema: string, usuario: string, nombre: string, schema: any) {
   const apiKey = Deno.env.get('OPENAI_API_KEY');
   if (!apiKey) throw new Error('falta OPENAI_API_KEY');
-  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+  const r = await fetchOpenAI('chat/completions', 'crm-agente', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({ model: MODELO, temperature: 0, max_tokens: 300,
@@ -357,9 +358,11 @@ async function simular(token: string, s: any) {
   const { data: tenantActivo } = await usuario.rpc('get_user_tenant');
   const tienda = tenantActivo ? await datosTienda(createClient(URL_BASE, SERVICE, { auth: { persistSession: false } }), tenantActivo) : '';
   if (esCharla(pregunta, sug.ultimo_nuestro)) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'Charla sin pregunta: no contestaría.' });
-  const dec = sug.escogio ? ESCOGIO : sug.pide_dato ? PIDE_DATO : await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda });
+  // (03/12/2026) Igual que el camino real: saludo y "no me interesa" con texto fijo.
+  // Sin esto el simulador (y el Examen del agente) no veía lo que de verdad hace.
+  const dec = sug.escogio ? ESCOGIO : sug.pide_dato ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda });
   return json({
-    ok: true, modo, respuesta: sug.sugerencia, decision: dec.enviar ? 'respondio' : 'escalo',
+    ok: true, modo, respuesta: sug.sugerencia, decision: dec.enviar ? 'respondio' : 'escalo', fija: sug.fija || null,
     intencion: dec.intencion, motivo: dec.motivo, productos: (sug.productos || []).slice(0, 6),
     herramientas: resumenHerramientas(sug.herramientas),
   });
@@ -487,7 +490,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
     x.fueAudio ? 'La pregunta es la TRANSCRIPCIÓN automática de una nota de voz: puede tener palabras mal oídas. Si no se entiende bien qué pieza o qué moto pide, seguro = false.' : '',
   ].filter(Boolean).join('\n\n');
 
-  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+  const r = await fetchOpenAI('chat/completions', 'crm-agente', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({ model: MODELO, temperature: 0, max_tokens: 150, response_format: { type: 'json_schema', json_schema: ESQUEMA },

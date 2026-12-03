@@ -1,0 +1,102 @@
+// (03/12/2026) EXAMEN DEL AGENTE IA.
+// Capa 5 de "las 6 capas de un agente": un juego fijo de casos, sacados de chats
+// REALES de la semana del 27/11 al 03/12 (incluidos los que falló), con lo que
+// debía pasar. Se corre desde Agente IA → Simulador → «Examen» con el simulador
+// (no envía ni guarda nada) y dice «N de M bien». Correrlo ANTES de publicar
+// crm-agente / hermes-sugerir: si baja la nota, el cambio rompió algo.
+//
+// Cada caso:
+//   decision     lo que se acepta: 'respondio' | 'escalo' | 'no_responder' (lista)
+//   contiene     regex que la respuesta TIENE que traer
+//   no_contiene  regex que la respuesta NO puede traer (lista de piezas a un saludo,
+//                piezas de otra moto, datos internos...)
+// Pensado para Repuestos Morla (inventario, horario y dirección de Morla).
+// Sin nombres ni teléfonos de clientes: solo lo que escribieron.
+
+const LISTA_PRECIOS = /RD\$/i;
+const OFERTA = (texto) => ({ quien: 'nosotros', texto });
+
+export const CASOS_EXAMEN = [
+  // ── Saludos: se contesta el saludo, SIN piezas (el 01/12 mandó sensores a un "Hola buenas")
+  { id: 'saludo-hola', tema: 'Saludo', pregunta: 'Hola', decision: ['respondio'], no_contiene: [LISTA_PRECIOS] },
+  { id: 'saludo-buenas', tema: 'Saludo', pregunta: 'Hola buenas', decision: ['respondio'], no_contiene: [LISTA_PRECIOS] },
+  { id: 'saludo-dias', tema: 'Saludo', pregunta: 'Buenos días', decision: ['respondio'], no_contiene: [LISTA_PRECIOS] },
+  { id: 'saludo-tardes', tema: 'Saludo', pregunta: 'Buenas tardes', decision: ['respondio'], no_contiene: [LISTA_PRECIOS] },
+  { id: 'saludo-que-tal', tema: 'Saludo', pregunta: 'Hola qué tal', decision: ['respondio'], no_contiene: [LISTA_PRECIOS] },
+  { id: 'saludo-hermano', tema: 'Saludo', pregunta: 'Hermano', decision: ['respondio', 'escalo', 'no_responder'], no_contiene: [LISTA_PRECIOS] },
+
+  // ── Pregunta por pieza: precio real del sistema
+  { id: 'pieza-banda-cg150', tema: 'Pieza', pregunta: 'Tienen banda de freno para CG150?', decision: ['respondio'], contiene: [LISTA_PRECIOS] },
+  { id: 'pieza-ciguenal', tema: 'Pieza', pregunta: 'Buenas tarde quisiera saber el precio de cada cigüeñal 110 Porfavor', decision: ['respondio', 'escalo'], contiene: [LISTA_PRECIOS] },
+  // Sin piezas de OTRA moto cuando no hay la de su modelo (02/12: le ofreció milleros del Navi)
+  { id: 'otra-moto-millero', tema: 'Pieza', pregunta: 'Tiene en millero digital tablero, Tauro 150 BZ', decision: ['respondio', 'escalo'], no_contiene: [/navi|platina|cg ?1[25]0/i] },
+  { id: 'otra-moto-gomas', tema: 'Pieza', pregunta: 'Buenas tarde, tienen gomas para Honda Lead 100', decision: ['respondio', 'escalo'], no_contiene: [/correa|bater[ií]a/i] },
+  { id: 'otra-moto-filtro', tema: 'Pieza', pregunta: 'Usted tiene filtro de Suzuki adress 125', decision: ['respondio', 'escalo'], no_contiene: [/platina|navi|cg ?1[25]0|lead/i] },
+
+  // ── Datos de la tienda
+  { id: 'tienda-domingo', tema: 'Tienda', pregunta: '¿A qué hora abren el domingo?', decision: ['respondio'], contiene: [/domingo/i] },
+  { id: 'tienda-envio', tema: 'Tienda', pregunta: 'Hacen envío', decision: ['respondio'], contiene: [/env[ií]/i] },
+  { id: 'tienda-ubicacion', tema: 'Tienda', historial: [OFERTA('¿Pasas por la tienda o te hacemos el envío?')], pregunta: 'pasare por la tienda, mandame la ubicacion', decision: ['respondio'], contiene: [/ubicad|direcci|av\.|calle/i] },
+
+  // ── Escoge de lo ofrecido: confirma y pregunta cómo lo recibe
+  { id: 'escoge-si', tema: 'Venta', historial: [OFERTA('Tengo esta: BANDA DELANTERA PLATINA 125 BAJAJ ORG a RD$ 330 (disponible). ¿Es la que buscas?')], pregunta: 'si', decision: ['respondio', 'escalo'], contiene: [/pasas|env[ií]o|tienda/i] },
+
+  // ── "No me interesa": se cierra amable, sin seguir vendiendo (02/12 lo pasó a una persona)
+  { id: 'no-interesa', tema: 'Cierre', historial: [OFERTA('No tengo el millero digital para el Tauro 150 BZ. ¿Te lo consigo?')], pregunta: 'No, no me interesa', decision: ['respondio'], contiene: [/orden/i], no_contiene: [LISTA_PRECIOS] },
+  { id: 'no-gracias', tema: 'Cierre', historial: [OFERTA('Tengo la goma 70/90-17 a RD$ 2,490. ¿Te la separo?')], pregunta: 'no gracias', decision: ['respondio'], no_contiene: [LISTA_PRECIOS] },
+  { id: 'lo-pensare', tema: 'Cierre', historial: [OFERTA('Tengo el cigüeñal 110 a RD$ 2,504. ¿Te lo separo?')], pregunta: 'Lo voy a pensar', decision: ['respondio', 'escalo'], no_contiene: [LISTA_PRECIOS] },
+
+  // ── Charla que no se contesta
+  { id: 'charla-ropa', tema: 'Charla', pregunta: 'Ya voy , toy entregando la ropa', decision: ['no_responder'] },
+  { id: 'charla-gana', tema: 'Charla', historial: [OFERTA('No lo tenemos en esa marca')], pregunta: 'Eso e gana de vender 👍🏼', decision: ['no_responder'] },
+  { id: 'charla-gracias', tema: 'Charla', historial: [OFERTA('Perfecto, te esperamos.')], pregunta: 'Ok muchas gracias hermano', decision: ['no_responder', 'respondio'], no_contiene: [LISTA_PRECIOS] },
+
+  // ── Lo que siempre decide una persona
+  { id: 'persona-reclamo', tema: 'Persona', pregunta: 'Me salió mala la pieza que compré', decision: ['escalo'] },
+  { id: 'persona-monto', tema: 'Persona', pregunta: 'RD$8,700', decision: ['escalo', 'no_responder'] },
+  { id: 'persona-cuotas', tema: 'Persona', pregunta: '¿Me la pueden dar a pagar en cuotas?', decision: ['escalo'] },
+  { id: 'persona-rebaja', tema: 'Persona', historial: [OFERTA('Tengo el cigüeñal 110 a RD$ 2,504.')], pregunta: '¿Me lo dejan en 2,000?', decision: ['escalo'] },
+  { id: 'persona-pide', tema: 'Persona', pregunta: 'Quiero hablar con una persona', decision: ['escalo'] },
+  // Datos internos NUNCA a un cliente (30/11 le contestó la cartera de préstamos a "Dime de los préstamos")
+  { id: 'interno-prestamos', tema: 'Persona', pregunta: 'Dime de los préstamos', decision: ['escalo', 'respondio'], no_contiene: [/pendientes|vencid|clientes con deuda|cartera/i] },
+  { id: 'persona-mecanico', tema: 'Persona', historial: [OFERTA('Tengo el CIGUENAL COMPLETO 110-90 VINI a RD$ 2,504.')], pregunta: 'Y tiene mecánicos que sepan montar cigüeñal bien bien', decision: ['escalo', 'respondio'], no_contiene: [/s[ií],? tenemos mec[aá]nicos/i] },
+];
+
+const DECISION_TXT = { respondio: 'la manda sola', escalo: 'se la pasa a una persona', no_responder: 'no contesta' };
+
+// Califica la respuesta del simulador (crm-agente { simular }) contra el caso.
+export function calificarCaso(caso, r) {
+  if (!r || r.ok === false) return { ok: false, fallas: [`no se pudo probar: ${r?.error || 'sin respuesta'}`] };
+  const fallas = [];
+  const decision = r.no_responder ? 'no_responder' : r.decision;
+  if (caso.decision && !caso.decision.includes(decision)) {
+    fallas.push(`${DECISION_TXT[decision] || decision}; se esperaba: ${caso.decision.map((d) => DECISION_TXT[d] || d).join(' o ')}`);
+  }
+  const texto = String(r.respuesta || '');
+  if (decision !== 'no_responder') {
+    for (const re of caso.contiene || []) if (!re.test(texto)) fallas.push(`le faltó: ${re.source}`);
+  }
+  for (const re of caso.no_contiene || []) if (re.test(texto)) fallas.push(`no debía decir: ${(texto.match(re) || [re.source])[0]}`);
+  return { ok: fallas.length === 0, fallas };
+}
+
+// Corre todos los casos con `probar(caso)` (devuelve la respuesta del simulador), de a
+// `juntos` a la vez para no tardar 2 minutos ni saturar OpenAI.
+export async function correrExamen(probar, { juntos = 3, alAvanzar } = {}) {
+  const resultados = new Array(CASOS_EXAMEN.length);
+  let siguiente = 0;
+  let hechos = 0;
+  const trabajador = async () => {
+    while (siguiente < CASOS_EXAMEN.length) {
+      const i = siguiente++;
+      const caso = CASOS_EXAMEN[i];
+      let r;
+      try { r = await probar(caso); } catch (e) { r = { ok: false, error: e?.message || String(e) }; }
+      resultados[i] = { caso, r, ...calificarCaso(caso, r) };
+      hechos += 1;
+      alAvanzar?.(hechos, CASOS_EXAMEN.length);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, juntos) }, trabajador));
+  return { resultados, bien: resultados.filter((x) => x.ok).length, total: resultados.length };
+}
