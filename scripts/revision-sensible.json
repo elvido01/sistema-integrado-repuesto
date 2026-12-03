@@ -294,7 +294,7 @@
     "src/components/common/pdf/reciboPagoFinancieraPDF.js": "2406de5e17bc89cc",
     "src/components/compras/AgenteCambioSuplidor.jsx": "5a6e7b9765ba4f47",
     "src/components/compras/CompraDetalles.jsx": "8fd91020eb3f079f",
-    "src/components/compras/CompraFooter.jsx": "4c3d274ab501bd7b",
+    "src/components/compras/CompraFooter.jsx": "5268260c7a328c4f",
     "src/components/compras/CompraHeader.jsx": "3a67c361cae79fc6",
     "src/components/compras/CompraInteligentePanel.jsx": "ff804e5782a420d7",
     "src/components/compras/InvoiceUploadModal.jsx": "a209c4511074cee9",
@@ -510,16 +510,10 @@
     "sql/financiera_externa_por_vinculo.sql": "f4fb47d2deb48557",
     "sql/video_suplidor_con_cierre.sql": "529fc615a8793d6b",
     "sql/terceros_motoprestamos_caminero_morla.sql": "1197cf112e505657",
-    "sql/gestion_sin_pagos_terceros.sql": "5fd8ba4e808ed9cf"
+    "sql/gestion_sin_pagos_terceros.sql": "5fd8ba4e808ed9cf",
+    "sql/cxp_mds_029017_pagare5_febrero.sql": "e79bb513d71a9124"
   },
   "historial": [
-    {
-      "fecha": "2026-11-16",
-      "nota": "code-review high (8f1ad9354..HEAD, 9 hallazgos): arreglados - QR 18 mm con margen de 4 modulos, flag del pie se reinicia con empresa null, pie en cotizacion y colegio ESC/POS, separador del PDF hasta rightX, Admin con error visible y sin pisar otra empresa, sello+pie en Promise.all, textos del pie centralizados; 812 tests y build OK. Sin arreglar: flag global (las rutas de impresion no reciben siempre la empresa)",
-      "archivos": [
-        "src/components/common/pdf/facturaPDF.js"
-      ]
-    },
     {
       "fecha": "2026-11-16",
       "nota": "code-review high (aee215d01..HEAD, 10 hallazgos): arreglados - '+' en linea 'otra pieza' ya no engancha a la pieza equivocada (codigo vacio y bloqueo), regla del codigo aflojada (mismo suplidor = misma pieza, abreviaturas), referencia con separadores, consulta unica limit 60, se guarda codigo nuestro (la memoria aprende de extracted_json), duplicado sin acentos y por codigo en catalogos, negrita del cuerpo en financiera/cotizaciones. Probado con la factura real de Pedro: solo cambian las 2 lineas que estaban mal; 820 tests",
@@ -1032,6 +1026,14 @@
       "nota": "code-review high: DailyExpenseModal (update conceptos_terceros con .select y aviso dentro del toast final por TOAST_LIMIT=1; try/catch post-insert; es_tercero sigue al tipo al editar) + gestion_sin_pagos_terceros.sql (excluye es_tercero y tipo Terceros; nomina fuera del gasto/dia porque se proyecta desde empleados; ORDER BY en dealer). Hallazgos arreglados",
       "archivos": [
         "sql/gestion_sin_pagos_terceros.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-03",
+      "nota": "code-review high: CompraFooter addMonthsISO sin desbordar (dia 29-31 -> ultimo dia del mes), guarda contra fecha vacia, addCuota desde la primera cuota; SQL pagare 5/6 de 029017 a 28/02 con tenant, guarda de 1 fila e idempotente. Hallazgos arreglados; amortizacion/prestamos y solicitudes quedan anotados (preexistentes)",
+      "archivos": [
+        "sql/cxp_mds_029017_pagare5_febrero.sql",
+        "src/components/compras/CompraFooter.jsx"
       ]
     }
   ]

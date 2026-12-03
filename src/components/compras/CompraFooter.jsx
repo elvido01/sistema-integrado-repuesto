@@ -68,7 +68,19 @@ const CompraFooter = ({
     if (typeof f === 'string') return f.slice(0, 10);
     try { return toISO(new Date(f)); } catch { return toISO(new Date()); }
   };
-  const addMonthsISO = (iso, m) => { const d = new Date(`${iso}T00:00:00`); d.setMonth(d.getMonth() + m); return toISO(d); };
+  // (03/12/2026) Sin desbordar: setMonth pasaba "29/10 + 4 meses" a 29/02 → 01/03 y
+  // el pagaré de febrero caía en marzo (Motores del Sur, factura 029017: febrero bajó
+  // y marzo subió US$4,963). Si el día no existe en ese mes, el último día del mes
+  // (igual que Postgres con + interval '1 month').
+  const addMonthsISO = (iso, m) => {
+    const [a, mes, dia] = String(iso || '').slice(0, 10).split('-').map(Number);
+    // Fecha vacía o mal escrita: '' (antes salía 'NaN-NaN-NaN' y se guardaba como vence hoy).
+    if (![a, mes, dia].every(Number.isFinite) || !a || !mes || !dia) return '';
+    const d = new Date(a, mes - 1 + m, 1);
+    const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(dia, ultimo));
+    return toISO(d);
+  };
   const addDaysISO = (iso, days) => { const d = new Date(`${iso}T00:00:00`); d.setDate(d.getDate() + days); return toISO(d); };
 
   // Sin la fecha de la factura no se calculan vencimientos (saldrían desde hoy).
@@ -107,8 +119,11 @@ const CompraFooter = ({
   const addCuota = () => {
     setFinanciamiento((f) => {
       const last = f.cuotas[f.cuotas.length - 1];
+      // Mensual: desde la PRIMERA cuota + n meses, igual que generar. Desde la última
+      // arrastraba el día recortado (31/01 → 28/02 → 28/03 en vez de 31/03).
+      const primera = f.cuotas[0]?.fecha || f.fecha_primera;
       const nextFecha = last
-        ? (f.frecuencia === 'quincenal' ? addDaysISO(last.fecha, 15) : addMonthsISO(last.fecha, 1))
+        ? (f.frecuencia === 'quincenal' ? addDaysISO(last.fecha, 15) : (addMonthsISO(primera, f.cuotas.length) || addMonthsISO(last.fecha, 1)))
         : (f.fecha_primera || addMonthsISO(baseFechaISO(), 1));
       return { ...f, cuotas: [...f.cuotas, { n: f.cuotas.length + 1, fecha: nextFecha, monto: 0 }] };
     });
