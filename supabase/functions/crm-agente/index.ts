@@ -34,6 +34,8 @@ const ESCOGIO = { enviar: true, intencion: 'escoge', motivo: 'escogió una de la
 // (02/12/2026) La pregunta la arma el código y no promete nada: de qué moto es, o la medida.
 // (03/12/2026) Saludo y "no, gracias": los arma el código, sin piezas ni supervisor.
 const FIJA: Record<string, any> = {
+  // (03/12/2026) Horario copiado tal cual de lo que escribió la empresa en Agente IA.
+  horario: { enviar: true, intencion: 'horario', motivo: 'horario copiado de lo que escribió la empresa en Agente IA' },
   saludo: { enviar: true, intencion: 'saludo', motivo: 'solo saludó: se le saludó y se le preguntó qué necesita' },
   rechazo: { enviar: true, intencion: 'otro', motivo: 'dijo que no a lo ofrecido: se cerró con una frase, sin aviso' },
 };
@@ -154,7 +156,7 @@ async function atender(conversationId: string, messageId: string) {
     if (!sug.hubo_foto && esCharla(p.pregunta, sug.ultimo_nuestro)) { await cerrar({ decision: 'no_responder', motivo: 'charla sin pregunta: no hace falta contestar' }); return; }
 
     // Saludo repetido o "no" repetido: no se le vuelve a decir lo mismo ni se avisa.
-    if (sug.fija && sug.repetida) { await cerrar({ decision: 'no_responder', motivo: 'saludo o cierre ya dicho: no se repite' }); return; }
+    if (sug.fija && sug.fija !== 'horario' && sug.repetida) { await cerrar({ decision: 'no_responder', motivo: 'saludo o cierre ya dicho: no se repite' }); return; }
     const tienda = await datosTienda(admin, p.tenant_id);
     // La pregunta de la foto la arma el código (no promete nada): no pasa por la IA.
     // Tampoco la confirmación de lo que escogió: repite la pieza y el precio que ya se le dio.

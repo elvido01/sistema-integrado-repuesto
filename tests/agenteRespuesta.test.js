@@ -380,3 +380,23 @@ describe('horario verificado con código (03/12)', () => {
     expect(horarioDeLaTienda('Los domingos de 8:00 a.m. a 1:00 p.m. y la banda está a RD$ 330', tienda)).toBe(false);
   });
 });
+
+import { respuestaHorario } from '../supabase/functions/_shared/agenteRespuesta.mjs';
+
+describe('horario lo contesta el código (03/12)', () => {
+  const info = 'Abrimos de lunes a sábado de 8:00 a.m. a 7:00 p.m. y los domingos de 8:00 a.m. a 1:00 p.m.\nEnviamos a todo el país por Caribe Pack.';
+  it('pregunta solo de horario → el horario escrito, sin lo demás', () => {
+    const r = respuestaHorario('¿A qué hora abren el domingo?', info);
+    expect(r?.tipo).toBe('horario');
+    expect(r.texto).toMatch(/domingos de 8:00 a\.m\. a 1:00 p\.m\./);
+    expect(r.texto).not.toMatch(/Caribe/);
+    expect(respuestaHorario('Buenas, hasta qué hora están abiertos hoy', info)).not.toBeNull();
+    expect(respuestaHorario('horario', info)).not.toBeNull();
+  });
+  it('mezclada con pieza, feriado o sin horario escrito → la IA', () => {
+    expect(respuestaHorario('a qué hora abren y tienen banda de freno?', info)).toBeNull();
+    expect(respuestaHorario('abren el feriado?', info)).toBeNull();
+    expect(respuestaHorario('¿A qué hora abren el domingo?', 'Enviamos a todo el país.')).toBeNull();
+    expect(respuestaHorario('Hola', info)).toBeNull();
+  });
+});

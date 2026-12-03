@@ -606,3 +606,23 @@ export function horarioDeLaTienda(borrador, tienda) {
   const t = rangosHorario(tienda);
   return b.every((x) => x.dia && t.some((y) => y.dia === x.dia && y.desde === x.desde && y.hasta === x.hasta));
 }
+
+// (03/12/2026) "¿A qué hora abren el domingo?" lo contesta el CÓDIGO con lo que la
+// empresa escribió en Agente IA (examen del 03/12: la IA contestó "Deja que te
+// confirmo" teniendo el horario delante). Solo si la pregunta es SOLO de horario:
+// todas sus palabras son de horario/saludo. "¿Abren el feriado?" o "¿a qué hora abren
+// y tienen banda?" siguen a la IA.
+const PALABRAS_HORARIO = new Set(('a que q hora horas horario horarios abren abre abrir abrieron abierto abierta abiertos abiertas ' +
+  'cierran cierra cerrar cierre cerrado trabajan trabaja atienden atiende el la los las de del hoy manana domingo domingos sabado sabados ' +
+  'lunes martes miercoles jueves viernes dia dias y o hasta son es estan esta ustedes uds ud usted van todavia aun ahorita ya ' +
+  'por favor porfa porfavor hola buenas buenos tardes noches amigo amiga hermano mi su sus cual cuales tienen').split(' '));
+const NUCLEO_HORARIO = /\b(hora|horas|horario|horarios|abren|abre|abrir|abierto|abierta|abiertos|abiertas|cierran|cierra|cerrar|trabajan|atienden)\b/;
+export function respuestaHorario(pregunta, info) {
+  const p = sinTildesMin(pregunta).replace(/[^a-z0-9ñ\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!p || p.length > 90 || !NUCLEO_HORARIO.test(p)) return null;
+  if (!p.split(' ').every((w) => PALABRAS_HORARIO.has(w))) return null;
+  const lineas = String(info || '').split(/\n+/).map((l) => l.trim()).filter((l) => rangosHorario(l).length);
+  if (!lineas.length) return null;
+  const texto = lineas.join(' ').replace(/\s*[.!]?\s*$/, '.');
+  return { tipo: 'horario', texto: `${texto} ¿En qué te podemos ayudar?` };
+}
