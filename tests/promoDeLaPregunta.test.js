@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { promoDeLaPregunta, familia } from '../supabase/functions/_shared/promoDeLaPregunta.mjs';
+import { promoDeLaPregunta, promosNombradas, casiIgual, familia } from '../supabase/functions/_shared/promoDeLaPregunta.mjs';
 
 const PROMOS = [
   { producto_id: 'P1', codigo: 'JK122021', descripcion: 'AMORTIGUADOR TRASERO PLATINA 125 BAJAJ' },
@@ -30,5 +30,23 @@ describe('promoDeLaPregunta', () => {
   it('sin promociones o sin coincidencia, null', () => {
     expect(promoDeLaPregunta({ promos: [], texto: 'banda' })).toBeNull();
     expect(promoDeLaPregunta({ promos: PROMOS, texto: 'tienen goma 90/90?' })).toBeNull();
+  });
+});
+
+describe('promos mal escritas (03/12/2026: "las manecillas con los gachos")', () => {
+  const MAN = [
+    { producto_id: 'G', descripcion: 'GANCHO BASE MANECILLA/F1 XPRESS PLATEADO PC RACING' },
+    { producto_id: 'M', descripcion: 'MANECILLA/F1 XPRESS RACING PLATEADO' },
+  ];
+  it('una letra de menos, o s por c, todavía es la pieza', () => {
+    expect(promosNombradas({ promos: MAN, texto: 'Sobre las manecillas con los gachos' }).map((p) => p.producto_id)).toEqual(['G', 'M']);
+    expect(promoDeLaPregunta({ promos: MAN, texto: 'tiene gachos?' })?.producto_id).toBe('G');
+    expect(promoDeLaPregunta({ promos: MAN, texto: 'las manesillas' })?.producto_id).toBe('M');
+  });
+  it('una letra cualquiera cambiada no: "manda" no es "banda"', () => {
+    expect(casiIgual('manda', 'banda')).toBe(false);
+    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'me lo manda?' })).toBeNull();
+    expect(casiIgual('gacho', 'gancho')).toBe(true);
+    expect(casiIgual('bando', 'banda')).toBe(false);
   });
 });

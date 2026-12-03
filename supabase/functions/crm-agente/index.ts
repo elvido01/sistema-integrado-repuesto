@@ -24,7 +24,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
-import { diceCuantas, esCharla, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, diceQueNoHay, esCharla, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -163,7 +163,7 @@ async function atender(conversationId: string, messageId: string) {
     const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pide_dato && !sug.repetida ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
-      tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, ultimo: sug.ultimo_nuestro || '', memoria: sug.memoria || '', charla: sug.charla || '',
+      tienda, encargos, promo: sug.promo || null, foto: sug.foto || null, conFoto: !!sug.con_foto, ultimo: sug.ultimo_nuestro || '', memoria: sug.memoria || '', charla: sug.charla || '',
     });
     // La foto se reconoce pero falta la moto: se pregunta (una vez) en vez de callarse.
     const pideModelo = !dec.enviar && dec.porFoto && sug.foto?.pregunta && !/de qu[eé] (marca|moto|modelo)/i.test(ultimaNuestra(sug.charla));
@@ -431,10 +431,13 @@ function esTranscripcion(t: unknown) {
   return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
 }
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; foto?: any; conFoto?: boolean; ultimo?: string; memoria?: string; charla?: string }) {
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; promo?: any; foto?: any; conFoto?: boolean; ultimo?: string; memoria?: string; charla?: string }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
+  // (03/12/2026) "No tengo los gachos" con el GANCHO en promoción: un "no hay" de
+  // algo que se está anunciando lo ve una persona.
+  if (x.promo && diceQueNoHay(borrador)) return { enviar: false, intencion: 'existencia', motivo: `decía que no hay, y pregunta por algo en promoción (${String(x.promo.descripcion || '').slice(0, 60)})` };
   if (diceCuantas(borrador)) return { enviar: false, intencion: 'existencia', motivo: 'decía cuántas quedan' };
   if (borrador.length > 700) return { enviar: false, intencion: 'otro', motivo: 'la respuesta salió demasiado larga' };
 

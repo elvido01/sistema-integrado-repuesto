@@ -21,6 +21,48 @@ export function familia(descripcion) {
   return w || null;
 }
 
+// (03/12/2026) "Sobre las manecillas con los gachos": el GANCHO estaba en
+// promoción y el agente contestó "no tengo los gachos". Se perdona UNA letra
+// de más o de menos ("gacho" → gancho) y los cambios de ortografía de aquí
+// (s/c/z, b/v: "manesilla"). Una letra cualquiera cambiada NO: "manda" no es
+// "banda".
+const PARES = new Set(['sc', 'cs', 'sz', 'zs', 'cz', 'zc', 'bv', 'vb']);
+export function casiIgual(a, b) {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 5) return false;
+  if (a.length === b.length) {
+    const dif = [...a].map((c, i) => (c === b[i] ? null : c + b[i])).filter(Boolean);
+    return dif.length === 1 && PARES.has(dif[0]);
+  }
+  const [corta, larga] = a.length < b.length ? [a, b] : [b, a];
+  if (larga.length - corta.length !== 1) return false;
+  for (let i = 0; i < larga.length; i++) {
+    if (larga.slice(0, i) + larga.slice(i + 1) === corta) return true;
+  }
+  return false;
+}
+
+/** Las palabras del cliente, en singular simple ("gachos" → gacho, "manecillas" → manecilla). */
+function palabrasDe(texto) {
+  const out = new Set();
+  for (const w of sinAcentos(texto).split(/[^a-z0-9ñ]+/).filter(Boolean)) {
+    out.add(w);
+    if (w.endsWith('es') && w.length > 4) out.add(w.slice(0, -2));
+    if (w.endsWith('s') && w.length > 3) out.add(w.slice(0, -1));
+  }
+  return [...out];
+}
+
+/** TODAS las promociones que la conversación nombra por su tipo de pieza. */
+export function promosNombradas({ promos = [], texto = '' }) {
+  if (!Array.isArray(promos) || !promos.length) return [];
+  const palabras = palabrasDe(texto);
+  return promos.filter((p) => {
+    const f = familia(p.descripcion);
+    return f && palabras.some((w) => casiIgual(w, f));
+  });
+}
+
 export function promoDeLaPregunta({ promos = [], texto = '', piezas = [] }) {
   if (!Array.isArray(promos) || !promos.length) return null;
 
@@ -30,11 +72,5 @@ export function promoDeLaPregunta({ promos = [], texto = '', piezas = [] }) {
     (p.producto_id && ids.has(String(p.producto_id))) || (p.codigo && codigos.has(String(p.codigo).toUpperCase())));
   if (porHerramienta) return porHerramienta;
 
-  const palabras = new Set(sinAcentos(texto).split(/[^a-z0-9ñ]+/).filter(Boolean));
-  // Plural simple: "bandas" pregunta por "banda".
-  const nombra = (f) => palabras.has(f) || palabras.has(`${f}s`) || palabras.has(`${f}es`);
-  return promos.find((p) => {
-    const f = familia(p.descripcion);
-    return f && nombra(f);
-  }) || null;
+  return promosNombradas({ promos, texto })[0] || null;
 }
