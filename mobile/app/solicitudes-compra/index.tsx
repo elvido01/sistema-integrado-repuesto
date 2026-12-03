@@ -435,6 +435,12 @@ export default function SolicitudesCompraMobileScreen() {
   };
 
   const openEdit = (row: SolicitudCompra) => {
+    // (03/12/2026) "A vencimiento" no se edita aquí (la app no la sabe calcular y al
+    // tocar Simple/Francés la convertiría en cuotas sin avisar).
+    if (row.tipo_financiamiento === 'vencimiento') {
+      Alert.alert('Edítala en la web', 'Esta solicitud es "a vencimiento" y solo se puede cambiar desde MotoFlow en la computadora.');
+      return;
+    }
     setShareOpen(false);
     setSelected(row);
     setForm({ ...emptyForm, ...row, fecha: row.fecha || todayISO(), fecha_vencimiento: row.fecha_vencimiento || '' });
@@ -500,6 +506,12 @@ export default function SolicitudesCompraMobileScreen() {
 
   const saveSolicitud = async () => {
     if (!tenantId) return;
+    // (03/12/2026) "A vencimiento" (financieras) solo se calcula en la web: aquí se
+    // recalcularía como cuotas iguales y guardaría cuota y total equivocados.
+    if (form.tipo_financiamiento === 'vencimiento') {
+      Alert.alert('Edítala en la web', 'Esta solicitud es "a vencimiento" y solo se puede cambiar desde MotoFlow en la computadora.');
+      return;
+    }
     if (!form.cliente_nombre?.trim() && !form.cliente_id) {
       Alert.alert('Datos incompletos', 'Seleccione un cliente o escriba el nombre manual.');
       return;
@@ -757,7 +769,10 @@ export default function SolicitudesCompraMobileScreen() {
                     ) : null}
                     <View className="pt-1">
                       <Text className="text-green-800 text-lg font-black text-center">
-                        {`${previewSolicitud?.tiempo_meses || 0} cuotas ${frecuenciaLabel(previewSolicitud?.frecuencia).toLowerCase()} de ${money(previewSolicitud?.cuota_mensual)}`.toUpperCase()}
+                        {(previewSolicitud?.tipo_financiamiento === 'vencimiento'
+                          // (03/12/2026) A vencimiento: interés por período y el capital entero al final.
+                          ? `A vencimiento: interés de ${money(previewSolicitud?.cuota_mensual)} ${frecuenciaLabel(previewSolicitud?.frecuencia).toLowerCase()} y capital de ${money(previewSolicitud?.financiamiento)} al final`
+                          : `${previewSolicitud?.tiempo_meses || 0} cuotas ${frecuenciaLabel(previewSolicitud?.frecuencia).toLowerCase()} de ${money(previewSolicitud?.cuota_mensual)}`).toUpperCase()}
                       </Text>
                     </View>
                   </View>

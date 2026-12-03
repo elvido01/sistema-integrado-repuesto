@@ -131,3 +131,24 @@ describe('documentos', () => {
     expect(esDelDocumento({ rnc: '', codigo: '00112345678' }, '001-1234567-8')).toBe(true);
   });
 });
+
+// (03/12/2026) Solicitud A VENCIMIENTO (financieras).
+import { esAVencimiento, fechaCapitalVencimiento, resumenFinanciamiento as resumenVenc } from '../src/lib/clienteDesdeSolicitud';
+
+describe('a vencimiento', () => {
+  it('el capital vence 1er pago + plazo (mensual sin desbordar)', () => {
+    expect(fechaCapitalVencimiento({ fecha_vencimiento: '2027-01-03', tiempo_meses: 12, frecuencia: 'mensual' })).toBe('2028-01-03');
+    expect(fechaCapitalVencimiento({ fecha_vencimiento: '2027-01-31', tiempo_meses: 1, frecuencia: 'mensual' })).toBe('2027-02-28');
+    expect(fechaCapitalVencimiento({ fecha_vencimiento: '2027-01-03', tiempo_meses: 2, frecuencia: 'quincenal' })).toBe('2027-02-02');
+    expect(fechaCapitalVencimiento({ fecha_vencimiento: '', tiempo_meses: 12 })).toBe('');
+  });
+  it('el resumen dice interés por período y capital al final, no "N cuotas"', () => {
+    const s = { tipo_financiamiento: 'vencimiento', tiempo_meses: 12, frecuencia: 'mensual', cuota_mensual: 1350,
+      financiamiento: 45000, tasa_interes: 3, fecha_vencimiento: '2027-01-03', valor_contado: 105000, inicial: 60000 };
+    expect(esAVencimiento(s)).toBe(true);
+    const r = resumenVenc({ solicitud: s });
+    expect(r).toMatch(/a vencimiento: interés mensual de RD\$ 1,350\.00/);
+    expect(r).toMatch(/capital RD\$ 45,000\.00 al final \(03\/01\/2028\)/);
+    expect(r).not.toMatch(/12 cuotas/);
+  });
+});

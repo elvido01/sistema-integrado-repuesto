@@ -4,6 +4,7 @@ import { formatoDocDgii } from '@/lib/docFiscal';
 import { prepararEcfImpresion, ecfBloqueHtml, ecfVenceHtml, esEncf, extrasFacturaHtml } from '@/lib/ecfImpresion';
 import { printHtmlSmart, printViaBrowser, isSilentPrintEnabled } from './printHtmlSmart';
 import { IDS_GENERICOS } from '@/lib/clienteGenerico';
+import { fechaCapitalVencimiento } from '@/lib/clienteDesdeSolicitud';
 
 // Emite una plantilla HTML. Si el usuario activó "impresión sin diálogo" y el
 // agente está corriendo, sale por el agente (silencioso); si no, por el
@@ -495,7 +496,9 @@ const printFacturaDealerFullPage = (factura) => {
         <div class="pay">
           <div class="ttl">Forma de Pago</div>
           ${inicial > 0 ? `<div class="line">INICIAL = ${formatCurrency(inicial)}</div>` : ''}
-          ${nCuotas > 0 && cuota > 0 ? `<div class="line">Pendiente ${nCuotas} Pagarés de ${formatCurrency(cuota)}</div>` : ''}
+          ${sol.tipo_financiamiento === 'vencimiento' && cuota > 0
+            ? `<div class="line">A vencimiento: interés de ${formatCurrency(cuota)} por período; capital ${formatCurrency(parseFloat(sol.financiamiento) || 0)} ${fechaCapitalVencimiento(sol) ? `el ${formatFechaDMY(fechaCapitalVencimiento(sol))}` : "al final"}</div>`
+            : (nCuotas > 0 && cuota > 0 ? `<div class="line">Pendiente ${nCuotas} Pagarés de ${formatCurrency(cuota)}</div>` : '')}
           <div style="margin-top:8px;color:#333;">Valores Expresado en<br><b>DOP</b></div>
         </div>
       </div>

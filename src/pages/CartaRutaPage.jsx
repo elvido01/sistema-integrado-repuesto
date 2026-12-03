@@ -9,10 +9,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Search, Printer, Save, RefreshCw, FileText, Edit, Loader2, X, RotateCw, FileDown, UserPlus, Image as ImageIcon, Upload, Trash2 } from 'lucide-react';
-import { formatInTimeZone, getCurrentDateInTimeZone, formatDateForSupabase } from '@/lib/dateUtils';
+import { formatInTimeZone, getCurrentDateInTimeZone, formatDateForSupabase, formatFechaDMY } from '@/lib/dateUtils';
 import { format } from 'date-fns';
 import { cargarLogoCarta, direccionesCarta, generarCartaRutaPDF, nombreArchivoCarta } from '@/lib/cartaRutaPDF';
-import { buscarClienteExistente, frecTxt, prefillCliente, vincularSolicitud } from '@/lib/clienteDesdeSolicitud';
+import { buscarClienteExistente, esAVencimiento, fechaCapitalVencimiento, frecTxt, prefillCliente, vincularSolicitud } from '@/lib/clienteDesdeSolicitud';
 import ClienteFormModal from '@/components/catalogo/ClienteFormModal';
 import { es } from 'date-fns/locale';
 
@@ -328,7 +328,14 @@ const CartaRutaPage = ({ extraData }) => {
 
     // Generar descripción de factura automática
     let descFactura = '';
-    if (meses > 0 && cuota > 0) {
+    const fmt2 = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (esAVencimiento(sol)) {
+      // (03/12/2026) A vencimiento: no son N pagos que saldan la deuda; paga el
+      // interés de cada período y el capital entero al final.
+      const capital = parseFloat(sol.financiamiento) || 0;
+      const fc = formatFechaDMY(fechaCapitalVencimiento(sol));
+      descFactura = `UN INICIAL DE ${fmt2(inicial)}. A VENCIMIENTO: INTERES ${frecTxt(sol).interes.toUpperCase()} DE ${fmt2(cuota)} PESOS Y EL CAPITAL DE ${fmt2(capital)} PESOS ${fc ? `EL ${fc}` : 'AL FINAL'}.`;
+    } else if (meses > 0 && cuota > 0) {
       descFactura = `UN INICIAL DE ${inicial.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Y RESTA ${meses} PAGOS DE ${cuota.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} PESOS ${frecTxt(sol).pagares}.`;
     } else {
       descFactura = `VENTA DE CONTADO POR RD$ ${valorContado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`;

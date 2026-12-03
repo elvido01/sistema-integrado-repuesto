@@ -1,6 +1,7 @@
 // (30/11/2026) Llenar la ficha del cliente con lo que ya se escribió en la
 // solicitud de compra y en la carta de ruta, financiamiento incluido.
 import { esClienteGenerico } from '@/lib/clienteGenerico';
+import { sumarMesesISO } from '@/lib/dateUtils';
 
 // Días que dura cada cuota según la frecuencia. Es lo que convierte "número
 // de cuotas" en "meses de plazo": 365 cuotas diarias son 12 meses, no 365.
@@ -14,13 +15,30 @@ export const DIAS_POR_PERIODO = { diario: 1, semanal: 7, quincenal: 15, mensual:
 // eran ciertos. El nombre de la columna no se toca (la usan la aprobación,
 // el pedido y los pagarés); lo que se arregla es lo que se lee.
 export const FRECUENCIA_TXT = {
-  diario:    { cuota: 'Diaria',    plural: 'cuotas diarias',     pagares: 'DIARIOS' },
-  semanal:   { cuota: 'Semanal',   plural: 'cuotas semanales',   pagares: 'SEMANALES' },
-  quincenal: { cuota: 'Quincenal', plural: 'cuotas quincenales', pagares: 'QUINCENALES' },
-  mensual:   { cuota: 'Mensual',   plural: 'cuotas mensuales',   pagares: 'MENSUALES' },
+  diario:    { cuota: 'Diaria',    plural: 'cuotas diarias',     pagares: 'DIARIOS',      interes: 'Diario' },
+  semanal:   { cuota: 'Semanal',   plural: 'cuotas semanales',   pagares: 'SEMANALES',    interes: 'Semanal' },
+  quincenal: { cuota: 'Quincenal', plural: 'cuotas quincenales', pagares: 'QUINCENALES',  interes: 'Quincenal' },
+  mensual:   { cuota: 'Mensual',   plural: 'cuotas mensuales',   pagares: 'MENSUALES',    interes: 'Mensual' },
 };
 
 export const frecTxt = (sol) => FRECUENCIA_TXT[sol?.frecuencia] || FRECUENCIA_TXT.mensual;
+
+// (03/12/2026) A VENCIMIENTO (solo financieras): el cliente paga el INTERÉS de cada
+// período y el capital entero al final. cuota_mensual guarda el interés del período.
+export const esAVencimiento = (sol) => sol?.tipo_financiamiento === 'vencimiento';
+
+// Cuándo vence el capital: 1er pago + plazo períodos (igual que calc_amortizacion
+// y Nuevo Préstamo). Mensual sin desbordar (31/01 + 1 mes = 28/02).
+export function fechaCapitalVencimiento(sol) {
+  const f = String(sol?.fecha_vencimiento || '').slice(0, 10);
+  const n = parseInt(sol?.tiempo_meses, 10) || 0;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || n <= 0) return '';
+  const frec = sol?.frecuencia || 'mensual';
+  if (frec === 'mensual') return sumarMesesISO(f, n);
+  const d = new Date(`${f}T00:00:00`);
+  d.setDate(d.getDate() + n * (DIAS_POR_PERIODO[frec] || 30));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 /** Ficha completa (Trabajo y Referencias): los dealer y TODA financiera. */
 export const usaFichaCompleta = (empresa) => !!empresa?.feat_cliente_dealer || empresa?.tipo_negocio === 'financiera';
@@ -90,10 +108,19 @@ export function resumenFinanciamiento({ solicitud, carta } = {}) {
     if (inicial > 0) partes.push(`inicial ${rd(inicial)}`);
     if (num(s.adicional) > 0) partes.push(`adicional ${rd(s.adicional)}${dmy(s.adicional_fecha) ? ` para el ${dmy(s.adicional_fecha)}` : ''}`);
     if (num(s.financiamiento) > 0) partes.push(`financiado ${rd(s.financiamiento)}`);
-    partes.push(`${cuotas} ${frecTxt(fin).plural} de ${rd(cuota)}`);
-    if (num(s.tasa_interes) > 0) partes.push(`interés ${num(s.tasa_interes)}% mensual`);
-    partes.push(`total ${rd(num(s.total_pagares) || cuota * cuotas)}`);
-    if (dmy(s.fecha_vencimiento)) partes.push(`primera cuota ${dmy(s.fecha_vencimiento)}`);
+    if (esAVencimiento(s)) {
+      // A vencimiento: interés por período + el capital entero al final.
+      partes.push(`a vencimiento: interés ${frecTxt(fin).interes.toLowerCase()} de ${rd(cuota)}`);
+      if (num(s.tasa_interes) > 0) partes.push(`interés ${num(s.tasa_interes)}% mensual`);
+      if (dmy(s.fecha_vencimiento)) partes.push(`primer pago ${dmy(s.fecha_vencimiento)}`);
+      const fc = dmy(fechaCapitalVencimiento(s));
+      partes.push(`capital ${rd(s.financiamiento)} al final${fc ? ` (${fc})` : ''}`);
+    } else {
+      partes.push(`${cuotas} ${frecTxt(fin).plural} de ${rd(cuota)}`);
+      if (num(s.tasa_interes) > 0) partes.push(`interés ${num(s.tasa_interes)}% mensual`);
+      partes.push(`total ${rd(num(s.total_pagares) || cuota * cuotas)}`);
+      if (dmy(s.fecha_vencimiento)) partes.push(`primera cuota ${dmy(s.fecha_vencimiento)}`);
+    }
   }
   // Carta hecha desde una factura: no trae cuotas. Vale lo que dice la carta
   // ("VENTA A CRÉDITO POR..."), nunca suponer que fue de contado.
@@ -121,7 +148,7 @@ export function prefillCliente({ solicitud, carta } = {}) {
     nombre: txt(c.cliente_nombre) || txt(s.cliente_nombre),
     autorizar_credito: financiado,
     limite_credito: financiado ? (num(s.total_pagares) || Math.round(cuota * cuotas * 100) / 100) : 0,
-    dias_credito: financiado ? cuotas * (DIAS_POR_PERIODO[fin.frecuencia] || 30) : 0,
+    dias_credito: financiado ? (cuotas + (esAVencimiento(s) ? 1 : 0)) * (DIAS_POR_PERIODO[fin.frecuencia] || 30) : 0, // a vencimiento: el capital vence un período después de la última
     // La mora NO se precarga: en 0 el sistema usa la de la empresa.
     resumen,
     origen: origenFinanciamiento({ solicitud, carta }),

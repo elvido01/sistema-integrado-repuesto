@@ -21,7 +21,7 @@ import ClienteFormModal from '@/components/catalogo/ClienteFormModal';
 import ClienteSearchModal from '@/components/ventas/ClienteSearchModal';
 import { usePanels } from '@/contexts/PanelContext';
 import { ID_GENERICO_FINAL } from '@/lib/clienteGenerico';
-import { DIAS_POR_PERIODO, EVENTO_SOLICITUD_CLIENTE, buscarClienteExistente, buscarClientePorDocumento, documentoUtil, frecTxt, prefillCliente, vincularSolicitud } from '@/lib/clienteDesdeSolicitud';
+import { DIAS_POR_PERIODO, EVENTO_SOLICITUD_CLIENTE, buscarClienteExistente, buscarClientePorDocumento, documentoUtil, esAVencimiento, fechaCapitalVencimiento, frecTxt, prefillCliente, vincularSolicitud } from '@/lib/clienteDesdeSolicitud';
 
 // Normaliza una fecha (Date, 'YYYY-MM-DD' o timestamp ISO) al inicio del día local.
 // Devuelve null si es inválida. Evita el "Invalid time value" y desfases de zona.
@@ -40,13 +40,18 @@ const toLocalMidnight = (value) => {
 const textoPlazo = (sol) => {
   const n = parseInt(sol?.tiempo_meses) || 0;
   if (!n) return '—';
+  if (esAVencimiento(sol)) {
+    // (03/12/2026) A vencimiento no son N cuotas: es un plazo, con el capital al final.
+    const fc = formatFechaDMY(fechaCapitalVencimiento(sol));
+    return `A vencimiento: plazo de ${n} ${n === 1 ? 'período' : 'períodos'}${fc ? `, capital el ${fc}` : ''}`;
+  }
   const etiqueta = `${n} ${frecTxt(sol).plural}`;
   if ((sol?.frecuencia || 'mensual') === 'mensual') return etiqueta;
   const meses = Math.round((n * (DIAS_POR_PERIODO[sol.frecuencia] || 30)) / 30);
   return meses > 0 ? `${etiqueta} (≈ ${meses} ${meses === 1 ? 'mes' : 'meses'})` : etiqueta;
 };
 
-const etiquetaCuota = (sol) => `Cuota ${frecTxt(sol).cuota}`;
+const etiquetaCuota = (sol) => (esAVencimiento(sol) ? `Interés ${frecTxt(sol).interes}` : `Cuota ${frecTxt(sol).cuota}`);
 
 // Formatea un valor monetario para mostrarlo con separador de miles y decimales
 // mientras se escribe (acepta number o string crudo 'YYYY.dd').
@@ -115,6 +120,9 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
 
   const [form, setForm] = useState(empty);
   const [addonPrices, setAddonPrices] = useState({ placa: 0, gps: 0, casco: 0, seguro: 0 });
+  // (03/12/2026) Financiera con financiamiento propio (Odalys, Inversiones...): puede
+  // hacer la solicitud A VENCIMIENTO. Un dealer (Caminero) no: su préstamo lo crea otra empresa.
+  const [esFinanciera, setEsFinanciera] = useState(null); // null = aún no se sabe
   // Control cédula↔nombre: cliente existente con esa cédula pero OTRO nombre
   const [cedulaCheck, setCedulaCheck] = useState(null); // { id, nombre } | null
 
@@ -145,9 +153,9 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
   useEffect(() => {
     if (!tenantId || !isOpen) return;
     (async () => {
-      const { data } = await supabase
+      const { data, error: errCfg } = await supabase
         .from('config_empresa')
-        .select('precio_placa, precio_gps, precio_casco, precio_seguro')
+        .select('precio_placa, precio_gps, precio_casco, precio_seguro, feat_financiera, financiamiento_tipo')
         .eq('tenant_id', tenantId)
         .maybeSingle();
       setAddonPrices({
@@ -156,6 +164,8 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
         casco: parseFloat(data?.precio_casco) || 0,
         seguro: parseFloat(data?.precio_seguro) || 0,
       });
+      // Si no se pudo leer, queda en null (no se sabe): no se bloquea por eso.
+      if (!errCfg) setEsFinanciera(!!data?.feat_financiera && (data?.financiamiento_tipo || 'propio') === 'propio');
     })();
   }, [tenantId, isOpen]);
 
@@ -221,7 +231,11 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
     let cuotaBase = 0;
 
     if (nCuotas > 0 && montoFinanciado > 0) {
-      if (tasa > 0) {
+      if (form.tipo_financiamiento === 'vencimiento') {
+        // A vencimiento: lo que paga cada período es SOLO el interés del capital;
+        // el capital va entero al final (una sola línea en el préstamo).
+        cuotaBase = montoFinanciado * tasaPeriodo;
+      } else if (tasa > 0) {
         if (form.tipo_financiamiento === 'simple') {
           // Interés simple: interés total = capital × tasa mensual × meses de
           // plazo. Se reparte entre las cuotas que haya, sean 12 o 365.
@@ -239,9 +253,15 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
 
     // Cuota ajustada (redondeo manual del operador, como el sistema viejo):
     // si la pone, la cuota final pasa a ese valor y el total se recalcula.
-    const adj = parseFloat(form.cuota_ajustada) || 0;
+    const venc = form.tipo_financiamiento === 'vencimiento';
+    const adj = venc ? 0 : (parseFloat(form.cuota_ajustada) || 0); // a vencimiento no se ajusta
     const cuotaFinal = adj > 0 ? adj : cuotaBase;
-    const totalPagares = nCuotas > 0 ? cuotaFinal * nCuotas : 0;
+    // A vencimiento: si paga al plazo, todos los intereses más el capital. El capital
+    // vence en 1er pago + plazo (regla del préstamo) y el interés corre desde que se
+    // factura: son plazo + 1 períodos de interés.
+    const totalPagares = nCuotas > 0
+      ? (venc ? cuotaFinal * (nCuotas + 1) + Math.max(montoFinanciado, 0) : cuotaFinal * nCuotas)
+      : 0;
 
     setForm(prev => ({
       ...prev,
@@ -406,6 +426,20 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
     if (form.fecha_vencimiento && form.fecha_vencimiento < hoyStr) {
       toast({ variant: 'destructive', title: 'Fecha inválida', description: 'El vencimiento de la 1ra cuota no puede ser anterior a hoy.' });
       return;
+    }
+    // (03/12/2026) A vencimiento: solo una financiera con financiamiento propio (el
+    // préstamo de un dealer lo crea otra empresa y no lo sabe hacer así) y con tasa:
+    // sin interés no hay nada que pagar cada período y se leería como de contado.
+    if (form.tipo_financiamiento === 'vencimiento') {
+      if (esFinanciera === false) {
+        toast({ variant: 'destructive', title: 'Tipo no disponible', description: '"A vencimiento" solo lo usan las financieras. Elige cuotas fijas o cuotas iguales.' });
+        return;
+      }
+      if (!((parseFloat(form.tasa_interes) || 0) > 0) || !((parseFloat(form.financiamiento) || 0) > 0)
+          || !((parseInt(form.tiempo_meses) || 0) > 0) || !form.fecha_vencimiento) {
+        toast({ variant: 'destructive', title: 'Datos incompletos', description: 'A vencimiento necesita monto a financiar, tasa de interés, plazo (N° de cuotas) y la fecha del 1er pago de interés.' });
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -693,16 +727,19 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
                     <Input type="number" step="0.01" value={form.tasa_interes} onChange={e => updateField('tasa_interes', e.target.value)} className="h-9 text-sm" />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[10px] font-bold text-slate-500 uppercase">Vencimiento 1ra Cuota</Label>
+                    <Label className="text-[10px] font-bold text-slate-500 uppercase">{form.tipo_financiamiento === 'vencimiento' ? '1er Pago de Interés' : 'Vencimiento 1ra Cuota'}</Label>
                     <Input type="date" value={form.fecha_vencimiento} min={hoyStr} onChange={e => updateField('fecha_vencimiento', e.target.value)} className="h-9 text-sm" />
                   </div>
                   <div className="col-span-2 space-y-1">
                     <Label className="text-[10px] font-bold text-slate-500 uppercase">Tipo de Financiamiento</Label>
-                    <Select value={form.tipo_financiamiento} onValueChange={val => updateField('tipo_financiamiento', val)}>
+                    <Select value={form.tipo_financiamiento} onValueChange={val => { updateField('tipo_financiamiento', val); if (val === 'vencimiento') updateField('cuota_ajustada', ''); }}>
                       <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="frances">Cuotas fijas (francés, interés sobre saldo)</SelectItem>
                         <SelectItem value="simple">Cuotas iguales (interés simple)</SelectItem>
+                        {(esFinanciera || form.tipo_financiamiento === 'vencimiento') && (
+                          <SelectItem value="vencimiento">A vencimiento (paga el interés; el capital al final)</SelectItem>
+                        )}
                       </SelectContent>
                     </Select>
                   </div>
@@ -729,6 +766,7 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
                 {/* Columna derecha - Resumen calculado */}
                 <div className="col-span-5 bg-gradient-to-br from-slate-50 to-green-50 rounded-lg p-4 border border-green-100 flex flex-col justify-center space-y-3">
                   {/* Resultado: cuota ajustable (como MotoPréstamos / sistema viejo) */}
+                  {form.tipo_financiamiento !== 'vencimiento' && (
                   <div className="border border-emerald-200 rounded-md bg-emerald-50/60 p-2.5">
                     <div className="text-[9px] font-extrabold text-emerald-700 uppercase tracking-widest mb-1.5">Resultado</div>
                     <div className="grid grid-cols-3 gap-2 items-end">
@@ -764,6 +802,14 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
                       )}
                     </div>
                   </div>
+                  )}
+                  {form.tipo_financiamiento === 'vencimiento' && (
+                    <div className="border border-amber-200 rounded-md bg-amber-50/70 p-2.5 text-[11px] text-amber-900 space-y-0.5">
+                      <div className="text-[9px] font-extrabold uppercase tracking-widest">A vencimiento</div>
+                      <div>Paga solo el interés cada período; el interés corre día a día hasta que pague.</div>
+                      <div className="font-bold">Capital RD$ {(parseFloat(form.financiamiento) || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })} al final{fechaCapitalVencimiento(form) ? ` (${formatFechaDMY(fechaCapitalVencimiento(form))})` : ''}</div>
+                    </div>
+                  )}
                   <div className="h-px bg-green-200" />
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-500 font-medium">Financiamiento:</span>
@@ -776,7 +822,7 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
                   </div>
                   <div className="h-px bg-green-200" />
                   <div className="flex justify-between items-end pt-1">
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Cuota {form.frecuencia === 'diario' ? 'Diaria' : form.frecuencia === 'semanal' ? 'Semanal' : form.frecuencia === 'quincenal' ? 'Quincenal' : 'Mensual'}</span>
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{etiquetaCuota(form)}</span>
                     <div className="text-right">
                       <span className="text-[10px] block text-green-600 font-bold -mb-1">A RD$</span>
                       <span className="text-2xl font-black text-green-700 font-mono tracking-tighter">
@@ -1031,7 +1077,10 @@ const SolicitudesComprasPage = () => {
         s.incluye_casco ? 'INCLUYE CASCO' : null,
         s.incluye_seguro ? 'INCLUYE SEGURO' : null,
         inicial > 0 ? `INICIAL = ${inicial.toFixed(2)}` : null,
-        meses > 0 && cuota > 0 ? `PENDIENTE ${meses} PAGARES ${frecTxt(s).pagares} DE ${cuota.toFixed(2)}` : null,
+        esAVencimiento(s)
+          // (03/12/2026) A vencimiento: interés por período y el capital entero al final.
+          ? `A VENCIMIENTO: INTERES ${frecTxt(s).interes.toUpperCase()} DE ${cuota.toFixed(2)} | CAPITAL ${(parseFloat(s.financiamiento) || 0).toFixed(2)} AL ${formatFechaDMY(fechaCapitalVencimiento(s)) || 'FINAL'}`
+          : (meses > 0 && cuota > 0 ? `PENDIENTE ${meses} PAGARES ${frecTxt(s).pagares} DE ${cuota.toFixed(2)}` : null),
         s.notas,
       ].filter(Boolean).join(' | ');
 
@@ -1265,6 +1314,12 @@ const SolicitudesComprasPage = () => {
                     <span className="text-slate-400 font-bold uppercase block">Total Pagarés</span>
                     <span className="font-bold">RD$ {Number(selectedSolicitud.total_pagares || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
                   </div>
+                  {esAVencimiento(selectedSolicitud) && (
+                    <div>
+                      <span className="text-slate-400 font-bold uppercase block">Capital al final</span>
+                      <span className="font-bold">RD$ {Number(selectedSolicitud.financiamiento || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}{fechaCapitalVencimiento(selectedSolicitud) ? ` (${formatFechaDMY(fechaCapitalVencimiento(selectedSolicitud))})` : ''}</span>
+                    </div>
+                  )}
                   <div>
                     <span className="text-slate-400 font-bold uppercase block">Incluye Placa</span>
                     <span className="font-semibold">{selectedSolicitud.incluye_placa ? 'SÍ' : 'NO'}</span>
@@ -1433,6 +1488,7 @@ const SolicitudesComprasPage = () => {
                   <div class="row"><span>Financiamiento:</span> <strong>RD$ ${fmtMoney(s.financiamiento)}</strong></div>
                   <div class="row"><span>Total de Pagarés:</span> <strong>RD$ ${fmtMoney(s.total_pagares)}</strong></div>
                   <div class="row total"><span>${etiquetaCuota(s)}:</span> <span>RD$ ${fmtMoney(s.cuota_mensual)}</span></div>
+                  ${esAVencimiento(s) ? `<div class="row"><span>A vencimiento — capital al final${fechaCapitalVencimiento(s) ? ` (${formatFechaDMY(fechaCapitalVencimiento(s))})` : ''}:</span> <strong>RD$ ${fmtMoney(s.financiamiento)}</strong></div>` : ''}
                 </div>
               </div>
               ${s.notas ? `<div class="section"><div class="section-title">Notas</div><p style="font-size:12px">${s.notas}</p></div>` : ''}
