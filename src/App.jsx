@@ -18,8 +18,10 @@ const TiendaPage = lazy(() => import('@/pages/TiendaPage'));
 const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage'));
 const SitioColegioPublico = lazy(() => import('@/pages/colegio/SitioColegioPublico'));
 const CaptchaAppPage = lazy(() => import('@/pages/CaptchaAppPage'));
+const NegocioPublicoPage = lazy(() => import('@/pages/NegocioPublicoPage'));
 import { supabase } from '@/lib/customSupabaseClient';
 import { esDominioPropio, urlDeAutenticacion } from '@/lib/colegioSitio';
+import { negocioDelDominio, haySesionGuardada } from '@/lib/sitioNegocio';
 
 function PanelDeepLinkHandler() {
   const { openPanel } = usePanels();
@@ -186,8 +188,16 @@ function App() {
     </ThemeProvider>
   );
 
-  if (esDominioPropio(window.location.hostname) && window.location.pathname === '/'
-      && !urlDeAutenticacion(window.location.hash, window.location.search)) {
+  const enLaRaiz = window.location.pathname === '/' && !urlDeAutenticacion(window.location.hash, window.location.search);
+
+  // (03/12/2026) Dominio de un negocio (repuestosmorla.com): sin sesión, la raíz
+  // enseña qué vende y quién es (lo exige TikTok). Con sesión, directo al sistema.
+  const negocio = negocioDelDominio(window.location.hostname);
+  if (negocio && enLaRaiz && !haySesionGuardada()) {
+    return <Suspense fallback={<CargandoPagina />}><NegocioPublicoPage dominioTienda={negocio.tienda} /></Suspense>;
+  }
+
+  if (esDominioPropio(window.location.hostname) && enLaRaiz) {
     return <SitioPorDominio sistema={sistema} />;
   }
   return sistema;

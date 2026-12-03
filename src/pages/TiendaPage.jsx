@@ -9,6 +9,7 @@ import {
   buildWhatsAppUrl,
   registrarLeadTienda,
 } from '@/services/ecommerceService';
+import { dominioDeTienda } from '@/lib/sitioNegocio';
 
 // ─── Utility: Format price in DOP ───
 const formatPrice = (price) => {
@@ -820,7 +821,8 @@ const TiendaPage = () => {
   }, [search]);
 
   // Detect hostname
-  const dominio = useMemo(() => window.location.hostname, []);
+  // repuestosmorla.com busca la tienda con el dominio viejo de Pages (sitioNegocio.js).
+  const dominio = useMemo(() => dominioDeTienda(window.location.hostname), []);
 
   // ── Load config ──
   useEffect(() => {
