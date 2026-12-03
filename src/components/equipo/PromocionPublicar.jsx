@@ -308,6 +308,8 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
   const [creandoVideo, setCreandoVideo] = useState(false);
   // Videos del suplidor que ya tienen tu cierre (Lo que anuncia tu suplidor).
   const [videosSuplidor, setVideosSuplidor] = useState([]);
+  const [menuVideo, setMenuVideo] = useState(false);
+  const entradaVideo = useRef(null);
   useEffect(() => {
     let vivo = true;
     supabase.rpc('equipo_videos_suplidor_lista').then(({ data, error }) => {
@@ -554,6 +556,18 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
   const conEstadoWhatsapp = elegidos.some((c) => ES_MANUAL.has(c));
 
   const plataformasElegidas = useMemo(() => [...new Set(destinos.map((d) => d.platform))], [destinos]);
+
+  // Qué video está puesto, dicho en corto debajo del ✓.
+  const origenVideo = useMemo(() => {
+    const u = String(media.video || '');
+    if (!u) return '';
+    const sup = videosSuplidor.find((v) => v.cierre_url === u);
+    if (sup) return `suplidor: ${sup.titulo || 'video'}`;
+    if (/\/reels\//.test(u)) return 'reel';
+    if (/-vertical\.(?:mp4|webm)/.test(u)) return 'de 8 s con la imagen';
+    if (/\/suplidor\//.test(u)) return 'del suplidor';
+    return 'subido';
+  }, [media.video, videosSuplidor]);
 
   const problemas = useMemo(() => {
     const p = [];
@@ -813,7 +827,7 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
         <input className="mb-2 w-full rounded border px-2 py-1 text-xs" placeholder="Título interno de la promoción"
           value={titulo} onChange={(e) => setTitulo(e.target.value)} />
         <div className="mb-2 grid gap-2 md:grid-cols-3">
-          {[['imagen_feed', 'Imagen del feed'], ['imagen_historia', 'Imagen de la historia'], ['video', 'Video vertical']].map(([campo, etiqueta]) => (
+          {[['imagen_feed', 'Imagen del feed'], ['imagen_historia', 'Imagen de la historia']].map(([campo, etiqueta]) => (
             <label key={campo} className="cursor-pointer rounded border border-dashed p-2 text-center text-[11px] hover:bg-slate-50">
               <input type="file" className="hidden" accept={campo === 'video' ? 'video/*' : 'image/*'}
                 onChange={(e) => subir(campo, e.target.files?.[0])} />
@@ -829,46 +843,82 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
                   : <span className="text-slate-500"><Upload className="mx-auto mb-1 h-4 w-4" />{etiqueta}</span>}
             </label>
           ))}
-        </div>
-        {/* El video también se puede hacer a mano con la historia, o volver a
-            hacer, sin tener que subir nada. */}
-        {media.imagen_historia && !creandoVideo && formatoDeVideo() && (
-          <div className="mb-2 flex flex-wrap items-center gap-3 text-[11px]">
-            <button type="button" onClick={() => crearVideo(media.imagen_historia)}
-              className="flex items-center gap-1 rounded border border-violet-300 bg-violet-50 px-2 py-1 font-semibold text-violet-700 hover:bg-violet-100">
-              <Film className="h-3.5 w-3.5" />
-              {media.video ? 'Rehacer el video con la imagen de la historia' : 'Crear el video con la imagen de la historia'}
+          {/* (03/12/2026) EL VIDEO VERTICAL, UN SOLO CUADRO CON SU MENÚ. Antes la franja del
+              suplidor salía en TODAS las promociones (la de las manecillas en la de una goma)
+              y no había forma de cambiar un video ya puesto. Ahora se elige aquí: el tuyo, el
+              del suplidor con tu cierre o el de 8 s con la imagen; y se cambia o se quita. */}
+          <div className="relative">
+            <input ref={entradaVideo} type="file" className="hidden" accept="video/*"
+              onChange={(e) => { setMenuVideo(false); subir('video', e.target.files?.[0]); e.target.value = ''; }} />
+            <button type="button" onClick={() => setMenuVideo((v) => !v)} disabled={subiendo === 'video' || creandoVideo}
+              className="w-full rounded border border-dashed p-2 text-center text-[11px] hover:bg-slate-50">
+              {subiendo === 'video' || creandoVideo
+                ? (
+                  <span className="text-violet-700">
+                    <Loader2 className="mx-auto mb-1 h-4 w-4 animate-spin" />
+                    {creandoVideo ? 'Creando el video (8 s)…' : 'Subiendo…'}
+                  </span>
+                )
+                : media.video
+                  ? (
+                    <span className="font-bold text-emerald-700">
+                      <CheckCircle2 className="mx-auto mb-1 h-4 w-4" />Video vertical ✓
+                      <span className="block font-normal text-slate-500">{origenVideo} · cambiar</span>
+                    </span>
+                  )
+                  : (
+                    <span className="text-slate-500">
+                      <Upload className="mx-auto mb-1 h-4 w-4" />Video vertical
+                      <span className="block text-[10px] text-slate-400">elegir · si no, se hace el de 8 s al publicar</span>
+                    </span>
+                  )}
             </button>
-            {media.video && (
-              <a href={media.video} target="_blank" rel="noreferrer" className="text-blue-600 underline">ver el video</a>
+            {media.video && !menuVideo && (
+              <a href={media.video} target="_blank" rel="noreferrer" className="absolute right-1 top-1 text-[10px] text-blue-600 underline">ver</a>
             )}
-            <span className="text-slate-400">
-              {media.video ? 'Para TikTok, YouTube Short y los reels.'
-                : 'Gratis, en tu navegador. Si no eliges otro video (el del suplidor, o el tuyo en el cuadro «Video vertical»), se hace solo al publicar.'}
-            </span>
-          </div>
-        )}
-        {/* (02/12/2026) El video del suplidor con tu cierre, directo aquí: se
-            pone como video vertical y no toca el arte ni los textos. */}
-        {videosSuplidor.length > 0 && !creandoVideo && (
-          <div className="mb-2 flex flex-wrap items-center gap-2 rounded border border-fuchsia-200 bg-fuchsia-50/60 px-2 py-1.5 text-[11px]">
-            <Clapperboard className="h-3.5 w-3.5 text-fuchsia-600" />
-            <span className="font-semibold text-fuchsia-900">Usar el video del suplidor con tu cierre:</span>
-            {videosSuplidor.map((v) => {
-              const puesto = media.video === v.cierre_url;
-              return (
-                <button key={v.id} type="button" disabled={puesto}
-                  onClick={() => setMedia((m) => ({ ...m, video: v.cierre_url }))}
-                  className={`max-w-[240px] truncate rounded-full border px-2 py-0.5 font-medium ${puesto ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-fuchsia-300 bg-white text-fuchsia-800 hover:bg-fuchsia-100'}`}>
-                  {puesto ? '✓ ' : ''}{v.titulo || v.producto?.descripcion || 'video'}
+            {menuVideo && <div className="fixed inset-0 z-20" onClick={() => setMenuVideo(false)} />}
+            {menuVideo && (
+              <div className="absolute right-0 z-30 mt-1 w-72 rounded-md border bg-white p-1 text-left text-[11px] shadow-lg">
+                <button type="button" className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-slate-100"
+                  onClick={() => entradaVideo.current?.click()}>
+                  <Upload className="h-3.5 w-3.5 text-slate-500" /> Subir un video mío
                 </button>
-              );
-            })}
-            {videosSuplidor.some((v) => v.cierre_url === media.video) && (
-              <a href={media.video} target="_blank" rel="noreferrer" className="text-blue-600 underline">ver el video</a>
+                {media.imagen_historia && formatoDeVideo() && (
+                  <button type="button" className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-slate-100"
+                    onClick={() => { setMenuVideo(false); crearVideo(media.imagen_historia); }}>
+                    <Film className="h-3.5 w-3.5 text-violet-600" /> Hacer el de 8 s con la imagen de la historia (gratis)
+                  </button>
+                )}
+                {videosSuplidor.length > 0 && (
+                  <>
+                    <div className="mt-1 border-t px-2 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase text-fuchsia-700">
+                      Del suplidor, con tu cierre
+                    </div>
+                    {videosSuplidor.map((v) => {
+                      const puesto = media.video === v.cierre_url;
+                      return (
+                        <div key={v.id} className="flex items-center gap-1 rounded px-2 py-1 hover:bg-fuchsia-50">
+                          <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                            onClick={() => { setMedia((m) => ({ ...m, video: v.cierre_url })); setMenuVideo(false); }}>
+                            <Clapperboard className="h-3.5 w-3.5 shrink-0 text-fuchsia-600" />
+                            <span className={puesto ? "truncate font-semibold text-emerald-700" : "truncate"}>{puesto ? '✓ ' : ''}{v.titulo || v.producto?.descripcion || 'video'}</span>
+                          </button>
+                          <a href={v.cierre_url} target="_blank" rel="noreferrer" className="shrink-0 text-blue-600 underline">ver</a>
+                        </div>
+                      );
+                    })}
+                  </>
+                )}
+                {media.video && (
+                  <button type="button" className="mt-1 flex w-full items-center gap-2 rounded border-t px-2 py-1.5 text-red-600 hover:bg-red-50"
+                    onClick={() => { setMedia((m) => ({ ...m, video: '' })); setMenuVideo(false); }}>
+                    <Ban className="h-3.5 w-3.5" /> Quitar este video
+                  </button>
+                )}
+              </div>
             )}
           </div>
-        )}
+        </div>
         <div className="grid gap-2 md:grid-cols-2">
           {['facebook', 'instagram', 'tiktok', 'youtube'].map((plat) => (
             <div key={plat}>
