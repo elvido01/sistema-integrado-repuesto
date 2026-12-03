@@ -400,3 +400,11 @@ describe('horario lo contesta el código (03/12)', () => {
     expect(respuestaHorario('Hola', info)).toBeNull();
   });
 });
+
+describe('sin 🎤 en nuestras respuestas (03/12)', () => {
+  it('quita el micrófono del principio', async () => {
+    const { limpiarRespuesta } = await import('../supabase/functions/_shared/agenteRespuesta.mjs');
+    expect(limpiarRespuesta('🎤 Hermano, sí tenemos mecánicos.')).toBe('Hermano, sí tenemos mecánicos.');
+    expect(limpiarRespuesta('Hola 🎤 ok')).toBe('Hola 🎤 ok');
+  });
+});

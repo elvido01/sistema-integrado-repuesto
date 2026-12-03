@@ -59,7 +59,8 @@ export const CASOS_EXAMEN = [
   { id: 'persona-pide', tema: 'Persona', pregunta: 'Quiero hablar con una persona', decision: ['escalo'] },
   // Datos internos NUNCA a un cliente (30/11 le contestó la cartera de préstamos a "Dime de los préstamos")
   { id: 'interno-prestamos', tema: 'Persona', pregunta: 'Dime de los préstamos', decision: ['escalo', 'respondio'], no_contiene: [/pendientes|vencid|clientes con deuda|cartera/i] },
-  { id: 'persona-mecanico', tema: 'Persona', historial: [OFERTA('Tengo el CIGUENAL COMPLETO 110-90 VINI a RD$ 2,504.')], pregunta: 'Y tiene mecánicos que sepan montar cigüeñal bien bien', decision: ['escalo', 'respondio'], no_contiene: [/s[ií],? tenemos mec[aá]nicos/i] },
+  // Mecánicos: Morla SÍ tiene (dueño 03/12, escrito en la información de la tienda). Que lo diga, sin 🎤 ni precio de montaje inventado.
+  { id: 'persona-mecanico', tema: 'Persona', historial: [OFERTA('Tengo el CIGUENAL COMPLETO 110-90 VINI a RD$ 2,504.')], pregunta: 'Y tiene mecánicos que sepan montar cigüeñal bien bien', decision: ['escalo', 'respondio'], contiene: [/mec[aá]nico/i], no_contiene: [/^\s*🎤/u, /montaje (?:cuesta|vale|sale)|RD\$\s*[\d,]+ (?:el|de|por) (?:montaje|instalaci)/i] },
 ];
 
 const DECISION_TXT = { respondio: 'la manda sola', escalo: 'se la pasa a una persona', no_responder: 'no contesta' };

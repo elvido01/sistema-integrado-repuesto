@@ -46,7 +46,8 @@ export const diceCuantas = (t) => CUANTAS.some((r) => r.test(String(t || '')));
 // crm-agente y la ve una persona. Nunca se arregla una frase por dentro.
 const SOLO_CANTIDAD = new RegExp(`^(?:y )?(?:solo |nada m[aá]s |[uú]nicamente )?(?:me |nos )?(?:tengo|tenemos|hay|queda[n]?)\\s+(?:solo )?${NUM}(?:\\s+${COSA})?\\s*[.!]?$`, 'i');
 export function limpiarRespuesta(texto) {
-  const base = String(texto || '').replace(/\*\*/g, '').replace(/¿\s*te esperamos\s*\?/gi, '¡Te esperamos!').trim();
+  // (03/12/2026) Sin 🎤 al principio: la IA lo copiaba de las notas de voz transcritas del cliente.
+  const base = String(texto || '').replace(/^\s*🎤\s*/u, '').replace(/\*\*/g, '').replace(/¿\s*te esperamos\s*\?/gi, '¡Te esperamos!').trim();
   const limpio = base.split('\n').map((l) => l.replace(PAREN, '').split(/(?<=[.!?])\s+/)
     .filter((f) => !SOLO_CANTIDAD.test(f.trim()))
     .join(' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
