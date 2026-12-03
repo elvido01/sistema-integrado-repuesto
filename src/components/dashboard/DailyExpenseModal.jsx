@@ -502,13 +502,24 @@ const DailyExpenseModal = ({ isOpen, onClose, gasto = null }) => {
       // Así casco/placa/matrícula se configuran solas la primera vez que se
       // pagan, sin mandar a nadie a una pantalla de configuración.
       const cambiados = filas.filter((f) => Number(f.concepto.monto) !== f.monto);
+      // (03/12/2026) Con .select() y revisado: un update sin filas devuelve 204 sin
+      // error y el monto nuevo no quedaba, sin que nadie se enterara. El pago ya está
+      // guardado: nada de aquí puede cortar el resto (banco, aviso final). El fallo va
+      // DENTRO del aviso final (solo cabe un toast: uno aparte lo tapaba el verde).
+      let sinMontoNuevo = [];
       if (cambiados.length > 0) {
-        await Promise.all(cambiados.map((f) =>
-          supabase.from('conceptos_terceros')
-            .update({ monto: f.monto, updated_at: new Date().toISOString() })
-            .eq('id', f.concepto.id)
-        ));
-        await cargarConceptos();
+        try {
+          const res = await Promise.all(cambiados.map((f) =>
+            supabase.from('conceptos_terceros')
+              .update({ monto: f.monto, updated_at: new Date().toISOString() })
+              .eq('id', f.concepto.id)
+              .select('id')
+          ));
+          sinMontoNuevo = cambiados.filter((_, i) => res[i].error || !res[i].data?.length).map((f) => f.concepto.nombre);
+        } catch {
+          sinMontoNuevo = cambiados.map((f) => f.concepto.nombre);
+        }
+        try { await cargarConceptos(); } catch { /* la lista se recarga al volver a abrir */ }
       }
 
       // Pagado por banco: sale de la cuenta y no de la gaveta. Un movimiento
@@ -538,10 +549,13 @@ const DailyExpenseModal = ({ isOpen, onClose, gasto = null }) => {
 
       const nombres = [...desdePend.map((p) => p.concepto), ...filas.map((f) => f.concepto.nombre)];
       toast({
-        title: 'Entregado a terceros',
+        ...(sinMontoNuevo.length ? { variant: 'destructive', duration: 12000 } : {}),
+        title: sinMontoNuevo.length ? 'Entregado a terceros, pero sin el monto nuevo' : 'Entregado a terceros',
         description: `${nombres.join(' + ')} · RD$${money(totalTerceros)}. ${
           desdeBanco ? 'Salió de la cuenta bancaria.' : esExterno ? 'No afecta la caja.' : 'Salió de la caja.'
-        } No cuenta como gasto de la empresa.`,
+        } No cuenta como gasto de la empresa.${
+          sinMontoNuevo.length ? ` OJO: no se guardó el monto nuevo de ${sinMontoNuevo.join(' y ')}; la próxima vez saldrá el anterior.` : ''
+        }`,
       });
 
       setHuboCambios(true);
@@ -623,6 +637,10 @@ const DailyExpenseModal = ({ isOpen, onClose, gasto = null }) => {
           ...campoAutorizacion(),
         };
         if (!bancoLock) upd.afecta_caja = pagaCon !== 'externo';
+        // (03/12/2026) La marca de tercero sigue al tipo: Gestión Empresarial y el
+        // Ayudante contable excluyen por ella. Un GPS corregido a "Operativo" vuelve a
+        // ser gasto; un gasto pasado a "Terceros" deja de serlo.
+        upd.es_tercero = formData.tipo_gasto === 'Terceros';
         const { data: actualizados, error } = await supabase
           .from('gastos_diarios').update(upd).eq('id', editandoId).select('id');
         if (error) throw error;
