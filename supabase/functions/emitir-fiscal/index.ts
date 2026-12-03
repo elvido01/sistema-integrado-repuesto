@@ -2926,7 +2926,7 @@ Deno.serve(async (req) => {
       const { tipo_ecf, estado, desde, hasta, limit } = body;
       let query = supabase
         .from("documentos_fiscales")
-        .select("id, factura_id, tipo_ecf, encf, track_id, estado, estado_dgii, aecf_estado, ambiente, emitted_at, arecf_recibido_at, error_message, xml_firmado_path, created_at")
+        .select("id, factura_id, tipo_ecf, encf, track_id, estado, estado_dgii, aecf_estado, ambiente, emitted_at, arecf_recibido_at, error_message, xml_firmado_path, created_at, usada:arecf_payload->secuenciaUtilizada, usada2:arecf_payload->SecuenciaUtilizada, anul_rech:request_payload->anulacion_rechazado")
         .eq("tenant_id", tenantId)
         .eq("proveedor", "dgii_directo")
         .order("created_at", { ascending: false })
@@ -2940,7 +2940,24 @@ Deno.serve(async (req) => {
       const { data, error } = await query;
       if (error) throw new Error(`Error listando documentos: ${error.message}`);
 
-      return new Response(JSON.stringify({ ok: true, documentos: data || [] }), {
+      // (03/12/2026) pendiente_baja (solo lectura): un rechazado que se reemitió A MANO
+      // queda 'anulado' en el sistema, y el botón Anular no salía para él aunque la DGII
+      // dijera que NO contó el número (Oscar E310000000001). Se marca solo si: la DGII
+      // dijo secuenciaUtilizada=false, la fila es del ambiente en que está HOY la empresa
+      // (el ANECF va a ese ambiente) y no hay ya una baja hecha. Si la config no se lee,
+      // no se marca nada.
+      const { data: integL, error: eIntegL } = await supabase.from("integraciones_fiscales")
+        .select("config").eq("tenant_id", tenantId).eq("proveedor", "dgii_directo").maybeSingle();
+      if (eIntegL) console.error("[dgii_list_documentos] config:", eIntegL.message);
+      const ambienteHoy = eIntegL ? null : (integL?.config?.ambiente || null);
+      const documentos = (data || []).map(({ usada, usada2, anul_rech, ...d }) => ({
+        ...d,
+        pendiente_baja: !!ambienteHoy && d.ambiente === ambienteHoy
+          && d.estado === "anulado" && d.estado_dgii === "rechazado"
+          && (usada ?? usada2) === false && !(anul_rech?.ok && anul_rech?.encf === d.encf),
+      }));
+
+      return new Response(JSON.stringify({ ok: true, documentos }), {
         status: 200, headers: corsHeaders,
       });
     }
@@ -3157,6 +3174,16 @@ Deno.serve(async (req) => {
     }
 
     if (action === "dgii_anular_ecf") {
+      // (03/12/2026) El Monitor manda el ambiente de la fila: si la empresa cambió de
+      // ambiente desde que se cargó la pantalla, el ANECF iría a otro lado. Se frena.
+      if (body.ambiente_esperado) {
+        const { data: integA } = await supabase.from("integraciones_fiscales")
+          .select("config").eq("tenant_id", tenantId).eq("proveedor", "dgii_directo").maybeSingle();
+        const ambA = integA?.config?.ambiente || "TesteCF"; // mismo valor que usa anularEncfDgii
+        if (ambA !== body.ambiente_esperado) {
+          throw new Error(`Ese comprobante es de ${body.ambiente_esperado} y la empresa ahora está en ${ambA}: no se anula desde aquí. Refresca la pantalla.`);
+        }
+      }
       const r = await anularEncfDgii(supabase, tenantId, body);
       return new Response(JSON.stringify(r), { status: 200, headers: corsHeaders });
     }

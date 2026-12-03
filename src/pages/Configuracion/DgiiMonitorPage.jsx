@@ -176,6 +176,8 @@ const DgiiMonitorPage = () => {
           action: 'dgii_anular_ecf',
           ncf_inicial: doc.encf,
           ncf_final: doc.encf,
+          // (03/12/2026) El servidor frena si la empresa ya no está en el ambiente de la fila.
+          ...(doc.ambiente ? { ambiente_esperado: doc.ambiente } : {}),
         },
       });
       if (error) {
@@ -189,9 +191,15 @@ const DgiiMonitorPage = () => {
         throw new Error(msg);
       }
       if (!data?.ok) throw new Error(data?.error || 'No se pudo anular');
+      // (03/12/2026) La DGII lo dio de baja pero la fila no se marcó: avisar, para que
+      // no se vuelva a pulsar creyendo que no pasó.
+      const sinMarcar = data.anuladas_localmente === 0;
       toast({
-        title: '✅ e-CF anulado',
-        description: `${doc.encf} anulado en DGII (${data.ambiente}).`,
+        title: sinMarcar ? '⚠️ Anulado en la DGII, sin marcar aquí' : '✅ e-CF anulado',
+        description: sinMarcar
+          ? `${doc.encf} quedó anulado en la DGII (${data.ambiente}), pero aquí no se marcó. NO lo vuelvas a anular; avisa al soporte.`
+          : `${doc.encf} anulado en DGII (${data.ambiente}).`,
+        ...(sinMarcar ? { variant: 'destructive' } : {}),
       });
       await fetchDocumentos();
     } catch (err) {
@@ -497,7 +505,10 @@ const DgiiMonitorPage = () => {
                           {retryingId === d.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                         </Button>
                       )}
-                      {d.encf && d.estado !== 'anulado' && d.estado_dgii !== 'anulado' && (
+                      {/* (03/12/2026) Igual que siempre, más un caso: un rechazado reemitido a mano queda
+                          'anulado' aquí pero sigue sin baja en la DGII; el servidor lo marca pendiente_baja
+                          (la DGII dijo que no lo contó + mismo ambiente de hoy) y el botón sale para él. */}
+                      {d.encf && d.estado_dgii !== 'anulado' && (d.estado !== 'anulado' || d.pendiente_baja) && (
                         <Button
                           size="sm"
                           variant="outline"
