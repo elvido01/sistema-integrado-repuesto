@@ -12,7 +12,7 @@ import CuentaBancariaSelect from '@/components/bancos/CuentaBancariaSelect';
 import { imprimirInformePrestamo } from '@/lib/printInformePrestamo';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { calcAmortizacion, round2 } from './amortizacion';
-import { formatFechaDMY, formatDateForSupabase, getCurrentDateInTimeZone } from '@/lib/dateUtils';
+import { formatFechaDMY, formatDateForSupabase, getCurrentDateInTimeZone, sumarMesesISO } from '@/lib/dateUtils';
 import { fmtMontoInput, parseMontoInput } from '@/lib/numberFormat';
 import { MAX_DESCRIPCION_PRESTAMO, descripcionPropia } from '@/components/financiera/EditarDescripcionPrestamo';
 
@@ -28,14 +28,9 @@ const hoyLocal = () => formatDateForSupabase(getCurrentDateInTimeZone());
 
 // Suma un mes a una fecha YYYY-MM-DD. Aritmética de calendario pura — aquí no
 // hay zona horaria de por medio porque no hay hora.
-const mesDespues = (iso) => {
-  const [a, m, dd] = String(iso || '').split('-').map(Number);
-  const base = (a && m && dd) ? new Date(a, m - 1, dd) : new Date();
-  base.setMonth(base.getMonth() + 1);
-  const mes = String(base.getMonth() + 1).padStart(2, '0');
-  const dia = String(base.getDate()).padStart(2, '0');
-  return `${base.getFullYear()}-${mes}-${dia}`;
-};
+// (03/12/2026) Sin desbordar: abierto el 31/01 proponía la 1ra cuota el 03/03 (y esa
+// fecha SÍ se manda a crear_prestamo). Ahora 28/02, como la base.
+const mesDespues = (iso) => sumarMesesISO(iso, 1) || sumarMesesISO(hoyLocal(), 1);
 
 // Cuándo vence la PRIMERA cuota, según cada cuánto se cobra.
 //
@@ -45,7 +40,7 @@ const mesDespues = (iso) => {
 const unPeriodoDespues = (iso, frecuencia) => {
   if (frecuencia === 'mensual') return mesDespues(iso);
   const dias = frecuencia === 'diario' ? 1 : frecuencia === 'semanal' ? 7 : 15;
-  const [a, m, dd] = String(iso || '').split('-').map(Number);
+  const [a, m, dd] = String(iso || hoyLocal()).split('-').map(Number);
   const base = (a && m && dd) ? new Date(a, m - 1, dd) : new Date();
   base.setDate(base.getDate() + dias);
   const mes = String(base.getMonth() + 1).padStart(2, '0');

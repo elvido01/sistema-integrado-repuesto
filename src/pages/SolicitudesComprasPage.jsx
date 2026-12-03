@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/customSupabaseClient';
@@ -15,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Plus, Edit, Trash2, Send, FileDown, RefreshCw, X, Loader2, Search, User, Bike, Calculator, DollarSign, Calendar as CalendarIcon, ClipboardList } from 'lucide-react';
 import { format } from 'date-fns';
-import { formatInTimeZone, getCurrentDateInTimeZone, formatDateForSupabase, formatFechaDMY } from '@/lib/dateUtils';
+import { formatInTimeZone, getCurrentDateInTimeZone, formatDateForSupabase, formatFechaDMY, sumarMesesISO } from '@/lib/dateUtils';
 import ProductSearchModal from '@/components/ventas/ProductSearchModal';
 import ClienteFormModal from '@/components/catalogo/ClienteFormModal';
 import ClienteSearchModal from '@/components/ventas/ClienteSearchModal';
@@ -159,7 +159,14 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
     })();
   }, [tenantId, isOpen]);
 
+  // (03/12/2026) Vencimiento ya guardado: no se recalcula al ABRIR la solicitud (antes
+  // abrirla y guardar cambiaba la fecha sin que nadie lo notara). Solo si cambian
+  // la fecha o la frecuencia.
+  const vencGuardado = useRef(null);
   useEffect(() => {
+    vencGuardado.current = solicitud?.fecha_vencimiento
+      ? { fecha: solicitud.fecha || null, frecuencia: { ...empty, ...solicitud }.frecuencia }
+      : null;
     if (solicitud) {
       setForm({
         ...empty,
@@ -262,20 +269,28 @@ const SolicitudFormModal = ({ isOpen, onClose, solicitud, onSave, clientes, vend
 
   // ── Vencimiento de la 1ra cuota = fecha + 1 período según la frecuencia ──
   useEffect(() => {
+    setForm((prev) => {
+    const g = vencGuardado.current;
+    if (g && prev.fecha === g.fecha && prev.frecuencia === g.frecuencia) return prev;
+    vencGuardado.current = null;
     // form.fecha puede ser un objeto Date (nuevo, getCurrentDateInTimeZone) o un
     // string 'YYYY-MM-DD'/timestamp (al cargar una solicitud). normalizamos a un
     // Date al inicio del dia local para evitar "Invalid time value" y desfases TZ.
-    const base = toLocalMidnight(form.fecha);
-    if (!base) return; // fecha inválida: no calcular
-    switch (form.frecuencia) {
+    const base = toLocalMidnight(prev.fecha);
+    if (!base) return prev; // fecha inválida: no calcular
+    switch (prev.frecuencia) {
       case 'diario': base.setDate(base.getDate() + 1); break;
       case 'semanal': base.setDate(base.getDate() + 7); break;
       case 'quincenal': base.setDate(base.getDate() + 15); break;
-      default: base.setMonth(base.getMonth() + 1); break; // mensual
+      default: break; // mensual: abajo, sin desbordar
     }
     // Formato YYYY-MM-DD con partes locales (no toISOString, que pasa a UTC)
-    const venc = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
-    setForm(prev => (prev.fecha_vencimiento === venc ? prev : { ...prev, fecha_vencimiento: venc }));
+    const iso = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
+    // (03/12/2026) Mensual: 31/01 → 28/02 (antes 03/03 con setMonth).
+    const venc = ['diario', 'semanal', 'quincenal'].includes(prev.frecuencia) ? iso : sumarMesesISO(iso, 1);
+    if (!venc) return prev;
+    return prev.fecha_vencimiento === venc ? prev : { ...prev, fecha_vencimiento: venc };
+    });
   }, [form.fecha, form.frecuencia]);
 
   // ── Seleccionar producto (motocicleta) ──

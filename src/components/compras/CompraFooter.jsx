@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { sumarMesesISO } from '@/lib/dateUtils';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -72,16 +73,14 @@ const CompraFooter = ({
   // el pagaré de febrero caía en marzo (Motores del Sur, factura 029017: febrero bajó
   // y marzo subió US$4,963). Si el día no existe en ese mes, el último día del mes
   // (igual que Postgres con + interval '1 month').
-  const addMonthsISO = (iso, m) => {
-    const [a, mes, dia] = String(iso || '').slice(0, 10).split('-').map(Number);
-    // Fecha vacía o mal escrita: '' (antes salía 'NaN-NaN-NaN' y se guardaba como vence hoy).
-    if (![a, mes, dia].every(Number.isFinite) || !a || !mes || !dia) return '';
-    const d = new Date(a, mes - 1 + m, 1);
-    const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-    d.setDate(Math.min(dia, ultimo));
+  const addMonthsISO = (iso, m) => sumarMesesISO(iso, m);
+  const addDaysISO = (iso, days) => {
+    if (!/^d{4}-d{2}-d{2}/.test(String(iso || ''))) return '';
+    const d = new Date(`${String(iso).slice(0, 10)}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return '';
+    d.setDate(d.getDate() + days);
     return toISO(d);
   };
-  const addDaysISO = (iso, days) => { const d = new Date(`${iso}T00:00:00`); d.setDate(d.getDate() + days); return toISO(d); };
 
   // Sin la fecha de la factura no se calculan vencimientos (saldrían desde hoy).
   const sinFecha = !compra?.fecha;
@@ -97,7 +96,11 @@ const CompraFooter = ({
     for (let i = 0; i < n; i++) {
       const monto = i === n - 1 ? Number((total - acc).toFixed(2)) : base;
       acc = Number((acc + base).toFixed(2));
-      const fecha = financiamiento.frecuencia === 'quincenal' ? addDaysISO(fecha1, 15 * i) : addMonthsISO(fecha1, i);
+      // Mensual sin fecha elegida: factura + (i+1) meses, no encadenado al día ya
+      // recortado (factura 31/10 → 30/11, 31/12, 31/01; antes 30/11, 30/12, 30/01).
+      const fecha = financiamiento.frecuencia === 'quincenal'
+        ? addDaysISO(fecha1, 15 * i)
+        : (financiamiento.fecha_primera ? addMonthsISO(fecha1, i) : addMonthsISO(baseFechaISO(), i + 1));
       cuotas.push({ n: i + 1, fecha, monto });
     }
     setFinanciamiento((f) => ({ ...f, cuotas }));
@@ -121,9 +124,19 @@ const CompraFooter = ({
       const last = f.cuotas[f.cuotas.length - 1];
       // Mensual: desde la PRIMERA cuota + n meses, igual que generar. Desde la última
       // arrastraba el día recortado (31/01 → 28/02 → 28/03 en vez de 31/03).
+      // El mes que sigue al de la última (borrar una del medio no repite fecha), con el
+      // día de la primera (31/01, 28/02, 31/03: no 28/03).
       const primera = f.cuotas[0]?.fecha || f.fecha_primera;
+      const mesesEntre = (a, b) => {
+        const [ya, ma] = String(a || '').split('-').map(Number);
+        const [yb, mb] = String(b || '').split('-').map(Number);
+        return [ya, ma, yb, mb].every(Number.isFinite) ? (yb - ya) * 12 + (mb - ma) : NaN;
+      };
+      const salto = mesesEntre(primera, last?.fecha);
       const nextFecha = last
-        ? (f.frecuencia === 'quincenal' ? addDaysISO(last.fecha, 15) : (addMonthsISO(primera, f.cuotas.length) || addMonthsISO(last.fecha, 1)))
+        ? (f.frecuencia === 'quincenal'
+          ? addDaysISO(last.fecha, 15)
+          : ((Number.isFinite(salto) && addMonthsISO(primera, salto + 1)) || addMonthsISO(last.fecha, 1)))
         : (f.fecha_primera || addMonthsISO(baseFechaISO(), 1));
       return { ...f, cuotas: [...f.cuotas, { n: f.cuotas.length + 1, fecha: nextFecha, monto: 0 }] };
     });

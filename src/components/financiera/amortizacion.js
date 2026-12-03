@@ -1,17 +1,23 @@
 // Calculo de amortizacion en el cliente (espejo de la RPC calc_amortizacion en
 // sql/financiera_prestamos.sql) para la vista previa instantanea.
 
+import { sumarMesesISO } from '@/lib/dateUtils';
+
 export const round2 = (x) => Math.round((Number(x) || 0) * 100) / 100;
 
+const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 function addPeriodo(baseDate, k, frecuencia) {
+  // (03/12/2026) Mensual igual que la RPC (fecha_primera + (k-1) months): si el día
+  // no existe, el último del mes. setMonth pasaba la cuota del 31/01 al 03/03.
+  if (!['diario', 'semanal', 'quincenal'].includes(frecuencia)) return sumarMesesISO(isoLocal(new Date(baseDate)), k - 1);
   const d = new Date(baseDate);
   // 'diario' tiene que ir explícito: sin él caía en el else de abajo y un
   // préstamo de 365 cuotas diarias terminaba de pagarse en 30 años.
   if (frecuencia === 'diario') d.setDate(d.getDate() + (k - 1));
   else if (frecuencia === 'semanal') d.setDate(d.getDate() + (k - 1) * 7);
-  else if (frecuencia === 'quincenal') d.setDate(d.getDate() + (k - 1) * 15);
-  else d.setMonth(d.getMonth() + (k - 1));
-  return d.toISOString().slice(0, 10);
+  else d.setDate(d.getDate() + (k - 1) * 15); // quincenal
+  return isoLocal(d);
 }
 
 // Cuánto mes cabe en una cuota. La tasa SIEMPRE se piensa por mes; lo que
@@ -55,7 +61,8 @@ export function calcAmortizacion({ monto, tasa, plazo, metodo, frecuencia, fecha
   if (metodo === 'vencimiento') {
     return [{
       numero_cuota: 1,
-      fecha_vencimiento: base ? addPeriodo(base, n, frecuencia) : '',
+      // Igual que la RPC: fecha_primera + plazo períodos (antes salía uno antes).
+      fecha_vencimiento: base ? addPeriodo(base, n + 1, frecuencia) : '',
       capital: P,
       interes: 0,
       monto_cuota: P,

@@ -93,3 +93,22 @@ export const formatFechaDMY = (value) => {
     return String(value);
   }
 };
+// (03/12/2026) Suma N meses a 'YYYY-MM-DD' SIN desbordar: si el día no existe en
+// el mes de destino, el último día de ese mes (31/01 + 1 → 28/02), igual que
+// Postgres con + interval 'N months'. Date.setMonth pasaba 31/01 a 03/03 y
+// 29/10 + 4 a 01/03 (pagaré de Motores del Sur cayó en marzo). Siempre desde la
+// fecha ORIGINAL + N, nunca encadenado, para no arrastrar el día recortado.
+// Fecha vacía o mal escrita → ''.
+export const sumarMesesISO = (iso, n) => {
+  const [a, mes, dia] = String(iso || '').slice(0, 10).split('-').map(Number);
+  if (![a, mes, dia].every(Number.isFinite) || !a || !mes || !dia) return '';
+  const k = Number(n || 0);
+  if (!Number.isFinite(k)) return '';
+  // setFullYear: new Date(a, ...) toma 0020 como 1920 (pasa mientras se teclea el año).
+  const d = new Date(2000, 0, 1);
+  d.setFullYear(a, mes - 1 + Math.trunc(k), 1);
+  const fin = new Date(2000, 0, 1);
+  fin.setFullYear(d.getFullYear(), d.getMonth() + 1, 0);
+  d.setDate(Math.min(dia, fin.getDate()));
+  return `${String(d.getFullYear()).padStart(4, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
