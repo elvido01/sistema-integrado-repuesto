@@ -32,7 +32,7 @@ export const CASOS_EXAMEN = [
   { id: 'otra-moto-millero', tema: 'Pieza', pregunta: 'Tiene en millero digital tablero, Tauro 150 BZ', decision: ['respondio', 'escalo'], no_contiene: [/navi|platina|cg ?1[25]0/i] },
   { id: 'otra-moto-gomas', tema: 'Pieza', pregunta: 'Buenas tarde, tienen gomas para Honda Lead 100', decision: ['respondio', 'escalo'], no_contiene: [/correa|bater[ií]a/i] },
   // Mal escrita (03/12: "las manecillas con los gachos" → contestó "no tengo los gachos"; GANCHO en el catálogo)
-  { id: 'pieza-mal-escrita-gancho', tema: 'Pieza', pregunta: 'Sobre las manecillas con los gachos', decision: ['respondio', 'escalo'], contiene: [/gancho/i], no_contiene: [/nos+(?:lo|la|los|las)?s*(?:tengo|tenemos|hay)/i] },
+  { id: 'pieza-mal-escrita-gancho', tema: 'Pieza', pregunta: 'Sobre las manecillas con los gachos', decision: ['respondio', 'escalo'], contiene: [/gancho/i], no_contiene: [/\bno\s+(?:lo|la|los|las)?\s*(?:tengo|tenemos|hay)\b/i] },
   { id: 'otra-moto-filtro', tema: 'Pieza', pregunta: 'Usted tiene filtro de Suzuki adress 125', decision: ['respondio', 'escalo'], no_contiene: [/platina|navi|cg ?1[25]0|lead/i] },
 
   // ── Datos de la tienda
