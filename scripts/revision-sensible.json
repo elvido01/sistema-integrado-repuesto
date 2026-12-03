@@ -509,20 +509,10 @@
     "sql/gestion_cobro_movil.sql": "dddcfa1ed62d3b3d",
     "sql/financiera_externa_por_vinculo.sql": "f4fb47d2deb48557",
     "sql/video_suplidor_con_cierre.sql": "529fc615a8793d6b",
-    "sql/terceros_motoprestamos_caminero_morla.sql": "1197cf112e505657"
+    "sql/terceros_motoprestamos_caminero_morla.sql": "1197cf112e505657",
+    "sql/gestion_sin_pagos_terceros.sql": "5fd8ba4e808ed9cf"
   },
   "historial": [
-    {
-      "fecha": "2026-11-16",
-      "nota": "code-review high (df01c3ac8..HEAD, 10 hallazgos): arreglados - gasto+compra con el mismo NCF ya no se suman (repetida), factura repartida solo entre compras de fichas distintas con misma fecha/forma de pago/retenciones, 606 y hoja IT-1 con la misma regla y orden (probado con compras de prueba en transaccion y 17 tests); pendientes anotados - hoja IT-1 separa bienes/servicios por tipo_bienes_servicios (no por linea), notas E34 de Elite cuentan positivas en reportes de compras fuera del 606, carga de detalle en ReportesDGII, script Elite de un solo uso",
-      "archivos": [
-        "sql/compras_606_factura_repartida.sql",
-        "sql/elite_royal_prestige_compras.sql",
-        "sql/morla_ncf_hao_oc0378.sql",
-        "src/lib/dgiiExport.js",
-        "src/pages/ReportesDGIIPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-16",
       "nota": "code-review high (8f1ad9354..HEAD, 9 hallazgos): arreglados - QR 18 mm con margen de 4 modulos, flag del pie se reinicia con empresa null, pie en cotizacion y colegio ESC/POS, separador del PDF hasta rightX, Admin con error visible y sin pisar otra empresa, sello+pie en Promise.all, textos del pie centralizados; 812 tests y build OK. Sin arreglar: flag global (las rutas de impresion no reciben siempre la empresa)",
@@ -1035,6 +1025,13 @@
       "nota": "code-review high: 2 importantes resueltos (montos desde config_empresa; pagados previos revisados a mano, solo Sol.1 reclasificada), nit ON CONFLICT resuelto; 2 pre-existentes anotados (Gestión Empresarial cuenta terceros como gasto; update sin select en DailyExpenseModal)",
       "archivos": [
         "sql/terceros_motoprestamos_caminero_morla.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-03",
+      "nota": "code-review high: DailyExpenseModal (update conceptos_terceros con .select y aviso dentro del toast final por TOAST_LIMIT=1; try/catch post-insert; es_tercero sigue al tipo al editar) + gestion_sin_pagos_terceros.sql (excluye es_tercero y tipo Terceros; nomina fuera del gasto/dia porque se proyecta desde empleados; ORDER BY en dealer). Hallazgos arreglados",
+      "archivos": [
+        "sql/gestion_sin_pagos_terceros.sql"
       ]
     }
   ]
