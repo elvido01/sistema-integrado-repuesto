@@ -31,6 +31,11 @@ const ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const MODELO = 'gpt-4o-mini';
 const ESCOGIO = { enviar: true, intencion: 'escoge', motivo: 'escogió una de las que se le ofrecieron: se le confirmó y se le preguntó cómo la recibe' };
 // (02/12/2026) La pregunta la arma el código y no promete nada: de qué moto es, o la medida.
+// (03/12/2026) Saludo y "no, gracias": los arma el código, sin piezas ni supervisor.
+const FIJA: Record<string, any> = {
+  saludo: { enviar: true, intencion: 'saludo', motivo: 'solo saludó: se le saludó y se le preguntó qué necesita' },
+  rechazo: { enviar: true, intencion: 'otro', motivo: 'dijo que no a lo ofrecido: se cerró con una frase, sin aviso' },
+};
 const PIDE_DATO = { enviar: true, intencion: 'pedido', motivo: 'le preguntó de qué moto es (o la medida) antes de buscar' };
 const ESPERA_MS = 20_000; // (01/12) eran 12: contestaba a medio escribir
 
@@ -147,10 +152,12 @@ async function atender(conversationId: string, messageId: string) {
     // contesta ni se avisa. Si lo último nuestro fue una pregunta, "ok" sí es respuesta.
     if (!sug.hubo_foto && esCharla(p.pregunta, sug.ultimo_nuestro)) { await cerrar({ decision: 'no_responder', motivo: 'charla sin pregunta: no hace falta contestar' }); return; }
 
+    // Saludo repetido o "no" repetido: no se le vuelve a decir lo mismo ni se avisa.
+    if (sug.fija && sug.repetida) { await cerrar({ decision: 'no_responder', motivo: 'saludo o cierre ya dicho: no se repite' }); return; }
     const tienda = await datosTienda(admin, p.tenant_id);
     // La pregunta de la foto la arma el código (no promete nada): no pasa por la IA.
     // Tampoco la confirmación de lo que escogió: repite la pieza y el precio que ya se le dio.
-    const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pide_dato && !sug.repetida ? PIDE_DATO : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
+    const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pide_dato && !sug.repetida ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
       tienda, encargos, foto: sug.foto || null, conFoto: !!sug.con_foto, ultimo: sug.ultimo_nuestro || '', memoria: sug.memoria || '', charla: sug.charla || '',

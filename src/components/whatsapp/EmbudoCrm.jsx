@@ -311,9 +311,9 @@ export function TableroEtapas({ activo = true, onAbrirConversacion }) {
                         <div className={`mt-1 flex items-center justify-between gap-1 rounded px-1.5 py-0.5 text-[10px] ${pausado ? 'bg-slate-100 text-slate-600' : 'bg-blue-50 text-blue-800'}`}>
                           <span className="flex items-center gap-1"><Bot className="h-3 w-3" />{pausado ? 'Agente pausado aquí' : 'El agente contesta aquí'}</span>
                           <span className="flex items-center gap-2">
-                            {/* Devolver: el agente vuelve a contestar aunque una persona haya escrito hace poco (no espera las 6 h). */}
+                            {/* Devolver: el agente vuelve a contestar aunque una persona haya escrito hace poco (no espera las 2 h). */}
                             {!pausado && (
-                              <button type="button" className="font-semibold hover:underline" title="El agente vuelve a contestar aquí ya, sin esperar 6 horas desde lo último que escribió una persona" onClick={() => pausar(f, false)}>Devolver</button>
+                              <button type="button" className="font-semibold hover:underline" title="El agente vuelve a contestar aquí ya, sin esperar 2 horas desde lo último que escribió una persona" onClick={() => pausar(f, false)}>Devolver</button>
                             )}
                             <button type="button" className="flex items-center gap-0.5 font-semibold hover:underline" onClick={() => pausar(f, !pausado)}>
                               {pausado ? <><PlayCircle className="h-3 w-3" />Reanudar</> : <><PauseCircle className="h-3 w-3" />Pausar</>}

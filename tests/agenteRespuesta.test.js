@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, buscoBastante, confirmaEscogida, diceCuantas, esCharla, faltaModelo, sinRelleno, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vieneAComprar, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, respuestaFija, respuestaRechazo, respuestaSaludo, sinOtrosModelos, buscoBastante, confirmaEscogida, diceCuantas, esCharla, faltaModelo, sinRelleno, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vieneAComprar, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -315,5 +315,47 @@ describe('revisión 02/12: sin relleno, pregunta antes de buscar, sin charla', (
     expect(esCharla('Gracias, y la careta?', '')).toBe(false);
     expect(esCharla('Hermano bendiciones 🙏🙏', '')).toBe(false); // puede venir la pregunta
     expect(esCharla('Necesito una banda', '')).toBe(false);
+  });
+});
+
+describe('revisión 03/12: saludo sin piezas, sin otras motos, cerrar el no', () => {
+  it('solo saluda: se le saluda, sin piezas', () => {
+    expect(respuestaSaludo('Hola buenas')).toBe('¡Hola, buenas! ¿En qué te podemos ayudar?');
+    expect(respuestaSaludo('Hermano')).toBe('¡Hola! ¿En qué te podemos ayudar?');
+    expect(respuestaSaludo('Buen día, bendiciones hermano 🙏')).toBe('¡Buenos días! ¿En qué te podemos ayudar?');
+    expect(respuestaSaludo('Buenas tardes')).toBe('¡Buenas tardes! ¿En qué te podemos ayudar?');
+  });
+  it('saludo con pregunta NO es saludo', () => {
+    expect(respuestaSaludo('Hola, tienen banda de freno?')).toBeNull();
+    expect(respuestaSaludo('Hermano tienes la careta')).toBeNull();
+    expect(respuestaSaludo('ok')).toBeNull();
+  });
+  it('"no me interesa" se cierra con una frase', () => {
+    const ult = 'Tengo esta: BANDA X a RD$ 330. ¿Te interesa?';
+    for (const t of ['No, no me interesa', 'no gracias', 'Ahora no', 'lo voy a pensar', 'No']) {
+      expect(respuestaRechazo(t, ult)).toBe('Está bien, a la orden 🙏. Aquí estamos para lo que necesites.');
+    }
+  });
+  it('un "no" que sigue la venta no se cierra', () => {
+    expect(respuestaRechazo('No, la de la Platina', '¿Te interesa?')).toBeNull();
+    expect(respuestaRechazo('no tienes otra?', '¿Te interesa?')).toBeNull();
+    expect(respuestaRechazo('No', 'Tengo esta: X. ¿Es la que buscas?')).toBeNull();
+    expect(respuestaRechazo('no gracias', '')).toBeNull();
+  });
+  it('respuestaFija elige saludo o cierre', () => {
+    expect(respuestaFija('Hola', '')?.tipo).toBe('saludo');
+    expect(respuestaFija('no me interesa', '¿Te interesa?')?.tipo).toBe('rechazo');
+    expect(respuestaFija('tienen gomas?', '')).toBeNull();
+  });
+  it('no ofrece piezas de otra moto', () => {
+    const r = 'No tengo el millero digital para el Tauro 150 BZ. Pero tengo otros milleros digitales disponibles:\n- MILLERO DIGITAL HONDA NAVI RHYNO a RD$ 2,849.\n- MILLERO DIGITAL CG150 a RD$ 2,000.\n¿Te interesa alguno?';
+    expect(sinOtrosModelos(r)).toBe('No tengo el millero digital para el Tauro 150 BZ. ¿Te lo consigo?');
+    expect(sinOtrosModelos('No tengo la batería para la Lead 100 en este momento. Tengo:\n- BATERIA 5AH GTS a RD$ 900')).toBe('No tengo la batería para la Lead 100. ¿Te la consigo?');
+  });
+  it('si alguna es de esa moto, o no hay lista, no se toca', () => {
+    const r = 'No tengo la careta para la Platina 125, pero tengo:\n1. CARETA ROJA PLATINA 125 a RD$ 1,500';
+    expect(sinOtrosModelos(r)).toBe(r);
+    const s2 = 'No tengo plásticos de la pasola Loncin ZX150 en este momento. ¿Te gustaría que te ayude a conseguirlos?';
+    expect(sinOtrosModelos(s2)).toBe(s2);
   });
 });

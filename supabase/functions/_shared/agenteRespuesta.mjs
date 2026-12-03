@@ -508,3 +508,73 @@ export function esCharla(texto, ultimoNuestro) {
   const soloEmoji = !/[a-z0-9]/.test(s);
   return soloEmoji || /^(?:ok+s?|okey|okay|dale|listo|gracias|muchas gracias|bendicion(?:es)?|amen|perfecto|esta bien|ta bien|ya voy|voy (?:en camino|saliendo|llegando)|toy\b|estoy (?:llegando|saliendo|ocupad)|jaja|jeje|eso e\b|eso es\b|que dios|dios (?:te|le|me))/.test(s);
 }
+
+// ── (03/12/2026) Revisión de los 6 primeros días con clientes reales ──
+// 1) "Hola buenas" de un cliente nuevo → le MANDÓ sensores de Platina 125 (lo sacó de
+//    lo que recordaba de otro día). "Hermano" → borrador con baterías.
+// 2) "millero digital Tauro 150 BZ" → "no tengo, pero tengo el del Navi…" → "No me interesa".
+// 3) "No, no me interesa" → aviso a una persona por algo que se cierra con una frase.
+
+const PALABRAS_SALUDO = new Set(['hola', 'ola', 'holaa', 'buenas', 'buenos', 'buen', 'dia', 'dias', 'tarde', 'tardes', 'noche', 'noches',
+  'saludos', 'saludo', 'que', 'tal', 'como', 'esta', 'estas', 'estan', 'todo', 'bien', 'hermano', 'hermana', 'mano', 'manito', 'mi', 'amigo',
+  'amiga', 'jefe', 'patron', 'bro', 'broder', 'brother', 'pana', 'bendiciones', 'bendicion', 'dios', 'le', 'te', 'lo', 'bendiga', 'y', 'a',
+  'todos', 'familia', 'por', 'ahi', 'alla', 'klk', 'q', 'hey', 'oye', 'saludes', 'para', 'su', 'tu', 'muy', 'feliz']);
+const CENTRO_SALUDO = /\b(?:hola|ola|holaa|buenas|buenos|buen dia|saludos|klk|que tal|hermano|hermana|bendiciones|hey)\b/;
+
+/**
+ * Solo saluda ("Hola buenas", "Buenos días hermano", "Hermano"): se le saluda y se le
+ * pregunta qué necesita. Nada de piezas: no pidió ninguna.
+ */
+export function respuestaSaludo(texto) {
+  const s = simple(texto).replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s || !CENTRO_SALUDO.test(s)) return null;
+  const palabras = s.split(' ');
+  if (palabras.length > 10 || !palabras.every((p) => PALABRAS_SALUDO.has(p))) return null;
+  const hola = /\bbuen(?:os)? dias?\b/.test(s) ? '¡Buenos días!' : /\btardes?\b/.test(s) ? '¡Buenas tardes!'
+    : /\bnoches?\b/.test(s) ? '¡Buenas noches!' : /\bbuenas\b/.test(s) ? '¡Hola, buenas!' : '¡Hola!';
+  return `${hola} ¿En qué te podemos ayudar?`;
+}
+
+/**
+ * Le dijimos algo (una oferta, "¿te la consigo?") y dice que no ("No, no me interesa",
+ * "ahora no", "lo voy a pensar"): se cierra con una frase, sin avisar a nadie.
+ */
+export function respuestaRechazo(texto, ultimoNuestro) {
+  if (!String(ultimoNuestro || '').trim()) return null;
+  const s = simple(texto).replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/(?:\s+(?:hermano|mano|bro|amigo|jefe|pana|mi hermano|gracias|muchas gracias|de todos modos|igual))+$/, '').trim();
+  // "No" a secas solo cierra si lo último fue una oferta: a "¿Es la que buscas?" un "no"
+  // quiere decir que es otra pieza, y eso sigue.
+  const oferta = /interesa|consig|te aviso|algo m[aá]s|otra cosa|separ|reserv/i.test(String(ultimoNuestro || ''));
+  const no = (oferta && /^(?:no(?: no)*|nop|nope|nah|na)$/.test(s))
+    ||/^(?:(?:no+|nop|nah|na)\s+)*(?:no me interesa|no gracias|ya no|no hace falta|no lo necesito|no la necesito|no por ahora|por ahora no|ahora no|asi esta bien|esta bien asi|olvidalo|dejalo asi)$/.test(s)
+    || /^(?:(?:no+|ok|okey|dale|esta bien|ta bien)\s+)?(?:lo voy a pensar|la voy a pensar|lo pienso|dejame pensarlo|dejame ver(?:lo)?|despues te aviso|luego te aviso|te aviso|cualquier cosa te aviso|ya lo consegui|ya la consegui)$/.test(s);
+  return no ? 'Está bien, a la orden 🙏. Aquí estamos para lo que necesites.' : null;
+}
+
+/** Lo que el código contesta solo, sin IA: un saludo o un "no, gracias". null si nada. */
+export function respuestaFija(pregunta, ultimoNuestro) {
+  const saludo = respuestaSaludo(pregunta);
+  if (saludo) return { tipo: 'saludo', texto: saludo };
+  const rechazo = respuestaRechazo(pregunta, ultimoNuestro);
+  if (rechazo) return { tipo: 'rechazo', texto: rechazo };
+  return null;
+}
+
+/**
+ * "No tengo el millero digital para el Tauro 150 BZ. Pero tengo otros: - MILLERO … NAVI":
+ * si ninguna de la lista es de esa moto, se le dice que no y se le ofrece conseguirlo.
+ * Si alguna sí es de esa moto, o no hay lista, no toca nada.
+ */
+export function sinOtrosModelos(texto) {
+  const t = String(texto || '');
+  const items = t.split('\n').map((l) => l.match(ITEM)).filter(Boolean).map((m) => m[1]);
+  const m = t.match(/(?:^|[.!?\n]\s*)((?:ahora\s+)?no\s+(?:la\s+|lo\s+|las\s+|los\s+)?(?:tengo|tenemos|hay)\s+(?:(el|la|los|las|un|una)\s+)?[^.!?\n]*?\bpara\s+(?:el|la|tu|mi|un|una|los|las)?\s*([a-z0-9][^.,;:!?\n]{1,30}?))\s*(?:[.,;:!?\n]|en este momento|ahora|$)/i);
+  if (!m || !items.length) return t;
+  const clave = (simple(m[3]).match(/[a-z]{3,}/g) || []).find((w) => !/^(?:moto|motor|pasola|motocicleta|marca|modelo)$/.test(w));
+  if (!clave || items.some((x) => simple(x).includes(clave))) return t;
+  const art = String(m[2] || '').toLowerCase();
+  const pron = ['la', 'una'].includes(art) ? 'la' : art === 'las' ? 'las' : art === 'los' ? 'los' : 'lo';
+  const frase = m[1].trim().replace(/^ahora\s+/i, '');
+  return `${frase.charAt(0).toUpperCase()}${frase.slice(1)}. ¿Te ${pron} consigo?`;
+}

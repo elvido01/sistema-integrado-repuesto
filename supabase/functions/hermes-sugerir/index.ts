@@ -31,7 +31,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { promoDeLaPregunta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, faltaModelo, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, faltaModelo, respuestaFija, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -215,9 +215,13 @@ Deno.serve(async (req: Request) => {
     const contexto = [...charla.slice(-8).map((x: any) => String(x.texto || '')), ctx.memoria || ''].join('\n');
     const yaPregunto = /de qu[eé] moto es\?|qu[eé] medida es la goma/i.test(ctx.ultimo_nuestro);
     const pideDato = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !yaPregunto ? faltaModelo(ctx.pregunta, contexto) : null;
+    // (03/12/2026) Solo saluda, o dice que no a lo ofrecido: lo contesta el código. Con
+    // "Hola buenas" la IA le mandó sensores de Platina sacados de lo que recordaba.
+    const fija = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !pideDato ? respuestaFija(ctx.pregunta, ctx.ultimo_nuestro) : null;
     const borrador = ctx.escogio ? { texto: oferta || confirmaEscogida(ctx.escogio, ctx.tienda?.crm_agente_info), usadas: [], modelo: 'codigo' }
       : preguntaFoto ? { texto: preguntaFoto, usadas: [], modelo: MODELO_FOTO }
       : pideDato ? { texto: pideDato, usadas: [], modelo: 'codigo' }
+      : fija ? { texto: fija.texto, usadas: [], modelo: 'codigo' }
       : await redactar(ctx, apiKey, mcpUrl, token);
     const { usadas, modelo } = borrador;
     // (28/11/2026) Regla 16 a la fuerza: precios SIN centavos. El modelo la
@@ -227,13 +231,13 @@ Deno.serve(async (req: Request) => {
     const deLaFoto = fotoPendiente || /de qu[eé] (?:marca|moto|modelo)/i.test(ctx.ultimo_nuestro);
     const delModelo = ctx.foto_vista?.modelo && deLaFoto ? soloDelModelo(limpia, ctx.foto_vista.modelo) : limpia;
     // (02/12/2026) Sin relleno: pidió gomas y la lista traía una correa y una batería.
-    const texto = sombra ? delModelo : ctx.escogio || pideDato ? limpia : sinLoNoEscogido(soloLaPieza(sinRelleno(delModelo, ctx.pregunta, usadas), usadas), nuestros.map((h: any) => h.texto), ctx.pregunta);
+    const texto = sombra ? delModelo : ctx.escogio || pideDato || fija ? limpia : sinLoNoEscogido(soloLaPieza(sinOtrosModelos(sinRelleno(delModelo, ctx.pregunta, usadas)), usadas), nuestros.map((h: any) => h.texto), ctx.pregunta);
     const repetida = repite(texto, ctx.ultimo_nuestro);
     if (!texto) return json({ ok: false, error: 'La IA no devolvio texto' }, 502);
     if (sim) {
       // Simulación: no se guarda nada.
       const noResp = /^\s*NO_RESPONDER\s*$/i.test(texto);
-      return json({ ok: true, simulacion: true, escogio: ctx.escogio || null, pide_dato: !!pideDato, ultimo_nuestro: ctx.ultimo_nuestro || '', no_responder: noResp, sugerencia: noResp ? null : texto,
+      return json({ ok: true, simulacion: true, escogio: ctx.escogio || null, pide_dato: !!pideDato, fija: fija?.tipo || null, ultimo_nuestro: ctx.ultimo_nuestro || '', no_responder: noResp, sugerencia: noResp ? null : texto,
         pregunta: ctx.pregunta, herramientas: usadas, productos: usadas.flatMap((u: any) => u.piezas || []), modelo });
     }
     if (/^\s*NO_RESPONDER\s*$/i.test(texto)) {
@@ -295,6 +299,7 @@ Deno.serve(async (req: Request) => {
       con_foto: conFoto,
       pregunta_foto: !!preguntaFoto,
       pide_dato: !!pideDato,
+      fija: fija?.tipo || null,
       escogio: ctx.escogio || null,
       ultimo_nuestro: ctx.ultimo_nuestro || '',
       memoria: ctx.memoria || '',
