@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Button } from '@/components/ui/button';
+import { ToastAction } from '@/components/ui/toast';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
-import { Sparkles, RefreshCw, Film, X } from 'lucide-react';
+import { Sparkles, RefreshCw, Film, X, EyeOff } from 'lucide-react';
 import { EncargoArte } from '@/components/equipo/EncargoArte';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { subirClip } from '@/lib/subirClip';
@@ -199,6 +200,64 @@ export function RecomendacionesDelDia({ onEncargado, onUsar, trabajos, enfocar, 
     return [...s, id];
   });
 
+  // >>> "NO PROMOCIONAR" (03/12/2026) <<<
+  // El dueño: "hay productos tan comunes que no vale la pena hacer sus
+  // promociones". Sale de la lista para siempre (Paso 1 y Hermes) hasta que se
+  // le dé "volver a proponer" abajo.
+  const [noPromo, setNoPromo] = useState([]);
+  const [verNoPromo, setVerNoPromo] = useState(false);
+  const ocupadoNoPromo = useRef(new Set()); // un doble clic no manda dos veces
+  const cargarNoPromo = useCallback(() => {
+    supabase.rpc('equipo_no_promocionar_lista').then(({ data, error }) => {
+      if (!error && Array.isArray(data)) setNoPromo(data);
+    });
+  }, []);
+  useEffect(() => { cargarNoPromo(); }, [cargarNoPromo]);
+
+  const volverAPromocionar = async (prod) => {
+    const id = prod.producto_id || prod.id;
+    if (ocupadoNoPromo.current.has(id)) return;
+    ocupadoNoPromo.current.add(id);
+    const { data, error } = await supabase.rpc('equipo_volver_a_promocionar', { p_producto_id: id });
+    ocupadoNoPromo.current.delete(id);
+    if (error || !data?.ok) {
+      toast({ variant: 'destructive', title: 'No se pudo', description: error?.message || 'No estaba marcada.' });
+      return;
+    }
+    toast({ title: 'Vuelve a proponerse', description: prod.descripcion });
+    cargarNoPromo();
+    window.dispatchEvent(new CustomEvent('equipo-ia:candidatas-cambian'));
+  };
+
+  const noPromocionar = async (prod) => {
+    if (ocupadoNoPromo.current.has(prod.id)) return;
+    ocupadoNoPromo.current.add(prod.id);
+    const { data, error } = await supabase.rpc('equipo_no_promocionar', { p_producto_id: prod.id });
+    ocupadoNoPromo.current.delete(prod.id);
+    if (error || !data?.ok) {
+      toast({ variant: 'destructive', title: 'No se pudo', description: error?.message || 'Inténtalo otra vez.' });
+      return;
+    }
+    // Fuera de la lista y de lo elegido, sin mover la tanda.
+    setTodas((xs) => {
+      const quedan = xs.filter((x) => x.id !== prod.id);
+      // Si era la única de la última tanda, se vuelve a la anterior.
+      setTanda((t) => (t * POR_TANDA < quedan.length ? t : Math.max(0, Math.ceil(quedan.length / POR_TANDA) - 1)));
+      return quedan;
+    });
+    setElegidos((xs) => xs.filter((x) => x !== prod.id));
+    cargarNoPromo();
+    toast({
+      title: 'No se promociona más',
+      description: `${prod.descripcion}. Ni aquí ni en lo que elige Hermes.`,
+      action: (
+        <ToastAction altText="Deshacer" onClick={() => volverAPromocionar({ producto_id: prod.id, descripcion: prod.descripcion })}>
+          Deshacer
+        </ToastAction>
+      ),
+    });
+  };
+
   const encargar = async () => {
     if (!elegidos.length || enviando) return;
     // Las piezas elegidas, ANTES de recargar la lista: el formulario de
@@ -275,8 +334,8 @@ export function RecomendacionesDelDia({ onEncargado, onUsar, trabajos, enfocar, 
 
       {!cargando && lista.length === 0 && (
         <p className="py-2 text-center text-[11px] text-slate-400">
-          Nada que recomendar ahora mismo. Lo que ya promocionaste estos
-          últimos catorce días no vuelve a salir.
+          Nada que recomendar ahora mismo. Lo que ya se mandó a publicar en
+          los últimos 60 días, lo elegido para hoy y lo marcado «No promocionar» no sale.
         </p>
       )}
 
@@ -287,13 +346,13 @@ export function RecomendacionesDelDia({ onEncargado, onUsar, trabajos, enfocar, 
           const puesto = elegidos.includes(p.id);
           const lleno = elegidos.length >= MAX && !puesto;
           return (
+            <div key={p.id} className="relative">
             <button
-              key={p.id}
               type="button"
               onClick={() => alternar(p.id)}
               disabled={lleno}
               title={p.razon}
-              className={`flex items-start gap-2 rounded border p-2 text-left transition ${
+              className={`flex h-full w-full items-start gap-2 rounded border p-2 pb-5 text-left transition ${
                 puesto ? 'border-violet-400 bg-violet-50' : 'border-slate-200 bg-white hover:border-slate-300'
               } ${lleno ? 'opacity-40' : ''}`}
             >
@@ -316,9 +375,34 @@ export function RecomendacionesDelDia({ onEncargado, onUsar, trabajos, enfocar, 
                 {puesto && <span className="block text-center text-[10px] leading-4 text-white">✓</span>}
               </span>
             </button>
+            <button type="button" onClick={() => noPromocionar(p)}
+              title="No promocionar esta pieza (es muy común). Sale de la lista y Hermes no la elige."
+              className="absolute bottom-1 right-1 flex items-center gap-0.5 rounded px-1 py-0.5 text-[9px] font-semibold text-slate-400 hover:bg-red-50 hover:text-red-600">
+              <EyeOff className="h-3 w-3" /> No promocionar
+            </button>
+            </div>
           );
         })}
       </div>
+
+      {noPromo.length > 0 && (
+        <div className="mt-1.5 text-[10px] text-slate-500">
+          <button type="button" onClick={() => setVerNoPromo((v) => !v)} className="font-semibold hover:text-slate-800 hover:underline">
+            No se promocionan ({noPromo.length}) {verNoPromo ? '▲' : '▼'}
+          </button>
+          {verNoPromo && (
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {noPromo.map((x) => (
+                <span key={x.producto_id} className="flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5">
+                  <span className="max-w-[220px] truncate" title={x.descripcion}>{x.descripcion}</span>
+                  <button type="button" onClick={() => volverAPromocionar(x)}
+                    className="font-semibold text-violet-700 hover:underline">volver a proponer</button>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {elegidos.length > 0 && (
         // Formato, enfoque y botón en una sola fila debajo de las tarjetas.

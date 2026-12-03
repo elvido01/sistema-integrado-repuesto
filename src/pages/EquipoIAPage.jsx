@@ -371,6 +371,29 @@ const EquipoIAPage = () => {
   const agentes = data?.agentes || [];
   const modelos = data?.modelos || [];
   const trabajos = data?.trabajos || [];
+  // (03/12/2026) "Artes aprobados" no enseña los que ya se publicaron (el dueño:
+  // "tiene que dejar de proponer las ya publicadas, confunde mucho").
+  const artesRecientes = useMemo(() => {
+    const limite = Date.now() - 3 * 24 * 3600 * 1000;
+    return trabajos.filter((t) => t.tipo === 'promocion' && t.estado === 'completed'
+      && t.terminado_en && new Date(t.terminado_en).getTime() > limite);
+  }, [trabajos]);
+  const firmaArtes = artesRecientes.map((t) => t.id).join(',');
+  const [artesPublicados, setArtesPublicados] = useState(() => new Set());
+  // Publicar en el Paso 3 no cambia los trabajos: se vuelve a preguntar al publicar.
+  const [vecesPublicado, setVecesPublicado] = useState(0);
+  useEffect(() => {
+    const f = () => setVecesPublicado((n) => n + 1);
+    window.addEventListener('equipo-ia:publicada', f);
+    return () => window.removeEventListener('equipo-ia:publicada', f);
+  }, []);
+  useEffect(() => {
+    if (!firmaArtes) return undefined;
+    let vivo = true; // una respuesta vieja no pisa a la nueva
+    supabase.rpc('equipo_artes_publicados', { p_trabajo_ids: firmaArtes.split(',') })
+      .then(({ data: ids, error }) => { if (vivo && !error && Array.isArray(ids)) setArtesPublicados(new Set(ids)); });
+    return () => { vivo = false; };
+  }, [firmaArtes, vecesPublicado]);
   const aprobaciones = data?.aprobaciones || [];
   const pendientes = useMemo(() => aprobaciones.filter((a) => a.estado === 'pending'), [aprobaciones]);
   // (21/11/2026) Las de más de 3 días sin aprobar no estorban en Hoy: van
@@ -751,11 +774,7 @@ const EquipoIAPage = () => {
             volver a él (el dueño: "no hay paso 2"). Aquí se reabre para
             usarlo otra vez, p. ej. con el video del suplidor. */}
         {(() => {
-          const limite = Date.now() - 3 * 24 * 3600 * 1000;
-          const recientes = trabajos
-            .filter((t) => t.tipo === 'promocion' && t.estado === 'completed'
-              && t.terminado_en && new Date(t.terminado_en).getTime() > limite)
-            .slice(0, 6);
+          const recientes = artesRecientes.filter((t) => !artesPublicados.has(t.id)).slice(0, 6);
           if (!recientes.length) return null;
           return (
             <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px]">
