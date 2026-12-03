@@ -508,26 +508,10 @@
     "mobile/src/lib/cobro.ts": "61dd8222e81bd217",
     "sql/gestion_cobro_movil.sql": "dddcfa1ed62d3b3d",
     "sql/financiera_externa_por_vinculo.sql": "f4fb47d2deb48557",
-    "sql/video_suplidor_con_cierre.sql": "529fc615a8793d6b"
+    "sql/video_suplidor_con_cierre.sql": "529fc615a8793d6b",
+    "sql/terceros_motoprestamos_caminero_morla.sql": "1197cf112e505657"
   },
   "historial": [
-    {
-      "fecha": "2026-11-14",
-      "nota": "code-review high en tres rondas: (1) 606 notas/retencion ISR + app gasto: 10 hallazgos arreglados (Compras bloquea B04/E34, NCF modificado validado, textos, app Ninguno/guard/recalculo); (2) nota E34: 10 hallazgos, arreglados rechazada se rehace, guardados verificados con respaldo, plazo no frena reintento con numero, toma atomica, 607/IT-1 por emision y montos del e-CF, fecha RD, RNC resuelto, descripcion por producto+precio, updates con select; XML validado contra XSD oficial e-CF 34; 807 tests verdes.",
-      "archivos": [
-        "sql/ayudante_textos_compras_606.sql",
-        "sql/compras_nota_y_retencion_606.sql",
-        "sql/it1_notas_credito_ecf.sql",
-        "sql/nota_credito_devolucion.sql",
-        "src/components/compras/CompraHeader.jsx",
-        "src/lib/dgiiExport.js",
-        "src/pages/ComprasPage.jsx",
-        "src/pages/DevolucionesPage.jsx",
-        "src/pages/ReportesDGIIPage.jsx",
-        "supabase/functions/emitir-fiscal/dgii_xml_builder.ts",
-        "supabase/functions/emitir-fiscal/index.ts"
-      ]
-    },
     {
       "fecha": "2026-11-16",
       "nota": "code-review high (df01c3ac8..HEAD, 10 hallazgos): arreglados - gasto+compra con el mismo NCF ya no se suman (repetida), factura repartida solo entre compras de fichas distintas con misma fecha/forma de pago/retenciones, 606 y hoja IT-1 con la misma regla y orden (probado con compras de prueba en transaccion y 17 tests); pendientes anotados - hoja IT-1 separa bienes/servicios por tipo_bienes_servicios (no por linea), notas E34 de Elite cuentan positivas en reportes de compras fuera del 606, carga de detalle en ReportesDGII, script Elite de un solo uso",
@@ -1044,6 +1028,13 @@
       "nota": "code-review high: 9 hallazgos arreglados (limites de largo y peso, errores definitivos sin reintento, Paso 3 sin restos de otra promocion, nombre cortado por palabra, rotacion sin opciones, regex de otro estilo, texto bajo el logo real, formato del logo, guardar ok, mayusculas con tilde)",
       "archivos": [
         "sql/video_suplidor_con_cierre.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-03",
+      "nota": "code-review high: 2 importantes resueltos (montos desde config_empresa; pagados previos revisados a mano, solo Sol.1 reclasificada), nit ON CONFLICT resuelto; 2 pre-existentes anotados (Gestión Empresarial cuenta terceros como gasto; update sin select en DailyExpenseModal)",
+      "archivos": [
+        "sql/terceros_motoprestamos_caminero_morla.sql"
       ]
     }
   ]
