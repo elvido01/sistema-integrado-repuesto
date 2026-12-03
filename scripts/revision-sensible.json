@@ -356,7 +356,7 @@
     "src/pages/AprobacionesComprasPage.jsx": "8fa4055ebf10e96f",
     "src/pages/ComprasPage.jsx": "1ff80307d6dc2730",
     "src/pages/Configuracion/CierreCajaPage.jsx": "bd73e0b33bfeab8a",
-    "src/pages/Configuracion/DgiiMonitorPage.jsx": "1a4368bbf78c9e1f",
+    "src/pages/Configuracion/DgiiMonitorPage.jsx": "df4010d47aac7307",
     "src/pages/CuentasBancariasPage.jsx": "eb43979d505aac21",
     "src/pages/CuentasPorPagarPage.jsx": "efe77dc770754dee",
     "src/pages/DevolucionesPage.jsx": "8c250d5fd9515ce2",
@@ -398,7 +398,7 @@
     "supabase/functions/emitir-fiscal/dgii_signer.ts": "3ab01a57d8c1f932",
     "supabase/functions/emitir-fiscal/dgii_xml_builder.ts": "3ce87e291d537075",
     "supabase/functions/emitir-fiscal/import_map.json": "3d5861c491100d4a",
-    "supabase/functions/emitir-fiscal/index.ts": "8143d439d00c582c",
+    "supabase/functions/emitir-fiscal/index.ts": "c336ece47e41ac73",
     "supabase/functions/motoflow-compras-advisor/deno.json": "614da5cfe2cb7462",
     "supabase/functions/motoflow-compras-advisor/index.ts": "e873b25160eded59",
     "supabase/functions/motoflow-compras-advisor/llm.ts": "14e79def6083d158",
@@ -514,14 +514,6 @@
     "sql/cxp_mds_029017_pagare5_febrero.sql": "e79bb513d71a9124"
   },
   "historial": [
-    {
-      "fecha": "2026-11-16",
-      "nota": "code-review high (d19d464d3..HEAD, 9 hallazgos): arreglados - ITBIS incluido marcado por precio neto se quita en la siguiente foto normal, alarma de filas apagada en precio neto, deteccion exige subtotal y todas las filas con importe, negativos cuentan, exento (0) ya no se vuelve 18%, pruebas con datos coherentes y decimales; sin hacer: bandera por suplidor (altitud) y helper cerca unico; 826 tests",
-      "archivos": [
-        "src/lib/facturaPrecioNeto.js",
-        "src/pages/ComprasPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-17",
       "nota": "code-review high 4802f911d..HEAD: arreglados empresa explicita en consultas, carga solo del reporte pedido, doble clic (ref), descarga tras desmontar, Excel del mes con periodo cargado, redondeo del resumen; 608 fecha=updated_at es previo e igual al TXT (no se toca)",
@@ -1035,6 +1027,14 @@
         "src/components/financiera/NuevoPrestamoModal.jsx",
         "src/components/financiera/amortizacion.js",
         "src/pages/SolicitudesComprasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-03",
+      "nota": "code-review high x4 sobre DgiiMonitorPage + emitir-fiscal: acotado a pendiente_baja (solo lectura, DGII secuenciaUtilizada=false, mismo ambiente, baja previa del mismo encf), guarda ambiente_esperado en dgii_anular_ecf, aviso si anuladas_localmente=0. Pendientes previos del mecanismo general de ANECF (filtro sin ambiente en el update, NULL estado_dgii, guarda servidor) documentados, fuera de alcance",
+      "archivos": [
+        "src/pages/Configuracion/DgiiMonitorPage.jsx",
+        "supabase/functions/emitir-fiscal/index.ts"
       ]
     }
   ]
