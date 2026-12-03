@@ -359,3 +359,24 @@ describe('revisión 03/12: saludo sin piezas, sin otras motos, cerrar el no', ()
     expect(sinOtrosModelos(s2)).toBe(s2);
   });
 });
+
+import { horarioDeLaTienda } from '../supabase/functions/_shared/agenteRespuesta.mjs';
+
+describe('horario verificado con código (03/12)', () => {
+  const tienda = 'Av. Duarte, Higüey\nAbrimos de lunes a sábado de 8:00 a.m. a 7:00 p.m. y los domingos de 8:00 a.m. a 1:00 p.m.\nEnviamos a todo el país.';
+  it('copia exacta del domingo = seguro', () => {
+    expect(horarioDeLaTienda('Abrimos los domingos de 8:00 a.m. a 1:00 p.m. ¡Te esperamos!', tienda)).toBe(true);
+  });
+  it('lunes a sábado también', () => {
+    expect(horarioDeLaTienda('De lunes a sábado abrimos de 8:00 a.m. a 7:00 p.m.', tienda)).toBe(true);
+  });
+  it('hora cambiada o día cambiado = decide la IA', () => {
+    expect(horarioDeLaTienda('Los domingos abrimos de 8:00 a.m. a 7:00 p.m.', tienda)).toBe(false);
+    expect(horarioDeLaTienda('Los sábados abrimos de 8:00 a.m. a 1:00 p.m.', tienda)).toBe(false);
+  });
+  it('sin horas, sin día o con precio = decide la IA', () => {
+    expect(horarioDeLaTienda('Abrimos temprano', tienda)).toBe(false);
+    expect(horarioDeLaTienda('Abrimos de 8:00 a.m. a 1:00 p.m.', tienda)).toBe(false);
+    expect(horarioDeLaTienda('Los domingos de 8:00 a.m. a 1:00 p.m. y la banda está a RD$ 330', tienda)).toBe(false);
+  });
+});

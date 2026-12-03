@@ -24,7 +24,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
-import { diceCuantas, esCharla, esIlegible, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, esCharla, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -530,7 +530,10 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
     const consulto = (x.herramientas || []).some((h: any) => !h.error);
     if (!consulto) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
   }
-  if (!d.seguro) return { enviar: false, porIA: true, intencion, motivo: motivo || 'la respuesta no es segura' };
+  // (03/12/2026) Horario copiado de lo que escribió la empresa: seguro aunque la IA dude.
+  const horarioOk = !d.seguro && intencion === 'horario' && !!x.tienda && horarioDeLaTienda(borrador, x.tienda);
+  if (!d.seguro && !horarioOk) return { enviar: false, porIA: true, intencion, motivo: motivo || 'la respuesta no es segura' };
+  if (horarioOk) return { enviar: true, intencion, avisarCompra: vieneAComprar(x.pregunta, String(x.charla || '').split('\nCliente:').slice(-6).join('\n')), motivo: 'el horario es el mismo que escribió la empresa en Agente IA' };
   // Lo clasificó como ubicación y no avisaba: si viene a comprar, que se sepa.
   const avisarCompra = ['ubicacion', 'horario', 'saludo', 'escoge', 'pedido'].includes(intencion) && vieneAComprar(x.pregunta, String(x.charla || '').split('\nCliente:').slice(-6).join('\n'));
   return { enviar: true, avisarCompra, intencion, motivo: motivo || 'pregunta sencilla, contestada con datos del sistema' };

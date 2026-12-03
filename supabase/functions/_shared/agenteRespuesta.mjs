@@ -578,3 +578,31 @@ export function sinOtrosModelos(texto) {
   const frase = m[1].trim().replace(/^ahora\s+/i, '');
   return `${frase.charAt(0).toUpperCase()}${frase.slice(1)}. ¿Te ${pron} consigo?`;
 }
+
+// (03/12/2026) HORARIO VERIFICADO CON CÓDIGO. El supervisor (IA) a veces escalaba
+// "Abrimos los domingos de 8:00 a.m. a 1:00 p.m." aunque es copia exacta de lo que
+// la empresa escribió en Agente IA (28/11 y examen del 03/12). Lo que siempre es igual
+// se comprueba con código: cada rango de horas de la respuesta tiene que estar en los
+// datos de la tienda con el MISMO día y las MISMAS horas. Si algo no cuadra, decide la IA.
+const sinTildesMin = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/\b([ap])\.\s?m\./g, '$1m');
+function rangosHorario(texto) {
+  const t = sinTildesMin(texto);
+  const re = /(\d{1,2})(?::(\d{2}))?\s*([ap])m\s*(?:a|-|hasta)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])m/g;
+  const hora = (h, mm, ap) => `${Number(h)}:${mm || '00'}${ap}`;
+  const out = [];
+  let m;
+  while ((m = re.exec(t))) {
+    const frase = t.slice(0, m.index).split(/[.\n!?]/).pop();
+    const dias = frase.match(/lunes|martes|miercoles|jueves|viernes|sabado|domingo/g);
+    out.push({ dia: dias ? dias[dias.length - 1] : '', desde: hora(m[1], m[2], m[3]), hasta: hora(m[4], m[5], m[6]) });
+  }
+  return out;
+}
+export function horarioDeLaTienda(borrador, tienda) {
+  if (!borrador || !tienda || /\$|rd\s?\$/i.test(borrador)) return false;
+  const b = rangosHorario(borrador);
+  if (!b.length) return false;
+  const t = rangosHorario(tienda);
+  return b.every((x) => x.dia && t.some((y) => y.dia === x.dia && y.desde === x.desde && y.hasta === x.hasta));
+}
