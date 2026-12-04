@@ -742,7 +742,8 @@ const ComprasPage = () => {
 
     return {
       // Si ese código ya es OTRA pieza, se deja vacío para que se escriba uno nuevo.
-      codigo: line.aviso_codigo ? '' : (line.codigo || ''),
+      // (04/12/2026) Si solo se PARECE a otra pieza, el código de la factura está libre y va.
+      codigo: line.codigo_ocupado ? '' : (line.codigo || ''),
       referencia: line.referencia || '',
       descripcion,
       costo: fallbackCost,
@@ -1099,6 +1100,7 @@ const ComprasPage = () => {
       let productoItbis = null;
 
       let avisoCodigo = null;
+      let codigoOcupado = false;
       if (item.code) {
         // Corrección de OCR: Si la IA lee '1-' o 'l-' al inicio de un código, reemplazarlo por 'I-' mayúscula
         item.code = item.code.replace(/^[1l]-/i, 'I-');
@@ -1116,6 +1118,7 @@ const ComprasPage = () => {
         let product = r.producto;
         if (r.porMemoria) lineasPorMemoria += 1;
         avisoCodigo = r.aviso;
+        codigoOcupado = r.motivo === 'otro_articulo';
 
         if (product) {
           producto_id = product.id;
@@ -1204,6 +1207,7 @@ const ComprasPage = () => {
         paquete_abierto: paquete.factor > 1 ? paquete.factor : null,
         paquete_origen: paquete.origen,
         aviso_codigo: avisoCodigo,
+        codigo_ocupado: codigoOcupado,
       };
     }));
 

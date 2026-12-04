@@ -1,14 +1,19 @@
 // =====================================================================
 // Emparejar una línea de factura de compra (leída de la foto) con un
-// producto del inventario. (16/11/2026)
+// producto del inventario. (16/11/2026, regla del código 04/12/2026)
 // ---------------------------------------------------------------------
-// Antes bastaba el código: el "004264" de Pedro Racing (motor de arranque,
-// nuestro V004264) caía en el "004264" de G&G (una varilla de freno). Ahora:
-//   1. memoria del suplidor (su código → nuestra pieza, aprendido antes);
-//   2a. el mismo código del mismo suplidor, o con alguna palabra en común;
-//   2b. la misma REFERENCIA (mejor del mismo suplidor);
-//   3. el código con letras delante (V004264, TVS003730), del mismo suplidor.
-// Si el código existe pero es otra pieza: sin producto y con un aviso.
+// REGLA DEL DUEÑO (04/12/2026): "EL CÓDIGO SIEMPRE DEBE SER EL ORIGINAL DE LA
+// COMPRA". La memoria del suplidor (aprendida sola por parecido) y la
+// referencia ("PRO TAPER", "1.40X17", que comparten todos los colores)
+// cambiaban X-0983 cover NEGRO por X-0980 AMARILLO y X-0175 aro NATURAL por
+// X-0180 MORADO: la mercancía entraba en el artículo que no era.
+// Ahora, en este orden:
+//   1. el MISMO código de la factura (si es la misma pieza);
+//   2. la memoria del suplidor, la referencia o el código con letras delante
+//      (V004264, TVS003730, I-8527H) SOLO si el código de nuestro producto
+//      contiene el de la factura: es el mismo código con la letra de la casa.
+// Cualquier otro parecido no empareja: la línea queda con el código original
+// (en rojo, para crearla o buscarla) y un aviso dice a qué se parece.
 // =====================================================================
 import { supabase } from '@/lib/customSupabaseClient';
 
@@ -33,36 +38,53 @@ export const palabrasEnComun = (a, b) => {
   }
   return n;
 };
+/**
+ * ¿El código de nuestro producto es el mismo de la factura, quizá con la
+ * letra de la casa delante o detrás? TVS003730 ⊃ 003730, I-8527H ⊃ I-8527.
+ * X-0180 no contiene X-0175: es otro código, otra pieza.
+ */
+export const contieneCodigo = (codigoProducto, codigoFactura) => {
+  const f = normRef(codigoFactura);
+  return f.length >= 4 && normRef(codigoProducto).includes(f);
+};
 
 /**
  * Elige entre los candidatos (sin tocar la base: se prueba solo).
- * item: { code, reference, description }; candidatos: productos.
+ * item: { code, reference, description }; candidatos: productos;
+ * memoria: el producto que la memoria del suplidor tiene para ese código (o null).
  * → { producto, motivo, aviso }
  */
-export function elegirProducto(item, suplidorId, candidatos) {
+export function elegirProducto(item, suplidorId, candidatos, memoria = null) {
   const code = sinTildes(item.code).trim();
   const ref = normRef(item.reference);
   const desc = item.description || '';
   const unicos = [...new Map((candidatos || []).filter(Boolean).map((p) => [p.id, p])).values()];
   const mismoSup = (p) => !!suplidorId && p.suplidor_id === suplidorId;
   const comun = (p) => palabrasEnComun(desc, `${p.descripcion || ''} ${p.referencia || ''}`);
-
-  // 2a. El mismo código del MISMO suplidor es la misma pieza (su código, su
-  // factura). Con otro suplidor (o sin suplidor) basta una palabra en común.
-  // En Morla el catálogo tiene piezas repetidas con la misma referencia; la
-  // del código del suplidor es la que se usa hoy, por eso esto va primero.
-  const exacto = unicos.find((p) => sinTildes(p.codigo).trim() === code) || null;
   const pareceMismo = (p) => mismoSup(p) || !desc.trim() || comun(p) >= 1;
-  if (exacto && pareceMismo(exacto)) return { producto: exacto, motivo: 'codigo', aviso: null };
 
-  // 2b. Misma referencia (al menos 4 caracteres para no casar "A1" con todo).
+  // 1. El MISMO código de la factura. Del mismo suplidor es la misma pieza; de
+  // otro (o sin suplidor) basta una palabra en común.
+  const exacto = unicos.find((p) => sinTildes(p.codigo).trim() === code) || null;
+  if (exacto && pareceMismo(exacto)) return { producto: exacto, motivo: 'codigo', aviso: null };
+  // La IA a veces cruza las columnas Código y Referencia: el código impreso
+  // vino en la referencia (I-3383 leído como referencia, PW-3712 como código).
+  const refTxt = sinTildes(item.reference).trim();
+  if (!exacto && ref.length >= 4) {
+    const porRefCodigo = unicos.find((p) => sinTildes(p.codigo).trim() === refTxt);
+    if (porRefCodigo && pareceMismo(porRefCodigo)) return { producto: porRefCodigo, motivo: 'codigo_en_referencia', aviso: null };
+  }
+
+  // 2. Mismo código con la letra de la casa: por memoria, por referencia o
+  // por el código con letras delante. Nunca un código distinto.
+  if (memoria && memoria.id !== exacto?.id && contieneCodigo(memoria.codigo, code)) {
+    return { producto: memoria, motivo: 'memoria', aviso: null };
+  }
   if (ref.length >= 4) {
-    const porRef = unicos.filter((p) => normRef(p.referencia) === ref);
+    const porRef = unicos.filter((p) => p !== exacto && normRef(p.referencia) === ref && contieneCodigo(p.codigo, code));
     const elegido = porRef.find(mismoSup) || (porRef.length === 1 ? porRef[0] : null);
     if (elegido) return { producto: elegido, motivo: 'referencia', aviso: null };
   }
-
-  // 3. El código con letras delante (V004264 / TVS003730), del mismo suplidor.
   if (code.length >= 4) {
     const conLetras = new RegExp(`^[A-Z]{1,4}-?${escRegex(code)}$`);
     const prefijo = unicos
@@ -78,6 +100,16 @@ export function elegirProducto(item, suplidorId, candidatos) {
       aviso: `El código ${exacto.codigo} ya es "${String(exacto.descripcion || '').trim()}": no parece el mismo artículo. Búsquelo o créelo con otro código (p. ej. con la letra del suplidor delante).`,
     };
   }
+  // Se parece a otra pieza con OTRO código: no se cambia el código, se avisa.
+  const parecido = (memoria && !contieneCodigo(memoria.codigo, code) ? memoria : null)
+    || (ref.length >= 4 ? unicos.find((p) => normRef(p.referencia) === ref && (!suplidorId || mismoSup(p))) : null);
+  if (parecido) {
+    return {
+      producto: null,
+      motivo: 'parecido_otro_codigo',
+      aviso: `La factura dice ${item.code}. Se parece a ${parecido.codigo} "${String(parecido.descripcion || '').trim()}", pero es otro código: si es la misma pieza, búsquela; si no, créela con ${item.code}.`,
+    };
+  }
   return { producto: null, motivo: 'nuevo', aviso: null };
 }
 
@@ -86,11 +118,13 @@ export async function buscarProductoDeLinea(item, suplidorId, codigosSuplidor = 
   const code = String(item.code || '').trim();
   if (!code) return { producto: null, porMemoria: false, aviso: null };
 
-  // 1. Memoria del suplidor: es lo más seguro (alguien ya lo emparejó a mano).
-  const memoria = codigosSuplidor[code.toUpperCase()];
-  if (memoria?.producto_id) {
-    const { data } = await supabase.from('productos').select(CAMPOS).eq('id', memoria.producto_id).maybeSingle();
-    if (data) return { producto: data, porMemoria: true, aviso: null };
+  // Memoria del suplidor: solo cuenta si es el mismo código con la letra de la
+  // casa (ver elegirProducto); el código exacto de la factura va primero.
+  let memoria = null;
+  const enMemoria = codigosSuplidor[code.toUpperCase()];
+  if (enMemoria?.producto_id) {
+    const { data } = await supabase.from('productos').select(CAMPOS).eq('id', enMemoria.producto_id).maybeSingle();
+    memoria = data || null;
   }
 
   const esc = (v) => String(v).replace(/[%_\\]/g, (c) => `\\${c}`);
@@ -103,8 +137,10 @@ export async function buscarProductoDeLinea(item, suplidorId, codigosSuplidor = 
   const trozosRef = sinTildes(item.reference).split(/[^A-Z0-9]+/).filter(Boolean);
   if (normRef(item.reference).length >= 4) {
     consultas.push(supabase.from('productos').select(CAMPOS).ilike('referencia', `%${trozosRef.map(esc).join('%')}%`).limit(20));
+    // Columnas cruzadas: el código impreso pudo venir como referencia.
+    consultas.push(supabase.from('productos').select(CAMPOS).ilike('codigo', esc(String(item.reference).trim())).limit(5));
   }
   const res = await Promise.all(consultas.map((q) => q.then((r) => r.data || [], () => [])));
-  const r = elegirProducto(item, suplidorId, res.flat());
-  return { producto: r.producto, porMemoria: false, aviso: r.aviso, motivo: r.motivo };
+  const r = elegirProducto(item, suplidorId, res.flat(), memoria);
+  return { producto: r.producto, porMemoria: r.motivo === 'memoria', aviso: r.aviso, motivo: r.motivo };
 }
