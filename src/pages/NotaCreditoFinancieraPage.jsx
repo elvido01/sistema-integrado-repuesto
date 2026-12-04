@@ -189,14 +189,16 @@ const NotaCreditoFinancieraPage = () => {
   const distribuirTotal = (total) => {
     let rest = round2(Number(total) || 0);
     const next = {};
-    // Pasada 1: mora + parte de intereses de cada linea de financiamiento
-    filas.forEach((r) => {
-      if (r.esCargo) return;
+    // Pasada 1: toda la mora primero y después el interés de cada línea
+    // (04/12/2026: el servidor exige la mora de un mes antes de su interés, y la
+    // de los meses siguientes en un abono a medias, como el recibo).
+    [true, false].forEach((deMora) => filas.forEach((r) => {
+      if (r.esCargo || !!r.esMora !== deMora) return;
       const tope = r.esMora ? r.pendiente : r.interes_pend;
       const ab = Math.min(rest, tope);
       if (ab > 0) next[r.key] = round2(ab);
       rest = round2(rest - ab);
-    });
+    }));
     // Pasada 2: capital de las lineas de financiamiento
     filas.forEach((r) => {
       if (r.esCargo || r.esMora) return;

@@ -113,6 +113,11 @@ BEGIN
       -- aqui, con SU fecha. Es la regla: abonar 600 de 700 deja 100 pendientes.
       GREATEST(q.interes - q.interes_pagado, 0) AS interes_pend,
       GREATEST(0, (v_today - q.fecha_vencimiento))::int AS dias_atraso,
+      -- (04/12/2026) mora de este mes ya cobrada aparte (cuota de registro)
+      COALESCE(CASE WHEN q.capital = 0 AND q.interes > 0 THEN
+        (SELECT SUM(z.mora_pagada) FROM public.prestamo_cuotas z
+          WHERE z.tenant_id = v_tenant AND z.prestamo_id = q.prestamo_id AND z.id <> q.id
+            AND z.capital = 0 AND z.interes = 0 AND z.fecha_vencimiento = q.fecha_vencimiento) END, 0) AS mora_registro,
       CASE WHEN v_cli_mora > 0 THEN v_cli_mora
            WHEN COALESCE(p.mora_pct, 0) > 0 THEN p.mora_pct
            ELSE v_emp_mora END AS tasa_mora
@@ -128,7 +133,7 @@ BEGIN
       CASE WHEN v_genmora THEN
         GREATEST(
           round((capital_pend + interes_pend) * (tasa_mora * 12.0 / 100.0)
-                * dias_atraso / 365.0, 2) - mora_pagada,
+                * dias_atraso / 365.0, 2) - mora_pagada - mora_registro,
           0
         )
       ELSE 0 END AS mora_pend
@@ -302,7 +307,9 @@ BEGIN
         LEFT JOIN LATERAL (
           SELECT SUM(z.mora_pagada) AS pagada FROM public.prestamo_cuotas z
            WHERE z.tenant_id = v_tenant AND z.prestamo_id = l.prestamo_id
-             AND z.capital = 0 AND z.interes = 0 AND z.fecha_vencimiento = l.vence
+             AND z.capital = 0 AND z.interes = 0
+             -- por MES: con corte el 29-31 el día del mes se corre (29/03 -> 28/03)
+             AND date_trunc('month', z.fecha_vencimiento) = date_trunc('month', l.vence)
         ) mp ON l.periodo = 'mes'
     ) icm0
     ) icm
@@ -581,6 +588,9 @@ BEGIN
         -- (04/12/2026) La MORA del mes se guarda APARTE: una cuota de registro con la
         -- fecha del mes, sin capital ni interés y pagada (no mueve el ancla ni es
         -- deuda). La mora del mes descuenta lo pagado ahí; si se anula, vuelve.
+        IF round(COALESCE((a->>'mora')::numeric, 0), 2) > v_ic_mora_pend + 0.01 THEN
+          RAISE EXCEPTION 'La mora del % cambió desde que se abrió la pantalla (otro cobro). Vuelva a buscar el cliente. No se grabó nada.', v_ic_ref;
+        END IF;
         v_ic_mora := LEAST(GREATEST(round(COALESCE((a->>'mora')::numeric, 0), 2), 0), v_ic_mora_pend);
         IF v_ic_mora > 0 THEN
           INSERT INTO public.prestamo_cuotas
@@ -913,6 +923,9 @@ BEGIN
         -- (04/12/2026) La MORA del mes se guarda APARTE: una cuota de registro con la
         -- fecha del mes, sin capital ni interés y pagada (no mueve el ancla ni es
         -- deuda). La mora del mes descuenta lo pagado ahí; si se anula, vuelve.
+        IF round(COALESCE((a->>'mora')::numeric, 0), 2) > v_ic_mora_pend + 0.01 THEN
+          RAISE EXCEPTION 'La mora del % cambió desde que se abrió la pantalla (otro cobro). Vuelva a buscar el cliente. No se grabó nada.', v_ic_ref;
+        END IF;
         v_ic_mora := LEAST(GREATEST(round(COALESCE((a->>'mora')::numeric, 0), 2), 0), v_ic_mora_pend);
         IF v_ic_mora > 0 THEN
           INSERT INTO public.prestamo_cuotas
@@ -1129,6 +1142,10 @@ BEGIN
            GREATEST(q.capital - q.capital_pagado, 0) AS cap_raw,
            GREATEST(q.interes - q.interes_pagado, 0) AS int_raw,
            GREATEST(0, (v_today - q.fecha_vencimiento))::int AS dias_atraso,
+           COALESCE(CASE WHEN q.capital = 0 AND q.interes > 0 THEN
+        (SELECT SUM(z.mora_pagada) FROM public.prestamo_cuotas z
+          WHERE z.tenant_id = v_tenant AND z.prestamo_id = q.prestamo_id AND z.id <> q.id
+            AND z.capital = 0 AND z.interes = 0 AND z.fecha_vencimiento = q.fecha_vencimiento) END, 0) AS mora_registro,
            CASE WHEN pf.cli_mora > 0 THEN pf.cli_mora
                 WHEN pf.prestamo_mora > 0 THEN pf.prestamo_mora
                 ELSE v_emp_mora END AS tasa_mora
@@ -1155,7 +1172,7 @@ BEGIN
            END AS capital_pend,
            CASE WHEN c.genmora THEN
              GREATEST(round((c.cap_raw + c.int_raw) * (c.tasa_mora * 12.0 / 100.0)
-                            * c.dias_atraso / 365.0, 2) - c.mora_pagada, 0)
+                            * c.dias_atraso / 365.0, 2) - c.mora_pagada - c.mora_registro, 0)
            ELSE 0 END AS mora_pend
     FROM cu c
     JOIN pflag lf ON lf.prestamo_id = c.prestamo_id
@@ -1217,7 +1234,8 @@ BEGIN
            SUM(GREATEST(round(x.monto * (t.tm * 12.0 / 100.0) * (v_today - x.vence) / 365.0, 2)
                         - COALESCE((SELECT SUM(z.mora_pagada) FROM public.prestamo_cuotas z
                                      WHERE z.tenant_id = v_tenant AND z.prestamo_id = ic.prestamo_id
-                                       AND z.capital = 0 AND z.interes = 0 AND z.fecha_vencimiento = x.vence), 0), 0)) AS mora_int
+                                       AND z.capital = 0 AND z.interes = 0
+                                       AND date_trunc('month', z.fecha_vencimiento) = date_trunc('month', x.vence)), 0), 0)) AS mora_int
     FROM ic
     JOIN pf ON pf.id = ic.prestamo_id
     CROSS JOIN LATERAL (SELECT CASE WHEN pf.cli_mora > 0 THEN pf.cli_mora
