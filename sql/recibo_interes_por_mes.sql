@@ -26,6 +26,12 @@
 -- vencimiento). Se quita y se pone con el switch "Genera mora" del cliente en el
 -- Recibo (clientes.generar_mora), igual que la de las cuotas. Los días corridos
 -- no generan mora (todavía no vencen). La cartera suma la misma mora.
+-- La mora de un mes se cobra APARTE en una cuota de registro con la fecha del
+-- mes (capital 0, interés 0, pagada): no mueve el ancla ni es deuda, y la mora
+-- del mes descuenta lo pagado ahí (si se anula el pago, vuelve). Así se puede
+-- cobrar o perdonar (NC) solo la mora. El interés de un mes exige su mora
+-- cubierta, y un abono a medias exige la de los meses que se juntan: la mora
+-- nunca se pierde sin cobrarla o apagar el switch.
 -- Una nota de crédito tampoco puede saltarse un interés más viejo.
 -- Vale para todas las financieras (las funciones no miran la empresa).
 -- Tomado de prod (get_prestamos_cliente, registrar_pago_prestamo,
@@ -280,7 +286,7 @@ BEGIN
         'es_interes_corriente', true,
         'periodo', periodo
       ) AS line
-    FROM (
+    FROM (SELECT icm0.*, GREATEST(icm0.mora_bruta, 0) AS mora FROM (
       -- (04/12/2026) Mora del mes vencido: la fórmula de las cuotas (cu2), con la
       -- tasa del cliente, del préstamo o de la empresa. Apagada con el switch.
       SELECT l.*,
@@ -289,9 +295,16 @@ BEGIN
                                       WHEN COALESCE(pm.mora_pct, 0) > 0 THEN pm.mora_pct
                                       ELSE v_emp_mora END) * 12.0 / 100.0)
                      * (v_today - l.vence) / 365.0, 2)
-             ELSE 0 END AS mora
+             ELSE 0 END - COALESCE(mp.pagada, 0) AS mora_bruta
         FROM ic_lineas l
         JOIN public.prestamos pm ON pm.id = l.prestamo_id
+        -- lo ya cobrado de la mora de ese mes (cuotas de registro de mora)
+        LEFT JOIN LATERAL (
+          SELECT SUM(z.mora_pagada) AS pagada FROM public.prestamo_cuotas z
+           WHERE z.tenant_id = v_tenant AND z.prestamo_id = l.prestamo_id
+             AND z.capital = 0 AND z.interes = 0 AND z.fecha_vencimiento = l.vence
+        ) mp ON l.periodo = 'mes'
+    ) icm0
     ) icm
     WHERE monto > 0
   )
@@ -350,6 +363,12 @@ DECLARE
   v_bloq_fecha  text;
   v_ic_fecha    date;
   v_ic_periodo  text;
+  v_ic_mora      numeric;
+  v_ic_mora_pend numeric;
+  v_ic_vence     date;
+  v_ic_ref       text;
+  v_mora_cuota   uuid;
+  v_falta_mora_m numeric;
   -- el día de hoy con el que get_prestamos_cliente calculó el interés
   v_hoy         date := (now() AT TIME ZONE 'America/Santo_Domingo')::date;
   v_otra     text;
@@ -547,22 +566,60 @@ BEGIN
         -- Sin abono de INTERÉS no se guarda nada: la cuota guardada mueve el
         -- ancla y se llevaría los meses más viejos (una línea de interés no
         -- tiene capital ni mora que abonar).
-        IF round(COALESCE((a->>'interes')::numeric, 0), 2) <= 0 THEN
-          IF round(COALESCE((a->>'mora')::numeric, 0), 2) > 0 THEN
-            RAISE EXCEPTION 'La mora de un interés se cobra junto con ese interés: abone también el interés del mes.';
-          END IF;
-          CONTINUE;
-        END IF;
         -- Los días corridos: con la fecha HASTA DONDE SE CALCULARON (hoy), no la
         -- del recibo: un recibo con fecha atrasada cobraría otra vez esos días.
         SELECT (c->>'interes_pend')::numeric,
                CASE WHEN c->>'periodo' = 'mes' THEN (c->>'fecha_vencimiento')::date ELSE v_hoy END,
-               c->>'periodo'
-          INTO v_ic_monto, v_ic_fecha, v_ic_periodo
+               c->>'periodo', COALESCE((c->>'mora_pend')::numeric, 0),
+               (c->>'fecha_vencimiento')::date, c->>'referencia'
+          INTO v_ic_monto, v_ic_fecha, v_ic_periodo, v_ic_mora_pend, v_ic_vence, v_ic_ref
           FROM json_array_elements(v_estado->'cuotas') c
          WHERE (c->>'cuota_id') = (a->>'cuota_id');
         IF NOT FOUND THEN
           RAISE EXCEPTION 'El interés de este préstamo cambió desde que se abrió la pantalla (otro cobro). Vuelva a buscar el cliente. No se grabó nada.';
+        END IF;
+        -- (04/12/2026) La MORA del mes se guarda APARTE: una cuota de registro con la
+        -- fecha del mes, sin capital ni interés y pagada (no mueve el ancla ni es
+        -- deuda). La mora del mes descuenta lo pagado ahí; si se anula, vuelve.
+        v_ic_mora := LEAST(GREATEST(round(COALESCE((a->>'mora')::numeric, 0), 2), 0), v_ic_mora_pend);
+        IF v_ic_mora > 0 THEN
+          INSERT INTO public.prestamo_cuotas
+            (tenant_id, prestamo_id, numero_cuota, fecha_vencimiento,
+             capital, interes, monto_cuota, capital_pagado, interes_pagado, mora_pagada, estado)
+          VALUES (v_tenant, v_ic_prestamo,
+            COALESCE((SELECT MAX(q3.numero_cuota) FROM public.prestamo_cuotas q3
+                       WHERE q3.prestamo_id = v_ic_prestamo), 0) + 1,
+            v_ic_vence, 0, 0, 0, 0, 0, v_ic_mora, 'pagada')
+          RETURNING id INTO v_mora_cuota;
+          INSERT INTO public.prestamo_pago_detalle (tenant_id, pago_id, cuota_id, abono_capital, abono_interes, abono_mora, abono_total)
+          VALUES (v_tenant, v_pago_id, v_mora_cuota, 0, 0, v_ic_mora, v_ic_mora);
+        END IF;
+        -- Sin abono de INTERÉS no se guarda nada más: la cuota de interés mueve el
+        -- ancla y se llevaría los meses más viejos.
+        IF round(COALESCE((a->>'interes')::numeric, 0), 2) <= 0 THEN CONTINUE; END IF;
+        -- Primero la mora del mes: si el interés lo salda, la mora se perdería.
+        IF v_ic_mora < v_ic_mora_pend - 0.01 THEN
+          RAISE EXCEPTION 'Primero la mora del %: quedan % de mora.', v_ic_ref,
+            to_char(v_ic_mora_pend - v_ic_mora, 'FM999,999,990.00');
+        END IF;
+        -- Abono a medias: los meses que vienen detrás se juntan con fecha de hoy y
+        -- su mora acumulada se perdería: tiene que venir en este mismo cobro.
+        IF v_ic_periodo = 'mes'
+           AND round(COALESCE((a->>'interes')::numeric, 0), 2) < round(v_ic_monto, 2) THEN
+          SELECT SUM(l.mp - COALESCE(z.ab, 0)) INTO v_falta_mora_m
+            FROM (SELECT c->>'cuota_id' AS id, COALESCE((c->>'mora_pend')::numeric, 0) AS mp
+                    FROM json_array_elements(v_estado->'cuotas') c
+                   WHERE COALESCE(c->>'es_interes_corriente','false') = 'true'
+                     AND (c->>'prestamo_id')::uuid = v_ic_prestamo
+                     AND (c->>'fecha_vencimiento')::date > v_ic_vence
+                     AND COALESCE((c->>'mora_pend')::numeric, 0) > 0) l
+            LEFT JOIN LATERAL (SELECT SUM(round(COALESCE((x->>'mora')::numeric, 0), 2)) AS ab
+                                 FROM jsonb_array_elements(p_abonos) x WHERE (x->>'cuota_id') = l.id) z ON true
+           WHERE l.mp - COALESCE(z.ab, 0) > 0.01;
+          IF COALESCE(v_falta_mora_m, 0) > 0.01 THEN
+            RAISE EXCEPTION 'Para abonar a medias el %, primero cubra la mora de los meses siguientes: quedan %.',
+              v_ic_ref, to_char(v_falta_mora_m, 'FM999,999,990.00');
+          END IF;
         END IF;
         -- (04/12/2026) Decisión del dueño: un mes abonado A MEDIAS se junta con el
         -- interés que viene detrás (hasta hoy) y se guarda con la fecha del pago,
@@ -601,7 +658,9 @@ BEGIN
 
       ab_cap  := LEAST(round(COALESCE((a->>'capital')::numeric,0),2), GREATEST(q.capital - q.capital_pagado, 0));
       ab_int  := LEAST(round(COALESCE((a->>'interes')::numeric,0),2), GREATEST(q.interes - q.interes_pagado, 0));
-      ab_mora := GREATEST(round(COALESCE((a->>'mora')::numeric,0),2), 0);
+      -- (04/12/2026) La mora de las líneas de interés ya quedó en su cuota de registro.
+      ab_mora := CASE WHEN (a->>'cuota_id') LIKE 'IC-%' THEN 0
+                      ELSE GREATEST(round(COALESCE((a->>'mora')::numeric,0),2), 0) END;
 
       IF (ab_cap + ab_int + ab_mora) > 0 THEN
         INSERT INTO public.prestamo_pago_detalle (tenant_id, pago_id, cuota_id, abono_capital, abono_interes, abono_mora, abono_total)
@@ -734,6 +793,12 @@ DECLARE
   v_ic_monto    numeric;
   v_ic_fecha date;
   v_ic_periodo text;
+  v_ic_mora      numeric;
+  v_ic_mora_pend numeric;
+  v_ic_vence     date;
+  v_ic_ref       text;
+  v_mora_cuota   uuid;
+  v_falta_mora_m numeric;
   v_hoy      date := (now() AT TIME ZONE 'America/Santo_Domingo')::date;
   v_bloq_numero text;
   v_bloq_ref    text;
@@ -833,22 +898,60 @@ BEGIN
         -- Sin abono de INTERÉS no se guarda nada: la cuota guardada mueve el
         -- ancla y se llevaría los meses más viejos (una línea de interés no
         -- tiene capital ni mora que abonar).
-        IF round(COALESCE((a->>'interes')::numeric, 0), 2) <= 0 THEN
-          IF round(COALESCE((a->>'mora')::numeric, 0), 2) > 0 THEN
-            RAISE EXCEPTION 'La mora de un interés se cobra junto con ese interés: abone también el interés del mes.';
-          END IF;
-          CONTINUE;
-        END IF;
         -- Los días corridos: con la fecha HASTA DONDE SE CALCULARON (hoy), no la
         -- del recibo: un recibo con fecha atrasada cobraría otra vez esos días.
         SELECT (c->>'interes_pend')::numeric,
                CASE WHEN c->>'periodo' = 'mes' THEN (c->>'fecha_vencimiento')::date ELSE v_hoy END,
-               c->>'periodo'
-          INTO v_ic_monto, v_ic_fecha, v_ic_periodo
+               c->>'periodo', COALESCE((c->>'mora_pend')::numeric, 0),
+               (c->>'fecha_vencimiento')::date, c->>'referencia'
+          INTO v_ic_monto, v_ic_fecha, v_ic_periodo, v_ic_mora_pend, v_ic_vence, v_ic_ref
           FROM json_array_elements(v_estado->'cuotas') c
          WHERE (c->>'cuota_id') = (a->>'cuota_id');
         IF NOT FOUND THEN
           RAISE EXCEPTION 'El interés de este préstamo cambió desde que se abrió la pantalla (otro cobro). Vuelva a buscar el cliente. No se grabó nada.';
+        END IF;
+        -- (04/12/2026) La MORA del mes se guarda APARTE: una cuota de registro con la
+        -- fecha del mes, sin capital ni interés y pagada (no mueve el ancla ni es
+        -- deuda). La mora del mes descuenta lo pagado ahí; si se anula, vuelve.
+        v_ic_mora := LEAST(GREATEST(round(COALESCE((a->>'mora')::numeric, 0), 2), 0), v_ic_mora_pend);
+        IF v_ic_mora > 0 THEN
+          INSERT INTO public.prestamo_cuotas
+            (tenant_id, prestamo_id, numero_cuota, fecha_vencimiento,
+             capital, interes, monto_cuota, capital_pagado, interes_pagado, mora_pagada, estado)
+          VALUES (v_tenant, v_ic_prestamo,
+            COALESCE((SELECT MAX(q3.numero_cuota) FROM public.prestamo_cuotas q3
+                       WHERE q3.prestamo_id = v_ic_prestamo), 0) + 1,
+            v_ic_vence, 0, 0, 0, 0, 0, v_ic_mora, 'pagada')
+          RETURNING id INTO v_mora_cuota;
+          INSERT INTO public.prestamo_nota_credito_detalle (tenant_id, nota_id, cuota_id, abono_capital, abono_interes, abono_mora, abono_total)
+          VALUES (v_tenant, v_nota_id, v_mora_cuota, 0, 0, v_ic_mora, v_ic_mora);
+        END IF;
+        -- Sin abono de INTERÉS no se guarda nada más: la cuota de interés mueve el
+        -- ancla y se llevaría los meses más viejos.
+        IF round(COALESCE((a->>'interes')::numeric, 0), 2) <= 0 THEN CONTINUE; END IF;
+        -- Primero la mora del mes: si el interés lo salda, la mora se perdería.
+        IF v_ic_mora < v_ic_mora_pend - 0.01 THEN
+          RAISE EXCEPTION 'Primero la mora del %: quedan % de mora.', v_ic_ref,
+            to_char(v_ic_mora_pend - v_ic_mora, 'FM999,999,990.00');
+        END IF;
+        -- Abono a medias: los meses que vienen detrás se juntan con fecha de hoy y
+        -- su mora acumulada se perdería: tiene que venir en este mismo cobro.
+        IF v_ic_periodo = 'mes'
+           AND round(COALESCE((a->>'interes')::numeric, 0), 2) < round(v_ic_monto, 2) THEN
+          SELECT SUM(l.mp - COALESCE(z.ab, 0)) INTO v_falta_mora_m
+            FROM (SELECT c->>'cuota_id' AS id, COALESCE((c->>'mora_pend')::numeric, 0) AS mp
+                    FROM json_array_elements(v_estado->'cuotas') c
+                   WHERE COALESCE(c->>'es_interes_corriente','false') = 'true'
+                     AND (c->>'prestamo_id')::uuid = v_ic_prestamo
+                     AND (c->>'fecha_vencimiento')::date > v_ic_vence
+                     AND COALESCE((c->>'mora_pend')::numeric, 0) > 0) l
+            LEFT JOIN LATERAL (SELECT SUM(round(COALESCE((x->>'mora')::numeric, 0), 2)) AS ab
+                                 FROM jsonb_array_elements(p_abonos) x WHERE (x->>'cuota_id') = l.id) z ON true
+           WHERE l.mp - COALESCE(z.ab, 0) > 0.01;
+          IF COALESCE(v_falta_mora_m, 0) > 0.01 THEN
+            RAISE EXCEPTION 'Para abonar a medias el %, primero cubra la mora de los meses siguientes: quedan %.',
+              v_ic_ref, to_char(v_falta_mora_m, 'FM999,999,990.00');
+          END IF;
         END IF;
         -- (04/12/2026) Decisión del dueño: un mes abonado A MEDIAS se junta con el
         -- interés que viene detrás (hasta hoy) y se guarda con la fecha del pago,
@@ -882,7 +985,9 @@ BEGIN
 
       ab_cap  := LEAST(round(COALESCE((a->>'capital')::numeric,0),2), GREATEST(q.capital - q.capital_pagado, 0));
       ab_int  := LEAST(round(COALESCE((a->>'interes')::numeric,0),2), GREATEST(q.interes - q.interes_pagado, 0));
-      ab_mora := GREATEST(round(COALESCE((a->>'mora')::numeric,0),2), 0);
+      -- (04/12/2026) La mora de las líneas de interés ya quedó en su cuota de registro.
+      ab_mora := CASE WHEN (a->>'cuota_id') LIKE 'IC-%' THEN 0
+                      ELSE GREATEST(round(COALESCE((a->>'mora')::numeric,0),2), 0) END;
 
       IF (ab_cap + ab_int + ab_mora) > 0 THEN
         INSERT INTO public.prestamo_nota_credito_detalle (tenant_id, nota_id, cuota_id, abono_capital, abono_interes, abono_mora, abono_total)
@@ -1109,7 +1214,10 @@ BEGIN
     -- (get_prestamos_cliente): préstamos a interés mensuales, un mes completo por
     -- línea, fórmula y tasa de las cuotas, apagada con "Genera mora" del cliente.
     SELECT ic.prestamo_id,
-           SUM(round(x.monto * (t.tm * 12.0 / 100.0) * (v_today - x.vence) / 365.0, 2)) AS mora_int
+           SUM(GREATEST(round(x.monto * (t.tm * 12.0 / 100.0) * (v_today - x.vence) / 365.0, 2)
+                        - COALESCE((SELECT SUM(z.mora_pagada) FROM public.prestamo_cuotas z
+                                     WHERE z.tenant_id = v_tenant AND z.prestamo_id = ic.prestamo_id
+                                       AND z.capital = 0 AND z.interes = 0 AND z.fecha_vencimiento = x.vence), 0), 0)) AS mora_int
     FROM ic
     JOIN pf ON pf.id = ic.prestamo_id
     CROSS JOIN LATERAL (SELECT CASE WHEN pf.cli_mora > 0 THEN pf.cli_mora

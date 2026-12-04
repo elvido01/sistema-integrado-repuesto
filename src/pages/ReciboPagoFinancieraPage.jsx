@@ -718,10 +718,12 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
     // (04/12/2026) Regla del dueño: el interés que se rebaja es el MÁS VIEJO.
     // Mora y filas de interés (también el que quedó a medias) van primero, por
     // fecha de vencimiento; el resto, en el orden de siempre.
-    const primero = (r) => (r.esMora || esFilaDeInteres(r) ? 0 : 1);
+    // (04/12/2026) Toda la mora primero (la del interés de un mes se exige antes
+    // de su interés, y un abono a medias exige la de los meses siguientes).
+    const primero = (r) => (r.esMora ? 0 : esFilaDeInteres(r) ? 1 : 2);
     const primeroLoQueSeEvapora = [...filas].sort((a, b) => {
       const g = primero(a) - primero(b);
-      if (g !== 0 || primero(a) === 1) return g;
+      if (g !== 0 || primero(a) === 2) return g;
       return String(a.vence || '').localeCompare(String(b.vence || ''));
     });
     primeroLoQueSeEvapora.forEach((r) => {
