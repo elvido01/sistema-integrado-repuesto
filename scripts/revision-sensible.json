@@ -367,13 +367,13 @@
     "src/pages/InventarioInteligentePage.jsx": "74456a18d2eb82bc",
     "src/pages/ListaChasisPrestamosPage.jsx": "b1b70541508a15c1",
     "src/pages/NominaPage.jsx": "6be48f0f62f10ad9",
-    "src/pages/NotaCreditoFinancieraPage.jsx": "5b0958c46b6abbce",
+    "src/pages/NotaCreditoFinancieraPage.jsx": "60f22f98d7f187ac",
     "src/pages/OrdenCompraPage.jsx": "858956afad6efba2",
     "src/pages/OrdenCompraPage.jsx.bak": "110571cb948515bc",
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
     "src/pages/PagoSuplidoresPage.jsx": "8290321e0af3cc8c",
     "src/pages/ReciboIngresoPage.jsx": "a6cf1133831acff8",
-    "src/pages/ReciboPagoFinancieraPage.jsx": "0ce2478b5da24961",
+    "src/pages/ReciboPagoFinancieraPage.jsx": "76c1da92d6b5c8af",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
     "src/pages/SolicitudesComprasPage.jsx": "c51f59242bbd6afb",
@@ -513,21 +513,9 @@
     "sql/gestion_sin_pagos_terceros.sql": "5fd8ba4e808ed9cf",
     "sql/cxp_mds_029017_pagare5_febrero.sql": "e79bb513d71a9124",
     "sql/cartera_prestamos_a_interes.sql": "e247b0cf72d85f9d",
-    "sql/recibo_interes_por_mes.sql": "f248337415366465"
+    "sql/recibo_interes_por_mes.sql": "644af007d6a4d5a3"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high: 10 hallazgos (turno de otro día pisaba cierres, carrera del resumen, movimientos entre cierre y apertura, config sin cargar el modo, guardia de ventas sin estado, apertura doble, efectivo_en_caja sin fondo, varias vs apertura, parseo del fondo, dirección en primeros pasos) — corregidos y probados en ensayo",
-      "archivos": [
-        "mobile/app/(tabs)/pos.tsx",
-        "mobile/src/components/AbrirCajaModal.tsx",
-        "sql/apertura_caja.sql",
-        "src/components/caja/AbrirCajaModal.jsx",
-        "src/pages/Configuracion/CierreCajaPage.jsx",
-        "src/pages/VentasPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high: 10 hallazgos (data-guia del vendedor en el comprobante, paneles ocultos contaban como visibles, cliente sin selector en PC, guardar dentro de setState, paso fuera de rango, botón tapaba el menú, errores RPC callados, re-render cada 200ms, plataforma NULL, archivos sin guardar) — corregidos; los cambios en ventas/compras son solo marcas data-guia",
@@ -1032,6 +1020,15 @@
       "nota": "code-review high (fecha desde + N DÍAS): sin bloqueantes; 3 nits corregidos; montos e ids iguales, 383 clientes al centavo",
       "archivos": [
         "sql/recibo_interes_por_mes.sql",
+        "src/pages/ReciboPagoFinancieraPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-04",
+      "nota": "code-review high x3 (mora del interés): importantes corregidos (registro por mes, anular no recobra, mora de más se rechaza, NC mora primero); queda documentado: anular un recibo de abono a medias pierde la mora V→P (a favor del cliente); previos sin cambio (mora de cuotas sin tope, concurrencia). 10 casos e2e OK, recibo=cartera al centavo",
+      "archivos": [
+        "sql/recibo_interes_por_mes.sql",
+        "src/pages/NotaCreditoFinancieraPage.jsx",
         "src/pages/ReciboPagoFinancieraPage.jsx"
       ]
     }
