@@ -37,25 +37,29 @@ const diasDesde = (fecha, hasta = hoy()) => {
 };
 
 const cuotaSuperaGracia = (cuota) => {
-  // (04/12/2026) Las líneas del interés por mes no son pagarés: el interés
-  // pendiente ya cuenta uno abajo (cuotaInteresPendiente), como antes.
-  if (cuota?.es_interes_corriente) return false;
   const pendiente = Number(cuota?.pendiente ?? 0) > 0;
+  // (04/12/2026) Préstamo a interés: cada MES vencido con más de 3 días cuenta
+  // como un pago atrasado (como Gestión de Cobro); los días corridos no.
+  if (cuota?.es_interes_corriente) {
+    return cuota?.periodo === 'mes' && pendiente && diasDesde(cuota?.fecha_vencimiento, hoyRD()) > DIAS_GRACIA_PAGO;
+  }
   return pendiente && diasDesde(cuota?.fecha_vencimiento) > DIAS_GRACIA_PAGO;
 };
 
+// La línea >>INTERES<< de los demás préstamos cuenta uno, como siempre.
 const cuotaInteresPendiente = (cuota) => (
-  Boolean(cuota?.es_interes_corriente) && Number(cuota?.pendiente ?? 0) > 0
+  Boolean(cuota?.es_interes_corriente) && !cuota?.periodo && Number(cuota?.pendiente ?? 0) > 0
 );
 
 // (04/12/2026) Fila de SOLO interés: las líneas del interés corriente (una por
 // mes en los préstamos a interés) y el interés que quedó a medias de un abono.
 // Solo cuenta el interés que ya venció: las cuotas de interés programadas a
 // futuro (préstamos viejos a vencimiento) no van primero ni bloquean nada.
-const hoyLocal = () => { const t = new Date(); return new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+// El día de hoy en Santo Domingo, el mismo que usa el servidor.
+function hoyRD() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santo_Domingo' }).format(new Date()); }
 const esFilaDeInteres = (r) => !r.esMora && !r.esCargo
   && (r.esInteresCorriente
-    || (Number(r.interes_pend) > 0 && Number(r.capital_pend) <= 0 && String(r.vence || '') <= hoyLocal()));
+    || (Number(r.interes_pend) > 0 && Number(r.capital_pend) <= 0 && String(r.vence || '') <= hoyRD()));
 
 const estadoPorCuotas = (cuotas = []) => {
   const vencidas = cuotas.filter(cuotaSuperaGracia);

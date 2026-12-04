@@ -39,6 +39,7 @@ DECLARE
   v_genmora  boolean := true;
   v_cli_mora numeric := 0;
   v_emp_mora numeric := 0;
+  v_dias_reales boolean := false;
   v_result   json;
   v_cargos   json;
   v_cargos_pend numeric := 0;
@@ -53,9 +54,10 @@ BEGIN
   v_cli_mora := COALESCE(v_cli_mora, 0);
 
   -- Tasa default de la empresa (fallback cuando cliente y prestamo estan en 0)
-  SELECT COALESCE(mora_pct_default, 0) INTO v_emp_mora
+  SELECT COALESCE(mora_pct_default, 0), COALESCE(interes_dias_reales, false) INTO v_emp_mora, v_dias_reales
   FROM public.config_empresa WHERE tenant_id = v_tenant LIMIT 1;
   v_emp_mora := COALESCE(v_emp_mora, 0);
+  v_dias_reales := COALESCE(v_dias_reales, false);
 
   -- NOTA: aqui se buscaba el ultimo pago del cliente (en CUALQUIER prestamo)
   -- para usarlo de ancla del interes corriente. Por eso un pago a un prestamo
@@ -143,13 +145,17 @@ BEGIN
       MAX(p.tasa_interes) AS tasa,
       -- 30 = mes comercial (prestamos nuevos) · 365 = como siempre (los viejos)
       MAX(COALESCE(p.base_interes_dias, 365)) AS base_dias,
-      COALESCE(p.es_solo_interes, false) AS solo
+      -- (04/12/2026) Líneas por mes: préstamos a interés MENSUALES. Los de otra
+      -- frecuencia siguen con su línea >>INTERES<< (Gestión de Cobro los mide
+      -- con su frecuencia).
+      COALESCE(p.es_solo_interes, false)
+        AND COALESCE(p.frecuencia, 'mensual') NOT IN ('diario', 'semanal', 'quincenal') AS solo
     FROM public.prestamos p
     JOIN public.prestamo_cuotas q ON q.prestamo_id = p.id AND q.tenant_id = v_tenant
     WHERE p.tenant_id = v_tenant
       AND p.cliente_id = p_cliente_id
       AND p.estado = 'activo'
-    GROUP BY p.id, p.numero, p.fecha_inicio, p.es_solo_interes, p.interes_cobrado_hasta
+    GROUP BY p.id, p.numero, p.fecha_inicio, p.es_solo_interes, p.interes_cobrado_hasta, p.frecuencia
   ),
   ic2 AS (
     SELECT
@@ -181,12 +187,19 @@ BEGIN
   -- cuota_id: 'IC-<préstamo>-M<k>' el mes k; 'IC-<préstamo>' los días (como antes).
   -- Financiamiento abierto: el mes k vence ancla + k meses (el ancla es el
   -- último interés cobrado), como Gestión de Cobro.
+  -- Cada mes vale UN MES COMPLETO (round(capital × tasa)), los mismos meses que
+  -- cuenta interes_corriente (age): así un corte el 29/31 no sale prorrateado en
+  -- febrero. Donde la empresa cobra por días reales (SiiF) el mes son sus días.
+  -- El id lleva la FECHA del mes: si otro cobro mueve el ancla mientras la
+  -- pantalla está abierta, el id viejo ya no existe y el cobro se rechaza.
   ic_lineas AS (
     SELECT i.prestamo_id, i.prestamo_numero,
-           'IC-' || i.prestamo_id || '-M' || k AS cuota_id,
+           'IC-' || i.prestamo_id || '-M' || to_char((i.ult_int_venc + make_interval(months => k))::date, 'YYYYMMDD') AS cuota_id,
            (i.ult_int_venc + make_interval(months => k))::date AS vence,
-           public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => k))::date, i.base_dias, v_tenant)
-         - public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => k - 1))::date, i.base_dias, v_tenant) AS monto,
+           CASE WHEN v_dias_reales AND i.base_dias <> 30 THEN
+             public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => k))::date, i.base_dias, v_tenant)
+           - public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => k - 1))::date, i.base_dias, v_tenant)
+           ELSE round(i.cap_base * i.tasa / 100.0, 2) END AS monto,
            'Interés ' || to_char((i.ult_int_venc + make_interval(months => k))::date, 'MM/YYYY') AS referencia,
            'mes'::text AS periodo
       FROM ic3 i
@@ -197,7 +210,9 @@ BEGIN
     SELECT i.prestamo_id, i.prestamo_numero,
            'IC-' || i.prestamo_id,
            v_today,
-           i.int_corr - public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => m.n))::date, i.base_dias, v_tenant),
+           i.int_corr - CASE WHEN v_dias_reales AND i.base_dias <> 30
+                             THEN public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => m.n))::date, i.base_dias, v_tenant)
+                             ELSE m.n * round(i.cap_base * i.tasa / 100.0, 2) END,
            'Días corridos ' || to_char((i.ult_int_venc + make_interval(months => m.n + 1))::date, 'MM/YYYY'),
            'dias'::text
       FROM ic3 i
@@ -361,7 +376,14 @@ BEGIN
                     WHERE q4.tenant_id = v_tenant AND q4.id::text = (x->>'cuota_id'))
         END AS prestamo_id,
         round(COALESCE((x->>'capital')::numeric, 0), 2) AS cap,
-        round(COALESCE((x->>'interes')::numeric, 0), 2) AS abo_int,
+        -- (04/12/2026) Solo el interés abonado a líneas de interés (las del
+        -- corriente y las cuotas de solo interés): el de un pagaré normal no paga
+        -- el interés que se debe aparte.
+        CASE WHEN (x->>'cuota_id') LIKE 'IC-%'
+               OR EXISTS (SELECT 1 FROM json_array_elements(v_estado->'cuotas') c5
+                           WHERE (c5->>'cuota_id') = (x->>'cuota_id')
+                             AND COALESCE((c5->>'capital_pend')::numeric, 0) <= 0)
+             THEN round(COALESCE((x->>'interes')::numeric, 0), 2) ELSE 0 END AS abo_int,
         round(COALESCE((x->>'mora')::numeric,    0), 2) AS abo_mora
       FROM jsonb_array_elements(p_abonos) x
     ),
@@ -495,8 +517,8 @@ BEGIN
           SELECT t.nombre INTO v_otra FROM public.prestamos p JOIN public.tenants t ON t.id = p.tenant_id WHERE p.id = v_ic_prestamo;
           RAISE EXCEPTION 'Este préstamo es de %: cambia a esa empresa para cobrarlo.', COALESCE(v_otra, 'otra empresa');
         END IF;
-        -- El mes se guarda con SU fecha de vencimiento (lo que falte de un abono
-        -- parcial queda con la fecha de su mes); los días corridos, con la del recibo.
+        -- El mes pagado completo se guarda con SU fecha de vencimiento; el abonado a
+        -- medias y los días corridos, con la fecha de hoy (ver abajo).
         -- Sin abono de INTERÉS no se guarda nada: la cuota guardada mueve el
         -- ancla y se llevaría los meses más viejos (una línea de interés no
         -- tiene capital ni mora que abonar).
@@ -509,6 +531,9 @@ BEGIN
           INTO v_ic_monto, v_ic_fecha, v_ic_periodo
           FROM json_array_elements(v_estado->'cuotas') c
          WHERE (c->>'cuota_id') = (a->>'cuota_id');
+        IF NOT FOUND THEN
+          RAISE EXCEPTION 'El interés de este préstamo cambió desde que se abrió la pantalla (otro cobro). Vuelva a buscar el cliente. No se grabó nada.';
+        END IF;
         -- (04/12/2026) Decisión del dueño: un mes abonado A MEDIAS se junta con el
         -- interés que viene detrás (hasta hoy) y se guarda con la fecha del pago,
         -- como siempre. Lo que falta queda con esa fecha y los días corridos no
@@ -787,6 +812,9 @@ BEGIN
           INTO v_ic_monto, v_ic_fecha, v_ic_periodo
           FROM json_array_elements(v_estado->'cuotas') c
          WHERE (c->>'cuota_id') = (a->>'cuota_id');
+        IF NOT FOUND THEN
+          RAISE EXCEPTION 'El interés de este préstamo cambió desde que se abrió la pantalla (otro cobro). Vuelva a buscar el cliente. No se grabó nada.';
+        END IF;
         -- (04/12/2026) Decisión del dueño: un mes abonado A MEDIAS se junta con el
         -- interés que viene detrás (hasta hoy) y se guarda con la fecha del pago,
         -- como siempre. Lo que falta queda con esa fecha y los días corridos no
