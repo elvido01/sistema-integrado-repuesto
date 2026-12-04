@@ -37,6 +37,9 @@ const diasDesde = (fecha, hasta = hoy()) => {
 };
 
 const cuotaSuperaGracia = (cuota) => {
+  // (04/12/2026) Las líneas del interés por mes no son pagarés: el interés
+  // pendiente ya cuenta uno abajo (cuotaInteresPendiente), como antes.
+  if (cuota?.es_interes_corriente) return false;
   const pendiente = Number(cuota?.pendiente ?? 0) > 0;
   return pendiente && diasDesde(cuota?.fecha_vencimiento) > DIAS_GRACIA_PAGO;
 };
@@ -44,6 +47,11 @@ const cuotaSuperaGracia = (cuota) => {
 const cuotaInteresPendiente = (cuota) => (
   Boolean(cuota?.es_interes_corriente) && Number(cuota?.pendiente ?? 0) > 0
 );
+
+// (04/12/2026) Fila de SOLO interés: las líneas del interés corriente (una por
+// mes en los préstamos a interés) y el interés que quedó a medias de un abono.
+const esFilaDeInteres = (r) => !r.esMora && !r.esCargo
+  && (r.esInteresCorriente || (Number(r.interes_pend) > 0 && Number(r.capital_pend) <= 0));
 
 const estadoPorCuotas = (cuotas = []) => {
   const vencidas = cuotas.filter(cuotaSuperaGracia);
@@ -644,6 +652,14 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
   // 001/012... que el servidor rechazaba por tener ese interés sin cobrar.
   // La pantalla y la base decían lo contrario y el cobro quedaba trancado.
   const pagareAnteriorAbierto = (r, mapa) => {
+    // (04/12/2026) Interés: no se abona uno si queda otro MÁS VIEJO del mismo
+    // préstamo con saldo (el servidor lo rechaza igual).
+    if (esFilaDeInteres(r)) {
+      const viejo = filas.find((p) => p !== r && esFilaDeInteres(p) && p.origen === r.origen
+        && String(p.vence || '') < String(r.vence || '')
+        && round2(p.pendiente - (Number(mapa[p.key]) || 0)) > 0.005);
+      return viejo || null;
+    }
     if (r.esCargo || r.esMora || r.esInteresCorriente) return null;
     const i = filas.indexOf(r);
     for (let j = 0; j < i; j++) {
@@ -663,7 +679,7 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
       if (previo) {
         toast({
           variant: 'destructive',
-          title: 'Hay un pagaré anterior sin pagar',
+          title: esFilaDeInteres(r) ? 'Primero el interés más viejo' : 'Hay un pagaré anterior sin pagar',
           description: `Antes del ${r.referencia || 'este'} hay que cubrir el ${previo.referencia}, que vence el ${formatFechaDMY(previo.vence)}.`,
         });
         return;
@@ -688,9 +704,15 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
     // el >>INTERES<< para el final (va al pie de la tabla) y el F10 rebotaba
     // con "quedan X de interés corriente sin cobrar". El sort es estable:
     // dentro de cada grupo el orden de siempre, la más vieja primero.
-    const primeroLoQueSeEvapora = [...filas].sort(
-      (a, b) => (a.esMora || a.esInteresCorriente ? 0 : 1) - (b.esMora || b.esInteresCorriente ? 0 : 1)
-    );
+    // (04/12/2026) Regla del dueño: el interés que se rebaja es el MÁS VIEJO.
+    // Mora y filas de interés (también el que quedó a medias) van primero, por
+    // fecha de vencimiento; el resto, en el orden de siempre.
+    const primero = (r) => (r.esMora || esFilaDeInteres(r) ? 0 : 1);
+    const primeroLoQueSeEvapora = [...filas].sort((a, b) => {
+      const g = primero(a) - primero(b);
+      if (g !== 0 || primero(a) === 1) return g;
+      return String(a.vence || '').localeCompare(String(b.vence || ''));
+    });
     primeroLoQueSeEvapora.forEach((r) => {
       const ab = Math.min(rest, r.pendiente);
       if (ab > 0) next[r.key] = round2(ab);

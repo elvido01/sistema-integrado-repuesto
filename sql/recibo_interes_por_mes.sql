@@ -1,0 +1,812 @@
+-- =====================================================================
+-- RECIBO: UN INTERÉS POR MES, EL MÁS VIEJO PRIMERO (04/12/2026)
+-- =====================================================================
+-- El dueño (PT-0000021, Manuel, corte los 29): el recibo juntaba en una línea
+-- ">>INTERES<<" de hoy los 6,350 de noviembre (vencidos el 29/11) y los 5 días
+-- de diciembre. "Debería estar un mes de 6,350 y otra línea con el interés de
+-- los 5 días que sigue acumulándose hasta la fecha de corte."
+-- Regla del dueño: la compañía decide cuánto recibe; el abono NO va al capital
+-- con interés pendiente, y el interés que se rebaja es el MÁS VIEJO.
+--   1. get_prestamos_cliente: en los préstamos a interés, una línea por mes con
+--      su fecha + los días corridos. Suma idéntica a la de antes.
+--   2. registrar_pago_prestamo y registrar_nota_credito_prestamo: cada mes se
+--      guarda con SU fecha (un abono parcial deja lo que falta con la fecha de su
+--      mes). El pago exige el interés más viejo primero y no deja abonar capital
+--      mientras quede interés vencido (antes solo miraba el de hoy).
+-- Sin mora nueva: el interés no materializado sigue sin mora, como antes.
+-- Tomado de prod (las tres funciones).
+-- =====================================================================
+
+CREATE OR REPLACE FUNCTION public.get_prestamos_cliente(p_cliente_id uuid)
+ RETURNS json
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_tenant   uuid := public.get_user_tenant();
+  v_today    date := (now() AT TIME ZONE 'America/Santo_Domingo')::date;
+  v_genmora  boolean := true;
+  v_cli_mora numeric := 0;
+  v_emp_mora numeric := 0;
+  v_result   json;
+  v_cargos   json;
+  v_cargos_pend numeric := 0;
+BEGIN
+  IF v_tenant IS NULL THEN RAISE EXCEPTION 'No se pudo determinar el tenant'; END IF;
+
+  -- La mora se rige por el CLIENTE (cotejo + tasa) en tiempo real.
+  SELECT COALESCE(generar_mora, true), COALESCE(mora_pct, 0)
+    INTO v_genmora, v_cli_mora
+  FROM public.clientes WHERE id = p_cliente_id AND tenant_id = v_tenant;
+  v_genmora  := COALESCE(v_genmora, true);
+  v_cli_mora := COALESCE(v_cli_mora, 0);
+
+  -- Tasa default de la empresa (fallback cuando cliente y prestamo estan en 0)
+  SELECT COALESCE(mora_pct_default, 0) INTO v_emp_mora
+  FROM public.config_empresa WHERE tenant_id = v_tenant LIMIT 1;
+  v_emp_mora := COALESCE(v_emp_mora, 0);
+
+  -- NOTA: aqui se buscaba el ultimo pago del cliente (en CUALQUIER prestamo)
+  -- para usarlo de ancla del interes corriente. Por eso un pago a un prestamo
+  -- borraba el interes de otro. Ya no se consulta: el ancla es
+  -- prestamos.interes_cobrado_hasta, que solo avanza cuando el interes se
+  -- cobra o se rebaja por nota de credito. Esta funcion ya no lee la tabla de
+  -- pagos, y la verificacion del final lo comprueba.
+
+  -- Cargos manuales pendientes (Otras Transacciones)
+  SELECT
+    COALESCE(json_agg(json_build_object(
+      'cargo_id',    id,
+      'numero',      numero,
+      'prestamo_id', prestamo_id,
+      'fecha',       fecha,
+      'creado',      created_at::date,
+      'tipo',        tipo,
+      'concepto',    concepto,
+      'descripcion', descripcion,
+      'monto',       monto,
+      'pagado',      monto_pagado,
+      'pendiente',   GREATEST(monto - monto_pagado, 0)
+    ) ORDER BY fecha, numero), '[]'::json),
+    COALESCE(SUM(GREATEST(monto - monto_pagado, 0)), 0)
+  INTO v_cargos, v_cargos_pend
+  FROM public.prestamo_cargos
+  WHERE tenant_id = v_tenant
+    AND cliente_id = p_cliente_id
+    AND COALESCE(anulado, false) = false
+    AND estado <> 'pagado'
+    AND GREATEST(monto - monto_pagado, 0) > 0;
+
+  WITH cu AS (
+    SELECT
+      q.id, q.prestamo_id, p.numero AS prestamo_numero, q.numero_cuota, p.plazo_cuotas,
+      p.fecha_inicio,
+      q.fecha_vencimiento,
+      q.capital, q.interes, q.monto_cuota,
+      q.capital_pagado, q.interes_pagado, q.mora_pagada,
+      GREATEST(q.capital - q.capital_pagado, 0) AS capital_pend,
+      -- El interes que quedo a medias en una cuota materializada sigue vivo
+      -- aqui, con SU fecha. Es la regla: abonar 600 de 700 deja 100 pendientes.
+      GREATEST(q.interes - q.interes_pagado, 0) AS interes_pend,
+      GREATEST(0, (v_today - q.fecha_vencimiento))::int AS dias_atraso,
+      CASE WHEN v_cli_mora > 0 THEN v_cli_mora
+           WHEN COALESCE(p.mora_pct, 0) > 0 THEN p.mora_pct
+           ELSE v_emp_mora END AS tasa_mora
+    FROM public.prestamo_cuotas q
+    JOIN public.prestamos p ON p.id = q.prestamo_id AND p.tenant_id = v_tenant
+    WHERE q.tenant_id = v_tenant
+      AND p.cliente_id = p_cliente_id
+      AND p.estado = 'activo'
+      AND COALESCE(q.estado, 'pendiente') <> 'pagada'
+  ),
+  cu2 AS (
+    SELECT *,
+      CASE WHEN v_genmora THEN
+        GREATEST(
+          round((capital_pend + interes_pend) * (tasa_mora * 12.0 / 100.0)
+                * dias_atraso / 365.0, 2) - mora_pagada,
+          0
+        )
+      ELSE 0 END AS mora_pend
+    FROM cu
+  ),
+  ic AS (
+    SELECT
+      p.id AS prestamo_id, p.numero AS prestamo_numero, p.fecha_inicio,
+      SUM(GREATEST(q.capital - q.capital_pagado, 0)) AS cap_base,
+      -- El ancla es la MAS RECIENTE entre el interes ya materializado (lo cobro
+      -- un recibo o lo rebajo una NC) y la fecha hasta donde esta cobrado.
+      -- GREATEST y no COALESCE a proposito: si algun dia se REPONE un interes
+      -- viejo como cuota (para devolver lo que se esfumo antes del arreglo),
+      -- esa cuota lleva la fecha del dia en que se perdio. Con COALESCE esa
+      -- fecha vieja ganaria, el reloj retrocederia y se le cobraria al cliente
+      -- otra vez el tramo que se decidio congelar. GREATEST lo impide: la
+      -- cuota repuesta se cobra, pero no reabre el pasado.
+      -- (GREATEST ignora los NULL; devuelve NULL solo si todos lo son.)
+      CASE WHEN p.es_solo_interes
+           THEN GREATEST(MAX(q.fecha_vencimiento) FILTER (WHERE q.interes > 0),
+                         COALESCE(p.interes_cobrado_hasta, p.fecha_inicio),
+                         p.fecha_inicio)
+           ELSE MAX(q.fecha_vencimiento) FILTER (WHERE q.interes > 0)
+      END AS ult_int_venc,
+      MAX(p.tasa_interes) AS tasa,
+      -- 30 = mes comercial (prestamos nuevos) · 365 = como siempre (los viejos)
+      MAX(COALESCE(p.base_interes_dias, 365)) AS base_dias,
+      COALESCE(p.es_solo_interes, false) AS solo
+    FROM public.prestamos p
+    JOIN public.prestamo_cuotas q ON q.prestamo_id = p.id AND q.tenant_id = v_tenant
+    WHERE p.tenant_id = v_tenant
+      AND p.cliente_id = p_cliente_id
+      AND p.estado = 'activo'
+    GROUP BY p.id, p.numero, p.fecha_inicio, p.es_solo_interes, p.interes_cobrado_hasta
+  ),
+  ic2 AS (
+    SELECT
+      prestamo_id, prestamo_numero, fecha_inicio, cap_base, ult_int_venc, tasa, base_dias, solo,
+      (date_part('year',  age(v_today, ult_int_venc)) * 12
+       + date_part('month', age(v_today, ult_int_venc)))::int AS n_meses
+    FROM ic
+    WHERE ult_int_venc IS NOT NULL
+      AND cap_base > 0
+      AND ult_int_venc < v_today
+  ),
+  ic3 AS (
+    SELECT
+      prestamo_id, prestamo_numero, fecha_inicio, cap_base, ult_int_venc, n_meses, tasa, base_dias, solo,
+      (v_today - (ult_int_venc + make_interval(months => n_meses))::date) AS dias_part,
+      -- meses cumplidos a tasa completa + los dias sueltos prorrateados
+      -- segun la base del prestamo (30 dias comerciales o 365/12).
+      public.interes_corriente(cap_base, tasa, ult_int_venc, v_today, base_dias, v_tenant) AS int_corr
+    FROM ic2
+  ),
+  -- (04/12/2026) El dueño: "debería estar un mes de 6,350 y otra línea con el
+  -- interés de los 5 días que sigue acumulándose diariamente hasta llegar a la
+  -- fecha de corte" (PT-0000021, corte el 29). En los préstamos a interés el
+  -- interés corriente sale UNA LÍNEA POR MES, con su fecha de vencimiento, más
+  -- los días corridos del mes en curso. Cada línea es la diferencia del
+  -- interés acumulado entre dos cortes, así que la suma es EXACTAMENTE el
+  -- int_corr de siempre (no cambia lo que se cobra). Los demás préstamos
+  -- siguen con su línea >>INTERES<< de siempre.
+  -- cuota_id: 'IC-<préstamo>-M<k>' el mes k; 'IC-<préstamo>' los días (como antes).
+  ic_lineas AS (
+    SELECT i.prestamo_id, i.prestamo_numero,
+           'IC-' || i.prestamo_id || '-M' || k AS cuota_id,
+           (i.ult_int_venc + make_interval(months => k))::date AS vence,
+           public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => k))::date, i.base_dias, v_tenant)
+         - public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => k - 1))::date, i.base_dias, v_tenant) AS monto,
+           'Interés ' || to_char((i.ult_int_venc + make_interval(months => k))::date, 'MM/YYYY') AS referencia,
+           'mes'::text AS periodo
+      FROM ic3 i
+      CROSS JOIN LATERAL generate_series(1, GREATEST(i.n_meses, 0)) k
+     WHERE i.solo
+       AND (i.ult_int_venc + make_interval(months => k))::date <= v_today
+    UNION ALL
+    SELECT i.prestamo_id, i.prestamo_numero,
+           'IC-' || i.prestamo_id,
+           v_today,
+           i.int_corr - public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => m.n))::date, i.base_dias, v_tenant),
+           'Días corridos ' || to_char((i.ult_int_venc + make_interval(months => m.n + 1))::date, 'MM/YYYY'),
+           'dias'::text
+      FROM ic3 i
+      CROSS JOIN LATERAL (
+        -- meses ya cerrados (los de arriba): los que vencen hoy o antes
+        SELECT count(*)::int AS n FROM generate_series(1, GREATEST(i.n_meses, 0)) k
+         WHERE (i.ult_int_venc + make_interval(months => k))::date <= v_today
+      ) m
+     WHERE i.solo
+    UNION ALL
+    SELECT prestamo_id, prestamo_numero, 'IC-' || prestamo_id, v_today, int_corr, '>>INTERES<<', NULL::text
+      FROM ic3
+     WHERE NOT solo
+  ),
+  filas AS (
+    SELECT
+      fecha_vencimiento AS sort_d, 0 AS sort_t,
+      capital_pend, interes_pend, mora_pend,
+      json_build_object(
+        'cuota_id', id,
+        'prestamo_id', prestamo_id,
+        'prestamo_numero', prestamo_numero,
+        'referencia', lpad(numero_cuota::text, 3, '0') || '/' || lpad(plazo_cuotas::text, 3, '0'),
+        'fecha', CASE WHEN capital > 0 THEN fecha_inicio ELSE fecha_vencimiento END,
+        'fecha_vencimiento', fecha_vencimiento,
+        'monto_cuota', monto_cuota,
+        'capital_pend', capital_pend,
+        'interes_pend', interes_pend,
+        'mora_pend', mora_pend,
+        'pendiente', capital_pend + interes_pend + mora_pend,
+        'vencida', fecha_vencimiento < v_today,
+        'es_interes_corriente', false
+      ) AS line
+    FROM cu2
+    UNION ALL
+    SELECT
+      vence AS sort_d, 1 AS sort_t,
+      0::numeric, monto, 0::numeric,
+      json_build_object(
+        'cuota_id', cuota_id,
+        'prestamo_id', prestamo_id,
+        'prestamo_numero', prestamo_numero,
+        'referencia', referencia,
+        'fecha', vence,
+        'fecha_vencimiento', vence,
+        'monto_cuota', monto,
+        'capital_pend', 0,
+        'interes_pend', monto,
+        'mora_pend', 0,
+        'pendiente', monto,
+        'vencida', vence < v_today,
+        'es_interes_corriente', true,
+        'periodo', periodo
+      ) AS line
+    FROM ic_lineas
+    WHERE monto > 0
+  )
+  SELECT json_build_object(
+    'capital_pendiente',    COALESCE(SUM(capital_pend), 0),
+    'intereses_pendientes', COALESCE(SUM(interes_pend), 0),
+    'mora_pendiente',       COALESCE(SUM(mora_pend), 0),
+    'cargos_pendientes',    v_cargos_pend,
+    'balance_total',        COALESCE(SUM(capital_pend + interes_pend + mora_pend), 0) + v_cargos_pend,
+    'cargos',               v_cargos,
+    'cuotas',               COALESCE(json_agg(line ORDER BY sort_d, sort_t), '[]'::json)
+  ) INTO v_result
+  FROM filas;
+
+  RETURN v_result;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.registrar_pago_prestamo(p_cliente_id uuid, p_monto numeric, p_fecha date DEFAULT NULL::date, p_cobrador text DEFAULT NULL::text, p_forma_pago text DEFAULT 'Efectivo'::text, p_cuenta text DEFAULT NULL::text, p_banco text DEFAULT NULL::text, p_comentarios text DEFAULT NULL::text, p_prestamo_id uuid DEFAULT NULL::uuid, p_abonos jsonb DEFAULT NULL::jsonb, p_cargos jsonb DEFAULT NULL::jsonb)
+ RETURNS json
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_tenant   uuid := public.get_user_tenant();
+  v_asof     date;
+  v_restante numeric;
+  v_total    numeric := round(COALESCE(p_monto,0), 2);
+  v_bal_ant  numeric;
+  v_bal_act  numeric;
+  v_pago_id  uuid;
+  v_numero   text;
+  v_seq      int;
+  v_estado   json;
+  rec        record;
+  a          jsonb;
+  q          record;
+  ab_mora    numeric;
+  ab_int     numeric;
+  ab_cap     numeric;
+  cg         record;
+  ab_cargo   numeric;
+  v_ic_prestamo uuid;
+  v_ic_monto    numeric;
+  -- para la regla: cuanto se abona de cada cosa y cuanto queda pendiente
+  v_ab_cap   numeric;
+  v_ab_int   numeric;
+  v_ab_mora  numeric;
+  v_int_pend numeric;
+  v_mor_pend numeric;
+  v_falta_int  numeric;
+  v_falta_mora numeric;
+  v_bloq_numero text;
+  v_bloq_ref    text;
+  v_bloq_fecha  text;
+  v_ic_fecha    date;
+  v_otra     text;
+  v_aplicado int := 0;
+BEGIN
+  IF v_tenant IS NULL THEN RAISE EXCEPTION 'No se pudo determinar el tenant'; END IF;
+  IF p_cliente_id IS NULL THEN RAISE EXCEPTION 'cliente_id es requerido'; END IF;
+  IF v_total <= 0 THEN RAISE EXCEPTION 'El monto a pagar debe ser mayor que cero'; END IF;
+
+  v_asof := COALESCE(p_fecha, (now() AT TIME ZONE 'America/Santo_Domingo')::date);
+
+  -- (25/11/2026) BLINDAJE: un préstamo se cobra en SU empresa.
+  IF p_prestamo_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.prestamos WHERE id = p_prestamo_id AND tenant_id = v_tenant) THEN
+    SELECT t.nombre INTO v_otra FROM public.prestamos p JOIN public.tenants t ON t.id = p.tenant_id WHERE p.id = p_prestamo_id;
+    RAISE EXCEPTION 'Este préstamo es de %: cambia a esa empresa para cobrarlo.', COALESCE(v_otra, 'otra empresa');
+  END IF;
+
+  v_estado := public.get_prestamos_cliente(p_cliente_id);
+  v_bal_ant := COALESCE((v_estado->>'balance_total')::numeric, 0);
+
+  -- ===================================================================
+  -- REGLA: primero la mora y el interes, despues el capital
+  -- ---------------------------------------------------------------
+  -- Se valida ANTES de grabar nada. El camino de distribucion automatica
+  -- no necesita este control: el ya reparte en ese orden.
+  -- ===================================================================
+  IF p_abonos IS NOT NULL AND jsonb_array_length(p_abonos) > 0 THEN
+    -- >>> LA REGLA ES POR PRESTAMO, NO POR CLIENTE <<<
+    -- (2026-08-18) ANDRES CARPIO no pudo pagar 700 de su PT-0026583. El
+    -- sistema le exigia cobrar antes 124.51 de interes corriente... que eran
+    -- de OTRO prestamo suyo, el PT-0026375 (12,624.07 al 5%, seis dias desde
+    -- el 12/08). Los pagos son POR CLIENTE, y esta validacion heredo esa
+    -- forma: sumaba los dos prestamos en un solo monton, asi que el interes
+    -- de uno bloqueaba el capital del otro.
+    --
+    -- El interes de un prestamo no tiene nada que ver con el capital de otro.
+    -- Se valida prestamo por prestamo: el que recibe abono a capital tiene
+    -- que llevar cubiertos SU interes corriente y SU mora.
+    --
+    -- Y el mensaje dice CUAL prestamo. Con dos en la misma pantalla, leer
+    -- "quedan 124.51" sin saber de cual no le sirve a nadie en la caja.
+    WITH ab AS (
+      SELECT
+        CASE WHEN (x->>'cuota_id') LIKE 'IC-%'
+             THEN substring(x->>'cuota_id' from 4 for 36)::uuid
+             -- id::text a proposito: comparar sin castear evita que un
+             -- cuota_id que no sea uuid reviente la validacion entera.
+             ELSE (SELECT q4.prestamo_id FROM public.prestamo_cuotas q4
+                    WHERE q4.tenant_id = v_tenant AND q4.id::text = (x->>'cuota_id'))
+        END AS prestamo_id,
+        round(COALESCE((x->>'capital')::numeric, 0), 2) AS cap,
+        round(COALESCE((x->>'interes')::numeric, 0), 2) AS abo_int,
+        round(COALESCE((x->>'mora')::numeric,    0), 2) AS abo_mora
+      FROM jsonb_array_elements(p_abonos) x
+    ),
+    ab_p AS (
+      SELECT prestamo_id, SUM(cap) AS cap, SUM(abo_int) AS abo_int, SUM(abo_mora) AS abo_mora
+      FROM ab WHERE prestamo_id IS NOT NULL GROUP BY prestamo_id
+    ),
+    pend_p AS (
+      -- Lo que se evapora, por prestamo: el interes corriente (las filas
+      -- >>INTERES<<) y la mora. El interes de la tabla de amortizacion NO
+      -- entra: ese esta guardado y no desaparece al bajar el capital.
+      SELECT (c->>'prestamo_id')::uuid AS prestamo_id,
+             MAX(c->>'prestamo_numero') AS numero,
+             -- (04/12/2026) Todo el interés que ya se debe: el corriente (sus
+             -- líneas por mes), el que quedó a medias de un abono anterior
+             -- (cuota de solo interés). Las cuotas con capital no entran: pagar una
+             -- cuota completa con otra vencida sigue permitido. Antes solo
+             -- el corriente: con 2,408.33 de interés viejo pendiente, dejaba
+             -- abonar al capital.
+             SUM(CASE WHEN COALESCE(c->>'es_interes_corriente','false') = 'true'
+                        OR (COALESCE((c->>'capital_pend')::numeric, 0) <= 0)
+                      THEN COALESCE((c->>'interes_pend')::numeric, 0) ELSE 0 END) AS int_corr,
+             SUM(COALESCE((c->>'mora_pend')::numeric, 0)) AS mora
+      FROM json_array_elements(v_estado->'cuotas') c
+      WHERE (c->>'prestamo_id') IS NOT NULL
+      GROUP BY (c->>'prestamo_id')::uuid
+    )
+    SELECT COALESCE(pp.numero, 'ese prestamo'),
+           round(COALESCE(pp.int_corr, 0) - a.abo_int,  2),
+           round(COALESCE(pp.mora,     0) - a.abo_mora, 2)
+      INTO v_bloq_numero, v_falta_int, v_falta_mora
+    FROM ab_p a
+    LEFT JOIN pend_p pp ON pp.prestamo_id = a.prestamo_id
+    WHERE a.cap > 0
+      AND (round(COALESCE(pp.int_corr, 0) - a.abo_int,  2) > 0.01
+        OR round(COALESCE(pp.mora,     0) - a.abo_mora, 2) > 0.01)
+    ORDER BY 2 DESC, 3 DESC
+    LIMIT 1;
+
+    IF v_bloq_numero IS NOT NULL THEN
+      RAISE EXCEPTION
+        'No se puede abonar al capital del %: quedan % de interes y % de mora sin cobrar EN ESE prestamo. Cobrelos primero.',
+        v_bloq_numero,
+        to_char(GREATEST(v_falta_int,  0), 'FM999,999,990.00'),
+        to_char(GREATEST(v_falta_mora, 0), 'FM999,999,990.00');
+    END IF;
+
+    -- (04/12/2026) EL INTERÉS MÁS VIEJO PRIMERO. Entre las líneas de solo interés
+    -- de un préstamo (las del interés corriente y las que quedaron a medias), no
+    -- se abona una mientras quede saldo en otra más vieja del mismo préstamo.
+    WITH li AS (
+      SELECT c->>'cuota_id' AS cuota_id, (c->>'prestamo_id')::uuid AS prestamo_id,
+             c->>'prestamo_numero' AS numero, c->>'referencia' AS referencia,
+             (c->>'fecha_vencimiento')::date AS vence, o AS orden,
+             COALESCE((c->>'interes_pend')::numeric, 0) AS pend
+        FROM json_array_elements(v_estado->'cuotas') WITH ORDINALITY AS e(c, o)
+       WHERE (c->>'prestamo_id') IS NOT NULL
+         AND COALESCE((c->>'interes_pend')::numeric, 0) > 0
+         AND (COALESCE(c->>'es_interes_corriente','false') = 'true'
+              OR COALESCE((c->>'capital_pend')::numeric, 0) <= 0)
+    ),
+    ab_i AS (
+      SELECT x->>'cuota_id' AS cuota_id, SUM(round(COALESCE((x->>'interes')::numeric, 0), 2)) AS ab
+        FROM jsonb_array_elements(p_abonos) x GROUP BY 1
+    )
+    SELECT n.numero, v.referencia, to_char(v.vence, 'DD/MM/YYYY'), round(v.pend - COALESCE(av.ab, 0), 2)
+      INTO v_bloq_numero, v_bloq_ref, v_bloq_fecha, v_falta_int
+      FROM li n
+      JOIN ab_i an ON an.cuota_id = n.cuota_id AND an.ab > 0
+      JOIN li v ON v.prestamo_id = n.prestamo_id AND v.orden < n.orden
+      LEFT JOIN ab_i av ON av.cuota_id = v.cuota_id
+     WHERE round(v.pend - COALESCE(av.ab, 0), 2) > 0.01
+     ORDER BY v.orden
+     LIMIT 1;
+
+    IF v_bloq_ref IS NOT NULL THEN
+      RAISE EXCEPTION 'Primero el interes mas viejo del %: quedan % del % (vence %).',
+        v_bloq_numero, to_char(v_falta_int, 'FM999,999,990.00'), v_bloq_ref, v_bloq_fecha;
+    END IF;
+  END IF;
+
+  -- (02/11/2026) Un solo contador para el pago y su recibo de ingreso: el
+  -- número sigue al MAYOR de los dos, así el recibo RI-<número del pago>
+  -- nunca repite uno que ya existe (antes: 0148837 <-> RI-148844).
+  v_numero := public._siguiente_numero_pago(v_tenant);
+
+  INSERT INTO public.prestamo_pagos (
+    tenant_id, numero, cliente_id, fecha, cobrador, forma_pago, cuenta_numero, banco,
+    total_pagado, balance_anterior, balance_actual, comentarios
+  ) VALUES (
+    v_tenant, v_numero, p_cliente_id, v_asof, p_cobrador,
+    COALESCE(p_forma_pago,'Efectivo'), p_cuenta, p_banco, v_total, v_bal_ant, 0, p_comentarios
+  ) RETURNING id INTO v_pago_id;
+
+  -- ====== Abonos a cargos manuales (Otras Transacciones) ======
+  IF p_cargos IS NOT NULL AND jsonb_array_length(p_cargos) > 0 THEN
+    FOR a IN SELECT * FROM jsonb_array_elements(p_cargos) LOOP
+      SELECT * INTO cg FROM public.prestamo_cargos
+        WHERE id = (a->>'cargo_id')::uuid AND tenant_id = v_tenant
+          AND COALESCE(anulado,false) = false;
+      IF NOT FOUND THEN
+        SELECT t.nombre INTO v_otra FROM public.prestamo_cargos c JOIN public.tenants t ON t.id = c.tenant_id
+         WHERE c.id::text = (a->>'cargo_id') AND c.tenant_id <> v_tenant;
+        IF v_otra IS NOT NULL THEN RAISE EXCEPTION 'Este cargo es de %: cambia a esa empresa para cobrarlo.', v_otra; END IF;
+        CONTINUE;
+      END IF;
+      ab_cargo := LEAST(round(COALESCE((a->>'monto')::numeric,0),2), GREATEST(cg.monto - cg.monto_pagado, 0));
+      IF ab_cargo > 0 THEN
+        v_aplicado := v_aplicado + 1;
+        UPDATE public.prestamo_cargos
+           SET monto_pagado = monto_pagado + ab_cargo,
+               estado = CASE WHEN (monto_pagado + ab_cargo) >= monto THEN 'pagado' ELSE 'parcial' END
+         WHERE id = cg.id AND tenant_id = v_tenant;
+      END IF;
+    END LOOP;
+  END IF;
+
+  IF p_abonos IS NOT NULL AND jsonb_array_length(p_abonos) > 0 THEN
+    -- ====== Abonos exactos por cuota (marcados/editados en cada fila) ======
+    FOR a IN SELECT * FROM jsonb_array_elements(p_abonos) LOOP
+
+      IF (a->>'cuota_id') LIKE 'IC-%' THEN
+        -- Interés corriente (fila virtual >>INTERES<<): materializarlo como
+        -- cuota real con el MISMO monto que mostró la pantalla y abonar ahí.
+        v_ic_prestamo := substring(a->>'cuota_id' from 4 for 36)::uuid;
+        IF NOT EXISTS (SELECT 1 FROM public.prestamos WHERE id = v_ic_prestamo AND tenant_id = v_tenant) THEN
+          SELECT t.nombre INTO v_otra FROM public.prestamos p JOIN public.tenants t ON t.id = p.tenant_id WHERE p.id = v_ic_prestamo;
+          RAISE EXCEPTION 'Este préstamo es de %: cambia a esa empresa para cobrarlo.', COALESCE(v_otra, 'otra empresa');
+        END IF;
+        -- El mes se guarda con SU fecha de vencimiento (lo que falte de un abono
+        -- parcial queda con la fecha de su mes); los días corridos, con la del recibo.
+        SELECT (c->>'interes_pend')::numeric,
+               CASE WHEN c->>'periodo' = 'mes' THEN (c->>'fecha_vencimiento')::date ELSE v_asof END
+          INTO v_ic_monto, v_ic_fecha
+          FROM json_array_elements(v_estado->'cuotas') c
+         WHERE (c->>'cuota_id') = (a->>'cuota_id');
+        IF v_ic_monto IS NULL OR v_ic_monto <= 0 THEN CONTINUE; END IF;
+
+        INSERT INTO public.prestamo_cuotas
+          (tenant_id, prestamo_id, numero_cuota, fecha_vencimiento,
+           capital, interes, monto_cuota, capital_pagado, interes_pagado, mora_pagada, estado)
+        VALUES (
+          v_tenant, v_ic_prestamo,
+          COALESCE((SELECT MAX(q3.numero_cuota) FROM public.prestamo_cuotas q3
+                     WHERE q3.prestamo_id = v_ic_prestamo), 0) + 1,
+          COALESCE(v_ic_fecha, v_asof), 0, v_ic_monto, v_ic_monto, 0, 0, 0, 'pendiente')
+        RETURNING * INTO q;
+      ELSE
+        SELECT * INTO q FROM public.prestamo_cuotas
+          WHERE id = (a->>'cuota_id')::uuid AND tenant_id = v_tenant;
+        IF NOT FOUND THEN
+          SELECT t.nombre INTO v_otra FROM public.prestamo_cuotas c JOIN public.tenants t ON t.id = c.tenant_id
+           WHERE c.id::text = (a->>'cuota_id') AND c.tenant_id <> v_tenant;
+          IF v_otra IS NOT NULL THEN RAISE EXCEPTION 'Esta cuota es de un préstamo de %: cambia a esa empresa para cobrarlo.', v_otra; END IF;
+          CONTINUE;
+        END IF;
+      END IF;
+
+      ab_cap  := LEAST(round(COALESCE((a->>'capital')::numeric,0),2), GREATEST(q.capital - q.capital_pagado, 0));
+      ab_int  := LEAST(round(COALESCE((a->>'interes')::numeric,0),2), GREATEST(q.interes - q.interes_pagado, 0));
+      ab_mora := GREATEST(round(COALESCE((a->>'mora')::numeric,0),2), 0);
+
+      IF (ab_cap + ab_int + ab_mora) > 0 THEN
+        INSERT INTO public.prestamo_pago_detalle (tenant_id, pago_id, cuota_id, abono_capital, abono_interes, abono_mora, abono_total)
+        VALUES (v_tenant, v_pago_id, q.id, ab_cap, ab_int, ab_mora, ab_cap+ab_int+ab_mora);
+
+        UPDATE public.prestamo_cuotas
+           SET capital_pagado = capital_pagado + ab_cap,
+               interes_pagado = interes_pagado + ab_int,
+               mora_pagada    = mora_pagada + ab_mora,
+               estado = CASE WHEN (capital_pagado + ab_cap) >= capital
+                              AND (interes_pagado + ab_int) >= interes THEN 'pagada' ELSE 'parcial' END
+         WHERE id = q.id AND tenant_id = v_tenant;
+      END IF;
+    END LOOP;
+  ELSIF p_cargos IS NULL OR jsonb_array_length(p_cargos) = 0 THEN
+    -- ====== Compatibilidad: distribuir p_monto (cuota mas vieja primero) ======
+    -- (solo cuotas reales; las filas virtuales 'IC-' no se castean a uuid)
+    -- Este camino YA respeta la regla: mora, luego interes, luego capital.
+    v_restante := v_total;
+    FOR rec IN
+      SELECT (c->>'cuota_id')::uuid AS cuota_id,
+             (c->>'mora_pend')::numeric AS mora_pend,
+             (c->>'interes_pend')::numeric AS interes_pend,
+             (c->>'capital_pend')::numeric AS capital_pend
+      FROM json_array_elements(v_estado->'cuotas') c
+      WHERE COALESCE(c->>'es_interes_corriente','false') <> 'true'
+        AND (c->>'cuota_id') ~ '^[0-9a-fA-F-]{36}$'
+        AND (p_prestamo_id IS NULL OR (c->>'prestamo_id')::uuid = p_prestamo_id)
+      ORDER BY (c->>'fecha_vencimiento')::date
+    LOOP
+      EXIT WHEN v_restante <= 0;
+      ab_mora := LEAST(v_restante, rec.mora_pend);    v_restante := round(v_restante - ab_mora, 2);
+      ab_int  := LEAST(v_restante, rec.interes_pend); v_restante := round(v_restante - ab_int, 2);
+      ab_cap  := LEAST(v_restante, rec.capital_pend); v_restante := round(v_restante - ab_cap, 2);
+      IF (ab_mora + ab_int + ab_cap) > 0 THEN
+        INSERT INTO public.prestamo_pago_detalle (tenant_id, pago_id, cuota_id, abono_capital, abono_interes, abono_mora, abono_total)
+        VALUES (v_tenant, v_pago_id, rec.cuota_id, ab_cap, ab_int, ab_mora, (ab_cap+ab_int+ab_mora));
+        UPDATE public.prestamo_cuotas q2
+           SET capital_pagado = q2.capital_pagado + ab_cap,
+               interes_pagado = q2.interes_pagado + ab_int,
+               mora_pagada    = q2.mora_pagada + ab_mora,
+               estado = CASE WHEN (q2.capital_pagado + ab_cap) >= q2.capital
+                              AND (q2.interes_pagado + ab_int) >= q2.interes THEN 'pagada' ELSE 'parcial' END
+         WHERE q2.id = rec.cuota_id AND q2.tenant_id = v_tenant;
+      END IF;
+    END LOOP;
+  END IF;
+
+  -- marcar prestamos saldados
+  UPDATE public.prestamos p
+     SET estado = 'saldado'
+   WHERE p.tenant_id = v_tenant AND p.cliente_id = p_cliente_id AND p.estado = 'activo'
+     AND NOT EXISTS (SELECT 1 FROM public.prestamo_cuotas q3 WHERE q3.prestamo_id = p.id AND q3.estado <> 'pagada');
+
+  -- Un pago aceptado por la empresa libera automaticamente el estado SE BUSCA.
+  UPDATE public.cobro_gestiones
+     SET estado = 'cerrada',
+         resultado = 'pago_recibido',
+         metadata = COALESCE(metadata, '{}'::jsonb) || jsonb_build_object(
+           'cerrado_por_pago', true,
+           'pago_id', v_pago_id,
+           'pago_numero', v_numero,
+           'monto_pagado', v_total
+         )
+   WHERE tenant_id = v_tenant
+     AND cliente_id = p_cliente_id
+     AND tipo = 'mandado_buscar'
+     AND estado = 'mandado_buscar';
+
+  -- contabilidad: Recibo de Ingreso (caja / transacciones / dashboard)
+
+  -- (25/11/2026) BLINDAJE: si no se aplicó nada (ni cuotas ni cargos) no hay
+  -- cobro. Pasó dos veces (28/09 y 25/11): con otra empresa activa la función
+  -- se saltaba las cuotas ajenas y grababa igual el pago y el recibo de caja
+  -- (balance 0 → 0, "Cliente Genérico"). El RAISE deshace todo lo grabado.
+  IF v_aplicado = 0 AND NOT EXISTS (SELECT 1 FROM public.prestamo_pago_detalle WHERE pago_id = v_pago_id) THEN
+    SELECT string_agg(DISTINCT t.nombre, ', ') INTO v_otra
+      FROM public.prestamos p JOIN public.tenants t ON t.id = p.tenant_id
+     WHERE p.cliente_id = p_cliente_id AND p.tenant_id <> v_tenant AND p.estado = 'activo';
+    IF v_otra IS NOT NULL THEN
+      RAISE EXCEPTION 'Los préstamos de este cliente son de %: cambia a esa empresa para cobrarlo. No se grabó nada.', v_otra;
+    END IF;
+    RAISE EXCEPTION 'Este cobro no se aplicó a ninguna cuota ni cargo de esta empresa. No se grabó nada.';
+  END IF;
+
+  INSERT INTO public.recibos_ingreso (tenant_id, numero, cliente_id, fecha, monto_pagado, concepto, formas_pago, usuario_id)
+  VALUES (
+    v_tenant, public.get_next_recibo_ingreso_numero(), p_cliente_id, v_asof, v_total,
+    'Pago de prestamo (financiera)',
+    jsonb_build_array(jsonb_build_object('forma', COALESCE(p_forma_pago,'Efectivo'), 'monto', v_total,
+      'referencia', COALESCE(NULLIF(btrim(p_cuenta),''), v_numero))),
+    auth.uid()
+  );
+
+  v_bal_act := COALESCE((public.get_prestamos_cliente(p_cliente_id)->>'balance_total')::numeric, 0);
+  UPDATE public.prestamo_pagos SET balance_actual = v_bal_act WHERE id = v_pago_id;
+
+  RETURN json_build_object('pago_id', v_pago_id, 'numero', v_numero, 'total_pagado', v_total,
+    'balance_anterior', v_bal_ant, 'balance_actual', v_bal_act);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.registrar_nota_credito_prestamo(p_cliente_id uuid, p_monto numeric, p_fecha date DEFAULT NULL::date, p_comentarios text DEFAULT NULL::text, p_prestamo_id uuid DEFAULT NULL::uuid, p_abonos jsonb DEFAULT NULL::jsonb, p_cargos jsonb DEFAULT NULL::jsonb)
+ RETURNS json
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_tenant   uuid := public.get_user_tenant();
+  v_rol      text;
+  v_total    numeric := round(COALESCE(p_monto,0), 2);
+  v_restante numeric;
+  v_bal_ant  numeric;
+  v_bal_act  numeric;
+  v_nota_id  uuid;
+  v_numero   text;
+  v_seq      int;
+  v_estado   json;
+  v_asof     date := COALESCE(p_fecha, current_date);
+  rec        record;
+  a          jsonb;
+  q          record;
+  cg         record;
+  ab_mora    numeric;
+  ab_int     numeric;
+  ab_cap     numeric;
+  ab_cargo   numeric;
+  v_ic_prestamo uuid;
+  v_ic_monto    numeric;
+  v_ic_fecha date;
+BEGIN
+  IF v_tenant IS NULL THEN RAISE EXCEPTION 'No se pudo determinar el tenant'; END IF;
+  IF p_cliente_id IS NULL THEN RAISE EXCEPTION 'cliente_id es requerido'; END IF;
+  IF v_total <= 0 THEN RAISE EXCEPTION 'El monto acreditado debe ser mayor que cero'; END IF;
+
+  -- Solo roles administrativos pueden condonar deuda
+  SELECT role INTO v_rol FROM public.profiles WHERE id = auth.uid();
+  IF COALESCE(v_rol,'') NOT IN ('admin','owner','manager','gerente') THEN
+    RAISE EXCEPTION 'Solo un administrador o gerente puede grabar notas de credito';
+  END IF;
+
+  v_estado := public.get_prestamos_cliente(p_cliente_id);
+  v_bal_ant := COALESCE((v_estado->>'balance_total')::numeric, 0);
+  IF v_total > v_bal_ant + 0.01 THEN
+    RAISE EXCEPTION 'El monto acreditado (%) excede el balance pendiente (%)', v_total, v_bal_ant;
+  END IF;
+
+  SELECT COALESCE(MAX((regexp_replace(numero, '\D','','g'))::int), 0) + 1
+    INTO v_seq FROM public.prestamo_notas_credito WHERE tenant_id = v_tenant;
+  v_numero := 'NC-' || lpad(v_seq::text, 7, '0');
+
+  INSERT INTO public.prestamo_notas_credito (
+    tenant_id, numero, cliente_id, fecha, monto, balance_anterior, balance_actual, comentarios
+  ) VALUES (
+    v_tenant, v_numero, p_cliente_id, v_asof, v_total, v_bal_ant, 0, p_comentarios
+  ) RETURNING id INTO v_nota_id;
+
+  -- ====== Abonos a cargos manuales (Otras Transacciones) ======
+  IF p_cargos IS NOT NULL AND jsonb_array_length(p_cargos) > 0 THEN
+    FOR a IN SELECT * FROM jsonb_array_elements(p_cargos) LOOP
+      SELECT * INTO cg FROM public.prestamo_cargos
+        WHERE id = (a->>'cargo_id')::uuid AND tenant_id = v_tenant
+          AND COALESCE(anulado,false) = false;
+      IF NOT FOUND THEN CONTINUE; END IF;
+      ab_cargo := LEAST(round(COALESCE((a->>'monto')::numeric,0),2), GREATEST(cg.monto - cg.monto_pagado, 0));
+      IF ab_cargo > 0 THEN
+        INSERT INTO public.prestamo_nota_credito_detalle (tenant_id, nota_id, cargo_id, abono_total)
+        VALUES (v_tenant, v_nota_id, cg.id, ab_cargo);
+        UPDATE public.prestamo_cargos
+           SET monto_pagado = monto_pagado + ab_cargo,
+               estado = CASE WHEN (monto_pagado + ab_cargo) >= monto THEN 'pagado' ELSE 'parcial' END
+         WHERE id = cg.id AND tenant_id = v_tenant;
+      END IF;
+    END LOOP;
+  END IF;
+
+  IF p_abonos IS NOT NULL AND jsonb_array_length(p_abonos) > 0 THEN
+    -- ====== Abonos exactos por cuota (marcados/editados en cada fila) ======
+    FOR a IN SELECT * FROM jsonb_array_elements(p_abonos) LOOP
+
+      IF (a->>'cuota_id') LIKE 'IC-%' THEN
+        -- >>INTERES<<: fila virtual. Se materializa como cuota real con el
+        -- MISMO monto que mostró la pantalla y se acredita ahí. Mismo
+        -- procedimiento que el recibo (fix_pago_interes_corriente.sql).
+        v_ic_prestamo := substring(a->>'cuota_id' from 4 for 36)::uuid;
+        -- (04/12/2026) El mes con SU fecha, como en el recibo.
+        SELECT (c->>'interes_pend')::numeric,
+               CASE WHEN c->>'periodo' = 'mes' THEN (c->>'fecha_vencimiento')::date ELSE v_asof END
+          INTO v_ic_monto, v_ic_fecha
+          FROM json_array_elements(v_estado->'cuotas') c
+         WHERE (c->>'cuota_id') = (a->>'cuota_id');
+        IF v_ic_monto IS NULL OR v_ic_monto <= 0 THEN CONTINUE; END IF;
+
+        INSERT INTO public.prestamo_cuotas
+          (tenant_id, prestamo_id, numero_cuota, fecha_vencimiento,
+           capital, interes, monto_cuota, capital_pagado, interes_pagado, mora_pagada, estado)
+        VALUES (
+          v_tenant, v_ic_prestamo,
+          COALESCE((SELECT MAX(q3.numero_cuota) FROM public.prestamo_cuotas q3
+                     WHERE q3.prestamo_id = v_ic_prestamo), 0) + 1,
+          COALESCE(v_ic_fecha, v_asof), 0, v_ic_monto, v_ic_monto, 0, 0, 0, 'pendiente')
+        RETURNING * INTO q;
+      ELSE
+        SELECT * INTO q FROM public.prestamo_cuotas
+          WHERE id = (a->>'cuota_id')::uuid AND tenant_id = v_tenant;
+        IF NOT FOUND THEN CONTINUE; END IF;
+      END IF;
+
+      ab_cap  := LEAST(round(COALESCE((a->>'capital')::numeric,0),2), GREATEST(q.capital - q.capital_pagado, 0));
+      ab_int  := LEAST(round(COALESCE((a->>'interes')::numeric,0),2), GREATEST(q.interes - q.interes_pagado, 0));
+      ab_mora := GREATEST(round(COALESCE((a->>'mora')::numeric,0),2), 0);
+
+      IF (ab_cap + ab_int + ab_mora) > 0 THEN
+        INSERT INTO public.prestamo_nota_credito_detalle (tenant_id, nota_id, cuota_id, abono_capital, abono_interes, abono_mora, abono_total)
+        VALUES (v_tenant, v_nota_id, q.id, ab_cap, ab_int, ab_mora, ab_cap+ab_int+ab_mora);
+
+        UPDATE public.prestamo_cuotas
+           SET capital_pagado = capital_pagado + ab_cap,
+               interes_pagado = interes_pagado + ab_int,
+               mora_pagada    = mora_pagada + ab_mora,
+               estado = CASE WHEN (capital_pagado + ab_cap) >= capital
+                              AND (interes_pagado + ab_int) >= interes THEN 'pagada' ELSE 'parcial' END
+         WHERE id = q.id AND tenant_id = v_tenant;
+      END IF;
+    END LOOP;
+  ELSIF p_cargos IS NULL OR jsonb_array_length(p_cargos) = 0 THEN
+    -- ====== Reparto automatico: mora e intereses primero (mas viejo
+    -- primero), el capital de ULTIMO — como la pantalla del sistema viejo ======
+    -- Solo cuotas reales: las filas virtuales 'IC-' no se castean a uuid.
+    v_restante := v_total;
+
+    -- Pasada 1: mora + intereses
+    FOR rec IN
+      SELECT (c->>'cuota_id')::uuid AS cuota_id,
+             (c->>'mora_pend')::numeric AS mora_pend,
+             (c->>'interes_pend')::numeric AS interes_pend
+      FROM json_array_elements(v_estado->'cuotas') c
+      WHERE COALESCE(c->>'es_interes_corriente','false') <> 'true'
+        AND (c->>'cuota_id') ~ '^[0-9a-fA-F-]{36}$'
+        AND (p_prestamo_id IS NULL OR (c->>'prestamo_id')::uuid = p_prestamo_id)
+      ORDER BY (c->>'fecha_vencimiento')::date
+    LOOP
+      EXIT WHEN v_restante <= 0;
+      ab_mora := LEAST(v_restante, rec.mora_pend);    v_restante := round(v_restante - ab_mora, 2);
+      ab_int  := LEAST(v_restante, rec.interes_pend); v_restante := round(v_restante - ab_int, 2);
+      IF (ab_mora + ab_int) > 0 THEN
+        INSERT INTO public.prestamo_nota_credito_detalle (tenant_id, nota_id, cuota_id, abono_interes, abono_mora, abono_total)
+        VALUES (v_tenant, v_nota_id, rec.cuota_id, ab_int, ab_mora, (ab_int+ab_mora));
+        UPDATE public.prestamo_cuotas q2
+           SET interes_pagado = q2.interes_pagado + ab_int,
+               mora_pagada    = q2.mora_pagada + ab_mora,
+               estado = CASE WHEN q2.capital_pagado >= q2.capital
+                              AND (q2.interes_pagado + ab_int) >= q2.interes THEN 'pagada' ELSE 'parcial' END
+         WHERE q2.id = rec.cuota_id AND q2.tenant_id = v_tenant;
+      END IF;
+    END LOOP;
+
+    -- Pasada 2: capital (mas viejo primero)
+    FOR rec IN
+      SELECT (c->>'cuota_id')::uuid AS cuota_id,
+             (c->>'capital_pend')::numeric AS capital_pend
+      FROM json_array_elements(v_estado->'cuotas') c
+      WHERE COALESCE(c->>'es_interes_corriente','false') <> 'true'
+        AND (c->>'cuota_id') ~ '^[0-9a-fA-F-]{36}$'
+        AND (p_prestamo_id IS NULL OR (c->>'prestamo_id')::uuid = p_prestamo_id)
+      ORDER BY (c->>'fecha_vencimiento')::date
+    LOOP
+      EXIT WHEN v_restante <= 0;
+      ab_cap := LEAST(v_restante, rec.capital_pend); v_restante := round(v_restante - ab_cap, 2);
+      IF ab_cap > 0 THEN
+        INSERT INTO public.prestamo_nota_credito_detalle (tenant_id, nota_id, cuota_id, abono_capital, abono_total)
+        VALUES (v_tenant, v_nota_id, rec.cuota_id, ab_cap, ab_cap);
+        UPDATE public.prestamo_cuotas q2
+           SET capital_pagado = q2.capital_pagado + ab_cap,
+               estado = CASE WHEN (q2.capital_pagado + ab_cap) >= q2.capital
+                              AND q2.interes_pagado >= q2.interes THEN 'pagada' ELSE 'parcial' END
+         WHERE q2.id = rec.cuota_id AND q2.tenant_id = v_tenant;
+      END IF;
+    END LOOP;
+  END IF;
+
+  -- marcar prestamos saldados (una NC puede saldar el prestamo completo)
+  UPDATE public.prestamos p
+     SET estado = 'saldado'
+   WHERE p.tenant_id = v_tenant AND p.cliente_id = p_cliente_id AND p.estado = 'activo'
+     AND NOT EXISTS (SELECT 1 FROM public.prestamo_cuotas q3 WHERE q3.prestamo_id = p.id AND q3.estado <> 'pagada');
+
+  -- NO se crea recibo de ingreso (no entra dinero a caja) y NO se tocan
+  -- las gestiones de cobro (una NC no es un pago del cliente).
+
+  v_bal_act := COALESCE((public.get_prestamos_cliente(p_cliente_id)->>'balance_total')::numeric, 0);
+  UPDATE public.prestamo_notas_credito SET balance_actual = v_bal_act WHERE id = v_nota_id;
+
+  RETURN json_build_object('nota_id', v_nota_id, 'numero', v_numero, 'monto', v_total,
+    'balance_anterior', v_bal_ant, 'balance_actual', v_bal_act);
+END;
+$function$;
+
+NOTIFY pgrst, 'reload schema';
+
+SELECT public.registrar_migracion('recibo_interes_por_mes.sql');
