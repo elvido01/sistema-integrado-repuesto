@@ -217,17 +217,18 @@ BEGIN
                              ELSE m.n * round(i.cap_base * i.tasa / 100.0, 2) END,
            -- El dueño: "5 DÍAS 12/2026". Cuenta como el interés: no el día de
            -- inicio, sí hoy (29/11 → 04/12 = 30/11, 1, 2, 3 y 4 = 5 días).
-           (v_today - (i.ult_int_venc + make_interval(months => m.n))::date)
-             || CASE WHEN v_today - (i.ult_int_venc + make_interval(months => m.n))::date = 1 THEN ' DÍA ' ELSE ' DÍAS ' END
+           (v_today - m2.inicio) || CASE WHEN v_today - m2.inicio = 1 THEN ' DÍA ' ELSE ' DÍAS ' END
              || to_char((i.ult_int_venc + make_interval(months => m.n + 1))::date, 'MM/YYYY'),
            'dias'::text,
-           (i.ult_int_venc + make_interval(months => m.n))::date
+           m2.inicio
       FROM ic3 i
       CROSS JOIN LATERAL (
         -- meses ya cerrados (los de arriba): los que vencen hoy o antes
         SELECT count(*)::int AS n FROM generate_series(1, GREATEST(i.n_meses, 0)) k
          WHERE (i.ult_int_venc + make_interval(months => k))::date <= v_today
       ) m
+      -- desde dónde corren los días: donde cerró el último mes (o el ancla)
+      CROSS JOIN LATERAL (SELECT (i.ult_int_venc + make_interval(months => m.n))::date AS inicio) m2
      WHERE i.solo
     UNION ALL
     SELECT prestamo_id, prestamo_numero, 'IC-' || prestamo_id, v_today, int_corr, '>>INTERES<<', NULL::text, v_today

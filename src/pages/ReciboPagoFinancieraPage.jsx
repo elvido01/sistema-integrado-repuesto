@@ -611,6 +611,7 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
         // Lo marca get_prestamos_cliente. Sin esto la pantalla trata el
         // >>INTERES<< como un pagaré más y lo bloquea. Ver abajo.
         esInteresCorriente: !!c.es_interes_corriente,
+        periodo: c.periodo || null,
         fecha: c.fecha || '', vence: c.fecha_vencimiento, origen: cleanLoanNumber(c.prestamo_numero),
         prestamo_id: c.prestamo_id,
         referencia: c.referencia, descripcion: descripcionPrestamo(descPrestamos[c.prestamo_id]),
@@ -690,7 +691,7 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
         toast({
           variant: 'destructive',
           title: esFilaDeInteres(r) ? 'Primero el interés más viejo' : 'Hay un pagaré anterior sin pagar',
-          description: `Antes del ${r.referencia || 'este'} hay que cubrir el ${previo.referencia}, que vence el ${formatFechaDMY(previo.vence)}.`,
+          description: `Antes ${r.periodo === 'dias' ? 'de los días corridos' : `del ${r.referencia || 'este'}`} hay que cubrir el ${previo.referencia}, que vence el ${formatFechaDMY(previo.vence)}.`,
         });
         return;
       }
@@ -878,7 +879,8 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
                   documento: r.origen,
                   descripcion: r.prestamo_id ? descripcionPropia(descImprimir[r.prestamo_id]) : null,
                   referencia: r.referencia || '',
-                  fecha: r.vence || r.fecha,
+                  // Interés por mes: la misma fecha que la pantalla (desde dónde corre).
+                  fecha: (r.periodo ? r.fecha : null) || r.vence || r.fecha,
                   monto: r.monto,
                   abono: ab,
                   pendiente: Math.max(round2(r.pendiente - ab), 0),
