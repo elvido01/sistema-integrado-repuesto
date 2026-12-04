@@ -50,8 +50,12 @@ const cuotaInteresPendiente = (cuota) => (
 
 // (04/12/2026) Fila de SOLO interés: las líneas del interés corriente (una por
 // mes en los préstamos a interés) y el interés que quedó a medias de un abono.
+// Solo cuenta el interés que ya venció: las cuotas de interés programadas a
+// futuro (préstamos viejos a vencimiento) no van primero ni bloquean nada.
+const hoyLocal = () => { const t = new Date(); return new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const esFilaDeInteres = (r) => !r.esMora && !r.esCargo
-  && (r.esInteresCorriente || (Number(r.interes_pend) > 0 && Number(r.capital_pend) <= 0));
+  && (r.esInteresCorriente
+    || (Number(r.interes_pend) > 0 && Number(r.capital_pend) <= 0 && String(r.vence || '') <= hoyLocal()));
 
 const estadoPorCuotas = (cuotas = []) => {
   const vencidas = cuotas.filter(cuotaSuperaGracia);
@@ -658,7 +662,9 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
       const viejo = filas.find((p) => p !== r && esFilaDeInteres(p) && p.origen === r.origen
         && String(p.vence || '') < String(r.vence || '')
         && round2(p.pendiente - (Number(mapa[p.key]) || 0)) > 0.005);
-      return viejo || null;
+      if (viejo) return viejo;
+      // Una cuota guardada (interés a medias) sigue además la regla de siempre
+      // de los pagarés anteriores; las líneas del interés corriente, no.
     }
     if (r.esCargo || r.esMora || r.esInteresCorriente) return null;
     const i = filas.indexOf(r);
