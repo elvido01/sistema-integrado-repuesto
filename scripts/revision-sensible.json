@@ -373,7 +373,7 @@
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
     "src/pages/PagoSuplidoresPage.jsx": "8290321e0af3cc8c",
     "src/pages/ReciboIngresoPage.jsx": "a6cf1133831acff8",
-    "src/pages/ReciboPagoFinancieraPage.jsx": "044e095e0ed68217",
+    "src/pages/ReciboPagoFinancieraPage.jsx": "fa904e556d207380",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
     "src/pages/SolicitudesComprasPage.jsx": "c51f59242bbd6afb",
@@ -513,16 +513,9 @@
     "sql/gestion_sin_pagos_terceros.sql": "5fd8ba4e808ed9cf",
     "sql/cxp_mds_029017_pagare5_febrero.sql": "e79bb513d71a9124",
     "sql/cartera_prestamos_a_interes.sql": "e247b0cf72d85f9d",
-    "sql/recibo_interes_por_mes.sql": "e45356d5a34e78e9"
+    "sql/recibo_interes_por_mes.sql": "71732421ce77cf12"
   },
   "historial": [
-    {
-      "fecha": "2026-11-18",
-      "nota": "code-review high: 7 hallazgos de diseño en la fila de formas de pago (botón borrar solo, monto tope, Efectivo en dólares cortado, comentario, TOTAL/Suman sin wrap, select de impresión); corregidos y verificados con maqueta a 230/270/320/420 px",
-      "archivos": [
-        "src/pages/colegio/CajaColegioPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-19",
       "nota": "code-review high: 10 hallazgos (catch del builder, e-CF de FREE en web/app/emitir-fiscal, edición de facturas de la prueba, compra contado con días, orden del plan vigente, RLS de planes, RNC/espera en POS móvil, esFree centralizado, archivos sin guardar) — todos corregidos y probados",
@@ -1032,6 +1025,14 @@
     {
       "fecha": "2026-12-04",
       "nota": "code-review high: 4 importantes + 2 nit + 1 previo corregidos (corte por día de inicio, mora_desde, NC más viejo primero, IC sin interés, capital solo vencido, fecha días corridos); 383 clientes y cartera iguales al centavo",
+      "archivos": [
+        "sql/recibo_interes_por_mes.sql",
+        "src/pages/ReciboPagoFinancieraPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-04",
+      "nota": "code-review high (financiamiento abierto): 3 importantes + 2 previos + 2 nits corregidos; 383 clientes iguales al centavo; 6 casos de cobro de punta a punta OK",
       "archivos": [
         "sql/recibo_interes_por_mes.sql",
         "src/pages/ReciboPagoFinancieraPage.jsx"
