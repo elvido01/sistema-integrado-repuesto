@@ -373,7 +373,7 @@
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
     "src/pages/PagoSuplidoresPage.jsx": "8290321e0af3cc8c",
     "src/pages/ReciboIngresoPage.jsx": "a6cf1133831acff8",
-    "src/pages/ReciboPagoFinancieraPage.jsx": "fa904e556d207380",
+    "src/pages/ReciboPagoFinancieraPage.jsx": "0ce2478b5da24961",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
     "src/pages/SolicitudesComprasPage.jsx": "c51f59242bbd6afb",
@@ -513,20 +513,9 @@
     "sql/gestion_sin_pagos_terceros.sql": "5fd8ba4e808ed9cf",
     "sql/cxp_mds_029017_pagare5_febrero.sql": "e79bb513d71a9124",
     "sql/cartera_prestamos_a_interes.sql": "e247b0cf72d85f9d",
-    "sql/recibo_interes_por_mes.sql": "71732421ce77cf12"
+    "sql/recibo_interes_por_mes.sql": "f248337415366465"
   },
   "historial": [
-    {
-      "fecha": "2026-11-19",
-      "nota": "code-review high: 10 hallazgos (catch del builder, e-CF de FREE en web/app/emitir-fiscal, edición de facturas de la prueba, compra contado con días, orden del plan vigente, RLS de planes, RNC/espera en POS móvil, esFree centralizado, archivos sin guardar) — todos corregidos y probados",
-      "archivos": [
-        "mobile/app/(tabs)/pos.tsx",
-        "src/hooks/useVentas.js",
-        "src/pages/ComprasPage.jsx",
-        "src/pages/VentasPage.jsx",
-        "supabase/functions/emitir-fiscal/index.ts"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high: 10 hallazgos (turno de otro día pisaba cierres, carrera del resumen, movimientos entre cierre y apertura, config sin cargar el modo, guardia de ventas sin estado, apertura doble, efectivo_en_caja sin fondo, varias vs apertura, parseo del fondo, dirección en primeros pasos) — corregidos y probados en ensayo",
@@ -1033,6 +1022,14 @@
     {
       "fecha": "2026-12-04",
       "nota": "code-review high (financiamiento abierto): 3 importantes + 2 previos + 2 nits corregidos; 383 clientes iguales al centavo; 6 casos de cobro de punta a punta OK",
+      "archivos": [
+        "sql/recibo_interes_por_mes.sql",
+        "src/pages/ReciboPagoFinancieraPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-04",
+      "nota": "code-review high (fecha desde + N DÍAS): sin bloqueantes; 3 nits corregidos; montos e ids iguales, 383 clientes al centavo",
       "archivos": [
         "sql/recibo_interes_por_mes.sql",
         "src/pages/ReciboPagoFinancieraPage.jsx"
