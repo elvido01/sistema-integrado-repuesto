@@ -138,7 +138,7 @@ Deno.serve(async (req: Request) => {
         if (!GEMINI_API_KEY) throw new Error('Falta GEMINI_API_KEY en las variables de la función.');
 
         const FORMATO = `{
-  "invoice": { "supplier_name": "", "supplier_rnc": "", "invoice_number": "", "ncf": "", "date": "YYYY-MM-DD", "reference": "", "discount_pct": 0, "subtotal": 0, "total": 0 },
+  "invoice": { "supplier_name": "", "supplier_rnc": "", "invoice_number": "", "ncf": "", "date": "YYYY-MM-DD", "reference": "", "discount_pct": 0, "discount_amount": 0, "subtotal": 0, "total": 0 },
   "items": [ { "code": "", "reference": "", "description": "", "qty": 1, "unit": "UND", "unit_cost": 0, "discount_pct": 0, "itbis_pct": 0.18, "line_total": 0 } ]
 }`;
 
@@ -152,6 +152,7 @@ Deno.serve(async (req: Request) => {
 - code y reference siempre como texto entre comillas, con sus ceros a la izquierda ("003730", no 3730).
 - discount_pct de cada item: el PORCENTAJE de descuento propio de esa línea (15 para 15%), o 0 si no tiene.
 - invoice.discount_pct: el PORCENTAJE del descuento GENERAL del pie (por ejemplo "Descuento 15%" junto al subtotal → 15), o 0 si no hay. Nunca el monto en pesos.
+- invoice.discount_amount: el MONTO en pesos del descuento general del pie ("Menos Descuento: 544.36" → 544.36), o 0 si no hay. Si la factura solo trae el monto, discount_pct va en 0 y no lo pongas en las líneas.
 - invoice.subtotal: el subtotal del pie ANTES del descuento general y del ITBIS. invoice.total: el total final impreso.`;
 
         const promptTexto = `Extrae los datos de esta factura de repuestos en formato JSON puro.
@@ -179,7 +180,7 @@ Incluye además "ocr_text" con TODO el texto que leíste, línea por línea, en 
 JSON FORMAT:
 {
   "ocr_text": "",
-  "invoice": { "supplier_name": "", "supplier_rnc": "", "invoice_number": "", "ncf": "", "date": "YYYY-MM-DD", "reference": "", "discount_pct": 0, "subtotal": 0, "total": 0 },
+  "invoice": { "supplier_name": "", "supplier_rnc": "", "invoice_number": "", "ncf": "", "date": "YYYY-MM-DD", "reference": "", "discount_pct": 0, "discount_amount": 0, "subtotal": 0, "total": 0 },
   "items": [ { "code": "", "reference": "", "description": "", "qty": 1, "unit": "UND", "unit_cost": 0, "discount_pct": 0, "itbis_pct": 0.18, "line_total": 0 } ]
 }`;
 

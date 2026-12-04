@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { esFacturaPrecioNeto } from '../src/lib/facturaPrecioNeto.js';
+import { descuentoGeneralPorMonto, esFacturaPrecioNeto } from '../src/lib/facturaPrecioNeto.js';
 
 // Pedro Racing 05-2109754 (14/11/2026): precio lista − 10% + ITBIS 18% = precio neto; importe = cant × neto.
 const fila = (qty, lista) => {
@@ -33,5 +33,22 @@ describe('factura con precio neto', () => {
   it('una devolución (importe negativo) también cuenta en la suma', () => {
     const conDevolucion = [...pedro, { qty: 1, unit_cost: -200, line_total: -200, itbis_pct: 0.18 }];
     expect(esFacturaPrecioNeto(conDevolucion, { subtotal, total: total - 200 })).toBe(true);
+  });
+});
+
+describe('descuentoGeneralPorMonto (04/12/2026: Super Gato "Menos Descuento: 544.36")', () => {
+  // La factura FT119621: 7 filas, total facturado 9,072.64, descuento 544.36 = 6%.
+  const FILAS = [
+    { qty: 1, unit_cost: 1277.28 }, { qty: 2, unit_cost: 1204.16 }, { qty: 5, unit_cost: 72 },
+    { qty: 6, unit_cost: 253.44 }, { qty: 6, unit_cost: 158.4 }, { qty: 1, unit_cost: 1800 }, { qty: 5, unit_cost: 151.2 },
+  ];
+  it('el monto del pie se vuelve el % de todas las líneas', () => {
+    expect(descuentoGeneralPorMonto(FILAS, { discount_amount: 544.36 })).toBe(0.06);
+  });
+  it('sin monto, o un monto sin sentido, no inventa descuento', () => {
+    expect(descuentoGeneralPorMonto(FILAS, { discount_amount: 0 })).toBe(0);
+    expect(descuentoGeneralPorMonto(FILAS, {})).toBe(0);
+    expect(descuentoGeneralPorMonto(FILAS, { discount_amount: 9000 })).toBe(0);
+    expect(descuentoGeneralPorMonto([], { discount_amount: 10 })).toBe(0);
   });
 });

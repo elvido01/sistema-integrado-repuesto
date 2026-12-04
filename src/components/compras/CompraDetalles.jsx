@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -9,7 +9,14 @@ import { Plus, Trash2, Search } from 'lucide-react';
 // Montos con coma de miles: 1,281.00. La cantidad NO pasa por aquí.
 const fmt = (n) => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const CompraDetalles = ({ currentDetalle, setCurrentDetalle, detalles, addDetalle, removeDetalle, onEditLine, setIsSearchModalOpen, onCreateProduct, itbisIncluido, onSearchByCode }) => {
+const CompraDetalles = ({ currentDetalle, setCurrentDetalle, detalles, addDetalle, removeDetalle, onEditLine, setIsSearchModalOpen, onCreateProduct, itbisIncluido, onSearchByCode, onDescuentoATodas }) => {
+  // (04/12/2026) Tocar "DESC." pone un % a TODAS las líneas (Super Gato: 6% general).
+  const [descTodas, setDescTodas] = useState(null); // null = cerrado; texto = abierto
+  const aplicarDescTodas = () => {
+    const n = parseFloat(String(descTodas).replace(',', '.'));
+    if (!isNaN(n) && n >= 0 && n <= 100) onDescuentoATodas?.(n);
+    setDescTodas(null);
+  };
 
   const handleInputChange = (field, value) => {
     setCurrentDetalle(prev => ({ ...prev, [field]: value }));
@@ -31,7 +38,31 @@ const CompraDetalles = ({ currentDetalle, setCurrentDetalle, detalles, addDetall
         <div className="px-2 py-1 text-[10px] font-bold text-gray-600 uppercase text-center">CANT.</div>
         <div className="px-2 py-1 text-[10px] font-bold text-gray-600 uppercase text-center">UND</div>
         <div className="px-2 py-1 text-[10px] font-bold text-gray-600 uppercase text-right">COSTO</div>
-        <div className="px-2 py-1 text-[10px] font-bold text-gray-600 uppercase text-right">DESC.</div>
+        {descTodas === null ? (
+          <button
+            type="button"
+            disabled={!onDescuentoATodas || !detalles.length}
+            onClick={() => setDescTodas('')}
+            title="Poner el mismo descuento % a todas las líneas"
+            className="px-2 py-1 text-[10px] font-bold text-gray-600 uppercase text-right hover:bg-blue-50 hover:text-blue-700 disabled:hover:bg-transparent disabled:hover:text-gray-600"
+          >
+            DESC. <span className="font-normal normal-case text-blue-600">{detalles.length ? '✎ todas' : ''}</span>
+          </button>
+        ) : (
+          <input
+            autoFocus
+            inputMode="decimal"
+            value={descTodas}
+            onChange={(e) => setDescTodas(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); aplicarDescTodas(); }
+              if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDescTodas(null); }
+            }}
+            onBlur={() => setDescTodas(null)}
+            placeholder="% todas ↵"
+            className="w-full px-1 text-[10px] text-right outline-none ring-1 ring-blue-400"
+          />
+        )}
         <div className="px-2 py-1 text-[10px] font-bold text-gray-600 uppercase text-right">ITBIS</div>
         <div className="px-2 py-1 text-[10px] font-bold text-gray-600 uppercase text-center">Ok</div>
         <div className="px-2 py-1 text-[10px] font-bold text-gray-600 uppercase text-right">IMPORTE</div>

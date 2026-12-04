@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { supabase } from '@/lib/customSupabaseClient';
 import { factorDePaquete } from '@/lib/paqueteDeCompra';
 import { buscarProductoDeLinea } from '@/lib/emparejarLineaCompra';
-import { esFacturaPrecioNeto } from '@/lib/facturaPrecioNeto';
+import { esFacturaPrecioNeto, descuentoGeneralPorMonto } from '@/lib/facturaPrecioNeto';
 import PrecisionOcrModal from '@/components/compras/PrecisionOcrModal';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
@@ -1036,6 +1036,10 @@ const ComprasPage = () => {
     let descGeneral = Number(invoice?.discount_pct) || 0;
     if (descGeneral >= 1) descGeneral = descGeneral / 100;
     if (!(descGeneral > 0 && descGeneral < 1)) descGeneral = 0;
+    // (04/12/2026) Super Gato imprime solo el MONTO ("Menos Descuento: 544.36" = 6%
+    // de 9,072.64). La IA le puso el 6% a 4 líneas y a las otras 3 no: el dueño lo
+    // ponía a mano línea por línea. El monto ÷ (cantidad × precio de todas) da el %.
+    if (!descGeneral) descGeneral = descuentoGeneralPorMonto(extractedItems, invoice);
 
     // (16/11/2026) FACTURA CON PRECIO NETO (Pedro Racing: "Precio lista 179.60
     // · Precio neto 190.74 · Importe 1,144.41"). El neto ya trae el descuento
@@ -1079,6 +1083,9 @@ const ComprasPage = () => {
       if (discount_pct >= 1) discount_pct = discount_pct / 100;
       if (!(discount_pct > 0 && discount_pct < 1)) discount_pct = 0;
       if (modoNeto) discount_pct = 0; // el precio neto ya lo trae
+      // Si la IA copió el general en la línea (6% y el general es 6%), no es propio:
+      // se cuenta una vez, no dos.
+      if (descGeneral > 0 && Math.abs(discount_pct - descGeneral) < 0.0005) discount_pct = 0;
       // (11/11/2026) Descuento general del pie ("Descuento 15%"): va encima
       // del descuento propio de cada línea (10% y luego 15% = 23.5%).
       if (descGeneral > 0) discount_pct = 1 - (1 - discount_pct) * (1 - descGeneral);
@@ -1261,6 +1268,19 @@ const ComprasPage = () => {
     }
     setCurrentDetalle(initialDetalleState);
     document.getElementById('codigo-producto')?.focus();
+  };
+
+  // (04/12/2026) Un descuento para todas las líneas de una vez (cabecera DESC.).
+  const aplicarDescuentoATodas = (pct) => {
+    const d = Math.max(0, Math.min(100, Number(pct) || 0));
+    setDetalles((prev) => prev.map((l) => ({
+      ...l,
+      descuento_pct: d,
+      importe: Number(importeLineaCompra({ cantidad: parseFloat(l.cantidad) || 0, costo_unitario: parseFloat(l.costo_unitario) || 0, descuento_pct: d, itbis_pct: l.itbis_pct }, compra.itbis_incluido).toFixed(2)),
+    })));
+    // La línea que se está editando arriba también, para que al confirmarla no vuelva la vieja.
+    if (editingDetalleIndex !== null) setCurrentDetalle((c) => ({ ...c, descuento_pct: d }));
+    toast({ title: `Descuento de ${d}% en todas las líneas`, description: `${detalles.length} líneas recalculadas.` });
   };
 
   const removeDetalle = (id) => {
@@ -2279,6 +2299,7 @@ const ComprasPage = () => {
               onCreateProduct={handleCreateProductFromLine}
               itbisIncluido={compra.itbis_incluido}
               onSearchByCode={handleSearchByCode}
+              onDescuentoATodas={aplicarDescuentoATodas}
             />
 
             <CompraFooter
