@@ -201,7 +201,9 @@ BEGIN
            - public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => k - 1))::date, i.base_dias, v_tenant)
            ELSE round(i.cap_base * i.tasa / 100.0, 2) END AS monto,
            'Interés ' || to_char((i.ult_int_venc + make_interval(months => k))::date, 'MM/YYYY') AS referencia,
-           'mes'::text AS periodo
+           'mes'::text AS periodo,
+           -- (04/12/2026) Columna Fecha: desde dónde corre (donde terminó el anterior).
+           (i.ult_int_venc + make_interval(months => k - 1))::date AS desde
       FROM ic3 i
       CROSS JOIN LATERAL generate_series(1, GREATEST(i.n_meses, 0)) k
      WHERE i.solo
@@ -213,8 +215,13 @@ BEGIN
            i.int_corr - CASE WHEN v_dias_reales AND i.base_dias <> 30
                              THEN public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => m.n))::date, i.base_dias, v_tenant)
                              ELSE m.n * round(i.cap_base * i.tasa / 100.0, 2) END,
-           'Días corridos ' || to_char((i.ult_int_venc + make_interval(months => m.n + 1))::date, 'MM/YYYY'),
-           'dias'::text
+           -- El dueño: "5 DÍAS 12/2026". Cuenta como el interés: no el día de
+           -- inicio, sí hoy (29/11 → 04/12 = 30/11, 1, 2, 3 y 4 = 5 días).
+           (v_today - (i.ult_int_venc + make_interval(months => m.n))::date)
+             || CASE WHEN v_today - (i.ult_int_venc + make_interval(months => m.n))::date = 1 THEN ' DÍA ' ELSE ' DÍAS ' END
+             || to_char((i.ult_int_venc + make_interval(months => m.n + 1))::date, 'MM/YYYY'),
+           'dias'::text,
+           (i.ult_int_venc + make_interval(months => m.n))::date
       FROM ic3 i
       CROSS JOIN LATERAL (
         -- meses ya cerrados (los de arriba): los que vencen hoy o antes
@@ -223,7 +230,7 @@ BEGIN
       ) m
      WHERE i.solo
     UNION ALL
-    SELECT prestamo_id, prestamo_numero, 'IC-' || prestamo_id, v_today, int_corr, '>>INTERES<<', NULL::text
+    SELECT prestamo_id, prestamo_numero, 'IC-' || prestamo_id, v_today, int_corr, '>>INTERES<<', NULL::text, v_today
       FROM ic3
      WHERE NOT solo
   ),
@@ -256,7 +263,7 @@ BEGIN
         'prestamo_id', prestamo_id,
         'prestamo_numero', prestamo_numero,
         'referencia', referencia,
-        'fecha', vence,
+        'fecha', desde,
         'fecha_vencimiento', vence,
         'monto_cuota', monto,
         'capital_pend', 0,
