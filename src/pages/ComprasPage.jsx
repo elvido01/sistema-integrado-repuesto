@@ -862,7 +862,9 @@ const ComprasPage = () => {
         // (16/11/2026) La línea venía marcada "ese código es OTRA pieza": no se
         // engancha callada a esa pieza (era justo el error que se quería evitar).
         const lineaActiva = detalles.find((x) => x.id === activeLineId);
-        if (yaEsta && lineaActiva?.aviso_codigo) {
+        // (04/12/2026) Solo si el código de la factura ya es de otra pieza; si solo
+        // se parecía, la persona puede escoger ese código y engancharla.
+        if (yaEsta && lineaActiva?.codigo_ocupado) {
           toast({
             variant: 'destructive',
             title: 'Ese código es de otra pieza',
@@ -1131,7 +1133,8 @@ const ComprasPage = () => {
           // Campos a actualizar si están vacíos en el producto existente
           const updateFields = {};
 
-          if (!product.referencia && item.reference) {
+          // Con las columnas cruzadas, la "referencia" leída es el código: no se copia.
+          if (!product.referencia && item.reference && r.motivo !== 'codigo_en_referencia') {
             updateFields.referencia = item.reference;
           }
 
@@ -1154,10 +1157,13 @@ const ComprasPage = () => {
           }
 
           if (Object.keys(updateFields).length > 0) {
-            await supabase
+            // Completar la ficha es un extra: si no graba, la compra sigue igual.
+            const { error: errFicha } = await supabase
               .from('productos')
               .update(updateFields)
-              .eq('id', product.id);
+              .eq('id', product.id)
+              .select('id');
+            if (errFicha) console.warn('No se completó la ficha de', product.codigo, errFicha.message);
           }
         }
       }

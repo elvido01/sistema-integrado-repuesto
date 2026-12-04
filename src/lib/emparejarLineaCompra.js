@@ -45,7 +45,9 @@ export const palabrasEnComun = (a, b) => {
  */
 export const contieneCodigo = (codigoProducto, codigoFactura) => {
   const f = normRef(codigoFactura);
-  return f.length >= 4 && normRef(codigoProducto).includes(f);
+  if (f.length < 4) return false;
+  // Hasta 4 letras delante y 2 detrás; nada de números de más (X-01750 no es X-0175).
+  return new RegExp(`^[A-Z]{0,4}${escRegex(f)}[A-Z]{0,2}$`).test(normRef(codigoProducto));
 };
 
 /**
@@ -72,7 +74,8 @@ export function elegirProducto(item, suplidorId, candidatos, memoria = null) {
   const refTxt = sinTildes(item.reference).trim();
   if (!exacto && ref.length >= 4) {
     const porRefCodigo = unicos.find((p) => sinTildes(p.codigo).trim() === refTxt);
-    if (porRefCodigo && pareceMismo(porRefCodigo)) return { producto: porRefCodigo, motivo: 'codigo_en_referencia', aviso: null };
+    // Aun del mismo suplidor, la descripción tiene que parecerse: es otro código.
+    if (porRefCodigo && (!desc.trim() || comun(porRefCodigo) >= 1)) return { producto: porRefCodigo, motivo: 'codigo_en_referencia', aviso: null };
   }
 
   // 2. Mismo código con la letra de la casa: por memoria, por referencia o
@@ -130,9 +133,9 @@ export async function buscarProductoDeLinea(item, suplidorId, codigosSuplidor = 
   const esc = (v) => String(v).replace(/[%_\\]/g, (c) => `\\${c}`);
   // El código exacto viene dentro de "termina en el código" (V004264 también);
   // con códigos cortos solo el exacto, para no traer media tienda.
-  const consultas = [code.length >= 4
-    ? supabase.from('productos').select(CAMPOS).ilike('codigo', `%${esc(code)}`).limit(60)
-    : supabase.from('productos').select(CAMPOS).ilike('codigo', esc(code)).limit(5)];
+  // El exacto va en su propia consulta: entre 60 que terminan igual se podía quedar fuera.
+  const consultas = [supabase.from('productos').select(CAMPOS).ilike('codigo', esc(code)).limit(5)];
+  if (code.length >= 4) consultas.push(supabase.from('productos').select(CAMPOS).ilike('codigo', `%${esc(code)}`).order('codigo').limit(60));
   // Referencia con cualquier separador: "31200 CG200 VI" encuentra "31200-CG200-VI".
   const trozosRef = sinTildes(item.reference).split(/[^A-Z0-9]+/).filter(Boolean);
   if (normRef(item.reference).length >= 4) {

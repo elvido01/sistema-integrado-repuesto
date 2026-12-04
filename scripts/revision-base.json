@@ -22,7 +22,7 @@
       "src/pages/AlertasGerencialesPage.jsx": 1,
       "src/pages/CartaRutaPage.jsx": 4,
       "src/pages/ClientesPage.jsx": 1,
-      "src/pages/ComprasPage.jsx": 13,
+      "src/pages/ComprasPage.jsx": 12,
       "src/pages/Configuracion/ComprobantesPage.jsx": 2,
       "src/pages/Configuracion/PerfilEmpresa.jsx": 2,
       "src/pages/CotizacionesMagnaPage.jsx": 1,
@@ -118,5 +118,5 @@
       "registrar_pago_prestamo"
     ]
   },
-  "actualizado": "2026-12-03"
+  "actualizado": "2026-12-04"
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('@/lib/customSupabaseClient', () => ({ supabase: {} }));
-import { elegirProducto, contieneCodigo } from '@/lib/emparejarLineaCompra';
+import { elegirProducto, contieneCodigo, palabrasEnComun } from '@/lib/emparejarLineaCompra';
 
 // Casos reales de la factura FT-162259 de Almonte (OC-0411, 04/12/2026).
 const SUP = 'sup-almonte';
@@ -50,9 +50,36 @@ describe('el código siempre es el original de la compra', () => {
     expect(r.producto?.codigo).toBe('I-3383');
   });
 
+  it('columnas cruzadas con otra descripción: no se engancha', () => {
+    const x0980 = { ...X0980 };
+    const r = elegirProducto({ code: 'X-0985', reference: 'X-0980', description: 'ARO 1.60 X 17 NATURAL' }, SUP, [x0980]);
+    expect(r.producto).toBeNull();
+  });
+
+  it('el código ya es otra pieza: aviso y código ocupado', () => {
+    const g = p('g', '004264', 'VARILLA DE FRENO', '', 'g&g');
+    const r = elegirProducto({ code: '004264', description: 'MOTOR ARRANQUE CG200' }, SUP, [g]);
+    expect(r.producto).toBeNull();
+    expect(r.motivo).toBe('otro_articulo');
+    expect(r.aviso).toContain('004264');
+  });
+
+  it('mismo código de otro suplidor con una palabra en común sí empareja', () => {
+    const o = p('o', 'Y-5864', 'MOTOR DE ARRANQUE CG-200 GRIS', '', 'otro');
+    expect(elegirProducto({ code: 'Y-5864', description: 'MOTOR ARRANQUE CG200' }, SUP, [o]).producto?.codigo).toBe('Y-5864');
+  });
+
+  it('palabrasEnComun: CG-200 = CG200 y abreviaturas', () => {
+    expect(palabrasEnComun('ARRANQUE CG-200', 'ARRANQUE CG200')).toBe(2);
+    expect(palabrasEnComun('RETROV IZQ', 'RETROVISOR IZQUIERDO')).toBe(2);
+  });
+
   it('contieneCodigo', () => {
     expect(contieneCodigo('X-0180', 'X-0175')).toBe(false);
     expect(contieneCodigo('TVS003730', '003730')).toBe(true);
+    expect(contieneCodigo('I-8527H', 'I-8527')).toBe(true);
     expect(contieneCodigo('H-1307', 'I-7413')).toBe(false);
+    expect(contieneCodigo('X-01750', 'X-0175')).toBe(false);
+    expect(contieneCodigo('A-12345', '1234')).toBe(false);
   });
 });
