@@ -117,7 +117,9 @@ BEGIN
       COALESCE(CASE WHEN q.capital = 0 AND q.interes > 0 THEN
         (SELECT SUM(z.mora_pagada) FROM public.prestamo_cuotas z
           WHERE z.tenant_id = v_tenant AND z.prestamo_id = q.prestamo_id AND z.id <> q.id
-            AND z.capital = 0 AND z.interes = 0 AND z.fecha_vencimiento = q.fecha_vencimiento) END, 0) AS mora_registro,
+            AND z.capital = 0 AND z.interes = 0
+            -- por MES, igual que las líneas (el día se corre en cortes 29-31)
+            AND date_trunc('month', z.fecha_vencimiento) = date_trunc('month', q.fecha_vencimiento)) END, 0) AS mora_registro,
       CASE WHEN v_cli_mora > 0 THEN v_cli_mora
            WHEN COALESCE(p.mora_pct, 0) > 0 THEN p.mora_pct
            ELSE v_emp_mora END AS tasa_mora
@@ -1145,7 +1147,9 @@ BEGIN
            COALESCE(CASE WHEN q.capital = 0 AND q.interes > 0 THEN
         (SELECT SUM(z.mora_pagada) FROM public.prestamo_cuotas z
           WHERE z.tenant_id = v_tenant AND z.prestamo_id = q.prestamo_id AND z.id <> q.id
-            AND z.capital = 0 AND z.interes = 0 AND z.fecha_vencimiento = q.fecha_vencimiento) END, 0) AS mora_registro,
+            AND z.capital = 0 AND z.interes = 0
+            -- por MES, igual que las líneas (el día se corre en cortes 29-31)
+            AND date_trunc('month', z.fecha_vencimiento) = date_trunc('month', q.fecha_vencimiento)) END, 0) AS mora_registro,
            CASE WHEN pf.cli_mora > 0 THEN pf.cli_mora
                 WHEN pf.prestamo_mora > 0 THEN pf.prestamo_mora
                 ELSE v_emp_mora END AS tasa_mora
