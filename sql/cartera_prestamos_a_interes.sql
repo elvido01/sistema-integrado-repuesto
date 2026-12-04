@@ -9,7 +9,10 @@
 --   2. El interés que debe sale con la MISMA regla del recibo
 --      (get_prestamos_cliente): misma ancla y misma base (30 o 365).
 --   3. Atraso: cuenta desde el interés más viejo sin pagar (29/11 → 5 días).
--- Solo lectura: no cambia lo que se cobra ni la mora.
+--   4. La base (30 o 365) es la del préstamo para TODOS, como el recibo (antes la
+--      cartera usaba 365 fijo: PT-0000002 salía 271.68 y el recibo 275.45).
+-- Solo lectura: no cambia lo que se cobra ni la mora. También la usa
+-- gestion_cartera_resumen (Gestión Empresarial): sus totales se corrigen igual.
 -- Tomado de prod (get_resumen_cartera_financiera).
 -- =====================================================================
 
@@ -34,7 +37,7 @@ BEGIN
   WITH pf AS (  -- préstamos activos que pasan el filtro de préstamo/cliente
     SELECT p.id, p.numero, p.tipo, p.fecha_inicio, p.tasa_interes,
            p.monto_capital, p.plazo_cuotas,
-           COALESCE(p.es_solo_interes, false) AS solo, p.base_interes_dias, p.interes_cobrado_hasta,
+           COALESCE(p.es_solo_interes, false) AS solo, p.base_interes_dias, p.interes_cobrado_hasta, p.frecuencia,
            COALESCE(p.mora_pct, 0) AS prestamo_mora, p.cliente_id,
            c.nombre AS cliente_nombre, c.codigo AS cliente_codigo,
            COALESCE(c.generar_mora, true) AS genmora,
@@ -109,26 +112,41 @@ BEGIN
            END AS ult_int_venc,
            MAX(pf.tasa_interes) AS tasa,
            MAX(COALESCE(pf.base_interes_dias, 365)) AS base_dias,
-           pf.solo
+           pf.solo, pf.frecuencia
     FROM pf
     JOIN public.prestamo_cuotas q ON q.prestamo_id = pf.id AND q.tenant_id = v_tenant
-    GROUP BY pf.id, pf.solo, pf.interes_cobrado_hasta, pf.fecha_inicio
+    GROUP BY pf.id, pf.solo, pf.interes_cobrado_hasta, pf.fecha_inicio, pf.frecuencia
   ),
   ic3 AS (
-    SELECT prestamo_id,
-      public.interes_corriente(cap_base, tasa, ult_int_venc, v_today, base_dias, v_tenant) AS int_corr,
-      -- Préstamo a interés: cada mes cumplido desde el ancla es un interés que ya
-      -- venció (29/10 → 29/11). El atraso cuenta desde el más viejo.
-      CASE WHEN solo AND n_meses >= 1
-           THEN GREATEST(0, v_today - (ult_int_venc + interval '1 month')::date) ELSE 0 END AS atraso_int,
-      CASE WHEN solo THEN GREATEST(0, n_meses - CASE WHEN v_today = (ult_int_venc + make_interval(months => n_meses))::date THEN 1 ELSE 0 END) ELSE 0 END AS meses_venc
+    -- Préstamo a interés: cada período cumplido desde el ancla es un interés que
+    -- ya venció (29/10 → 29/11). El atraso cuenta desde el más viejo, con la
+    -- frecuencia del préstamo, igual que interes_atrasado_prestamos (Gestión de
+    -- Cobro). Sin interés que cobrar, no hay atraso.
+    SELECT prestamo_id, int_corr,
+      CASE WHEN solo AND int_corr > 0 THEN GREATEST(0, v_today - vence1) ELSE 0 END AS atraso_int,
+      CASE WHEN solo AND int_corr > 0 AND vence1 < v_today THEN
+        CASE WHEN dias_periodo IS NULL   -- mensual: meses cumplidos antes de hoy
+             THEN n_meses - CASE WHEN v_today = (ult_int_venc + make_interval(months => n_meses))::date THEN 1 ELSE 0 END
+             ELSE ceil((v_today - ult_int_venc)::numeric / dias_periodo)::int - 1
+        END
+      ELSE 0 END AS meses_venc
     FROM (
-      SELECT prestamo_id, cap_base, ult_int_venc, tasa, base_dias, solo,
-        (date_part('year',  age(v_today, ult_int_venc)) * 12
-         + date_part('month', age(v_today, ult_int_venc)))::int AS n_meses
-      FROM ic
-      WHERE ult_int_venc IS NOT NULL AND cap_base > 0 AND ult_int_venc < v_today
-    ) z
+      SELECT prestamo_id, solo, ult_int_venc, n_meses, dias_periodo,
+        public.interes_corriente(cap_base, tasa, ult_int_venc, v_today, base_dias, v_tenant) AS int_corr,
+        (ult_int_venc + CASE frecuencia
+                          WHEN 'diario'    THEN interval '1 day'
+                          WHEN 'semanal'   THEN interval '7 days'
+                          WHEN 'quincenal' THEN interval '15 days'
+                          ELSE interval '1 month' END)::date AS vence1
+      FROM (
+        SELECT prestamo_id, cap_base, ult_int_venc, tasa, base_dias, solo, frecuencia,
+          (date_part('year',  age(v_today, ult_int_venc)) * 12
+           + date_part('month', age(v_today, ult_int_venc)))::int AS n_meses,
+          CASE frecuencia WHEN 'diario' THEN 1 WHEN 'semanal' THEN 7 WHEN 'quincenal' THEN 15 END AS dias_periodo
+        FROM ic
+        WHERE ult_int_venc IS NOT NULL AND cap_base > 0 AND ult_int_venc < v_today
+      ) z
+    ) z2
   ),
   por_prestamo AS (  -- una fila por préstamo (cliente_id va en el GROUP BY:
                      -- depende del préstamo, no altera el agrupamiento)
