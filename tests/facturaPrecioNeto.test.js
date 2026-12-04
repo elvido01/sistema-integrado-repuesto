@@ -42,13 +42,29 @@ describe('descuentoGeneralPorMonto (04/12/2026: Super Gato "Menos Descuento: 544
     { qty: 1, unit_cost: 1277.28 }, { qty: 2, unit_cost: 1204.16 }, { qty: 5, unit_cost: 72 },
     { qty: 6, unit_cost: 253.44 }, { qty: 6, unit_cost: 158.4 }, { qty: 1, unit_cost: 1800 }, { qty: 5, unit_cost: 151.2 },
   ];
+  const g = (items, inv) => descuentoGeneralPorMonto(items, inv);
   it('el monto del pie se vuelve el % de todas las líneas', () => {
-    expect(descuentoGeneralPorMonto(FILAS, { discount_amount: 544.36 })).toBe(0.06);
+    expect(g(FILAS, { discount_amount: 544.36 }).general).toBeCloseTo(0.06, 6);
   });
-  it('sin monto, o un monto sin sentido, no inventa descuento', () => {
-    expect(descuentoGeneralPorMonto(FILAS, { discount_amount: 0 })).toBe(0);
-    expect(descuentoGeneralPorMonto(FILAS, {})).toBe(0);
-    expect(descuentoGeneralPorMonto(FILAS, { discount_amount: 9000 })).toBe(0);
-    expect(descuentoGeneralPorMonto([], { discount_amount: 10 })).toBe(0);
+  it('la IA copió el 6% en 4 líneas: es el general, no propio', () => {
+    const r = g(FILAS.map((f, i) => (i < 4 ? { ...f, discount_pct: 6 } : f)), { discount_amount: 544.36 });
+    expect(r.general).toBeCloseTo(0.06, 6);
+    expect(r.copia).toBeCloseTo(0.06, 6);
+  });
+  it('con descuento propio en una línea, el general va sobre lo que queda', () => {
+    const r = g([{ qty: 1, unit_cost: 1000, discount_pct: 20 }, { qty: 1, unit_cost: 1000 }], { discount_amount: 90 });
+    expect(r.general).toBeCloseTo(0.05, 6); // 5% de 1,800
+    expect(r.copia).toBeNull();
+  });
+  it('si el monto del pie es la suma de los descuentos de las líneas, ya está contado', () => {
+    const r = g([{ qty: 1, unit_cost: 5000, discount_pct: 10 }, { qty: 1, unit_cost: 2000, discount_pct: 15 }, { qty: 1, unit_cost: 3000 }], { discount_amount: 800 });
+    expect(r.general).toBe(0);
+  });
+  it('sin monto, monto sin sentido o una fila sin precio: no inventa descuento', () => {
+    expect(g(FILAS, { discount_amount: 0 }).general).toBe(0);
+    expect(g(FILAS, {}).general).toBe(0);
+    expect(g(FILAS, { discount_amount: 9000 }).general).toBe(0);
+    expect(g([], { discount_amount: 10 }).general).toBe(0);
+    expect(g([...FILAS.slice(0, 6), { qty: 5, unit_cost: 0 }], { discount_amount: 544.36 }).general).toBe(0);
   });
 });

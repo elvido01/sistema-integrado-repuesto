@@ -1038,8 +1038,13 @@ const ComprasPage = () => {
     if (!(descGeneral > 0 && descGeneral < 1)) descGeneral = 0;
     // (04/12/2026) Super Gato imprime solo el MONTO ("Menos Descuento: 544.36" = 6%
     // de 9,072.64). La IA le puso el 6% a 4 líneas y a las otras 3 no: el dueño lo
-    // ponía a mano línea por línea. El monto ÷ (cantidad × precio de todas) da el %.
-    if (!descGeneral) descGeneral = descuentoGeneralPorMonto(extractedItems, invoice);
+    // ponía a mano línea por línea. Del monto sale el % (ver descuentoGeneralPorMonto).
+    let descCopiado = null; // el % que la IA copió en algunas líneas: no es propio
+    if (!descGeneral) {
+      const porMonto = descuentoGeneralPorMonto(extractedItems, invoice);
+      descGeneral = porMonto.general;
+      descCopiado = porMonto.copia;
+    }
 
     // (16/11/2026) FACTURA CON PRECIO NETO (Pedro Racing: "Precio lista 179.60
     // · Precio neto 190.74 · Importe 1,144.41"). El neto ya trae el descuento
@@ -1085,7 +1090,7 @@ const ComprasPage = () => {
       if (modoNeto) discount_pct = 0; // el precio neto ya lo trae
       // Si la IA copió el general en la línea (6% y el general es 6%), no es propio:
       // se cuenta una vez, no dos.
-      if (descGeneral > 0 && Math.abs(discount_pct - descGeneral) < 0.0005) discount_pct = 0;
+      if (descCopiado != null && Math.abs(discount_pct - descCopiado) < 0.0005) discount_pct = 0;
       // (11/11/2026) Descuento general del pie ("Descuento 15%"): va encima
       // del descuento propio de cada línea (10% y luego 15% = 23.5%).
       if (descGeneral > 0) discount_pct = 1 - (1 - discount_pct) * (1 - descGeneral);
@@ -1230,7 +1235,7 @@ const ComprasPage = () => {
       description: [
         `${processedItems.length} items.`,
         modoNeto ? 'La factura trae PRECIO NETO (ya con descuento e ITBIS): se marcó "ITBIS incluido" y no se aplicó descuento; cada costo sale del importe de la fila.' : '',
-        descGeneral > 0 ? `Se aplicó el descuento general de ${Math.round(descGeneral * 10000) / 100}% a las líneas sin descuento propio.` : '',
+        descGeneral > 0 ? `Se aplicó el descuento general de ${Math.round(descGeneral * 10000) / 100}% a todas las líneas (encima del descuento propio de cada una, si tenía).` : '',
         noCuadra ? `Cantidad × precio no da el importe impreso en: ${filasMal.slice(0, 6).join(', ')}${filasMal.length > 6 ? ` y ${filasMal.length - 6} más` : ''}. Compáralas con la factura.` : '',
         lineasAbiertas > 0 ? `${lineasAbiertas} venian en paquete y se abrieron a unidades.` : '',
         lineasPorMemoria > 0 ? `${lineasPorMemoria} se reconocieron por el codigo del suplidor.` : '',
@@ -1273,6 +1278,8 @@ const ComprasPage = () => {
   // (04/12/2026) Un descuento para todas las líneas de una vez (cabecera DESC.).
   const aplicarDescuentoATodas = (pct) => {
     const d = Math.max(0, Math.min(100, Number(pct) || 0));
+    // Reemplaza (no suma): "poner 6% a todas". Se avisa si alguna tenía otro.
+    const cambiadas = detalles.filter((l) => (parseFloat(l.descuento_pct) || 0) > 0 && Math.abs((parseFloat(l.descuento_pct) || 0) - d) > 0.001).length;
     setDetalles((prev) => prev.map((l) => ({
       ...l,
       descuento_pct: d,
@@ -1280,7 +1287,7 @@ const ComprasPage = () => {
     })));
     // La línea que se está editando arriba también, para que al confirmarla no vuelva la vieja.
     if (editingDetalleIndex !== null) setCurrentDetalle((c) => ({ ...c, descuento_pct: d }));
-    toast({ title: `Descuento de ${d}% en todas las líneas`, description: `${detalles.length} líneas recalculadas.` });
+    toast({ title: `Descuento de ${d}% en todas las líneas`, description: `${detalles.length} líneas recalculadas.${cambiadas ? ` ${cambiadas} tenían otro descuento y quedó en ${d}%.` : ''}` });
   };
 
   const removeDetalle = (id) => {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -12,7 +12,11 @@ const fmt = (n) => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDig
 const CompraDetalles = ({ currentDetalle, setCurrentDetalle, detalles, addDetalle, removeDetalle, onEditLine, setIsSearchModalOpen, onCreateProduct, itbisIncluido, onSearchByCode, onDescuentoATodas }) => {
   // (04/12/2026) Tocar "DESC." pone un % a TODAS las líneas (Super Gato: 6% general).
   const [descTodas, setDescTodas] = useState(null); // null = cerrado; texto = abierto
+  const descCerrado = useRef(false); // Enter o Esc ya lo cerró: el blur de después no hace nada
+  const abrirDescTodas = () => { descCerrado.current = false; setDescTodas(''); };
   const aplicarDescTodas = () => {
+    if (descCerrado.current) return;
+    descCerrado.current = true;
     const n = parseFloat(String(descTodas).replace(',', '.'));
     if (!isNaN(n) && n >= 0 && n <= 100) onDescuentoATodas?.(n);
     setDescTodas(null);
@@ -42,7 +46,7 @@ const CompraDetalles = ({ currentDetalle, setCurrentDetalle, detalles, addDetall
           <button
             type="button"
             disabled={!onDescuentoATodas || !detalles.length}
-            onClick={() => setDescTodas('')}
+            onClick={abrirDescTodas}
             title="Poner el mismo descuento % a todas las líneas"
             className="px-2 py-1 text-[10px] font-bold text-gray-600 uppercase text-right hover:bg-blue-50 hover:text-blue-700 disabled:hover:bg-transparent disabled:hover:text-gray-600"
           >
@@ -56,9 +60,9 @@ const CompraDetalles = ({ currentDetalle, setCurrentDetalle, detalles, addDetall
             onChange={(e) => setDescTodas(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); aplicarDescTodas(); }
-              if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDescTodas(null); }
+              if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); descCerrado.current = true; setDescTodas(null); }
             }}
-            onBlur={() => setDescTodas(null)}
+            onBlur={aplicarDescTodas}
             placeholder="% todas ↵"
             className="w-full px-1 text-[10px] text-right outline-none ring-1 ring-blue-400"
           />
@@ -232,7 +236,7 @@ const CompraDetalles = ({ currentDetalle, setCurrentDetalle, detalles, addDetall
                   <TableCell className="w-[70px] p-0 px-2 text-center text-[11px] h-9">{d.unidad}</TableCell>
                   <TableCell className="w-[100px] p-0 px-2 text-right text-[11px] h-9 font-mono">{fmt(d.costo_unitario)}</TableCell>
                   <TableCell className="w-[80px] p-0 px-2 text-right text-[11px] h-9 font-mono text-gray-500">
-                    {d.descuento_pct > 0 ? `${Number(d.descuento_pct).toFixed(0)}%` : '-'}
+                    {d.descuento_pct > 0 ? `${Number(Number(d.descuento_pct).toFixed(2))}%` : '-'}
                   </TableCell>
                   <TableCell className="w-[100px] p-0 px-2 text-right text-[11px] h-9 text-gray-600 font-mono">
                     {(() => {

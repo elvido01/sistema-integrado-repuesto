@@ -15,15 +15,32 @@
 export const cercaDe = (a, b, tolerancia = 0.005) => Math.abs(a - b) <= Math.max(1, Math.abs(b) * tolerancia);
 
 // (04/12/2026) Descuento general impreso solo como MONTO ("Menos Descuento: 544.36"):
-// en fracción = monto ÷ suma de cantidad × precio. 0 si no hay o no tiene sentido
-// (más de la mitad, o sin filas con precio).
+// devuelve { general, copia } en fracción.
+//   general: el % que, aplicado encima del descuento propio de cada línea, da el monto.
+//   copia:   el % que la IA copió en ALGUNAS líneas (Super Gato: 6% en 4 de 7); esas
+//            líneas no tienen descuento propio, tienen el general. null si no hubo.
+// Sin descuento ({ general: 0 }) si: no hay monto; una fila con cantidad no trae
+// precio (el % saldría inflado); el monto es la SUMA de los descuentos propios de
+// las líneas (ya está contado); o sale más de la mitad.
+const fraccion = (v) => { let d = Number(v) || 0; if (d >= 1) d /= 100; return d > 0 && d < 1 ? d : 0; };
 export function descuentoGeneralPorMonto(items, invoice) {
+  const nada = { general: 0, copia: null };
   const monto = Math.abs(Number(invoice?.discount_amount) || 0);
-  if (!(monto > 0)) return 0;
-  const bruto = (items || []).reduce((s, it) => s + (Number(it?.qty) || 0) * (Number(it?.unit_cost) || 0), 0);
-  if (!(bruto > 0)) return 0;
-  const f = Math.round((monto / bruto) * 10000) / 10000; // 0.06, 0.0525…
-  return f > 0 && f < 0.5 ? f : 0;
+  if (!(monto > 0)) return nada;
+  const filas = (items || []).filter((it) => Number(it?.qty) > 0);
+  if (!filas.length || filas.some((it) => !(Number(it?.unit_cost) > 0))) return nada;
+  const bruto = (it) => Number(it.qty) * Number(it.unit_cost);
+  const totalBruto = filas.reduce((s, it) => s + bruto(it), 0);
+  const propios = filas.reduce((s, it) => s + bruto(it) * fraccion(it.discount_pct), 0);
+  if (propios > 0 && cercaDe(propios, monto)) return nada; // el pie suma las líneas
+  // ¿La IA copió el general en algunas líneas? Su % es monto ÷ bruto.
+  const g0 = monto / totalBruto;
+  const esCopia = (it) => Math.abs(fraccion(it.discount_pct) - g0) < 0.0005;
+  const copia = filas.some(esCopia) ? g0 : null;
+  // Base: lo que queda después del descuento propio de cada línea (las copias no cuentan).
+  const base = filas.reduce((s, it) => s + bruto(it) * (1 - (esCopia(it) ? 0 : fraccion(it.discount_pct))), 0);
+  const general = base > 0 ? monto / base : 0;
+  return general > 0 && general < 0.5 ? { general, copia } : nada;
 }
 
 export function esFacturaPrecioNeto(items, invoice) {
