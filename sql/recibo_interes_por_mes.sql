@@ -13,21 +13,19 @@
 --      guarda con SU fecha (un abono parcial deja lo que falta con la fecha de su
 --      mes). El pago exige el interés más viejo primero y no deja abonar capital
 --      mientras quede interés vencido (antes solo miraba el de hoy).
--- Las líneas siguen el DÍA DE CORTE del préstamo (el día de su inicio; si el
--- mes no lo tiene, el último día del mes), no el ancla: pagar los días corridos
--- el 04/12 no mueve el corte del 29.
--- Sin mora nueva: el interés no materializado sigue sin mora, como antes, y lo
--- que queda a medias de un abono cuenta mora desde el día del abono, como antes
--- (columna nueva prestamo_cuotas.mora_desde; la cartera también la usa).
+-- FINANCIAMIENTO ABIERTO (decisión del dueño, 04/12): el mes cuenta desde el
+-- último interés cobrado, igual que Gestión de Cobro (interes_atrasado_prestamos:
+-- último interés + 1 mes, moroso a los 3 días) y la cartera. Pagar los días
+-- corridos reinicia el mes, como siempre.
+-- Un mes abonado A MEDIAS se junta con el interés que viene detrás (hasta hoy) y
+-- se guarda con la FECHA DEL PAGO, como siempre: lo que falta queda con esa
+-- fecha (3 días antes de salir moroso) y los días corridos no se pierden.
+-- Sin mora nueva: nada cambia en la mora.
 -- Una nota de crédito tampoco puede saltarse un interés más viejo.
+-- Vale para todas las financieras (las funciones no miran la empresa).
 -- Tomado de prod (get_prestamos_cliente, registrar_pago_prestamo,
--- registrar_nota_credito_prestamo, get_resumen_cartera_financiera).
+-- registrar_nota_credito_prestamo).
 -- =====================================================================
-
--- Desde cuándo cuenta la mora de una cuota. NULL = desde su vencimiento (todas
--- las de siempre). La cuota de interés que se guarda al cobrar un mes lleva la
--- fecha de su corte (29/11) pero la mora de lo que quede cuenta desde el abono.
-ALTER TABLE public.prestamo_cuotas ADD COLUMN IF NOT EXISTS mora_desde date;
 
 CREATE OR REPLACE FUNCTION public.get_prestamos_cliente(p_cliente_id uuid)
  RETURNS json
@@ -102,7 +100,6 @@ BEGIN
       -- aqui, con SU fecha. Es la regla: abonar 600 de 700 deja 100 pendientes.
       GREATEST(q.interes - q.interes_pagado, 0) AS interes_pend,
       GREATEST(0, (v_today - q.fecha_vencimiento))::int AS dias_atraso,
-      GREATEST(0, (v_today - GREATEST(q.fecha_vencimiento, COALESCE(q.mora_desde, q.fecha_vencimiento))))::int AS dias_mora,
       CASE WHEN v_cli_mora > 0 THEN v_cli_mora
            WHEN COALESCE(p.mora_pct, 0) > 0 THEN p.mora_pct
            ELSE v_emp_mora END AS tasa_mora
@@ -118,7 +115,7 @@ BEGIN
       CASE WHEN v_genmora THEN
         GREATEST(
           round((capital_pend + interes_pend) * (tasa_mora * 12.0 / 100.0)
-                * dias_mora / 365.0, 2) - mora_pagada,
+                * dias_atraso / 365.0, 2) - mora_pagada,
           0
         )
       ELSE 0 END AS mora_pend
@@ -146,9 +143,7 @@ BEGIN
       MAX(p.tasa_interes) AS tasa,
       -- 30 = mes comercial (prestamos nuevos) · 365 = como siempre (los viejos)
       MAX(COALESCE(p.base_interes_dias, 365)) AS base_dias,
-      COALESCE(p.es_solo_interes, false) AS solo,
-      -- (04/12/2026) Día de corte del interés: el del inicio del préstamo.
-      EXTRACT(day FROM p.fecha_inicio)::int AS dia_corte
+      COALESCE(p.es_solo_interes, false) AS solo
     FROM public.prestamos p
     JOIN public.prestamo_cuotas q ON q.prestamo_id = p.id AND q.tenant_id = v_tenant
     WHERE p.tenant_id = v_tenant
@@ -158,7 +153,7 @@ BEGIN
   ),
   ic2 AS (
     SELECT
-      prestamo_id, prestamo_numero, fecha_inicio, cap_base, ult_int_venc, tasa, base_dias, solo, dia_corte,
+      prestamo_id, prestamo_numero, fecha_inicio, cap_base, ult_int_venc, tasa, base_dias, solo,
       (date_part('year',  age(v_today, ult_int_venc)) * 12
        + date_part('month', age(v_today, ult_int_venc)))::int AS n_meses
     FROM ic
@@ -168,7 +163,7 @@ BEGIN
   ),
   ic3 AS (
     SELECT
-      prestamo_id, prestamo_numero, fecha_inicio, cap_base, ult_int_venc, n_meses, tasa, base_dias, solo, dia_corte,
+      prestamo_id, prestamo_numero, fecha_inicio, cap_base, ult_int_venc, n_meses, tasa, base_dias, solo,
       (v_today - (ult_int_venc + make_interval(months => n_meses))::date) AS dias_part,
       -- meses cumplidos a tasa completa + los dias sueltos prorrateados
       -- segun la base del prestamo (30 dias comerciales o 365/12).
@@ -184,55 +179,33 @@ BEGIN
   -- int_corr de siempre (no cambia lo que se cobra). Los demás préstamos
   -- siguen con su línea >>INTERES<< de siempre.
   -- cuota_id: 'IC-<préstamo>-M<k>' el mes k; 'IC-<préstamo>' los días (como antes).
-  -- Los meses cierran en el DÍA DE CORTE del préstamo (si el mes no lo tiene, su
-  -- último día), no en ancla + k meses: el ancla se corre al día del abono cuando
-  -- se pagan los días corridos (04/12) y el corte tiene que seguir en el 29.
-  -- Si el ancla cae entre dos cortes, el primer mes es el tramo hasta el corte.
-  cortes AS (
-    SELECT i.prestamo_id, c.corte
-      FROM ic3 i
-      CROSS JOIN LATERAL generate_series(0, GREATEST(i.n_meses, 0) + 2) k
-      CROSS JOIN LATERAL (SELECT (date_trunc('month', i.ult_int_venc) + make_interval(months => k))::date AS m1) mm
-      CROSS JOIN LATERAL (
-        SELECT make_date(extract(year FROM mm.m1)::int, extract(month FROM mm.m1)::int,
-                 LEAST(i.dia_corte, extract(day FROM (mm.m1 + interval '1 month' - interval '1 day'))::int)) AS corte
-      ) c
-     WHERE i.solo AND c.corte > i.ult_int_venc
-  ),
-  meses AS (
-    SELECT prestamo_id, corte,
-           lag(corte) OVER (PARTITION BY prestamo_id ORDER BY corte) AS corte_ant,
-           row_number() OVER (PARTITION BY prestamo_id ORDER BY corte) AS k
-      FROM cortes
-     WHERE corte <= v_today
-  ),
+  -- Financiamiento abierto: el mes k vence ancla + k meses (el ancla es el
+  -- último interés cobrado), como Gestión de Cobro.
   ic_lineas AS (
     SELECT i.prestamo_id, i.prestamo_numero,
-           'IC-' || i.prestamo_id || '-M' || m.k AS cuota_id,
-           m.corte AS vence,
-           public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, m.corte, i.base_dias, v_tenant)
-         - CASE WHEN m.corte_ant IS NULL THEN 0
-                ELSE public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, m.corte_ant, i.base_dias, v_tenant)
-           END AS monto,
-           'Interés ' || to_char(m.corte, 'MM/YYYY') AS referencia,
+           'IC-' || i.prestamo_id || '-M' || k AS cuota_id,
+           (i.ult_int_venc + make_interval(months => k))::date AS vence,
+           public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => k))::date, i.base_dias, v_tenant)
+         - public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => k - 1))::date, i.base_dias, v_tenant) AS monto,
+           'Interés ' || to_char((i.ult_int_venc + make_interval(months => k))::date, 'MM/YYYY') AS referencia,
            'mes'::text AS periodo
       FROM ic3 i
-      JOIN meses m ON m.prestamo_id = i.prestamo_id
+      CROSS JOIN LATERAL generate_series(1, GREATEST(i.n_meses, 0)) k
      WHERE i.solo
+       AND (i.ult_int_venc + make_interval(months => k))::date <= v_today
     UNION ALL
     SELECT i.prestamo_id, i.prestamo_numero,
            'IC-' || i.prestamo_id,
            v_today,
-           i.int_corr - CASE WHEN u.ult_corte IS NULL THEN 0
-                             ELSE public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, u.ult_corte, i.base_dias, v_tenant)
-                        END,
-           'Días corridos ' || COALESCE(to_char(u.prox_corte, 'MM/YYYY'), ''),
+           i.int_corr - public.interes_corriente(i.cap_base, i.tasa, i.ult_int_venc, (i.ult_int_venc + make_interval(months => m.n))::date, i.base_dias, v_tenant),
+           'Días corridos ' || to_char((i.ult_int_venc + make_interval(months => m.n + 1))::date, 'MM/YYYY'),
            'dias'::text
       FROM ic3 i
       CROSS JOIN LATERAL (
-        SELECT (SELECT MAX(m.corte) FROM meses m WHERE m.prestamo_id = i.prestamo_id) AS ult_corte,
-               (SELECT MIN(c.corte) FROM cortes c WHERE c.prestamo_id = i.prestamo_id AND c.corte > v_today) AS prox_corte
-      ) u
+        -- meses ya cerrados (los de arriba): los que vencen hoy o antes
+        SELECT count(*)::int AS n FROM generate_series(1, GREATEST(i.n_meses, 0)) k
+         WHERE (i.ult_int_venc + make_interval(months => k))::date <= v_today
+      ) m
      WHERE i.solo
     UNION ALL
     SELECT prestamo_id, prestamo_numero, 'IC-' || prestamo_id, v_today, int_corr, '>>INTERES<<', NULL::text
@@ -336,6 +309,7 @@ DECLARE
   v_bloq_ref    text;
   v_bloq_fecha  text;
   v_ic_fecha    date;
+  v_ic_periodo  text;
   -- el día de hoy con el que get_prestamos_cliente calculó el interés
   v_hoy         date := (now() AT TIME ZONE 'America/Santo_Domingo')::date;
   v_otra     text;
@@ -530,20 +504,34 @@ BEGIN
         -- Los días corridos: con la fecha HASTA DONDE SE CALCULARON (hoy), no la
         -- del recibo: un recibo con fecha atrasada cobraría otra vez esos días.
         SELECT (c->>'interes_pend')::numeric,
-               CASE WHEN c->>'periodo' = 'mes' THEN (c->>'fecha_vencimiento')::date ELSE v_hoy END
-          INTO v_ic_monto, v_ic_fecha
+               CASE WHEN c->>'periodo' = 'mes' THEN (c->>'fecha_vencimiento')::date ELSE v_hoy END,
+               c->>'periodo'
+          INTO v_ic_monto, v_ic_fecha, v_ic_periodo
           FROM json_array_elements(v_estado->'cuotas') c
          WHERE (c->>'cuota_id') = (a->>'cuota_id');
+        -- (04/12/2026) Decisión del dueño: un mes abonado A MEDIAS se junta con el
+        -- interés que viene detrás (hasta hoy) y se guarda con la fecha del pago,
+        -- como siempre. Lo que falta queda con esa fecha y los días corridos no
+        -- se pierden (la cuota guardada es el ancla nueva).
+        IF v_ic_periodo = 'mes'
+           AND round(COALESCE((a->>'interes')::numeric, 0), 2) < round(v_ic_monto, 2) THEN
+          SELECT SUM((c->>'interes_pend')::numeric) INTO v_ic_monto
+            FROM json_array_elements(v_estado->'cuotas') c
+           WHERE COALESCE(c->>'es_interes_corriente','false') = 'true'
+             AND (c->>'prestamo_id')::uuid = v_ic_prestamo
+             AND (c->>'fecha_vencimiento')::date >= v_ic_fecha;
+          v_ic_fecha := v_hoy;
+        END IF;
         IF v_ic_monto IS NULL OR v_ic_monto <= 0 THEN CONTINUE; END IF;
 
         INSERT INTO public.prestamo_cuotas
           (tenant_id, prestamo_id, numero_cuota, fecha_vencimiento,
-           capital, interes, monto_cuota, capital_pagado, interes_pagado, mora_pagada, estado, mora_desde)
+           capital, interes, monto_cuota, capital_pagado, interes_pagado, mora_pagada, estado)
         VALUES (
           v_tenant, v_ic_prestamo,
           COALESCE((SELECT MAX(q3.numero_cuota) FROM public.prestamo_cuotas q3
                      WHERE q3.prestamo_id = v_ic_prestamo), 0) + 1,
-          COALESCE(v_ic_fecha, v_hoy), 0, v_ic_monto, v_ic_monto, 0, 0, 0, 'pendiente', v_asof)
+          COALESCE(v_ic_fecha, v_hoy), 0, v_ic_monto, v_ic_monto, 0, 0, 0, 'pendiente')
         RETURNING * INTO q;
       ELSE
         SELECT * INTO q FROM public.prestamo_cuotas
@@ -690,6 +678,7 @@ DECLARE
   v_ic_prestamo uuid;
   v_ic_monto    numeric;
   v_ic_fecha date;
+  v_ic_periodo text;
   v_hoy      date := (now() AT TIME ZONE 'America/Santo_Domingo')::date;
   v_bloq_numero text;
   v_bloq_ref    text;
@@ -793,20 +782,34 @@ BEGIN
         -- Los días corridos: con la fecha HASTA DONDE SE CALCULARON (hoy), no la
         -- del recibo: un recibo con fecha atrasada cobraría otra vez esos días.
         SELECT (c->>'interes_pend')::numeric,
-               CASE WHEN c->>'periodo' = 'mes' THEN (c->>'fecha_vencimiento')::date ELSE v_hoy END
-          INTO v_ic_monto, v_ic_fecha
+               CASE WHEN c->>'periodo' = 'mes' THEN (c->>'fecha_vencimiento')::date ELSE v_hoy END,
+               c->>'periodo'
+          INTO v_ic_monto, v_ic_fecha, v_ic_periodo
           FROM json_array_elements(v_estado->'cuotas') c
          WHERE (c->>'cuota_id') = (a->>'cuota_id');
+        -- (04/12/2026) Decisión del dueño: un mes abonado A MEDIAS se junta con el
+        -- interés que viene detrás (hasta hoy) y se guarda con la fecha del pago,
+        -- como siempre. Lo que falta queda con esa fecha y los días corridos no
+        -- se pierden (la cuota guardada es el ancla nueva).
+        IF v_ic_periodo = 'mes'
+           AND round(COALESCE((a->>'interes')::numeric, 0), 2) < round(v_ic_monto, 2) THEN
+          SELECT SUM((c->>'interes_pend')::numeric) INTO v_ic_monto
+            FROM json_array_elements(v_estado->'cuotas') c
+           WHERE COALESCE(c->>'es_interes_corriente','false') = 'true'
+             AND (c->>'prestamo_id')::uuid = v_ic_prestamo
+             AND (c->>'fecha_vencimiento')::date >= v_ic_fecha;
+          v_ic_fecha := v_hoy;
+        END IF;
         IF v_ic_monto IS NULL OR v_ic_monto <= 0 THEN CONTINUE; END IF;
 
         INSERT INTO public.prestamo_cuotas
           (tenant_id, prestamo_id, numero_cuota, fecha_vencimiento,
-           capital, interes, monto_cuota, capital_pagado, interes_pagado, mora_pagada, estado, mora_desde)
+           capital, interes, monto_cuota, capital_pagado, interes_pagado, mora_pagada, estado)
         VALUES (
           v_tenant, v_ic_prestamo,
           COALESCE((SELECT MAX(q3.numero_cuota) FROM public.prestamo_cuotas q3
                      WHERE q3.prestamo_id = v_ic_prestamo), 0) + 1,
-          COALESCE(v_ic_fecha, v_hoy), 0, v_ic_monto, v_ic_monto, 0, 0, 0, 'pendiente', v_asof)
+          COALESCE(v_ic_fecha, v_hoy), 0, v_ic_monto, v_ic_monto, 0, 0, 0, 'pendiente')
         RETURNING * INTO q;
       ELSE
         SELECT * INTO q FROM public.prestamo_cuotas
@@ -901,194 +904,6 @@ BEGIN
 
   RETURN json_build_object('nota_id', v_nota_id, 'numero', v_numero, 'monto', v_total,
     'balance_anterior', v_bal_ant, 'balance_actual', v_bal_act);
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.get_resumen_cartera_financiera(p_busqueda text DEFAULT NULL::text, p_tipo text DEFAULT NULL::text, p_atraso text DEFAULT 'todos'::text, p_desde date DEFAULT NULL::date, p_hasta date DEFAULT NULL::date)
- RETURNS json
- LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_tenant   uuid := public.get_user_tenant();
-  v_today    date := (now() AT TIME ZONE 'America/Santo_Domingo')::date;
-  v_emp_mora numeric := 0;
-  v_result   json;
-BEGIN
-  IF v_tenant IS NULL THEN RAISE EXCEPTION 'No se pudo determinar el tenant'; END IF;
-
-  SELECT COALESCE(mora_pct_default, 0) INTO v_emp_mora
-  FROM public.config_empresa WHERE tenant_id = v_tenant LIMIT 1;
-  v_emp_mora := COALESCE(v_emp_mora, 0);
-
-  WITH pf AS (  -- préstamos activos que pasan el filtro de préstamo/cliente
-    SELECT p.id, p.numero, p.tipo, p.fecha_inicio, p.tasa_interes,
-           p.monto_capital, p.plazo_cuotas,
-           COALESCE(p.es_solo_interes, false) AS solo, p.base_interes_dias, p.interes_cobrado_hasta, p.frecuencia,
-           COALESCE(p.mora_pct, 0) AS prestamo_mora, p.cliente_id,
-           c.nombre AS cliente_nombre, c.codigo AS cliente_codigo,
-           COALESCE(c.generar_mora, true) AS genmora,
-           COALESCE(c.mora_pct, 0) AS cli_mora
-    FROM public.prestamos p
-    JOIN public.clientes c ON c.id = p.cliente_id AND c.tenant_id = v_tenant
-    WHERE p.tenant_id = v_tenant
-      AND p.estado = 'activo'
-      AND (p_tipo IS NULL OR p_tipo = '' OR p_tipo = 'todos' OR p.tipo = p_tipo)
-      AND (p_desde IS NULL OR p.fecha_inicio >= p_desde)
-      AND (p_hasta IS NULL OR p.fecha_inicio <= p_hasta)
-      AND (p_busqueda IS NULL OR p_busqueda = ''
-           OR c.nombre  ILIKE '%' || p_busqueda || '%'
-           OR c.codigo  ILIKE '%' || p_busqueda || '%'
-           OR p.numero  ILIKE '%' || p_busqueda || '%')
-  ),
-  pflag AS (  -- ¿el préstamo separa el interés en ALGUNA cuota?
-    SELECT pf.id AS prestamo_id, bool_or(q.interes > 0) AS tiene_interes
-    FROM pf
-    JOIN public.prestamo_cuotas q ON q.prestamo_id = pf.id AND q.tenant_id = v_tenant
-    GROUP BY pf.id
-  ),
-  cu AS (  -- cuotas NO pagadas de esos préstamos
-    SELECT pf.id AS prestamo_id, pf.numero, pf.tipo, pf.fecha_inicio,
-           pf.cliente_id, pf.cliente_nombre, pf.cliente_codigo, pf.genmora,
-           pf.monto_capital, pf.plazo_cuotas, pf.solo,
-           q.capital, q.interes, q.mora_pagada, q.fecha_vencimiento,
-           GREATEST(q.capital - q.capital_pagado, 0) AS cap_raw,
-           GREATEST(q.interes - q.interes_pagado, 0) AS int_raw,
-           GREATEST(0, (v_today - q.fecha_vencimiento))::int AS dias_atraso,
-           -- (04/12/2026) La mora, desde mora_desde si la tiene (como el recibo).
-           GREATEST(0, (v_today - GREATEST(q.fecha_vencimiento, COALESCE(q.mora_desde, q.fecha_vencimiento))))::int AS dias_mora,
-           CASE WHEN pf.cli_mora > 0 THEN pf.cli_mora
-                WHEN pf.prestamo_mora > 0 THEN pf.prestamo_mora
-                ELSE v_emp_mora END AS tasa_mora
-    FROM pf
-    JOIN public.prestamo_cuotas q ON q.prestamo_id = pf.id AND q.tenant_id = v_tenant
-    WHERE COALESCE(q.estado, 'pendiente') <> 'pagada'
-  ),
-  cu2 AS (
-    SELECT c.prestamo_id, c.numero, c.tipo, c.fecha_inicio,
-           c.cliente_id, c.cliente_nombre, c.cliente_codigo,
-           c.fecha_vencimiento, c.dias_atraso,
-           (c.cap_raw + c.int_raw) AS pend,
-           CASE
-             -- (04/12/2026) Préstamo a interés: la única cuota sin pagar ES el capital.
-             -- La fórmula de abajo (capital ÷ cuotas) es para los migrados del SiiF que
-             -- mezclaban capital e interés; aquí dejaba 63,500 en 1,763.89.
-             WHEN c.solo OR lf.tiene_interes THEN c.cap_raw
-             WHEN COALESCE(c.monto_capital, 0) > 0 AND COALESCE(c.plazo_cuotas, 0) > 0
-                  AND (c.capital + c.interes) > 0
-               THEN round((c.cap_raw + c.int_raw)
-                          * LEAST(c.capital, round(c.monto_capital / c.plazo_cuotas, 2))
-                          / (c.capital + c.interes), 2)
-             ELSE c.cap_raw
-           END AS capital_pend,
-           CASE WHEN c.genmora THEN
-             GREATEST(round((c.cap_raw + c.int_raw) * (c.tasa_mora * 12.0 / 100.0)
-                            * c.dias_mora / 365.0, 2) - c.mora_pagada, 0)
-           ELSE 0 END AS mora_pend
-    FROM cu c
-    JOIN pflag lf ON lf.prestamo_id = c.prestamo_id
-  ),
-  ic AS (  -- base del interés corriente por préstamo (todas las cuotas)
-    SELECT pf.id AS prestamo_id,
-           SUM(GREATEST(q.capital - q.capital_pagado, 0)) AS cap_base,
-           -- Igual que get_prestamos_cliente: en los préstamos a interés el ancla es
-           -- lo último cobrado (cuota de interés o interes_cobrado_hasta) o el inicio.
-           CASE WHEN pf.solo
-                THEN GREATEST(MAX(q.fecha_vencimiento) FILTER (WHERE q.interes > 0),
-                              COALESCE(pf.interes_cobrado_hasta, pf.fecha_inicio),
-                              pf.fecha_inicio)
-                ELSE MAX(q.fecha_vencimiento) FILTER (WHERE q.interes > 0)
-           END AS ult_int_venc,
-           MAX(pf.tasa_interes) AS tasa,
-           MAX(COALESCE(pf.base_interes_dias, 365)) AS base_dias,
-           pf.solo, pf.frecuencia
-    FROM pf
-    JOIN public.prestamo_cuotas q ON q.prestamo_id = pf.id AND q.tenant_id = v_tenant
-    GROUP BY pf.id, pf.solo, pf.interes_cobrado_hasta, pf.fecha_inicio, pf.frecuencia
-  ),
-  ic3 AS (
-    -- Préstamo a interés: cada período cumplido desde el ancla es un interés que
-    -- ya venció (29/10 → 29/11). El atraso cuenta desde el más viejo, con la
-    -- frecuencia del préstamo, igual que interes_atrasado_prestamos (Gestión de
-    -- Cobro). Sin interés que cobrar, no hay atraso.
-    SELECT prestamo_id, int_corr,
-      CASE WHEN solo AND int_corr > 0 THEN GREATEST(0, v_today - vence1) ELSE 0 END AS atraso_int,
-      CASE WHEN solo AND int_corr > 0 AND vence1 < v_today THEN
-        CASE WHEN dias_periodo IS NULL   -- mensual: meses cumplidos antes de hoy
-             THEN n_meses - CASE WHEN v_today = (ult_int_venc + make_interval(months => n_meses))::date THEN 1 ELSE 0 END
-             ELSE ceil((v_today - ult_int_venc)::numeric / dias_periodo)::int - 1
-        END
-      ELSE 0 END AS meses_venc
-    FROM (
-      SELECT prestamo_id, solo, ult_int_venc, n_meses, dias_periodo,
-        public.interes_corriente(cap_base, tasa, ult_int_venc, v_today, base_dias, v_tenant) AS int_corr,
-        (ult_int_venc + CASE frecuencia
-                          WHEN 'diario'    THEN interval '1 day'
-                          WHEN 'semanal'   THEN interval '7 days'
-                          WHEN 'quincenal' THEN interval '15 days'
-                          ELSE interval '1 month' END)::date AS vence1
-      FROM (
-        SELECT prestamo_id, cap_base, ult_int_venc, tasa, base_dias, solo, frecuencia,
-          (date_part('year',  age(v_today, ult_int_venc)) * 12
-           + date_part('month', age(v_today, ult_int_venc)))::int AS n_meses,
-          CASE frecuencia WHEN 'diario' THEN 1 WHEN 'semanal' THEN 7 WHEN 'quincenal' THEN 15 END AS dias_periodo
-        FROM ic
-        WHERE ult_int_venc IS NOT NULL AND cap_base > 0 AND ult_int_venc < v_today
-      ) z
-    ) z2
-  ),
-  por_prestamo AS (  -- una fila por préstamo (cliente_id va en el GROUP BY:
-                     -- depende del préstamo, no altera el agrupamiento)
-    SELECT c.prestamo_id,
-           c.cliente_id,
-           MAX(c.numero)          AS numero,
-           MAX(c.tipo)            AS tipo,
-           MAX(c.fecha_inicio)    AS fecha_inicio,
-           MAX(c.cliente_nombre)  AS cliente_nombre,
-           MAX(c.cliente_codigo)  AS cliente_codigo,
-           SUM(c.capital_pend)    AS capital_pend,
-           SUM(c.pend - c.capital_pend) + COALESCE(MAX(i.int_corr), 0) AS interes_pend,
-           SUM(c.mora_pend)       AS mora_pend,
-           GREATEST(MAX(c.dias_atraso), COALESCE(MAX(i.atraso_int), 0)) AS dias_atraso,
-           COUNT(*) FILTER (WHERE c.fecha_vencimiento < v_today) + COALESCE(MAX(i.meses_venc), 0) AS cuotas_vencidas
-    FROM cu2 c
-    LEFT JOIN ic3 i ON i.prestamo_id = c.prestamo_id
-    GROUP BY c.prestamo_id, c.cliente_id
-  ),
-  filtrado AS (
-    SELECT * FROM por_prestamo
-    WHERE (p_atraso IS NULL OR p_atraso = 'todos'
-           OR (p_atraso = 'al_dia'   AND dias_atraso = 0)
-           OR (p_atraso = 'vencidos' AND cuotas_vencidas > 0)
-           OR (p_atraso = 'con_mora' AND mora_pend > 0))
-  )
-  SELECT json_build_object(
-    'capital_colocado',   COALESCE(SUM(capital_pend), 0),
-    'interes_por_cobrar', COALESCE(SUM(interes_pend), 0),
-    'mora_pendiente',     COALESCE(SUM(mora_pend), 0),
-    'total_cxc',          COALESCE(SUM(capital_pend + interes_pend + mora_pend), 0),
-    'prestamos_activos',  COUNT(*),
-    'generado',           v_today,
-    'prestamos', COALESCE(json_agg(json_build_object(
-        'prestamo_id',     prestamo_id,
-        'cliente_id',      cliente_id,
-        'numero',          numero,
-        'tipo',            tipo,
-        'cliente',         cliente_nombre,
-        'codigo',          cliente_codigo,
-        'fecha_inicio',    fecha_inicio,
-        'capital',         capital_pend,
-        'interes',         interes_pend,
-        'mora',            mora_pend,
-        'total',           capital_pend + interes_pend + mora_pend,
-        'dias_atraso',     dias_atraso,
-        'cuotas_vencidas', cuotas_vencidas
-      ) ORDER BY (capital_pend + interes_pend + mora_pend) DESC), '[]'::json)
-  ) INTO v_result
-  FROM filtrado;
-
-  RETURN v_result;
 END;
 $function$;
 
