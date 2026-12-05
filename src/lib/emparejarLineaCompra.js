@@ -17,7 +17,7 @@
 // =====================================================================
 import { supabase } from '@/lib/customSupabaseClient';
 
-const CAMPOS = 'id, codigo, descripcion, costo, itbis_pct, referencia, suplidor_id, marca_id, modelos_ids';
+const CAMPOS = 'id, codigo, descripcion, costo, itbis_pct, referencia, suplidor_id, marca_id, modelos_ids, activo, reemplazado_por';
 const VACIAS = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'PARA', 'CON', 'SIN', 'POR', 'UND', 'UNIDAD', 'PAR', 'JUEGO', 'KIT', 'SET', 'TIPO', 'NEW', 'NUEVO',
   // (05/12/2026) Marcas y relleno que traen casi todas las líneas de un suplidor:
   // "FAROL ... RHYNO" y "TORNILLO ... RHYNO" no se parecen por decir RHYNO.
@@ -78,20 +78,32 @@ export function elegirProducto(item, suplidorId, candidatos, memoria = null) {
   const code = sinTildes(item.code).trim();
   const ref = normRef(item.reference);
   const desc = item.description || '';
-  const unicos = [...new Map((candidatos || []).filter(Boolean).map((p) => [p.id, p])).values()];
+  const todos = [...new Map((candidatos || []).filter(Boolean).map((p) => [p.id, p])).values()];
+  // (05/12/2026) Un artículo APAGADO no recibe mercancía. Solo cuenta para su
+  // propio código exacto, y entonces la compra entra en el que lo reemplazó
+  // (fusión: I-9703 → I-7409). Por referencia o parecido, ni se mira.
+  const unicos = todos.filter((p) => p.activo !== false);
   const mismoSup = (p) => !!suplidorId && p.suplidor_id === suplidorId;
   const comun = (p) => palabrasEnComun(desc, `${p.descripcion || ''} ${p.referencia || ''}`);
-  // (05/12/2026) Aun del MISMO suplidor la descripción tiene que parecerse: en
-  // el catálogo de Morla hay códigos de Almonte cruzados (nuestro I-7409 es un
-  // tornillo; el I-7409 de Almonte es un farol). Sin una palabra en común, la
-  // línea queda en rojo con aviso en vez de meter el farol en el tornillo.
+  // (05/12/2026) Aun del MISMO suplidor la descripción tiene que parecerse: la
+  // foto a veces corre los códigos una fila (OC-0357 de Almonte: el código del
+  // farol quedó en el tornillo). Sin una palabra en común, la línea queda en
+  // rojo con aviso en vez de meter el farol en el tornillo.
   // Si un lado no trae palabras útiles (solo marca, o ficha sin descripción),
   // no hay con qué comparar: no se pone en rojo por eso.
   const sinPalabras = (p) => palabras(desc).size === 0 || palabras(`${p.descripcion || ''} ${p.referencia || ''}`).size === 0;
   const pareceMismo = (p) => sinPalabras(p) || comun(p) >= 1 || esChasis(p.codigo);
 
   // 1. El MISMO código de la factura, si la descripción se parece.
-  const exacto = unicos.find((p) => sinTildes(p.codigo).trim() === code) || null;
+  const esCodigo = (p) => sinTildes(p.codigo).trim() === code;
+  const exacto = unicos.find(esCodigo) || null;
+  if (!exacto) {
+    const apagado = todos.find((p) => p.activo === false && esCodigo(p) && p.reemplazo);
+    // Se compara con la ficha vieja o con la nueva (la fusión pudo cambiar la descripción).
+    if (apagado && (pareceMismo(apagado) || pareceMismo(apagado.reemplazo))) {
+      return { producto: apagado.reemplazo, motivo: 'reemplazado', aviso: null };
+    }
+  }
   if (exacto && pareceMismo(exacto)) return { producto: exacto, motivo: 'codigo', aviso: null };
   // La IA a veces cruza las columnas Código y Referencia: el código impreso
   // vino en la referencia (I-3383 leído como referencia, PW-3712 como código).
@@ -104,7 +116,7 @@ export function elegirProducto(item, suplidorId, candidatos, memoria = null) {
 
   // 2. Mismo código con la letra de la casa: por memoria, por referencia o
   // por el código con letras delante. Nunca un código distinto.
-  if (memoria && memoria.id !== exacto?.id && contieneCodigo(memoria.codigo, code) && pareceMismo(memoria)) {
+  if (memoria && memoria.activo !== false && memoria.id !== exacto?.id && contieneCodigo(memoria.codigo, code) && pareceMismo(memoria)) {
     return { producto: memoria, motivo: 'memoria', aviso: null };
   }
   // Misma referencia Y el mismo código con la letra de la casa: dos pruebas
@@ -122,6 +134,16 @@ export function elegirProducto(item, suplidorId, candidatos, memoria = null) {
     if (prefijo) return { producto: prefijo, motivo: 'codigo_suplidor', aviso: null };
   }
 
+  // Apagado sin reemplazo (o que no se parece): el código está tomado; no se
+  // engancha ni se vuelve a crear con ese código.
+  const apagadoMismo = !exacto ? todos.find((p) => p.activo === false && esCodigo(p)) : null;
+  if (apagadoMismo) {
+    return {
+      producto: null,
+      motivo: 'otro_articulo',
+      aviso: `El código ${apagadoMismo.codigo} es de un artículo APAGADO ("${String(apagadoMismo.descripcion || '').trim()}"). Busque la pieza vigente o créela con otro código.`,
+    };
+  }
   if (exacto) {
     return {
       producto: null,
@@ -130,7 +152,7 @@ export function elegirProducto(item, suplidorId, candidatos, memoria = null) {
     };
   }
   // Se parece a otra pieza con OTRO código: no se cambia el código, se avisa.
-  const parecido = (memoria && !contieneCodigo(memoria.codigo, code) ? memoria : null)
+  const parecido = (memoria && memoria.activo !== false && !contieneCodigo(memoria.codigo, code) ? memoria : null)
     || (ref.length >= 4 ? unicos.find((p) => normRef(p.referencia) === ref && (!suplidorId || mismoSup(p))) : null);
   if (parecido) {
     return {
@@ -170,6 +192,20 @@ export async function buscarProductoDeLinea(item, suplidorId, codigosSuplidor = 
     consultas.push(supabase.from('productos').select(CAMPOS).ilike('codigo', esc(String(item.reference).trim())).limit(5));
   }
   const res = await Promise.all(consultas.map((q) => q.then((r) => r.data || [], () => [])));
-  const r = elegirProducto(item, suplidorId, res.flat(), memoria);
+  const candidatos = res.flat();
+  // Apagado por fusión con el MISMO código: se trae el que lo reemplazó
+  // (hasta 3 saltos, por si se fusionó dos veces).
+  const exactoApagado = candidatos.find((p) => p.activo === false && p.reemplazado_por
+    && sinTildes(p.codigo).trim() === sinTildes(code).trim());
+  if (exactoApagado) {
+    let sigue = exactoApagado.reemplazado_por;
+    for (let salto = 0; salto < 3 && sigue; salto += 1) {
+      const { data: nuevo } = await supabase.from('productos').select(CAMPOS).eq('id', sigue).maybeSingle();
+      if (!nuevo) break;
+      if (nuevo.activo !== false) { exactoApagado.reemplazo = nuevo; break; }
+      sigue = nuevo.reemplazado_por;
+    }
+  }
+  const r = elegirProducto(item, suplidorId, candidatos, memoria);
   return { producto: r.producto, porMemoria: r.motivo === 'memoria', aviso: r.aviso, motivo: r.motivo };
 }

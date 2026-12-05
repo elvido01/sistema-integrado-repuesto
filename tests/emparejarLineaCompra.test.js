@@ -132,3 +132,23 @@ describe('arreglos del code-review (05/12/2026)', () => {
     expect(elegirProducto({ code: 'MOTOR123', reference: 'TBLPCK4J3T2010363', description: 'PLATEADO' }, SUP, [moto]).producto?.codigo).toBe('TBLPCK4J3T2010363');
   });
 });
+
+describe('artículo apagado (05/12/2026)', () => {
+  const vivo = { ...p('v9', 'I-7409', 'TORNILLO 10 CAB 8 NIQUELADO RHYNO', '96000-06020'), activo: true };
+  const apagado = { ...p('a9', 'I-9703', 'TORNILLO 10 CAB. 10 NIQUELADO RHYNO', '96000-06020'), activo: false, reemplazado_por: 'v9', reemplazo: vivo };
+  it('el código de un fusionado entra en el que lo reemplazó', () => {
+    const r = elegirProducto({ code: 'I-9703', reference: '96000-06020', description: 'TORNILLO 10 CAB. 10 NIQ. (100 PCS) RHYNO' }, SUP, [apagado]);
+    expect(r.producto?.codigo).toBe('I-7409');
+    expect(r.motivo).toBe('reemplazado');
+  });
+  it('apagado sin reemplazo: no se engancha y el código queda ocupado', () => {
+    const solo = { ...apagado, reemplazo: undefined, reemplazado_por: null };
+    const r = elegirProducto({ code: 'I-9703', description: 'TORNILLO 10 CAB. 10' }, SUP, [solo]);
+    expect(r.producto).toBeNull();
+    expect(r.motivo).toBe('otro_articulo');
+  });
+  it('un apagado no gana por referencia', () => {
+    const solo = { ...apagado, codigo: 'I-9999', reemplazo: undefined };
+    expect(elegirProducto({ code: 'I-9999X', reference: '96000-06020', description: 'TORNILLO' }, SUP, [solo]).producto).toBeNull();
+  });
+});
