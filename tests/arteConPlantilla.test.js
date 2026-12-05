@@ -1,0 +1,126 @@
+// Arte gratis con plantilla + aviso de saldo de OpenAI (05/12/2026). Datos ficticios.
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import {
+  FORMATOS, ajustarFuente, cajaVisible, distribucion, encajar, estadoSaldoOpenAI, nombreArchivo, partirEnLineas, precioTexto, textoSobre, tituloSugerido,
+} from '../src/lib/arteConPlantilla.js';
+
+describe('título', () => {
+  it('sugiere hasta 3 palabras con sentido, sin colores, medidas ni relleno', () => {
+    expect(tituloSugerido('TAPA CADENA XPRESS 125 NIQUELADO RHYNO')).toEqual(['TAPA CADENA', 'XPRESS']);
+    expect(tituloSugerido('cable de clutch universal negro')).toEqual(['CABLE CLUTCH', 'UNIVERSAL']);
+    expect(tituloSugerido('')).toEqual([]);
+  });
+  it('máximo 3 palabras en 2 renglones parejos', () => {
+    expect(partirEnLineas('UNO DOS TRES CUATRO')).toEqual(['UNO DOS', 'TRES']);
+    expect(partirEnLineas('BANDA FRENO')).toEqual(['BANDA', 'FRENO']);
+    expect(partirEnLineas('BUJIA')).toEqual(['BUJIA']);
+  });
+});
+
+describe('precio de catálogo sin retocar', () => {
+  it('conserva los centavos; solo quita .00', () => {
+    expect(precioTexto(2321.45)).toBe('RD$2,321.45');
+    expect(precioTexto(850)).toBe('RD$850');
+    expect(precioTexto(1682.6)).toBe('RD$1,682.60');
+    expect(precioTexto(0)).toBe('');
+    expect(precioTexto('x')).toBe('');
+  });
+});
+
+describe('distribución (reglas de la casa)', () => {
+  for (const formato of Object.keys(FORMATOS)) {
+    it(`${formato}: logo arriba, teléfono abajo, todo dentro y el producto es lo más grande`, () => {
+      const L = distribucion(formato, { bullets: 3 });
+      const cajas = ['logo', 'titulo', 'cinta', 'producto', 'precio', 'telefono'].map((k) => [k, L[k]]);
+      for (const [k, c] of cajas) {
+        expect(c.x, k).toBeGreaterThanOrEqual(0);
+        expect(c.y, k).toBeGreaterThanOrEqual(0);
+        expect(c.x + c.w, k).toBeLessThanOrEqual(L.ancho);
+        expect(c.y + c.h, k).toBeLessThanOrEqual(L.alto);
+        expect(c.h, k).toBeGreaterThan(0);
+      }
+      expect(L.telefono.y + L.telefono.h).toBe(L.alto);
+      expect(L.logo.y).toBeLessThan(L.titulo.y);
+      // En orden de arriba abajo, sin encimarse.
+      const orden = [L.logo, L.titulo, L.cinta, L.producto, L.precio, L.telefono];
+      for (let i = 1; i < orden.length; i++) expect(orden[i].y).toBeGreaterThanOrEqual(orden[i - 1].y + orden[i - 1].h);
+      const area = (c) => c.w * c.h;
+      for (const [k, c] of cajas) if (k !== 'producto') expect(area(L.producto), k).toBeGreaterThan(area(c));
+    });
+  }
+  it('las ventajas solo ocupan sitio en la historia', () => {
+    expect(distribucion('historia', { bullets: 3 }).lista.h).toBeGreaterThan(0);
+    expect(distribucion('post', { bullets: 3 }).lista.h).toBe(0);
+  });
+});
+
+describe('ayudas de dibujo', () => {
+  it('ajustarFuente encuentra el tamaño más grande que cabe', () => {
+    const medir = (t, tam) => t.length * tam * 0.6;
+    const tam = ajustarFuente(medir, 'HOLA MUNDO', 600, 200);
+    expect(medir('HOLA MUNDO', tam)).toBeLessThanOrEqual(600);
+    expect(medir('HOLA MUNDO', tam + 1)).toBeGreaterThan(600);
+  });
+  it('encajar no deforma la imagen y la centra', () => {
+    const r = encajar(1000, 500, { x: 0, y: 0, w: 400, h: 400 });
+    expect(r).toEqual({ x: 0, y: 100, w: 400, h: 200 });
+  });
+  it('texto legible sobre el fondo', () => {
+    expect(textoSobre('#0F172A')).toBe('#FFFFFF');
+    expect(textoSobre('#F8FAFC')).toBe('#111827');
+    expect(textoSobre('#FDE047')).toBe('#111827');
+  });
+  it('nombre de archivo limpio', () => {
+    expect(nombreArchivo('X-1380', 'historia')).toBe('arte-X-1380-historia.png');
+    expect(nombreArchivo('A/B 12', 'post')).toBe('arte-A-B-12-post.png');
+    expect(nombreArchivo('', 'post')).toBe('arte-pieza-post.png');
+  });
+});
+
+describe('recorte del borde transparente', () => {
+  const lienzo = (w, h, pintar) => { const d = new Uint8ClampedArray(w * h * 4); for (const [x, y] of pintar) d[(y * w + x) * 4 + 3] = 255; return d; };
+  it('encuentra la caja de lo visible (sin margen)', () => {
+    const d = lienzo(10, 10, [[3, 2], [6, 7], [4, 5]]);
+    expect(cajaVisible(d, 10, 10, 16, 0)).toEqual({ x: 3, y: 2, w: 4, h: 6 });
+  });
+  it('todo transparente → null; el margen no se sale del lienzo', () => {
+    expect(cajaVisible(lienzo(5, 5, []), 5, 5)).toBeNull();
+    const c = cajaVisible(lienzo(4, 4, [[0, 0], [3, 3]]), 4, 4, 16, 0.5);
+    expect(c).toEqual({ x: 0, y: 0, w: 4, h: 4 });
+  });
+});
+
+describe('aviso de saldo de OpenAI', () => {
+  const sinCredito = 'OpenAI 429: {"error":{"message":"You have no credits remaining.","type":"insufficient_quota","code":"credit_balance_exhausted"}}';
+  it('caso real del 05/12: el último trabajo falló sin crédito → aviso', () => {
+    const e = estadoSaldoOpenAI([
+      { estado: 'failed', error: sinCredito, terminado_en: '2026-12-05T22:10:17Z', titulo: 'Promoción TAPA CADENA' },
+      { estado: 'completed', terminado_en: '2026-12-05T21:01:40Z' },
+      { estado: 'waiting_approval', terminado_en: null },
+    ]);
+    expect(e).toEqual({ sinCredito: true, desde: '2026-12-05T22:10:17Z', trabajo: 'Promoción TAPA CADENA' });
+  });
+  it('se apaga solo cuando otro trabajo termina bien después', () => {
+    expect(estadoSaldoOpenAI([
+      { estado: 'completed', terminado_en: '2026-12-06T10:00:00Z' },
+      { estado: 'failed', error: sinCredito, terminado_en: '2026-12-05T22:10:17Z' },
+    ]).sinCredito).toBe(false);
+  });
+  it('un fallo por otra causa no enciende el aviso', () => {
+    expect(estadoSaldoOpenAI([{ estado: 'failed', error: 'timeout', terminado_en: '2026-12-05T22:10:17Z' }]).sinCredito).toBe(false);
+    expect(estadoSaldoOpenAI([]).sinCredito).toBe(false);
+    expect(estadoSaldoOpenAI(undefined).sinCredito).toBe(false);
+  });
+});
+
+describe('la sección nueva no toca el flujo actual', () => {
+  const ui = readFileSync(new URL('../src/components/equipo/ArteConPlantilla.jsx', import.meta.url), 'utf8');
+  const lib = readFileSync(new URL('../src/lib/arteConPlantilla.js', import.meta.url), 'utf8');
+  it('solo lee: sin rpc, insert, update, delete, upload ni funciones de IA', () => {
+    expect(ui).not.toMatch(/\.rpc\(|\.insert\(|\.update\(|\.delete\(|\.upsert\(|\.upload\(|functions\.invoke|creativo-escena|openai/i);
+  });
+  it('la lógica pura no importa nada', () => {
+    expect(lib).not.toMatch(/^\s*import\b/m);
+  });
+});

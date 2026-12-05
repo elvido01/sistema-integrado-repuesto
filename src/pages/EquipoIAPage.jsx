@@ -28,6 +28,8 @@ import { FotosDelDia } from '@/components/equipo/FotosDelDia';
 import { EfectividadPublicaciones } from '@/components/equipo/EfectividadPublicaciones';
 import { AgotadosQueSeVenden } from '@/components/equipo/AgotadosQueSeVenden';
 import { PublicacionDiaria } from '@/components/equipo/PublicacionDiaria';
+import { ArteConPlantilla } from '@/components/equipo/ArteConPlantilla';
+import { AvisoSaldoOpenAI } from '@/components/equipo/AvisoSaldoOpenAI';
 import { PiezasDeLaSemana } from '@/components/equipo/PiezasDeLaSemana';
 import { AnunciosDelSuplidor } from '@/components/equipo/AnunciosDelSuplidor';
 import { CodigosDePromocion } from '@/components/equipo/CodigosDePromocion';
@@ -604,6 +606,7 @@ const EquipoIAPage = () => {
             Hermes coordina · Jarvis consulta MotoFlow · Comercial-Creativo prepara el contenido
           </p>
         </div>
+        <AvisoSaldoOpenAI trabajos={data?.trabajos} />
         <Button variant="outline" onClick={() => {
           cargar();
           // El formulario de publicar relee el estado de las redes sin perder lo escrito.
@@ -645,6 +648,9 @@ const EquipoIAPage = () => {
           onRevisar={(trabajoId) => setEnfocarPromo({ trabajoId, en: Date.now() })}
           onReusar={usarEnPublicar}
         />
+
+        {/* (05/12/2026) Sección nueva y aparte: arte dibujado con código, US$0. No toca lo de arriba. */}
+        <ArteConPlantilla />
 
         {/* ── D · APROBACIONES: solo si hay algo ──────────────────────
             Las promociones del panel se aprueban arriba, en el paso 2. Esta
