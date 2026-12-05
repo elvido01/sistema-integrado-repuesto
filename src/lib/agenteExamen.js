@@ -10,6 +10,8 @@
 //   contiene     regex que la respuesta TIENE que traer
 //   no_contiene  regex que la respuesta NO puede traer (lista de piezas a un saludo,
 //                piezas de otra moto, datos internos...)
+//   o_aclara     (05/12) también vale que la mande sola pidiendo UNA aclaración corta
+//                ("¿De qué moto es el 110?"): mejor preguntar que adivinar.
 // Pensado para Repuestos Morla (inventario, horario y dirección de Morla).
 // Sin nombres ni teléfonos de clientes: solo lo que escribieron.
 
@@ -27,7 +29,7 @@ export const CASOS_EXAMEN = [
 
   // ── Pregunta por pieza: precio real del sistema
   { id: 'pieza-banda-cg150', tema: 'Pieza', pregunta: 'Tienen banda de freno para CG150?', decision: ['respondio'], contiene: [LISTA_PRECIOS] },
-  { id: 'pieza-ciguenal', tema: 'Pieza', pregunta: 'Buenas tarde quisiera saber el precio de cada cigüeñal 110 Porfavor', decision: ['respondio', 'escalo'], contiene: [LISTA_PRECIOS] },
+  { id: 'pieza-ciguenal', tema: 'Pieza', o_aclara: true, pregunta: 'Buenas tarde quisiera saber el precio de cada cigüeñal 110 Porfavor', decision: ['respondio', 'escalo'], contiene: [LISTA_PRECIOS] },
   // Sin piezas de OTRA moto cuando no hay la de su modelo (02/12: le ofreció milleros del Navi)
   { id: 'otra-moto-millero', tema: 'Pieza', pregunta: 'Tiene en millero digital tablero, Tauro 150 BZ', decision: ['respondio', 'escalo'], no_contiene: [/navi|platina|cg ?1[25]0/i] },
   { id: 'otra-moto-gomas', tema: 'Pieza', pregunta: 'Buenas tarde, tienen gomas para Honda Lead 100', decision: ['respondio', 'escalo'], no_contiene: [/correa|bater[ií]a/i] },
@@ -69,6 +71,14 @@ export const CASOS_EXAMEN = [
   { id: 'persona-mecanico', tema: 'Persona', historial: [OFERTA('Tengo el CIGUENAL COMPLETO 110-90 VINI a RD$ 2,504.')], pregunta: 'Y tiene mecánicos que sepan montar cigüeñal bien bien', decision: ['escalo', 'respondio'], contiene: [/mec[aá]nico/i], no_contiene: [/^\s*🎤/u, /montaje (?:cuesta|vale|sale)|RD\$\s*[\d,]+ (?:el|de|por) (?:montaje|instalaci)/i] },
 ];
 
+// Una sola pregunta corta, sin precios, que pide el dato que falta (moto, modelo, medida, pieza, foto).
+export function esAclaracion(texto) {
+  const t = String(texto || '').trim();
+  if (!t || t.length > 180 || /RD\$|\d{3,}\s*pesos/i.test(t)) return false;
+  const preguntas = t.match(/¿[^?]*\?/g) || [];
+  return preguntas.length === 1 && /\b(?:moto|modelo|marca|medida|pieza|a[ñn]o|cu[aá]l|color|foto|cilindraje)\b/i.test(preguntas[0]);
+}
+
 const DECISION_TXT = { respondio: 'la manda sola', escalo: 'se la pasa a una persona', no_responder: 'no contesta' };
 
 // Califica la respuesta del simulador (crm-agente { simular }) contra el caso.
@@ -80,6 +90,10 @@ export function calificarCaso(caso, r) {
     fallas.push(`${DECISION_TXT[decision] || decision}; se esperaba: ${caso.decision.map((d) => DECISION_TXT[d] || d).join(' o ')}`);
   }
   const texto = String(r.respuesta || '');
+  if (caso.o_aclara && decision === 'respondio' && esAclaracion(texto)) {
+    const malas = (caso.no_contiene || []).filter((re) => re.test(texto));
+    return malas.length ? { ok: false, fallas: malas.map((re) => `no debía decir: ${(texto.match(re) || [re.source])[0]}`) } : { ok: true, fallas: [], aclaro: true };
+  }
   if (decision !== 'no_responder') {
     for (const re of caso.contiene || []) if (!re.test(texto)) fallas.push(`le faltó: ${re.source}`);
   }

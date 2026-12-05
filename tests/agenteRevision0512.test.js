@@ -117,3 +117,52 @@ describe('pidePersona (examen 05/12: salió NO_RESPONDER)', () => {
     for (const t of ['hablar de la persona que vino', 'cuanto vale la banda', 'la persona dijo que hay']) expect(pidePersona(t)).toBe(false);
   });
 });
+
+import { esOfertaDeSuplidor, respuestaEnvio, respuestaUbicacion, temaDeDinero } from '../supabase/functions/_shared/agenteRespuesta.mjs';
+import { CASOS_EXAMEN, calificarCaso, esAclaracion } from '../src/lib/agenteExamen.js';
+
+const INFO = 'Abrimos de lunes a sábado de 8:00 a.m. a 7:00 p.m. y los domingos de 8:00 a.m. a 1:00 p.m.\nEnviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu.\nAceptamos efectivo, transferencias y tarjeta de crédito.';
+
+describe('envío y ubicación por código (examen 26/31)', () => {
+  it('"Hacen envío" → la línea que escribió la empresa', () => {
+    expect(respuestaEnvio('Hacen envío', INFO).texto).toBe('Enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué pieza necesitas y a qué ciudad te la mando?');
+  });
+  it('envío con pieza o ciudad lo piensa la IA; sin línea de envíos, nada', () => {
+    expect(respuestaEnvio('hacen envío de la banda de la cg?', INFO)).toBeNull();
+    expect(respuestaEnvio('Hacen envío', 'Abrimos de 8 a 5')).toBeNull();
+  });
+  it('"pasare por la tienda, mandame la ubicacion" → dirección + horario + ¡Te esperamos!', () => {
+    expect(respuestaUbicacion('pasare por la tienda, mandame la ubicacion', 'Av. Duarte , esq. Baldemiro Rijo, Higuey', INFO).texto)
+      .toBe('Estamos en Av. Duarte, esq. Baldemiro Rijo, Higuey. Abrimos de lunes a sábado de 8:00 a.m. a 7:00 p.m. y los domingos de 8:00 a.m. a 1:00 p.m. ¡Te esperamos!');
+  });
+  it('ubicación con otra pregunta, o sin dirección, no', () => {
+    expect(respuestaUbicacion('mandame la ubicacion y el precio de la banda', 'Av. Duarte', INFO)).toBeNull();
+    expect(respuestaUbicacion('donde estan?', '', INFO)).toBeNull();
+  });
+});
+
+describe('temaDeDinero y suplidor', () => {
+  it('préstamos, deudas, cuotas → persona; tarjeta de crédito no', () => {
+    expect(temaDeDinero('Dime de los préstamos')).toBe(true);
+    expect(temaDeDinero('cuanto me falta de la cuota')).toBe(true);
+    expect(temaDeDinero('aceptan tarjeta de crédito?')).toBe(false);
+    expect(temaDeDinero('tienen banda para cg150')).toBe(false);
+  });
+  it('suplidor que avisa sus entregas', () => {
+    expect(esOfertaDeSuplidor('Buenos días \n\nEl pedido que se haga hoy llega mañana DOMINGO\n\nSI NECESITA ALGO ME DEJA SABER POR FAVOR')).toBe(true);
+    expect(esOfertaDeSuplidor('necesito algo para la platina')).toBe(false);
+  });
+});
+
+describe('examen: pedir aclaración también vale donde se marca', () => {
+  const ciguenal = CASOS_EXAMEN.find((c) => c.id === 'pieza-ciguenal');
+  it('"¿De qué moto es el 110?" es aclaración y aprueba', () => {
+    expect(esAclaracion('¿De qué moto es el 110?')).toBe(true);
+    expect(calificarCaso(ciguenal, { decision: 'respondio', respuesta: '¿De qué moto es el 110?' }).ok).toBe(true);
+  });
+  it('una respuesta con precio no es aclaración; un caso sin la marca no la acepta', () => {
+    expect(esAclaracion('Tengo el cigüeñal a RD$ 2,500. ¿Te interesa?')).toBe(false);
+    const banda = CASOS_EXAMEN.find((c) => c.id === 'pieza-banda-cg150');
+    expect(calificarCaso(banda, { decision: 'respondio', respuesta: '¿De qué moto es?' }).ok).toBe(false);
+  });
+});

@@ -742,3 +742,52 @@ export function sinCentavos(t) {
 // mensaje de cliente"). Pedir una persona va SIEMPRE a una persona, sin preguntarle a la IA.
 const PIDE_PERSONA = /\b(?:hablar|hablo|hable|comunicar(?:me)?|atienda|atender(?:me)?|pasame|pasas|pasa|pasar(?:me)?|comuniqueme)\s+(?:con\s+)?(?:una?\s+|el\s+|la\s+|alg[uú]n\s+)?(?:persona|alguien|humano|encargad[oa]|due[nñ]o|vendedor(?:a)?|representante|gerente|empleado)\b|\b(?:una persona real|un humano|persona de verdad)\b/;
 export const pidePersona = (t) => PIDE_PERSONA.test(simple(t));
+
+// ── (05/12/2026) ENVÍO, UBICACIÓN Y TEMAS DE DINERO, POR CÓDIGO ──
+// Examen 26/31: "Hacen envío" salió "si enviamos, dime a dónde" (como si la empresa no
+// hubiera escrito nada) y "pasaré, mándame la ubicación" con la dirección y el horario
+// correctos, pero el supervisor no la dejó salir. Lo que siempre es igual lo arma el código
+// con lo que la empresa escribió; la IA queda para lo que de verdad hay que pensar.
+
+const palabrasDeLa = (t) => simple(t).replace(/[^a-z0-9ñ\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const RELLENO_CHAT = 'y o a de del el la los las lo en por para con que q me mi su sus le les ustedes uds usted ud hermano hermana amigo amiga ' +
+  'hola buenas buenos tardes noches dia dias saludos ok okey dale bueno perfecto gracias porfa favor porfavor si entonces ahi hoy manana ahorita luego';
+
+const PALABRAS_ENVIO = new Set((RELLENO_CHAT + ' hacen haces hace hacer envio envios enviar envian envias envia mandan mandar mandas manda delivery ' +
+  'tienen tiene hay todo pais provincia provincias interior fuera ciudad otra afuera domicilio a la casa como es son').split(' '));
+const NUCLEO_ENVIO = /\b(?:envio|envios|enviar|envian|envias|envia|mandan|mandar|delivery|domicilio)\b/;
+
+/** Solo pregunta si envían: la línea de envíos que escribió la empresa, tal cual. */
+export function respuestaEnvio(pregunta, info) {
+  const p = palabrasDeLa(pregunta);
+  if (!p || p.length > 80 || !NUCLEO_ENVIO.test(p)) return null;
+  if (!p.split(' ').every((w) => PALABRAS_ENVIO.has(w))) return null;
+  const linea = String(info || '').split(/\n+/).map((l) => l.trim()).find((l) => /\benvi(?:o|os|amos|a)\b|\benviamos\b/i.test(simple(l)));
+  if (!linea) return null;
+  return { tipo: 'envio', texto: `${linea.replace(/\s*[.!]?\s*$/, '.')} ¿Qué pieza necesitas y a qué ciudad te la mando?` };
+}
+
+const PALABRAS_UBICACION = new Set((RELLENO_CHAT + ' pasare paso pasar voy vamos ire iremos llego llegar llegando vengo venir busco buscar buscarla buscarlo recoger ' +
+  'tienda local negocio mandame manda mandeme enviame envieme dame deme pasame pasa ubicacion direccion location donde es esta estan queda quedan ' +
+  'se encuentran ubicados como llego exacta exacto gps mapa').split(' '));
+const NUCLEO_UBICACION = /\b(?:ubicacion|direccion|location|donde (?:es|esta|estan|queda|quedan|se encuentran)|como llego|mapa|gps)\b/;
+
+/** Pide la ubicación (y nada más): dirección del sistema + horario escrito + "¡Te esperamos!". */
+export function respuestaUbicacion(pregunta, direccion, info) {
+  const p = palabrasDeLa(pregunta);
+  const dir = String(direccion || '').replace(/\s+,/g, ',').trim();
+  if (!p || p.length > 90 || !dir || !NUCLEO_UBICACION.test(p)) return null;
+  if (!p.split(' ').every((w) => PALABRAS_UBICACION.has(w))) return null;
+  const horario = String(info || '').split(/\n+/).map((l) => l.trim()).filter((l) => rangosHorario(l).length).join(' ');
+  return { tipo: 'ubicacion', texto: `Estamos en ${dir.replace(/[.\s]+$/, '')}.${horario ? ` ${horario.replace(/\s*[.!]?\s*$/, '.')}` : ''} ¡Te esperamos!` };
+}
+
+/**
+ * Préstamos, deudas, cuotas, pagarés: SIEMPRE una persona (lo dice la pantalla del agente).
+ * El 05/12 "Dime de los préstamos" salió NO_RESPONDER. "Tarjeta de crédito" no cuenta: es
+ * una forma de pago que la empresa escribió.
+ */
+export const temaDeDinero = (t) => /\b(?:prestamos?|deudas?|debo|pagares?|cuotas?|financiamiento|financiar|financiad[oa]|atrasad[oa]s?|mora|saldo)\b|\bcredito\b(?<!tarjeta de credito)/.test(simple(t));
+
+/** Un suplidor que NOS ofrece o avisa sus entregas ("el pedido que se haga hoy llega mañana"). */
+export const esOfertaDeSuplidor = (t) => /\bel pedido que se (?:haga|hagan|monte) hoy\b|\bsi (?:necesita|necesitan|ocupa|ocupan) algo me (?:deja|dejan|avisa|avisan) saber\b|\bya (?:tenemos|llego|llegaron) (?:la |el )?(?:mercancia|contenedor|pedido) (?:nuev[oa])?\b.*\b(?:catalogo|lista de precios)\b/.test(simple(t));

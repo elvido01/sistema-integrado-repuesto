@@ -32,7 +32,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { promoDeLaPregunta, promoEnRespuesta, promosNombradas } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, agotadoSinOtrosModelos, sinCentavos, dosPorPieza, faltaModelo, faltaPieza, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, respuestaEnvio, respuestaUbicacion, agotadoSinOtrosModelos, sinCentavos, dosPorPieza, faltaModelo, faltaPieza, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -221,7 +221,10 @@ Deno.serve(async (req: Request) => {
     const pideDato = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !yaPregunto && !nombraPromo ? (faltaModelo(ctx.pregunta, contexto) || faltaPieza(ctx.pregunta)) : null;
     // (03/12/2026) Solo saluda, o dice que no a lo ofrecido: lo contesta el código. Con
     // "Hola buenas" la IA le mandó sensores de Platina sacados de lo que recordaba.
-    const fija = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !pideDato ? (respuestaFija(ctx.pregunta, ctx.ultimo_nuestro) || respuestaHorario(ctx.pregunta, ctx.tienda?.crm_agente_info)) : null;
+    const fija = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !pideDato ? (respuestaFija(ctx.pregunta, ctx.ultimo_nuestro) || respuestaHorario(ctx.pregunta, ctx.tienda?.crm_agente_info)
+      // (05/12/2026) Envío y ubicación con lo que escribió la empresa (examen 26/31).
+      || respuestaEnvio(ctx.pregunta, ctx.tienda?.crm_agente_info)
+      || respuestaUbicacion(ctx.pregunta, ctx.tienda?.direccion1 || ctx.tienda?.direccion, ctx.tienda?.crm_agente_info)) : null;
     const borrador = ctx.escogio ? { texto: oferta || confirmaEscogida(ctx.escogio, ctx.tienda?.crm_agente_info), usadas: [], modelo: 'codigo' }
       : preguntaFoto ? { texto: preguntaFoto, usadas: [], modelo: MODELO_FOTO }
       : pideDato ? { texto: pideDato, usadas: [], modelo: 'codigo' }
@@ -530,9 +533,7 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   si no la hay: "si enviamos, dime a donde y te digo el costo".',
     '16. Precios SIN centavos: RD$ 241, no RD$ 241,23.',
     '17. Si el mensaje NO es de un cliente (cadena, noticia, publicidad, enlace suelto,',
-    '   mensaje personal o del sistema), escribe solo: NO_RESPONDER. Tambien si es un suplidor o',
-    '   vendedor que NOS ofrece mercancia o avisa sus entregas ("el pedido que se haga hoy llega',
-    '   manana", "si necesita algo me deja saber").',
+    '   mensaje personal o del sistema), escribe solo: NO_RESPONDER',
     // (12/11/2026) Las 3 preguntas del buen vendedor: qué busca, para cuándo
     // y cuánto. "Qué" ya se sabe; el "para cuándo" casi nadie lo dice y es lo
     // que separa al que compra hoy del que averigua (el clasificador lo lee).
@@ -540,8 +541,8 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   el cliente todavia no ha dicho para cuando la necesita, termina con UNA pregunta',
     '   corta: "¿para cuando la necesitas?". Una sola vez por conversacion: si ya se le',
     '   pregunto o ya dijo que viene, que la quiere hoy o que la separen, no la hagas.',
-    '   Si hay original y economica, puedes preguntar "¿la quieres original o de las',
-    '   economicas?" en vez de dar todas las opciones.',
+    '   Si hay original y economica, da las dos con su precio y pregunta cual prefiere.',
+    '   Nunca digas "si tenemos" sin el precio.',
     ...(ctx.tienda ? [
       '',
       `DATOS DE LA TIENDA: ${[ctx.tienda.nombre, ctx.tienda.direccion1 || ctx.tienda.direccion, ctx.tienda.telefono ? `tel. ${ctx.tienda.telefono}` : null].filter(Boolean).join(' · ')}.`,

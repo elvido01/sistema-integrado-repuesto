@@ -25,7 +25,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
-import { diceCuantas, diceQueNoHay, esCharla, pidePersona, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, diceQueNoHay, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -39,6 +39,9 @@ const FIJA: Record<string, any> = {
   horario: { enviar: true, intencion: 'horario', motivo: 'horario copiado de lo que escribió la empresa en Agente IA' },
   saludo: { enviar: true, intencion: 'saludo', motivo: 'solo saludó: se le saludó y se le preguntó qué necesita' },
   rechazo: { enviar: true, intencion: 'otro', motivo: 'dijo que no a lo ofrecido: se cerró con una frase, sin aviso' },
+  // (05/12/2026) Copiados de lo que escribió la empresa (envíos) y de la dirección del sistema.
+  envio: { enviar: true, intencion: 'envio', motivo: 'envíos copiados de lo que escribió la empresa en Agente IA' },
+  ubicacion: { enviar: true, intencion: 'ubicacion', motivo: 'dirección del sistema y horario que escribió la empresa' },
 };
 const PIDE_DATO = { enviar: true, intencion: 'pedido', motivo: 'le preguntó de qué moto es (o la medida) antes de buscar' };
 const ESPERA_MS = 20_000; // (01/12) eran 12: contestaba a medio escribir
@@ -150,6 +153,14 @@ async function atender(conversationId: string, messageId: string) {
       await avisarCerrado(admin, conversationId, p);
       return;
     }
+    // (05/12/2026) Préstamos, deudas, cuotas: siempre una persona ("Dime de los préstamos" salió NO_RESPONDER).
+    if (temaDeDinero(p.pregunta)) {
+      await cerrar({ decision: 'escalo', intencion: 'pago_financiamiento', motivo: 'Préstamos, deudas o cuotas: lo atiende una persona' });
+      await avisar(admin, conversationId, p.cliente, 'pregunta por préstamos, deudas o cuotas', undefined);
+      await avisarCerrado(admin, conversationId, p);
+      return;
+    }
+    if (esOfertaDeSuplidor(p.pregunta)) { await cerrar({ decision: 'no_responder', motivo: 'un suplidor que nos ofrece o avisa sus entregas' }); return; }
     const tokenHermes = await sesionDe(admin, p.hermes_user_id);
     const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
       method: 'POST',
@@ -164,7 +175,7 @@ async function atender(conversationId: string, messageId: string) {
     if (!sug.hubo_foto && esCharla(p.pregunta, sug.ultimo_nuestro)) { await cerrar({ decision: 'no_responder', motivo: 'charla sin pregunta: no hace falta contestar' }); return; }
 
     // Saludo repetido o "no" repetido: no se le vuelve a decir lo mismo ni se avisa.
-    if (sug.fija && sug.fija !== 'horario' && sug.repetida) { await cerrar({ decision: 'no_responder', motivo: 'saludo o cierre ya dicho: no se repite' }); return; }
+    if (sug.fija && !['horario', 'ubicacion'].includes(sug.fija) && sug.repetida) { await cerrar({ decision: 'no_responder', motivo: 'saludo o cierre ya dicho: no se repite' }); return; }
     const tienda = await datosTienda(admin, p.tenant_id);
     // La pregunta de la foto la arma el código (no promete nada): no pasa por la IA.
     // Tampoco la confirmación de lo que escogió: repite la pieza y el precio que ya se le dio.
@@ -173,6 +184,7 @@ async function atender(conversationId: string, messageId: string) {
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
       tienda, encargos, promo: sug.promo || null, foto: sug.foto || null, conFoto: !!sug.con_foto, ultimo: sug.ultimo_nuestro || '', memoria: sug.memoria || '', charla: sug.charla || '',
     });
+    if (sug.fija === 'ubicacion') dec.avisarCompra = vieneAComprar(p.pregunta, String(sug.charla || '').split('\nCliente:').slice(-6).join('\n'));
     // La foto se reconoce pero falta la moto: se pregunta (una vez) en vez de callarse.
     const pideModelo = !dec.enviar && dec.porFoto && sug.foto?.pregunta && !/de qu[eé] (marca|moto|modelo)/i.test(ultimaNuestra(sug.charla));
     if (pideModelo) {
@@ -357,6 +369,8 @@ async function simular(token: string, s: any) {
   const modo = ['auto_limitado', 'auto'].includes(s?.modo) ? s.modo : (['auto_limitado', 'auto'].includes(estado?.modo) ? estado.modo : 'auto_limitado');
 
   if (pidePersona(pregunta)) return json({ ok: true, modo, respuesta: null, decision: 'escalo', intencion: 'pide_persona', motivo: 'Pide hablar con una persona: lo atiende una persona', productos: [], herramientas: [] });
+  if (temaDeDinero(pregunta)) return json({ ok: true, modo, respuesta: null, decision: 'escalo', intencion: 'pago_financiamiento', motivo: 'Préstamos, deudas o cuotas: lo atiende una persona', productos: [], herramientas: [] });
+  if (esOfertaDeSuplidor(pregunta)) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'Un suplidor que nos ofrece: no contestaría.' });
 
   const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
     method: 'POST',
