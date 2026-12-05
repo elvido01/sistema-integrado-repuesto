@@ -443,7 +443,7 @@
     "sql/compras_606_factura_repartida.sql": "af117af60441d1fa",
     "sql/elite_royal_prestige_compras.sql": "e8bc45e8d04759fc",
     "sql/morla_ncf_hao_oc0378.sql": "ee361d8662005c68",
-    "src/lib/emparejarLineaCompra.js": "f67c6138ebd6fddd",
+    "src/lib/emparejarLineaCompra.js": "16be23b20c269829",
     "src/lib/facturaPrecioNeto.js": "6518ba921195d25d",
     "sql/colegio_prueba_borrar_ventas.sql": "887cb518bbbcba50",
     "sql/edu_cuenta_inicial_ajustes.sql": "02e57d2fc9b5cd52",
@@ -516,15 +516,6 @@
     "sql/recibo_interes_por_mes.sql": "644af007d6a4d5a3"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high: esFree sin definir (Inicio caído) y openPanel faltante corregidos; hallazgos aplicados (jsx-no-undef, archivos ilegibles, errores de eslint no apagan el revisor, estilo FREE, aviso compra:guardada)",
-      "archivos": [
-        "src/pages/ComprasPage.jsx",
-        "src/pages/ReciboPagoFinancieraPage.jsx",
-        "src/pages/ReporteComprasPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high x2 (20/11): contado con retención — 10+10 hallazgos; corregidos: columna persistida retenido_no_cobrado (disparador, al grabar), 6 funciones de dinero al neto + get_ingresos_dealer_mes, banco por el neto, ticket con retención, aviso si la retención real < estimada, centavos, Anulada en caja disponible. Pendientes conocidos: devolución de venta con retención reintegra el total; rodar_ancla_caja fórmula previa distinta (no tocada)",
@@ -1027,6 +1018,13 @@
       "archivos": [
         "src/lib/emparejarLineaCompra.js",
         "src/pages/ComprasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-05",
+      "nota": "code-review high: 9 hallazgos; arreglados 7 (numeros sueltos, (100 PCS), sin palabras utiles no rojo, chasis solo VIN con letras y numeros, memoria y prefijo exigen parecido, chasis en columna cruzada, UNIVERSAL y marcas comunes); no aceptado exigir 2 palabras (pone en rojo piezas buenas); medido en 1,109 lineas reales: 1,078 igual, 31 rojas (cruces)",
+      "archivos": [
+        "src/lib/emparejarLineaCompra.js"
       ]
     }
   ]

@@ -108,3 +108,27 @@ describe('mismo suplidor, código cruzado en el catálogo (05/12/2026)', () => {
     expect(elegirProducto({ code: 'Z-1', description: 'ARANDELA PLANA (100PCS)' }, SUP, [t]).producto).toBeNull();
   });
 });
+
+describe('arreglos del code-review (05/12/2026)', () => {
+  it('un número suelto no hace parecidas dos piezas', () => {
+    expect(elegirProducto({ code: 'Z-7', description: 'BOMBILLO 12V-100' }, SUP, [p('z7', 'Z-7', 'CADENA 428H-100L', '')]).producto).toBeNull();
+  });
+  it('(100 PCS) con espacio tampoco', () => {
+    expect(elegirProducto({ code: 'Z-8', description: 'ARANDELA PLANA (100 PCS)' }, SUP, [p('z8', 'Z-8', 'TORNILLO TIRAFON (100 PCS)', '')]).producto).toBeNull();
+  });
+  it('sin palabras útiles en un lado no se pone en rojo', () => {
+    expect(elegirProducto({ code: 'Z-3', description: 'RHYNO' }, SUP, [p('z3', 'Z-3', 'BUJIA C7HSA', '')]).producto?.codigo).toBe('Z-3');
+    expect(elegirProducto({ code: 'Z-4', description: 'BUJIA C7HSA' }, SUP, [p('z4', 'Z-4', '', '')]).producto?.codigo).toBe('Z-4');
+  });
+  it('un código largo de solo números no es chasis', () => {
+    expect(elegirProducto({ code: '12345678901234567', description: 'FAROL' }, SUP, [p('n', '12345678901234567', 'TORNILLO', '')]).producto).toBeNull();
+  });
+  it('la memoria con la letra de la casa también exige parecido', () => {
+    const h = p('h7', 'I-7409H', 'TORNILLO CAB 8', '');
+    expect(elegirProducto({ code: 'I-7409', description: 'FAROL DIR. AX100' }, SUP, [], h).producto).toBeNull();
+  });
+  it('chasis leído en la referencia', () => {
+    const moto = p('v2', 'TBLPCK4J3T2010363', 'MOTOCICLETA X100 CG150R5', '');
+    expect(elegirProducto({ code: 'MOTOR123', reference: 'TBLPCK4J3T2010363', description: 'PLATEADO' }, SUP, [moto]).producto?.codigo).toBe('TBLPCK4J3T2010363');
+  });
+});

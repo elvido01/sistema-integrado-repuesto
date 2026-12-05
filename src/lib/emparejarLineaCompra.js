@@ -21,9 +21,10 @@ const CAMPOS = 'id, codigo, descripcion, costo, itbis_pct, referencia, suplidor_
 const VACIAS = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'PARA', 'CON', 'SIN', 'POR', 'UND', 'UNIDAD', 'PAR', 'JUEGO', 'KIT', 'SET', 'TIPO', 'NEW', 'NUEVO',
   // (05/12/2026) Marcas y relleno que traen casi todas las líneas de un suplidor:
   // "FAROL ... RHYNO" y "TORNILLO ... RHYNO" no se parecen por decir RHYNO.
-  'RHYNO', 'RHYNOS', 'RHINO', 'RHYN', 'GATO', 'VINI', 'HAO', 'RACING', 'ORIGINAL', 'ORG', 'OEM', 'JGO', 'PCS', 'UNIV']);
-// "(100PCS)", "10PCS": cantidad del paquete, no la pieza.
-const ES_PAQUETE = /^\d+PCS$/;
+  'RHYNO', 'RHYNOS', 'RHINO', 'RHYN', 'GATO', 'VINI', 'HAO', 'RACING', 'ORIGINAL', 'ORIGINALES', 'ORG', 'OEM', 'JGO', 'PCS', 'UNIV', 'UNIVERSAL',
+  'HONDA', 'YAMAHA', 'SUZUKI', 'BAJAJ', 'TVS', 'HAOJUE', 'LONCIN']);
+// "(100PCS)", "(100 PCS)", "100-PCS": cantidad del paquete, no la pieza.
+const PAQUETE = /\d+\s*-?\s*(PCS|PZS|PC|UDS)\b/g;
 
 const sinTildes = (v) => String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 const escRegex = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -31,16 +32,21 @@ const escRegex = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const normRef = (v) => sinTildes(v).replace(/[^A-Z0-9]/g, '');
 /** Palabras que distinguen la pieza ("CG-200" = "CG200"), sin las de relleno. */
 export const palabras = (v) => {
-  const trozos = sinTildes(v).split(/[\s/,()]+/);
-  // Pegadas ("CG-200" = "CG200") y también sueltas ("MUFFLER-LX200ZH-AI" trae LX200ZH).
+  const trozos = sinTildes(v).replace(PAQUETE, ' ').split(/[\s/,()]+/);
+  // Pegadas ("CG-200" = "CG200") y también sueltas ("MUFFLER-LX200ZH-AI" trae
+  // LX200ZH). Las sueltas solo si tienen letra: un "125" o "100" suelto lo
+  // comparten piezas que no tienen nada que ver.
   const todas = [
     ...trozos.map((p) => p.replace(/[^A-Z0-9]/g, '')),
-    ...trozos.flatMap((p) => p.split(/[^A-Z0-9]+/)),
+    ...trozos.flatMap((p) => p.split(/[^A-Z0-9]+/)).filter((p) => /[A-Z]/.test(p)),
   ];
-  return new Set(todas.filter((p) => p.length >= 3 && !VACIAS.has(p) && !ES_PAQUETE.test(p)));
+  return new Set(todas.filter((p) => p.length >= 3 && !VACIAS.has(p)));
 };
-/** Chasis (VIN de 17): el código solo ya es la unidad; la factura trae el color. */
-const esChasis = (v) => /^[A-HJ-NPR-Z0-9]{17}$/.test(normRef(v));
+/** Chasis (VIN): 17 pegados, con letras y números; el código solo ya es la unidad. */
+const esChasis = (v) => {
+  const c = sinTildes(v).trim();
+  return /^[A-HJ-NPR-Z0-9]{17}$/.test(c) && /[A-Z]/.test(c) && /\d/.test(c);
+};
 /** Palabras en común; una abreviatura cuenta ("RETROV" = "RETROVISOR", "IZQ" = "IZQUIERDO"). */
 export const palabrasEnComun = (a, b) => {
   const B = [...palabras(b)];
@@ -79,7 +85,10 @@ export function elegirProducto(item, suplidorId, candidatos, memoria = null) {
   // el catálogo de Morla hay códigos de Almonte cruzados (nuestro I-7409 es un
   // tornillo; el I-7409 de Almonte es un farol). Sin una palabra en común, la
   // línea queda en rojo con aviso en vez de meter el farol en el tornillo.
-  const pareceMismo = (p) => !desc.trim() || comun(p) >= 1 || esChasis(p.codigo);
+  // Si un lado no trae palabras útiles (solo marca, o ficha sin descripción),
+  // no hay con qué comparar: no se pone en rojo por eso.
+  const sinPalabras = (p) => palabras(desc).size === 0 || palabras(`${p.descripcion || ''} ${p.referencia || ''}`).size === 0;
+  const pareceMismo = (p) => sinPalabras(p) || comun(p) >= 1 || esChasis(p.codigo);
 
   // 1. El MISMO código de la factura, si la descripción se parece.
   const exacto = unicos.find((p) => sinTildes(p.codigo).trim() === code) || null;
@@ -90,14 +99,16 @@ export function elegirProducto(item, suplidorId, candidatos, memoria = null) {
   if (!exacto && ref.length >= 4) {
     const porRefCodigo = unicos.find((p) => sinTildes(p.codigo).trim() === refTxt);
     // Aun del mismo suplidor, la descripción tiene que parecerse: es otro código.
-    if (porRefCodigo && (!desc.trim() || comun(porRefCodigo) >= 1)) return { producto: porRefCodigo, motivo: 'codigo_en_referencia', aviso: null };
+    if (porRefCodigo && pareceMismo(porRefCodigo)) return { producto: porRefCodigo, motivo: 'codigo_en_referencia', aviso: null };
   }
 
   // 2. Mismo código con la letra de la casa: por memoria, por referencia o
   // por el código con letras delante. Nunca un código distinto.
-  if (memoria && memoria.id !== exacto?.id && contieneCodigo(memoria.codigo, code)) {
+  if (memoria && memoria.id !== exacto?.id && contieneCodigo(memoria.codigo, code) && pareceMismo(memoria)) {
     return { producto: memoria, motivo: 'memoria', aviso: null };
   }
+  // Misma referencia Y el mismo código con la letra de la casa: dos pruebas
+  // juntas, no se pide además la descripción.
   if (ref.length >= 4) {
     const porRef = unicos.filter((p) => p !== exacto && normRef(p.referencia) === ref && contieneCodigo(p.codigo, code));
     const elegido = porRef.find(mismoSup) || (porRef.length === 1 ? porRef[0] : null);
@@ -106,7 +117,7 @@ export function elegirProducto(item, suplidorId, candidatos, memoria = null) {
   if (code.length >= 4) {
     const conLetras = new RegExp(`^[A-Z]{1,4}-?${escRegex(code)}$`);
     const prefijo = unicos
-      .filter((p) => p !== exacto && mismoSup(p) && conLetras.test(sinTildes(p.codigo).trim()) && (!desc.trim() || comun(p) >= 1))
+      .filter((p) => p !== exacto && mismoSup(p) && conLetras.test(sinTildes(p.codigo).trim()) && pareceMismo(p))
       .sort((x, y) => comun(y) - comun(x))[0];
     if (prefijo) return { producto: prefijo, motivo: 'codigo_suplidor', aviso: null };
   }
