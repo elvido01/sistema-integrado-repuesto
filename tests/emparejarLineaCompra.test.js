@@ -135,20 +135,38 @@ describe('arreglos del code-review (05/12/2026)', () => {
 
 describe('artículo apagado (05/12/2026)', () => {
   const vivo = { ...p('v9', 'I-7409', 'TORNILLO 10 CAB 8 NIQUELADO RHYNO', '96000-06020'), activo: true };
-  const apagado = { ...p('a9', 'I-9703', 'TORNILLO 10 CAB. 10 NIQUELADO RHYNO', '96000-06020'), activo: false, reemplazado_por: 'v9', reemplazo: vivo };
+  const apagado = { ...p('a9', 'I-9703', 'TORNILLO 10 CAB. 10 NIQUELADO RHYNO', '96000-06020'), activo: false, reemplazado_por: 'v9' };
+  const R = { a9: vivo };
   it('el código de un fusionado entra en el que lo reemplazó', () => {
-    const r = elegirProducto({ code: 'I-9703', reference: '96000-06020', description: 'TORNILLO 10 CAB. 10 NIQ. (100 PCS) RHYNO' }, SUP, [apagado]);
+    const r = elegirProducto({ code: 'I-9703', reference: '96000-06020', description: 'TORNILLO 10 CAB. 10 NIQ. (100 PCS) RHYNO' }, SUP, [apagado], null, R);
     expect(r.producto?.codigo).toBe('I-7409');
     expect(r.motivo).toBe('reemplazado');
   });
+  it('aunque el mismo artículo llegue dos veces (dos consultas)', () => {
+    const r = elegirProducto({ code: 'I-9703', description: 'TORNILLO 10 CAB. 10' }, SUP, [apagado, { ...apagado }], null, R);
+    expect(r.producto?.codigo).toBe('I-7409');
+  });
+  it('con la letra de la casa: la factura dice 9703', () => {
+    const r = elegirProducto({ code: '9703', description: 'TORNILLO 10 CAB. 10' }, SUP, [apagado], null, R);
+    expect(r.producto?.codigo).toBe('I-7409');
+  });
   it('apagado sin reemplazo: no se engancha y el código queda ocupado', () => {
-    const solo = { ...apagado, reemplazo: undefined, reemplazado_por: null };
-    const r = elegirProducto({ code: 'I-9703', description: 'TORNILLO 10 CAB. 10' }, SUP, [solo]);
+    const r = elegirProducto({ code: 'I-9703', description: 'TORNILLO 10 CAB. 10' }, SUP, [apagado], null, {});
     expect(r.producto).toBeNull();
     expect(r.motivo).toBe('otro_articulo');
   });
+  it('si falló la consulta del reemplazo, se dice', () => {
+    const r = elegirProducto({ code: 'I-9703', description: 'TORNILLO' }, SUP, [apagado], null, { a9: 'error' });
+    expect(r.producto).toBeNull();
+    expect(r.motivo).toBe('error_reemplazo');
+  });
+  it('reemplazado pero no se parece: aviso nombra el vigente', () => {
+    const r = elegirProducto({ code: 'I-9703', description: 'FAROL DIR. AX100' }, SUP, [apagado], null, R);
+    expect(r.producto).toBeNull();
+    expect(r.aviso).toContain('I-7409');
+  });
   it('un apagado no gana por referencia', () => {
-    const solo = { ...apagado, codigo: 'I-9999', reemplazo: undefined };
-    expect(elegirProducto({ code: 'I-9999X', reference: '96000-06020', description: 'TORNILLO' }, SUP, [solo]).producto).toBeNull();
+    const otro = { ...apagado, codigo: 'I-9999' };
+    expect(elegirProducto({ code: 'Z-5555', reference: '96000-06020', description: 'TORNILLO' }, SUP, [otro], null, {}).producto).toBeNull();
   });
 });

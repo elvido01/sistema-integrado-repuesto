@@ -5,7 +5,7 @@ import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/customSupabaseClient';
 import { factorDePaquete } from '@/lib/paqueteDeCompra';
-import { buscarProductoDeLinea } from '@/lib/emparejarLineaCompra';
+import { buscarProductoDeLinea, vigentePorCodigo } from '@/lib/emparejarLineaCompra';
 import { esFacturaPrecioNeto, descuentoGeneralPorMonto } from '@/lib/facturaPrecioNeto';
 import PrecisionOcrModal from '@/components/compras/PrecisionOcrModal';
 import { useToast } from '@/components/ui/use-toast';
@@ -540,16 +540,19 @@ const ComprasPage = () => {
   const handleSearchByCode = async (code, crearSiNoExiste = false) => {
     if (!code) return;
     try {
-      const { data, error } = await supabase
-        .from('productos')
-        .select('*')
-        .ilike('codigo', code)
-        .maybeSingle();
+      // (05/12/2026) Un artículo apagado por fusión no recibe mercancía: se usa
+      // el que lo reemplazó (I-9703 → I-7409), y se dice.
+      const { producto: data, apagado, error } = await vigentePorCodigo(code);
 
       if (error) throw error;
 
       if (data) {
         handleProductSelect(data);
+        if (apagado) {
+          toast({ title: `${apagado.codigo} fue reemplazado`, description: `Se usa ${data.codigo} — ${data.descripcion}.` });
+        }
+      } else if (apagado) {
+        toast({ variant: 'destructive', title: 'Artículo apagado', description: `"${apagado.codigo}" (${apagado.descripcion}) está apagado y no tiene reemplazo. Búsquelo por la pieza vigente.` });
       } else if (crearSiNoExiste) {
         // Dealers/financieras: cada unidad (chasis) tiene código único que no
         // se repite — se crea aquí mismo sin salir de la compra. El costo va
@@ -852,12 +855,19 @@ const ComprasPage = () => {
       const codigoEsChasis = empresa?.tipo_negocio === 'dealer' || empresa?.tipo_negocio === 'financiera';
 
       if (!isEditing && productPayload.codigo) {
-        const { data: existentes } = await supabase
-          .from('productos')
-          .select('id, codigo, descripcion, referencia, costo, itbis_pct')
-          .ilike('codigo', productPayload.codigo.trim())
-          .limit(1);
-        const yaEsta = existentes?.[0];
+        // (05/12/2026) Si ese código es de un artículo apagado por fusión, la
+        // línea se engancha al que lo reemplazó; apagado sin reemplazo, no.
+        const { producto: vigente, apagado, error: errCodigo } = await vigentePorCodigo(
+          productPayload.codigo.trim(), 'id, codigo, descripcion, referencia, costo, itbis_pct');
+        if (errCodigo) {
+          toast({ variant: 'destructive', title: 'No se pudo revisar el código', description: 'Falló la conexión. Intente otra vez.' });
+          return;
+        }
+        if (apagado && !vigente) {
+          toast({ variant: 'destructive', title: 'Ese código está apagado', description: `"${apagado.codigo}" (${apagado.descripcion}) está apagado. Póngale otro código o busque la pieza vigente.` });
+          return;
+        }
+        const yaEsta = vigente;
 
         // (16/11/2026) La línea venía marcada "ese código es OTRA pieza": no se
         // engancha callada a esa pieza (era justo el error que se quería evitar).
