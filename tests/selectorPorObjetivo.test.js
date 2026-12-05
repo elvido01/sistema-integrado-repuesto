@@ -1,5 +1,5 @@
 // Selector por objetivo (prueba del 05/12/2026). Datos de prueba: sin chats, teléfonos
-// ni datos de otras empresas. Cada bloque es una prueba de aceptación del encargo.
+// ni datos de otras empresas. Cada bloque es un criterio de aceptación.
 import { describe, expect, it } from 'vitest';
 import { compararSelectores, evidencia, memoriaDe, proponerCupos, seleccionActual } from '../src/lib/selectorPorObjetivo.js';
 import { readFileSync } from 'node:fs';
@@ -35,7 +35,7 @@ describe('1. memoria: descarte comercial y "No promocionar"', () => {
   });
   it('la pausa cuenta desde la decisión, no desde el día de la propuesta (borrador del 27/11 rechazado el 03/12)', () => {
     const mem = [{ tenant_id: T, producto_id: 'caja', tipo: 'rechazo_borrador', fecha: '2026-11-27', cuando: '2026-12-03T13:05:00Z', motivo: 'El dueño rechazó el borrador (sin comentario)' }];
-    const m = memoriaDe('caja', mem, { tenantId: T, ahora: AHORA });
+    const m = memoriaDe('caja', mem, { tenantId: T, ahora: AHORA, pausarRechazoBorrador: true });
     expect(m.excluida).toBe(true);
     expect(m.motivo).toBe('El dueño rechazó el borrador (sin comentario) el 2026-12-03 (propuesta del 2026-11-27). Pausa hasta el 2026-12-10.');
   });
@@ -44,10 +44,13 @@ describe('1. memoria: descarte comercial y "No promocionar"', () => {
     expect(c.pieza).toBeNull();
     expect(c.excluidas[0].motivo).toMatch(/No promocionar/);
   });
-  it('borrador rechazado sin comentario (caso caja 2759) pausa por defecto; se puede apagar', () => {
+  it('borrador rechazado sin comentario (caso caja 2759) NO es descarte comercial: por defecto no pausa, queda la nota', () => {
     const rech = [{ tenant_id: T, producto_id: 'caja', tipo: 'rechazo_borrador', cuando: '2026-12-03T15:00:00Z', fecha: '2026-12-03', motivo: 'El dueño rechazó el borrador (sin comentario)' }];
-    expect(memoriaDe('caja', rech, { tenantId: T, ahora: AHORA }).excluida).toBe(true);
-    expect(memoriaDe('caja', rech, { tenantId: T, ahora: AHORA, pausarRechazoBorrador: false }).excluida).toBe(false);
+    const m = memoriaDe('caja', rech, { tenantId: T, ahora: AHORA });
+    expect(m.excluida).toBe(false);
+    expect(m.notas.map((n) => n.motivo)).toEqual(['El dueño rechazó el borrador (sin comentario)']);
+    // Si el dueño decide que un rechazo sí pausa la pieza:
+    expect(memoriaDe('caja', rech, { tenantId: T, ahora: AHORA, pausarRechazoBorrador: true }).excluida).toBe(true);
   });
 });
 
@@ -181,5 +184,58 @@ describe('6. aprobación y reutilización no cambian', () => {
     const filas = compararSelectores(datos);
     expect(filas[0].actual).toMatchObject({ codigo: 'HOY1', real: true });
     expect(filas[1].propuesta.codigo).toBe('V');
+  });
+});
+
+describe('1b. la vista previa dice por qué falta lo que producción ya sacó', () => {
+  it('60 días, encargo de 14, No promocionar y ya elegida hoy salen con su motivo en su rango', () => {
+    const fuera = [
+      { id: 'p60', codigo: 'P60', descripcion: 'PIEZA p60', precio: 300, motivo: 'Mandada a publicar el 2026-11-20 (60 días)' },
+      { id: 'e14', codigo: 'E14', descripcion: 'PIEZA e14', precio: 450, motivo: 'Encargo de arte del 2026-12-01 (14 días)' },
+      { id: 'cara', codigo: 'CARA', descripcion: 'PIEZA cara', precio: 5000, motivo: 'No promocionar (permanente)' },
+    ];
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: [], excluidasProduccion: fuera });
+    expect(c.excluidas.map((e) => e.motivo)).toEqual([
+      'Producción: Mandada a publicar el 2026-11-20 (60 días)',
+      'Producción: Encargo de arte del 2026-12-01 (14 días)',
+    ]);
+    expect(c.pieza).toBeNull();
+  });
+  it('lo excluido por producción nunca se propone aunque tenga evidencia', () => {
+    const fuera = [{ id: 'p60', codigo: 'P60', descripcion: 'PIEZA p60', precio: 300, motivo: 'Mandada a publicar el 2026-11-20 (60 días)' }];
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: [pieza('otra', 300, { vendidos_30d: 1 })], senales: { otra: { modelos: 4 } }, excluidasProduccion: fuera });
+    expect(c.pieza.id).toBe('otra');
+  });
+  it('el comparador pasa las exclusiones de equipo_selector_datos', () => {
+    const datos = { tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [RANGOS[0]], candidatos: [], senales: {},
+      excluidas_produccion: [{ id: 'hoy', codigo: 'HOY', descripcion: 'x', precio: 200, motivo: 'Ya elegida hoy por la publicación diaria' }] };
+    expect(compararSelectores(datos)[0].excluidas[0].motivo).toBe('Producción: Ya elegida hoy por la publicación diaria');
+  });
+});
+
+describe('3b. dos intentos del mismo trabajo no crean dos encargos', () => {
+  // En producción lo garantiza la base (verificado el 05/12 leyendo las funciones vigentes):
+  //  · _equipo_auto_encargar abre el trabajo con la clave promo-auto:<empresa>:<código>:<día>;
+  //  · hermes.equipo_abrir_trabajo devuelve el trabajo existente si la clave ya está (duplicado);
+  //  · equipo_mensajes_idem es ÚNICO (tenant_id, idempotency_key), aunque lleguen a la vez;
+  //  · hermes.equipo_encargar_a no toca un encargo vivo (solo revive uno muerto = reintento).
+  const sqlVigente = readFileSync(new URL('../sql/publicacion_diaria_objetivos.sql', import.meta.url), 'utf8');
+  const migracion = readFileSync(new URL('../sql/equipo_selector_por_objetivo.sql', import.meta.url), 'utf8');
+  it('la clave del encargo sigue siendo por empresa, código y día', () => {
+    expect(sqlVigente).toMatch(/p_idempotency_key => 'promo-auto:' \|\| p_tenant::text \|\| ':' \|\| r\.codigo \|\| ':'\s*\|\| \(now\(\) AT TIME ZONE 'America\/Santo_Domingo'\)::date::text/);
+  });
+  it('esta prueba no redefine nada del camino que encarga, elige, reutiliza o aprueba', () => {
+    for (const f of ['_equipo_auto_encargar', 'equipo_abrir_trabajo', 'equipo_encargar_a', '_equipo_auto_del_dia', '_equipo_candidatos_de',
+      '_equipo_reusable', '_equipo_auto_avanzar', 'equipo_decidir', 'equipo_trabajo_accion', 'trg_equipo_auto_objetivo']) {
+      expect(migracion).not.toMatch(new RegExp(`FUNCTION\s+(?:public|hermes)\.${f}\b`));
+    }
+  });
+  it('un fallo técnico de hoy propone reintentar o revisar ese trabajo, nunca encargar otro', () => {
+    for (const reintentable of [true, false]) {
+      const mem = [{ tenant_id: T, producto_id: 'caja', tipo: 'tecnico', cuando: '2026-12-05T10:00:00Z', fecha: HOY, trabajo_id: 'w1', reintentable, motivo: 'x' }];
+      const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: [pieza('caja', 300, { vendidos_30d: 2 })], senales: { caja: { modelos: 5 } }, memoria: mem, tenantId: T, ahora: AHORA, hoy: HOY });
+      expect(c.accion.tipo).not.toBe('encargar');
+      expect(c.accion.trabajo_id).toBe('w1');
+    }
   });
 });

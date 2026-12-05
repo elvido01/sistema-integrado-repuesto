@@ -151,6 +151,45 @@ BEGIN
     'memoria', public._equipo_memoria_propuestas(v_tenant, now()),
     'no_promocionar', (SELECT COALESCE(jsonb_agg(m.producto_id), '[]'::jsonb) FROM public.marketing_promocion_manual m
                         WHERE m.tenant_id = v_tenant AND m.permanente),
+    -- Lo que producción ya saca de la lista ANTES de escoger (mismas reglas que
+    -- _equipo_candidatos_de), con su motivo, para que la vista previa lo muestre.
+    -- Solo piezas con foto, existencia y precio dentro de lo automático: sin foto o
+    -- sin existencia serían cientos y ya se ven en el Paso 1.
+    'excluidas_produccion', (
+      SELECT COALESCE(jsonb_agg(jsonb_build_object('id', x.id, 'codigo', x.codigo, 'descripcion', x.descripcion,
+                                                   'precio', x.precio, 'motivo', x.motivo) ORDER BY x.precio), '[]'::jsonb)
+        FROM (
+          SELECT p.id, p.codigo, p.descripcion, p.precio,
+                 CASE
+                   WHEN mm.permanente THEN 'No promocionar (permanente)'
+                   WHEN mm.a_mano IS NOT NULL THEN format('Promocionada a mano el %s (60 días)', to_char(mm.a_mano, 'YYYY-MM-DD'))
+                   WHEN jj.mandada IS NOT NULL THEN format('Mandada a publicar el %s (60 días)', to_char(jj.mandada, 'YYYY-MM-DD'))
+                   WHEN ee.hoy THEN 'Ya elegida hoy por la publicación diaria'
+                   WHEN ww.encargo IS NOT NULL THEN format('Encargo de arte del %s (14 días)', to_char(ww.encargo, 'YYYY-MM-DD'))
+                 END AS motivo
+            FROM public.productos p
+            LEFT JOIN LATERAL (
+              SELECT COALESCE(bool_or(m.permanente), false) AS permanente,
+                     max(m.fecha) FILTER (WHERE NOT m.permanente AND m.fecha > now() - interval '60 days') AS a_mano
+                FROM public.marketing_promocion_manual m
+               WHERE m.tenant_id = v_tenant AND m.producto_id = p.id) mm ON true
+            LEFT JOIN LATERAL (
+              SELECT max(COALESCE(j.scheduled_for, j.created_at)) AS mandada
+                FROM public.hermes_publication_jobs j
+               WHERE j.tenant_id = v_tenant AND j.producto_id = p.id
+                 AND j.status NOT IN ('draft', 'failed', 'cancelled', 'rejected')
+                 AND COALESCE(j.scheduled_for, j.created_at) > now() - interval '60 days') jj ON true
+            LEFT JOIN LATERAL (
+              SELECT true AS hoy FROM public.equipo_auto_elegidas e
+               WHERE e.tenant_id = v_tenant AND e.producto_id = p.id AND e.fecha >= v_hoy LIMIT 1) ee ON true
+            LEFT JOIN LATERAL (
+              SELECT max(w.creado_en) AS encargo FROM public.equipo_trabajos w
+               WHERE w.tenant_id = v_tenant AND w.tipo = 'promocion' AND w.creado_en > now() - interval '14 days'
+                 AND w.estado <> 'cancelled' AND w.peticion LIKE '%' || p.codigo || '%') ww ON true
+           WHERE p.tenant_id = v_tenant AND COALESCE(p.activo, true)
+             AND p.precio >= cfg.precio_minimo AND COALESCE(p.imagen_url, '') <> ''
+        ) x
+       WHERE x.motivo IS NOT NULL AND COALESCE(public.get_stock_actual(x.id), 0) >= 1),
     -- Señales verificables por pieza candidata. Sin chats ni teléfonos: solo cuentas.
     --   pedidos_30d: clientes que la encargaron (solicitudes_clientes con producto).
     --   consultas_30d: conversaciones donde la pieza salió en la búsqueda del agente

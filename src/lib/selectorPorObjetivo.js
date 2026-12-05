@@ -14,7 +14,7 @@
 // esa lista: por eso las reglas de 60 días (nuevas) y 45 (reutilización) siguen igual.
 // =====================================================================
 
-export const PAUSA_DESCARTE_DIAS = 7; // valor de prueba del encargo
+export const PAUSA_DESCARTE_DIAS = 7; // valor de prueba
 
 const DIA = 24 * 60 * 60 * 1000;
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -46,14 +46,15 @@ export function seleccionActual({ rangos = [], precioMinimo = 0, candidatos = []
 
 /**
  * Qué cuenta de la memoria para una pieza hoy.
- *  - comercial / rechazo_borrador → pausa de PAUSA_DESCARTE_DIAS (rechazo_borrador solo si
- *    opciones.pausarRechazoBorrador: el dueño rechazó el borrador sin decir si era la
- *    pieza o el arte; ver decisión pendiente).
+ *  - comercial → pausa de PAUSA_DESCARTE_DIAS (descarte comercial verificado).
+ *  - rechazo_borrador → el dueño rechazó el borrador sin decir si era la pieza o el arte:
+ *    NO se da por descarte comercial. Solo pausa si opciones.pausarRechazoBorrador = true
+ *    (lo decide el dueño); por defecto queda como nota visible.
  *  - tecnico → NO es descarte. Si fue hoy, se reintenta ese mismo trabajo, no otro encargo.
  *  - sin_determinar → se muestra, no excluye.
  * Solo eventos de esta empresa y anteriores a `ahora` (sin mirar el futuro).
  */
-export function memoriaDe(productoId, memoria, { tenantId, ahora, pausaDias = PAUSA_DESCARTE_DIAS, pausarRechazoBorrador = true, hoy } = {}) {
+export function memoriaDe(productoId, memoria, { tenantId, ahora, pausaDias = PAUSA_DESCARTE_DIAS, pausarRechazoBorrador = false, hoy } = {}) {
   const t = new Date(ahora).getTime();
   const eventos = (memoria || []).filter((m) => String(m.producto_id) === String(productoId)
     && (!tenantId || String(m.tenant_id) === String(tenantId))
@@ -131,13 +132,16 @@ export function evidencia(c, objetivo, s = {}) {
  * el repetido vale la mitad. Sin evidencia el cupo queda vacío y se dice por qué.
  */
 export function proponerCupos({ rangos = [], precioMinimo = 0, candidatos = [], memoria = [], senales = {}, usadosHoy = [],
-  noPromocionar = [], tenantId, ahora = new Date().toISOString(), hoy, opciones = {} }) {
+  noPromocionar = [], excluidasProduccion = [], tenantId, ahora = new Date().toISOString(), hoy, opciones = {} }) {
   const usados = new Set(usadosHoy.map(String));
   const bloqueadas = new Set(noPromocionar.map(String));
   const disparadores = [];
   return rangos.map((rango) => {
     const objetivo = rango.objetivo || 'venta';
-    const excluidas = [];
+    // Lo que producción ya sacó de la lista antes de escoger (60 días, encargo de 14,
+    // No promocionar, ya elegida hoy): no se puede proponer, pero se dice por qué no está.
+    const excluidas = excluidasProduccion.filter((x) => enRango(x, rango, precioMinimo))
+      .map((x) => ({ id: x.id, codigo: x.codigo, descripcion: x.descripcion, motivo: `Producción: ${x.motivo}` }));
     const sinEvidencia = [];
     const puntuadas = [];
     for (const c of candidatos) {
@@ -196,7 +200,7 @@ export function compararSelectores(datos, opciones = {}) {
   };
   const propuesta = proponerCupos({
     ...base, usadosHoy: [...reales.values()].map((e) => e.producto_id), memoria: datos.memoria || [], senales: datos.senales || {}, noPromocionar: datos.no_promocionar || [],
-    tenantId: datos.tenant_id, ahora: datos.ahora, hoy: datos.fecha, opciones,
+    excluidasProduccion: datos.excluidas_produccion || [], tenantId: datos.tenant_id, ahora: datos.ahora, hoy: datos.fecha, opciones,
   });
   return propuesta.map((p) => ({
     rango: p.rango, objetivo: p.objetivo,
