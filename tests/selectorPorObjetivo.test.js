@@ -1,7 +1,7 @@
 // Selector por objetivo (prueba del 05/12/2026). Datos de prueba: sin chats, teléfonos
 // ni datos de otras empresas. Cada bloque es un criterio de aceptación.
 import { describe, expect, it } from 'vitest';
-import { compararSelectores, evidencia, memoriaDe, proponerCupos, seleccionActual } from '../src/lib/selectorPorObjetivo.js';
+import { compararSelectores, ESTADO_INICIAL, evidencia, memoriaDe, proponerCupos, reducirComparador, seleccionActual } from '../src/lib/selectorPorObjetivo.js';
 import { readFileSync } from 'node:fs';
 
 const T = 'empresa-1';
@@ -172,7 +172,8 @@ describe('6. aprobación y reutilización no cambian', () => {
   it('sin candidata nueva, la de hoy sigue por reutilización y la propuesta no inventa un encargo', () => {
     const datos = { tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [RANGOS[1]], candidatos: [], senales: {} };
     const [fila] = compararSelectores(datos);
-    expect(fila.actual.razon).toMatch(/reutilización \(sin cambios\)/);
+    // El camino de reutilización de producción no cambia; la comparación lo deja fuera.
+    expect(fila.actual.razon).toMatch(/reutilización de publicaciones anteriores queda fuera de esta comparación/);
     expect(fila.propuesta).toBeNull();
   });
   it('lo ya elegido hoy por producción se muestra como real y la propuesta no lo repite en otro cupo', () => {
@@ -318,5 +319,90 @@ describe('9. fallo técnico de la elección real, con la forma real del JSON', (
     const d = datos(true);
     d.memoria = [];
     expect(compararSelectores(d)[0].actual.aviso).toBeNull();
+  });
+});
+
+describe('10. ambos criterios sin pieza nueva', () => {
+  it('no dice «coinciden»: marca «sin pieza nueva» y deja fuera la reutilización', () => {
+    const datos = { tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [RANGOS[1]], candidatos: [], senales: {} };
+    const [f] = compararSelectores(datos);
+    expect(f.modo).toBe('comparacion');
+    expect(f.sinPieza).toBe(true);
+    expect(f.cambia).toBeNull();
+    expect(f.actual.razon).toMatch(/reutilización .* queda fuera de esta comparación/);
+  });
+  it('si solo uno encuentra pieza, sí hay comparación (escogen distinto)', () => {
+    const datos = { tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [RANGOS[1]], candidatos: [pieza('f', 700, { cajon: 'foto_nueva' })], senales: {} };
+    const [f] = compararSelectores(datos);
+    expect(f.sinPieza).toBe(false);
+    expect(f.cambia).toBe(true);
+  });
+});
+
+describe('11. flujo antes / después de que Hermes elija', () => {
+  const RV = { nombre: 'RD$501–1,000', desde: 500.01, hasta: 1000, objetivo: 'venta' };
+  const A = pieza('a', 700, { cajon: 'mas_vendidos', vendidos_30d: 9, razon: 'Gancho: se vende bien.' });
+  const B = pieza('b', 800, { cajon: 'mas_vendidos', vendidos_30d: 2 });
+  const antes = { ok: true, tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [RV], candidatos: [A, B], senales: {}, elegidas_hoy: [] };
+  // Lo que devuelve la base después: A ya no está en candidatos y aparece en elegidas_hoy.
+  const despues = { ...antes, candidatos: [B], elegidas_hoy: [{ rango: RV.nombre, producto_id: 'a', codigo: 'A', descripcion: 'PIEZA a', nota: 'Gancho: se vende bien.' }],
+    excluidas_produccion: [{ id: 'a', codigo: 'A', descripcion: 'PIEZA a', precio: 700, motivo: 'Ya elegida hoy por la publicación diaria' }] };
+  it('antes: comparación con la misma lista y el porqué de cada criterio', () => {
+    const [f] = compararSelectores(antes);
+    expect(f).toMatchObject({ modo: 'comparacion', cambia: false, sinPieza: false });
+    expect(f.actual.razon).toBe('Gancho: se vende bien.');
+    expect(f.propuesta.evidencia.join(' ')).toMatch(/9 vendidos en 30 días/);
+  });
+  it('después: elección real aparte, «alternativas restantes», sin coincidir ni diferir', () => {
+    const [f] = compararSelectores(despues);
+    expect(f).toMatchObject({ modo: 'posterior', cambia: null, propuesta: null });
+    expect(f.actual).toMatchObject({ codigo: 'A', real: true, aviso: null });
+    expect(f.alternativa.codigo).toBe('B');
+    expect(f.excluidas.map((e) => e.motivo)).toContain('Producción: Ya elegida hoy por la publicación diaria');
+  });
+});
+
+describe('12. estados de la pantalla: carga, error y falta de datos', () => {
+  const datosOk = { ok: true, tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [RANGOS[1]], candidatos: [pieza('v', 700, { vendidos_30d: 3 })], senales: {} };
+  const pedirYResponder = (s, resp) => {
+    const s1 = reducirComparador(s, { tipo: 'pedir' });
+    return [s1, reducirComparador(s1, { tipo: 'respuesta', pedido: s1.pedido, ...resp })];
+  };
+  it('carga fallida después de una exitosa: el resultado anterior desaparece', () => {
+    const [, ok] = pedirYResponder(ESTADO_INICIAL, { data: datosOk });
+    expect(ok.estado).toBe('listo');
+    expect(ok.filas).toHaveLength(1);
+    const [cargando, fallo] = pedirYResponder(ok, { error: { message: 'Failed to fetch' } });
+    expect(cargando).toMatchObject({ estado: 'cargando', filas: null }); // mientras carga tampoco se ve lo viejo
+    expect(fallo).toMatchObject({ estado: 'error', filas: null });
+    expect(fallo.mensaje).toMatch(/No se pudo cargar la comparación: Failed to fetch/);
+  });
+  it('una respuesta vieja no pisa la nueva', () => {
+    const s1 = reducirComparador(ESTADO_INICIAL, { tipo: 'pedir' });
+    const s2 = reducirComparador(s1, { tipo: 'pedir' });
+    expect(reducirComparador(s2, { tipo: 'respuesta', pedido: s1.pedido, data: datosOk })).toBe(s2);
+  });
+  it('sin configuración, sin cupos, sin permiso o sin instalar: mensaje claro y nada de filas', () => {
+    expect(pedirYResponder(ESTADO_INICIAL, { data: { ok: false, motivo: 'sin publicación diaria configurada' } })[1])
+      .toMatchObject({ estado: 'sin_datos', filas: null, mensaje: 'sin publicación diaria configurada' });
+    expect(pedirYResponder(ESTADO_INICIAL, { data: { ...datosOk, rangos: [] } })[1]).toMatchObject({ estado: 'sin_datos', filas: null });
+    expect(pedirYResponder(ESTADO_INICIAL, { error: { message: 'Este módulo es del dueño.' } })[1].mensaje).toBe('Esta vista es solo del dueño.');
+    expect(pedirYResponder(ESTADO_INICIAL, { error: { message: 'Could not find the function public.equipo_selector_datos' } })[1].mensaje).toMatch(/todavía no está instalada/);
+  });
+  it('cerrar mientras carga descarta la respuesta que llegue después', () => {
+    const s1 = reducirComparador(ESTADO_INICIAL, { tipo: 'pedir' });
+    const c = reducirComparador(s1, { tipo: 'cerrar' });
+    expect(reducirComparador(c, { tipo: 'respuesta', pedido: s1.pedido, data: datosOk }).estado).toBe('cerrado');
+  });
+});
+
+describe('13. la pantalla no ofrece lo que no existe', () => {
+  const ui = readFileSync(new URL('../src/components/equipo/ComparadorSelector.jsx', import.meta.url), 'utf8');
+  it('solo lee equipo_selector_datos: no llama descartar, reintentar ni encargar', () => {
+    expect(ui.match(/\.rpc\('([^']+)'/g)).toEqual([".rpc('equipo_selector_datos'"]);
+    expect(ui).not.toMatch(/equipo_descartar_propuesta|equipo_trabajo_accion|reintentar\(|from\('|\.insert\(|\.update\(/);
+  });
+  it('no presenta un descarte comercial como disponible', () => {
+    expect(ui).not.toMatch(/[Dd]escartar|[Dd]escarte comercial/);
   });
 });

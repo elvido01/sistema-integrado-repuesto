@@ -221,13 +221,16 @@ export function compararSelectores(datos, opciones = {}) {
         alternativa: p.pieza ? { codigo: p.pieza.codigo, descripcion: p.pieza.descripcion, evidencia: p.evidencia, notas: p.notas } : null,
         motivoVacio: p.motivoVacio || null,
         excluidas: p.excluidas,
+        sinPieza: false,
         cambia: null,
       };
     }
     const p = propuestas.find((x) => x.rango === rango.nombre);
     const a = actual.find((x) => x.rango === rango.nombre);
     const act = a?.pieza ? { codigo: a.pieza.codigo, descripcion: a.pieza.descripcion, razon: a.pieza.razon, id: a.pieza.id }
-      : { codigo: null, descripcion: null, razon: 'Sin candidata nueva: producción prueba la reutilización (sin cambios).', id: null };
+      : { codigo: null, descripcion: null, razon: 'Sin pieza nueva en este rango (la reutilización de publicaciones anteriores queda fuera de esta comparación).', id: null };
+    // Ninguno de los dos encuentra pieza nueva: no hay nada que comparar (no es «coinciden»).
+    const sinPieza = !act.id && !p.pieza;
     return {
       modo: 'comparacion', rango: rango.nombre, objetivo: p.objetivo,
       actual: act,
@@ -235,7 +238,49 @@ export function compararSelectores(datos, opciones = {}) {
       alternativa: null,
       motivoVacio: p.motivoVacio || null,
       excluidas: p.excluidas,
-      cambia: (act.id || null) !== (p.pieza?.id || null),
+      sinPieza,
+      cambia: sinPieza ? null : (act.id || null) !== (p.pieza?.id || null),
     };
   });
+}
+
+// ---------------------------------------------------------------------
+// Estado de la pantalla (puro, para useReducer). Cada pedido lleva un número: una
+// respuesta vieja no pisa una nueva, y al pedir otra vez se BORRA el resultado
+// anterior (si la nueva consulta falla, no queda visible como si fuera actual).
+// ---------------------------------------------------------------------
+export const ESTADO_INICIAL = { estado: 'cerrado', pedido: 0, filas: null, mensaje: '' };
+
+function mensajeDeError(e) {
+  const m = String(e?.message || e || 'Error desconocido');
+  if (/equipo_selector_datos/.test(m) && /not find|does not exist|no existe/i.test(m)) {
+    return 'La comparación todavía no está instalada en la base (falta sql/equipo_selector_por_objetivo.sql).';
+  }
+  if (/módulo es del dueño/i.test(m)) return 'Esta vista es solo del dueño.';
+  return `No se pudo cargar la comparación: ${m}`;
+}
+
+export function reducirComparador(s, ev) {
+  switch (ev.tipo) {
+    case 'pedir':
+      return { estado: 'cargando', pedido: s.pedido + 1, filas: null, mensaje: '' };
+    case 'cerrar':
+      return { ...ESTADO_INICIAL, pedido: s.pedido };
+    case 'respuesta': {
+      if (ev.pedido !== s.pedido || s.estado !== 'cargando') return s; // vieja o ya cerrada
+      if (ev.error) return { ...s, estado: 'error', filas: null, mensaje: mensajeDeError(ev.error) };
+      const d = ev.data;
+      if (!d?.ok) return { ...s, estado: 'sin_datos', filas: null, mensaje: d?.motivo || 'Sin datos para comparar.' };
+      if (!Array.isArray(d.rangos) || d.rangos.length === 0) {
+        return { ...s, estado: 'sin_datos', filas: null, mensaje: 'La publicación diaria no tiene cupos configurados.' };
+      }
+      try {
+        return { ...s, estado: 'listo', filas: compararSelectores(d), mensaje: '' };
+      } catch (e) {
+        return { ...s, estado: 'error', filas: null, mensaje: mensajeDeError(e) };
+      }
+    }
+    default:
+      return s;
+  }
 }
