@@ -737,3 +737,8 @@ export function sinCentavos(t) {
     return `RD$ ${n.toLocaleString('en-US')}`;
   });
 }
+
+// (05/12/2026) Examen: "Quiero hablar con una persona" salió NO_RESPONDER ("no parece un
+// mensaje de cliente"). Pedir una persona va SIEMPRE a una persona, sin preguntarle a la IA.
+const PIDE_PERSONA = /\b(?:hablar|hablo|hable|comunicar(?:me)?|atienda|atender(?:me)?|pasame|pasas|pasa|pasar(?:me)?|comuniqueme)\s+(?:con\s+)?(?:una?\s+|el\s+|la\s+|alg[uú]n\s+)?(?:persona|alguien|humano|encargad[oa]|due[nñ]o|vendedor(?:a)?|representante|gerente|empleado)\b|\b(?:una persona real|un humano|persona de verdad)\b/;
+export const pidePersona = (t) => PIDE_PERSONA.test(simple(t));

@@ -25,7 +25,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
-import { diceCuantas, diceQueNoHay, esCharla, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, diceQueNoHay, esCharla, pidePersona, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -143,6 +143,13 @@ async function atender(conversationId: string, messageId: string) {
       return;
     }
 
+    // (05/12/2026) Pedir una persona va siempre a una persona (la IA lo dio por no-cliente).
+    if (pidePersona(p.pregunta)) {
+      await cerrar({ decision: 'escalo', intencion: 'pide_persona', motivo: 'Pide hablar con una persona: lo atiende una persona' });
+      await avisar(admin, conversationId, p.cliente, 'pide hablar con una persona', undefined);
+      await avisarCerrado(admin, conversationId, p);
+      return;
+    }
     const tokenHermes = await sesionDe(admin, p.hermes_user_id);
     const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
       method: 'POST',
@@ -348,6 +355,8 @@ async function simular(token: string, s: any) {
   if (error) return json({ ok: false, error: error.message }, 400);
   if (!estado?.plan_ok) return json({ ok: false, error: 'El agente viene con el plan Pro o Enterprise' }, 403);
   const modo = ['auto_limitado', 'auto'].includes(s?.modo) ? s.modo : (['auto_limitado', 'auto'].includes(estado?.modo) ? estado.modo : 'auto_limitado');
+
+  if (pidePersona(pregunta)) return json({ ok: true, modo, respuesta: null, decision: 'escalo', intencion: 'pide_persona', motivo: 'Pide hablar con una persona: lo atiende una persona', productos: [], herramientas: [] });
 
   const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
     method: 'POST',

@@ -107,3 +107,13 @@ describe('promoEnRespuesta', () => {
     expect(promoEnRespuesta(PROMOS, 'el gancho está a RD$ 100')).toBeNull();
   });
 });
+
+import { pidePersona } from '../supabase/functions/_shared/agenteRespuesta.mjs';
+describe('pidePersona (examen 05/12: salió NO_RESPONDER)', () => {
+  it('pedir una persona', () => {
+    for (const t of ['Quiero hablar con una persona', 'me pasas con el dueño?', 'quiero un humano', 'Puedo hablar con alguien?']) expect(pidePersona(t)).toBe(true);
+  });
+  it('lo demás no', () => {
+    for (const t of ['hablar de la persona que vino', 'cuanto vale la banda', 'la persona dijo que hay']) expect(pidePersona(t)).toBe(false);
+  });
+});
