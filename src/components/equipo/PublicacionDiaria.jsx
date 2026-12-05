@@ -4,6 +4,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Bot, CalendarClock, Loader2, Recycle, Sparkles } from 'lucide-react';
 import { mediaDeBundle, precioDelArte } from '@/lib/textoReuso';
 import { COLUMNAS_JOB_REUSO, prefillDesdeBundle } from '@/lib/reusoPublicacion';
+import ComparadorSelector from '@/components/equipo/ComparadorSelector';
 
 // PUBLICACIÓN DIARIA CON HERMES
 //
@@ -291,6 +292,8 @@ export function PublicacionDiaria({ trabajos, onRevisar, onReusar }) {
             : 'Enciéndela y cada mañana Hermes te deja 3 promociones listas para aprobar.'}
         </p>
       )}
+      {/* (05/12/2026) Prueba de solo lectura: no cambia lo elegido arriba. */}
+      <ComparadorSelector />
     </div>
   );
 }

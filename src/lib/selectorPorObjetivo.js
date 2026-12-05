@@ -1,0 +1,209 @@
+// =====================================================================
+// Equipo IA · selector por objetivo (PRUEBA, 05/12/2026)
+// ---------------------------------------------------------------------
+// Compara, cupo por cupo, la pieza que escoge HOY la publicación diaria con la que
+// escogería un selector que parte del objetivo del cupo (venta / educativo /
+// interacción) y recuerda las propuestas descartadas. Solo lee: no encarga arte,
+// no escribe en la base, no manda mensajes ni publica. El selector de producción
+// (_equipo_auto_del_dia) sigue mandando.
+//
+// Datos: los de equipo_selector_datos() (sql/equipo_selector_por_objetivo.sql).
+// Los candidatos ya vienen filtrados por producción: empresa activa, existencia ≥ 1,
+// foto, precio > 0, 60 días desde que se mandó a publicar, "No promocionar", encargo
+// de 14 días y lo ya elegido hoy. Este módulo nunca agrega una pieza que no esté en
+// esa lista: por eso las reglas de 60 días (nuevas) y 45 (reutilización) siguen igual.
+// =====================================================================
+
+export const PAUSA_DESCARTE_DIAS = 7; // valor de prueba del encargo
+
+const DIA = 24 * 60 * 60 * 1000;
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const pesos = (n) => `RD$${Math.round(num(n)).toLocaleString('en-US')}`;
+
+const NOMBRE_OBJETIVO = { venta: 'Venta', educativo: 'Educativo', interaccion: 'Conversación' };
+export const nombreObjetivo = (o) => NOMBRE_OBJETIVO[o] || o || 'Sin objetivo';
+
+function enRango(c, rango, precioMinimo) {
+  const precio = num(c.precio);
+  const desde = Math.max(num(precioMinimo), num(rango.desde));
+  return precio >= desde && (rango.hasta == null || precio <= num(rango.hasta));
+}
+
+/**
+ * La selección de HOY, tal cual la hace _equipo_auto_del_dia: por cada rango, la
+ * primera candidata (en el orden de _equipo_candidatos_de) que cabe en el rango y no
+ * se eligió ya. Sin candidata, producción prueba la reutilización (_equipo_reusable):
+ * aquí solo se dice, ese camino no cambia.
+ */
+export function seleccionActual({ rangos = [], precioMinimo = 0, candidatos = [], usadosHoy = [] }) {
+  const usados = new Set(usadosHoy.map(String));
+  return rangos.map((rango) => {
+    const pick = candidatos.find((c) => enRango(c, rango, precioMinimo) && !usados.has(String(c.id)));
+    if (pick) usados.add(String(pick.id));
+    return { rango: rango.nombre, pieza: pick || null, camino: pick ? 'nueva' : 'reutilizacion' };
+  });
+}
+
+/**
+ * Qué cuenta de la memoria para una pieza hoy.
+ *  - comercial / rechazo_borrador → pausa de PAUSA_DESCARTE_DIAS (rechazo_borrador solo si
+ *    opciones.pausarRechazoBorrador: el dueño rechazó el borrador sin decir si era la
+ *    pieza o el arte; ver decisión pendiente).
+ *  - tecnico → NO es descarte. Si fue hoy, se reintenta ese mismo trabajo, no otro encargo.
+ *  - sin_determinar → se muestra, no excluye.
+ * Solo eventos de esta empresa y anteriores a `ahora` (sin mirar el futuro).
+ */
+export function memoriaDe(productoId, memoria, { tenantId, ahora, pausaDias = PAUSA_DESCARTE_DIAS, pausarRechazoBorrador = true, hoy } = {}) {
+  const t = new Date(ahora).getTime();
+  const eventos = (memoria || []).filter((m) => String(m.producto_id) === String(productoId)
+    && (!tenantId || String(m.tenant_id) === String(tenantId))
+    && new Date(m.cuando).getTime() <= t);
+  const pausa = eventos.find((m) => (m.tipo === 'comercial' || (m.tipo === 'rechazo_borrador' && pausarRechazoBorrador))
+    && t - new Date(m.cuando).getTime() < pausaDias * DIA);
+  const tecnicoHoy = eventos.find((m) => m.tipo === 'tecnico' && hoy && String(m.fecha) === String(hoy));
+  const notas = eventos.filter((m) => m.tipo === 'sin_determinar' || m.tipo === 'tecnico' || (m.tipo === 'rechazo_borrador' && !pausarRechazoBorrador));
+  if (pausa) {
+    const vuelve = new Date(new Date(pausa.cuando).getTime() + pausaDias * DIA);
+    // La fecha que cuenta es la de la decisión (un borrador del 27/11 se rechazó el 03/12).
+    const el = new Date(pausa.cuando).toISOString().slice(0, 10);
+    return { excluida: true, motivo: `${pausa.motivo || 'Descartada'} el ${el} (propuesta del ${String(pausa.fecha)}). Pausa hasta el ${vuelve.toISOString().slice(0, 10)}.`, evento: pausa, notas };
+  }
+  return { excluida: false, tecnicoHoy: tecnicoHoy || null, notas };
+}
+
+/**
+ * Evidencia verificable de una pieza para un objetivo. Una foto recién puesta AYUDA un
+ * poco en venta, nunca basta sola. Sin evidencia → null (no se inventa interés).
+ */
+export function evidencia(c, objetivo, s = {}) {
+  const vendidos = num(c.vendidos_30d);
+  const pedidos = num(s.pedidos_30d);
+  const consultas = num(s.consultas_30d);
+  const modelos = num(s.modelos);
+  const ganancia = num(c.costo) > 0 ? num(c.precio) - num(c.costo) : 0;
+  const fotoNueva = c.cajon === 'foto_nueva';
+  if (objetivo === 'venta') {
+    const demanda = vendidos + pedidos;
+    if (num(c.existencia) < 1 || ganancia <= 0 || demanda <= 0) return null;
+    const puntos = ganancia * Math.min(demanda, 10) * (fotoNueva ? 1.05 : 1);
+    const lista = [
+      vendidos > 0 ? `${vendidos} vendidos en 30 días` : null,
+      pedidos > 0 ? `${pedidos} cliente(s) la encargaron en 30 días` : null,
+      `te deja ${pesos(ganancia)} por unidad`,
+      `${num(c.existencia)} en el estante`,
+      fotoNueva ? 'foto recién puesta (ayuda, no decide)' : null,
+    ].filter(Boolean);
+    return { puntos, disparador: vendidos > 0 ? 'ventas' : 'pedidos', lista };
+  }
+  if (objetivo === 'educativo') {
+    // Una duda real (preguntaron por esa pieza) o de compatibilidad que el catálogo contesta.
+    const duda = consultas >= 2;
+    const compat = modelos >= 2;
+    if (!duda && !compat) return null;
+    return {
+      puntos: consultas * 3 + Math.min(modelos, 10),
+      disparador: duda ? 'consultas' : 'compatibilidad',
+      lista: [
+        duda ? `salió en ${consultas} conversaciones con clientes (dudas reales)` : null,
+        compat ? `sirve a ${modelos} modelos: se puede enseñar a escoger la correcta` : null,
+      ].filter(Boolean),
+    };
+  }
+  if (objetivo === 'interaccion') {
+    // "¿Qué moto tienes? Te digo si te sirve": se contesta en una palabra si sirve a muchas.
+    const muchas = modelos >= 3;
+    if (!muchas && consultas < 1) return null;
+    return {
+      puntos: Math.min(modelos, 15) + consultas * 2,
+      disparador: muchas ? 'compatibilidad' : 'consultas',
+      lista: [
+        muchas ? `sirve a ${modelos} modelos: "¿qué moto tienes?" se contesta fácil` : null,
+        consultas >= 1 ? `la preguntaron en ${consultas} conversación(es)` : null,
+      ].filter(Boolean),
+    };
+  }
+  return null;
+}
+
+/**
+ * La propuesta por objetivo. Por cupo: objetivo primero, luego exclusiones (memoria,
+ * existencia, foto), luego evidencia; si tres cupos saldrían por el mismo disparador,
+ * el repetido vale la mitad. Sin evidencia el cupo queda vacío y se dice por qué.
+ */
+export function proponerCupos({ rangos = [], precioMinimo = 0, candidatos = [], memoria = [], senales = {}, usadosHoy = [],
+  noPromocionar = [], tenantId, ahora = new Date().toISOString(), hoy, opciones = {} }) {
+  const usados = new Set(usadosHoy.map(String));
+  const bloqueadas = new Set(noPromocionar.map(String));
+  const disparadores = [];
+  return rangos.map((rango) => {
+    const objetivo = rango.objetivo || 'venta';
+    const excluidas = [];
+    const sinEvidencia = [];
+    const puntuadas = [];
+    for (const c of candidatos) {
+      if (!enRango(c, rango, precioMinimo) || usados.has(String(c.id))) continue;
+      const etiqueta = { id: c.id, codigo: c.codigo, descripcion: c.descripcion };
+      if (bloqueadas.has(String(c.id))) { excluidas.push({ ...etiqueta, motivo: 'No promocionar (permanente)' }); continue; }
+      if (num(c.existencia) < 1) { excluidas.push({ ...etiqueta, motivo: 'Sin existencia' }); continue; }
+      if (!c.imagen_url && c.tiene_imagen !== true) { excluidas.push({ ...etiqueta, motivo: 'Sin foto' }); continue; }
+      const mem = memoriaDe(c.id, memoria, { tenantId, ahora, hoy, ...opciones });
+      if (mem.excluida) { excluidas.push({ ...etiqueta, motivo: mem.motivo }); continue; }
+      const ev = evidencia(c, objetivo, senales[c.id] || {});
+      if (!ev) { sinEvidencia.push(etiqueta); continue; }
+      const repetido = disparadores.includes(ev.disparador);
+      puntuadas.push({ c, ev, mem, puntos: ev.puntos * (repetido ? 0.5 : 1) });
+    }
+    puntuadas.sort((a, b) => b.puntos - a.puntos);
+    const mejor = puntuadas[0];
+    if (!mejor) {
+      return {
+        rango: rango.nombre, objetivo, pieza: null, excluidas, sinEvidencia: sinEvidencia.length,
+        motivoVacio: sinEvidencia.length
+          ? `Ninguna pieza del rango tiene evidencia para ${nombreObjetivo(objetivo).toLowerCase()} (${sinEvidencia.length} sin datos que la respalden).`
+          : 'No queda pieza elegible en este rango.',
+      };
+    }
+    usados.add(String(mejor.c.id));
+    disparadores.push(mejor.ev.disparador);
+    return {
+      rango: rango.nombre, objetivo, pieza: mejor.c, evidencia: mejor.ev.lista, disparador: mejor.ev.disparador,
+      // Fallo técnico HOY con esta pieza: se reintenta ese trabajo; nunca un segundo encargo.
+      accion: mejor.mem.tecnicoHoy
+        ? { tipo: mejor.mem.tecnicoHoy.reintentable ? 'reintentar' : 'revisar_trabajo', trabajo_id: mejor.mem.tecnicoHoy.trabajo_id }
+        : { tipo: 'encargar' },
+      notas: mejor.mem.notas.map((n) => n.motivo),
+      excluidas, sinEvidencia: sinEvidencia.length,
+    };
+  });
+}
+
+/** Cupo por cupo: la de hoy y la propuesta, juntas. Para la pantalla de prueba. */
+export function compararSelectores(datos, opciones = {}) {
+  const usadosHoy = []; // la comparación es de cero: qué escogería cada uno con la misma lista
+  const base = {
+    rangos: datos.rangos || [], precioMinimo: datos.precio_minimo, candidatos: datos.candidatos || [],
+  };
+  // Lo que producción YA eligió hoy sale de los candidatos (no se repite): para esos
+  // cupos se muestra la elegida real, y la propuesta tampoco la puede tomar.
+  const reales = new Map((datos.elegidas_hoy || []).filter((e) => e.producto_id).map((e) => [e.rango, e]));
+  const actual = seleccionActual({ ...base, usadosHoy, rangos: base.rangos.filter((r) => !reales.has(r.nombre)) });
+  const actualDe = (rango) => {
+    const e = reales.get(rango);
+    if (e) return { codigo: e.codigo, descripcion: e.descripcion, razon: e.nota, real: true, id: e.producto_id };
+    const a = actual.find((x) => x.rango === rango);
+    return a?.pieza ? { codigo: a.pieza.codigo, descripcion: a.pieza.descripcion, razon: a.pieza.razon, id: a.pieza.id }
+      : { codigo: null, descripcion: null, razon: 'Sin candidata nueva: producción prueba la reutilización (sin cambios).', id: null };
+  };
+  const propuesta = proponerCupos({
+    ...base, usadosHoy: [...reales.values()].map((e) => e.producto_id), memoria: datos.memoria || [], senales: datos.senales || {}, noPromocionar: datos.no_promocionar || [],
+    tenantId: datos.tenant_id, ahora: datos.ahora, hoy: datos.fecha, opciones,
+  });
+  return propuesta.map((p) => ({
+    rango: p.rango, objetivo: p.objetivo,
+    actual: actualDe(p.rango),
+    propuesta: p.pieza ? { codigo: p.pieza.codigo, descripcion: p.pieza.descripcion, evidencia: p.evidencia, accion: p.accion, notas: p.notas } : null,
+    motivoVacio: p.motivoVacio || null,
+    excluidas: p.excluidas,
+    cambia: (actualDe(p.rango).id || null) !== (p.pieza?.id || null),
+  }));
+}

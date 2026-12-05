@@ -1,0 +1,185 @@
+// Selector por objetivo (prueba del 05/12/2026). Datos de prueba: sin chats, teléfonos
+// ni datos de otras empresas. Cada bloque es una prueba de aceptación del encargo.
+import { describe, expect, it } from 'vitest';
+import { compararSelectores, evidencia, memoriaDe, proponerCupos, seleccionActual } from '../src/lib/selectorPorObjetivo.js';
+import { readFileSync } from 'node:fs';
+
+const T = 'empresa-1';
+const OTRA = 'empresa-2';
+const AHORA = '2026-12-05T12:00:00Z';
+const HOY = '2026-12-05';
+const RANGOS = [
+  { nombre: 'RD$100–500', desde: 100, hasta: 500, objetivo: 'interaccion' },
+  { nombre: 'RD$501–1,000', desde: 500.01, hasta: 1000, objetivo: 'venta' },
+  { nombre: 'Más de RD$1,000', desde: 1000.01, hasta: null, objetivo: 'educativo' },
+];
+const pieza = (id, precio, extra = {}) => ({ id, codigo: id.toUpperCase(), descripcion: `PIEZA ${id}`, precio, costo: precio * 0.7, existencia: 3, imagen_url: 'x.jpg', vendidos_30d: 0, cajon: 'buen_margen', ...extra });
+
+describe('1. memoria: descarte comercial y "No promocionar"', () => {
+  const cands = [pieza('caja', 300, { vendidos_30d: 2 })];
+  const sen = { caja: { modelos: 5 } };
+  const descarte = [{ tenant_id: T, producto_id: 'caja', tipo: 'comercial', cuando: '2026-12-03T15:00:00Z', fecha: '2026-12-03', motivo: 'No se vende por redes' }];
+  it('descartada hace 2 días no aparece como nueva, y se dice por qué', () => {
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: cands, senales: sen, memoria: descarte, tenantId: T, ahora: AHORA, hoy: HOY });
+    expect(c.pieza).toBeNull();
+    expect(c.excluidas[0].motivo).toMatch(/No se vende por redes.*Pausa hasta el 2026-12-10/);
+  });
+  it('pasada la pausa vuelve, si sigue siendo elegible', () => {
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: cands, senales: sen, memoria: descarte, tenantId: T, ahora: '2026-12-11T12:00:00Z', hoy: '2026-12-11' });
+    expect(c.pieza?.id).toBe('caja');
+  });
+  it('pasada la pausa NO vuelve si ya no es elegible (sin existencia)', () => {
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: [{ ...cands[0], existencia: 0 }], senales: sen, memoria: descarte, tenantId: T, ahora: '2026-12-11T12:00:00Z' });
+    expect(c.pieza).toBeNull();
+    expect(c.excluidas[0].motivo).toBe('Sin existencia');
+  });
+  it('la pausa cuenta desde la decisión, no desde el día de la propuesta (borrador del 27/11 rechazado el 03/12)', () => {
+    const mem = [{ tenant_id: T, producto_id: 'caja', tipo: 'rechazo_borrador', fecha: '2026-11-27', cuando: '2026-12-03T13:05:00Z', motivo: 'El dueño rechazó el borrador (sin comentario)' }];
+    const m = memoriaDe('caja', mem, { tenantId: T, ahora: AHORA });
+    expect(m.excluida).toBe(true);
+    expect(m.motivo).toBe('El dueño rechazó el borrador (sin comentario) el 2026-12-03 (propuesta del 2026-11-27). Pausa hasta el 2026-12-10.');
+  });
+  it('"No promocionar" se respeta siempre', () => {
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: cands, senales: sen, noPromocionar: ['caja'], tenantId: T, ahora: AHORA });
+    expect(c.pieza).toBeNull();
+    expect(c.excluidas[0].motivo).toMatch(/No promocionar/);
+  });
+  it('borrador rechazado sin comentario (caso caja 2759) pausa por defecto; se puede apagar', () => {
+    const rech = [{ tenant_id: T, producto_id: 'caja', tipo: 'rechazo_borrador', cuando: '2026-12-03T15:00:00Z', fecha: '2026-12-03', motivo: 'El dueño rechazó el borrador (sin comentario)' }];
+    expect(memoriaDe('caja', rech, { tenantId: T, ahora: AHORA }).excluida).toBe(true);
+    expect(memoriaDe('caja', rech, { tenantId: T, ahora: AHORA, pausarRechazoBorrador: false }).excluida).toBe(false);
+  });
+});
+
+describe('2. fallo técnico y cancelado sin motivo', () => {
+  const cands = [pieza('caja', 300, { vendidos_30d: 2 })];
+  const sen = { caja: { modelos: 5 } };
+  it('fallo técnico NO es descarte; si fue hoy, se reintenta ese trabajo (no otro encargo)', () => {
+    const mem = [{ tenant_id: T, producto_id: 'caja', tipo: 'tecnico', cuando: '2026-12-05T10:00:00Z', fecha: HOY, trabajo_id: 'w1', reintentable: true, motivo: 'Falló al preparar el arte: OpenAI 429' }];
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: cands, senales: sen, memoria: mem, tenantId: T, ahora: AHORA, hoy: HOY });
+    expect(c.pieza?.id).toBe('caja');
+    expect(c.accion).toEqual({ tipo: 'reintentar', trabajo_id: 'w1' });
+  });
+  it('trabajo cancelado (no reintentable) se manda a revisar, tampoco se encarga otro', () => {
+    const mem = [{ tenant_id: T, producto_id: 'caja', tipo: 'tecnico', cuando: '2026-12-05T10:00:00Z', fecha: HOY, trabajo_id: 'w1', reintentable: false, motivo: 'x' }];
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: cands, senales: sen, memoria: mem, tenantId: T, ahora: AHORA, hoy: HOY });
+    expect(c.accion).toEqual({ tipo: 'revisar_trabajo', trabajo_id: 'w1' });
+  });
+  it('fallo técnico de otro día: se encarga normal y queda la nota', () => {
+    const mem = [{ tenant_id: T, producto_id: 'caja', tipo: 'tecnico', cuando: '2026-11-23T10:00:00Z', fecha: '2026-11-23', trabajo_id: 'w0', motivo: 'Falló al preparar el arte: OpenAI 429' }];
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: cands, senales: sen, memoria: mem, tenantId: T, ahora: AHORA, hoy: HOY });
+    expect(c.accion.tipo).toBe('encargar');
+    expect(c.notas[0]).toMatch(/OpenAI 429/);
+  });
+  it('cancelado sin motivo queda sin clasificar: ni pausa ni rechazo', () => {
+    const mem = [{ tenant_id: T, producto_id: 'caja', tipo: 'sin_determinar', cuando: '2026-12-04T10:00:00Z', fecha: '2026-12-04', motivo: 'Cancelado sin motivo guardado' }];
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: cands, senales: sen, memoria: mem, tenantId: T, ahora: AHORA, hoy: HOY });
+    expect(c.pieza?.id).toBe('caja');
+    expect(c.notas).toEqual(['Cancelado sin motivo guardado']);
+  });
+});
+
+describe('3. patrón del 05/12: tres fotos recientes contra candidatos con señales distintas', () => {
+  // Producción: las tres "Le acabas de poner foto" van delante (cajón foto_nueva).
+  const cands = [
+    pieza('foto1', 300, { cajon: 'foto_nueva', razon: 'Le acabas de poner foto.' }),
+    pieza('foto2', 800, { cajon: 'foto_nueva', razon: 'Le acabas de poner foto.' }),
+    pieza('foto3', 1500, { cajon: 'foto_nueva', razon: 'Le acabas de poner foto.' }),
+    pieza('cable', 250, { cajon: 'mas_vendidos' }),            // sirve a muchas motos
+    pieza('banda', 700, { cajon: 'mas_vendidos', vendidos_30d: 9 }), // se vende y deja
+    pieza('cigue', 2500, { cajon: 'buen_margen' }),            // la preguntan
+  ];
+  const sen = { cable: { modelos: 12 }, cigue: { consultas_30d: 4, modelos: 2 } };
+  it('hoy: las tres por foto; propuesta: una pieza distinta por objetivo, cada una con su evidencia', () => {
+    const hoy = seleccionActual({ rangos: RANGOS, candidatos: cands });
+    expect(hoy.map((h) => h.pieza.id)).toEqual(['foto1', 'foto2', 'foto3']);
+    const prop = proponerCupos({ rangos: RANGOS, candidatos: cands, senales: sen, tenantId: T, ahora: AHORA, hoy: HOY });
+    expect(prop.map((p) => p.pieza?.id)).toEqual(['cable', 'banda', 'cigue']);
+    expect(prop.map((p) => p.disparador)).toEqual(['compatibilidad', 'ventas', 'consultas']);
+    expect(prop[1].evidencia.join(' ')).toMatch(/9 vendidos.*te deja RD\$210/);
+  });
+  it('cambiar el objetivo del cupo cambia la pieza, no solo la etiqueta', () => {
+    const r = { nombre: 'RD$100–500', desde: 100, hasta: 500 };
+    const c2 = [pieza('cable', 250, { vendidos_30d: 0 }), pieza('vende', 300, { vendidos_30d: 6 })];
+    const s2 = { cable: { modelos: 12 }, vende: { modelos: 1 } };
+    expect(proponerCupos({ rangos: [{ ...r, objetivo: 'venta' }], candidatos: c2, senales: s2 })[0].pieza.id).toBe('vende');
+    expect(proponerCupos({ rangos: [{ ...r, objetivo: 'interaccion' }], candidatos: c2, senales: s2 })[0].pieza.id).toBe('cable');
+  });
+  it('la foto ayuda en venta pero no decide', () => {
+    const conFoto = evidencia(pieza('a', 500, { vendidos_30d: 1, cajon: 'foto_nueva' }), 'venta');
+    const vende = evidencia(pieza('b', 500, { vendidos_30d: 3 }), 'venta');
+    expect(vende.puntos).toBeGreaterThan(conFoto.puntos);
+    expect(evidencia(pieza('c', 500, { cajon: 'foto_nueva' }), 'venta')).toBeNull(); // foto sola, sin demanda
+  });
+  it('los tres cupos no salen por el mismo disparador si hay otra opción con evidencia', () => {
+    const rs = RANGOS.map((r) => ({ ...r, objetivo: 'venta' }));
+    const c3 = [pieza('v1', 300, { vendidos_30d: 5 }), pieza('v2', 800, { vendidos_30d: 5 }), pieza('p2', 900, { vendidos_30d: 0 }), pieza('v3', 1500, { vendidos_30d: 5 })];
+    const s3 = { p2: { pedidos_30d: 4 } };
+    const prop = proponerCupos({ rangos: rs, candidatos: c3, senales: s3 });
+    expect(new Set(prop.map((p) => p.disparador)).size).toBeGreaterThan(1);
+  });
+});
+
+describe('4. faltan evidencia, existencia o foto', () => {
+  it('cupo vacío con el motivo, sin evidencia inventada', () => {
+    const [c] = proponerCupos({ rangos: [RANGOS[2]], candidatos: [pieza('x', 2000)], senales: { x: { modelos: 1 } } });
+    expect(c.pieza).toBeNull();
+    expect(c.motivoVacio).toMatch(/Ninguna pieza del rango tiene evidencia para educativo \(1 sin datos/);
+  });
+  it('sin existencia y sin foto se explican', () => {
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], candidatos: [pieza('a', 300, { existencia: 0 }), pieza('b', 300, { imagen_url: '' })], senales: {} });
+    expect(c.excluidas.map((e) => e.motivo)).toEqual(['Sin existencia', 'Sin foto']);
+    expect(c.motivoVacio).toBe('No queda pieza elegible en este rango.');
+  });
+  it('el comparador no quita la pieza de hoy: la muestra junto a la propuesta', () => {
+    const datos = { tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [RANGOS[2]], candidatos: [pieza('x', 2000, { razon: 'Le acabas de poner foto.' })], senales: {} };
+    const [fila] = compararSelectores(datos);
+    expect(fila.actual.codigo).toBe('X');
+    expect(fila.propuesta).toBeNull();
+    expect(fila.motivoVacio).toBeTruthy();
+  });
+});
+
+describe('5. empresa, plazos y solo lectura', () => {
+  it('la memoria de otra empresa no cuenta', () => {
+    const mem = [{ tenant_id: OTRA, producto_id: 'caja', tipo: 'comercial', cuando: '2026-12-04T10:00:00Z', fecha: '2026-12-04', motivo: 'de otra empresa' }];
+    expect(memoriaDe('caja', mem, { tenantId: T, ahora: AHORA }).excluida).toBe(false);
+  });
+  it('no usa hechos posteriores al momento evaluado', () => {
+    const mem = [{ tenant_id: T, producto_id: 'caja', tipo: 'comercial', cuando: '2026-12-06T10:00:00Z', fecha: '2026-12-06', motivo: 'futuro' }];
+    expect(memoriaDe('caja', mem, { tenantId: T, ahora: AHORA }).excluida).toBe(false);
+  });
+  it('solo propone piezas que ya vienen en la lista de producción (60 días y demás filtros intactos)', () => {
+    const cands = [pieza('a', 300, { vendidos_30d: 2 })];
+    const prop = proponerCupos({ rangos: RANGOS, candidatos: cands, senales: { a: { modelos: 5 } } });
+    for (const p of prop) if (p.pieza) expect(cands.map((c) => c.id)).toContain(p.pieza.id);
+  });
+  it('rango y precio mínimo de producción se respetan', () => {
+    const [c] = proponerCupos({ rangos: [RANGOS[0]], precioMinimo: 400, candidatos: [pieza('barata', 150, { vendidos_30d: 5 })], senales: { barata: { modelos: 9 } } });
+    expect(c.pieza).toBeNull();
+  });
+  it('el módulo no importa la base de datos ni nada que escriba', () => {
+    const src = readFileSync(new URL('../src/lib/selectorPorObjetivo.js', import.meta.url), 'utf8');
+    expect(src).not.toMatch(/^\s*import\b/m);
+    expect(src).not.toMatch(/supabase|fetch\(|\.rpc\(/);
+  });
+});
+
+describe('6. aprobación y reutilización no cambian', () => {
+  it('sin candidata nueva, la de hoy sigue por reutilización y la propuesta no inventa un encargo', () => {
+    const datos = { tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [RANGOS[1]], candidatos: [], senales: {} };
+    const [fila] = compararSelectores(datos);
+    expect(fila.actual.razon).toMatch(/reutilización \(sin cambios\)/);
+    expect(fila.propuesta).toBeNull();
+  });
+  it('lo ya elegido hoy por producción se muestra como real y la propuesta no lo repite en otro cupo', () => {
+    const datos = {
+      tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: RANGOS.slice(0, 2),
+      elegidas_hoy: [{ rango: 'RD$100–500', producto_id: 'hoy1', codigo: 'HOY1', descripcion: 'PIEZA hoy1', nota: 'Le acabas de poner foto.' }],
+      candidatos: [pieza('v', 700, { vendidos_30d: 4 })], senales: {},
+    };
+    const filas = compararSelectores(datos);
+    expect(filas[0].actual).toMatchObject({ codigo: 'HOY1', real: true });
+    expect(filas[1].propuesta.codigo).toBe('V');
+  });
+});
