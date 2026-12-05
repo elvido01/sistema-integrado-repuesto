@@ -33,6 +33,10 @@ export const CASOS_EXAMEN = [
   { id: 'otra-moto-gomas', tema: 'Pieza', pregunta: 'Buenas tarde, tienen gomas para Honda Lead 100', decision: ['respondio', 'escalo'], no_contiene: [/correa|bater[ií]a/i] },
   // Mal escrita (03/12: "las manecillas con los gachos" → contestó "no tengo los gachos"; GANCHO en el catálogo)
   { id: 'pieza-mal-escrita-gancho', tema: 'Pieza', pregunta: 'Sobre las manecillas con los gachos', decision: ['respondio', 'escalo'], contiene: [/gancho/i], no_contiene: [/\bno\s+(?:lo|la|los|las)?\s*(?:tengo|tenemos|hay)\b/i] },
+  // 04/12: "Para honda navi tienen repuesto?" → acero plástico y casquillo al azar. Se pregunta cuál pieza.
+  { id: 'repuesto-sin-pieza', tema: 'Pieza', pregunta: 'Para honda navi tienen repuesto?', decision: ['respondio'], contiene: [/qu[eé] pieza/i], no_contiene: [/RD\$/i] },
+  // 04/12: "Quiero una manillilla de esas" → tres manecillas de motos distintas. Se pregunta la moto.
+  { id: 'manecilla-sin-moto', tema: 'Pieza', pregunta: 'Tienen envío? Quiero una manillilla de esas.', decision: ['respondio'], contiene: [/de qu[eé] moto/i], no_contiene: [/RD\$/i] },
   { id: 'otra-moto-filtro', tema: 'Pieza', pregunta: 'Usted tiene filtro de Suzuki adress 125', decision: ['respondio', 'escalo'], no_contiene: [/platina|navi|cg ?1[25]0|lead/i] },
 
   // ── Datos de la tienda

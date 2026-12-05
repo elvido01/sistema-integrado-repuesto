@@ -74,3 +74,13 @@ export function promoDeLaPregunta({ promos = [], texto = '', piezas = [] }) {
 
   return promosNombradas({ promos, texto })[0] || null;
 }
+
+// (05/12/2026) La respuesta nombra la pieza en promoción con su descripción (la sacó de
+// la lista de promociones del prompt): esa es la promo, aunque el cliente la escribiera
+// mal ("menesillas f1"). Se compara la descripción entera, sin acentos ni signos.
+const plano = (s) => sinAcentos(s).replace(/[^a-z0-9]+/g, ' ').trim();
+export function promoEnRespuesta(promos = [], respuesta = '') {
+  if (!Array.isArray(promos) || !promos.length) return null;
+  const r = ` ${plano(respuesta)} `;
+  return promos.find((p) => { const d = plano(p?.descripcion); return d.length >= 8 && r.includes(` ${d} `); }) || null;
+}

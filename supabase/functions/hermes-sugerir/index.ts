@@ -31,8 +31,8 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
-import { promoDeLaPregunta, promosNombradas } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, faltaModelo, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { promoDeLaPregunta, promoEnRespuesta, promosNombradas } from '../_shared/promoDeLaPregunta.mjs';
+import { HERRAMIENTAS_CLIENTE, agotadoSinOtrosModelos, sinCentavos, dosPorPieza, faltaModelo, faltaPieza, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -214,8 +214,8 @@ Deno.serve(async (req: Request) => {
     // (02/12/2026) "Una batería para mi motor" → se pregunta de qué moto es (las gomas, la
     // medida) antes de buscar: le tiraba cuatro baterías al azar. Una sola vez.
     const contexto = [...charla.slice(-8).map((x: any) => String(x.texto || '')), ctx.memoria || ''].join('\n');
-    const yaPregunto = /de qu[eé] moto es\?|qu[eé] medida es la goma/i.test(ctx.ultimo_nuestro);
-    const pideDato = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !yaPregunto ? faltaModelo(ctx.pregunta, contexto) : null;
+    const yaPregunto = /de qu[eé] moto es\?|qu[eé] medida es la goma|qu[eé] pieza buscas para/i.test(ctx.ultimo_nuestro);
+    const pideDato = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !yaPregunto ? (faltaModelo(ctx.pregunta, contexto) || faltaPieza(ctx.pregunta)) : null;
     // (03/12/2026) Solo saluda, o dice que no a lo ofrecido: lo contesta el código. Con
     // "Hola buenas" la IA le mandó sensores de Platina sacados de lo que recordaba.
     const fija = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !pideDato ? (respuestaFija(ctx.pregunta, ctx.ultimo_nuestro) || respuestaHorario(ctx.pregunta, ctx.tienda?.crm_agente_info)) : null;
@@ -232,7 +232,7 @@ Deno.serve(async (req: Request) => {
     const deLaFoto = fotoPendiente || /de qu[eé] (?:marca|moto|modelo)/i.test(ctx.ultimo_nuestro);
     const delModelo = ctx.foto_vista?.modelo && deLaFoto ? soloDelModelo(limpia, ctx.foto_vista.modelo) : limpia;
     // (02/12/2026) Sin relleno: pidió gomas y la lista traía una correa y una batería.
-    const texto = sombra ? delModelo : ctx.escogio || pideDato || fija ? limpia : sinLoNoEscogido(soloLaPieza(sinOtrosModelos(sinRelleno(delModelo, ctx.pregunta, usadas)), usadas), nuestros.map((h: any) => h.texto), ctx.pregunta);
+    const texto = sombra ? delModelo : ctx.escogio || pideDato || fija ? limpia : dosPorPieza(sinLoNoEscogido(soloLaPieza(agotadoSinOtrosModelos(sinOtrosModelos(sinRelleno(delModelo, ctx.pregunta, usadas)), usadas), usadas), nuestros.map((h: any) => h.texto), ctx.pregunta));
     const repetida = repite(texto, ctx.ultimo_nuestro);
     if (!texto) return json({ ok: false, error: 'La IA no devolvio texto' }, 502);
     if (sim) {
@@ -256,9 +256,11 @@ Deno.serve(async (req: Request) => {
       ctx.pregunta,
       ...(Array.isArray(ctx.historial) ? ctx.historial : []).filter((h: any) => h.quien === 'cliente').slice(-3).map((h: any) => h.texto),
     ].join(' ');
+    // (05/12/2026) "Yo quiero las menesillas f1": la respuesta nombró la promoción y el
+    // supervisor la frenó porque no la veía. Si la respuesta nombra una promoción, va.
     const promo = promoDeLaPregunta({
       promos: ctx.promociones, texto: loQueDijo, piezas: usadas.flatMap((u: any) => u.piezas || []),
-    });
+    }) || promoEnRespuesta(ctx.promociones, texto);
 
     if (sombra) {
       const piezas = usadas.flatMap((u: any) => u.piezas || []).slice(0, 8);
@@ -317,16 +319,6 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, error: e?.message || String(e) }, 500);
   }
 });
-
-// "RD$ 3,279.69" → "RD$ 3,280"; "RD$241.23" → "RD$ 241". Solo montos con RD$.
-export function sinCentavos(t: string) {
-  // "RD$ 3,279.69", "RD $3,279.69", "$3,279.69" → "RD$ 3,280". Solo el punto es
-  // decimal: "RD$ 12,500" son miles y no se toca.
-  return String(t || '').replace(/(RD\s*\$|\$)\s*(\d{1,3}(?:,\d{3})+|\d+)\.(\d{1,2})(?!\d)/g, (_m, _p, entero, cent) => {
-    const n = Math.round(Number(String(entero).replace(/,/g, '')) + Number(`0.${cent}`));
-    return `RD$ ${n.toLocaleString('en-US')}`;
-  });
-}
 
 // Qué se ve en la foto, dicho por el modelo fuerte (para buscar la pieza correcta).
 async function mirarFoto(fotos: any[], apiKey: string, charla: any[] = []) {
@@ -535,7 +527,9 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '   si no la hay: "si enviamos, dime a donde y te digo el costo".',
     '16. Precios SIN centavos: RD$ 241, no RD$ 241,23.',
     '17. Si el mensaje NO es de un cliente (cadena, noticia, publicidad, enlace suelto,',
-    '   mensaje personal o del sistema), escribe solo: NO_RESPONDER',
+    '   mensaje personal o del sistema), escribe solo: NO_RESPONDER. Tambien si es un suplidor o',
+    '   vendedor que NOS ofrece mercancia o avisa sus entregas ("el pedido que se haga hoy llega',
+    '   manana", "si necesita algo me deja saber").',
     // (12/11/2026) Las 3 preguntas del buen vendedor: qué busca, para cuándo
     // y cuánto. "Qué" ya se sabe; el "para cuándo" casi nadie lo dice y es lo
     // que separa al que compra hoy del que averigua (el clasificador lo lee).

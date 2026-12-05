@@ -24,6 +24,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
+import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { diceCuantas, diceQueNoHay, esCharla, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
@@ -491,6 +492,9 @@ ${consultas}`,
     x.tienda ? `DATOS DE LA TIENDA (verdaderos):
 ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
     (x.encargos || []).length ? `YA QUEDÓ REGISTRADO EN EL SISTEMA (verdadero): se pidió para este cliente: ${(x.encargos || []).map((e: any) => `${e.pieza} x${e.cantidad || 1}`).join(', ')}. Confirmarle que quedó pedida y que se le avisa cuando llegue es SEGURO; dar fecha de llegada NO.` : '',
+    // (05/12/2026) La manecilla F1 en promoción se escaló dos veces: "no está en la lista
+    // de existencias". La promoción la publica la tienda: es verdadera aunque la búsqueda no la traiga.
+    x.promo?.descripcion ? `PIEZA EN PROMOCIÓN AHORA (la publicó la tienda, verdadera aunque no salga en las consultas): ${x.promo.descripcion}${Number(x.promo.precio) > 0 ? ` a RD$ ${Number(x.promo.precio).toLocaleString('en-US')}` : ''}. Ofrecer ESA pieza con ese precio (puede ir redondeado sin centavos) es SEGURO.` : '',
     x.huboFoto ? 'El cliente mandó una foto.' : '',
     x.fueAudio ? 'La pregunta es la TRANSCRIPCIÓN automática de una nota de voz: puede tener palabras mal oídas. Si no se entiende bien qué pieza o qué moto pide, seguro = false.' : '',
   ].filter(Boolean).join('\n\n');
@@ -533,7 +537,8 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   if (intencion === 'encargo' && !(x.encargos || []).length) return { enviar: false, intencion, motivo: 'aceptó un encargo que no quedó en la orden: míralo tú' };
   if (['precio', 'existencia'].includes(intencion) || (intencion === 'escoge' && !preciosYaDichos(borrador, x.charla)) || (intencion === 'pedido' && !soloPregunta(sinMotosRecordadas(borrador, x.memoria)))) {
     const consulto = (x.herramientas || []).some((h: any) => !h.error);
-    if (!consulto) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
+    // La promoción vigente también es dato del sistema (hermes_promociones_activas), si la nombra tal cual.
+    if (!consulto && !(x.promo && promoEnRespuesta([x.promo], borrador))) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
   }
   // (03/12/2026) Horario copiado de lo que escribió la empresa: seguro aunque la IA dude.
   const horarioOk = !d.seguro && intencion === 'horario' && !!x.tienda && horarioDeLaTienda(borrador, x.tienda);

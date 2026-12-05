@@ -47,7 +47,9 @@ export const diceCuantas = (t) => CUANTAS.some((r) => r.test(String(t || '')));
 const SOLO_CANTIDAD = new RegExp(`^(?:y )?(?:solo |nada m[aá]s |[uú]nicamente )?(?:me |nos )?(?:tengo|tenemos|hay|queda[n]?)\\s+(?:solo )?${NUM}(?:\\s+${COSA})?\\s*[.!]?$`, 'i');
 export function limpiarRespuesta(texto) {
   // (03/12/2026) Sin 🎤 al principio: la IA lo copiaba de las notas de voz transcritas del cliente.
-  const base = String(texto || '').replace(/^\s*🎤\s*/u, '').replace(/\*\*/g, '').replace(/¿\s*te esperamos\s*\?/gi, '¡Te esperamos!').trim();
+  // (05/12/2026) Ni "### Juntas:" ni "(HAY)": WhatsApp los muestra tal cual.
+  const base = String(texto || '').replace(/^\s*🎤\s*/u, '').replace(/\*\*/g, '').replace(/¿\s*te esperamos\s*\?/gi, '¡Te esperamos!')
+    .replace(/^[ \t]*#{1,6}[ \t]+/gm, '').replace(/[ \t]*\((?:HAY|DISPONIBLE)\)/g, '').trim();
   const limpio = base.split('\n').map((l) => l.replace(PAREN, '').split(/(?<=[.!?])\s+/)
     .filter((f) => !SOLO_CANTIDAD.test(f.trim()))
     .join(' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -426,6 +428,10 @@ const TIPOS = [
   { k: 'mofle', pide: /\b(?:mofle|muffler|escape)\b/, primeras: ['mofle', 'muffler', 'escape', 'silenciador'], nombre: 'ese mofle' },
   { k: 'guardafango', pide: /\bguardafangos?\b/, primeras: ['guardafango', 'guardafangos'], nombre: 'ese guardafango' },
   { k: 'tanque', pide: /\btanques?\b(?!\s+de\s+(?:agua|gas))/, primeras: ['tanque'], nombre: 'ese tanque' },
+  // (05/12/2026) "Tienen envío? Quiero una manillilla de esas" → le tiró tres manecillas de
+  // motos distintas. Como se escribe en la calle: manesilla, menesilla, manillilla.
+  { k: 'manecilla', pide: /\b(?:m[ae]n[ei](?:c|s|ll)?ill?as?|maniguetas?)\b/, primeras: ['manecilla', 'manecillas'], nombre: 'esa manecilla', la: true },
+  { k: 'cabezal', pide: /\b(?:cabezal(?:es)?|culatas?)\b/, primeras: ['cabezal', 'culata', 'cabeza'], nombre: 'ese cabezal' },
 ];
 
 /** La pieza que pide (solo si pide UNA de la lista). null si ninguna o varias. */
@@ -436,7 +442,7 @@ export function tipoPedido(texto) {
 }
 
 // Modelos de moto (la marca sola o los cc solos no dicen cuál es).
-const MOTOS = /\b(?:platina|boxer|discover|pulsar|ct\s?1[02]0|navi|lead|address|adress|andress|wave|dio|jog|bws|ybr?\s?\d+|crypton|apache|tvs\s?(?:sport|star|\d+)|star\s?(?:city|\d+)|gts\s?\d+|rx\s?\d+|ax\s?\d+|dt\s?\d+|xtz\s?\d*|agility|runner|cg\s?\d+|gn\s?\d+|xr\s?\d+|c\s?(?:50|70|90)|super\s?cub|fz\s?\d*|t-?force|jincheng|haojue|loncin|kymco|keeway|lifan|zongshen|empire|daytona|jinlun|skygo|yumbo|en\s?125|bajaj\s?\d+|honda\s?\d+|yamaha\s?\d+|suzuki\s?\d+|pgo|striker|endurix|xpress|qm\s?\d+)\b/;
+const MOTOS = /\b(?:platina|boxer|discover|pulsar|ct\s?1[02]0|navi|lead|address|adress|andress|wave|dio|jog|bws|ybr?\s?\d+|crypton|apache|tvs\s?(?:sport|star|\d+)|star\s?(?:city|\d+)|gts\s?\d+|rx\s?\d+|ax\s?\d+|dt\s?\d+|xtz\s?\d*|agility|runner|cg\s?\d+|gn\s?\d+|xr\s?\d+|c\s?(?:50|70|90)|super\s?cu[bp]|fz\s?\d*|t-?force|jincheng|haojue|loncin|kymco|keeway|lifan|zongshen|empire|daytona|jinlun|skygo|yumbo|en\s?125|bajaj\s?\d+|honda\s?\d+|yamaha\s?\d+|suzuki\s?\d+|pgo|striker|endurix|xpress|qm\s?\d+)\b/;
 export const mencionaMoto = (t) => MOTOS.test(simple(t));
 
 const MEDIDA = /\b\d[.,]?\d{0,2}\s*[-x/ ]\s*1[0-9]\b|\b\d{2,3}\s*\/\s*\d{2}\b/;
@@ -470,6 +476,14 @@ export function sinRelleno(texto, pregunta, usadas) {
   const tipo = tipoPedido(pregunta);
   const lineas = String(texto || '').split('\n');
   const items = lineas.map((l, i) => ({ i, m: l.match(ITEM) })).filter((x) => x.m);
+  const noLaHay = () => {
+    const m = simple(pregunta).match(/\bpara (?:la |el |una? |mi )?([a-z0-9][a-z0-9 .-]{2,24})/);
+    const para = m && mencionaMoto(m[1]) ? ` para la ${m[1].trim().replace(/\b[a-z]/g, (c) => c.toUpperCase())}` : '';
+    return `Ahora no tengo ${tipo.nombre.replace(/^es[ae]\s+/, '')}${para}. ¿Te ${tipo.la ? 'la' : 'lo'} consigo?`;
+  };
+  // (05/12/2026) "Tengo el cabezal 140 para la Super Cup, pero no lo encontré en la
+  // búsqueda": se contradice. Si buscó y no lo encontró, es que no lo hay.
+  if (tipo && !items.length && /\bno\s+(?:l[oa]s?\s+)?(?:encontr|aparec)/i.test(String(texto || '')) && buscoBastante(usadas)) return noLaHay();
   if (!tipo || !items.length) return texto;
   const es = (t) => {
     if (!tipo.primeras.includes(primera(t))) return false;
@@ -480,9 +494,7 @@ export function sinRelleno(texto, pregunta, usadas) {
   if (si.length === items.length) return texto;
   if (!si.length) {
     if (!buscoBastante(usadas)) return texto;
-    const m = simple(pregunta).match(/\bpara (?:la |el |una? |mi )?([a-z0-9][a-z0-9 .-]{2,24})/);
-    const para = m && mencionaMoto(m[1]) ? ` para la ${m[1].trim().replace(/\b[a-z]/g, (c) => c.toUpperCase())}` : '';
-    return `Ahora no tengo ${tipo.nombre.replace(/^es[ae]\s+/, '')}${para}. ¿Te ${tipo.la ? 'la' : 'lo'} consigo?`;
+    return noLaHay();
   }
   if (si.length === 1) return `Tengo esta: ${si[0].m[1].replace(/[.\s]+$/, '')}. ¿Es la que buscas?`;
   // Fuera las líneas de otras piezas y la frase que las presentaba ("Sin embargo, tengo…").
@@ -626,4 +638,102 @@ export function respuestaHorario(pregunta, info) {
   if (!lineas.length) return null;
   const texto = lineas.join(' ').replace(/\s*[.!]?\s*$/, '.');
   return { tipo: 'horario', texto: `${texto} ¿En qué te podemos ayudar?` };
+}
+
+// ── (05/12/2026) Revisión del 03 al 05/12 con clientes reales ──
+// 1) "Para honda navi tienen repuesto?" → le tiró un acero plástico y un casquillo al azar.
+// 2) "Dm por favor" → diez piezas de la TVS 100 con "### Juntas:" y "(HAY)" (el supervisor
+//    la frenó por larga); "las manecillas" → ocho manecillas de todas las motos.
+// 3) "El pistón y anilla HLX 150 está agotado. Sin embargo, tengo: Sport 100, Stryker 125,
+//    Apache 180": piezas de otras motos que no sirven (salió así al cliente).
+
+const GENERICAS = new Set(('tienen tiene tienes tendran tendras hay venden vende vendes trabajan trabajas manejan consigo consiguen ' +
+  'para la el lo de del mi mis su una un unos unas los las que y o algo algun alguna algunos algunas cosa cosas ' +
+  'repuesto repuestos pieza piezas accesorio accesorios moto motor motores motocicleta pasola ' +
+  'honda yamaha suzuki bajaj tvs kawasaki ' +
+  'hola buenas buenos buen dia dias tardes noches saludos hermano hermana amigo amiga manito por favor porfa disculpe oye mira').split(' '));
+
+/**
+ * Pregunta si hay repuestos para una moto sin decir cuál pieza: se le pregunta cuál, sin
+ * prometer nada. null si nombra una pieza, no nombra la moto o dice algo más.
+ */
+export function faltaPieza(pregunta) {
+  const s = simple(pregunta).replace(/[^a-z0-9ñ\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s || s.length > 90 || !/\b(?:repuestos?|piezas?|accesorios?)\b/.test(s) || tipoPedido(s)) return null;
+  const hallada = s.match(new RegExp(MOTOS.source));
+  if (!hallada) return null;
+  const cc = s.slice(hallada.index + hallada[0].length).match(/^\s?(\d{2,3})\b/);
+  const moto = cc && !/\d/.test(hallada[0]) ? `${hallada[0]} ${cc[1]}` : hallada[0];
+  const resto = s.replace(new RegExp(MOTOS.source, 'g'), ' ').split(' ').filter((w) => w && !/^\d+$/.test(w) && !GENERICAS.has(w));
+  if (resto.length) return null;
+  const nombre = moto.replace(/\s+/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  return `¿Qué pieza buscas para la ${nombre}? Dime y te digo si la tengo.`;
+}
+
+const CON_PRECIO = /(?:RD\s*)?\$\s*\d/i;
+const raizPalabra = (w) => w.replace(/(?:es|s)$/, '');
+// "JUEGO DE JUNTA" y "JUNTA CILINDRO" son la misma pieza: kit/juego no dicen cuál.
+const familiaDe = (t) => raizPalabra((simple(t).replace(/[^a-z0-9 ]+/g, ' ').match(/[a-z]{3,}/g) || []).find((w) => !/^(?:kit|juego|jgo|set|par)$/.test(w)) || '');
+
+/**
+ * Máximo dos opciones de cada pieza (regla del dueño, 01/12). Una lista de piezas
+ * DISTINTAS (cadena, junta, válvula) se queda; solo se cortan las repetidas del mismo tipo.
+ */
+export function dosPorPieza(texto) {
+  const lineas = String(texto || '').split('\n');
+  const cuenta = new Map();
+  const fuera = new Set();
+  lineas.forEach((l, i) => {
+    const m = l.match(ITEM);
+    if (!m || !CON_PRECIO.test(m[1])) return;
+    const f = familiaDe(m[1]);
+    if (!f) return;
+    const n = (cuenta.get(f) || 0) + 1;
+    cuenta.set(f, n);
+    if (n > 2) fuera.add(i);
+  });
+  if (!fuera.size) return texto;
+  let n = 0;
+  return lineas.filter((_, i) => !fuera.has(i))
+    .map((l) => (/^\s*\d[.)]\s/.test(l) ? l.replace(/\d/, () => String(n += 1)) : l))
+    .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+const PALABRAS_PIEZA = new Set(['de', 'del', 'la', 'el', 'para', 'y', 'con', 'kit', 'juego', 'jgo', 'std', 'standard', 'estandar']);
+const trozosDe = (t) => new Set(simple(t).replace(/(?:RD\s*)?\$\s*[\d,.]+/gi, ' ').match(/[a-z]+|\d+/g) || []);
+
+/**
+ * "El pistón HLX 150 está agotado. Tengo: pistón Sport 100, pistón Stryker 125": si
+ * ninguna de la lista es de esa moto, se le dice que no la hay (con el último precio si
+ * la búsqueda lo trae) y se le ofrece conseguirla. Si alguna sí es, no toca nada.
+ */
+export function agotadoSinOtrosModelos(texto, usadas) {
+  const t = String(texto || '');
+  const m = t.match(/(?:^|[.!?\n:]\s*)(?:(el|la|los|las)\s+)?([^.!?\n:]{3,60}?)\s+(?:est[aá]n?|se (?:nos )?(?:acab[oó]|agot[oó]))\s+agotad[oa]s?/i);
+  const items = t.split('\n').map((l) => l.match(ITEM)).filter((x) => x && CON_PRECIO.test(x[1])).map((x) => x[1]);
+  if (!m || !items.length) return t;
+  const pieza = m[2].trim();
+  const deItems = items.map(trozosDe);
+  const claves = [...trozosDe(pieza)].filter((w) => !PALABRAS_PIEZA.has(w) && !deItems.every((s) => s.has(w)));
+  if (!claves.length || deItems.some((s) => claves.every((w) => s.has(w)))) return t;
+  const art = String(m[1] || 'el').toLowerCase();
+  const pron = art === 'la' ? 'la' : art === 'las' ? 'las' : art === 'los' ? 'los' : 'lo';
+  const piezas = (Array.isArray(usadas) ? usadas : []).flatMap((u) => (u && !u.error && Array.isArray(u.piezas) ? u.piezas : []));
+  const agotada = piezas.find((p) => Number(p?.existencia ?? p?.stock ?? 1) <= 0 && Number(p?.precio) > 0
+    && claves.every((w) => trozosDe(p?.descripcion || '').has(w)));
+  if (agotada) {
+    const precio = Math.round(Number(agotada.precio)).toLocaleString('en-US');
+    return `El último precio de ${String(agotada.descripcion).trim()} es RD$ ${precio}, pero ahora no ${pron} tengo. Es posible que el precio haya cambiado. ¿Te ${pron} consigo?`;
+  }
+  return `Ahora no tengo ${art} ${pieza}. ¿Te ${pron} consigo?`;
+}
+
+// "RD$ 3,279.69" → "RD$ 3,280"; "RD$241.23" → "RD$ 241". Solo montos con RD$.
+export function sinCentavos(t) {
+  // "RD$ 3,279.69", "RD $3,279.69", "$3,279.69" → "RD$ 3,280". Punto o coma con 1-2
+  // cifras es decimal ("RD$ 849,98" salió así al cliente el 04/12); "RD$ 12,500" son miles.
+  return String(t || '').replace(/(RD\s*\$|\$)\s*(\d{1,3}(?:,\d{3})+|\d+)[.,](\d{1,2})(?!\d)/g, (_m, _p, entero, cent) => {
+    const n = Math.round(Number(String(entero).replace(/,/g, '')) + Number(`0.${cent}`));
+    return `RD$ ${n.toLocaleString('en-US')}`;
+  });
 }
