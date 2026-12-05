@@ -192,9 +192,10 @@ BEGIN
        WHERE x.motivo IS NOT NULL AND COALESCE(public.get_stock_actual(x.id), 0) >= 1),
     -- Señales verificables por pieza candidata. Sin chats ni teléfonos: solo cuentas.
     --   pedidos_30d: clientes que la encargaron (solicitudes_clientes con producto).
-    --   consultas_30d: conversaciones donde la pieza salió en la búsqueda del agente
-    --     para un cliente (sales_ai_training_logs.metadata.sombra.piezas[].codigo).
-    --     Dice que preguntaron por ese tipo de pieza, no que la quisieran comprar.
+    --   sugerencias_30d: conversaciones donde el código APARECIÓ entre las sugerencias
+    --     del agente (sales_ai_training_logs.metadata.sombra.piezas[].codigo), aunque
+    --     fuera como alternativa. NO prueba que el cliente la pidiera: el selector la
+    --     usa solo como dato complementario, nunca como único criterio.
     --   modelos: a cuántas motos sirve según el catálogo (productos.modelos_ids).
     -- Cada fuente se cuenta UNA vez (no una subconsulta por candidato: son hasta 1000).
     'senales', (
@@ -203,7 +204,7 @@ BEGIN
         SELECT s.producto_id, count(*) AS n FROM public.solicitudes_clientes s
          WHERE s.tenant_id = v_tenant AND s.producto_id IS NOT NULL AND s.created_at > now() - interval '30 days'
          GROUP BY s.producto_id),
-      consultas AS (
+      sugerencias AS (
         SELECT pz ->> 'codigo' AS codigo, count(DISTINCT l.conversation_id) AS n
           FROM public.sales_ai_training_logs l,
                LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(l.metadata -> 'sombra' -> 'piezas') = 'array'
@@ -212,12 +213,12 @@ BEGIN
          GROUP BY 1)
       SELECT COALESCE(jsonb_object_agg(c.id, jsonb_build_object(
                'pedidos_30d', COALESCE(pe.n, 0),
-               'consultas_30d', COALESCE(co.n, 0),
+               'sugerencias_30d', COALESCE(co.n, 0),
                'modelos', COALESCE(array_length(p.modelos_ids, 1), 0))), '{}'::jsonb)
         FROM c
         JOIN public.productos p ON p.id = c.id AND p.tenant_id = v_tenant
         LEFT JOIN pedidos pe ON pe.producto_id = c.id
-        LEFT JOIN consultas co ON co.codigo = c.codigo)
+        LEFT JOIN sugerencias co ON co.codigo = c.codigo)
   );
 END $function$;
 

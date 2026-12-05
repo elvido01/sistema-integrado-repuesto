@@ -90,15 +90,15 @@ describe('3. patrón del 05/12: tres fotos recientes contra candidatos con seña
     pieza('foto3', 1500, { cajon: 'foto_nueva', razon: 'Le acabas de poner foto.' }),
     pieza('cable', 250, { cajon: 'mas_vendidos' }),            // sirve a muchas motos
     pieza('banda', 700, { cajon: 'mas_vendidos', vendidos_30d: 9 }), // se vende y deja
-    pieza('cigue', 2500, { cajon: 'buen_margen' }),            // la preguntan
+    pieza('cigue', 2500, { cajon: 'buen_margen' }),            // sirve a 2 modelos (+ salió en sugerencias)
   ];
-  const sen = { cable: { modelos: 12 }, cigue: { consultas_30d: 4, modelos: 2 } };
+  const sen = { cable: { modelos: 12 }, cigue: { sugerencias_30d: 4, modelos: 2 } };
   it('hoy: las tres por foto; propuesta: una pieza distinta por objetivo, cada una con su evidencia', () => {
     const hoy = seleccionActual({ rangos: RANGOS, candidatos: cands });
     expect(hoy.map((h) => h.pieza.id)).toEqual(['foto1', 'foto2', 'foto3']);
     const prop = proponerCupos({ rangos: RANGOS, candidatos: cands, senales: sen, tenantId: T, ahora: AHORA, hoy: HOY });
     expect(prop.map((p) => p.pieza?.id)).toEqual(['cable', 'banda', 'cigue']);
-    expect(prop.map((p) => p.disparador)).toEqual(['compatibilidad', 'ventas', 'consultas']);
+    expect(prop.map((p) => p.disparador)).toEqual(['compatibilidad', 'ventas', 'compatibilidad']);
     expect(prop[1].evidencia.join(' ')).toMatch(/9 vendidos.*te deja RD\$210/);
   });
   it('cambiar el objetivo del cupo cambia la pieza, no solo la etiqueta', () => {
@@ -213,7 +213,9 @@ describe('1b. la vista previa dice por qué falta lo que producción ya sacó', 
   });
 });
 
-describe('3b. dos intentos del mismo trabajo no crean dos encargos', () => {
+// OJO: este bloque LEE el SQL; no ejecuta dos intentos reales. Afirmar que dos intentos
+// no duplican exige correrlo en una base de prueba (no la hay: solo producción).
+describe('3b. la clave que evita dos encargos sigue igual (lectura del SQL)', () => {
   // En producción lo garantiza la base (verificado el 05/12 leyendo las funciones vigentes):
   //  · _equipo_auto_encargar abre el trabajo con la clave promo-auto:<empresa>:<código>:<día>;
   //  · hermes.equipo_abrir_trabajo devuelve el trabajo existente si la clave ya está (duplicado);
@@ -224,11 +226,17 @@ describe('3b. dos intentos del mismo trabajo no crean dos encargos', () => {
   it('la clave del encargo sigue siendo por empresa, código y día', () => {
     expect(sqlVigente).toMatch(/p_idempotency_key => 'promo-auto:' \|\| p_tenant::text \|\| ':' \|\| r\.codigo \|\| ':'\s*\|\| \(now\(\) AT TIME ZONE 'America\/Santo_Domingo'\)::date::text/);
   });
+  const PRODUCCION = ['_equipo_auto_encargar', 'equipo_abrir_trabajo', 'equipo_encargar_a', '_equipo_auto_del_dia', '_equipo_candidatos_de',
+    '_equipo_reusable', '_equipo_auto_avanzar', 'equipo_decidir', 'equipo_trabajo_accion', 'trg_equipo_auto_objetivo'];
+  // String.raw: en una plantilla normal "\s" y "\b" se pierden y la expresión no detecta nada.
+  const redefine = (sql, f) => new RegExp(String.raw`FUNCTION\s+(?:public|hermes)\.${f}\b`, 'i').test(sql);
+  it('la comprobación sí detecta una redefinición (ficticia)', () => {
+    expect(redefine('CREATE OR REPLACE FUNCTION public._equipo_auto_encargar(p uuid)', '_equipo_auto_encargar')).toBe(true);
+    expect(redefine('create or replace function\n  hermes.equipo_abrir_trabajo(', 'equipo_abrir_trabajo')).toBe(true);
+    expect(redefine('FUNCTION public._equipo_auto_encargar_v2(', '_equipo_auto_encargar')).toBe(false);
+  });
   it('esta prueba no redefine nada del camino que encarga, elige, reutiliza o aprueba', () => {
-    for (const f of ['_equipo_auto_encargar', 'equipo_abrir_trabajo', 'equipo_encargar_a', '_equipo_auto_del_dia', '_equipo_candidatos_de',
-      '_equipo_reusable', '_equipo_auto_avanzar', 'equipo_decidir', 'equipo_trabajo_accion', 'trg_equipo_auto_objetivo']) {
-      expect(migracion).not.toMatch(new RegExp(`FUNCTION\s+(?:public|hermes)\.${f}\b`));
-    }
+    for (const f of PRODUCCION) expect(redefine(migracion, f)).toBe(false);
   });
   it('un fallo técnico de hoy propone reintentar o revisar ese trabajo, nunca encargar otro', () => {
     for (const reintentable of [true, false]) {
@@ -237,5 +245,78 @@ describe('3b. dos intentos del mismo trabajo no crean dos encargos', () => {
       expect(c.accion.tipo).not.toBe('encargar');
       expect(c.accion.trabajo_id).toBe('w1');
     }
+  });
+});
+
+describe('7. comparación válida frente a alternativas restantes', () => {
+  const RV = { nombre: 'RD$501–1,000', desde: 500.01, hasta: 1000, objetivo: 'venta' };
+  const base = { tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [RV], senales: {} };
+  const A = pieza('a', 700, { cajon: 'mas_vendidos', vendidos_30d: 9 });
+  const B = pieza('b', 800, { cajon: 'mas_vendidos', vendidos_30d: 2 });
+  it('A/A: con la misma lista los dos escogen A y no se marca cambio', () => {
+    const [f] = compararSelectores({ ...base, candidatos: [A, B] });
+    expect(f.modo).toBe('comparacion');
+    expect(f.actual.codigo).toBe('A');
+    expect(f.propuesta.codigo).toBe('A');
+    expect(f.cambia).toBe(false);
+  });
+  it('diferencia real sobre el mismo conjunto: producción toma la foto nueva, la propuesta la que se vende', () => {
+    const F = pieza('f', 750, { cajon: 'foto_nueva' }); // primera en el orden de producción, sin demanda
+    const [f] = compararSelectores({ ...base, candidatos: [F, A] });
+    expect(f.actual.codigo).toBe('F');
+    expect(f.propuesta.codigo).toBe('A');
+    expect(f.cambia).toBe(true);
+  });
+  it('vista posterior: producción ya eligió A, solo queda B; se rotula «alternativas» y no pretende medir cambio', () => {
+    const [f] = compararSelectores({ ...base, candidatos: [B],
+      elegidas_hoy: [{ rango: RV.nombre, producto_id: 'a', codigo: 'A', descripcion: 'PIEZA a', nota: 'Gancho' }] });
+    expect(f.modo).toBe('posterior');
+    expect(f.actual).toMatchObject({ codigo: 'A', real: true });
+    expect(f.alternativa.codigo).toBe('B');
+    expect(f.propuesta).toBeNull();
+    expect(f.cambia).toBeNull();
+    expect(f.alternativa).not.toHaveProperty('accion');
+  });
+});
+
+describe('8. señal indirecta de los chats', () => {
+  it('código sugerido por el agente pero no pedido: no basta para Educativo ni para Conversación', () => {
+    const c = pieza('alt', 2000);
+    const s = { sugerencias_30d: 5, modelos: 0 };
+    expect(evidencia(c, 'educativo', s)).toBeNull();
+    expect(evidencia(c, 'interaccion', s)).toBeNull();
+  });
+  it('con compatibilidad del catálogo sí entra, y la sugerencia sale rotulada como complementaria', () => {
+    const ev = evidencia(pieza('alt', 2000), 'educativo', { sugerencias_30d: 3, modelos: 4 });
+    expect(ev.disparador).toBe('compatibilidad');
+    expect(ev.lista.join(' ')).toMatch(/apareció entre las sugerencias del agente en 3 conversación\(es\) \(dato complementario\)/);
+    expect(ev.lista.join(' ')).not.toMatch(/dudas reales|la preguntaron/);
+  });
+});
+
+describe('9. fallo técnico de la elección real, con la forma real del JSON', () => {
+  // Forma de equipo_selector_datos: la elegida de hoy NO está en candidatos (producción
+  // la saca antes de puntuar); su fallo viene en memoria (_equipo_memoria_propuestas).
+  const R0 = RANGOS[0];
+  const datos = (reintentable) => ({
+    ok: true, tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [R0],
+    elegidas_hoy: [{ rango: R0.nombre, producto_id: 'a', objetivo: 'interaccion', codigo: 'A', descripcion: 'PIEZA a', nota: 'Le acabas de poner foto.', reuso: false }],
+    candidatos: [pieza('b', 300)],
+    memoria: [{ tenant_id: T, elegida_id: 'e1', producto_id: 'a', codigo: 'A', descripcion: 'PIEZA a', fecha: HOY, rango: R0.nombre,
+      tipo: 'tecnico', cuando: '2026-12-05T09:31:00Z', trabajo_id: 'w-a', reintentable, motivo: 'Falló al preparar el arte: OpenAI 429' }],
+    no_promocionar: [], excluidas_produccion: [{ id: 'a', codigo: 'A', descripcion: 'PIEZA a', precio: 300, motivo: 'Ya elegida hoy por la publicación diaria' }],
+    senales: { b: { pedidos_30d: 0, sugerencias_30d: 0, modelos: 1 } },
+  });
+  it('el aviso del trabajo de A sale en la columna de la elección real, aparte de las alternativas y sin acción', () => {
+    const [f] = compararSelectores(datos(true));
+    expect(f.actual.aviso).toEqual({ trabajo_id: 'w-a', reintentable: true, motivo: 'Falló al preparar el arte: OpenAI 429' });
+    expect(f.alternativa).toBeNull();
+    expect(f.propuesta).toBeNull();
+    expect(compararSelectores(datos(false))[0].actual.aviso.reintentable).toBe(false);
+  });
+  it('sin fallo hoy no hay aviso', () => {
+    const d = datos(true);
+    d.memoria = [];
+    expect(compararSelectores(d)[0].actual.aviso).toBeNull();
   });
 });

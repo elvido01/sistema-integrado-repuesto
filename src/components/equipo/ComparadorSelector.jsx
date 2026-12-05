@@ -49,13 +49,31 @@ export function ComparadorSelector() {
           {filas.map((f) => (
             <div key={f.rango} className="rounded-md bg-white p-2 text-[11px] shadow-sm">
               <div className="mb-1 font-semibold text-slate-700">{f.rango} · objetivo: {nombreObjetivo(f.objetivo)}
-                {!f.cambia && <span className="ml-1 font-normal text-slate-400">(coinciden)</span>}</div>
+                {f.modo === 'comparacion' && <span className="ml-1 font-normal text-slate-400">({f.cambia ? 'escogen distinto' : 'coinciden'})</span>}</div>
+              {f.modo === 'posterior' && (
+                <div className="mb-1 text-slate-400">Ya elegida hoy: la lista ya no la tiene, así que esto no mide si el criterio cambia.</div>
+              )}
               <div className="grid gap-2 sm:grid-cols-2">
                 <div>
-                  <div className="text-slate-400">Hoy{f.actual.real ? ' (ya elegida)' : ''}</div>
+                  <div className="text-slate-400">{f.modo === 'posterior' ? 'Elección real de hoy' : 'Hoy'}</div>
                   <div className="text-slate-800">{f.actual.codigo ? `${f.actual.codigo} · ${f.actual.descripcion}` : '—'}</div>
                   {f.actual.razon && <div className="text-slate-500">{f.actual.razon}</div>}
+                  {f.actual.aviso && (
+                    <div className="text-amber-700">Falló hoy al preparar el arte ({f.actual.aviso.motivo}). {f.actual.aviso.reintentable ? 'Ese trabajo se puede reintentar' : 'Hay que revisar ese trabajo'}; no hace falta otro encargo.</div>
+                  )}
                 </div>
+                {f.modo === 'posterior' ? (
+                <div>
+                  <div className="text-slate-400">Alternativas restantes</div>
+                  {f.alternativa ? (
+                    <>
+                      <div className="text-slate-800">{f.alternativa.codigo} · {f.alternativa.descripcion}</div>
+                      <ul className="list-disc pl-4 text-slate-600">{f.alternativa.evidencia.map((e) => <li key={e}>{e}</li>)}</ul>
+                      {f.alternativa.notas?.map((n) => <div key={n} className="text-slate-400">Nota: {n}</div>)}
+                    </>
+                  ) : <div className="text-slate-500">Ninguna: {f.motivoVacio}</div>}
+                </div>
+                ) : (
                 <div>
                   <div className="text-slate-400">Propuesta</div>
                   {f.propuesta ? (
@@ -69,6 +87,7 @@ export function ComparadorSelector() {
                     </>
                   ) : <div className="text-slate-500">Cupo vacío: {f.motivoVacio}</div>}
                 </div>
+                )}
               </div>
               {f.excluidas.length > 0 && (
                 <details className="mt-1 text-slate-500">

@@ -79,7 +79,7 @@ export function memoriaDe(productoId, memoria, { tenantId, ahora, pausaDias = PA
 export function evidencia(c, objetivo, s = {}) {
   const vendidos = num(c.vendidos_30d);
   const pedidos = num(s.pedidos_30d);
-  const consultas = num(s.consultas_30d);
+  const sugerencias = num(s.sugerencias_30d);
   const modelos = num(s.modelos);
   const ganancia = num(c.costo) > 0 ? num(c.precio) - num(c.costo) : 0;
   const fotoNueva = c.cajon === 'foto_nueva';
@@ -96,31 +96,27 @@ export function evidencia(c, objetivo, s = {}) {
     ].filter(Boolean);
     return { puntos, disparador: vendidos > 0 ? 'ventas' : 'pedidos', lista };
   }
+  // `sugerencias` = conversaciones donde el código APARECIÓ entre las sugerencias del
+  // agente (puede ser una alternativa que nadie pidió). Es indirecto: suma como dato
+  // complementario, nunca hace elegible una pieza por sí solo.
+  const sugerida = sugerencias >= 1
+    ? `apareció entre las sugerencias del agente en ${sugerencias} conversación(es) (dato complementario)` : null;
   if (objetivo === 'educativo') {
-    // Una duda real (preguntaron por esa pieza) o de compatibilidad que el catálogo contesta.
-    const duda = consultas >= 2;
-    const compat = modelos >= 2;
-    if (!duda && !compat) return null;
+    // Una duda de compatibilidad que el catálogo contesta: "¿a cuál moto le sirve?".
+    if (modelos < 2) return null;
     return {
-      puntos: consultas * 3 + Math.min(modelos, 10),
-      disparador: duda ? 'consultas' : 'compatibilidad',
-      lista: [
-        duda ? `salió en ${consultas} conversaciones con clientes (dudas reales)` : null,
-        compat ? `sirve a ${modelos} modelos: se puede enseñar a escoger la correcta` : null,
-      ].filter(Boolean),
+      puntos: Math.min(modelos, 10) + Math.min(sugerencias, 5),
+      disparador: 'compatibilidad',
+      lista: [`sirve a ${modelos} modelos: se puede enseñar a escoger la correcta`, sugerida].filter(Boolean),
     };
   }
   if (objetivo === 'interaccion') {
     // "¿Qué moto tienes? Te digo si te sirve": se contesta en una palabra si sirve a muchas.
-    const muchas = modelos >= 3;
-    if (!muchas && consultas < 1) return null;
+    if (modelos < 3) return null;
     return {
-      puntos: Math.min(modelos, 15) + consultas * 2,
-      disparador: muchas ? 'compatibilidad' : 'consultas',
-      lista: [
-        muchas ? `sirve a ${modelos} modelos: "¿qué moto tienes?" se contesta fácil` : null,
-        consultas >= 1 ? `la preguntaron en ${consultas} conversación(es)` : null,
-      ].filter(Boolean),
+      puntos: Math.min(modelos, 15) + Math.min(sugerencias, 5),
+      disparador: 'compatibilidad',
+      lista: [`sirve a ${modelos} modelos: "¿qué moto tienes?" se contesta fácil`, sugerida].filter(Boolean),
     };
   }
   return null;
@@ -181,33 +177,65 @@ export function proponerCupos({ rangos = [], precioMinimo = 0, candidatos = [], 
   });
 }
 
-/** Cupo por cupo: la de hoy y la propuesta, juntas. Para la pantalla de prueba. */
+/**
+ * Cupo por cupo, para la pantalla de prueba. Dos modos:
+ *  - 'comparacion' (cupo aún sin elegir): los dos criterios reciben EXACTAMENTE la misma
+ *    lista y las mismas señales; `cambia` dice si escogen distinto.
+ *  - 'posterior' (producción ya eligió hoy): la elegida ya salió de la lista, así que
+ *    lo que queda son «alternativas restantes». No se compara ni se infiere cambio
+ *    (`cambia` = null). Para comparar ese cupo haría falta guardar la lista ANTES de
+ *    elegir, y eso es escribir: queda fuera de esta prueba de solo lectura.
+ * Si la elegida real falló hoy al preparar el arte, se avisa en su columna (solo informa).
+ */
 export function compararSelectores(datos, opciones = {}) {
-  const usadosHoy = []; // la comparación es de cero: qué escogería cada uno con la misma lista
-  const base = {
-    rangos: datos.rangos || [], precioMinimo: datos.precio_minimo, candidatos: datos.candidatos || [],
+  const rangos = datos.rangos || [];
+  const comun = {
+    precioMinimo: datos.precio_minimo, candidatos: datos.candidatos || [], memoria: datos.memoria || [],
+    senales: datos.senales || {}, noPromocionar: datos.no_promocionar || [], excluidasProduccion: datos.excluidas_produccion || [],
+    tenantId: datos.tenant_id, ahora: datos.ahora, hoy: datos.fecha, opciones,
   };
-  // Lo que producción YA eligió hoy sale de los candidatos (no se repite): para esos
-  // cupos se muestra la elegida real, y la propuesta tampoco la puede tomar.
   const reales = new Map((datos.elegidas_hoy || []).filter((e) => e.producto_id).map((e) => [e.rango, e]));
-  const actual = seleccionActual({ ...base, usadosHoy, rangos: base.rangos.filter((r) => !reales.has(r.nombre)) });
-  const actualDe = (rango) => {
-    const e = reales.get(rango);
-    if (e) return { codigo: e.codigo, descripcion: e.descripcion, razon: e.nota, real: true, id: e.producto_id };
-    const a = actual.find((x) => x.rango === rango);
-    return a?.pieza ? { codigo: a.pieza.codigo, descripcion: a.pieza.descripcion, razon: a.pieza.razon, id: a.pieza.id }
-      : { codigo: null, descripcion: null, razon: 'Sin candidata nueva: producción prueba la reutilización (sin cambios).', id: null };
+  const usadosReales = [...reales.values()].map((e) => e.producto_id);
+  const abiertos = rangos.filter((r) => !reales.has(r.nombre));
+  const cerrados = rangos.filter((r) => reales.has(r.nombre));
+
+  // Misma lista para los dos criterios.
+  const actual = seleccionActual({ rangos: abiertos, precioMinimo: comun.precioMinimo, candidatos: comun.candidatos, usadosHoy: usadosReales });
+  const propuestas = proponerCupos({ ...comun, rangos: abiertos, usadosHoy: usadosReales });
+  const alternativas = proponerCupos({ ...comun, rangos: cerrados, usadosHoy: usadosReales });
+
+  const avisoDe = (e) => {
+    const t = memoriaDe(e.producto_id, comun.memoria, { tenantId: comun.tenantId, ahora: comun.ahora, hoy: comun.hoy }).tecnicoHoy;
+    return t ? { trabajo_id: t.trabajo_id, reintentable: !!t.reintentable, motivo: t.motivo } : null;
   };
-  const propuesta = proponerCupos({
-    ...base, usadosHoy: [...reales.values()].map((e) => e.producto_id), memoria: datos.memoria || [], senales: datos.senales || {}, noPromocionar: datos.no_promocionar || [],
-    excluidasProduccion: datos.excluidas_produccion || [], tenantId: datos.tenant_id, ahora: datos.ahora, hoy: datos.fecha, opciones,
+
+  return rangos.map((rango) => {
+    const e = reales.get(rango.nombre);
+    if (e) {
+      const p = alternativas.find((x) => x.rango === rango.nombre);
+      return {
+        modo: 'posterior', rango: rango.nombre, objetivo: p.objetivo,
+        actual: { codigo: e.codigo, descripcion: e.descripcion, razon: e.nota, real: true, id: e.producto_id, aviso: avisoDe(e) },
+        propuesta: null,
+        // Sin acción: es lo que queda, no algo que se vaya a encargar.
+        alternativa: p.pieza ? { codigo: p.pieza.codigo, descripcion: p.pieza.descripcion, evidencia: p.evidencia, notas: p.notas } : null,
+        motivoVacio: p.motivoVacio || null,
+        excluidas: p.excluidas,
+        cambia: null,
+      };
+    }
+    const p = propuestas.find((x) => x.rango === rango.nombre);
+    const a = actual.find((x) => x.rango === rango.nombre);
+    const act = a?.pieza ? { codigo: a.pieza.codigo, descripcion: a.pieza.descripcion, razon: a.pieza.razon, id: a.pieza.id }
+      : { codigo: null, descripcion: null, razon: 'Sin candidata nueva: producción prueba la reutilización (sin cambios).', id: null };
+    return {
+      modo: 'comparacion', rango: rango.nombre, objetivo: p.objetivo,
+      actual: act,
+      propuesta: p.pieza ? { codigo: p.pieza.codigo, descripcion: p.pieza.descripcion, evidencia: p.evidencia, accion: p.accion, notas: p.notas } : null,
+      alternativa: null,
+      motivoVacio: p.motivoVacio || null,
+      excluidas: p.excluidas,
+      cambia: (act.id || null) !== (p.pieza?.id || null),
+    };
   });
-  return propuesta.map((p) => ({
-    rango: p.rango, objetivo: p.objetivo,
-    actual: actualDe(p.rango),
-    propuesta: p.pieza ? { codigo: p.pieza.codigo, descripcion: p.pieza.descripcion, evidencia: p.evidencia, accion: p.accion, notas: p.notas } : null,
-    motivoVacio: p.motivoVacio || null,
-    excluidas: p.excluidas,
-    cambia: (actualDe(p.rango).id || null) !== (p.pieza?.id || null),
-  }));
 }
