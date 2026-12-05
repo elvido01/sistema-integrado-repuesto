@@ -56,7 +56,7 @@ export function ComparadorSelector() {
                 {f.modo === 'comparacion' && <span className="ml-1 font-normal text-slate-400">
                   ({f.sinPieza ? 'Sin pieza nueva para comparar' : f.cambia ? 'escogen distinto' : 'coinciden'})</span>}</div>
               {f.modo === 'posterior' && (
-                <div className="mb-1 text-slate-400">Ya elegida hoy: la lista ya no la tiene, así que esto no mide si el criterio cambia.</div>
+                <div className="mb-1 text-slate-400">Hermes ya decidió este cupo hoy: lo que queda en la lista no mide si el criterio cambia.</div>
               )}
               <div className="grid gap-2 sm:grid-cols-2">
                 <div>

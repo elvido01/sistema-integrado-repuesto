@@ -406,3 +406,24 @@ describe('13. la pantalla no ofrece lo que no existe', () => {
     expect(ui).not.toMatch(/[Dd]escartar|[Dd]escarte comercial/);
   });
 });
+
+describe('14. cupo que Hermes ya decidió sin pieza (fila sin producto)', () => {
+  // Forma real en producción: 17 filas en 30 días con producto_id null y nota «sin candidata…».
+  const RV = { nombre: 'RD$501–1,000', desde: 500.01, hasta: 1000, objetivo: 'venta' };
+  const datos = { ok: true, tenant_id: T, fecha: HOY, ahora: AHORA, precio_minimo: 100, rangos: [RV], senales: {},
+    // Una foto nueva llegó DESPUÉS de que Hermes decidiera: no se puede presentar como «lo que escoge Hermes».
+    candidatos: [pieza('f', 700, { cajon: 'foto_nueva', vendidos_30d: 3 })],
+    elegidas_hoy: [{ rango: RV.nombre, producto_id: null, codigo: null, descripcion: null, nota: 'sin candidata en este rango (faltan fotos o ya salieron en 14 días)', reuso: false }] };
+  it('es «posterior»: elección real sin pieza, la nueva va como alternativa y no se mide cambio', () => {
+    const [f] = compararSelectores(datos);
+    expect(f.modo).toBe('posterior');
+    expect(f.cambia).toBeNull();
+    expect(f.actual).toMatchObject({ codigo: null, real: true, aviso: null });
+    expect(f.actual.razon).toMatch(/^Hermes no eligió pieza hoy: sin candidata en este rango/);
+    expect(f.alternativa.codigo).toBe('F');
+  });
+  it('una reutilización con pieza se muestra como tal', () => {
+    const d = { ...datos, elegidas_hoy: [{ rango: RV.nombre, producto_id: 'r', codigo: 'R', descripcion: 'PIEZA r', nota: 'Vuelve a salir', reuso: true }] };
+    expect(compararSelectores(d)[0].actual.razon).toBe('Vuelve a salir (reutilizó una publicación anterior)');
+  });
+});

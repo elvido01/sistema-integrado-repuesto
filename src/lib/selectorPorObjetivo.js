@@ -194,8 +194,10 @@ export function compararSelectores(datos, opciones = {}) {
     senales: datos.senales || {}, noPromocionar: datos.no_promocionar || [], excluidasProduccion: datos.excluidas_produccion || [],
     tenantId: datos.tenant_id, ahora: datos.ahora, hoy: datos.fecha, opciones,
   };
-  const reales = new Map((datos.elegidas_hoy || []).filter((e) => e.producto_id).map((e) => [e.rango, e]));
-  const usadosReales = [...reales.values()].map((e) => e.producto_id);
+  // Todo cupo que Hermes ya decidió hoy es «posterior», aunque no haya escogido pieza
+  // (fila sin producto = «sin candidata en este rango»): compararlo sería inventar.
+  const reales = new Map((datos.elegidas_hoy || []).filter((e) => e.rango).map((e) => [e.rango, e]));
+  const usadosReales = [...reales.values()].map((e) => e.producto_id).filter(Boolean);
   const abiertos = rangos.filter((r) => !reales.has(r.nombre));
   const cerrados = rangos.filter((r) => reales.has(r.nombre));
 
@@ -215,7 +217,11 @@ export function compararSelectores(datos, opciones = {}) {
       const p = alternativas.find((x) => x.rango === rango.nombre);
       return {
         modo: 'posterior', rango: rango.nombre, objetivo: p.objetivo,
-        actual: { codigo: e.codigo, descripcion: e.descripcion, razon: e.nota, real: true, id: e.producto_id, aviso: avisoDe(e) },
+        actual: e.producto_id
+          ? { codigo: e.codigo, descripcion: e.descripcion, real: true, id: e.producto_id, aviso: avisoDe(e),
+              razon: e.reuso ? `${e.nota || ''} (reutilizó una publicación anterior)`.trim() : e.nota }
+          : { codigo: null, descripcion: null, real: true, id: null, aviso: null,
+              razon: `Hermes no eligió pieza hoy: ${e.nota || 'sin candidata en este rango'}.` },
         propuesta: null,
         // Sin acción: es lo que queda, no algo que se vaya a encargar.
         alternativa: p.pieza ? { codigo: p.pieza.codigo, descripcion: p.pieza.descripcion, evidencia: p.evidencia, notas: p.notas } : null,
