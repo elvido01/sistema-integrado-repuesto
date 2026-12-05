@@ -78,7 +78,7 @@
       "src/components/products/ProductFormModal.jsx": 2,
       "src/contexts/SuscripcionContext.jsx": 1,
       "src/hooks/useVentas.js": 1,
-      "src/pages/ComprasPage.jsx": 2,
+      "src/pages/ComprasPage.jsx": 1,
       "src/pages/EtiquetasMasivasPage.jsx": 2,
       "src/pages/HistoricoClientePage.jsx": 1,
       "src/pages/NotaCreditoFinancieraPage.jsx": 1,
@@ -118,5 +118,5 @@
       "registrar_pago_prestamo"
     ]
   },
-  "actualizado": "2026-12-04"
+  "actualizado": "2026-12-05"
 }

@@ -354,7 +354,7 @@
     "src/lib/printNominaFirmas.js": "3dc0d0313bba5afb",
     "src/pages/AciertoComprasPage.jsx": "7c3682af253a7756",
     "src/pages/AprobacionesComprasPage.jsx": "8fa4055ebf10e96f",
-    "src/pages/ComprasPage.jsx": "e69f4a31a0f7de8f",
+    "src/pages/ComprasPage.jsx": "6adb7a6a749c3ec9",
     "src/pages/Configuracion/CierreCajaPage.jsx": "bd73e0b33bfeab8a",
     "src/pages/Configuracion/DgiiMonitorPage.jsx": "df4010d47aac7307",
     "src/pages/CuentasBancariasPage.jsx": "eb43979d505aac21",
@@ -443,7 +443,7 @@
     "sql/compras_606_factura_repartida.sql": "af117af60441d1fa",
     "sql/elite_royal_prestige_compras.sql": "e8bc45e8d04759fc",
     "sql/morla_ncf_hao_oc0378.sql": "ee361d8662005c68",
-    "src/lib/emparejarLineaCompra.js": "16be23b20c269829",
+    "src/lib/emparejarLineaCompra.js": "c61cbdd4e57c6fbf",
     "src/lib/facturaPrecioNeto.js": "6518ba921195d25d",
     "sql/colegio_prueba_borrar_ventas.sql": "887cb518bbbcba50",
     "sql/edu_cuenta_inicial_ajustes.sql": "02e57d2fc9b5cd52",
@@ -516,18 +516,6 @@
     "sql/recibo_interes_por_mes.sql": "644af007d6a4d5a3"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high x2 (20/11): contado con retención — 10+10 hallazgos; corregidos: columna persistida retenido_no_cobrado (disparador, al grabar), 6 funciones de dinero al neto + get_ingresos_dealer_mes, banco por el neto, ticket con retención, aviso si la retención real < estimada, centavos, Anulada en caja disponible. Pendientes conocidos: devolución de venta con retención reintegra el total; rodar_ancla_caja fórmula previa distinta (no tocada)",
-      "archivos": [
-        "sql/contado_con_retencion.sql",
-        "src/components/ventas/LineasServicios.jsx",
-        "src/components/ventas/VentasFooter.jsx",
-        "src/hooks/useVentas.js",
-        "src/pages/Configuracion/CierreCajaPage.jsx",
-        "src/pages/VentasPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high x2 (20/11): ITBIS de compra sobre el total por tasa (centavos enteros, medio centavo hacia afuera, simétrico en negativos, tasas por puntos básicos); al editar se usa la regla que reproduce el total guardado (verificado con 300 compras reales: 150 solo vieja, 90 ambas, 27 nueva, 31 ninguna = ya descuadradas antes); USD como antes. Conocido: Σ importe de línea (truncado) puede diferir del total por centavos; PDF por línea igual",
@@ -1025,6 +1013,14 @@
       "nota": "code-review high: 9 hallazgos; arreglados 7 (numeros sueltos, (100 PCS), sin palabras utiles no rojo, chasis solo VIN con letras y numeros, memoria y prefijo exigen parecido, chasis en columna cruzada, UNIVERSAL y marcas comunes); no aceptado exigir 2 palabras (pone en rojo piezas buenas); medido en 1,109 lineas reales: 1,078 igual, 31 rojas (cruces)",
       "archivos": [
         "src/lib/emparejarLineaCompra.js"
+      ]
+    },
+    {
+      "fecha": "2026-12-05",
+      "nota": "code-review high: 7 hallazgos; arreglados todos (reemplazo por id sin depender de la copia, letra de la casa sigue la fusion, fila amarilla y crear producto usan el vigente via vigentePorCodigo, varios apagados por mapa, aviso nombra el vigente, error de consulta dicho)",
+      "archivos": [
+        "src/lib/emparejarLineaCompra.js",
+        "src/pages/ComprasPage.jsx"
       ]
     }
   ]
