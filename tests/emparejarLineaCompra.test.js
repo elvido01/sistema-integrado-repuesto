@@ -83,3 +83,28 @@ describe('el código siempre es el original de la compra', () => {
     expect(contieneCodigo('A-12345', '1234')).toBe(false);
   });
 });
+
+describe('mismo suplidor, código cruzado en el catálogo (05/12/2026)', () => {
+  it('el farol I-7409 de Almonte no entra en nuestro tornillo I-7409', () => {
+    const torn = p('t7', 'I-7409', 'TORNILLO 10 CAB 8 NIQUELADO RHYNO', '96000-06020');
+    const r = elegirProducto({ code: 'I-7409', reference: '35603-23450', description: 'FAROL DIR. AX100 CLEAR PLASTICA OEM RHYN' }, SUP, [torn]);
+    expect(r.producto).toBeNull();
+    expect(r.motivo).toBe('otro_articulo');
+  });
+  it('las retenedoras no entran en la goma de estribo (JGO y RHYNO no cuentan)', () => {
+    const goma = p('g9', 'X-0809', 'GOMA ESTRIBO XPRESS 125 JGO RHYNO', '43551H17100H00');
+    expect(elegirProducto({ code: 'X-0809', description: 'JGO RET. CG125 RHYNO' }, SUP, [goma]).producto).toBeNull();
+  });
+  it('con guiones pegados sigue reconociendo la pieza', () => {
+    const muf = p('m', '180720085-0001', 'MUFLER LX200ZH', '');
+    expect(elegirProducto({ code: '180720085-0001', description: 'MUFFLER-LX200ZH-AI' }, SUP, [muf]).producto?.codigo).toBe('180720085-0001');
+  });
+  it('una moto por chasis empareja aunque la factura solo diga el color', () => {
+    const moto = p('v', 'TBLPCK4J3T2010363', 'MOTOCICLETA X100 CG150R5', '');
+    expect(elegirProducto({ code: 'TBLPCK4J3T2010363', description: 'PLATEADO' }, SUP, [moto]).producto?.codigo).toBe('TBLPCK4J3T2010363');
+  });
+  it('(100PCS) no hace parecidas dos piezas', () => {
+    const t = p('tt', 'Z-1', 'TORNILLO TIRAFON (100PCS)', '');
+    expect(elegirProducto({ code: 'Z-1', description: 'ARANDELA PLANA (100PCS)' }, SUP, [t]).producto).toBeNull();
+  });
+});

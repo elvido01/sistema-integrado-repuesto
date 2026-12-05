@@ -18,17 +18,29 @@
 import { supabase } from '@/lib/customSupabaseClient';
 
 const CAMPOS = 'id, codigo, descripcion, costo, itbis_pct, referencia, suplidor_id, marca_id, modelos_ids';
-const VACIAS = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'PARA', 'CON', 'SIN', 'POR', 'UND', 'UNIDAD', 'PAR', 'JUEGO', 'KIT', 'SET', 'TIPO', 'NEW', 'NUEVO']);
+const VACIAS = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'PARA', 'CON', 'SIN', 'POR', 'UND', 'UNIDAD', 'PAR', 'JUEGO', 'KIT', 'SET', 'TIPO', 'NEW', 'NUEVO',
+  // (05/12/2026) Marcas y relleno que traen casi todas las líneas de un suplidor:
+  // "FAROL ... RHYNO" y "TORNILLO ... RHYNO" no se parecen por decir RHYNO.
+  'RHYNO', 'RHYNOS', 'RHINO', 'RHYN', 'GATO', 'VINI', 'HAO', 'RACING', 'ORIGINAL', 'ORG', 'OEM', 'JGO', 'PCS', 'UNIV']);
+// "(100PCS)", "10PCS": cantidad del paquete, no la pieza.
+const ES_PAQUETE = /^\d+PCS$/;
 
 const sinTildes = (v) => String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 const escRegex = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** "31200-CG200-VI" → "31200CG200VI": la referencia sin espacios ni signos. */
 export const normRef = (v) => sinTildes(v).replace(/[^A-Z0-9]/g, '');
 /** Palabras que distinguen la pieza ("CG-200" = "CG200"), sin las de relleno. */
-export const palabras = (v) => new Set(
-  sinTildes(v).split(/[\s/,()]+/).map((p) => p.replace(/[^A-Z0-9]/g, ''))
-    .filter((p) => p.length >= 3 && !VACIAS.has(p)),
-);
+export const palabras = (v) => {
+  const trozos = sinTildes(v).split(/[\s/,()]+/);
+  // Pegadas ("CG-200" = "CG200") y también sueltas ("MUFFLER-LX200ZH-AI" trae LX200ZH).
+  const todas = [
+    ...trozos.map((p) => p.replace(/[^A-Z0-9]/g, '')),
+    ...trozos.flatMap((p) => p.split(/[^A-Z0-9]+/)),
+  ];
+  return new Set(todas.filter((p) => p.length >= 3 && !VACIAS.has(p) && !ES_PAQUETE.test(p)));
+};
+/** Chasis (VIN de 17): el código solo ya es la unidad; la factura trae el color. */
+const esChasis = (v) => /^[A-HJ-NPR-Z0-9]{17}$/.test(normRef(v));
 /** Palabras en común; una abreviatura cuenta ("RETROV" = "RETROVISOR", "IZQ" = "IZQUIERDO"). */
 export const palabrasEnComun = (a, b) => {
   const B = [...palabras(b)];
@@ -63,10 +75,13 @@ export function elegirProducto(item, suplidorId, candidatos, memoria = null) {
   const unicos = [...new Map((candidatos || []).filter(Boolean).map((p) => [p.id, p])).values()];
   const mismoSup = (p) => !!suplidorId && p.suplidor_id === suplidorId;
   const comun = (p) => palabrasEnComun(desc, `${p.descripcion || ''} ${p.referencia || ''}`);
-  const pareceMismo = (p) => mismoSup(p) || !desc.trim() || comun(p) >= 1;
+  // (05/12/2026) Aun del MISMO suplidor la descripción tiene que parecerse: en
+  // el catálogo de Morla hay códigos de Almonte cruzados (nuestro I-7409 es un
+  // tornillo; el I-7409 de Almonte es un farol). Sin una palabra en común, la
+  // línea queda en rojo con aviso en vez de meter el farol en el tornillo.
+  const pareceMismo = (p) => !desc.trim() || comun(p) >= 1 || esChasis(p.codigo);
 
-  // 1. El MISMO código de la factura. Del mismo suplidor es la misma pieza; de
-  // otro (o sin suplidor) basta una palabra en común.
+  // 1. El MISMO código de la factura, si la descripción se parece.
   const exacto = unicos.find((p) => sinTildes(p.codigo).trim() === code) || null;
   if (exacto && pareceMismo(exacto)) return { producto: exacto, motivo: 'codigo', aviso: null };
   // La IA a veces cruza las columnas Código y Referencia: el código impreso
