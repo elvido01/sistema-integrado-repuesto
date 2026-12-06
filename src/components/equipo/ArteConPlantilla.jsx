@@ -333,6 +333,10 @@ export function ArteConPlantilla({ onUsar = null, abrirCon = null }) {
       const base = textosPlantilla({ descripcion: pieza.descripcion, precio: pieza.precio, telefono: empresa?.telefono, empresa: empresa?.nombre });
       const texto = (x) => (typeof x === 'string' ? x : x?.texto || x?.text || '');
       const { _hoy, ...producto } = pieza;
+      // (06/12/2026) Con la existencia del sistema, como la manda el arte de Hermes
+      // (EncargoArte): sin ella el Paso 3 decía «el sistema dice que hay 0». Solo lectura.
+      const { data: stock } = await supabase.rpc('get_stock_actual', { producto_uuid: pieza.id });
+      producto.existencia = Number(stock || 0);
       onUsar({
         programarPara: programarPara(hoy?.fecha, hoy?.hora),
         producto,

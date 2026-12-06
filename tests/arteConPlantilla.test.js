@@ -119,7 +119,10 @@ describe('la sección nueva no toca el flujo actual', () => {
   const ui = readFileSync(new URL('../src/components/equipo/ArteConPlantilla.jsx', import.meta.url), 'utf8');
   const lib = readFileSync(new URL('../src/lib/arteConPlantilla.js', import.meta.url), 'utf8');
   it('no escribe en la base ni llama a la IA: sin rpc, insert, update, delete ni funciones', () => {
-    expect(ui).not.toMatch(/\.rpc\(|\.insert\(|\.update\(|\.delete\(|\.upsert\(|functions\.invoke|creativo-escena|openai/i);
+    // (06/12) La única RPC es get_stock_actual (STABLE: solo lee la existencia para el Paso 3).
+    expect(ui.match(/\.rpc\(/g) || []).toHaveLength(1);
+    expect(ui).toMatch(/\.rpc\('get_stock_actual', \{ producto_uuid: pieza\.id \}\)/);
+    expect(ui.replace(".rpc('get_stock_actual'", '')).not.toMatch(/\.rpc\(|\.insert\(|\.update\(|\.delete\(|\.upsert\(|functions\.invoke|creativo-escena|openai/i);
   });
   it('(06/12) solo sube el arte donde lo sube el Paso 2 (ai-marketing/promos) y llena el Paso 3', () => {
     expect(ui.match(/\.upload\(/g) || []).toHaveLength(1);
