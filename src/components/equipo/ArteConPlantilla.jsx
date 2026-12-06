@@ -143,7 +143,7 @@ async function paletaDePiezasModelo(tenantId) {
   return { ...paletaDeMuestras(todo), muestras: partes.length };
 }
 
-export function ArteConPlantilla({ onUsar = null }) {
+export function ArteConPlantilla({ onUsar = null, abrirCon = null }) {
   const { empresa, tenantId } = useAuth();
   const [abierto, setAbierto] = useState(false);
   const [deHoy, setDeHoy] = useState([]);
@@ -210,6 +210,16 @@ export function ArteConPlantilla({ onUsar = null }) {
     setEstado({ cargando: false, mensaje: error ? error.message : (data || []).length ? '' : 'No encontré ese código.' });
     setResultados(data || []);
   };
+
+  // (06/12/2026) Desde el Paso 1: «Arte gratis con plantilla» abre esta sección con
+  // la pieza elegida ya cargada (abrirCon = { pieza, en }).
+  const cajaRef = useRef(null);
+  useEffect(() => {
+    if (!abrirCon?.pieza) return;
+    setAbierto(true);
+    escoger(abrirCon.pieza);
+    setTimeout(() => cajaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }, [abrirCon?.en]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const escoger = (p) => {
     setPieza(p);
@@ -358,7 +368,7 @@ export function ArteConPlantilla({ onUsar = null }) {
   const palabrasTitulo = [...new Set(lineas.join(' ').replace(/[¿?¡!.,:;]/g, '').split(' ').filter(Boolean))];
 
   return (
-    <div className="mb-4 rounded-xl border border-emerald-200 bg-white p-4 shadow-sm">
+    <div ref={cajaRef} className="mb-4 scroll-mt-4 rounded-xl border border-emerald-200 bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-800">

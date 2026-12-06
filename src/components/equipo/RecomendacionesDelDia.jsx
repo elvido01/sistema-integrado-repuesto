@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ToastAction } from '@/components/ui/toast';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
-import { Sparkles, RefreshCw, Film, X, EyeOff } from 'lucide-react';
+import { Sparkles, RefreshCw, Film, X, EyeOff, Wand2 } from 'lucide-react';
 import { EncargoArte } from '@/components/equipo/EncargoArte';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { subirClip } from '@/lib/subirClip';
@@ -27,7 +27,7 @@ import { subirClip } from '@/lib/subirClip';
 const MAX = 2;
 const POR_TANDA = 5;
 
-export function RecomendacionesDelDia({ onEncargado, onUsar, trabajos, enfocar, pausarRetomar = false }) {
+export function RecomendacionesDelDia({ onEncargado, onUsar, onArteGratis = null, trabajos, enfocar, pausarRetomar = false }) {
   const { toast } = useToast();
   // >>> LA LISTA ENTERA, DE CINCO EN CINCO <<<
   // Antes se pedían 5 y el botón de refrescar volvía a pedir las mismas 5:
@@ -442,6 +442,16 @@ export function RecomendacionesDelDia({ onEncargado, onUsar, trabajos, enfocar, 
                 {subiendo ? `Subiendo ${subiendo.pct}%…` : clips.length ? 'Otro video' : 'Subir mi video'}
               </button>
             </>
+          )}
+          {/* (06/12/2026) La misma pieza, dibujada gratis con la plantilla (sin IA de
+              imágenes): abre «Arte gratis con plantilla» con ella cargada. No encarga nada. */}
+          {elegidos.length === 1 && onArteGratis && !clips.length && (
+            <button type="button" disabled={enviando}
+              onClick={() => { const p = todas.find((x) => x.id === elegidos[0]); if (p) onArteGratis(p); }}
+              title="Dibuja esta pieza gratis con la plantilla (US$0, sin IA de imágenes)"
+              className="flex h-8 items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50">
+              <Wand2 className="h-3.5 w-3.5" /> Arte gratis con plantilla
+            </button>
           )}
           <Button type="button" size="sm" disabled={enviando || !!subiendo} onClick={encargar}>
             {enviando ? 'Encargando…'

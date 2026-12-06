@@ -276,3 +276,16 @@ describe('título en pregunta (06/12)', () => {
     expect(vaEnColor('', 'BASE', 1)).toBe(false);
   });
 });
+
+describe('botón en el Paso 1 (06/12)', () => {
+  const rec = readFileSync(new URL('../src/components/equipo/RecomendacionesDelDia.jsx', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../src/pages/EquipoIAPage.jsx', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/components/equipo/ArteConPlantilla.jsx', import.meta.url), 'utf8');
+  it('con una pieza elegida, «Arte gratis con plantilla» la manda a la sección (no encarga nada)', () => {
+    expect(rec).toMatch(/elegidos\.length === 1 && onArteGratis/);
+    expect(rec).toMatch(/onArteGratis\(p\)/);
+    expect(page).toMatch(/<ArteConPlantilla onUsar=\{usarEnPublicar\} abrirCon=\{arteGratis\} \/>/);
+    expect(page).toMatch(/onArteGratis=\{\(pieza\) => setArteGratis\(/);
+    expect(ui).toMatch(/escoger\(abrirCon\.pieza\)/);
+  });
+});

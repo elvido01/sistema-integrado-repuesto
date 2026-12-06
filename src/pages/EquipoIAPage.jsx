@@ -276,6 +276,7 @@ const EquipoIAPage = () => {
   const [verVideosAnteriores, setVerVideosAnteriores] = useState(false);
   // La pieza aceptada arriba llena el formulario de publicar de abajo.
   const [prefillPromo, setPrefillPromo] = useState(null);
+  const [arteGratis, setArteGratis] = useState(null); // (06/12) { pieza, en } desde el Paso 1
   const [pestana, setPestana] = useState(() => {
     try {
       const v = localStorage.getItem(CLAVE_PESTANA);
@@ -650,7 +651,7 @@ const EquipoIAPage = () => {
         />
 
         {/* (05/12/2026) Sección nueva y aparte: arte dibujado con código, US$0. No toca lo de arriba. */}
-        <ArteConPlantilla onUsar={usarEnPublicar} />
+        <ArteConPlantilla onUsar={usarEnPublicar} abrirCon={arteGratis} />
 
         {/* ── D · APROBACIONES: solo si hay algo ──────────────────────
             Las promociones del panel se aprueban arriba, en el paso 2. Esta
@@ -805,6 +806,7 @@ const EquipoIAPage = () => {
           pausarRetomar={!!prefillPromo}
           onEncargado={() => cargar(true)}
           onUsar={usarEnPublicar}
+          onArteGratis={(pieza) => setArteGratis({ pieza: { id: pieza.id, codigo: pieza.codigo, descripcion: pieza.descripcion, precio: pieza.precio, imagen_url: pieza.imagen_url }, en: Date.now() })}
         />
 
         <PromocionPublicar prefill={prefillPromo} onLibre={() => setPrefillPromo(null)} />
