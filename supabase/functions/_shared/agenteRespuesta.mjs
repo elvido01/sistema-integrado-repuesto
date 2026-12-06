@@ -22,6 +22,13 @@ export function vistaParaModelo(v) {
     if (k === 'con_existencia' && typeof x === 'number') { out.con_existencia = x > 0 ? 'HAY' : 'AGOTADAS'; continue; }
     out[k] = vistaParaModelo(x);
   }
+  // (06/12/2026) "Las manecillas con los gachos": la búsqueda corrigió gacho → GANCHO,
+  // pero sin la pista de la promoción el agente ofreció la MANECILLA sola. La palabra
+  // corregida es lo que distingue la pieza: se le dice en claro.
+  const corr = Array.isArray(v.corregidas) ? v.corregidas.filter((c) => c?.dijo && c?.es) : [];
+  if (corr.length && Array.isArray(v.piezas)) {
+    out.aviso = corr.map((c) => `El cliente escribió "${c.dijo}" y en el catálogo es ${String(c.es).toUpperCase()}: pide las piezas que dicen ${String(c.es).toUpperCase()}. Ofrece ESAS (no las que no lo dicen) y no le digas que no tienes "${c.dijo}".`).join(' ');
+  }
   return out;
 }
 

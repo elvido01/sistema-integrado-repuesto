@@ -430,3 +430,16 @@ describe('no ofrece con precio piezas que no son la buscada (06/12, mofle → em
     expect(piezaBuscada('mofle ripiao honda')).toBe('mofle');
   });
 });
+
+describe('palabra corregida por la búsqueda (06/12, gachos → GANCHO)', async () => {
+  const { vistaParaModelo } = await import('../supabase/functions/_shared/agenteRespuesta.mjs');
+  it('el modelo recibe un aviso claro de qué piezas ofrecer', () => {
+    const v = vistaParaModelo({ busqueda: 'manecillas gachos', corregidas: [{ dijo: 'gacho', es: 'gancho' }], piezas: [{ descripcion: 'GANCHO BASE MANECILLA/F1', existencia: 3 }] });
+    expect(v.aviso).toMatch(/GANCHO/);
+    expect(v.aviso).toMatch(/"gacho"/);
+    expect(v.piezas[0].disponible).toBe('HAY');
+  });
+  it('sin correcciones no hay aviso', () => {
+    expect(vistaParaModelo({ piezas: [], corregidas: null }).aviso).toBeUndefined();
+  });
+});
