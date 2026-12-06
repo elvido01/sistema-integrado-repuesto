@@ -4,6 +4,7 @@
 import {
   ajustarFuente, cajaPrincipal, distribucionPiezas, encajar, fraccionSemitransparente, mezclar, rellenarContorno, semillas, textoSobre, vaEnColor,
 } from '@/lib/arteConPlantilla';
+import '@fontsource/anton/400.css';
 
 export const FUENTE = (tam, peso = 800) => `${peso} ${tam}px Arial, Helvetica, sans-serif`;
 
@@ -58,7 +59,15 @@ export async function cargarImagen(url, quitarFondo, cacheRef) {
 // ── Estilo «Como tus piezas» (06/12/2026) ──────────────────────────────────
 // Letra condensada y gruesa en itálica, como la de las piezas modelo. Impact viene
 // en Windows y Mac; si no está, cae en Arial Black.
-const GRUESA = (tam) => `${tam}px Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif`;
+// (06/12/2026) Anton (la letra de los artes de Hermes) viene con la app; si no
+// carga, cae en Impact como antes.
+const GRUESA = (tam) => `${tam}px Anton, Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif`;
+
+/** Espera a que Anton esté lista (el canvas no la espera solo). Nunca falla. */
+export function cargarLetra() {
+  if (typeof document === 'undefined' || !document.fonts?.load) return Promise.resolve(false);
+  return document.fonts.load('64px Anton', '¿TE SIRVE ÑÁ$0123456789').then((f) => f.length > 0).catch(() => false);
+}
 const INCLINA = -0.16;
 
 /** Texto inclinado (itálica) centrado en x. pinta(ctx) pone relleno/borde. */

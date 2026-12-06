@@ -6,7 +6,7 @@ import {
   FORMATOS, PALETAS, ESTILO_PIEZAS_BASE, ajustarFuente, comoPaletaPiezas, distribucion, encajar,
   LIMITE_SOLIDO, nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, programarPara, textoSobre, textosPlantilla, tituloSugerido, tituloPregunta, vaEnColor, ACENTO_RENGLON2,
 } from '@/lib/arteConPlantilla';
-import { FUENTE, cargarImagen, dibujarPiezas } from './dibujoPiezas';
+import { FUENTE, cargarImagen, cargarLetra, dibujarPiezas } from './dibujoPiezas';
 
 // ARTE GRATIS CON PLANTILLA (05/12/2026) · Sección NUEVA, aparte del flujo de Hermes.
 // Dibuja la pieza en el navegador con código: foto real (con el fondo quitado aquí
@@ -165,8 +165,11 @@ export function ArteConPlantilla({ onUsar = null }) {
   const [imgs, setImgs] = useState({ producto: null, logo: null });
   const [solido, setSolido] = useState(null); // null = lo decide la medición; true/false = a mano
   const [estado, setEstado] = useState({ cargando: false, mensaje: '' });
+  const [letraLista, setLetraLista] = useState(false); // Anton cargada → se repinta
   const canvasRef = useRef(null);
   const cache = useRef(new Map());
+
+  useEffect(() => { let vivo = true; cargarLetra().then(() => { if (vivo) setLetraLista(true); }); return () => { vivo = false; }; }, []);
 
   // Colores de las piezas modelo (solo lectura; una vez por apertura).
   useEffect(() => {
@@ -282,7 +285,7 @@ export function ArteConPlantilla({ onUsar = null }) {
     } else {
       dibujar(cv.getContext('2d'), { ...comun, fondo: paleta.fondo, colorAcento: paleta.acento });
     }
-  }, [pieza, estilo, sello, colorPiezas, paletaPiezas, fotoProducto, lineas.join('|'), acento, subtitulo, listaBullets.join('|'), paleta, imgs, empresa?.telefono, empresa?.nombre]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [letraLista, pieza, estilo, sello, colorPiezas, paletaPiezas, fotoProducto, lineas.join('|'), acento, subtitulo, listaBullets.join('|'), paleta, imgs, empresa?.telefono, empresa?.nombre]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pintar = useCallback(() => pintarEn(canvasRef.current, formato), [pintarEn, formato]);
 
