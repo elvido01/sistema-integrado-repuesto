@@ -147,3 +147,103 @@ export function estadoSaldoOpenAI(trabajos = []) {
   }
   return { sinCredito: false, desde: null, trabajo: null };
 }
+
+// ---------------------------------------------------------------------
+// (06/12/2026) Estilo «Como tus piezas»: el de las piezas modelo del
+// Comercial-Creativo (fondo oscuro con brillo al centro, rayos de luz, podio,
+// título grueso en itálica con una palabra en color, cinta «YA DISPONIBLE» y
+// pie con el teléfono). Los colores se sacan de las piezas modelo de la empresa.
+// ---------------------------------------------------------------------
+export const ESTILO_PIEZAS_BASE = { nombre: 'De tus piezas', fondo: '#061238', brillo: '#1D4ED8', acento: '#FF8A00' };
+
+const hexDe = (r, g, b) => `#${[r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+const rgbDe = (hex) => { const n = parseInt(String(hex).replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+
+/** Mezcla dos colores: t=0 → a, t=1 → b. */
+export function mezclar(a, b, t) {
+  const x = rgbDe(a), y = rgbDe(b);
+  return hexDe(...x.map((v, i) => v + (y[i] - v) * t));
+}
+
+function hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s, l };
+}
+const distHue = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+/**
+ * Paleta de las piezas modelo a partir de sus píxeles (RGBA plano, varias fotos
+ * juntas). fondo = el oscuro con color que más se repite; brillo = ese mismo tono
+ * más claro; acento = el color vivo más repetido de OTRO tono (el naranja/amarillo
+ * de los títulos). Si no hay de dónde sacar, la base.
+ */
+export function paletaDeMuestras(rgba) {
+  const n = Math.floor((rgba?.length || 0) / 4);
+  if (!n) return { ...ESTILO_PIEZAS_BASE };
+  const cubos = (filtro) => {
+    const m = new Map();
+    for (let i = 0; i < n; i++) {
+      const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2], a = rgba[i * 4 + 3];
+      if (a < 200) continue;
+      const c = hsl(r, g, b);
+      if (!filtro(c)) continue;
+      const k = Math.floor(c.h / 20);
+      const v = m.get(k) || { n: 0, r: 0, g: 0, b: 0, h: 0 };
+      v.n++; v.r += r; v.g += g; v.b += b; v.h += c.h;
+      m.set(k, v);
+    }
+    let mejor = null;
+    for (const v of m.values()) if (!mejor || v.n > mejor.n) mejor = v;
+    return mejor && mejor.n >= n * 0.02 ? { hex: hexDe(mejor.r / mejor.n, mejor.g / mejor.n, mejor.b / mejor.n), h: mejor.h / mejor.n } : null;
+  };
+  const oscuro = cubos((c) => c.l < 0.28 && c.l > 0.04 && c.s > 0.35);
+  if (!oscuro) return { ...ESTILO_PIEZAS_BASE };
+  const vivo = cubos((c) => c.s > 0.6 && c.l > 0.42 && c.l < 0.72 && distHue(c.h, oscuro.h) > 60);
+  const fondo = mezclar(oscuro.hex, '#000000', 0.25);
+  // El brillo del centro: el mismo tono del fondo, claro y vivo (como el resplandor de las piezas).
+  return { nombre: 'De tus piezas', fondo, brillo: hexDeHsl(oscuro.h, 0.8, 0.42), acento: vivo ? vivo.hex : ESTILO_PIEZAS_BASE.acento };
+}
+
+function hexDeHsl(h, s, l) {
+  const k = (n) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return hexDe(f(0) * 255, f(8) * 255, f(4) * 255);
+}
+
+/** Las paletas sencillas también sirven en el estilo de las piezas (brillo = fondo aclarado). */
+export const comoPaletaPiezas = (p) => ({ nombre: p.nombre, fondo: p.fondo, brillo: mezclar(p.fondo, '#FFFFFF', 0.3), acento: p.acento });
+
+/**
+ * Dónde va cada cosa en el estilo de las piezas: logo grande arriba, título,
+ * subtítulo, producto sobre el podio (lo más grande), precio, cinta y pie.
+ */
+export function distribucionPiezas(formato = 'post', { bullets = 0 } = {}) {
+  const f = FORMATOS[formato] || FORMATOS.post;
+  const W = f.ancho, H = f.alto, m = Math.round(W * 0.06);
+  const hi = formato === 'historia';
+  const alto = (p) => Math.round(H * p);
+  const logo = { x: m, y: alto(0.022), w: W - 2 * m, h: alto(hi ? 0.085 : 0.125) };
+  const titulo = { x: m, y: logo.y + logo.h + alto(0.01), w: W - 2 * m, h: alto(hi ? 0.15 : 0.17) };
+  const subtitulo = { x: m, y: titulo.y + titulo.h + alto(0.004), w: W - 2 * m, h: alto(hi ? 0.03 : 0.04) };
+  const pie = { x: 0, y: H - alto(hi ? 0.055 : 0.075), w: W, h: alto(hi ? 0.055 : 0.075) };
+  const cinta = { x: Math.round(W * 0.2), y: pie.y - alto(hi ? 0.05 : 0.065) - alto(0.012), w: Math.round(W * 0.6), h: alto(hi ? 0.05 : 0.065) };
+  const precio = { x: m, y: cinta.y - alto(hi ? 0.075 : 0.09) - alto(0.006), w: W - 2 * m, h: alto(hi ? 0.075 : 0.09) };
+  const listaAlto = hi && bullets > 0 ? alto(0.032) * bullets + alto(0.01) : 0;
+  const lista = { x: m, y: precio.y - listaAlto - alto(0.008), w: W - 2 * m, h: listaAlto };
+  const yProd = subtitulo.y + subtitulo.h + alto(0.012);
+  const finProd = (listaAlto ? lista.y : precio.y) - alto(0.01);
+  const producto = { x: m, y: yProd, w: W - 2 * m, h: finProd - yProd };
+  return { ancho: W, alto: H, margen: m, logo, titulo, subtitulo, producto, lista, precio, cinta, pie };
+}
+
+/** Números «al azar» fijos (luces del fondo): el dibujo no cambia en cada repintado. */
+export function semillas(cantidad, semilla = 7) {
+  let s = semilla >>> 0;
+  return Array.from({ length: cantidad }, () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; });
+}

@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  FORMATOS, ajustarFuente, cajaVisible, distribucion, encajar, estadoSaldoOpenAI, nombreArchivo, partirEnLineas, precioTexto, textoSobre, tituloSugerido,
+  FORMATOS, ESTILO_PIEZAS_BASE, ajustarFuente, cajaVisible, distribucion, distribucionPiezas, encajar, estadoSaldoOpenAI, mezclar, nombreArchivo, paletaDeMuestras,
+  partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido,
 } from '../src/lib/arteConPlantilla.js';
 
 describe('título', () => {
@@ -123,4 +124,34 @@ describe('la sección nueva no toca el flujo actual', () => {
   it('la lógica pura no importa nada', () => {
     expect(lib).not.toMatch(/^\s*import\b/m);
   });
+});
+
+describe('estilo «Como tus piezas» (06/12)', () => {
+  const pix = (lista) => { const d = []; for (const [hex, n] of lista) { const v = parseInt(hex.slice(1), 16); for (let i = 0; i < n; i++) d.push((v >> 16) & 255, (v >> 8) & 255, v & 255, 255); } return new Uint8ClampedArray(d); };
+  it('saca fondo azul oscuro y acento naranja de piezas como las de Morla', () => {
+    const p = paletaDeMuestras(pix([['#0A1A5C', 500], ['#1E3FA8', 200], ['#FF8A00', 120], ['#FFFFFF', 150]]));
+    const hue = (hex) => { const v = parseInt(hex.slice(1), 16), r = v >> 16, g = (v >> 8) & 255, b = v & 255; return { r, g, b }; };
+    const f = hue(p.fondo), a = hue(p.acento), br = hue(p.brillo);
+    expect(f.b).toBeGreaterThan(f.r); expect(f.b + f.g + f.r).toBeLessThan(200); // azul y oscuro
+    expect(a.r).toBeGreaterThan(200); expect(a.b).toBeLessThan(60); // naranja
+    expect(br.b).toBeGreaterThan(br.r); expect(br.b).toBeGreaterThan(f.b); // brillo azul más claro que el fondo
+  });
+  it('sin piezas o sin un oscuro con color → colores de la casa', () => {
+    expect(paletaDeMuestras(new Uint8ClampedArray())).toEqual(ESTILO_PIEZAS_BASE);
+    expect(paletaDeMuestras(pix([['#FFFFFF', 100], ['#808080', 100]]))).toEqual(ESTILO_PIEZAS_BASE);
+  });
+  it('mezclar y semillas fijas', () => {
+    expect(mezclar('#000000', '#FFFFFF', 0.5)).toBe('#808080');
+    expect(semillas(3, 5)).toEqual(semillas(3, 5));
+  });
+  for (const formato of Object.keys(FORMATOS)) {
+    it(`${formato}: logo, título, producto, precio, cinta y pie en orden; producto lo más grande`, () => {
+      const L = distribucionPiezas(formato, { bullets: 3 });
+      const orden = [L.logo, L.titulo, L.subtitulo, L.producto, L.precio, L.cinta, L.pie];
+      for (let i = 1; i < orden.length; i++) expect(orden[i].y).toBeGreaterThanOrEqual(orden[i - 1].y + orden[i - 1].h);
+      expect(L.pie.y + L.pie.h).toBe(L.alto);
+      const area = (c) => c.w * c.h;
+      for (const c of [L.logo, L.titulo, L.precio, L.cinta, L.pie]) expect(area(L.producto)).toBeGreaterThan(area(c));
+    });
+  }
 });

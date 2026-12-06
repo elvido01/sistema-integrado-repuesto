@@ -3,7 +3,8 @@ import { Download, Loader2, Palette, Search, Wand2 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import {
-  FORMATOS, PALETAS, ajustarFuente, cajaVisible, distribucion, encajar, nombreArchivo, partirEnLineas, precioTexto, textoSobre, tituloSugerido,
+  FORMATOS, PALETAS, ESTILO_PIEZAS_BASE, ajustarFuente, cajaVisible, comoPaletaPiezas, distribucion, distribucionPiezas, encajar, mezclar,
+  nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido,
 } from '@/lib/arteConPlantilla';
 
 // ARTE GRATIS CON PLANTILLA (05/12/2026) · Sección NUEVA, aparte del flujo de Hermes.
@@ -135,14 +136,274 @@ function dibujar(ctx, d) {
   ctx.fillText(tel, L.ancho / 2, L.telefono.y + L.telefono.h / 2);
 }
 
+// ── Estilo «Como tus piezas» (06/12/2026) ──────────────────────────────────
+// Letra condensada y gruesa en itálica, como la de las piezas modelo. Impact viene
+// en Windows y Mac; si no está, cae en Arial Black.
+const GRUESA = (tam) => `${tam}px Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif`;
+const INCLINA = -0.16;
+
+/** Texto inclinado (itálica) centrado en x. pinta(ctx) pone relleno/borde. */
+function textoInclinado(ctx, texto, x, y, tam, pinta) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.transform(1, 0, INCLINA, 1, 0, 0);
+  ctx.font = GRUESA(tam);
+  pinta(ctx, texto, tam);
+  ctx.restore();
+}
+
+function degradadoAcento(ctx, acento, tam) {
+  const g = ctx.createLinearGradient(0, -tam / 2, 0, tam / 2);
+  g.addColorStop(0, mezclar(acento, '#FFFFFF', 0.45));
+  g.addColorStop(0.55, acento);
+  g.addColorStop(1, mezclar(acento, '#000000', 0.2));
+  return g;
+}
+
+function dibujarPiezas(ctx, d) {
+  const L = distribucionPiezas(d.formato, { bullets: d.formato === 'historia' ? d.bullets.length : 0 });
+  const W = L.ancho, H = L.alto;
+  const oscuro = mezclar(d.fondo, '#000000', 0.55);
+  const medirG = (t, tam) => { ctx.font = GRUESA(tam); return ctx.measureText(t).width * 1.06; };
+  ctx.clearRect(0, 0, W, H);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Fondo: oscuro con un brillo grande detrás del producto.
+  ctx.fillStyle = d.fondo;
+  ctx.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = L.producto.y + L.producto.h * 0.45;
+  let g = ctx.createRadialGradient(cx, cy, 0, cx, cy, H * 0.62);
+  g.addColorStop(0, d.brillo);
+  g.addColorStop(0.45, mezclar(d.brillo, d.fondo, 0.6));
+  g.addColorStop(1, oscuro);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // Rayos de luz diagonales y puntitos (fijos: semillas).
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const r = semillas(40, 11);
+  for (let i = 0; i < 7; i++) {
+    const x0 = r[i] * W * 1.4 - W * 0.2, ancho = 4 + r[i + 7] * 26;
+    const lg = ctx.createLinearGradient(x0, 0, x0 + H * 0.5, H);
+    const col = i % 3 === 0 ? d.colorAcento : mezclar(d.brillo, '#FFFFFF', 0.5);
+    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(0.5, col); lg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.10 + r[i + 14] * 0.12;
+    ctx.strokeStyle = lg;
+    ctx.lineWidth = ancho;
+    ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + H * 0.5, H); ctx.stroke();
+  }
+  for (let i = 0; i < 18; i++) {
+    ctx.globalAlpha = 0.15 + r[(i + 21) % 40] * 0.35;
+    ctx.fillStyle = i % 4 === 0 ? d.colorAcento : '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(r[i] * W, r[(i + 5) % 40] * H, 2 + r[(i + 9) % 40] * 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Logo grande arriba (o el nombre).
+  if (d.logo) {
+    const rr = encajar(d.logo.width, d.logo.height, L.logo);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 24;
+    ctx.drawImage(d.logo, rr.x, rr.y, rr.w, rr.h);
+    ctx.restore();
+  } else if (d.empresa) {
+    const tam = ajustarFuente(medirG, d.empresa, L.logo.w, L.logo.h * 0.6);
+    textoInclinado(ctx, d.empresa, W / 2, L.logo.y + L.logo.h / 2, tam, (c, t) => { c.fillStyle = '#FFFFFF'; c.fillText(t, 0, 0); });
+  }
+
+  // Título: blanco, una palabra en el color de acento, borde oscuro y sombra.
+  const lineas = d.titulo.filter(Boolean);
+  if (lineas.length) {
+    const tamMax = Math.floor((L.titulo.h / lineas.length) * 0.98);
+    const tam = Math.min(...lineas.map((l) => ajustarFuente(medirG, l, L.titulo.w, tamMax)));
+    const alto = tam * 0.98;
+    const y0 = L.titulo.y + (L.titulo.h - alto * lineas.length) / 2 + alto / 2;
+    lineas.forEach((linea, i) => {
+      ctx.font = GRUESA(tam);
+      const palabras = linea.split(' ');
+      const esp = ctx.measureText(' ').width;
+      const anchos = palabras.map((p) => ctx.measureText(p).width);
+      const total = anchos.reduce((s, a) => s + a, 0) + esp * (palabras.length - 1);
+      let x = W / 2 - total / 2;
+      palabras.forEach((p, j) => {
+        const enColor = d.acento && p.toUpperCase() === d.acento.toUpperCase();
+        textoInclinado(ctx, p, x + anchos[j] / 2, y0 + i * alto, tam, (c, t, tm) => {
+          c.lineJoin = 'round';
+          c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = tm * 0.12; c.shadowOffsetY = tm * 0.05;
+          c.strokeStyle = oscuro; c.lineWidth = tm * 0.1; c.strokeText(t, 0, 0);
+          c.shadowColor = 'transparent';
+          c.fillStyle = enColor ? degradadoAcento(c, d.colorAcento, tm) : '#FFFFFF';
+          c.fillText(t, 0, 0);
+        });
+        x += anchos[j] + esp;
+      });
+    });
+  }
+
+  // Subtítulo (la marca) entre dos rayitas del color de acento.
+  if (d.subtitulo) {
+    const tam = Math.floor(L.subtitulo.h * 0.75);
+    ctx.font = FUENTE(tam, 800);
+    const w = ctx.measureText(d.subtitulo).width;
+    const y = L.subtitulo.y + L.subtitulo.h / 2;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(d.subtitulo, W / 2, y);
+    ctx.fillStyle = d.colorAcento;
+    const largo = Math.min(W * 0.12, (L.subtitulo.w - w) / 2 - tam);
+    if (largo > 10) {
+      ctx.fillRect(W / 2 - w / 2 - tam * 0.5 - largo, y - 3, largo, 6);
+      ctx.fillRect(W / 2 + w / 2 + tam * 0.5, y - 3, largo, 6);
+    }
+  }
+
+  // Podio + producto encima.
+  const cajaProd = { ...L.producto, h: L.producto.h * 0.9 };
+  const rp = d.producto ? encajar(d.producto.width, d.producto.height, cajaProd) : null;
+  const baseY = rp ? rp.y + rp.h : L.producto.y + L.producto.h * 0.9;
+  const podW = Math.max(W * 0.5, Math.min(W * 0.8, (rp?.w || W * 0.5) * 1.25));
+  const podH = podW * 0.14, podAlto = Math.min(L.producto.y + L.producto.h - baseY, podH * 0.9);
+  ctx.save();
+  // cuerpo del podio
+  g = ctx.createLinearGradient(0, baseY, 0, baseY + podAlto + podH / 2);
+  g.addColorStop(0, mezclar(d.fondo, '#FFFFFF', 0.12)); g.addColorStop(1, oscuro);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY + podAlto, podW / 2, podH / 2, 0, 0, Math.PI);
+  ctx.lineTo(cx - podW / 2, baseY);
+  ctx.ellipse(cx, baseY, podW / 2, podH / 2, 0, Math.PI, 0, true);
+  ctx.closePath();
+  ctx.fill();
+  // tapa con borde de luz
+  ctx.shadowColor = d.colorAcento; ctx.shadowBlur = 30;
+  ctx.strokeStyle = mezclar(d.colorAcento, '#FFFFFF', 0.2); ctx.lineWidth = 5;
+  g = ctx.createRadialGradient(cx, baseY, 0, cx, baseY, podW / 2);
+  g.addColorStop(0, mezclar(d.brillo, '#FFFFFF', 0.25)); g.addColorStop(1, mezclar(d.fondo, '#FFFFFF', 0.05));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(cx, baseY, podW / 2, podH / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  if (d.producto && rp) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+    ctx.drawImage(d.producto, rp.x, rp.y, rp.w, rp.h);
+    ctx.restore();
+  }
+
+  // Ventajas (solo historia).
+  if (d.formato === 'historia' && d.bullets.length) {
+    const alto = L.lista.h / d.bullets.length;
+    ctx.textAlign = 'left';
+    d.bullets.forEach((b, i) => {
+      const y = L.lista.y + alto * i + alto / 2;
+      const x = L.lista.x + L.lista.w * 0.16;
+      ctx.fillStyle = d.colorAcento;
+      ctx.beginPath(); ctx.arc(x, y, alto * 0.32, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = textoSobre(d.colorAcento);
+      ctx.font = FUENTE(Math.floor(alto * 0.42), 900);
+      ctx.textAlign = 'center'; ctx.fillText('✓', x, y);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = FUENTE(Math.floor(alto * 0.5), 800);
+      ctx.fillText(b.toUpperCase(), x + alto * 0.6, y);
+    });
+    ctx.textAlign = 'center';
+  }
+
+  // Precio de catálogo.
+  if (d.precio) {
+    const tam = ajustarFuente(medirG, d.precio, L.precio.w * 0.9, Math.floor(L.precio.h * 0.95));
+    textoInclinado(ctx, d.precio, W / 2, L.precio.y + L.precio.h / 2, tam, (c, t, tm) => {
+      c.lineJoin = 'round';
+      c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = tm * 0.15;
+      c.strokeStyle = oscuro; c.lineWidth = tm * 0.1; c.strokeText(t, 0, 0);
+      c.shadowColor = 'transparent';
+      c.fillStyle = '#FFFFFF'; c.fillText(t, 0, 0);
+    });
+  }
+
+  // Cinta «YA DISPONIBLE» (paralelogramo del color de acento).
+  if (d.sello) {
+    const c = L.cinta, sesgo = c.h * 0.35;
+    ctx.save();
+    ctx.shadowColor = d.colorAcento; ctx.shadowBlur = 28;
+    ctx.translate(0, c.y + c.h / 2);
+    ctx.fillStyle = (() => { const lg = ctx.createLinearGradient(0, -c.h / 2, 0, c.h / 2); lg.addColorStop(0, mezclar(d.colorAcento, '#FFFFFF', 0.35)); lg.addColorStop(1, d.colorAcento); return lg; })();
+    ctx.beginPath();
+    ctx.moveTo(c.x + sesgo, -c.h / 2); ctx.lineTo(c.x + c.w + sesgo, -c.h / 2);
+    ctx.lineTo(c.x + c.w - sesgo, c.h / 2); ctx.lineTo(c.x - sesgo, c.h / 2);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    const tam = ajustarFuente(medirG, d.sello, c.w * 0.82, Math.floor(c.h * 0.78));
+    textoInclinado(ctx, d.sello, W / 2, c.y + c.h / 2, tam, (cc, t) => { cc.fillStyle = textoSobre(d.colorAcento) === '#FFFFFF' ? '#FFFFFF' : oscuro; cc.fillText(t, 0, 0); });
+  }
+
+  // Pie: franja oscura con el teléfono.
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(L.pie.x, L.pie.y, L.pie.w, L.pie.h);
+  ctx.fillStyle = d.colorAcento;
+  ctx.fillRect(L.pie.x, L.pie.y, L.pie.w, 4);
+  const tel = d.telefono || 'Falta el teléfono en Perfil de Empresa';
+  const tamTel = ajustarFuente((t, tm) => { ctx.font = FUENTE(tm, 800); return ctx.measureText(t).width; }, tel, L.pie.w * 0.7, Math.floor(L.pie.h * 0.5));
+  ctx.font = FUENTE(tamTel, 800);
+  const wTel = ctx.measureText(tel).width, rad = tamTel * 0.62;
+  const xIni = W / 2 - (wTel + rad * 2 + tamTel * 0.5) / 2;
+  const yPie = L.pie.y + L.pie.h / 2 + 2;
+  ctx.fillStyle = d.colorAcento;
+  ctx.beginPath(); ctx.arc(xIni + rad, yPie, rad, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = textoSobre(d.colorAcento);
+  ctx.font = FUENTE(Math.floor(rad * 1.1), 900);
+  ctx.fillText('☎', xIni + rad, yPie);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = FUENTE(tamTel, 800);
+  ctx.textAlign = 'left';
+  ctx.fillText(tel, xIni + rad * 2 + tamTel * 0.5, yPie);
+  ctx.textAlign = 'center';
+}
+
+/** Píxeles de las piezas modelo (achicadas) para sacar su paleta. Solo lectura. */
+async function paletaDePiezasModelo(tenantId) {
+  if (!tenantId) return null;
+  const { data, error } = await supabase.storage.from('equipo-estilo').list(tenantId, { limit: 50, sortBy: { column: 'name', order: 'asc' } });
+  if (error) return null;
+  const rutas = (data || []).filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name)).slice(0, 8).map((f) => `${tenantId}/${f.name}`);
+  if (!rutas.length) return null;
+  const { data: firmadas } = await supabase.storage.from('equipo-estilo').createSignedUrls(rutas, 600);
+  const cv = document.createElement('canvas');
+  cv.width = 40; cv.height = 50;
+  const c = cv.getContext('2d', { willReadFrequently: true });
+  const partes = [];
+  for (const f of firmadas || []) {
+    if (!f?.signedUrl) continue;
+    try {
+      const r = await fetch(f.signedUrl);
+      if (!r.ok) continue;
+      const img = await createImageBitmap(await r.blob());
+      c.clearRect(0, 0, 40, 50);
+      c.drawImage(img, 0, 0, 40, 50);
+      partes.push(c.getImageData(0, 0, 40, 50).data);
+    } catch { /* una que no baje no importa */ }
+  }
+  if (!partes.length) return null;
+  const todo = new Uint8ClampedArray(partes.reduce((s, p) => s + p.length, 0));
+  let o = 0;
+  for (const p of partes) { todo.set(p, o); o += p.length; }
+  return { ...paletaDeMuestras(todo), muestras: partes.length };
+}
+
 export function ArteConPlantilla() {
-  const { empresa } = useAuth();
+  const { empresa, tenantId } = useAuth();
   const [abierto, setAbierto] = useState(false);
   const [deHoy, setDeHoy] = useState([]);
   const [codigo, setCodigo] = useState('');
   const [resultados, setResultados] = useState([]);
   const [pieza, setPieza] = useState(null);
-  const [formato, setFormato] = useState('historia');
+  const [estilo, setEstilo] = useState('piezas'); // 'piezas' (como tus piezas modelo) | 'sencillo'
+  const [formato, setFormato] = useState('post');
+  const [sello, setSello] = useState('YA DISPONIBLE');
+  const [paletaPiezas, setPaletaPiezas] = useState(null); // sacada de las piezas modelo
+  const [colorPiezas, setColorPiezas] = useState('De tus piezas');
   const [titulo, setTitulo] = useState('');
   const [acento, setAcento] = useState('');
   const [subtitulo, setSubtitulo] = useState('');
@@ -153,6 +414,15 @@ export function ArteConPlantilla() {
   const [estado, setEstado] = useState({ cargando: false, mensaje: '' });
   const canvasRef = useRef(null);
   const cache = useRef(new Map());
+
+  // Colores de las piezas modelo (solo lectura; una vez por apertura).
+  useEffect(() => {
+    if (!abierto || paletaPiezas) return;
+    let vivo = true;
+    paletaDePiezasModelo(tenantId).then((p) => { if (vivo) setPaletaPiezas(p || { ...ESTILO_PIEZAS_BASE, muestras: 0 }); })
+      .catch(() => { if (vivo) setPaletaPiezas({ ...ESTILO_PIEZAS_BASE, muestras: 0 }); });
+    return () => { vivo = false; };
+  }, [abierto, tenantId, paletaPiezas]);
 
   // Las 3 de hoy, para no tener que buscarlas (solo lectura).
   useEffect(() => {
@@ -215,18 +485,25 @@ export function ArteConPlantilla() {
     : partirEnLineas(titulo);
   const listaBullets = bullets.split('\n').map((b) => b.trim()).filter(Boolean).slice(0, 3);
 
+  const coloresPiezas = [paletaPiezas || ESTILO_PIEZAS_BASE, ...PALETAS.map(comoPaletaPiezas)];
+
   const pintar = useCallback(() => {
     const cv = canvasRef.current;
     if (!cv || !pieza) return;
     const f = FORMATOS[formato];
     cv.width = f.ancho;
     cv.height = f.alto;
-    dibujar(cv.getContext('2d'), {
-      formato, titulo: lineas, acento, subtitulo: subtitulo.trim(), bullets: listaBullets,
-      fondo: paleta.fondo, colorAcento: paleta.acento, precio: precioTexto(pieza.precio),
+    const comun = {
+      formato, titulo: lineas, acento, subtitulo: subtitulo.trim(), bullets: listaBullets, precio: precioTexto(pieza.precio),
       producto: imgs.producto, logo: imgs.logo, telefono: empresa?.telefono || '', empresa: empresa?.nombre || '',
-    });
-  }, [pieza, formato, lineas.join('|'), acento, subtitulo, listaBullets.join('|'), paleta, imgs, empresa?.telefono, empresa?.nombre]); // eslint-disable-line react-hooks/exhaustive-deps
+    };
+    if (estilo === 'piezas') {
+      const p = coloresPiezas.find((x) => x.nombre === colorPiezas) || coloresPiezas[0];
+      dibujarPiezas(cv.getContext('2d'), { ...comun, fondo: p.fondo, brillo: p.brillo, colorAcento: p.acento, sello: sello.trim() });
+    } else {
+      dibujar(cv.getContext('2d'), { ...comun, fondo: paleta.fondo, colorAcento: paleta.acento });
+    }
+  }, [pieza, formato, estilo, sello, colorPiezas, paletaPiezas, lineas.join('|'), acento, subtitulo, listaBullets.join('|'), paleta, imgs, empresa?.telefono, empresa?.nombre]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { pintar(); }, [pintar]);
 
@@ -327,6 +604,26 @@ export function ArteConPlantilla() {
                   </label>
                 )}
                 <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-semibold text-slate-600">Estilo</span>
+                  {[['piezas', 'Como tus piezas'], ['sencillo', 'Sencillo']].map(([k, t]) => (
+                    <button key={k} type="button" onClick={() => setEstilo(k)}
+                      className={`rounded-md border px-2 py-1 ${estilo === k ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-300'}`}>{t}</button>
+                  ))}
+                  {estilo === 'piezas' && (
+                    <span className="text-slate-400">
+                      {paletaPiezas == null ? 'leyendo los colores de tus piezas modelo…'
+                        : paletaPiezas.muestras ? `colores sacados de ${paletaPiezas.muestras} pieza(s) modelo` : 'sin piezas modelo: colores de la casa'}
+                    </span>
+                  )}
+                </div>
+                {estilo === 'piezas' && (
+                  <label className="block">
+                    <span className="font-semibold text-slate-600">Cinta de abajo</span>
+                    <input value={sello} onChange={(e) => setSello(e.target.value.toUpperCase())} placeholder="YA DISPONIBLE (vacío = sin cinta)"
+                      className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1 sm:w-64" />
+                  </label>
+                )}
+                <div className="flex flex-wrap items-center gap-3">
                   <span className="font-semibold text-slate-600">3 · Formato</span>
                   {Object.entries(FORMATOS).map(([k, f]) => (
                     <button key={k} type="button" onClick={() => setFormato(k)}
@@ -335,13 +632,17 @@ export function ArteConPlantilla() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="flex items-center gap-1 font-semibold text-slate-600"><Palette className="h-3 w-3" /> Colores</span>
-                  {PALETAS.map((p) => (
-                    <button key={p.nombre} type="button" onClick={() => setPaleta(p)} title={p.nombre}
-                      className={`flex h-7 w-12 overflow-hidden rounded-md border-2 ${paleta.nombre === p.nombre ? 'border-emerald-500' : 'border-slate-200'}`}>
-                      <span className="h-full w-2/3" style={{ background: p.fondo }} />
-                      <span className="h-full w-1/3" style={{ background: p.acento }} />
-                    </button>
-                  ))}
+                  {(estilo === 'piezas' ? coloresPiezas : PALETAS).map((p) => {
+                    const activo = estilo === 'piezas' ? colorPiezas === p.nombre : paleta.nombre === p.nombre;
+                    return (
+                      <button key={p.nombre} type="button" title={p.nombre}
+                        onClick={() => (estilo === 'piezas' ? setColorPiezas(p.nombre) : setPaleta(p))}
+                        className={`flex h-7 w-12 overflow-hidden rounded-md border-2 ${activo ? 'border-emerald-500' : 'border-slate-200'}`}>
+                        <span className="h-full w-2/3" style={{ background: p.brillo ? `radial-gradient(circle, ${p.brillo}, ${p.fondo})` : p.fondo }} />
+                        <span className="h-full w-1/3" style={{ background: p.acento }} />
+                      </button>
+                    );
+                  })}
                   <label className="ml-2 flex items-center gap-1">
                     <input type="checkbox" checked={quitarFondo} onChange={(e) => setQuitarFondo(e.target.checked)} /> Quitar el fondo de la foto
                   </label>
