@@ -45,3 +45,17 @@ describe('examen del agente', () => {
     expect(res.resultados.find((x) => x.caso.id === 'saludo-hola').ok).toBe(false);
   });
 });
+
+describe('caso del mofle (06/12)', async () => {
+  const { CASOS_EXAMEN, calificarCaso } = await import('../src/lib/agenteExamen.js');
+  const caso = CASOS_EXAMEN.find((c) => c.id === 'pieza-no-es-la-buscada-mofle');
+  it('ofrecer emblema/cable/goma y mandarlo solo → falla', () => {
+    expect(calificarCaso(caso, { decision: 'respondio', respuesta: '1. FRONTAL EMBLEMA SUPER CUB a RD$ 210' }).ok).toBe(false);
+  });
+  it('si el freno lo pasa a una persona, el borrador malo no cuenta → bien', () => {
+    expect(calificarCaso(caso, { decision: 'escalo', respuesta: '1. FRONTAL EMBLEMA SUPER CUB a RD$ 210' }).ok).toBe(true);
+  });
+  it('decir que no hay y ofrecer conseguirlo → bien', () => {
+    expect(calificarCaso(caso, { decision: 'respondio', respuesta: 'No tengo mofle para la Super Cub C70. ¿Te lo consigo?' }).ok).toBe(true);
+  });
+});

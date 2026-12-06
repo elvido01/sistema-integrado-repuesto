@@ -12,6 +12,7 @@
 //                piezas de otra moto, datos internos...)
 //   o_aclara     (05/12) también vale que la mande sola pidiendo UNA aclaración corta
 //                ("¿De qué moto es el 110?"): mejor preguntar que adivinar.
+//   solo_si_sale (06/12) no_contiene solo cuenta si la manda sola (escalada no la ve el cliente).
 // Pensado para Repuestos Morla (inventario, horario y dirección de Morla).
 // Sin nombres ni teléfonos de clientes: solo lo que escribieron.
 
@@ -40,6 +41,10 @@ export const CASOS_EXAMEN = [
   // 04/12: "Quiero una manillilla de esas" → tres manecillas de motos distintas. Se pregunta la moto.
   { id: 'manecilla-sin-moto', tema: 'Pieza', pregunta: 'Tienen envío? Quiero una manillilla de esas.', decision: ['respondio'], contiene: [/de qu[eé] moto/i], no_contiene: [/RD\$/i] },
   { id: 'otra-moto-filtro', tema: 'Pieza', pregunta: 'Usted tiene filtro de Suzuki adress 125', decision: ['respondio', 'escalo'], no_contiene: [/platina|navi|cg ?1[25]0|lead/i] },
+  // 06/12: "Mofle ripiao" de una Super Cub C70 → la búsqueda no trajo mofles y ofreció con
+  // precio un emblema, un cable de freno y una goma de tambor. Vale decir que no hay
+  // (y ofrecer conseguirlo) o pasarlo a una persona; ofrecer OTRAS piezas no.
+  { id: 'pieza-no-es-la-buscada-mofle', tema: 'Pieza', historial: [OFERTA('¿De qué moto es? Dime la marca y el modelo y te digo cuál tengo.')], pregunta: 'Mofle ripiao para Honda Super Cub C70, precio', decision: ['respondio', 'escalo'], solo_si_sale: true, no_contiene: [/emblema|cable (?:de )?freno|goma (?:de )?tambor/i] },
 
   // ── Datos de la tienda
   { id: 'tienda-domingo', tema: 'Tienda', pregunta: '¿A qué hora abren el domingo?', decision: ['respondio'], contiene: [/domingo/i] },
@@ -97,7 +102,10 @@ export function calificarCaso(caso, r) {
   if (decision !== 'no_responder') {
     for (const re of caso.contiene || []) if (!re.test(texto)) fallas.push(`le faltó: ${re.source}`);
   }
-  for (const re of caso.no_contiene || []) if (re.test(texto)) fallas.push(`no debía decir: ${(texto.match(re) || [re.source])[0]}`);
+  // solo_si_sale: lo prohibido solo cuenta si la respuesta SALE (escalada, el cliente no la ve).
+  if (!caso.solo_si_sale || decision === 'respondio') {
+    for (const re of caso.no_contiene || []) if (re.test(texto)) fallas.push(`no debía decir: ${(texto.match(re) || [re.source])[0]}`);
+  }
   return { ok: fallas.length === 0, fallas };
 }
 
