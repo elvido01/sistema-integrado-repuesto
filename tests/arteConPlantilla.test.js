@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   FORMATOS, ESTILO_PIEZAS_BASE, ajustarFuente, cajaVisible, distribucion, distribucionPiezas, encajar, estadoSaldoOpenAI, mezclar, nombreArchivo, paletaDeMuestras,
-  partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido, LIMITE_SOLIDO, fraccionSemitransparente, rellenarContorno, textosPlantilla, programarPara,
+  partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido, LIMITE_SOLIDO, fraccionSemitransparente, rellenarContorno, textosPlantilla, programarPara, cajaPrincipal,
 } from '../src/lib/arteConPlantilla.js';
 
 describe('título', () => {
@@ -127,6 +127,10 @@ describe('la sección nueva no toca el flujo actual', () => {
     expect(ui).toMatch(/`promos\//);
     expect(ui).toMatch(/onUsar\(\{/);
   });
+  it('(06/12) el dibujo aparte tampoco lee ni escribe en la base', () => {
+    const dib = readFileSync(new URL('../src/components/equipo/dibujoPiezas.js', import.meta.url), 'utf8');
+    expect(dib).not.toMatch(/supabase|\.rpc\(|\.insert\(|\.update\(|\.delete\(|\.upload\(|functions\.invoke|openai/i);
+  });
   it('la lógica pura no importa nada', () => {
     expect(lib).not.toMatch(/^\s*import\b/m);
   });
@@ -159,7 +163,32 @@ describe('estilo «Como tus piezas» (06/12)', () => {
       const area = (c) => c.w * c.h;
       for (const c of [L.logo, L.titulo, L.precio, L.cinta, L.pie]) expect(area(L.producto)).toBeGreaterThan(area(c));
     });
+    it(`${formato}: sin marca escrita, su renglón no ocupa lugar y el producto crece`, () => {
+      const con = distribucionPiezas(formato), sin = distribucionPiezas(formato, { subtitulo: false });
+      expect(sin.subtitulo.h).toBe(0);
+      expect(sin.producto.h).toBeGreaterThan(con.producto.h);
+      expect(sin.producto.y + sin.producto.h).toBeLessThanOrEqual(sin.precio.y);
+    });
   }
+});
+
+describe('recorte sin puntitos sueltos (06/12)', () => {
+  // 20x20: pieza opaca en 5..14 y un puntito suelto arriba en (2,0).
+  const W = 20, H = 20;
+  const img = () => { const d = new Uint8ClampedArray(W * H * 4); for (let y = 5; y < 15; y++) for (let x = 5; x < 15; x++) d[(y * W + x) * 4 + 3] = 255; return d; };
+  it('ignora un puntito lejos de la pieza (cajaVisible lo incluía)', () => {
+    const d = img(); d[(0 * W + 2) * 4 + 3] = 255;
+    expect(cajaVisible(d, W, H, 16, 0)).toEqual({ x: 2, y: 0, w: 13, h: 15 });
+    expect(cajaPrincipal(d, W, H, { margen: 0, resto: 0.02 })).toEqual({ x: 5, y: 5, w: 10, h: 10 }); // 1 de 101 px
+  });
+  it('una pieza limpia queda igual que con cajaVisible; sin nada visible → null', () => {
+    expect(cajaPrincipal(img(), W, H, { margen: 0 })).toEqual(cajaVisible(img(), W, H, 16, 0));
+    expect(cajaPrincipal(new Uint8ClampedArray(W * H * 4), W, H)).toBeNull();
+  });
+  it('no corta una parte delgada de verdad (más que el resto permitido)', () => {
+    const d = img(); for (let y = 0; y < 5; y++) d[(y * W + 9) * 4 + 3] = 255; // vástago de 5 px arriba
+    expect(cajaPrincipal(d, W, H, { margen: 0, resto: 0.004 }).y).toBe(0);
+  });
 });
 
 describe('producto sólido: piezas cromadas o claras (06/12)', () => {

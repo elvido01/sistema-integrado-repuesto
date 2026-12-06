@@ -223,23 +223,53 @@ export const comoPaletaPiezas = (p) => ({ nombre: p.nombre, fondo: p.fondo, bril
  * Dónde va cada cosa en el estilo de las piezas: logo grande arriba, título,
  * subtítulo, producto sobre el podio (lo más grande), precio, cinta y pie.
  */
-export function distribucionPiezas(formato = 'post', { bullets = 0 } = {}) {
+export function distribucionPiezas(formato = 'post', { bullets = 0, subtitulo = true } = {}) {
   const f = FORMATOS[formato] || FORMATOS.post;
   const W = f.ancho, H = f.alto, m = Math.round(W * 0.06);
   const hi = formato === 'historia';
   const alto = (p) => Math.round(H * p);
-  const logo = { x: m, y: alto(0.022), w: W - 2 * m, h: alto(hi ? 0.085 : 0.125) };
-  const titulo = { x: m, y: logo.y + logo.h + alto(0.01), w: W - 2 * m, h: alto(hi ? 0.15 : 0.17) };
-  const subtitulo = { x: m, y: titulo.y + titulo.h + alto(0.004), w: W - 2 * m, h: alto(hi ? 0.03 : 0.04) };
-  const pie = { x: 0, y: H - alto(hi ? 0.055 : 0.075), w: W, h: alto(hi ? 0.055 : 0.075) };
-  const cinta = { x: Math.round(W * 0.2), y: pie.y - alto(hi ? 0.05 : 0.065) - alto(0.012), w: Math.round(W * 0.6), h: alto(hi ? 0.05 : 0.065) };
-  const precio = { x: m, y: cinta.y - alto(hi ? 0.075 : 0.09) - alto(0.006), w: W - 2 * m, h: alto(hi ? 0.075 : 0.09) };
+  // (06/12/2026) Más espacio para el producto: logo y título un poco más bajos y,
+  // sin marca escrita, su renglón no ocupa lugar.
+  const logo = { x: m, y: alto(0.02), w: W - 2 * m, h: alto(hi ? 0.095 : 0.12) };
+  const titulo = { x: m, y: logo.y + logo.h + alto(0.008), w: W - 2 * m, h: alto(hi ? 0.14 : 0.16) };
+  const sub = { x: m, y: titulo.y + titulo.h + alto(0.004), w: W - 2 * m, h: subtitulo ? alto(hi ? 0.028 : 0.036) : 0 };
+  const pie = { x: 0, y: H - alto(hi ? 0.06 : 0.08), w: W, h: alto(hi ? 0.06 : 0.08) };
+  const cinta = { x: Math.round(W * 0.18), y: pie.y - alto(hi ? 0.045 : 0.058) - alto(0.01), w: Math.round(W * 0.64), h: alto(hi ? 0.045 : 0.058) };
+  const precio = { x: m, y: cinta.y - alto(hi ? 0.07 : 0.085) - alto(0.006), w: W - 2 * m, h: alto(hi ? 0.07 : 0.085) };
   const listaAlto = hi && bullets > 0 ? alto(0.032) * bullets + alto(0.01) : 0;
   const lista = { x: m, y: precio.y - listaAlto - alto(0.008), w: W - 2 * m, h: listaAlto };
-  const yProd = subtitulo.y + subtitulo.h + alto(0.012);
-  const finProd = (listaAlto ? lista.y : precio.y) - alto(0.01);
-  const producto = { x: m, y: yProd, w: W - 2 * m, h: finProd - yProd };
-  return { ancho: W, alto: H, margen: m, logo, titulo, subtitulo, producto, lista, precio, cinta, pie };
+  const yProd = sub.y + sub.h + alto(0.01);
+  const finProd = (listaAlto ? lista.y : precio.y) - alto(0.004);
+  const producto = { x: Math.round(W * 0.04), y: yProd, w: W - 2 * Math.round(W * 0.04), h: finProd - yProd };
+  return { ancho: W, alto: H, margen: m, logo, titulo, subtitulo: sub, producto, lista, precio, cinta, pie };
+}
+
+/**
+ * (06/12/2026) Como cajaVisible, pero sin los puntitos sueltos que deja el quitador
+ * de fondo lejos de la pieza (la base X-1373 traía un 20% de alto casi vacío arriba
+ * y salía chiquita). Desde cada borde se quitan filas/columnas mientras lo quitado
+ * no pase de `resto` (fracción de todo lo visible).
+ */
+export function cajaPrincipal(rgba, ancho, alto, { umbral = 16, resto = 0.004, margen = 0.02 } = {}) {
+  const filas = new Float64Array(alto), cols = new Float64Array(ancho);
+  let total = 0;
+  for (let y = 0; y < alto; y++) {
+    for (let x = 0; x < ancho; x++) {
+      if (rgba[(y * ancho + x) * 4 + 3] > umbral) { filas[y]++; cols[x]++; total++; }
+    }
+  }
+  if (!total) return null;
+  const tope = total * resto;
+  const recorta = (v) => {
+    let i0 = 0, i1 = v.length - 1, s0 = 0, s1 = 0;
+    while (i0 < i1 && (v[i0] === 0 || s0 + v[i0] <= tope)) s0 += v[i0++];
+    while (i1 > i0 && (v[i1] === 0 || s1 + v[i1] <= tope)) s1 += v[i1--];
+    return [i0, i1];
+  };
+  const [y0, y1] = recorta(filas), [x0, x1] = recorta(cols);
+  const mx = Math.round((x1 - x0 + 1) * margen), my = Math.round((y1 - y0 + 1) * margen);
+  const x = Math.max(0, x0 - mx), y = Math.max(0, y0 - my);
+  return { x, y, w: Math.min(ancho, x1 + mx + 1) - x, h: Math.min(alto, y1 + my + 1) - y };
 }
 
 /** Números «al azar» fijos (luces del fondo): el dibujo no cambia en cada repintado. */
@@ -253,7 +283,8 @@ export function semillas(cantidad, semilla = 7) {
 // transparentes (X-1380: 66% del producto; una goma o una batería: 3-4%). Se
 // mide y, si pasa del límite, se rellena por dentro con la foto original.
 // ---------------------------------------------------------------------
-export const LIMITE_SOLIDO = 0.35;
+// (06/12/2026 tarde) 0.35 → 0.25: la base X-1373 (cromada) midió 0.31 y salía transparente.
+export const LIMITE_SOLIDO = 0.25;
 
 /** Qué parte de lo visible quedó semitransparente (alfa entre 17 y 229). */
 export function fraccionSemitransparente(rgba) {
