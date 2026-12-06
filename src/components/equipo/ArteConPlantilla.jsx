@@ -7,6 +7,7 @@ import {
   LIMITE_SOLIDO, nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, programarPara, textoSobre, textosPlantilla, tituloSugerido, tituloPregunta, vaEnColor, ACENTO_RENGLON2, selloVendidos,
 } from '@/lib/arteConPlantilla';
 import { FUENTE, cargarImagen, cargarLetra, dibujarPiezas } from './dibujoPiezas';
+import { ganchoDelDia } from '@/lib/compararGanchos';
 
 // ARTE GRATIS CON PLANTILLA (05/12/2026) · Sección NUEVA, aparte del flujo de Hermes.
 // Dibuja la pieza en el navegador con código: foto real (con el fondo quitado aquí
@@ -156,7 +157,11 @@ export function ArteConPlantilla({ onUsar = null, abrirCon = null }) {
   const [paletaPiezas, setPaletaPiezas] = useState(null); // sacada de las piezas modelo
   const [colorPiezas, setColorPiezas] = useState('De tus piezas');
   const [titulo, setTitulo] = useState('');
-  const [tipoTitulo, setTipoTitulo] = useState('pregunta'); // (06/12) 'pregunta' «¿TE SIRVE ESTA BASE?» | 'nombre'
+  // (06/12) 'pregunta' «¿TE SIRVE ESTA BASE?» | 'nombre'. Se alterna cada día (prueba de
+  // dos ganchos): el que se use queda en el nombre del archivo y se compara en
+  // «¿Qué publicación vende?» (src/lib/compararGanchos.js).
+  const ganchoHoy = ganchoDelDia(hoyRD());
+  const [tipoTitulo, setTipoTitulo] = useState(ganchoHoy);
   const [acento, setAcento] = useState('');
   const [subtitulo, setSubtitulo] = useState('');
   const [bullets, setBullets] = useState('');
@@ -324,7 +329,8 @@ export function ArteConPlantilla({ onUsar = null, abrirCon = null }) {
     const cv = document.createElement('canvas');
     pintarEn(cv, fmt);
     const blob = await new Promise((ok, mal) => cv.toBlob((b) => (b ? ok(b) : mal(new Error('No se pudo dibujar la pieza'))), 'image/png'));
-    const ruta = `promos/${Date.now()}-${Math.random().toString(36).slice(2)}-plantilla-${fmt}.png`;
+    // El gancho va en el nombre: así se mide cuál para más gente, sin tocar la base.
+    const ruta = `promos/${Date.now()}-${Math.random().toString(36).slice(2)}-plantilla-${tipoTitulo}-${fmt}.png`;
     const { error } = await supabase.storage.from('ai-marketing').upload(ruta, blob, { contentType: 'image/png' });
     if (error) throw error;
     return supabase.storage.from('ai-marketing').getPublicUrl(ruta).data.publicUrl;
@@ -443,7 +449,11 @@ export function ArteConPlantilla({ onUsar = null, abrirCon = null }) {
                 <div className="grid gap-2 sm:grid-cols-2">
                   <label className="block">
                     <span className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-600">2 · Título (2 renglones)</span>
+                      <span className="font-semibold text-slate-600">2 · Título (2 renglones)
+                        <span className="ml-1 font-normal text-slate-400" title="Se alterna cada día para comparar los dos ganchos en «¿Qué publicación vende?». Puedes cambiarlo.">
+                          · hoy toca {ganchoHoy === 'pregunta' ? '¿Pregunta?' : 'Nombre'}
+                        </span>
+                      </span>
                       <span className="inline-flex overflow-hidden rounded-md border border-slate-300">
                         {[['pregunta', '¿Pregunta?'], ['nombre', 'Nombre']].map(([v, t]) => (
                           <button key={v} type="button" onClick={() => { setTipoTitulo(v); ponerTitulo(pieza, v); }}

@@ -15,6 +15,7 @@ import { BarChart3, ChevronDown, ChevronUp, Loader2, Repeat2 } from 'lucide-reac
 import { useToast } from '@/components/ui/use-toast';
 import { prefillDesdeBundle } from '@/lib/reusoPublicacion';
 import { ganadorasParaRepetir, fechaRepetir, MIN_UDS_DESPUES } from '@/lib/repetirGanadoras';
+import { compararGanchos, ganchoPorBundle, GANCHOS, MINIMO_PARA_COMPARAR } from '@/lib/compararGanchos';
 
 const rd = (n) => `RD$${Math.round(Number(n) || 0).toLocaleString('es-DO')}`;
 const num = (n) => (Number(n) || 0).toLocaleString('es-DO');
@@ -89,6 +90,20 @@ export function EfectividadPublicaciones({ onReusar = null }) {
       }, {}),
     };
   }, [filas]);
+
+  // (06/12/2026) Prueba de dos ganchos: qué gancho llevó cada promoción, leído del
+  // nombre de sus archivos (solo lectura).
+  const [porBundle, setPorBundle] = useState({});
+  useEffect(() => {
+    const ids = (filas || []).map((r) => r.bundle_id).filter(Boolean);
+    if (!ids.length) return undefined;
+    let vivo = true;
+    supabase.from('hermes_publication_jobs').select('publication_bundle_id, image_url, media_url')
+      .in('publication_bundle_id', ids)
+      .then(({ data }) => { if (vivo) setPorBundle(ganchoPorBundle(data || [])); }, () => {});
+    return () => { vivo = false; };
+  }, [filas]);
+  const ganchos = useMemo(() => compararGanchos(filas || [], porBundle), [filas, porBundle]);
 
   // (06/12/2026) «Repite lo que funciona»: las que subieron las ventas de verdad
   // (2+ unidades después), para volver a publicarlas a las 3 semanas. Llena el
@@ -204,6 +219,34 @@ export function EfectividadPublicaciones({ onReusar = null }) {
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {ganchos.length > 0 && (
+            <div className="mb-3 rounded-lg border border-violet-100 bg-violet-50/40 p-2 text-[11px]">
+              <p className="mb-1 font-semibold text-slate-700">
+                Prueba de ganchos: promedio por publicación
+                <span className="ml-1 font-normal text-slate-500">
+                  (el Arte gratis alterna ¿Pregunta? y Nombre cada día; con menos de {MINIMO_PARA_COMPARAR} de cada uno, todavía no concluyas)
+                </span>
+              </p>
+              <table className="w-full">
+                <thead className="text-left text-slate-500">
+                  <tr><th className="pr-2 font-normal">Gancho</th><th className="pr-2 text-right font-normal">Publicaciones</th><th className="pr-2 text-right font-normal">Vistas</th><th className="pr-2 text-right font-normal">Alcance</th><th className="pr-2 text-right font-normal">Interacc.</th><th className="text-right font-normal">Uds. vendidas después</th></tr>
+                </thead>
+                <tbody>
+                  {ganchos.map((g, i) => (
+                    <tr key={g.gancho} className={g.suficiente ? 'text-slate-800' : 'text-slate-400'}>
+                      <td className="pr-2">{i === 0 && g.suficiente ? '🏆 ' : ''}{GANCHOS[g.gancho] || g.gancho}</td>
+                      <td className="pr-2 text-right">{g.n}{g.suficiente ? '' : ' (pocas)'}</td>
+                      <td className="pr-2 text-right font-semibold">{num(g.vistas)}</td>
+                      <td className="pr-2 text-right">{num(g.alcance)}</td>
+                      <td className="pr-2 text-right">{g.interacciones}</td>
+                      <td className="text-right">{g.uds}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
 
