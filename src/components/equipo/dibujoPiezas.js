@@ -2,7 +2,7 @@
 // Aparte del componente para poder verlo en una página de prueba sin la base.
 // Solo dibuja en un canvas y prepara la foto: no lee ni escribe en la base.
 import {
-  ajustarFuente, cajaPrincipal, distribucionPiezas, encajar, fraccionSemitransparente, mezclar, rellenarContorno, semillas, textoSobre,
+  ajustarFuente, cajaPrincipal, distribucionPiezas, encajar, fraccionSemitransparente, mezclar, rellenarContorno, semillas, textoSobre, vaEnColor,
 } from '@/lib/arteConPlantilla';
 
 export const FUENTE = (tam, peso = 800) => `${peso} ${tam}px Arial, Helvetica, sans-serif`;
@@ -238,7 +238,7 @@ export function dibujarPiezas(ctx, d) {
       const total = anchos.reduce((s, a) => s + a, 0) + esp * (palabras.length - 1);
       let x = W / 2 - total / 2;
       palabras.forEach((p, j) => {
-        const enColor = d.acento && p.toUpperCase() === d.acento.toUpperCase();
+        const enColor = vaEnColor(d.acento, p, i);
         textoInclinado(ctx, p, x + anchos[j] / 2, y0 + i * alto, tam, (c, t, tm) =>
           letraConRelieve(c, t, tm, enColor ? degradadoAcento(c, d.colorAcento, tm) : degradadoBlanco(c, tm), negro));
         x += anchos[j] + esp;

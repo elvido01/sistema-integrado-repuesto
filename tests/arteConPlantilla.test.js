@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   FORMATOS, ESTILO_PIEZAS_BASE, ajustarFuente, cajaVisible, distribucion, distribucionPiezas, encajar, estadoSaldoOpenAI, mezclar, nombreArchivo, paletaDeMuestras,
-  partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido, LIMITE_SOLIDO, fraccionSemitransparente, rellenarContorno, textosPlantilla, programarPara, cajaPrincipal,
+  partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido, LIMITE_SOLIDO, fraccionSemitransparente, rellenarContorno, textosPlantilla, programarPara, cajaPrincipal, demostrativo, tituloPregunta, vaEnColor, ACENTO_RENGLON2,
 } from '../src/lib/arteConPlantilla.js';
 
 describe('título', () => {
@@ -248,5 +248,31 @@ describe('mandar a publicar (06/12)', () => {
   it('hora de salida para el Paso 3', () => {
     expect(programarPara('2026-12-06', '13:00:00')).toBe('2026-12-06T13:00');
     expect(programarPara(null, '13:00')).toBeNull();
+  });
+});
+
+describe('título en pregunta (06/12)', () => {
+  it('«¿TE SIRVE ESTA BASE?» y el resto del nombre va a la cinta', () => {
+    expect(tituloPregunta('BASE MAQUINA FRONTAL XPRESS 125 NIQ. RHYNO')).toEqual({ lineas: ['¿TE SIRVE', 'ESTA BASE?'], acento: ACENTO_RENGLON2, subtitulo: 'MAQUINA FRONTAL' });
+    expect(tituloPregunta('CASCO PROTECTOR AMARILLO GATO 6').lineas).toEqual(['¿TE SIRVE', 'ESTE CASCO?']);
+    expect(tituloPregunta('')).toBeNull();
+  });
+  it('plural: «¿TE SIRVEN ESTAS GOMAS?»', () => {
+    expect(tituloPregunta('GOMAS 300-18').lineas).toEqual(['¿TE SIRVEN', 'ESTAS GOMAS?']);
+    expect(tituloPregunta('PISTONES 150').lineas).toEqual(['¿TE SIRVEN', 'ESTOS PISTONES?']);
+  });
+  it('este/esta con las piezas de moto de siempre', () => {
+    const fem = ['BANDA', 'CADENA', 'BUJIA', 'LUZ', 'BASE', 'LLAVE', 'EMPACADURA', 'ROLINERA', 'MANECILLA', 'SUSPENSION', 'MOTO'];
+    const mas = ['CABLE', 'MOFLE', 'KIT', 'CASCO', 'PIÑON', 'CIGÜEÑAL', 'GANCHO', 'SISTEMA', 'CARBURADOR', 'MILLERO'];
+    for (const p of fem) expect(demostrativo(p), p).toBe('ESTA');
+    for (const p of mas) expect(demostrativo(p), p).toBe('ESTE');
+    expect(demostrativo('LUCES')).toBe('ESTAS');
+    expect(demostrativo('RETROVISORES')).toBe('ESTOS');
+  });
+  it('color: todo el 2º renglón, o la palabra sin contar los signos', () => {
+    expect(vaEnColor(ACENTO_RENGLON2, 'ESTA', 1)).toBe(true);
+    expect(vaEnColor(ACENTO_RENGLON2, '¿TE', 0)).toBe(false);
+    expect(vaEnColor('BASE', 'BASE?', 1)).toBe(true);
+    expect(vaEnColor('', 'BASE', 1)).toBe(false);
   });
 });

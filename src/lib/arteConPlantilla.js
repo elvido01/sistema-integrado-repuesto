@@ -34,6 +34,44 @@ export function tituloSugerido(descripcion = '') {
   return partirEnLineas(palabras.slice(0, 3).join(' '));
 }
 
+// ---------------------------------------------------------------------
+// (06/12/2026) Título en pregunta, como el arte de Hermes: «¿TE SIRVE / ESTA BASE?».
+// El nombre de la pieza (la primera palabra fuerte) decide ESTE/ESTA/ESTOS/ESTAS;
+// el resto del título sugerido pasa a la cinta de abajo para que se sepa qué es.
+// ---------------------------------------------------------------------
+export const ACENTO_RENGLON2 = '__renglon2'; // «palabra en color» = todo el 2º renglón
+
+// Femeninas que no terminan en A, y masculinas que sí.
+const FEMENINAS = new Set(['BASE', 'LLAVE', 'CLAVE', 'LUZ', 'MOTO', 'MANO', 'FOTO', 'POLEA', 'NARIZ', 'CRUZ', 'RED', 'PARED', 'FUENTE', 'NAVE', 'CORRIENTE', 'TECLA']);
+const MASCULINAS_A = new Set(['SISTEMA', 'PROBLEMA', 'DIA', 'MAPA', 'CLIMA', 'TEMA', 'PROGRAMA', 'PLANETA', 'IDIOMA', 'ESQUEMA', 'DIAGRAMA', 'PIJAMA', 'SOFA', 'RADIOGRAMA']);
+
+/** «este», «esta», «estos» o «estas» según el nombre (en mayúsculas). */
+export function demostrativo(nombre = '') {
+  let n = String(nombre).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-ZÑ]/g, '');
+  if (!n) return 'ESTE';
+  const plural = n.length > 3 && /S$/.test(n) && !/(IS|US)$/.test(n);
+  if (plural) n = /CES$/.test(n) ? `${n.slice(0, -3)}Z` : /[^AEIOU]ES$/.test(n) && !FEMENINAS.has(n.slice(0, -1)) ? n.slice(0, -2) : n.slice(0, -1);
+  const fem = FEMENINAS.has(n) || (!MASCULINAS_A.has(n) && (/A$/.test(n) || /(CION|SION|DAD|TUD|UMBRE)$/.test(n)));
+  return plural ? (fem ? 'ESTAS' : 'ESTOS') : (fem ? 'ESTA' : 'ESTE');
+}
+
+/** { lineas, acento, subtitulo } para el título en pregunta; sin palabras fuertes → null. */
+export function tituloPregunta(descripcion = '') {
+  const palabras = tituloSugerido(descripcion).join(' ').split(' ').filter(Boolean);
+  if (!palabras.length) return null;
+  const [nombre, ...resto] = palabras;
+  const este = demostrativo(nombre);
+  return { lineas: [/S$/.test(este) ? '¿TE SIRVEN' : '¿TE SIRVE', `${este} ${nombre}?`], acento: ACENTO_RENGLON2, subtitulo: resto.join(' ') };
+}
+
+/** ¿Esta palabra del renglón i va en el color de acento? (sin contar ¿?¡!.,) */
+export function vaEnColor(acento, palabra, renglon) {
+  if (!acento) return false;
+  if (acento === ACENTO_RENGLON2) return renglon === 1;
+  const limpia = (t) => String(t).toUpperCase().replace(/[¿?¡!.,:;]/g, '');
+  return limpia(palabra) === limpia(acento);
+}
+
 /** Máximo 3 palabras fuertes, partidas en 2 renglones como mucho. */
 export function partirEnLineas(texto = '', maxPalabras = 3) {
   const ps = String(texto).trim().split(/\s+/).filter(Boolean).slice(0, maxPalabras);

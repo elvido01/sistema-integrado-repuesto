@@ -4,7 +4,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import {
   FORMATOS, PALETAS, ESTILO_PIEZAS_BASE, ajustarFuente, comoPaletaPiezas, distribucion, encajar,
-  LIMITE_SOLIDO, nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, programarPara, textoSobre, textosPlantilla, tituloSugerido,
+  LIMITE_SOLIDO, nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, programarPara, textoSobre, textosPlantilla, tituloSugerido, tituloPregunta, vaEnColor, ACENTO_RENGLON2,
 } from '@/lib/arteConPlantilla';
 import { FUENTE, cargarImagen, dibujarPiezas } from './dibujoPiezas';
 
@@ -50,7 +50,7 @@ function dibujar(ctx, d) {
       let x = L.ancho / 2 - total / 2;
       ctx.textAlign = 'left';
       for (const p of palabras) {
-        ctx.fillStyle = d.acento && p.toUpperCase() === d.acento.toUpperCase() ? d.colorAcento : tinta;
+        ctx.fillStyle = vaEnColor(d.acento, p, i) ? d.colorAcento : tinta;
         ctx.fillText(p, x, y0 + i * alto);
         x += ctx.measureText(p).width + esp;
       }
@@ -156,6 +156,7 @@ export function ArteConPlantilla({ onUsar = null }) {
   const [paletaPiezas, setPaletaPiezas] = useState(null); // sacada de las piezas modelo
   const [colorPiezas, setColorPiezas] = useState('De tus piezas');
   const [titulo, setTitulo] = useState('');
+  const [tipoTitulo, setTipoTitulo] = useState('pregunta'); // (06/12) 'pregunta' «¿TE SIRVE ESTA BASE?» | 'nombre'
   const [acento, setAcento] = useState('');
   const [subtitulo, setSubtitulo] = useState('');
   const [bullets, setBullets] = useState('');
@@ -211,11 +212,23 @@ export function ArteConPlantilla({ onUsar = null }) {
     setPieza(p);
     setSolido(null);
     setResultados([]);
-    const t = tituloSugerido(p.descripcion);
+    ponerTitulo(p, tipoTitulo);
+    setBullets('');
+  };
+
+  // (06/12/2026) Título en pregunta (como el arte de Hermes) o con el nombre de la pieza.
+  const ponerTitulo = (p, tipo) => {
+    const q = tipo === 'pregunta' ? tituloPregunta(p?.descripcion) : null;
+    if (q) {
+      setTitulo(q.lineas.join('\n'));
+      setAcento(q.acento);
+      setSubtitulo(q.subtitulo);
+      return;
+    }
+    const t = tituloSugerido(p?.descripcion);
     setTitulo(t.join('\n'));
     setAcento(t[t.length - 1]?.split(' ').slice(-1)[0] || '');
     setSubtitulo('');
-    setBullets('');
   };
 
   // Fotos: la del producto (con o sin fondo) y el logo de la empresa.
@@ -339,7 +352,7 @@ export function ArteConPlantilla({ onUsar = null }) {
     }, 'image/png');
   };
 
-  const palabrasTitulo = lineas.join(' ').split(' ').filter(Boolean);
+  const palabrasTitulo = [...new Set(lineas.join(' ').replace(/[¿?¡!.,:;]/g, '').split(' ').filter(Boolean))];
 
   return (
     <div className="mb-4 rounded-xl border border-emerald-200 bg-white p-4 shadow-sm">
@@ -399,7 +412,15 @@ export function ArteConPlantilla({ onUsar = null }) {
               <>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <label className="block">
-                    <span className="font-semibold text-slate-600">2 · Título (máx. 3 palabras, 2 renglones)</span>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-600">2 · Título (2 renglones)</span>
+                      <span className="inline-flex overflow-hidden rounded-md border border-slate-300">
+                        {[['pregunta', '¿Pregunta?'], ['nombre', 'Nombre']].map(([v, t]) => (
+                          <button key={v} type="button" onClick={() => { setTipoTitulo(v); ponerTitulo(pieza, v); }}
+                            className={`px-2 py-0.5 text-[11px] font-semibold ${tipoTitulo === v ? 'bg-violet-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}>{t}</button>
+                        ))}
+                      </span>
+                    </span>
                     <textarea rows={2} value={titulo} onChange={(e) => setTitulo(e.target.value.toUpperCase())}
                       className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1 font-bold" />
                   </label>
@@ -408,11 +429,12 @@ export function ArteConPlantilla({ onUsar = null }) {
                       <span className="font-semibold text-slate-600">Palabra en color</span>
                       <select value={acento} onChange={(e) => setAcento(e.target.value)} className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1">
                         <option value="">Ninguna</option>
+                        {lineas.length > 1 && <option value={ACENTO_RENGLON2}>Todo el 2º renglón</option>}
                         {palabrasTitulo.map((p) => <option key={p} value={p}>{p}</option>)}
                       </select>
                     </label>
                     <label className="block">
-                      <span className="font-semibold text-slate-600">Cinta (marca, opcional)</span>
+                      <span className="font-semibold text-slate-600">Cinta (qué pieza es o la marca, opcional)</span>
                       <input value={subtitulo} onChange={(e) => setSubtitulo(e.target.value.toUpperCase())} placeholder="Ej.: RHYNO"
                         className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1" />
                     </label>
