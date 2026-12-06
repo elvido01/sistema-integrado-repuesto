@@ -791,3 +791,23 @@ export const temaDeDinero = (t) => /\b(?:prestamos?|deudas?|debo|pagares?|cuotas
 
 /** Un suplidor que NOS ofrece o avisa sus entregas ("el pedido que se haga hoy llega mañana"). */
 export const esOfertaDeSuplidor = (t) => /\bel pedido que se (?:haga|hagan|monte) hoy\b|\bsi (?:necesita|necesitan|ocupa|ocupan) algo me (?:deja|dejan|avisa|avisan) saber\b|\bya (?:tenemos|llego|llegaron) (?:la |el )?(?:mercancia|contenedor|pedido) (?:nuev[oa])?\b.*\b(?:catalogo|lista de precios)\b/.test(simple(t));
+
+// (06/12/2026) "Mofle ripiao" para una Super Cub C70: la búsqueda no trajo ningún
+// mofle y el agente ofreció un emblema, un cable de freno y una goma de tambor con
+// precio; el supervisor lo aprobó. Si la respuesta da precios y NINGUNA pieza de la
+// última búsqueda es lo que se buscó (la primera palabra de la búsqueda), no sale.
+const RELLENO_BUSQUEDA = new Set(['por', 'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'para', 'con']);
+export function piezaBuscada(texto) {
+  const p = simple(texto).replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).find((w) => w.length >= 3 && !RELLENO_BUSQUEDA.has(w) && !/\d/.test(w));
+  return p || '';
+}
+export function ofreceOtraPieza(borrador, herramientas) {
+  if (!/RD\$?\s*[\d,]+/i.test(String(borrador || ''))) return null;
+  const ultima = (Array.isArray(herramientas) ? herramientas : []).filter((h) => h?.herramienta === 'buscar_piezas' && Array.isArray(h.piezas)).pop();
+  if (!ultima || !ultima.piezas.length) return null;
+  const buscada = piezaBuscada(ultima.argumentos?.texto);
+  if (buscada.length < 4) return null;
+  const raiz = buscada.slice(0, 4);
+  const alguna = ultima.piezas.some((p) => simple(p?.descripcion).includes(raiz));
+  return alguna ? null : buscada;
+}

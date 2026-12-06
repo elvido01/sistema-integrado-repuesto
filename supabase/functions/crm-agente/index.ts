@@ -25,7 +25,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
-import { diceCuantas, diceQueNoHay, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -463,6 +463,9 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
   // algo que se está anunciando lo ve una persona.
   if (x.promo && diceQueNoHay(borrador)) return { enviar: false, intencion: 'existencia', motivo: `decía que no hay, y pregunta por algo en promoción (${String(x.promo.descripcion || '').slice(0, 60)})` };
   if (diceCuantas(borrador)) return { enviar: false, intencion: 'existencia', motivo: 'decía cuántas quedan' };
+  // (06/12/2026) Ofreció con precio piezas que no son la que buscó (mofle → emblema, cable, goma).
+  const otra = ofreceOtraPieza(borrador, x.herramientas);
+  if (otra) return { enviar: false, intencion: 'precio', motivo: `daba precios de otras piezas: la búsqueda no trajo ningún(a) «${otra}»` };
   if (borrador.length > 700) return { enviar: false, intencion: 'otro', motivo: 'la respuesta salió demasiado larga' };
 
   const apiKey = Deno.env.get('OPENAI_API_KEY');

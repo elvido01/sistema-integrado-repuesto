@@ -408,3 +408,25 @@ describe('sin 🎤 en nuestras respuestas (03/12)', () => {
     expect(limpiarRespuesta('Hola 🎤 ok')).toBe('Hola 🎤 ok');
   });
 });
+
+describe('no ofrece con precio piezas que no son la buscada (06/12, mofle → emblema)', async () => {
+  const { ofreceOtraPieza, piezaBuscada } = await import('../supabase/functions/_shared/agenteRespuesta.mjs');
+  const P = (...d) => d.map((descripcion) => ({ descripcion }));
+  const busca = (texto, ...piezas) => [{ herramienta: 'buscar_piezas', argumentos: { texto }, piezas: P(...piezas) }];
+  it('caso real: buscó mofle y ofreció emblema, cable y goma → no sale', () => {
+    expect(ofreceOtraPieza('1. FRONTAL EMBLEMA a RD$ 210', busca('mofle honda super cub c70', 'FRONTAL EMBLEMA SUPER CUB', 'CABLE FRENO C90', 'GOMA TAMBOR C90'))).toBe('mofle');
+  });
+  it('lo de hoy que sí era la pieza pasa (guardalodo, bomba, goma)', () => {
+    expect(ofreceOtraPieza('RD$ 1,150', busca('por lodos cg gato', 'GUARDALODO DELANTERO CG'))).toBeNull();
+    expect(ofreceOtraPieza('RD$ 2,190', busca('bomba freno loncin', 'BOMBA FRENO TRASERO LONCIN'))).toBeNull();
+    expect(ofreceOtraPieza('RD$ 3,717', busca('gomas loncin xf', 'GOMA DELANTERA 80/90-21 LONCIN'))).toBeNull();
+  });
+  it('sin precio (dice que no hay) o sin búsqueda: no se mete', () => {
+    expect(ofreceOtraPieza('No tengo mofle, ¿te lo consigo?', busca('mofle c70', 'GOMA TAMBOR'))).toBeNull();
+    expect(ofreceOtraPieza('RD$ 500', [])).toBeNull();
+  });
+  it('la pieza buscada es la primera palabra con sentido', () => {
+    expect(piezaBuscada('por lodos cg gato')).toBe('lodos');
+    expect(piezaBuscada('mofle ripiao honda')).toBe('mofle');
+  });
+});
