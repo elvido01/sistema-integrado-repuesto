@@ -11,7 +11,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
-import { BarChart3, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronUp, Loader2, Repeat2 } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
+import { prefillDesdeBundle } from '@/lib/reusoPublicacion';
+import { ganadorasParaRepetir, fechaRepetir, MIN_UDS_DESPUES } from '@/lib/repetirGanadoras';
 
 const rd = (n) => `RD$${Math.round(Number(n) || 0).toLocaleString('es-DO')}`;
 const num = (n) => (Number(n) || 0).toLocaleString('es-DO');
@@ -32,8 +35,10 @@ function efecto(r) {
   return { txt: 'Igual', cls: 'bg-amber-50 text-amber-700' };
 }
 
-export function EfectividadPublicaciones() {
+export function EfectividadPublicaciones({ onReusar = null }) {
   const { empresa } = useAuth();
+  const { toast } = useToast();
+  const [abriendo, setAbriendo] = useState(null);
   const activo = !!empresa?.feat_medicion_publicaciones;
   const [filas, setFilas] = useState(null);
   const [error, setError] = useState(null);
@@ -85,7 +90,24 @@ export function EfectividadPublicaciones() {
     };
   }, [filas]);
 
+  // (06/12/2026) «Repite lo que funciona»: las que subieron las ventas de verdad
+  // (2+ unidades después), para volver a publicarlas a las 3 semanas. Llena el
+  // Paso 3 con el arte de esa promoción y texto nuevo; el dueño la programa.
+  const ganadoras = useMemo(() => ganadorasParaRepetir(filas || []), [filas]);
+  const repetir = async (r) => {
+    if (!onReusar || abriendo) return;
+    setAbriendo(r.bundle_id);
+    const cuando = fechaRepetir(r.publicado_at);
+    const { prefill, error: e } = await prefillDesdeBundle({
+      bundleId: r.bundle_id, productoId: r.producto_id, programarPara: cuando, semilla: cuando || '',
+    });
+    setAbriendo(null);
+    if (e) { toast({ variant: 'destructive', title: 'No se puede repetir', description: e }); return; }
+    onReusar(prefill);
+  };
+
   if (!activo) return null;
+
 
   return (
     <div className="mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
@@ -150,7 +172,44 @@ export function EfectividadPublicaciones() {
           )}
 
           {!!filas?.length && (
+            <div className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-2 text-[11px]">
+              <p className="mb-1 flex items-center gap-1 font-semibold text-emerald-800">
+                <Repeat2 className="h-3.5 w-3.5" /> Para repetir: subieron las ventas de verdad
+              </p>
+              {!ganadoras.length && (
+                <p className="text-slate-500">
+                  Ninguna todavía: hace falta una semana medida con {MIN_UDS_DESPUES} o más unidades vendidas después y más que antes
+                  (una sola venta no prueba nada).
+                </p>
+              )}
+              <div className="space-y-1">
+                {ganadoras.map((r) => {
+                  const cuando = fechaRepetir(r.publicado_at);
+                  const dia = cuando ? new Date(`${cuando}:00`).toLocaleDateString('es-DO', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '';
+                  return (
+                    <div key={r.bundle_id} className="flex flex-wrap items-center gap-2">
+                      <span className="min-w-0 flex-1 truncate text-slate-700" title={r.codigo}>
+                        <b>{r.descripcion}</b> · {num(r.uds_antes)} → {num(r.uds_despues)} uds · {r.extra >= 0 ? '+' : ''}{rd(r.extra)}
+                        <span className="text-slate-400"> · publicada el {new Date(r.publicado_at).toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit' })}</span>
+                      </span>
+                      {onReusar && (
+                        <button type="button" disabled={!!abriendo} onClick={() => repetir(r)}
+                          title="Llena el Paso 3 con el arte de esa promoción y texto nuevo, para 3 semanas después a la misma hora. Tú la programas."
+                          className="flex items-center gap-1 rounded-md border border-emerald-300 bg-white px-2 py-0.5 font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50">
+                          {abriendo === r.bundle_id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Repeat2 className="h-3 w-3" />}
+                          Repetir {dia}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {!!filas?.length && (
             <div className="max-h-80 overflow-auto">
+
               <table className="w-full text-[11px]">
                 <thead className="sticky top-0 bg-white text-left text-slate-500">
                   <tr>

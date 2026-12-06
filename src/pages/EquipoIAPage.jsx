@@ -833,7 +833,7 @@ const EquipoIAPage = () => {
         {/* (21/11/2026) Los números en palabras, con acción cuando la hay. */}
         <RecomendacionesPromo onReusar={usarEnPublicar} />
         {/* (10/10/2026) ¿Qué publicación vende? Solo con feat_medicion_publicaciones. */}
-        <EfectividadPublicaciones />
+        <EfectividadPublicaciones onReusar={usarEnPublicar} />
         {/* (01/11/2026) El video horizontal del fin de semana con las piezas publicadas. */}
         <PiezasDeLaSemana />
         {/* El código de cada promoción y lo que vendió: dice qué red trae gente. */}
