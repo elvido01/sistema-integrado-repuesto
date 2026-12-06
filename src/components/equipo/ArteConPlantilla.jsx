@@ -4,7 +4,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import {
   FORMATOS, PALETAS, ESTILO_PIEZAS_BASE, ajustarFuente, cajaVisible, comoPaletaPiezas, distribucion, distribucionPiezas, encajar, mezclar,
-  nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido,
+  LIMITE_SOLIDO, fraccionSemitransparente, nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, rellenarContorno, semillas, textoSobre, tituloSugerido,
 } from '@/lib/arteConPlantilla';
 
 // ARTE GRATIS CON PLANTILLA (05/12/2026) · Sección NUEVA, aparte del flujo de Hermes.
@@ -15,28 +15,52 @@ import {
 const hoyRD = () => new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10);
 const FUENTE = (tam, peso = 800) => `${peso} ${tam}px Arial, Helvetica, sans-serif`;
 
+const LADO_MAX = 1400; // la pieza mide 1080 de ancho: más no se ve y tarda
+
+/** Recorta el borde transparente: que el producto llene su espacio. */
+async function recortarVisible(img) {
+  const cv = document.createElement('canvas');
+  cv.width = img.width; cv.height = img.height;
+  const c = cv.getContext('2d', { willReadFrequently: true });
+  c.drawImage(img, 0, 0);
+  const caja = cajaVisible(c.getImageData(0, 0, img.width, img.height).data, img.width, img.height);
+  return caja && (caja.w < img.width || caja.h < img.height) ? createImageBitmap(img, caja.x, caja.y, caja.w, caja.h) : img;
+}
+
+/**
+ * Sin quitar fondo → la foto. Quitando el fondo → { normal, solido, fraccion }:
+ * la recortada tal cual, la rellena por dentro (piezas cromadas o claras) y qué
+ * parte quedó semitransparente (para sugerir cuál usar).
+ */
 async function cargarImagen(url, quitarFondo, cacheRef) {
   const clave = `${url}|${quitarFondo ? 1 : 0}`;
   if (cacheRef.current.has(clave)) return cacheRef.current.get(clave);
   const r = await fetch(url);
   if (!r.ok) throw new Error(`No se pudo bajar la foto (${r.status})`);
-  let blob = await r.blob();
-  if (quitarFondo) {
-    const { removeBackground } = await import('@imgly/background-removal');
-    blob = await removeBackground(blob);
+  const original = await r.blob();
+  if (!quitarFondo) {
+    const img = await createImageBitmap(original);
+    cacheRef.current.set(clave, img);
+    return img;
   }
-  let img = await createImageBitmap(blob);
-  if (quitarFondo) {
-    // Quitar el borde transparente: que el producto llene su espacio.
-    const cv = document.createElement('canvas');
-    cv.width = img.width; cv.height = img.height;
-    const c = cv.getContext('2d', { willReadFrequently: true });
-    c.drawImage(img, 0, 0);
-    const caja = cajaVisible(c.getImageData(0, 0, img.width, img.height).data, img.width, img.height);
-    if (caja && (caja.w < img.width || caja.h < img.height)) img = await createImageBitmap(img, caja.x, caja.y, caja.w, caja.h);
-  }
-  cacheRef.current.set(clave, img);
-  return img;
+  const { removeBackground } = await import('@imgly/background-removal');
+  const [sinFondo, foto] = await Promise.all([removeBackground(original).then((b) => createImageBitmap(b)), createImageBitmap(original)]);
+  const esc = Math.min(1, LADO_MAX / Math.max(sinFondo.width, sinFondo.height));
+  const w = Math.max(1, Math.round(sinFondo.width * esc)), h = Math.max(1, Math.round(sinFondo.height * esc));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const c = cv.getContext('2d', { willReadFrequently: true });
+  c.drawImage(foto, 0, 0, w, h);
+  const orig = c.getImageData(0, 0, w, h).data;
+  c.clearRect(0, 0, w, h);
+  c.drawImage(sinFondo, 0, 0, w, h);
+  const datos = c.getImageData(0, 0, w, h);
+  const fraccion = fraccionSemitransparente(datos.data);
+  const normal = await recortarVisible(await createImageBitmap(datos));
+  rellenarContorno(datos.data, orig, w, h, { borde: Math.max(2, Math.round(Math.min(w, h) * 0.003)) });
+  const solido = await recortarVisible(await createImageBitmap(datos));
+  const res = { normal, solido, fraccion };
+  cacheRef.current.set(clave, res);
+  return res;
 }
 
 function dibujar(ctx, d) {
@@ -411,6 +435,7 @@ export function ArteConPlantilla() {
   const [paleta, setPaleta] = useState(PALETAS[0]);
   const [quitarFondo, setQuitarFondo] = useState(true);
   const [imgs, setImgs] = useState({ producto: null, logo: null });
+  const [solido, setSolido] = useState(null); // null = lo decide la medición; true/false = a mano
   const [estado, setEstado] = useState({ cargando: false, mensaje: '' });
   const canvasRef = useRef(null);
   const cache = useRef(new Map());
@@ -450,6 +475,7 @@ export function ArteConPlantilla() {
 
   const escoger = (p) => {
     setPieza(p);
+    setSolido(null);
     setResultados([]);
     const t = tituloSugerido(p.descripcion);
     setTitulo(t.join('\n'));
@@ -486,6 +512,11 @@ export function ArteConPlantilla() {
   const listaBullets = bullets.split('\n').map((b) => b.trim()).filter(Boolean).slice(0, 3);
 
   const coloresPiezas = [paletaPiezas || ESTILO_PIEZAS_BASE, ...PALETAS.map(comoPaletaPiezas)];
+  // Pieza cromada o clara (mucho semitransparente): sólida por dentro, salvo que el dueño diga otra cosa.
+  const versiones = imgs.producto?.normal ? imgs.producto : null;
+  const sugiereSolido = !!versiones && versiones.fraccion > LIMITE_SOLIDO;
+  const usaSolido = solido ?? sugiereSolido;
+  const fotoProducto = versiones ? (usaSolido ? versiones.solido : versiones.normal) : imgs.producto;
 
   const pintar = useCallback(() => {
     const cv = canvasRef.current;
@@ -495,7 +526,7 @@ export function ArteConPlantilla() {
     cv.height = f.alto;
     const comun = {
       formato, titulo: lineas, acento, subtitulo: subtitulo.trim(), bullets: listaBullets, precio: precioTexto(pieza.precio),
-      producto: imgs.producto, logo: imgs.logo, telefono: empresa?.telefono || '', empresa: empresa?.nombre || '',
+      producto: fotoProducto, logo: imgs.logo, telefono: empresa?.telefono || '', empresa: empresa?.nombre || '',
     };
     if (estilo === 'piezas') {
       const p = coloresPiezas.find((x) => x.nombre === colorPiezas) || coloresPiezas[0];
@@ -503,7 +534,7 @@ export function ArteConPlantilla() {
     } else {
       dibujar(cv.getContext('2d'), { ...comun, fondo: paleta.fondo, colorAcento: paleta.acento });
     }
-  }, [pieza, formato, estilo, sello, colorPiezas, paletaPiezas, lineas.join('|'), acento, subtitulo, listaBullets.join('|'), paleta, imgs, empresa?.telefono, empresa?.nombre]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pieza, formato, estilo, sello, colorPiezas, paletaPiezas, fotoProducto, lineas.join('|'), acento, subtitulo, listaBullets.join('|'), paleta, imgs, empresa?.telefono, empresa?.nombre]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { pintar(); }, [pintar]);
 
@@ -646,6 +677,14 @@ export function ArteConPlantilla() {
                   <label className="ml-2 flex items-center gap-1">
                     <input type="checkbox" checked={quitarFondo} onChange={(e) => setQuitarFondo(e.target.checked)} /> Quitar el fondo de la foto
                   </label>
+                  {quitarFondo && versiones && (
+                    <label className="flex items-center gap-1" title="Para piezas cromadas o claras: el quitador de fondo las deja transparentes; esto las rellena con la foto original.">
+                      <input type="checkbox" checked={usaSolido} onChange={(e) => setSolido(e.target.checked)} /> Producto sólido
+                      <span className="text-slate-400">
+                        {solido == null ? (sugiereSolido ? `(automático: quedaba ${Math.round(versiones.fraccion * 100)}% transparente)` : '(automático)') : ''}
+                      </span>
+                    </label>
+                  )}
                 </div>
                 <p className="text-slate-500">
                   Precio de catálogo: <b>{precioTexto(pieza.precio) || 'sin precio'}</b> (no se edita). Teléfono y logo salen del Perfil de Empresa.

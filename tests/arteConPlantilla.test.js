@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   FORMATOS, ESTILO_PIEZAS_BASE, ajustarFuente, cajaVisible, distribucion, distribucionPiezas, encajar, estadoSaldoOpenAI, mezclar, nombreArchivo, paletaDeMuestras,
-  partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido,
+  partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido, LIMITE_SOLIDO, fraccionSemitransparente, rellenarContorno,
 } from '../src/lib/arteConPlantilla.js';
 
 describe('título', () => {
@@ -154,4 +154,41 @@ describe('estilo «Como tus piezas» (06/12)', () => {
       for (const c of [L.logo, L.titulo, L.precio, L.cinta, L.pie]) expect(area(L.producto)).toBeGreaterThan(area(c));
     });
   }
+});
+
+describe('producto sólido: piezas cromadas o claras (06/12)', () => {
+  // 7x7: anillo opaco con el centro transparente (como la tapa X-1380) y afuera transparente.
+  const W = 7, H = 7;
+  const hacer = () => {
+    const rec = new Uint8ClampedArray(W * H * 4), orig = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      orig[i] = 200; orig[i + 1] = 201; orig[i + 2] = 202; orig[i + 3] = 255;
+      const anillo = (x === 1 || x === 5 || y === 1 || y === 5) && x >= 1 && x <= 5 && y >= 1 && y <= 5;
+      rec[i + 3] = anillo ? 255 : 0;
+    }
+    return { rec, orig };
+  };
+  const alfa = (rec, x, y) => rec[(y * W + x) * 4 + 3];
+  it('rellena lo de adentro con la foto original y deja lo de afuera transparente', () => {
+    const { rec, orig } = hacer();
+    rellenarContorno(rec, orig, W, H, { borde: 0 });
+    expect(alfa(rec, 3, 3)).toBe(255);
+    expect(rec[(3 * W + 3) * 4]).toBe(200);
+    expect(alfa(rec, 0, 0)).toBe(0);
+    expect(alfa(rec, 6, 3)).toBe(0);
+  });
+  it('la franja del borde conserva el recorte (sin filo blanco)', () => {
+    const { rec, orig } = hacer();
+    rellenarContorno(rec, orig, W, H, { borde: 1 });
+    expect(alfa(rec, 1, 3)).toBe(255); // el anillo ya era opaco
+    expect(alfa(rec, 3, 3)).toBe(255);
+  });
+  it('mide lo semitransparente: la tapa sí, una goma no', () => {
+    const px = (alfas) => new Uint8ClampedArray(alfas.flatMap((a) => [0, 0, 0, a]));
+    expect(fraccionSemitransparente(px([255, 255, 255, 100, 0]))).toBeCloseTo(0.25);
+    expect(fraccionSemitransparente(px([120, 90, 255, 60]))).toBeGreaterThan(LIMITE_SOLIDO);
+    expect(fraccionSemitransparente(px([255, 255, 255, 255, 200]))).toBeLessThan(LIMITE_SOLIDO);
+    expect(fraccionSemitransparente(px([0, 0]))).toBe(0);
+  });
 });

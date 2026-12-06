@@ -247,3 +247,55 @@ export function semillas(cantidad, semilla = 7) {
   let s = semilla >>> 0;
   return Array.from({ length: cantidad }, () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; });
 }
+
+// ---------------------------------------------------------------------
+// (06/12/2026) Piezas cromadas o claras: el quitador de fondo las deja casi
+// transparentes (X-1380: 66% del producto; una goma o una batería: 3-4%). Se
+// mide y, si pasa del límite, se rellena por dentro con la foto original.
+// ---------------------------------------------------------------------
+export const LIMITE_SOLIDO = 0.35;
+
+/** Qué parte de lo visible quedó semitransparente (alfa entre 17 y 229). */
+export function fraccionSemitransparente(rgba) {
+  let vis = 0, parcial = 0;
+  for (let i = 3; i < rgba.length; i += 4) { const a = rgba[i]; if (a > 16) { vis++; if (a < 230) parcial++; } }
+  return vis ? parcial / vis : 0;
+}
+
+/**
+ * Rellena el producto por dentro: lo de AFUERA es lo casi transparente que se
+ * alcanza desde el borde de la foto; todo lo demás queda opaco con el color de la
+ * foto original. Una franja de `borde` px pegada a lo de afuera conserva el
+ * recorte suave (sin filo blanco). Cambia `rec` en el sitio.
+ */
+export function rellenarContorno(rec, orig, w, h, { umbral = 24, borde = 2 } = {}) {
+  const fuera = new Uint8Array(w * h);
+  const pila = [];
+  const empuja = (i) => { if (!fuera[i] && rec[i * 4 + 3] <= umbral) { fuera[i] = 1; pila.push(i); } };
+  for (let x = 0; x < w; x++) { empuja(x); empuja((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { empuja(y * w); empuja(y * w + w - 1); }
+  while (pila.length) {
+    const i = pila.pop(), x = i % w, y = (i / w) | 0;
+    if (x > 0) empuja(i - 1); if (x < w - 1) empuja(i + 1);
+    if (y > 0) empuja(i - w); if (y < h - 1) empuja(i + w);
+  }
+  // Distancia (en pasos) a lo de afuera, hasta `borde`.
+  const dist = new Uint8Array(w * h).fill(255);
+  let frente = [];
+  for (let i = 0; i < w * h; i++) if (fuera[i]) { dist[i] = 0; frente.push(i); }
+  for (let d = 1; d <= borde && frente.length; d++) {
+    const sig = [];
+    for (const i of frente) {
+      const x = i % w, y = (i / w) | 0;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]) {
+        if (j >= 0 && dist[j] === 255) { dist[j] = d; sig.push(j); }
+      }
+    }
+    frente = sig;
+  }
+  for (let i = 0; i < w * h; i++) {
+    if (dist[i] <= borde) continue; // afuera o en la franja del borde: tal cual
+    rec[i * 4] = orig[i * 4]; rec[i * 4 + 1] = orig[i * 4 + 1]; rec[i * 4 + 2] = orig[i * 4 + 2]; rec[i * 4 + 3] = 255;
+  }
+  return rec;
+}
