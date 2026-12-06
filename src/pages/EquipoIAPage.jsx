@@ -18,6 +18,7 @@ import {
   Cpu, Cloud, Laptop, Undo2, PlugZap, ClipboardList, CalendarDays, CalendarRange, BarChart3, Package, Palette, Users,
 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
+import { conParaQueMoto, lineaParaQueMoto } from '@/lib/arteConPlantilla';
 import { useToast } from '@/components/ui/use-toast';
 import { BorradorPromocion } from '@/components/equipo/BorradorPromocion';
 import { EspecificacionesArte } from '@/components/equipo/EspecificacionesArte';
@@ -288,10 +289,20 @@ const EquipoIAPage = () => {
     try { localStorage.setItem(CLAVE_PESTANA, id); } catch { /* sin almacenamiento: solo esta vez */ }
   }, []);
   // Una pieza aceptada (Paso 2 o reutilizada) va al formulario de publicar.
-  const usarEnPublicar = useCallback((p) => {
+  const usarEnPublicar = useCallback(async (p) => {
+    // (06/12/2026) «Sirve para: Bajaj Platina.» debajo del primer renglón de cada
+    // texto (del video de tendencias: que Google y las IA sepan para qué moto es).
+    // Solo lee; si falla, los textos quedan como venían.
+    let q = p;
+    if (p?.producto?.id && p.textos) {
+      try {
+        const { data } = await supabase.rpc('equipo_datos_arte', { p_producto: p.producto.id });
+        q = { ...p, textos: conParaQueMoto(p.textos, lineaParaQueMoto(data?.modelos)) };
+      } catch { /* sin la línea */ }
+    }
     // Objeto nuevo cada vez: aceptar la misma pieza dos veces vuelve a
     // llenar el formulario.
-    setPrefillPromo({ ...p, _en: Date.now() });
+    setPrefillPromo({ ...q, _en: Date.now() });
     cambiarPestana('hoy');
     setTimeout(() => document.getElementById('publicar-promocion')
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);

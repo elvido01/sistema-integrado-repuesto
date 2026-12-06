@@ -394,3 +394,41 @@ export function textosPlantilla({ descripcion = '', precio, telefono = '', empre
 
 /** La hora de salida de una de las de hoy, como la quiere el Paso 3 ("2026-12-06T13:00"). */
 export const programarPara = (fecha, hora) => (fecha && hora ? `${fecha}T${String(hora).slice(0, 5)}` : null);
+
+// ---------------------------------------------------------------------
+// (06/12/2026) Del video de tendencias 2027: prueba social REAL en el arte y
+// textos que digan para qué moto sirve (así te encuentran Google y las IA).
+// Los datos vienen de equipo_datos_arte (sql/equipo_datos_arte.sql).
+// ---------------------------------------------------------------------
+export const MINIMO_SELLO_VENDIDOS = 10; // con menos, el número no ayuda
+
+/** Sello «+70 VENDIDAS EN 30 DÍAS» (redondeado hacia abajo, nunca de más); poco → null. */
+export function selloVendidos(vendidos, descripcion = '') {
+  const n = Math.floor(Number(vendidos) || 0);
+  if (n < MINIMO_SELLO_VENDIDOS) return null;
+  const nombre = tituloSugerido(descripcion).join(' ').split(' ')[0] || '';
+  const fem = /^ESTA/.test(demostrativo(nombre));
+  return { grande: n >= 20 ? `+${Math.floor(n / 10) * 10}` : String(n), chico: [fem ? 'VENDIDAS' : 'VENDIDOS', 'EN 30 DÍAS'] };
+}
+
+/** «🏍️ Sirve para: Bajaj Platina y Ecospeed Xpress.» (hasta 4 motos); sin motos → ''. */
+export function lineaParaQueMoto(modelos = []) {
+  const ms = [...new Set((Array.isArray(modelos) ? modelos : []).map((m) => titulo1(m)).filter(Boolean))];
+  if (!ms.length) return '';
+  const vis = ms.slice(0, 4);
+  const lista = ms.length > 4 ? `${vis.join(', ')} y más`
+    : vis.length === 1 ? vis[0] : `${vis.slice(0, -1).join(', ')} y ${vis[vis.length - 1]}`;
+  return `🏍️ Sirve para: ${lista}.`;
+}
+
+/** Pone la línea de motos debajo del primer renglón de cada texto (si no la tiene ya). */
+export function conParaQueMoto(textos = {}, linea = '') {
+  if (!linea) return textos;
+  const out = { ...textos };
+  for (const [red, t] of Object.entries(textos)) {
+    if (typeof t !== 'string' || !t.trim() || t.includes('Sirve para:')) continue;
+    const i = t.indexOf('\n');
+    out[red] = i < 0 ? `${t}\n${linea}` : `${t.slice(0, i)}\n${linea}${t.slice(i)}`;
+  }
+  return out;
+}

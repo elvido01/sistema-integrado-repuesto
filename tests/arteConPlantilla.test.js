@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   FORMATOS, ESTILO_PIEZAS_BASE, ajustarFuente, cajaVisible, distribucion, distribucionPiezas, encajar, estadoSaldoOpenAI, mezclar, nombreArchivo, paletaDeMuestras,
   partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido, LIMITE_SOLIDO, fraccionSemitransparente, rellenarContorno, textosPlantilla, programarPara, cajaPrincipal, demostrativo, tituloPregunta, vaEnColor, ACENTO_RENGLON2,
+  selloVendidos, lineaParaQueMoto, conParaQueMoto, MINIMO_SELLO_VENDIDOS,
 } from '../src/lib/arteConPlantilla.js';
 
 describe('título', () => {
@@ -119,10 +120,12 @@ describe('la sección nueva no toca el flujo actual', () => {
   const ui = readFileSync(new URL('../src/components/equipo/ArteConPlantilla.jsx', import.meta.url), 'utf8');
   const lib = readFileSync(new URL('../src/lib/arteConPlantilla.js', import.meta.url), 'utf8');
   it('no escribe en la base ni llama a la IA: sin rpc, insert, update, delete ni funciones', () => {
-    // (06/12) La única RPC es get_stock_actual (STABLE: solo lee la existencia para el Paso 3).
-    expect(ui.match(/\.rpc\(/g) || []).toHaveLength(1);
+    // (06/12) Solo dos RPC, las dos STABLE de lectura: get_stock_actual (existencia para el
+    // Paso 3) y equipo_datos_arte (vendidas en 30 días y motos de la pieza).
+    expect(ui.match(/\.rpc\(/g) || []).toHaveLength(2);
     expect(ui).toMatch(/\.rpc\('get_stock_actual', \{ producto_uuid: pieza\.id \}\)/);
-    expect(ui.replace(".rpc('get_stock_actual'", '')).not.toMatch(/\.rpc\(|\.insert\(|\.update\(|\.delete\(|\.upsert\(|functions\.invoke|creativo-escena|openai/i);
+    expect(ui).toMatch(/\.rpc\('equipo_datos_arte', \{ p_producto: pieza\.id \}\)/);
+    expect(ui.replace(".rpc('get_stock_actual'", '').replace(".rpc('equipo_datos_arte'", '')).not.toMatch(/\.rpc\(|\.insert\(|\.update\(|\.delete\(|\.upsert\(|functions\.invoke|creativo-escena|openai/i);
   });
   it('(06/12) solo sube el arte donde lo sube el Paso 2 (ai-marketing/promos) y llena el Paso 3', () => {
     expect(ui.match(/\.upload\(/g) || []).toHaveLength(1);
@@ -290,5 +293,44 @@ describe('botón en el Paso 1 (06/12)', () => {
     expect(page).toMatch(/<ArteConPlantilla onUsar=\{usarEnPublicar\} abrirCon=\{arteGratis\} \/>/);
     expect(page).toMatch(/onArteGratis=\{\(pieza\) => setArteGratis\(/);
     expect(ui).toMatch(/escoger\(abrirCon\.pieza\)/);
+  });
+});
+
+describe('prueba social y para qué moto (06/12, video tendencias 2027)', () => {
+  it('sello solo con 10 o más; redondea hacia abajo, nunca de más', () => {
+    expect(MINIMO_SELLO_VENDIDOS).toBe(10);
+    expect(selloVendidos(9, 'BANDA FRENO')).toBeNull();
+    expect(selloVendidos(null, 'BANDA FRENO')).toBeNull();
+    expect(selloVendidos(76, 'PESITA DECORATIVA')).toEqual({ grande: '+70', chico: ['VENDIDAS', 'EN 30 DÍAS'] });
+    expect(selloVendidos(14.75, 'CASCO PROTECTOR')).toEqual({ grande: '14', chico: ['VENDIDOS', 'EN 30 DÍAS'] });
+    expect(selloVendidos(20, 'CABLE CLUTCH').grande).toBe('+20');
+  });
+  it('línea de motos: hasta 4, con mayúscula inicial; sin motos, nada', () => {
+    expect(lineaParaQueMoto(['BAJAJ PLATINA'])).toBe('🏍️ Sirve para: Bajaj Platina.');
+    expect(lineaParaQueMoto(['BAJAJ PLATINA', 'ECOSPEED XPRESS'])).toBe('🏍️ Sirve para: Bajaj Platina y Ecospeed Xpress.');
+    expect(lineaParaQueMoto(['A', 'B', 'C', 'D', 'E'])).toBe('🏍️ Sirve para: A, B, C, D y más.');
+    expect(lineaParaQueMoto([])).toBe('');
+    expect(lineaParaQueMoto(null)).toBe('');
+  });
+  it('la línea va debajo del primer renglón, una sola vez, y no toca textos vacíos', () => {
+    const l = lineaParaQueMoto(['BAJAJ PLATINA']);
+    const t = conParaQueMoto({ facebook: '✅ Ya disponible\nPrecio: RD$325', tiktok: 'Manecilla', youtube: '' }, l);
+    expect(t.facebook).toBe(`✅ Ya disponible\n${l}\nPrecio: RD$325`);
+    expect(t.tiktok).toBe(`Manecilla\n${l}`);
+    expect(t.youtube).toBe('');
+    expect(conParaQueMoto(t, l)).toEqual(t);
+    expect(conParaQueMoto({ facebook: 'x' }, '')).toEqual({ facebook: 'x' });
+  });
+  it('el Paso 3 recibe la línea para TODA pieza que llega (Hermes, reusar, arte gratis)', () => {
+    const page = readFileSync(new URL('../src/pages/EquipoIAPage.jsx', import.meta.url), 'utf8');
+    expect(page).toMatch(/supabase\.rpc\('equipo_datos_arte', \{ p_producto: p\.producto\.id \}\)/);
+    expect(page).toMatch(/conParaQueMoto\(p\.textos, lineaParaQueMoto\(data\?\.modelos\)\)/);
+  });
+  it('la función de la base solo lee y se limita a la empresa del usuario', () => {
+    const sql = readFileSync(new URL('../sql/equipo_datos_arte.sql', import.meta.url), 'utf8');
+    expect(sql).toMatch(/STABLE SECURITY DEFINER/);
+    expect(sql).toMatch(/p\.tenant_id = public\.get_user_tenant\(\)/);
+    expect(sql).not.toMatch(/\b(INSERT|UPDATE|DELETE)\b/);
+    expect(sql).toMatch(/registrar_migracion\('equipo_datos_arte\.sql'\)/);
   });
 });

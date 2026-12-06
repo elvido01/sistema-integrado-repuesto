@@ -4,7 +4,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import {
   FORMATOS, PALETAS, ESTILO_PIEZAS_BASE, ajustarFuente, comoPaletaPiezas, distribucion, encajar,
-  LIMITE_SOLIDO, nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, programarPara, textoSobre, textosPlantilla, tituloSugerido, tituloPregunta, vaEnColor, ACENTO_RENGLON2,
+  LIMITE_SOLIDO, nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, programarPara, textoSobre, textosPlantilla, tituloSugerido, tituloPregunta, vaEnColor, ACENTO_RENGLON2, selloVendidos,
 } from '@/lib/arteConPlantilla';
 import { FUENTE, cargarImagen, cargarLetra, dibujarPiezas } from './dibujoPiezas';
 
@@ -163,6 +163,8 @@ export function ArteConPlantilla({ onUsar = null, abrirCon = null }) {
   const [paleta, setPaleta] = useState(PALETAS[0]);
   const [quitarFondo, setQuitarFondo] = useState(true);
   const [imgs, setImgs] = useState({ producto: null, logo: null });
+  const [datosArte, setDatosArte] = useState(null); // (06/12) { vendidos_30d, modelos } de equipo_datos_arte
+  const [conSelloVendidos, setConSelloVendidos] = useState(true);
   const [solido, setSolido] = useState(null); // null = lo decide la medición; true/false = a mano
   const [estado, setEstado] = useState({ cargando: false, mensaje: '' });
   const [letraLista, setLetraLista] = useState(false); // Anton cargada → se repinta
@@ -244,6 +246,17 @@ export function ArteConPlantilla({ onUsar = null, abrirCon = null }) {
     setSubtitulo('');
   };
 
+  // (06/12/2026) Vendidas en 30 días (para el sello) y motos de la pieza. Solo lectura.
+  useEffect(() => {
+    setDatosArte(null);
+    if (!pieza?.id) return undefined;
+    let vivo = true;
+    supabase.rpc('equipo_datos_arte', { p_producto: pieza.id })
+      .then(({ data }) => { if (vivo) setDatosArte(data || null); }, () => {});
+    return () => { vivo = false; };
+  }, [pieza?.id]);
+  const sello30 = selloVendidos(datosArte?.vendidos_30d, pieza?.descripcion);
+
   // Fotos: la del producto (con o sin fondo) y el logo de la empresa.
   useEffect(() => {
     if (!pieza) return;
@@ -291,11 +304,11 @@ export function ArteConPlantilla({ onUsar = null, abrirCon = null }) {
     };
     if (estilo === 'piezas') {
       const p = coloresPiezas.find((x) => x.nombre === colorPiezas) || coloresPiezas[0];
-      dibujarPiezas(cv.getContext('2d'), { ...comun, fondo: p.fondo, brillo: p.brillo, colorAcento: p.acento, sello: sello.trim() });
+      dibujarPiezas(cv.getContext('2d'), { ...comun, fondo: p.fondo, brillo: p.brillo, colorAcento: p.acento, sello: sello.trim(), vendidos: conSelloVendidos ? sello30 : null });
     } else {
       dibujar(cv.getContext('2d'), { ...comun, fondo: paleta.fondo, colorAcento: paleta.acento });
     }
-  }, [letraLista, pieza, estilo, sello, colorPiezas, paletaPiezas, fotoProducto, lineas.join('|'), acento, subtitulo, listaBullets.join('|'), paleta, imgs, empresa?.telefono, empresa?.nombre]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [letraLista, sello30?.grande, sello30?.chico?.[0], conSelloVendidos, pieza, estilo, sello, colorPiezas, paletaPiezas, fotoProducto, lineas.join('|'), acento, subtitulo, listaBullets.join('|'), paleta, imgs, empresa?.telefono, empresa?.nombre]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pintar = useCallback(() => pintarEn(canvasRef.current, formato), [pintarEn, formato]);
 
@@ -506,6 +519,12 @@ export function ArteConPlantilla({ onUsar = null, abrirCon = null }) {
                   <label className="ml-2 flex items-center gap-1">
                     <input type="checkbox" checked={quitarFondo} onChange={(e) => setQuitarFondo(e.target.checked)} /> Quitar el fondo de la foto
                   </label>
+                  {estilo === 'piezas' && sello30 && (
+                    <label className="flex items-center gap-1" title="Dato real: unidades vendidas en los últimos 30 días (la misma cuenta del Paso 1). Sale solo con 10 o más.">
+                      <input type="checkbox" checked={conSelloVendidos} onChange={(e) => setConSelloVendidos(e.target.checked)} />
+                      Sello «{sello30.grande} {sello30.chico.join(' ').toLowerCase()}»
+                    </label>
+                  )}
                   {quitarFondo && versiones && (
                     <label className="flex items-center gap-1" title="Para piezas cromadas o claras: el quitador de fondo las deja transparentes; esto las rellena con la foto original.">
                       <input type="checkbox" checked={usaSolido} onChange={(e) => setSolido(e.target.checked)} /> Producto sólido

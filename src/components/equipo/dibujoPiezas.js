@@ -147,6 +147,7 @@ function iconoWhatsApp(ctx, x, y, r) {
 export function dibujarPiezas(ctx, d) {
   const hi = d.formato === 'historia';
   const L = distribucionPiezas(d.formato, { bullets: hi ? d.bullets.length : 0, subtitulo: !!d.subtitulo });
+  d = { ...d, margenSello: L.margen };
   const W = L.ancho, H = L.alto;
   const oscuro = mezclar(d.fondo, '#000000', 0.55);
   const negro = mezclar(d.fondo, '#000000', 0.82);
@@ -340,6 +341,34 @@ export function dibujarPiezas(ctx, d) {
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 10;
     ctx.drawImage(d.producto, rp.x, rp.y, rp.w, rp.h);
+    ctx.restore();
+  }
+
+  // ── (06/12/2026) Sello de prueba social: «+70 VENDIDAS EN 30 DÍAS» (dato real).
+  if (d.vendidos) {
+    const rs = W * (hi ? 0.12 : 0.105);
+    const sx = W - d.margenSello - rs, sy = zona.y + rs * 1.05;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(-0.2);
+    ctx.shadowColor = d.colorAcento; ctx.shadowBlur = 30;
+    const gs = ctx.createRadialGradient(-rs * 0.3, -rs * 0.3, 0, 0, 0, rs);
+    gs.addColorStop(0, mezclar(d.colorAcento, '#FFFFFF', 0.35)); gs.addColorStop(1, mezclar(d.colorAcento, '#000000', 0.15));
+    ctx.fillStyle = gs;
+    ctx.beginPath(); ctx.arc(0, 0, rs, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(3, rs * 0.06);
+    ctx.beginPath(); ctx.arc(0, 0, rs * 0.86, 0, Math.PI * 2); ctx.stroke();
+    const tg = ajustarFuente(medirG, d.vendidos.grande, rs * 1.35, Math.floor(rs * 0.72));
+    ctx.font = GRUESA(tg); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.strokeStyle = negro; ctx.lineWidth = tg * 0.08;
+    ctx.strokeText(d.vendidos.grande, 0, -rs * 0.2); ctx.fillStyle = '#FFFFFF'; ctx.fillText(d.vendidos.grande, 0, -rs * 0.2);
+    d.vendidos.chico.forEach((linea, k) => {
+      const tc = ajustarFuente(medirG, linea, rs * 1.3, Math.floor(rs * 0.24));
+      ctx.font = GRUESA(tc); ctx.lineWidth = tc * 0.12;
+      const y = rs * (0.3 + k * 0.28);
+      ctx.strokeText(linea, 0, y); ctx.fillText(linea, 0, y);
+    });
     ctx.restore();
   }
 
