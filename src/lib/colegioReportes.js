@@ -3,7 +3,7 @@
 import { supabase } from '@/lib/customSupabaseClient';
 import { printHtmlSmart } from '@/lib/printHtmlSmart';
 import { estadoCuentaFamiliaHTML, facturaFiscalColegioHTML, fichaInscripcionHTML } from '@/lib/printColegio';
-import { reglaRecargoTexto, diasAtraso, tramoAntiguedad, hoyRD, pendienteDe, fechaLocalRD, edadDe, ESTADO_ESTUDIANTE, TANDAS_NOMBRE as TANDAS } from '@/lib/colegio';
+import { reglaRecargoTexto, diasAtraso, tramoAntiguedad, telefonoFamilia, hoyRD, pendienteDe, fechaLocalRD, edadDe, ESTADO_ESTUDIANTE, TANDAS_NOMBRE as TANDAS } from '@/lib/colegio';
 
 const ORDEN_TIPO = { reservacion: 1, inscripcion: 1, utileria: 2, bilingue: 3, mensualidad: 4, sala_tareas: 5, recargo: 6, otro: 7 };
 
@@ -80,7 +80,7 @@ export async function datosEstadoCuenta(familiaId, tenantId) {
   const dia = cfg.data?.dia_limite_pago || 5;
   return {
     colegio, fecha: hoy, estudiantes, pagos: pa.data || [],
-    familia: { ...f, telefono: f.tutor_telefono || f.madre_celular || f.padre_celular || f.telefono_residencial || '' },
+    familia: { ...f, telefono: telefonoFamilia(f) },
     reglaRecargo: reglaRecargoTexto(cfg.data, dia),
   };
 }

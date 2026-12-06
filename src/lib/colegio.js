@@ -161,6 +161,29 @@ export function leerPlantillaEstudiantes(filas, cursos) {
 export const fichaIncompleta = (e) => ['activo', 'por_confirmar'].includes(e?.estado)
   && !(Number(e?.tarifa_mensual) > 0) && Number(e?.beca_pct || 0) < 100;
 
+/** Teléfono válido: 10 dígitos o más. */
+const telValido = (t) => String(t || '').replace(/\D/g, '').length >= 10;
+
+/** Teléfono de contacto de la familia (recibos y recordatorios): tutor, luego
+ *  madre y padre (celular o teléfono), luego el residencial. Misma prioridad
+ *  que private.edu_telefono_familia en la base. */
+export function telefonoFamilia(f) {
+  const orden = [f?.tutor_telefono, f?.madre_celular, f?.madre_telefono, f?.padre_celular, f?.padre_telefono, f?.telefono_residencial];
+  return orden.find(telValido) || orden.find((t) => String(t || '').trim()) || '';
+}
+
+/** (06/12/2026) Padres y teléfonos ya no bloquean la inscripción mientras el
+ *  colegio completa el proceso de pago: solo se avisa lo que falta. */
+export function faltanContactos(f) {
+  const falta = [];
+  if (![f?.madre_nombre, f?.padre_nombre, f?.tutor_nombre].some((n) => String(n || '').trim())) falta.push('el nombre de la madre, el padre o el tutor');
+  const tel = (k) => telValido(f?.[`${k}_celular`]) || telValido(f?.[`${k}_telefono`]);
+  if (!tel('madre')) falta.push('el teléfono de la madre');
+  if (!tel('padre')) falta.push('el teléfono del padre');
+  const sinNingunTel = ![f?.tutor_telefono, f?.madre_celular, f?.madre_telefono, f?.padre_celular, f?.padre_telefono].some(telValido);
+  return { falta, sinRecordatorios: sinNingunTel };
+}
+
 /** La regla del recargo como se le explica a la familia (recibo y estado de
  *  cuenta). recargo_meses: cuántos meses se juntan (Centenario: 2). */
 export function reglaRecargoTexto(cfg, dia) {

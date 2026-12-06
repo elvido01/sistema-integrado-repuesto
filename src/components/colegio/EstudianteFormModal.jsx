@@ -11,7 +11,7 @@ import MontoInput from '@/components/ui/MontoInput';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import FotoEstudiante from '@/components/colegio/FotoEstudiante';
-import { edadDe, tarifaParaNuevo, ESTADO_ESTUDIANTE } from '@/lib/colegio';
+import { edadDe, tarifaParaNuevo, ESTADO_ESTUDIANTE, faltanContactos } from '@/lib/colegio';
 
 const campo = 'h-9 w-full rounded-md border border-gray-300 px-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300';
 const etiqueta = 'text-[11px] font-bold text-gray-600 uppercase';
@@ -243,14 +243,8 @@ export default function EstudianteFormModal({ open, onClose, estudiante, cursos,
     if (!(Number(est.tarifa_mensual) > 0)) return onError('Falta la mensualidad', 'Escoge una tarifa o escribe el monto del acuerdo.');
     if (!editando && !est.foto_path) return onError('Falta la foto', 'La foto del estudiante es obligatoria: tómala con la cámara o súbela.');
     if (!fam.nombre.trim() && !est.apellidos.trim()) return onError('Falta la familia', 'Escribe los apellidos de la familia.');
-    if (!fam.madre_nombre?.trim() && !fam.padre_nombre?.trim() && !fam.tutor_nombre?.trim()) {
-      return onError('Faltan los padres', 'Escribe al menos la madre, el padre o el tutor.');
-    }
-    // Pedido del colegio (17/11/2026): el teléfono de la madre Y el del padre
-    // son obligatorios, aunque sea el mismo número.
-    const tieneTel = (k) => [fam[`${k}_celular`], fam[`${k}_telefono`]].some((t) => String(t || '').replace(/\D/g, '').length >= 10);
-    if (!tieneTel('madre')) return onError('Falta el teléfono de la madre', 'Escribe el celular o el teléfono de la madre (puede ser el mismo del padre).');
-    if (!tieneTel('padre')) return onError('Falta el teléfono del padre', 'Escribe el celular o el teléfono del padre (puede ser el mismo de la madre).');
+    // (06/12/2026) Padres y teléfonos (pedido del 17/11) ya no bloquean mientras
+    // el colegio completa el proceso de pago: el aviso amarillo dice qué falta.
 
     setGuardando(true);
     try {
@@ -306,6 +300,8 @@ export default function EstudianteFormModal({ open, onClose, estudiante, cursos,
       setGuardando(false);
     }
   };
+
+  const contactos = faltanContactos(fam);
 
   const nombreCurso = (id) => cursos.find((c) => c.id === id)?.nombre || '—';
 
@@ -468,7 +464,7 @@ export default function EstudianteFormModal({ open, onClose, estudiante, cursos,
                   </Campo>
                   <Campo label="Ocupación" className="md:col-span-1"><input className={campo} value={fam[`${k}_profesion`]} onChange={(e) => f(`${k}_profesion`, e.target.value)} /></Campo>
                   <Campo label="Lugar de trabajo" className="md:col-span-2"><input className={campo} value={fam[`${k}_trabajo`]} onChange={(e) => f(`${k}_trabajo`, e.target.value)} /></Campo>
-                  <Campo label="Celular * (o el teléfono)" className="md:col-span-2"><input {...TEL} className={campo} placeholder="Puede ser el mismo del otro" value={fam[`${k}_celular`]} onChange={(e) => f(`${k}_celular`, fmtTel(e.target.value))} /></Campo>
+                  <Campo label="Celular (o el teléfono)" className="md:col-span-2"><input {...TEL} className={campo} placeholder="Puede ser el mismo del otro" value={fam[`${k}_celular`]} onChange={(e) => f(`${k}_celular`, fmtTel(e.target.value))} /></Campo>
                   <Campo label="Teléfono" className="md:col-span-2"><input {...TEL} className={campo} value={fam[`${k}_telefono`]} onChange={(e) => f(`${k}_telefono`, fmtTel(e.target.value))} /></Campo>
                   <Campo label="Correo" className="md:col-span-2"><input type="email" className={campo} value={fam[`${k}_correo`]} onChange={(e) => f(`${k}_correo`, e.target.value)} /></Campo>
                 </div>
@@ -488,6 +484,13 @@ export default function EstudianteFormModal({ open, onClose, estudiante, cursos,
         </section>
 
         <Campo label="Notas"><textarea className={`${campo} h-16 py-1`} value={est.notas || ''} onChange={(e) => s('notas', e.target.value)} /></Campo>
+
+        {contactos.falta.length > 0 && (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            <b>Falta {contactos.falta.join(', ')}.</b> Se puede guardar igual; complétalo cuando la familia lo traiga.
+            {contactos.sinRecordatorios && ' Sin ningún teléfono, esta familia no recibirá recordatorios de pago.'}
+          </div>
+        )}
 
         <div className="flex justify-end gap-2 pt-2">
           {editando && (
