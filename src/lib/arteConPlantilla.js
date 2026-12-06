@@ -299,3 +299,29 @@ export function rellenarContorno(rec, orig, w, h, { umbral = 24, borde = 2 } = {
   }
   return rec;
 }
+
+// ---------------------------------------------------------------------
+// (06/12/2026) «Mandar a publicar»: el arte de plantilla sigue el camino de
+// siempre (Paso 3, «Publicar una promoción»). Si Hermes no escribió los textos
+// de esa pieza, se arman aquí con el precio de catálogo (sin IA, US$0).
+// ---------------------------------------------------------------------
+const titulo1 = (t) => String(t || '').trim().toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase());
+
+export function textosPlantilla({ descripcion = '', precio, telefono = '', empresa = '' } = {}) {
+  const pieza = titulo1(descripcion);
+  const p = precioTexto(precio);
+  const linPrecio = p ? `Precio: ${p}` : '';
+  const contacto = telefono ? `Escríbenos al ${telefono} o pasa por la tienda.` : 'Escríbenos o pasa por la tienda.';
+  const tag = titulo1(empresa).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]/g, '');
+  const tags = tag ? `#${tag} #RepuestosDeMotos` : '#RepuestosDeMotos';
+  const corto = [`${pieza}${p ? ` · ${p}` : ''}`, contacto].join('\n');
+  return {
+    facebook: [`✅ Ya disponible: ${pieza}`, linPrecio, contacto].filter(Boolean).join('\n'),
+    instagram: [`✅ Ya disponible: ${pieza}`, linPrecio, contacto, tags].filter(Boolean).join('\n'),
+    tiktok: `${corto}\n${tags}`,
+    youtube: corto,
+  };
+}
+
+/** La hora de salida de una de las de hoy, como la quiere el Paso 3 ("2026-12-06T13:00"). */
+export const programarPara = (fecha, hora) => (fecha && hora ? `${fecha}T${String(hora).slice(0, 5)}` : null);

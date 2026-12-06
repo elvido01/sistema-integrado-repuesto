@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   FORMATOS, ESTILO_PIEZAS_BASE, ajustarFuente, cajaVisible, distribucion, distribucionPiezas, encajar, estadoSaldoOpenAI, mezclar, nombreArchivo, paletaDeMuestras,
-  partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido, LIMITE_SOLIDO, fraccionSemitransparente, rellenarContorno,
+  partirEnLineas, precioTexto, semillas, textoSobre, tituloSugerido, LIMITE_SOLIDO, fraccionSemitransparente, rellenarContorno, textosPlantilla, programarPara,
 } from '../src/lib/arteConPlantilla.js';
 
 describe('título', () => {
@@ -118,8 +118,14 @@ describe('aviso de saldo de OpenAI', () => {
 describe('la sección nueva no toca el flujo actual', () => {
   const ui = readFileSync(new URL('../src/components/equipo/ArteConPlantilla.jsx', import.meta.url), 'utf8');
   const lib = readFileSync(new URL('../src/lib/arteConPlantilla.js', import.meta.url), 'utf8');
-  it('solo lee: sin rpc, insert, update, delete, upload ni funciones de IA', () => {
-    expect(ui).not.toMatch(/\.rpc\(|\.insert\(|\.update\(|\.delete\(|\.upsert\(|\.upload\(|functions\.invoke|creativo-escena|openai/i);
+  it('no escribe en la base ni llama a la IA: sin rpc, insert, update, delete ni funciones', () => {
+    expect(ui).not.toMatch(/\.rpc\(|\.insert\(|\.update\(|\.delete\(|\.upsert\(|functions\.invoke|creativo-escena|openai/i);
+  });
+  it('(06/12) solo sube el arte donde lo sube el Paso 2 (ai-marketing/promos) y llena el Paso 3', () => {
+    expect(ui.match(/\.upload\(/g) || []).toHaveLength(1);
+    expect(ui).toMatch(/storage\.from\('ai-marketing'\)\.upload\(ruta/);
+    expect(ui).toMatch(/`promos\//);
+    expect(ui).toMatch(/onUsar\(\{/);
   });
   it('la lógica pura no importa nada', () => {
     expect(lib).not.toMatch(/^\s*import\b/m);
@@ -190,5 +196,28 @@ describe('producto sólido: piezas cromadas o claras (06/12)', () => {
     expect(fraccionSemitransparente(px([120, 90, 255, 60]))).toBeGreaterThan(LIMITE_SOLIDO);
     expect(fraccionSemitransparente(px([255, 255, 255, 255, 200]))).toBeLessThan(LIMITE_SOLIDO);
     expect(fraccionSemitransparente(px([0, 0]))).toBe(0);
+  });
+});
+
+describe('mandar a publicar (06/12)', () => {
+  it('textos con el precio de catálogo exacto, el teléfono y para cada red del Paso 3', () => {
+    const t = textosPlantilla({ descripcion: 'BASE MAQUINA FRONTAL XPRESS 125', precio: 1682.62, telefono: '809-000-0000', empresa: 'Repuestos Ejemplo' });
+    for (const red of ['facebook', 'instagram', 'tiktok', 'youtube']) {
+      expect(t[red], red).toMatch(/RD\$1,682\.62/);
+      expect(t[red], red).toMatch(/809-000-0000/);
+    }
+    expect(t.instagram).toMatch(/#RepuestosEjemplo/);
+    expect(textosPlantilla({ descripcion: 'X', precio: 1, empresa: 'REPUESTOS MORLA' }).instagram).toMatch(/#RepuestosMorla/);
+    expect(t.facebook).toMatch(/Base Maquina Frontal Xpress 125/);
+    expect(t.facebook).not.toMatch(/descuento|rebaja|oferta/i);
+  });
+  it('el precio del texto pasa la revisión del Paso 3 (mismo número que el catálogo)', () => {
+    const t = textosPlantilla({ descripcion: 'X', precio: 850 });
+    const nums = [...t.facebook.matchAll(/RD\s*\$\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+    expect(nums).toEqual([850]);
+  });
+  it('hora de salida para el Paso 3', () => {
+    expect(programarPara('2026-12-06', '13:00:00')).toBe('2026-12-06T13:00');
+    expect(programarPara(null, '13:00')).toBeNull();
   });
 });

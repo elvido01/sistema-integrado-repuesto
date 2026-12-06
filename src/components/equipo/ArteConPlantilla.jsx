@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, Loader2, Palette, Search, Wand2 } from 'lucide-react';
+import { Download, Loader2, Palette, Search, Send, Wand2 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import {
   FORMATOS, PALETAS, ESTILO_PIEZAS_BASE, ajustarFuente, cajaVisible, comoPaletaPiezas, distribucion, distribucionPiezas, encajar, mezclar,
-  LIMITE_SOLIDO, fraccionSemitransparente, nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, rellenarContorno, semillas, textoSobre, tituloSugerido,
+  LIMITE_SOLIDO, fraccionSemitransparente, nombreArchivo, paletaDeMuestras, partirEnLineas, precioTexto, programarPara, rellenarContorno, semillas, textoSobre, textosPlantilla, tituloSugerido,
 } from '@/lib/arteConPlantilla';
 
 // ARTE GRATIS CON PLANTILLA (05/12/2026) · Sección NUEVA, aparte del flujo de Hermes.
@@ -416,7 +416,7 @@ async function paletaDePiezasModelo(tenantId) {
   return { ...paletaDeMuestras(todo), muestras: partes.length };
 }
 
-export function ArteConPlantilla() {
+export function ArteConPlantilla({ onUsar = null }) {
   const { empresa, tenantId } = useAuth();
   const [abierto, setAbierto] = useState(false);
   const [deHoy, setDeHoy] = useState([]);
@@ -454,11 +454,18 @@ export function ArteConPlantilla() {
     if (!abierto) return;
     let vivo = true;
     (async () => {
-      const { data: el } = await supabase.from('equipo_auto_elegidas').select('producto_id, rango').eq('fecha', hoyRD()).order('created_at');
+      const { data: el } = await supabase.from('equipo_auto_elegidas').select('producto_id, rango, fecha, hora_publicar, trabajo_id').eq('fecha', hoyRD()).order('created_at');
       const ids = (el || []).map((e) => e.producto_id).filter(Boolean);
       if (!ids.length) { if (vivo) setDeHoy([]); return; }
       const { data: ps } = await supabase.from('productos').select('id, codigo, descripcion, precio, imagen_url').in('id', ids);
-      if (vivo) setDeHoy(ids.map((id) => (ps || []).find((p) => p.id === id)).filter(Boolean));
+      // (06/12/2026) Con su hora de salida y su trabajo: «Mandar a publicar» llega al Paso 3
+      // con la hora puesta y, si Hermes ya escribió los textos, con esos.
+      if (vivo) {
+        setDeHoy((el || []).filter((e) => e.producto_id).map((e) => {
+          const p = (ps || []).find((x) => x.id === e.producto_id);
+          return p ? { ...p, _hoy: { fecha: e.fecha, hora: e.hora_publicar, trabajo_id: e.trabajo_id } } : null;
+        }).filter(Boolean));
+      }
     })();
     return () => { vivo = false; };
   }, [abierto]);
@@ -518,14 +525,15 @@ export function ArteConPlantilla() {
   const usaSolido = solido ?? sugiereSolido;
   const fotoProducto = versiones ? (usaSolido ? versiones.solido : versiones.normal) : imgs.producto;
 
-  const pintar = useCallback(() => {
-    const cv = canvasRef.current;
+  // Dibuja la pieza en un lienzo y en el formato que se pida (la vista previa
+  // usa el elegido; «Mandar a publicar» dibuja el feed y la historia).
+  const pintarEn = useCallback((cv, fmt) => {
     if (!cv || !pieza) return;
-    const f = FORMATOS[formato];
+    const f = FORMATOS[fmt];
     cv.width = f.ancho;
     cv.height = f.alto;
     const comun = {
-      formato, titulo: lineas, acento, subtitulo: subtitulo.trim(), bullets: listaBullets, precio: precioTexto(pieza.precio),
+      formato: fmt, titulo: lineas, acento, subtitulo: subtitulo.trim(), bullets: listaBullets, precio: precioTexto(pieza.precio),
       producto: fotoProducto, logo: imgs.logo, telefono: empresa?.telefono || '', empresa: empresa?.nombre || '',
     };
     if (estilo === 'piezas') {
@@ -534,9 +542,64 @@ export function ArteConPlantilla() {
     } else {
       dibujar(cv.getContext('2d'), { ...comun, fondo: paleta.fondo, colorAcento: paleta.acento });
     }
-  }, [pieza, formato, estilo, sello, colorPiezas, paletaPiezas, fotoProducto, lineas.join('|'), acento, subtitulo, listaBullets.join('|'), paleta, imgs, empresa?.telefono, empresa?.nombre]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pieza, estilo, sello, colorPiezas, paletaPiezas, fotoProducto, lineas.join('|'), acento, subtitulo, listaBullets.join('|'), paleta, imgs, empresa?.telefono, empresa?.nombre]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pintar = useCallback(() => pintarEn(canvasRef.current, formato), [pintarEn, formato]);
 
   useEffect(() => { pintar(); }, [pintar]);
+
+  // ── (06/12/2026) «Mandar a publicar»: el mismo camino que «Usar esta pieza» del
+  // Paso 2. Se suben el feed (4:5) y la historia (9:16) donde los sube el Paso 2
+  // (ai-marketing, pública: Meta la descarga ella misma) y se llena el Paso 3. La
+  // publicación la programa el dueño allí, como siempre; al quedar programada,
+  // Hermes ya no encarga el arte de IA de esa pieza (equipo_auto_avanzar).
+  const [mandando, setMandando] = useState(false);
+  const subirArte = async (fmt) => {
+    const cv = document.createElement('canvas');
+    pintarEn(cv, fmt);
+    const blob = await new Promise((ok, mal) => cv.toBlob((b) => (b ? ok(b) : mal(new Error('No se pudo dibujar la pieza'))), 'image/png'));
+    const ruta = `promos/${Date.now()}-${Math.random().toString(36).slice(2)}-plantilla-${fmt}.png`;
+    const { error } = await supabase.storage.from('ai-marketing').upload(ruta, blob, { contentType: 'image/png' });
+    if (error) throw error;
+    return supabase.storage.from('ai-marketing').getPublicUrl(ruta).data.publicUrl;
+  };
+  const mandarAPublicar = async () => {
+    if (!pieza || !onUsar || mandando) return;
+    setMandando(true);
+    setEstado({ cargando: true, mensaje: 'Subiendo el arte (feed e historia)…' });
+    try {
+      const [feed, historia] = await Promise.all([subirArte('post'), subirArte('historia')]);
+      const hoy = pieza._hoy || deHoy.find((p) => p.id === pieza.id)?._hoy || null;
+      // Los textos que ya escribió Hermes para esta pieza, si los hay (solo lectura).
+      let copy = null;
+      if (hoy?.trabajo_id) {
+        const { data: ap } = await supabase.from('equipo_aprobaciones').select('contenido, revision_num, creado_en')
+          .eq('trabajo_id', hoy.trabajo_id).order('revision_num', { ascending: false }).order('creado_en', { ascending: false }).limit(1);
+        copy = ap?.[0]?.contenido?.copy || null;
+      }
+      const base = textosPlantilla({ descripcion: pieza.descripcion, precio: pieza.precio, telefono: empresa?.telefono, empresa: empresa?.nombre });
+      const texto = (x) => (typeof x === 'string' ? x : x?.texto || x?.text || '');
+      const { _hoy, ...producto } = pieza;
+      onUsar({
+        programarPara: programarPara(hoy?.fecha, hoy?.hora),
+        producto,
+        sinDescuento: true,
+        titulo: pieza.descripcion || '',
+        media: { imagen_feed: feed, imagen_historia: historia },
+        textos: {
+          facebook: texto(copy?.facebook) || base.facebook,
+          instagram: texto(copy?.instagram) || base.instagram,
+          tiktok: base.tiktok,
+          youtube: base.youtube,
+        },
+      });
+      setEstado({ cargando: false, mensaje: '' });
+    } catch (e) {
+      setEstado({ cargando: false, mensaje: `No se pudo mandar a publicar: ${e.message}` });
+    } finally {
+      setMandando(false);
+    }
+  };
 
   const descargar = () => {
     canvasRef.current?.toBlob((blob) => {
@@ -706,6 +769,13 @@ export function ArteConPlantilla() {
                 className="flex items-center gap-1 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
                 <Download className="h-3.5 w-3.5" /> Descargar PNG
               </button>
+              {onUsar && (
+                <button type="button" onClick={mandarAPublicar} disabled={estado.cargando || mandando}
+                  title="Sube el arte (feed e historia) y llena «Publicar una promoción» (Paso 3) con la pieza, el precio, los textos y la hora. Ahí lo programas, como el arte de Hermes."
+                  className="flex items-center gap-1 rounded-md bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-60">
+                  {mandando ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Mandar a publicar
+                </button>
+              )}
             </div>
           )}
         </div>

@@ -650,7 +650,7 @@ const EquipoIAPage = () => {
         />
 
         {/* (05/12/2026) Sección nueva y aparte: arte dibujado con código, US$0. No toca lo de arriba. */}
-        <ArteConPlantilla />
+        <ArteConPlantilla onUsar={usarEnPublicar} />
 
         {/* ── D · APROBACIONES: solo si hay algo ──────────────────────
             Las promociones del panel se aprueban arriba, en el paso 2. Esta
