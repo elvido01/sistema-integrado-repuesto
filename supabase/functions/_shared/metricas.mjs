@@ -11,7 +11,9 @@
 //  lo que contestó la red, para poder revisar.
 //
 //  Facebook feed: reacciones, comentarios, compartidos (+ alcance si el token
-//    tiene read_insights). Historias de Facebook: la API no da números.
+//    tiene read_insights) y vistas de seguidores / NO seguidores (06/12).
+//    Historias de Facebook: la API no da números.
+//  Instagram: seguidores ganados por pieza solo en feed e historias (06/12).
 //  Instagram feed e historias: me gusta, comentarios, alcance, vistas,
 //    guardados, compartidos (las historias solo mientras viven, 24 h).
 //  YouTube: vistas, me gusta, comentarios (videos.list, 1 unidad de cuota).
@@ -39,6 +41,45 @@ function insightsAMapa(data = []) {
   return m;
 }
 
+/**
+ * (06/12/2026) Vistas de seguidores y de NO seguidores (del video de tendencias
+ * 2027: lo que importa es llegar a gente que todavía no te sigue). Meta las da
+ * con breakdown=is_from_followers; la forma exacta de la respuesta cambia según
+ * el nodo, así que se aceptan las dos que documenta: total_value.breakdowns
+ * (resultados con dimension_values ['true'|'false']) o un objeto {true, false}.
+ * Devuelve { seguidores, no_seguidores } o null si no vino nada que se entienda.
+ */
+export function porSeguidores(data = []) {
+  const x = (Array.isArray(data) ? data : []).find((d) => d && (d.total_value || d.values));
+  if (!x) return null;
+  let si = null, no = null;
+  const res = x.total_value?.breakdowns?.[0]?.results;
+  if (Array.isArray(res)) {
+    for (const r of res) {
+      const k = String(r?.dimension_values?.[0] ?? '').toLowerCase();
+      if (k === 'true' || k === 'follower') si = (si ?? 0) + (num(r.value) ?? 0);
+      else if (k === 'false' || k === 'non_follower') no = (no ?? 0) + (num(r.value) ?? 0);
+    }
+  } else {
+    const v = x.values?.[0]?.value ?? x.total_value?.value;
+    if (v && typeof v === 'object') {
+      for (const [k0, val] of Object.entries(v)) {
+        const k = k0.toLowerCase();
+        if (k === 'true' || k === 'follower') si = num(val);
+        else if (k === 'false' || k === 'non_follower') no = num(val);
+      }
+    }
+  }
+  return si === null && no === null ? null : { seguidores: si ?? 0, no_seguidores: no ?? 0 };
+}
+
+// Pregunta aparte (si Meta no la acepta para ese nodo, lo demás sigue igual).
+async function vistasPorSeguidores(fetchFn, token, id, ruta = 'insights', metrica = 'post_media_view') {
+  const r = await leer(fetchFn,
+    `https://graph.facebook.com/${V_META}/${encodeURIComponent(id)}/${ruta}?metric=${metrica}&breakdown=is_from_followers`, token);
+  return r.ok ? { valor: porSeguidores(r.body?.data), raw: r.body } : { valor: null, raw: { error: r.error } };
+}
+
 /** Una publicación del feed de una página de Facebook ("pagina_post"). */
 export async function metricasFacebook({ fetchFn, token, id }) {
   // Dos caminos, y vale cualquiera de los dos. Leer reacciones/comentarios
@@ -59,6 +100,7 @@ export async function metricasFacebook({ fetchFn, token, id }) {
   }
   const ins = { ok: datos.length > 0, body: { data: datos }, error: errores.join(' | ') };
   if (!base.ok && !ins.ok) return { ok: false, error: `${base.error} | ${ins.error}` };
+  const seg = await vistasPorSeguidores(fetchFn, token, id);
   const m = ins.ok ? insightsAMapa(ins.body?.data) : {};
   // Las reacciones por tipo vienen como objeto {like: 3, love: 1}: se suman.
   const porTipo = ins.ok ? (ins.body?.data || []).find((x) => x?.name === 'post_reactions_by_type_total') : null;
@@ -75,7 +117,9 @@ export async function metricasFacebook({ fetchFn, token, id }) {
     impressions: m.post_media_view ?? null,
     views: m.post_media_view ?? null,
     clicks: m.post_clicks ?? null,
-    raw: { base: base.ok ? base.body : { error: base.error }, insights: ins.body, insights_errores: ins.error || null },
+    vistas_seguidores: seg.valor?.seguidores ?? null,
+    vistas_no_seguidores: seg.valor?.no_seguidores ?? null,
+    raw: { base: base.ok ? base.body : { error: base.error }, insights: ins.body, insights_errores: ins.error || null, por_seguidores: seg.raw },
   };
 }
 
@@ -98,18 +142,26 @@ export async function metricasFacebookVideo({ fetchFn, token, id }) {
   }
   if (!base.ok && datos.length === 0) return { ok: false, error: `${base.error} | ${errores.join(' | ')}` };
   const m = insightsAMapa(datos);
+  // No está documentado que los reels acepten el breakdown: se prueba; si no, queda en null.
+  const seg = await vistasPorSeguidores(fetchFn, token, id);
   return {
     ok: true,
     likes: base.ok ? num(base.body?.likes?.summary?.total_count) : null,
     comments: base.ok ? num(base.body?.comments?.summary?.total_count) : null,
     views: m.blue_reels_play_count ?? m.total_video_views ?? null,
     reach: m.post_impressions_unique ?? m.total_video_impressions_unique ?? null,
-    raw: { base: base.ok ? base.body : { error: base.error }, insights: datos, insights_errores: errores.join(' | ') || null },
+    vistas_seguidores: seg.valor?.seguidores ?? null,
+    vistas_no_seguidores: seg.valor?.no_seguidores ?? null,
+    raw: { base: base.ok ? base.body : { error: base.error }, insights: datos, insights_errores: errores.join(' | ') || null, por_seguidores: seg.raw },
   };
 }
 
-/** Una publicación o historia de Instagram (id del media). */
-export async function metricasInstagram({ fetchFn, token, id, historia = false }) {
+/**
+ * Una publicación o historia de Instagram (id del media). (06/12/2026) En feed e
+ * historias, también «follows» (seguidores que ganó esa pieza). En los reels
+ * Instagram no lo da: ni eso ni seguidores/no seguidores por publicación.
+ */
+export async function metricasInstagram({ fetchFn, token, id, historia = false, reel = false }) {
   const base = await leer(fetchFn,
     `https://graph.facebook.com/${V_META}/${encodeURIComponent(id)}?fields=like_count,comments_count`,
     token);
@@ -119,15 +171,21 @@ export async function metricasInstagram({ fetchFn, token, id, historia = false }
     `https://graph.facebook.com/${V_META}/${encodeURIComponent(id)}/insights?metric=${metricas}`,
     token);
   const m = ins.ok ? insightsAMapa(ins.body?.data) : {};
+  // Aparte: con una métrica que el formato no acepta, Meta rechaza toda la lista.
+  const fol = reel ? null : await leer(fetchFn,
+    `https://graph.facebook.com/${V_META}/${encodeURIComponent(id)}/insights?metric=follows`, token);
+  const follows = fol?.ok ? (insightsAMapa(fol.body?.data).follows ?? null) : null;
   return {
     ok: true,
+    followers_gained: follows,
     likes: historia ? null : num(base.body?.like_count),
     comments: historia ? (m.replies ?? null) : num(base.body?.comments_count),
     reach: m.reach ?? null,
     views: m.views ?? null,
     saves: historia ? null : (m.saved ?? null),
     shares: m.shares ?? null,
-    raw: { base: base.body, insights: ins.ok ? ins.body : { error: ins.error } },
+    raw: { base: base.body, insights: ins.ok ? ins.body : { error: ins.error },
+      ...(fol ? { follows: fol.ok ? fol.body : { error: fol.error } } : {}) },
   };
 }
 
@@ -153,7 +211,7 @@ export async function medirDestino({ fetchFn, token, platform, placement, id }) 
   if (!token || !id) return null;
   if (platform === 'facebook' && placement === 'feed') return metricasFacebook({ fetchFn, token, id });
   if (platform === 'facebook' && placement === 'reel') return metricasFacebookVideo({ fetchFn, token, id });
-  if (platform === 'instagram') return metricasInstagram({ fetchFn, token, id, historia: placement === 'story' });
+  if (platform === 'instagram') return metricasInstagram({ fetchFn, token, id, historia: placement === 'story', reel: placement === 'reel' });
   if (platform === 'youtube') return metricasYoutube({ fetchFn, token, id });
   return null;
 }

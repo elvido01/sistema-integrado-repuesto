@@ -25,7 +25,8 @@ describe('metricasFacebook', () => {
     ]);
     const m = await metricasFacebook({ fetchFn: f, token: 'T', id: 'PAG_1' });
     expect(m).toMatchObject({ ok: true, likes: 4, clicks: 9, views: 250, reach: 120, comments: null, shares: null });
-    expect(f.pedidos.filter((p) => p.url.includes('/insights?metric=')).length).toBe(4);
+    // 4 estadísticas + el desglose seguidores/no seguidores (06/12), que va aparte
+    expect(f.pedidos.filter((p) => p.url.includes('/insights?metric=') && !p.url.includes('breakdown=')).length).toBe(4);
     expect(f.pedidos[0].url).not.toContain('access_token');
   });
 

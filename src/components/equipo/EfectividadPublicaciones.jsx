@@ -16,6 +16,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { prefillDesdeBundle } from '@/lib/reusoPublicacion';
 import { ganadorasParaRepetir, fechaRepetir, MIN_UDS_DESPUES } from '@/lib/repetirGanadoras';
 import { compararGanchos, ganchoPorBundle, GANCHOS, MINIMO_PARA_COMPARAR } from '@/lib/compararGanchos';
+import { porBundleNoSeguidores, pctNoSeguidores, resumenNoSeguidores } from '@/lib/publicoNoSeguidores';
 
 const rd = (n) => `RD$${Math.round(Number(n) || 0).toLocaleString('es-DO')}`;
 const num = (n) => (Number(n) || 0).toLocaleString('es-DO');
@@ -105,6 +106,19 @@ export function EfectividadPublicaciones({ onReusar = null }) {
   }, [filas]);
   const ganchos = useMemo(() => compararGanchos(filas || [], porBundle), [filas, porBundle]);
 
+  // (06/12/2026) ¿Llega a gente que no te sigue? Facebook da las vistas de
+  // seguidores / no seguidores por publicación; Instagram solo los seguidores
+  // ganados en feed e historias (rpc publico_no_seguidores, solo lectura).
+  const [publico, setPublico] = useState({});
+  useEffect(() => {
+    if (!activo) return undefined;
+    let vivo = true;
+    supabase.rpc('publico_no_seguidores', { p_dias: 60 })
+      .then(({ data }) => { if (vivo) setPublico(porBundleNoSeguidores(data || [])); }, () => {});
+    return () => { vivo = false; };
+  }, [activo]);
+  const resumenPublico = useMemo(() => resumenNoSeguidores(publico), [publico]);
+
   // (06/12/2026) «Repite lo que funciona»: las que subieron las ventas de verdad
   // (2+ unidades después), para volver a publicarlas a las 3 semanas. Llena el
   // Paso 3 con el arte de esa promoción y texto nuevo; el dueño la programa.
@@ -170,6 +184,25 @@ export function EfectividadPublicaciones({ onReusar = null }) {
                   <p key={k} className="text-slate-700"><b>{k}:</b> {g.subio}/{g.n} · {g.extra >= 0 ? '+' : ''}{rd(g.extra)}</p>
                 ))}
               </div>
+            </div>
+          )}
+
+          {filas?.length > 0 && (
+            <div className="mb-3 rounded-lg border border-sky-100 bg-sky-50/50 p-2 text-[11px] text-slate-700">
+              <p className="font-semibold">¿Llega a gente que todavía no te sigue?</p>
+              {!resumenPublico ? (
+                <p className="text-slate-500">Midiendo desde el 06/12: los números salen en las publicaciones nuevas.</p>
+              ) : (
+                <p>
+                  {resumenPublico.pct !== null && (
+                    <>Facebook: <b>{resumenPublico.pct}%</b> de las vistas fueron de gente que no te sigue ({resumenPublico.medidas} publicaciones, {num(resumenPublico.vistas)} vistas). </>
+                  )}
+                  {resumenPublico.conGanados > 0 && (
+                    <>Instagram (imágenes e historias): <b>+{num(resumenPublico.ganados)}</b> seguidores ganados.</>
+                  )}
+                </p>
+              )}
+              <p className="text-slate-400">Instagram no da este dato en los reels, y TikTok no lo da sin cuenta de empresa.</p>
             </div>
           )}
 
@@ -262,6 +295,7 @@ export function EfectividadPublicaciones({ onReusar = null }) {
                     <th className="py-1 pr-2 text-right">Alcance</th>
                     <th className="py-1 pr-2 text-right">Vistas</th>
                     <th className="py-1 pr-2 text-right">Interacc.</th>
+                    <th className="py-1 pr-2 text-right" title="% de las vistas de Facebook que fueron de gente que no te sigue · seguidores ganados en Instagram">No te siguen</th>
                     <th className="py-1 pr-2 text-right">Uds/día antes → después</th>
                     <th className="py-1 pr-2 text-right">Vendido antes → después</th>
                     <th className="py-1">Efecto</th>
@@ -288,6 +322,15 @@ export function EfectividadPublicaciones({ onReusar = null }) {
                         <td className="py-1 pr-2 text-right">{num(r.alcance)}</td>
                         <td className="py-1 pr-2 text-right">{num(r.vistas)}</td>
                         <td className="py-1 pr-2 text-right">{num(r.interacciones)}</td>
+                        <td className="py-1 pr-2 text-right whitespace-nowrap">
+                          {(() => {
+                            const p = publico[r.bundle_id];
+                            const pct = pctNoSeguidores(p);
+                            const g = Number(p?.seguidores_ganados) || 0;
+                            if (pct === null && !g) return <span className="text-slate-300">—</span>;
+                            return <>{pct !== null ? `${pct}%` : ''}{g ? <span className="ml-1 text-emerald-700">+{g} seg.</span> : ''}</>;
+                          })()}
+                        </td>
                         <td className="py-1 pr-2 text-right whitespace-nowrap">{Number(r.uds_dia_antes).toFixed(2)} → {Number(r.uds_dia_despues).toFixed(2)}</td>
                         <td className="py-1 pr-2 text-right whitespace-nowrap">{rd(r.ventas_antes)} → {rd(r.ventas_despues)}</td>
                         <td className="py-1"><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${e.cls}`}>{e.txt}</span></td>

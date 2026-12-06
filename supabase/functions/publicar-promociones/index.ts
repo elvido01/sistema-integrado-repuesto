@@ -83,6 +83,10 @@ async function medirPublicaciones(sb: any) {
       views: m.views ?? null, likes: m.likes ?? null, comments: m.comments ?? null,
       shares: m.shares ?? null, saves: m.saves ?? null, reach: m.reach ?? null,
       impressions: m.impressions ?? null, raw_data: m.raw ?? null,
+      // (06/12/2026) seguidores ganados (IG feed/historia) y vistas por tipo de público (FB).
+      followers_gained: m.followers_gained ?? null,
+      vistas_seguidores: m.vistas_seguidores ?? null,
+      vistas_no_seguidores: m.vistas_no_seguidores ?? null,
     };
     const { data: ya } = await sb.from('social_post_metrics').select('id')
       .eq('post_id', post.id).eq('origen', 'motoflow_api').eq('snapshot_date', hoy).limit(1).maybeSingle();
