@@ -118,3 +118,16 @@ describe('Instagram por día (toda la cuenta)', () => {
     expect(resumenInstagramDia([])).toBeNull();
   });
 });
+
+describe('forma real de Facebook (07/12/2026)', () => {
+  it('values con is_from_followers "1"/"0"', () => {
+    expect(porSeguidores([{ name: 'post_media_view', period: 'lifetime',
+      values: [{ value: 2, is_from_followers: '1' }, { value: 5, is_from_followers: '0' }] }]))
+      .toEqual({ seguidores: 2, no_seguidores: 5 });
+  });
+  it('reel de Facebook: ya no pregunta el desglose', async () => {
+    const f = fetchFalso([{ body: {} }, {}, {}, {}, {}]);
+    await medirDestino({ fetchFn: f, token: 'T', platform: 'facebook', placement: 'reel', id: 'V' });
+    expect(f.pedidos.some((u) => u.includes('breakdown='))).toBe(false);
+  });
+});

@@ -54,7 +54,17 @@ export function porSeguidores(data = []) {
   if (!x) return null;
   let si = null, no = null;
   const res = x.total_value?.breakdowns?.[0]?.results;
-  if (Array.isArray(res)) {
+  const CLAVES = ['is_from_followers', 'follow_type', 'follower_type'];
+  const filas = Array.isArray(x.values) ? x.values.filter((v) => v && CLAVES.some((c) => c in v)) : [];
+  if (filas.length) {
+    // Lo que de verdad contesta Facebook (visto el 07/12/2026):
+    // values: [{ value: 2, is_from_followers: "1" }, { value: 0, is_from_followers: "0" }]
+    for (const v of filas) {
+      const k = String(v[CLAVES.find((c) => c in v)]).toLowerCase();
+      if (k === '1' || k === 'true' || k === 'follower') si = (si ?? 0) + (num(v.value) ?? 0);
+      else if (k === '0' || k === 'false' || k === 'non_follower') no = (no ?? 0) + (num(v.value) ?? 0);
+    }
+  } else if (Array.isArray(res)) {
     for (const r of res) {
       const k = String(r?.dimension_values?.[0] ?? '').toLowerCase();
       if (k === 'true' || k === 'follower') si = (si ?? 0) + (num(r.value) ?? 0);
@@ -142,17 +152,15 @@ export async function metricasFacebookVideo({ fetchFn, token, id }) {
   }
   if (!base.ok && datos.length === 0) return { ok: false, error: `${base.error} | ${errores.join(' | ')}` };
   const m = insightsAMapa(datos);
-  // No está documentado que los reels acepten el breakdown: se prueba; si no, queda en null.
-  const seg = await vistasPorSeguidores(fetchFn, token, id);
+  // Los reels NO aceptan el desglose seguidores/no seguidores: el 07/12/2026 Meta
+  // contestó «(#100) Tried accessing nonexisting field (insights)». No se pregunta.
   return {
     ok: true,
     likes: base.ok ? num(base.body?.likes?.summary?.total_count) : null,
     comments: base.ok ? num(base.body?.comments?.summary?.total_count) : null,
     views: m.blue_reels_play_count ?? m.total_video_views ?? null,
     reach: m.post_impressions_unique ?? m.total_video_impressions_unique ?? null,
-    vistas_seguidores: seg.valor?.seguidores ?? null,
-    vistas_no_seguidores: seg.valor?.no_seguidores ?? null,
-    raw: { base: base.ok ? base.body : { error: base.error }, insights: datos, insights_errores: errores.join(' | ') || null, por_seguidores: seg.raw },
+    raw: { base: base.ok ? base.body : { error: base.error }, insights: datos, insights_errores: errores.join(' | ') || null },
   };
 }
 
