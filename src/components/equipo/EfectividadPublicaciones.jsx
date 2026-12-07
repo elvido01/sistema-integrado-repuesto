@@ -16,7 +16,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { prefillDesdeBundle } from '@/lib/reusoPublicacion';
 import { ganadorasParaRepetir, fechaRepetir, MIN_UDS_DESPUES } from '@/lib/repetirGanadoras';
 import { compararGanchos, ganchoPorBundle, GANCHOS, MINIMO_PARA_COMPARAR } from '@/lib/compararGanchos';
-import { porBundleNoSeguidores, pctNoSeguidores, resumenNoSeguidores } from '@/lib/publicoNoSeguidores';
+import { porBundleNoSeguidores, pctNoSeguidores, resumenNoSeguidores, resumenInstagramDia } from '@/lib/publicoNoSeguidores';
 
 const rd = (n) => `RD$${Math.round(Number(n) || 0).toLocaleString('es-DO')}`;
 const num = (n) => (Number(n) || 0).toLocaleString('es-DO');
@@ -118,6 +118,15 @@ export function EfectividadPublicaciones({ onReusar = null }) {
     return () => { vivo = false; };
   }, [activo]);
   const resumenPublico = useMemo(() => resumenNoSeguidores(publico), [publico]);
+  // (07/12/2026) Instagram por día, de toda la cuenta (por publicación no lo da).
+  const [igDia, setIgDia] = useState(null);
+  useEffect(() => {
+    if (!activo) return undefined;
+    let vivo = true;
+    supabase.rpc('ig_publico_por_dia', { p_dias: 30 })
+      .then(({ data }) => { if (vivo) setIgDia(resumenInstagramDia(data || [])); }, () => {});
+    return () => { vivo = false; };
+  }, [activo]);
 
   // (06/12/2026) «Repite lo que funciona»: las que subieron las ventas de verdad
   // (2+ unidades después), para volver a publicarlas a las 3 semanas. Llena el
@@ -190,6 +199,17 @@ export function EfectividadPublicaciones({ onReusar = null }) {
           {filas?.length > 0 && (
             <div className="mb-3 rounded-lg border border-sky-100 bg-sky-50/50 p-2 text-[11px] text-slate-700">
               <p className="font-semibold">¿Llega a gente que todavía no te sigue?</p>
+              {igDia && (igDia.pctAlcance !== null || igDia.pctVistas !== null) && (
+                <p>
+                  Instagram (toda la cuenta, {igDia.dias} {igDia.dias === 1 ? 'día' : 'días'}):
+                  {igDia.pctAlcance !== null && <> <b>{igDia.pctAlcance}%</b> de las personas alcanzadas no te siguen</>}
+                  {igDia.pctAlcance !== null && igDia.pctVistas !== null && ' ·'}
+                  {igDia.pctVistas !== null && <> <b>{igDia.pctVistas}%</b> de las vistas</>}.
+                  <span className="ml-1 text-slate-500">
+                    {igDia.ultimos.filter((d) => d.pct !== null).map((d) => `${String(d.fecha).slice(8, 10)}/${String(d.fecha).slice(5, 7)}: ${d.pct}%`).join(' · ')}
+                  </span>
+                </p>
+              )}
               {!resumenPublico ? (
                 <p className="text-slate-500">Midiendo desde el 06/12: los números salen en las publicaciones nuevas.</p>
               ) : (
@@ -202,7 +222,7 @@ export function EfectividadPublicaciones({ onReusar = null }) {
                   )}
                 </p>
               )}
-              <p className="text-slate-400">Instagram no da este dato en los reels, y TikTok no lo da sin cuenta de empresa.</p>
+              <p className="text-slate-400">Instagram no da seguidores / no seguidores por publicación (solo el total del día), y TikTok no lo da sin cuenta de empresa.</p>
             </div>
           )}
 

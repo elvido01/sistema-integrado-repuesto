@@ -189,6 +189,36 @@ export async function metricasInstagram({ fetchFn, token, id, historia = false, 
   };
 }
 
+/**
+ * (07/12/2026) Instagram por DÍA, de toda la cuenta: cuántas personas alcanzadas
+ * (reach, breakdown=follow_type) y cuántas vistas (views, breakdown=follower_type)
+ * fueron de seguidores y de NO seguidores. Instagram no lo da por publicación;
+ * esto es lo más cerca. `fecha` = 'AAAA-MM-DD' en hora de RD (UTC-4).
+ * Cada métrica va en su propia petición: si una falla, la otra sigue.
+ */
+export async function publicoInstagramDia({ fetchFn, token, igUserId, fecha }) {
+  if (!token || !igUserId || !/^\d{4}-\d{2}-\d{2}$/.test(fecha || '')) return { ok: false, error: 'faltan datos' };
+  const [y, mo, d] = fecha.split('-').map(Number);
+  const since = Math.floor(Date.UTC(y, mo - 1, d, 4) / 1000);   // 00:00 en RD
+  const until = since + 86400;
+  const pedir = (metrica, desglose) => leer(fetchFn,
+    `https://graph.facebook.com/${V_META}/${encodeURIComponent(igUserId)}/insights?metric=${metrica}&period=day&metric_type=total_value&breakdown=${desglose}&since=${since}&until=${until}`,
+    token);
+  const alc = await pedir('reach', 'follow_type');
+  const vis = await pedir('views', 'follower_type');
+  const pa = alc.ok ? porSeguidores(alc.body?.data) : null;
+  const pv = vis.ok ? porSeguidores(vis.body?.data) : null;
+  if (!pa && !pv) return { ok: false, error: [alc.error, vis.error].filter(Boolean).join(' | ') || 'sin desglose', raw: { reach: alc.body, views: vis.body } };
+  return {
+    ok: true,
+    alcance_seguidores: pa?.seguidores ?? null,
+    alcance_no_seguidores: pa?.no_seguidores ?? null,
+    vistas_seguidores: pv?.seguidores ?? null,
+    vistas_no_seguidores: pv?.no_seguidores ?? null,
+    raw: { reach: alc.ok ? alc.body : { error: alc.error }, views: vis.ok ? vis.body : { error: vis.error } },
+  };
+}
+
 /** Un video de YouTube. */
 export async function metricasYoutube({ fetchFn, token, id }) {
   const r = await leer(fetchFn,

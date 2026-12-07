@@ -85,3 +85,36 @@ describe('lectura en «¿Qué publicación vende?»', () => {
     expect(resumenNoSeguidores({})).toBeNull();
   });
 });
+
+describe('Instagram por día (toda la cuenta)', () => {
+  it('pide reach por follow_type y views por follower_type del día en hora de RD', async () => {
+    const { publicoInstagramDia } = await import('../supabase/functions/_shared/metricas.mjs');
+    const desg = (si, no) => ({ body: { data: [{ name: 'x', total_value: { breakdowns: [{ dimension_keys: ['follow_type'],
+      results: [{ dimension_values: ['FOLLOWER'], value: si }, { dimension_values: ['NON_FOLLOWER'], value: no }] }] } }] } });
+    const f = fetchFalso([desg(40, 160), desg(100, 300)]);
+    const m = await publicoInstagramDia({ fetchFn: f, token: 'T', igUserId: 'IGU', fecha: '2026-12-07' });
+    expect(m).toMatchObject({ ok: true, alcance_seguidores: 40, alcance_no_seguidores: 160, vistas_seguidores: 100, vistas_no_seguidores: 300 });
+    const since = Date.UTC(2026, 11, 7, 4) / 1000;
+    expect(f.pedidos[0]).toContain(`metric=reach&period=day&metric_type=total_value&breakdown=follow_type&since=${since}&until=${since + 86400}`);
+    expect(f.pedidos[1]).toContain('metric=views&period=day&metric_type=total_value&breakdown=follower_type');
+  });
+  it('si una falla la otra sigue; si fallan las dos, no se guarda', async () => {
+    const { publicoInstagramDia } = await import('../supabase/functions/_shared/metricas.mjs');
+    const malo = { status: 400, body: { error: { message: 'no' } } };
+    const f = fetchFalso([malo, { body: { data: [{ name: 'views', values: [{ value: { follower: 5, non_follower: 45 } }] }] } }]);
+    expect(await publicoInstagramDia({ fetchFn: f, token: 'T', igUserId: 'I', fecha: '2026-12-07' }))
+      .toMatchObject({ ok: true, alcance_seguidores: null, vistas_no_seguidores: 45 });
+    expect((await publicoInstagramDia({ fetchFn: fetchFalso([malo, malo]), token: 'T', igUserId: 'I', fecha: '2026-12-07' })).ok).toBe(false);
+    expect((await publicoInstagramDia({ fetchFn: fetchFalso([]), token: 'T', igUserId: 'I', fecha: 'ayer' })).ok).toBe(false);
+  });
+  it('resumen de los días para la pantalla', async () => {
+    const { resumenInstagramDia } = await import('../src/lib/publicoNoSeguidores.js');
+    const r = resumenInstagramDia([
+      { fecha: '2026-12-06', alcance_seguidores: 30, alcance_no_seguidores: 70, vistas_seguidores: null, vistas_no_seguidores: null },
+      { fecha: '2026-12-07', alcance_seguidores: 10, alcance_no_seguidores: 90, vistas_seguidores: 1, vistas_no_seguidores: 2 },
+    ]);
+    expect(r).toEqual({ pctAlcance: 80, pctVistas: null, dias: 2,
+      ultimos: [{ fecha: '2026-12-07', pct: 90 }, { fecha: '2026-12-06', pct: 70 }] });
+    expect(resumenInstagramDia([])).toBeNull();
+  });
+});

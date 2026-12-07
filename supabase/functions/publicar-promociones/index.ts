@@ -24,7 +24,7 @@ import { publicarDestino, comentarPrimero } from '../_shared/adaptadores.mjs';
 import { cuentaConAcceso } from '../_shared/cuentaSocial.mjs';
 import { privacidadVideoYoutube } from '../_shared/youtube.mjs';
 import { estadoEnvioTikTok, creadorTikTok, numerosVideosTikTok, idDeVideoTikTok } from '../_shared/tiktok.mjs';
-import { medirDestino } from '../_shared/metricas.mjs';
+import { medirDestino, publicoInstagramDia } from '../_shared/metricas.mjs';
 import { textoConCodigo } from '../_shared/codigoPromo.mjs';
 
 // ── LOS NÚMEROS ─────────────────────────────────────────────────────────
@@ -96,7 +96,31 @@ async function medirPublicaciones(sb: any) {
     if (e2) console.error('[medidor] no se guardó', d.external_post_id, e2.message);
     else medidos += 1;
   }
+  try { await medirPublicoInstagram(sb, tokens, hoy); } catch (e) { console.error('[medidor] ig por día', e?.message || e); }
   return medidos + deTikTok;
+}
+
+// (07/12/2026) Instagram por día, de toda la cuenta: seguidores vs NO seguidores
+// (alcance y vistas). Hoy y ayer (el de ayer termina de cuadrar al otro día).
+// Solo en la ronda de :07, con las cuentas que ya se usaron para medir.
+async function medirPublicoInstagram(sb: any, tokens: Map<string, any>, hoy: string) {
+  if (new Date().getUTCMinutes() !== 7) return;
+  const ayer = new Date(Date.parse(`${hoy}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+  for (const [clave, cuenta] of tokens) {
+    if (!clave.endsWith(':instagram') || !cuenta?.token || !cuenta?.external_account_id) continue;
+    const tenantId = clave.slice(0, clave.indexOf(':'));
+    for (const fecha of [ayer, hoy]) {
+      const m = await publicoInstagramDia({ fetchFn: fetch, token: cuenta.token, igUserId: cuenta.external_account_id, fecha });
+      if (!m?.ok) { console.error('[medidor] ig por día', fecha, m?.error); continue; }
+      const { error } = await sb.from('ig_publico_diario').upsert({
+        tenant_id: tenantId, fecha, captured_at: new Date().toISOString(),
+        alcance_seguidores: m.alcance_seguidores, alcance_no_seguidores: m.alcance_no_seguidores,
+        vistas_seguidores: m.vistas_seguidores, vistas_no_seguidores: m.vistas_no_seguidores,
+        raw_data: m.raw ?? null,
+      }, { onConflict: 'tenant_id,fecha' }).select('fecha');
+      if (error) console.error('[medidor] ig por día no se guardó', fecha, error.message);
+    }
+  }
 }
 
 // Cada cuántos minutos se vuelve a preguntar por los Shorts privados. Cada

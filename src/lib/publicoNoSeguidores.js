@@ -36,3 +36,30 @@ export function resumenNoSeguidores(mapa = {}) {
     medidas, vistas: si + no, ganados, conGanados,
   };
 }
+
+/**
+ * (07/12/2026) Instagram por día (toda la cuenta, rpc ig_publico_por_dia).
+ * Devuelve { pctAlcance, pctVistas, dias, ultimos:[{fecha, pct}] } o null.
+ * pct = % de NO seguidores; con menos de MINIMO_VISTAS en total, null.
+ */
+export function resumenInstagramDia(filas = [], { ultimos = 7 } = {}) {
+  const lista = (Array.isArray(filas) ? filas : []).filter((r) => r?.fecha);
+  if (!lista.length) return null;
+  const pct = (si, no) => (si + no >= MINIMO_VISTAS ? Math.round((no / (si + no)) * 100) : null);
+  let as = 0, an = 0, vs = 0, vn = 0;
+  for (const r of lista) {
+    as += Number(r.alcance_seguidores) || 0; an += Number(r.alcance_no_seguidores) || 0;
+    vs += Number(r.vistas_seguidores) || 0; vn += Number(r.vistas_no_seguidores) || 0;
+  }
+  const orden = [...lista].sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
+  return {
+    pctAlcance: pct(as, an),
+    pctVistas: pct(vs, vn),
+    dias: lista.length,
+    ultimos: orden.slice(0, ultimos).map((r) => ({
+      fecha: r.fecha,
+      pct: pct(Number(r.alcance_seguidores) || 0, Number(r.alcance_no_seguidores) || 0)
+        ?? pct(Number(r.vistas_seguidores) || 0, Number(r.vistas_no_seguidores) || 0),
+    })),
+  };
+}
