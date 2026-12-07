@@ -87,7 +87,7 @@ describe('lectura en «¿Qué publicación vende?»', () => {
 });
 
 describe('Instagram por día (toda la cuenta)', () => {
-  it('pide reach por follow_type y views por follower_type del día en hora de RD', async () => {
+  it('pide reach por follow_type y views también por follow_type del día en hora de RD', async () => {
     const { publicoInstagramDia } = await import('../supabase/functions/_shared/metricas.mjs');
     const desg = (si, no) => ({ body: { data: [{ name: 'x', total_value: { breakdowns: [{ dimension_keys: ['follow_type'],
       results: [{ dimension_values: ['FOLLOWER'], value: si }, { dimension_values: ['NON_FOLLOWER'], value: no }] }] } }] } });
@@ -96,7 +96,7 @@ describe('Instagram por día (toda la cuenta)', () => {
     expect(m).toMatchObject({ ok: true, alcance_seguidores: 40, alcance_no_seguidores: 160, vistas_seguidores: 100, vistas_no_seguidores: 300 });
     const since = Date.UTC(2026, 11, 7, 4) / 1000;
     expect(f.pedidos[0]).toContain(`metric=reach&period=day&metric_type=total_value&breakdown=follow_type&since=${since}&until=${since + 86400}`);
-    expect(f.pedidos[1]).toContain('metric=views&period=day&metric_type=total_value&breakdown=follower_type');
+    expect(f.pedidos[1]).toContain('metric=views&period=day&metric_type=total_value&breakdown=follow_type');
   });
   it('si una falla la otra sigue; si fallan las dos, no se guarda', async () => {
     const { publicoInstagramDia } = await import('../supabase/functions/_shared/metricas.mjs');

@@ -199,7 +199,7 @@ export async function metricasInstagram({ fetchFn, token, id, historia = false, 
 
 /**
  * (07/12/2026) Instagram por DÍA, de toda la cuenta: cuántas personas alcanzadas
- * (reach, breakdown=follow_type) y cuántas vistas (views, breakdown=follower_type)
+ * (reach, breakdown=follow_type) y cuántas vistas (views, breakdown=follow_type: el 07/12 Meta rechazó follower_type)
  * fueron de seguidores y de NO seguidores. Instagram no lo da por publicación;
  * esto es lo más cerca. `fecha` = 'AAAA-MM-DD' en hora de RD (UTC-4).
  * Cada métrica va en su propia petición: si una falla, la otra sigue.
@@ -213,7 +213,7 @@ export async function publicoInstagramDia({ fetchFn, token, igUserId, fecha }) {
     `https://graph.facebook.com/${V_META}/${encodeURIComponent(igUserId)}/insights?metric=${metrica}&period=day&metric_type=total_value&breakdown=${desglose}&since=${since}&until=${until}`,
     token);
   const alc = await pedir('reach', 'follow_type');
-  const vis = await pedir('views', 'follower_type');
+  const vis = await pedir('views', 'follow_type');
   const pa = alc.ok ? porSeguidores(alc.body?.data) : null;
   const pv = vis.ok ? porSeguidores(vis.body?.data) : null;
   if (!pa && !pv) return { ok: false, error: [alc.error, vis.error].filter(Boolean).join(' | ') || 'sin desglose', raw: { reach: alc.body, views: vis.body } };
