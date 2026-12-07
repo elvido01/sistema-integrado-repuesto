@@ -8,6 +8,7 @@ import { Sparkles, RefreshCw, Film, X, EyeOff, Wand2 } from 'lucide-react';
 import { EncargoArte } from '@/components/equipo/EncargoArte';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { subirClip } from '@/lib/subirClip';
+import { ideaSinGuion, avanceSemana } from '@/lib/videoSinGuion';
 
 // Qué promocionar hoy.
 //
@@ -182,6 +183,36 @@ export function RecomendacionesDelDia({ onEncargado, onUsar, onArteGratis = null
     window.dispatchEvent(new CustomEvent('equipo-ia:candidatas-cambian'));
   }, [firmaTrabajos]);
 
+  // >>> TU VIDEO DE LA SEMANA (07/12/2026) <<<
+  // Del video de tendencias 2027: lo que más vende es la persona del negocio en
+  // cámara, sin guion. Hasta hoy no se había hecho ni un reel con «Subir mi
+  // video». Meta: 2 por semana; las dos primeras recomendadas, con qué decir.
+  const [videosSemana, setVideosSemana] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    supabase.rpc('equipo_videos_propios_semana')
+      .then(({ data, error }) => { if (vivo && !error) setVideosSemana(Number(data) || 0); }, () => {});
+    return () => { vivo = false; };
+  }, [firmaTrabajos]);
+  const paraGrabar = todas.slice(0, 2);
+  const firmaGrabar = paraGrabar.map((p) => p.id).join(',');
+  const [motosDe, setMotosDe] = useState({});
+  useEffect(() => {
+    let vivo = true;
+    for (const p of paraGrabar) {
+      if (motosDe[p.id]) continue;
+      supabase.rpc('equipo_datos_arte', { p_producto: p.id })
+        .then(({ data }) => { if (vivo) setMotosDe((m) => ({ ...m, [p.id]: data?.modelos || [] })); }, () => {});
+    }
+    return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firmaGrabar]);
+  const avance = avanceSemana(videosSemana);
+  const grabarEsta = (p) => {
+    setElegidos([p.id]);
+    toast({ title: 'Elegida para tu video', description: 'Abajo sale «Subir mi video»: graba con el teléfono en vertical y súbelo.' });
+  };
+
   const totalTandas = Math.max(1, Math.ceil(todas.length / POR_TANDA));
   const lista = todas.slice(tanda * POR_TANDA, (tanda + 1) * POR_TANDA);
 
@@ -329,6 +360,37 @@ export function RecomendacionesDelDia({ onEncargado, onUsar, onArteGratis = null
           {tanda + 1 < totalTandas ? 'Otras' : 'Primeras'}
         </button>
       </div>
+
+      {!cargando && videosSemana !== null && paraGrabar.length > 0 && (
+        <div className="mb-2 rounded-lg border border-red-100 bg-red-50/50 p-2 text-[11px]">
+          <p className="flex flex-wrap items-center gap-x-2 font-semibold text-red-800">
+            <Film className="h-3.5 w-3.5" />
+            Tu video de la semana: {avance.hechos} de {avance.meta}{avance.listo ? ' ✅' : ''}
+            <span className="font-normal text-slate-500">
+              Tú o un empleado en el mostrador, 15 segundos, sin guion: lo que más vende en 2027.
+            </span>
+          </p>
+          {!avance.listo && (
+            <div className="mt-1 space-y-1">
+              {paraGrabar.map((p) => {
+                const idea = ideaSinGuion(p.descripcion, motosDe[p.id]);
+                return (
+                  <div key={p.id} className="flex flex-wrap items-center gap-2">
+                    <span className="min-w-0 flex-1 text-slate-700">
+                      <b>{p.descripcion}</b>
+                      {idea && <> · con la pieza en la mano di: <i>«{idea}»</i> y enséñala de cerca.</>}
+                    </span>
+                    <button type="button" onClick={() => grabarEsta(p)} disabled={enviando}
+                      className="rounded-md border border-red-300 bg-white px-2 py-0.5 font-bold text-red-700 hover:bg-red-100 disabled:opacity-50">
+                      Grabar esta
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {cargando && <p className="py-2 text-center text-[11px] text-slate-400">Mirando el catálogo…</p>}
 
