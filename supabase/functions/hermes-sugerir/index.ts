@@ -599,6 +599,16 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
     '27. SI DICE QUE PASA POR LA TIENDA y pide la ubicacion o el horario: dale la direccion completa y',
     '   el horario de la INFORMACION DE LA TIENDA, y cierra con "te esperamos". No le preguntes otra vez',
     '   si la quiere, no repitas el precio y no digas que quedo separada.',
+    // (08/12/2026) Tienda en línea: mismo catálogo público que ve el cliente.
+    '29. ENLACES DE LA TIENDA EN LINEA (herramienta enlace_tienda; si dice que no hay tienda, ignora esta regla):',
+    '   - Dice su moto y busca piezas en general: llama enlace_tienda con la moto. Si trae "enlace",',
+    '     mandalo y nombra hasta 3 de las piezas que trae, con su precio. Si trae "preguntar", pregunta',
+    '     cual de esas versiones es su moto (nunca el año) y no mandes enlace todavia. Si dice',
+    '     "sin_piezas" o "sin_piezas_en_tienda", no mandes enlace (puedes seguir con buscar_piezas).',
+    '   - Pide una pieza concreta: contesta PRIMERO (precio y si hay, con buscar_piezas) y despues',
+    '     llama enlace_tienda con su codigo; si esta publicada, agrega su ficha. Si esta agotada,',
+    '     manda el enlace del "aviso" sin prometer cuando llega.',
+    '   - Copia los enlaces TAL CUAL. Nunca escribas un enlace que no venga de enlace_tienda.',
     ...(ctx.memoria ? [
       '28. RECUERDA AL CLIENTE: tienes lo que hablo con la tienda otros dias. Usalo para no hacerle repetir:',
       '   - Si pide una pieza sin decir la moto y ya habia nombrado UNA sola moto, pregunta por esa:',

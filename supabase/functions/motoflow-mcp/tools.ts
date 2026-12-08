@@ -67,6 +67,26 @@ export const TOOLS = [
     args: (a) => ({ p_codigo: String(a.codigo || '') }),
   },
   {
+    // (08/12/2026) Enlaces de la TIENDA EN LINEA, del mismo catalogo publico que
+    // ve el cliente. Solo de lo publicado; si la moto puede ser varias versiones
+    // devuelve las opciones para preguntar. Nunca dice cuantas unidades hay.
+    name: 'enlace_tienda',
+    description:
+      'Enlaces de la TIENDA EN LINEA (solo lo publicado). Con "moto": el enlace del catalogo de esa moto y hasta 3 piezas disponibles; ' +
+      'si devuelve "preguntar", pregunta cual de esas versiones es; si dice "sin_piezas" o "sin_piezas_en_tienda", no mandes enlace. ' +
+      'Con "codigo": el enlace de la ficha de esa pieza (y el del aviso si esta agotada). ' +
+      'Es la UNICA fuente de enlaces: nunca escribas un enlace que no venga de aqui.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        moto: { type: 'string', description: 'Marca y/o modelo de la moto, como lo dijo el cliente. Ej: "pruss 200", "tvs stryker 125"' },
+        codigo: { type: 'string', description: 'Codigo exacto de una pieza (sale de buscar_piezas) para mandar su ficha' },
+      },
+    },
+    rpc: 'mcp_tienda_enlaces',
+    args: (a) => ({ p_moto: a.moto ? String(a.moto) : null, p_codigo: a.codigo ? String(a.codigo) : null }),
+  },
+  {
     name: 'estado_cliente',
     description:
       'Situacion de un cliente: facturas pendientes, cuanto debe y prestamos activos. Busca por nombre, cedula o codigo. ' +
