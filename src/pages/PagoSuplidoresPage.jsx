@@ -213,6 +213,32 @@ const PagoSuplidoresPage = () => {
     });
   }, [esFilaUSD, tasa]);
 
+  // (08/12/2026) Suplidor en US$: el monto de la forma de pago se teclea en
+  // DÓLARES y se reparte en dólares, el pagaré que primero vence primero.
+  // Antes se leía como pesos: 5,000 eran RD$ 5,000 (US$ 81.30) y solo
+  // llegaban a dos pagarés. Las filas en pesos (si las hay) consumen su
+  // equivalente a la tasa del día.
+  const enDolares = monedaUSD && tasa > 0;
+  const distribuirUsdEnCompras = useCallback((totalUsd) => {
+    setCompras(prevCompras => {
+      let restante = Math.max(0, toMoney(totalUsd));
+      const abonos = new Map();
+      [...prevCompras].sort(compararCompras).forEach((compra) => {
+        if (esFilaUSD(compra)) {
+          const a = Math.min(toMoney(Number(compra.pendiente_usd) || 0), restante);
+          abonos.set(compra.id, toMoney(a));
+          restante = toMoney(restante - a);
+        } else {
+          const pendRD = Math.max(0, Number(compra.monto_pendiente) || 0);
+          const aRD = Math.min(pendRD, toMoney(restante * tasa));
+          abonos.set(compra.id, toMoney(aRD));
+          restante = toMoney(restante - aRD / tasa);
+        }
+      });
+      return prevCompras.map(c => ({ ...c, abono: abonos.get(c.id) || 0 }));
+    });
+  }, [esFilaUSD, tasa]);
+
   // Abonos separados por moneda (el abono de cada fila está en SU moneda)
   const totalAbonosDop = useMemo(() => {
     return compras.reduce((sum, c) => sum + (esFilaUSD(c) ? 0 : Number(c.abono)), 0);
@@ -236,18 +262,39 @@ const PagoSuplidoresPage = () => {
     const balanceActualUsd = (pago.balanceUsd || 0) - totalAbonosUsd;
     setPago(prev => ({ ...prev, totalPagado: totalAbonos, totalPagadoUsd: totalAbonosUsd, balanceActual, balanceActualUsd }));
     if (formasPago.length === 1 && !montoTecleado.current) {
-      setFormasPago([{ ...formasPago[0], monto: totalAbonos }]);
+      setFormasPago([conTotal(formasPago[0], totalAbonos)]);
     }
   }, [totalAbonos, totalAbonosDop, totalAbonosUsd, pago.balanceAnterior, pago.balanceUsd]);
 
+  // Cambió la tasa: lo tecleado en US$ manda; los pesos se recalculan.
+  useEffect(() => {
+    if (!(monedaUSD && tasa > 0)) return;
+    setFormasPago(fs => fs.map(p => (p.usd != null && p.usd !== ''
+      ? { ...p, monto: toMoney((Number(p.usd) || 0) * tasa) } : p)));
+  }, [tasa, monedaUSD]);
+
+  // Una forma con el total en RD$ (lo que se guarda) y, si se teclea en
+  // dólares, también lo que se ve en US$.
+  const conTotal = (fp, montoRD) => (enDolares
+    ? { ...fp, monto: montoRD, usd: toMoney(totalAbonosUsd + totalAbonosDop / tasa) }
+    : { ...fp, monto: montoRD });
+
   const handleFormaPagoChange = (id, field, value) => {
-    const nextFormasPago = formasPago.map(p => p.id === id ? { ...p, [field]: value } : p);
+    // En dólares se teclea US$; el monto que se guarda sigue siendo en RD$.
+    // Si se teclea en pesos (sin tasa), el US$ de antes ya no vale: se borra.
+    const cambio = field !== 'monto' ? { [field]: value }
+      : enDolares ? { usd: value, monto: toMoney((Number(value) || 0) * tasa) }
+      : { monto: value, usd: undefined };
+    const nextFormasPago = formasPago.map(p => p.id === id ? { ...p, ...cambio } : p);
     setFormasPago(nextFormasPago);
 
     if (field === 'monto') {
       montoTecleado.current = true;
-      const totalFormas = nextFormasPago.reduce((sum, p) => sum + (Number(p.monto) || 0), 0);
-      distribuirPagoEnCompras(totalFormas);
+      if (enDolares) {
+        distribuirUsdEnCompras(nextFormasPago.reduce((sum, p) => sum + (Number(p.usd ?? (Number(p.monto) || 0) / tasa) || 0), 0));
+      } else {
+        distribuirPagoEnCompras(nextFormasPago.reduce((sum, p) => sum + (Number(p.monto) || 0), 0));
+      }
     }
   };
 
@@ -261,7 +308,7 @@ const PagoSuplidoresPage = () => {
     montoTecleado.current = false;
     if (formasPago.length !== 1) return;
     if (Math.abs(Number(formasPago[0].monto) - totalAbonos) <= 0.005) return;
-    setFormasPago([{ ...formasPago[0], monto: totalAbonos }]);
+    setFormasPago([conTotal(formasPago[0], totalAbonos)]);
   };
 
   const addFormaPago = () => {
@@ -273,7 +320,8 @@ const PagoSuplidoresPage = () => {
       const nextFormasPago = formasPago.filter(p => p.id !== id);
       setFormasPago(nextFormasPago);
       const totalFormas = nextFormasPago.reduce((sum, p) => sum + (Number(p.monto) || 0), 0);
-      distribuirPagoEnCompras(totalFormas);
+      if (enDolares) distribuirUsdEnCompras(nextFormasPago.reduce((sum, p) => sum + (Number(p.usd ?? (Number(p.monto) || 0) / tasa) || 0), 0));
+      else distribuirPagoEnCompras(totalFormas);
     }
   };
 
@@ -300,10 +348,21 @@ const PagoSuplidoresPage = () => {
     // con facturas en dolares la diferencia de centavos rebotaria el guardado
     // por algo que el usuario no puede arreglar tecleando. Se cuadra aqui,
     // que es la misma regla: una sola forma sigue al total repartido.
-    const formasFinales = (formasPago.length === 1
+    let formasFinales = (formasPago.length === 1
       && Math.abs(Number(formasPago[0].monto) - totalAbonos) > 0.005)
       ? [{ ...formasPago[0], monto: totalAbonos }]
       : formasPago;
+    // Varias formas tecleadas en US$: cada una se pasa a pesos por su cuenta y
+    // los centavos del redondeo no cuadran con el total. Si en DÓLARES sí
+    // cuadran, la última forma se queda con la diferencia en pesos.
+    if (enDolares && formasFinales.length > 1) {
+      const usdFormas = formasFinales.reduce((s, p) => s + (Number(p.usd ?? (Number(p.monto) || 0) / tasa) || 0), 0);
+      const usdAbonos = totalAbonosUsd + totalAbonosDop / tasa;
+      if (Math.abs(usdFormas - usdAbonos) <= 0.01) {
+        const otras = formasFinales.slice(0, -1).reduce((s, p) => s + (Number(p.monto) || 0), 0);
+        formasFinales = [...formasFinales.slice(0, -1), { ...formasFinales[formasFinales.length - 1], monto: toMoney(totalAbonos - otras) }];
+      }
+    }
     const sumaFormas = formasFinales.reduce((sum, p) => sum + (Number(p.monto) || 0), 0);
 
     if (Math.abs(totalAbonos - sumaFormas) > 0.01) {
@@ -332,7 +391,8 @@ const PagoSuplidoresPage = () => {
       suplidor_id: pago.suplidorId,
       total_pagado: totalAbonos,
       concepto: 'Pago a suplidor',
-      formas_pago: formasParaGuardar(formasFinales, cuentaPago),
+      // Sin el "usd" de pantalla: lo que se guarda es el monto en RD$ de siempre.
+      formas_pago: formasParaGuardar(formasFinales.map(({ usd: _usd, ...f }) => f), cuentaPago),
       // Pago en dólares: tasa de HOY y total en US$ (la diferencia cambiaria
       // la calcula y guarda el RPC contra la tasa de cada compra)
       tasa_cambio: totalAbonosUsd > 0 || cuentaPago?.moneda === 'USD' ? tasa : null,
@@ -701,7 +761,17 @@ const PagoSuplidoresPage = () => {
                         <SelectItem value="Tarjeta de Crédito">T. Crédito</SelectItem>
                       </SelectContent>
                     </Select>
-                    <Input type="text" inputMode="decimal" placeholder="Monto" value={fmtMontoInput(fp.monto)} onChange={(e) => handleFormaPagoChange(fp.id, 'monto', parseMontoInput(e.target.value))} onBlur={cuadrarMonto} className="text-right" />
+                    <div>
+                      <Input type="text" inputMode="decimal" placeholder={enDolares ? 'Monto US$' : 'Monto'}
+                        value={fmtMontoInput(enDolares ? (fp.usd ?? toMoney((Number(fp.monto) || 0) / tasa)) : fp.monto)}
+                        disabled={monedaUSD && !(tasa > 0)}
+                        onChange={(e) => handleFormaPagoChange(fp.id, 'monto', parseMontoInput(e.target.value))} onBlur={cuadrarMonto} className="text-right" />
+                      {enDolares && Number(fp.monto) > 0 && (
+                        <div className="text-[11px] text-gray-500 text-right mt-0.5">
+                          US$ {formatCurrency(fp.usd ?? toMoney(Number(fp.monto) / tasa))} ≈ RD$ {formatCurrency(fp.monto)}
+                        </div>
+                      )}
+                    </div>
                     <Button variant="ghost" size="icon" onClick={() => removeFormaPago(fp.id)} disabled={formasPago.length === 1}>
                       <Trash2 className="h-4 w-4 text-red-500" />
                     </Button>
@@ -715,8 +785,9 @@ const PagoSuplidoresPage = () => {
                   Dicho antes, no parece que el campo este fallando otra vez. */}
               {monedaUSD && (
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Las facturas son en US$: al salir del campo el monto se cuadra
-                  con los centavos que de verdad se pueden repartir.
+                  {enDolares
+                    ? 'Las facturas son en US$: escribe el monto en dólares y se reparte solo en los pagarés, el que primero vence primero.'
+                    : 'Las facturas son en US$: indica la tasa del día para escribir el monto en dólares.'}
                 </p>
               )}
               <Button variant="outline" size="sm" onClick={addFormaPago} className="mt-2 w-full">

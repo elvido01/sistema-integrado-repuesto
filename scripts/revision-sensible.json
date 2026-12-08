@@ -371,7 +371,7 @@
     "src/pages/OrdenCompraPage.jsx": "c1620de7b39a0b35",
     "src/pages/OrdenCompraPage.jsx.bak": "110571cb948515bc",
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
-    "src/pages/PagoSuplidoresPage.jsx": "8290321e0af3cc8c",
+    "src/pages/PagoSuplidoresPage.jsx": "fc8bca7aace39696",
     "src/pages/ReciboIngresoPage.jsx": "a6cf1133831acff8",
     "src/pages/ReciboPagoFinancieraPage.jsx": "76c1da92d6b5c8af",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
@@ -520,18 +520,6 @@
     "sql/equipo_ia_cuenta_la_hermana.sql": "9df668b5206bceae"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high: 10 hallazgos (devolución neta con retención + freno apertura); corregidos: efectivo_devuelto fijado por el servidor al grabar, cierre filtra contado/EFECTIVO y excluye transferencia/tarjeta como las ventas, neto impreso en ticket y PDF, freno solo ventas de contado y sin saldos iniciales, falla cerrado, cálculo compartido con netoDe. Pendiente conocido: venta con fecha atrás solo mira el estado de hoy (igual que la pantalla)",
-      "archivos": [
-        "sql/apertura_freno_venta.sql",
-        "sql/devolucion_efectivo_neto.sql",
-        "src/components/common/pdf/devolucionPDF.js",
-        "src/lib/devolucionEfectivo.js",
-        "src/pages/Configuracion/CierreCajaPage.jsx",
-        "src/pages/DevolucionesPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high x4 (recibos de otra empresa en varias cajas): corregidos regex sin barras, permisos del candado de columnas (SECURITY DEFINER, probado como authenticated), pendientes de otra fecha avisados, externo sin caja no cuenta en la caja de quien lo grabó, edición a efectivo asigna a caja abierta, aviso sin caja escogida, foto del cierre sin pendientes, respaldo de consulta sin columnas nuevas. Aceptado: carrera con un cierre que se está contando; pendientes de otra fecha se cuadran a mano.",
@@ -1022,6 +1010,13 @@
       "archivos": [
         "sql/ceo_gestion_cuenta_la_hermana.sql",
         "sql/equipo_ia_cuenta_la_hermana.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-08",
+      "nota": "code-review high: Pago a Suplidores en US$ — 3 importantes (tasa cambiada no recalculaba pesos, usd viejo tras editar en pesos, centavos con varias formas) + 1 previo (sin tasa escribía pesos en filas US$) + rótulo: arreglados",
+      "archivos": [
+        "src/pages/PagoSuplidoresPage.jsx"
       ]
     }
   ]
