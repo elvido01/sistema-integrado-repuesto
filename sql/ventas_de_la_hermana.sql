@@ -58,21 +58,21 @@ BEGIN
   FROM public.facturas f
   WHERE f.tenant_id = v_hermana
     AND f.fecha >= v_ini AND f.fecha < v_ini + interval '1 day'
-    AND COALESCE(f.estado, '') <> 'ANULADA';
+    AND upper(COALESCE(f.estado, '')) <> 'ANULADA';
 
   SELECT COUNT(*), COALESCE(SUM(f.total), 0) INTO v_periodo_n, v_periodo
   FROM public.facturas f
   WHERE f.tenant_id = v_hermana
     AND f.fecha >= (v_desde::timestamp AT TIME ZONE 'America/Santo_Domingo')
     AND f.fecha <  v_ini + interval '1 day'
-    AND COALESCE(f.estado, '') <> 'ANULADA';
+    AND upper(COALESCE(f.estado, '')) <> 'ANULADA';
 
   SELECT COALESCE(SUM(f.total), 0) INTO v_semana
   FROM public.facturas f
   WHERE f.tenant_id = v_hermana
     AND f.fecha >= (v_lunes::timestamp AT TIME ZONE 'America/Santo_Domingo')
     AND f.fecha <  v_ini + interval '1 day'
-    AND COALESCE(f.estado, '') <> 'ANULADA';
+    AND upper(COALESCE(f.estado, '')) <> 'ANULADA';
 
   RETURN jsonb_build_object(
     'empresa',     v_nombre,

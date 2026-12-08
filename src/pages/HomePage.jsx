@@ -31,7 +31,7 @@ import { usePanels } from '@/contexts/PanelContext';
 import InstalarAndroid from '@/components/common/InstalarAndroid';
 import PrimerosPasos from '@/components/dashboard/PrimerosPasos';
 import { TARJETAS_DASHBOARD, permisosDashboard } from '@/lib/permissionsHelper';
-import { isSameWeek, addDays, subDays, format, isBefore, startOfToday, differenceInMonths, differenceInYears, addWeeks, addMonths, addYears } from 'date-fns';
+import { isSameWeek, addDays, isBefore, startOfToday, differenceInMonths, differenceInYears, addWeeks, addMonths, addYears } from 'date-fns';
 
 const parseLocalDate = (value) => {
   if (!value) return null;
@@ -295,9 +295,8 @@ const HomePage = () => {
 
       // (08/12/2026) Morla compra por las dos: las ventas de REPUESTOS MORLA #1
       // se suman a Ventas del Día y a la meta. Mismo inicio que la meta del flujo.
-      const diasMeta = Number(flujoRes?.data?.metas?.dias_transcurridos) || 0;
       const { data: hermana } = await supabase.rpc('get_ventas_de_la_hermana', {
-        p_desde: diasMeta > 0 ? format(subDays(new Date(), diasMeta - 1), 'yyyy-MM-dd') : null,
+        p_desde: flujoRes?.data?.periodo_actual?.fecha_inicio || null,
       });
       setVentasHermana(hermana || null);
     } catch (error) {

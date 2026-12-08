@@ -80,8 +80,8 @@ const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, 
   const ventasPropias = Number(metas.ventas_mes) || 0;
   const ventasDeHermana = ventasHermana ? Number(ventasHermana.periodo) || 0 : 0;
   const ventasMes = ventasPropias + ventasDeHermana;
-  const diasTransc = Number(metas.dias_transcurridos) || 0;
-  const diasMes = Number(metas.dias_en_mes) || 0;
+  const diasTransc = Number(pa.dias_transcurridos) || 0;
+  const diasMes = Number(pa.dias_en_mes) || 0;
   const proyVentas = ventasHermana && diasTransc > 0 && diasMes > 0
     ? (ventasMes / diasTransc) * diasMes
     : Number(metas.proyeccion_ventas) || 0;

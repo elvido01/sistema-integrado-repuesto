@@ -165,6 +165,9 @@ DECLARE
   v_cant    numeric := GREATEST(1, CEIL(COALESCE(p_cantidad, 1)));
 BEGIN
   IF v_tenant IS NULL THEN RAISE EXCEPTION 'Sin empresa'; END IF;
+  -- (08/12/2026) Uno a la vez por empresa: dos a la vez (una venta de Morla y un
+  -- pedido de Morla #1) no abren dos órdenes ni sacan el mismo número.
+  PERFORM pg_advisory_xact_lock(hashtextextended('orden_compra:' || v_tenant::text, 0));
 
   SELECT id, codigo, descripcion, costo, precio, itbis_pct
     INTO v_prod
@@ -197,21 +200,31 @@ BEGIN
   ORDER BY id
   LIMIT 1;
 
+  -- (08/12/2026) Pedida, pendiente, estado e importe al día (como la pantalla):
+  -- con pendiente 0 la orden enviada no contaba "en camino" y se volvía a pedir.
   IF v_det.id IS NOT NULL THEN
     UPDATE public.ordenes_compra_detalle
-    SET cantidad        = COALESCE(cantidad, 0) + v_cant,
-        decision_estado = COALESCE(p_decision, decision_estado),
-        decision_motivo = COALESCE(p_motivo, decision_motivo)
+    SET cantidad           = COALESCE(cantidad, 0) + v_cant,
+        cantidad_pedida    = COALESCE(cantidad, 0) + v_cant,
+        cantidad_pendiente = GREATEST(0, COALESCE(cantidad, 0) + v_cant - COALESCE(cantidad_recibida, 0)),
+        estado_linea       = CASE WHEN COALESCE(cantidad, 0) + v_cant - COALESCE(cantidad_recibida, 0) <= 0 THEN 'recibida'
+                                  WHEN COALESCE(cantidad_recibida, 0) > 0 THEN 'parcial' ELSE 'pendiente' END,
+        importe            = ROUND((COALESCE(cantidad, 0) + v_cant) * COALESCE(precio, 0) * (1 - COALESCE(descuento_pct, 0) / 100.0), 2),
+        decision_estado    = COALESCE(p_decision, decision_estado),
+        decision_motivo    = COALESCE(p_motivo, decision_motivo)
     WHERE id = v_det.id;
   ELSE
     INSERT INTO public.ordenes_compra_detalle (
       tenant_id, orden_compra_id, producto_id, codigo, descripcion,
-      cantidad, unidad, precio, descuento_pct, itbis_pct, importe,
+      cantidad, cantidad_pedida, cantidad_recibida, cantidad_pendiente, estado_linea,
+      unidad, precio, descuento_pct, itbis_pct, importe,
       decision_estado, decision_motivo
     ) VALUES (
       v_tenant, v_orden, v_prod.id, v_prod.codigo, v_prod.descripcion,
-      v_cant, 'UND', COALESCE(NULLIF(v_prod.costo, 0), v_prod.precio, 0),
-      0, COALESCE(v_prod.itbis_pct, 0), 0,
+      v_cant, v_cant, 0, v_cant, 'pendiente',
+      'UND', COALESCE(NULLIF(v_prod.costo, 0), v_prod.precio, 0),
+      0, COALESCE(v_prod.itbis_pct, 0),
+      ROUND(v_cant * COALESCE(NULLIF(v_prod.costo, 0), v_prod.precio, 0), 2),
       COALESCE(p_decision, 'pendiente_ult_compra'), p_motivo
     );
   END IF;
@@ -235,6 +248,7 @@ DECLARE
   v_par     record;
   v_orden   uuid;
   v_antes   uuid;
+  v_ya      boolean := false;
   v_numero  text;
   v_sup     text;
   v_empresa text;
@@ -245,10 +259,6 @@ BEGIN
   SELECT id, tenant_id, codigo, activo INTO v_prod
   FROM public.productos WHERE id = p_producto_id;
   IF v_prod.id IS NULL THEN RETURN jsonb_build_object('hermana', false); END IF;
-  -- Solo quien entra a la empresa de ese producto.
-  IF NOT COALESCE(public.usuario_alcanza_tenant(auth.uid(), v_prod.tenant_id), false) THEN
-    RAISE EXCEPTION 'No autorizado: esa empresa no es la tuya' USING ERRCODE = '42501';
-  END IF;
 
   SELECT c.nombre, c.inventario_compartido_con AS hermana, COALESCE(c.compra_por_hermana, false) AS compra_ella
     INTO v_cfg
@@ -259,6 +269,10 @@ BEGIN
         WHERE h.tenant_id = v_cfg.hermana AND COALESCE(h.compra_por_hermana, false)
           AND h.inventario_compartido_con = v_prod.tenant_id) THEN
     RETURN jsonb_build_object('hermana', false);
+  END IF;
+  -- Solo quien entra a la empresa de ese producto (las demás empresas no llegan aquí).
+  IF NOT COALESCE(public.usuario_alcanza_tenant(auth.uid(), v_prod.tenant_id), false) THEN
+    RAISE EXCEPTION 'No autorizado: esa empresa no es la tuya' USING ERRCODE = '42501';
   END IF;
   SELECT nombre INTO v_empresa FROM public.config_empresa WHERE tenant_id = v_cfg.hermana;
 
@@ -288,8 +302,9 @@ BEGIN
       'mensaje', format('%s no tiene suplidor en %s: que se lo asignen allá.', v_par.codigo, v_empresa));
   END IF;
 
-  -- Dos pedidos a la vez del mismo suplidor no abren dos órdenes.
-  PERFORM pg_advisory_xact_lock(hashtextextended(v_cfg.hermana::text || ':' || v_par.suplidor_id::text, 0));
+  -- El mismo candado que poner_en_borrador_del_suplidor (por empresa): lo que se
+  -- mira aquí no cambia antes de poner la pieza.
+  PERFORM pg_advisory_xact_lock(hashtextextended('orden_compra:' || v_cfg.hermana::text, 0));
 
   SELECT id INTO v_antes FROM public.ordenes_compra
    WHERE tenant_id = v_cfg.hermana AND suplidor_id = v_par.suplidor_id
@@ -297,9 +312,16 @@ BEGIN
    ORDER BY fecha_orden DESC NULLS LAST, created_at DESC
    LIMIT 1;
 
+  -- Si la pieza ya está en esa orden, solo se le suma: su decisión (pedido,
+  -- no disponible, por encargo, pospuesto…) la tomó Morla y no se pisa.
+  SELECT EXISTS (SELECT 1 FROM public.ordenes_compra_detalle d
+                  WHERE d.orden_compra_id = v_antes AND d.producto_id = v_par.id)
+    INTO v_ya;
+
   v_orden := public.poner_en_borrador_del_suplidor(
     v_cfg.hermana, v_par.suplidor_id, v_par.id, v_cant,
-    'pedir_hoy', left(format('Lo pidió %s', v_cfg.nombre), 200));
+    CASE WHEN v_ya THEN NULL ELSE 'pedir_hoy' END,
+    CASE WHEN v_ya THEN NULL ELSE left(format('Lo pidió %s', v_cfg.nombre), 200) END);
   IF v_orden IS NULL THEN
     RETURN jsonb_build_object('hermana', true, 'ok', false, 'mensaje', 'No se pudo poner en la orden.');
   END IF;
@@ -314,6 +336,27 @@ END
 $function$;
 REVOKE ALL ON FUNCTION public.enviar_a_orden_de_la_hermana(uuid, numeric) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.enviar_a_orden_de_la_hermana(uuid, numeric) TO authenticated, service_role;
+
+-- ¿La empresa de la sesión compra por medio de su hermana (Morla #1)? Entonces la
+-- reposición automática de la pantalla de Ventas no hace nada: la venta agotada
+-- la pone en la orden de Morla el trigger del lado de Morla (fn_venta_alimenta_orden).
+CREATE OR REPLACE FUNCTION public.compra_la_hermana()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+  SELECT EXISTS (
+    SELECT 1 FROM public.config_empresa c
+    JOIN public.config_empresa h ON h.tenant_id = c.inventario_compartido_con
+   WHERE c.tenant_id = public.get_user_tenant()
+     AND NOT COALESCE(c.compra_por_hermana, false)
+     AND COALESCE(h.compra_por_hermana, false)
+     AND h.inventario_compartido_con = c.tenant_id);
+$function$;
+REVOKE ALL ON FUNCTION public.compra_la_hermana() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.compra_la_hermana() TO authenticated, service_role;
 
 NOTIFY pgrst, 'reload schema';
 

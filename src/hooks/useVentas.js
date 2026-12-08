@@ -1025,6 +1025,12 @@ export const useVentas = () => {
     const productIds = Object.keys(vendidosPorProducto);
     if (productIds.length === 0) return;
 
+    // (08/12/2026) REPUESTOS MORLA #1 no compra: lo agotado lo pone en la orden de
+    // Morla el lado de Morla (sql/pedidos_de_la_hermana.sql). Antes salía el aviso
+    // rojo "sin suplidor" en cada venta que agotaba una pieza.
+    const { data: compraLaHermana } = await supabase.rpc('compra_la_hermana');
+    if (compraLaHermana === true) return;
+
     const { data: productos, error } = await supabase
       .from('productos')
       .select('id, codigo, descripcion, min_stock, max_stock, suplidor_id, activo, traido_de, naturaleza, solo_por_encargo')

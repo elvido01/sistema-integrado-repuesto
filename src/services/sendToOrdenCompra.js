@@ -39,10 +39,10 @@ export async function enviarALaHermana(product, quantity) {
         p_cantidad: quantity,
     });
     if (error) {
-        // Sin la función (todavía no instalada) → camino de siempre. Otro error no
-        // abre una orden propia por debajo: se avisa.
-        if (error.code === 'PGRST202') return null;
-        return { success: false, message: error.message || 'No se pudo enviar a la orden.' };
+        // Un fallo aquí no frena a las demás empresas: camino de siempre. (En
+        // Morla #1 ese camino se detiene solo: sus piezas no tienen suplidor.)
+        console.warn('[OrdenCompra] enviar_a_orden_de_la_hermana:', error.message);
+        return null;
     }
     if (!data?.hermana) return null;
     if (!data.ok) return { success: false, message: data.mensaje || 'No se pudo enviar a la orden.' };
