@@ -243,6 +243,8 @@ BEGIN
   -- grupo: sus ventas, gastos, nómina, compromisos y caja. El inventario NO (es el mismo).
   v_grupo_inv := v_grupo;
   v_hermana := public._hermana_de_compra(v_tenant);
+  -- La caja y las cuentas de otra empresa: solo quien puede ver Gestión Empresarial.
+  IF v_hermana IS NOT NULL AND NOT public._puede_ver_modulo(v_tenant, 'gestion-empresarial') THEN v_hermana := NULL; END IF;
   IF v_hermana IS NOT NULL AND NOT (v_hermana = ANY(v_grupo)) THEN v_grupo := v_grupo || v_hermana; END IF;
 
   -- Tasa del día, para las cuentas en dólares

@@ -59,9 +59,12 @@ const RentabilidadDiariaPage = () => {
       setFacturas(facturasRes.data || []);
       setDevoluciones(devolucionesRes.data || []);
       if (hermanaRes.error) {
-        // Lo de esta empresa sí se muestra; se avisa que falta la hermana.
+        // Lo de esta empresa sí se muestra. Sin permiso (42501) o sin la función
+        // (PGRST202) es "no hay hermana que sumar": sin aviso.
         setHermana(null);
-        toast({ variant: 'destructive', title: 'No se pudieron traer las ventas de la empresa hermana', description: hermanaRes.error.message });
+        if (!['42501', 'PGRST202'].includes(hermanaRes.error.code)) {
+          toast({ variant: 'destructive', title: 'No se pudieron traer las ventas de la empresa hermana', description: hermanaRes.error.message });
+        }
       } else {
         setHermana(hermanaRes.data || null);
       }
