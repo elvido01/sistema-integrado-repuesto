@@ -24,6 +24,10 @@ const RentabilidadDiariaPage = () => {
   const [loading, setLoading] = useState(false);
   const [facturas, setFacturas] = useState([]);
   const [devoluciones, setDevoluciones] = useState([]);
+  // (08/12/2026) Morla compra por las dos: las ventas de REPUESTOS MORLA #1 también
+  // cuentan aquí. null = esta empresa no tiene hermana que sumar.
+  const [hermana, setHermana] = useState(null);
+  const [conHermana, setConHermana] = useState(true);
 
   const cargar = useCallback(async () => {
     if (!tenantId || !fecha) return;
@@ -32,7 +36,7 @@ const RentabilidadDiariaPage = () => {
       // facturas.fecha lleva hora. Sin la zona, el día iba de las 8 PM de
       // ayer a las 8 PM de hoy. Ver rangoDelDia().
       const { desde, hasta } = rangoDelDia(fecha);
-      const [facturasRes, devolucionesRes] = await Promise.all([
+      const [facturasRes, devolucionesRes, hermanaRes] = await Promise.all([
         supabase
           .from('facturas')
           .select('id, numero, fecha, subtotal, descuento, recargo, itbis, total, forma_pago, tipo_pago, vendedor, estado, clientes(nombre), facturas_detalle(codigo, descripcion, cantidad, precio, descuento, itbis, importe, costo_unitario, productos(costo))')
@@ -46,6 +50,7 @@ const RentabilidadDiariaPage = () => {
           .gte('fecha_devolucion', fecha)
           .lte('fecha_devolucion', fecha)
           .order('fecha_devolucion', { ascending: true }),
+        supabase.rpc('get_rentabilidad_de_la_hermana', { p_desde: desde, p_hasta: hasta }),
       ]);
 
       if (facturasRes.error) throw facturasRes.error;
@@ -53,6 +58,13 @@ const RentabilidadDiariaPage = () => {
 
       setFacturas(facturasRes.data || []);
       setDevoluciones(devolucionesRes.data || []);
+      if (hermanaRes.error) {
+        // Lo de esta empresa sí se muestra; se avisa que falta la hermana.
+        setHermana(null);
+        toast({ variant: 'destructive', title: 'No se pudieron traer las ventas de la empresa hermana', description: hermanaRes.error.message });
+      } else {
+        setHermana(hermanaRes.data || null);
+      }
     } catch (error) {
       toast({ variant: 'destructive', title: 'Error al cargar rentabilidad', description: error.message });
     } finally {
@@ -64,7 +76,15 @@ const RentabilidadDiariaPage = () => {
     cargar();
   }, [cargar]);
 
-  const ventasDetalle = useMemo(() => facturas.map(f => {
+  const sumarHermana = !!hermana && conHermana;
+  const facturasVista = useMemo(() => (sumarHermana
+    ? [...facturas, ...(hermana.facturas || []).map((f) => ({ ...f, _empresa: hermana.empresa }))]
+    : facturas), [facturas, hermana, sumarHermana]);
+  const devolucionesVista = useMemo(() => (sumarHermana
+    ? [...devoluciones, ...(hermana.devoluciones || [])]
+    : devoluciones), [devoluciones, hermana, sumarHermana]);
+
+  const ventasDetalle = useMemo(() => facturasVista.map(f => {
     const costo = (f.facturas_detalle || []).reduce((sum, d) => {
       const costoUnitario = n(d.costo_unitario) || n(d.productos?.costo);
       return sum + (n(d.cantidad) * costoUnitario);
@@ -78,7 +98,7 @@ const RentabilidadDiariaPage = () => {
 
     return {
       id: f.id,
-      numero: f.numero,
+      numero: f._empresa ? `${f.numero} · ${f._empresa}` : f.numero,
       cliente: f.clientes?.nombre || 'Cliente',
       vendedor: f.vendedor || 'Sin vendedor',
       forma_pago: f.forma_pago || 'N/A',
@@ -94,9 +114,9 @@ const RentabilidadDiariaPage = () => {
       margen: ventaNeta > 0 ? (utilidad / ventaNeta) * 100 : 0,
       detalles: f.facturas_detalle || [],
     };
-  }), [facturas]);
+  }), [facturasVista]);
 
-  const devolucionesDetalle = useMemo(() => devoluciones.map(d => {
+  const devolucionesDetalle = useMemo(() => devolucionesVista.map(d => {
     const costo = (d.devoluciones_detalle || []).reduce((sum, item) => (
       sum + (n(item.cantidad) * n(item.productos?.costo))
     ), 0);
@@ -106,7 +126,7 @@ const RentabilidadDiariaPage = () => {
       costo,
       total: n(d.total_devolucion),
     };
-  }), [devoluciones]);
+  }), [devolucionesVista]);
 
   const totales = useMemo(() => {
     const ventasNetas = ventasDetalle.reduce((sum, v) => sum + v.ventaNeta, 0);
@@ -168,7 +188,7 @@ const RentabilidadDiariaPage = () => {
     return rows.sort((a, b) => a.margen - b.margen).slice(0, 15);
   }, [ventasDetalle]);
 
-  const hasCostFallback = facturas.some(f => (f.facturas_detalle || []).some(d => !d.costo_unitario && d.productos?.costo));
+  const hasCostFallback = facturasVista.some(f => (f.facturas_detalle || []).some(d => !d.costo_unitario && d.productos?.costo));
 
   return (
     <>
@@ -182,9 +202,25 @@ const RentabilidadDiariaPage = () => {
               </h1>
               <p className="text-xs text-slate-500 mt-1">
                 Utilidad bruta estimada del día, antes de gastos operativos.
+                {sumarHermana && <> Incluye las ventas de <b>{hermana.empresa}</b> ({(hermana.facturas || []).length}).</>}
               </p>
             </div>
-            <div className="flex items-end gap-2">
+            <div className="flex items-end gap-2 flex-wrap">
+              {hermana && (
+                <div>
+                  <Label className="text-[10px] font-bold text-slate-500 uppercase">Empresas</Label>
+                  <div className="flex h-9 rounded-md border overflow-hidden text-xs font-bold">
+                    <button type="button" onClick={() => setConHermana(true)}
+                      className={`px-3 ${conHermana ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}>
+                      Las dos juntas
+                    </button>
+                    <button type="button" onClick={() => setConHermana(false)}
+                      className={`px-3 border-l ${!conHermana ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}>
+                      Solo {empresa?.nombre || 'esta'}
+                    </button>
+                  </div>
+                </div>
+              )}
               <div>
                 <Label className="text-[10px] font-bold text-slate-500 uppercase">Fecha</Label>
                 <Input type="date" value={fecha} onChange={e => setFecha(e.target.value)} className="h-9 w-40" />
