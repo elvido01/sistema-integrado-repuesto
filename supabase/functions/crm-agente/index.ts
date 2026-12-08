@@ -25,7 +25,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
-import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar, enlaceInventado } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -433,7 +433,7 @@ function detalleConsultas(herramientas: any[]) {
     const partes = [`${titulo}:${lista.length ? '' : ' sin piezas'}`, ...lista.map(pieza)];
     if (vieja.length) partes.push('  En el almacén viejo:', ...vieja.map(pieza));
     // Herramientas que no devuelven lista (ver_pieza, tipos de piezas_por_moto…).
-    if (!lista.length && ['ver_pieza', 'piezas_por_moto'].includes(h.herramienta)) {
+    if ((!lista.length && ['ver_pieza', 'piezas_por_moto'].includes(h.herramienta)) || h.herramienta === 'enlace_tienda') {
       const { herramienta: _h, argumentos: _a, ...resto } = h;
       partes.push(`  ${JSON.stringify(resto).slice(0, 600)}`);
     }
@@ -467,6 +467,9 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
   const otra = ofreceOtraPieza(borrador, x.herramientas);
   if (otra) return { enviar: false, intencion: 'precio', motivo: `daba precios de otras piezas: la búsqueda no trajo ningún(a) «${otra}»` };
   if (borrador.length > 700) return { enviar: false, intencion: 'otro', motivo: 'la respuesta salió demasiado larga' };
+  // (08/12/2026) Enlaces: solo los que devolvió enlace_tienda, tal cual.
+  const enlace = enlaceInventado(borrador, x.herramientas);
+  if (enlace) return { enviar: false, intencion: 'otro', motivo: `mandaba un enlace que no salió de la tienda (${enlace.slice(0, 80)})` };
 
   const apiKey = Deno.env.get('OPENAI_API_KEY');
   if (!apiKey) return { enviar: false, intencion: 'otro', motivo: 'falta OPENAI_API_KEY' };
@@ -492,6 +495,8 @@ async function decidir(x: { pregunta: string; borrador: string; modo: string; ti
     'seguro = true SOLO si la respuesta contesta de verdad lo que pidió, no promete nada que la tienda no haya confirmado,',
     'no inventa precios ni existencias (deben venir de las consultas al sistema), y no inventa horarios, direcciones ni condiciones.',
     'Horario, dirección, teléfono, envíos y formas de pago son VERDADEROS si coinciden con los DATOS DE LA TIENDA que se te dan: eso no es inventar.',
+    // (08/12/2026) Enlaces de la tienda en línea.
+    'Un enlace de la tienda en línea es VERDADERO si sale tal cual en una consulta enlace_tienda. Mandar el enlace del catálogo de su moto o la ficha de la pieza que pidió es SEGURO; si la consulta dijo que hay que preguntar la versión, mandar enlace NO lo es.',
     // (30/11/2026) "No tengo el asiento" se escaló por "poco clara": el supervisor
     // solo sabía que la búsqueda dio "8 resultados", no que esa pieza estaba agotada.
     // (30/11/2026) Filtro de Address: salía AGOTADO como "APACHE/ANDRESS-125" y se escaló por "confusión".

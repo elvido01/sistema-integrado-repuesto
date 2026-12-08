@@ -8,7 +8,8 @@
 
 // Lo único que el vendedor puede consultar para contestarle a un CLIENTE. El MCP
 // tiene también cartera, deudas, ventas y documentos de la empresa: ésos no.
-export const HERRAMIENTAS_CLIENTE = new Set(['buscar_piezas', 'piezas_por_moto', 'ver_pieza', 'motos_disponibles']);
+// (08/12/2026) enlace_tienda: los enlaces de la tienda en línea (solo lo publicado).
+export const HERRAMIENTAS_CLIENTE = new Set(['buscar_piezas', 'piezas_por_moto', 'ver_pieza', 'motos_disponibles', 'enlace_tienda']);
 
 // Lo que ve el modelo: si hay o no, nunca cuántas, ni dónde está, ni el costo.
 const FUERA = new Set(['existencia', 'ubicacion', 'costo', 'suplidor', 'suplidor_id', 'stock']);
@@ -830,4 +831,20 @@ export function ofreceOtraPieza(borrador, herramientas) {
   const raiz = buscada.slice(0, 4);
   const alguna = ultima.piezas.some((p) => simple(p?.descripcion).includes(raiz));
   return alguna ? null : buscada;
+}
+
+// (08/12/2026) Un enlace en la respuesta tiene que haber salido TAL CUAL de una
+// consulta (enlace_tienda). Un enlace inventado lleva a una página que no existe o
+// a otra pieza. Devuelve el primero que no salió de las consultas, o null.
+const URL_RE = /\bhttps?:\/\/[^\s<>()"']+|\bwww\.[^\s<>()"']+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|do|dev|net|org|me)(?:\.do)?\/[^\s<>()"']*/gi;
+const normalUrl = (u) => String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[.,;:!?¿¡)]+$/, '');
+export function enlaceInventado(borrador, herramientas) {
+  const enRespuesta = String(borrador || '').match(URL_RE) || [];
+  if (!enRespuesta.length) return null;
+  const validos = new Set();
+  for (const h of Array.isArray(herramientas) ? herramientas : []) {
+    if (!h || h.error) continue;
+    for (const u of JSON.stringify(h).match(URL_RE) || []) validos.add(normalUrl(u));
+  }
+  return enRespuesta.find((u) => !validos.has(normalUrl(u))) || null;
 }

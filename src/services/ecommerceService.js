@@ -155,3 +155,71 @@ export async function registrarLeadTienda(dominio, productoId, nombre, contacto)
 
   return !!data;
 }
+
+// ── (08/12/2026) Tienda con «Mi moto» (sql/tienda_mi_moto.sql) ──────────────
+// Todo de la empresa de la tienda y solo lo publicado. Ninguna de estas
+// funciones reserva, cobra ni descuenta inventario.
+
+/** Marcas → modelos con piezas publicadas: [{marca, slug, modelos:[{nombre, slug, disponibles, total}]}] */
+export async function fetchMotosTienda(dominio) {
+  const { data, error } = await supabase.rpc('get_tienda_motos', { p_dominio: dominio });
+  if (error) {
+    console.error('[ecommerceService] motos de la tienda:', error);
+    return null;
+  }
+  return Array.isArray(data) ? data : [];
+}
+
+/** Catálogo filtrado. Devuelve {disponibles, agotadas, total, tipos, productos, moto, moto_no_encontrada} o null si falló. */
+export async function fetchCatalogoTienda(dominio, { marca = '', moto = '', q = '', tipo = '', agotados = false, limite = 24, desde = 0 } = {}) {
+  const { data, error } = await supabase.rpc('get_catalogo_tienda', {
+    p_dominio: dominio,
+    p_marca: marca || null,
+    p_modelo: moto || null,
+    p_buscar: q || null,
+    p_tipo: tipo || null,
+    p_agotados: !!agotados,
+    p_limit: limite,
+    p_offset: desde,
+  });
+  if (error) {
+    console.error('[ecommerceService] catálogo de la tienda:', error);
+    return null;
+  }
+  return data || null;
+}
+
+/** La ficha publicada (con sus motos compatibles), o null. */
+export async function fetchFichaTienda(dominio, slug) {
+  const { data, error } = await supabase.rpc('get_ficha_tienda', { p_dominio: dominio, p_slug: slug });
+  if (error) {
+    console.error('[ecommerceService] ficha de la tienda:', error);
+    return null;
+  }
+  return data || null;
+}
+
+/** Precio y existencia de HOY de lo que hay en el carrito. Solo lee. */
+export async function revisarCarritoTienda(dominio, items) {
+  const { data, error } = await supabase.rpc('revisar_carrito_tienda', { p_dominio: dominio, p_items: items });
+  if (error) {
+    console.error('[ecommerceService] revisar carrito:', error);
+    return null;
+  }
+  return data || null;
+}
+
+/** «Avísame cuando vuelva»: {ok, duplicado} o {ok:false, motivo}. */
+export async function avisarCuandoVuelva(dominio, productoId, nombre, telefono) {
+  const { data, error } = await supabase.rpc('avisar_cuando_vuelva_tienda', {
+    p_dominio: dominio,
+    p_producto_id: productoId,
+    p_nombre: nombre,
+    p_telefono: telefono,
+  });
+  if (error) {
+    console.error('[ecommerceService] aviso de la tienda:', error);
+    return { ok: false, motivo: 'error' };
+  }
+  return data || { ok: false, motivo: 'error' };
+}
