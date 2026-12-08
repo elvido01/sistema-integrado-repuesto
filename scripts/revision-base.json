@@ -82,7 +82,7 @@
       "src/pages/EtiquetasMasivasPage.jsx": 2,
       "src/pages/HistoricoClientePage.jsx": 1,
       "src/pages/NotaCreditoFinancieraPage.jsx": 1,
-      "src/pages/OrdenCompraPage.jsx": 3,
+      "src/pages/OrdenCompraPage.jsx": 2,
       "src/pages/ReciboPagoFinancieraPage.jsx": 5,
       "src/pages/SeguimientosHoyPage.jsx": 1,
       "src/pages/SolicitudesComprasPage.jsx": 1,
@@ -118,5 +118,5 @@
       "registrar_pago_prestamo"
     ]
   },
-  "actualizado": "2026-12-05"
+  "actualizado": "2026-12-08"
 }

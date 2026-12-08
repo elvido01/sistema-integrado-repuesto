@@ -368,7 +368,7 @@
     "src/pages/ListaChasisPrestamosPage.jsx": "b1b70541508a15c1",
     "src/pages/NominaPage.jsx": "6be48f0f62f10ad9",
     "src/pages/NotaCreditoFinancieraPage.jsx": "60f22f98d7f187ac",
-    "src/pages/OrdenCompraPage.jsx": "858956afad6efba2",
+    "src/pages/OrdenCompraPage.jsx": "c1620de7b39a0b35",
     "src/pages/OrdenCompraPage.jsx.bak": "110571cb948515bc",
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
     "src/pages/PagoSuplidoresPage.jsx": "8290321e0af3cc8c",
@@ -513,17 +513,10 @@
     "sql/gestion_sin_pagos_terceros.sql": "5fd8ba4e808ed9cf",
     "sql/cxp_mds_029017_pagare5_febrero.sql": "e79bb513d71a9124",
     "sql/cartera_prestamos_a_interes.sql": "e247b0cf72d85f9d",
-    "sql/recibo_interes_por_mes.sql": "644af007d6a4d5a3"
+    "sql/recibo_interes_por_mes.sql": "644af007d6a4d5a3",
+    "src/lib/ordenCompraEdicion.js": "e0211e17529cdf48"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high x2 (20/11): ITBIS de compra sobre el total por tasa (centavos enteros, medio centavo hacia afuera, simétrico en negativos, tasas por puntos básicos); al editar se usa la regla que reproduce el total guardado (verificado con 300 compras reales: 150 solo vieja, 90 ambas, 27 nueva, 31 ninguna = ya descuadradas antes); USD como antes. Conocido: Σ importe de línea (truncado) puede diferir del total por centavos; PDF por línea igual",
-      "archivos": [
-        "src/lib/compraLinea.js",
-        "src/pages/ComprasPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high x2 (20/11): Varias cajas — 10+10 hallazgos corregidos (freno solo en la empresa propia, caja de otro día, factura conserva cajero, préstamos/depósitos, compromiso efectivo salvo nómina, montos con comas, usuario puesto por el servidor, rehacer solo hoy con ventana hasta la siguiente apertura, sin límite de 30 días, no salir con cajas abiertas, superadmin ve todas, guarda resumen de otra caja). Conocido: cobros registrados desde OTRA empresa del grupo no entran en ninguna caja",
@@ -1021,6 +1014,14 @@
       "archivos": [
         "src/lib/emparejarLineaCompra.js",
         "src/pages/ComprasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-08",
+      "nota": "code-review high x4 (OrdenCompraPage + ordenCompraEdicion): editar una línea ya no la pisa con otra pieza (ORD-0141 llena de faroles); repetidos por ficha; código tecleado suelta la pieza; borrar/no suplida suelta la edición; lookup escapa comodines, solo activas y de la empresa. Hallazgos importantes corregidos y probados (36 pruebas).",
+      "archivos": [
+        "src/lib/ordenCompraEdicion.js",
+        "src/pages/OrdenCompraPage.jsx"
       ]
     }
   ]

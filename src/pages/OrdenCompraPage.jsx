@@ -67,6 +67,7 @@ import { printOrdenCompraPOS } from '@/lib/printPOS';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useSuscripcion } from '@/contexts/SuscripcionContext';
 import { loadDraft, useAutoDraft, clearDraft } from '@/lib/drafts';
+import { esOtroProducto, esLaMismaPieza, devolverEdicion, bloqueoEdicion, conCodigoTecleado } from '@/lib/ordenCompraEdicion';
 import { useCatalogData } from '@/hooks/useSupabase';
 import { onProveedoresActualizado, onInventarioActualizado } from '@/lib/catalogEvents';
 
@@ -670,6 +671,11 @@ const OrdenCompraPage = () => {
     marca_nombre: '', modelo_nombre: '', anio: new Date().getFullYear(), color: ''
   });
   const [editingDetalleId, setEditingDetalleId] = useState(null);
+  // (08/12/2026) El código con que se cargó la pieza de la fila amarilla (buscada
+  // o traída de una línea). Si se teclea otro encima, la fila suelta esa pieza
+  // (ficha, descripción, costo) hasta buscar el nuevo con Enter: antes entraba
+  // una línea con el código nuevo y la ficha de la pieza vieja.
+  const [codigoCargado, setCodigoCargado] = useState('');
 
 
   const DRAFT_KEY = 'orden-compra';
@@ -845,6 +851,7 @@ const OrdenCompraPage = () => {
       color: ''
     }));
     setEditingDetalleId(null);
+    setCodigoCargado('');
     // Devolver el foco al campo de código para seguir capturando productos.
     setTimeout(() => {
       document.getElementById('staging-codigo-input')?.focus();
@@ -876,10 +883,35 @@ const OrdenCompraPage = () => {
       }
     }
 
-    // Mode: editing an existing item in-place
-    if (editingDetalleId) {
+    // (08/12/2026) Editando una línea pero con OTRA pieza en la fila amarilla: la
+    // línea editada se queda como estaba y la pieza nueva entra aparte, por la
+    // regla de repetidos. (Antes la pisaba: así se llenó la ORD-0141 de faroles.)
+    const lineaEditada = editingDetalleId ? detalles.find(d => d.id === editingDetalleId) : null;
+    // Fuera de edición: se buscó una pieza y luego se tecleó otro código sin
+    // Enter (la fila soltó la ficha). Así entraría una línea sin pieza, sin
+    // descripción y a costo 0.
+    if (!lineaEditada && !isVehicleDealer && codigoCargado && !stagingItem.producto_id
+        && String(stagingItem.codigo ?? '').trim()) {
+      toast({ variant: 'destructive', title: 'Busca la pieza primero',
+        description: `Presiona Enter en el código ${String(stagingItem.codigo).trim()} para cargarla, o la X para soltarla.` });
+      return;
+    }
+    if (editingDetalleId && !lineaEditada) {
+      // La línea que estaba en la fila amarilla ya no está (se guardó o se abrió
+      // otra orden): lo de la fila entra como línea nueva, no se bota.
+      setEditingDetalleId(null);
+    } else if (editingDetalleId && !isVehicleDealer && esOtroProducto(lineaEditada, stagingItem)) {
+      setEditingDetalleId(null);
+      toast({ title: 'Se agrega aparte', description: `La línea ${lineaEditada.codigo} quedó igual. Si querías cambiarla, bórrala con su botón de borrar.` });
+    } else if (editingDetalleId) {
+      const bloqueo = !isVehicleDealer && bloqueoEdicion(lineaEditada, stagingItem, detalles);
+      if (bloqueo) {
+        toast({ variant: 'destructive', title: bloqueo.titulo, description: bloqueo.texto });
+        return;
+      }
+      // Mode: editing an existing item in-place
       setDetalles(prev => {
-        const updated = prev.map(d => d.id === editingDetalleId ? { ...d, ...stagingItem, id: d.id } : d);
+        const updated = prev.map(d => d.id === editingDetalleId ? devolverEdicion(d, stagingItem) : d);
         return calculateAllImportes(updated);
       });
       resetStaging();
@@ -888,10 +920,7 @@ const OrdenCompraPage = () => {
 
     // Mode: adding new — check duplicates
     if (!isVehicleDealer) {
-      const existingIndex = detalles.findIndex(d =>
-        (stagingItem.producto_id && d.producto_id === stagingItem.producto_id) ||
-        (stagingItem.codigo && d.codigo === stagingItem.codigo)
-      );
+      const existingIndex = detalles.findIndex(d => esLaMismaPieza(d, stagingItem));
       if (existingIndex >= 0) {
         // Si estaba descartada (fuera de la lista), vuelve a la orden con la
         // cantidad tecleada: el suplidor dijo que sí la tiene.
@@ -1011,14 +1040,29 @@ const OrdenCompraPage = () => {
   }, [isVehicleDealer, selectedProveedor?.id]);
 
   const handleSelectProduct = (product) => {
+    // (08/12/2026) Editando una línea y eligiendo OTRA pieza: sin el descuento ni
+    // la unidad de ESA línea (se agrega aparte). Fuera de edición se respeta lo
+    // que se haya escrito en la fila amarilla.
+    const editada = editingDetalleId ? detalles.find(d => d.id === editingDetalleId) : null;
+    const otraPieza = !!editada && esOtroProducto(editada, { producto_id: product.id });
+    // Y si se volvió a buscar la MISMA pieza de la línea editada, vuelven los
+    // valores de LA LÍNEA (cantidad, precio, descuento, unidad), no 1 y el costo
+    // del catálogo. Una línea sin ficha (Suplidor Virtual) completada con su pieza
+    // conserva la cantidad que pedía.
+    const laMismaDeLaLinea = !!editada?.producto_id && String(editada.producto_id) === String(product.id);
+    const lineaSinFicha = !!editada && !editada.producto_id;
+    setCodigoCargado(product.codigo || '');
     setStagingItem({
       ...stagingItem,
+      ...(otraPieza ? { descuento_pct: 0, unidad: 'UND' } : {}),
+      ...(laMismaDeLaLinea ? { descuento_pct: editada.descuento_pct, unidad: editada.unidad } : {}),
       producto_id: product.id,
       codigo: product.codigo,
       descripcion: product.descripcion,
-      precio: product.costo || product.precio || 0,
+      precio: laMismaDeLaLinea ? editada.precio : (product.costo || product.precio || 0),
       itbis_pct: product.itbis_pct || 0,
-      cantidad: 1,
+      cantidad: laMismaDeLaLinea ? (editada.cantidad || 1)
+        : (lineaSinFicha ? (Number(editada.cantidad) || 1) : 1),
       existencia: product.existencia ?? 0
     });
     setIsSearchModalOpen(false);
@@ -1033,7 +1077,15 @@ const OrdenCompraPage = () => {
       const { data, error } = await supabase
         .from('productos')
         .select('id, codigo, descripcion, costo, precio, itbis_pct')
-        .ilike('codigo', code)
+        // (08/12/2026) _ y % son comodines en ilike: «AB_1» traía cualquier
+        // «ABX1». Se escapan, y con orden fijo para que no salga uno al azar.
+        .ilike('codigo', code.replace(/[\\%_]/g, (c) => `\\${c}`))
+        // Las inactivas (fusionadas) conservan su código viejo: no se piden. Y solo
+        // las de ESTA empresa (la hermana puede verse y tener el mismo código).
+        .eq('activo', true)
+        .eq('tenant_id', tenantId)
+        .order('codigo')
+        .order('id')
         .limit(1)
         .maybeSingle();
       if (error) throw error;
@@ -1046,7 +1098,7 @@ const OrdenCompraPage = () => {
           document.getElementById('staging-cantidad-input')?.focus();
         }, 50);
       } else {
-        toast({ variant: 'destructive', title: 'Producto no encontrado', description: `No existe un producto con código "${code}".` });
+        toast({ variant: 'destructive', title: 'Producto no encontrado', description: `No hay un producto activo con código "${code}" en esta empresa.` });
       }
     } catch (err) {
       toast({ variant: 'destructive', title: 'Error', description: err.message || 'No se pudo buscar el producto.' });
@@ -1074,7 +1126,7 @@ const OrdenCompraPage = () => {
 
   const addProductToOrder = (product) => {
     // Verificar duplicados por producto_id O por código
-    if (detalles.find((d) => d.producto_id === product.id || d.codigo === product.codigo)) {
+    if (detalles.find((d) => esLaMismaPieza(d, { producto_id: product.id, codigo: product.codigo }))) {
       toast({ title: 'Producto ya agregado', description: 'Este producto ya se encuentra en la orden.' });
       return;
     }
@@ -1141,6 +1193,16 @@ const OrdenCompraPage = () => {
 
   const removeDetalle = (id) => {
     setDetalles((prev) => prev.filter((d) => d.id !== id));
+    soltarEdicionDe(id);
+  };
+
+  // (08/12/2026) La línea que estaba en la fila amarilla se borró: se suelta. Si no,
+  // el siguiente Ok "editaba" una línea que ya no existe y botaba lo cargado. Si en
+  // la fila ya había OTRA pieza (sin Ok todavía), se queda ahí para agregarla.
+  const soltarEdicionDe = (id) => {
+    if (id !== editingDetalleId) return;
+    if (esOtroProducto(detalles.find(d => d.id === id), stagingItem)) setEditingDetalleId(null);
+    else resetStaging();
   };
 
   const handleNoSuplidoDetalle = async (detalle) => {
@@ -1155,6 +1217,7 @@ const OrdenCompraPage = () => {
       if (error) throw error;
 
       setDetalles((prev) => prev.filter((d) => d.id !== detalle.id));
+      soltarEdicionDe(detalle.id);
       toast({
         title: 'Linea marcada como no suplida',
         description: 'Ya no cuenta como mercancia en camino y podra volver a recomendarse.',
@@ -1180,15 +1243,35 @@ const OrdenCompraPage = () => {
     // es el producto, es que la fila amarilla traiga algo que devolver: si
     // esta vacia no se pisa nada.
     const hayQueDevolver = !!(stagingItem.producto_id || stagingItem.codigo || stagingItem.descripcion);
-    if (editingDetalleId && hayQueDevolver) {
+    // (08/12/2026) Si en la fila amarilla se escribió OTRO producto, no se devuelve:
+    // pisaría la línea editada con esa pieza (así se llenó la ORD-0141 de faroles).
+    // Tampoco se cambia de línea: se perdería sin aviso lo que se cargó. Primero Ok
+    // (entra aparte) o la X (se descarta).
+    const otroProducto = !isVehicleDealer
+      && esOtroProducto(detalles.find(d => d.id === editingDetalleId), stagingItem);
+    // Sin editar nada, pero con una pieza buscada y sin Ok: tampoco se pierde.
+    const piezaSinAgregar = !editingDetalleId && !isVehicleDealer && !!stagingItem.producto_id;
+    if ((editingDetalleId && otroProducto) || piezaSinAgregar) {
+      toast({ variant: 'destructive', title: 'Tienes otra pieza en la fila amarilla',
+        description: `${String(stagingItem.codigo || '').trim()}: dale Ok para agregarla, o la X para descartarla, antes de editar una línea.` });
+      return;
+    }
+    const bloqueo = editingDetalleId && hayQueDevolver && !isVehicleDealer
+      && bloqueoEdicion(detalles.find(d => d.id === editingDetalleId), stagingItem, detalles);
+    if (bloqueo) {
+      toast({ variant: 'destructive', title: bloqueo.titulo, description: bloqueo.texto });
+      return;
+    }
+    if (editingDetalleId && hayQueDevolver && !otroProducto) {
       setDetalles(prev => {
-        const updated = prev.map(d => d.id === editingDetalleId ? { ...d, ...stagingItem, id: d.id } : d);
+        const updated = prev.map(d => d.id === editingDetalleId ? devolverEdicion(d, stagingItem) : d);
         return calculateAllImportes(updated);
       });
     }
 
     // Copy to staging for editing — item stays in the list
     setEditingDetalleId(detalle.id);
+    setCodigoCargado(detalle.codigo || '');
     setStagingItem({
       producto_id: detalle.producto_id,
       codigo: detalle.codigo,
@@ -3196,7 +3279,7 @@ const OrdenCompraPage = () => {
                 className="w-32 h-7 text-xs border-slate-400 bg-white pr-7"
                 placeholder="Codigo"
                 value={stagingItem.codigo}
-                onChange={(e) => setStagingItem({ ...stagingItem, codigo: e.target.value })}
+                onChange={(e) => setStagingItem(conCodigoTecleado(stagingItem, e.target.value, codigoCargado))}
                 onKeyDown={(e) => {
                   if (e.key === 'F3') {
                     setIsSearchModalOpen(true);
