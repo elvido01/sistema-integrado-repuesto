@@ -29,6 +29,33 @@ const isReceptionSchemaMissing = (error) => Boolean(
 );
 
 /**
+ * Si la empresa de este producto compra por medio de su hermana (Morla #1 →
+ * Morla), lo pone en la orden de la hermana y devuelve el resultado. null =
+ * no aplica: sigue el camino de siempre.
+ */
+export async function enviarALaHermana(product, quantity) {
+    const { data, error } = await supabase.rpc('enviar_a_orden_de_la_hermana', {
+        p_producto_id: product.producto_id || product.id,
+        p_cantidad: quantity,
+    });
+    if (error) {
+        // Sin la función (todavía no instalada) → camino de siempre. Otro error no
+        // abre una orden propia por debajo: se avisa.
+        if (error.code === 'PGRST202') return null;
+        return { success: false, message: error.message || 'No se pudo enviar a la orden.' };
+    }
+    if (!data?.hermana) return null;
+    if (!data.ok) return { success: false, message: data.mensaje || 'No se pudo enviar a la orden.' };
+    return {
+        success: true,
+        message: `${data.nueva ? 'Orden creada' : 'Agregado a orden'} #${data.numero} de ${data.empresa} (${data.suplidor})`,
+        orderNumero: data.numero,
+        isNew: !!data.nueva,
+        suplidorNombre: data.suplidor,
+    };
+}
+
+/**
  * Envía un producto a una orden de compra pendiente del suplidor.
  * - Si ya existe una orden pendiente para ese suplidor → agrega el producto (o suma cantidad).
  * - Si no existe → crea una nueva orden con vencimiento a 15 días.
@@ -41,6 +68,11 @@ const isReceptionSchemaMissing = (error) => Boolean(
 export async function sendProductToOrdenCompra(product, options = {}) {
     try {
         const quantity = Math.max(1, Math.ceil(Number(options.quantity || product.cantidad_sugerida || 1)));
+
+        // (08/12/2026) REPUESTOS MORLA #1 no compra: lo que pide va a la orden de
+        // REPUESTOS MORLA, en la gemela y con el suplidor de allá.
+        const deLaHermana = await enviarALaHermana(product, quantity);
+        if (deLaHermana) return deLaHermana;
 
         // 1. Fetch product details including suplidor_id and costo
         const { data: productData, error: productError } = await supabase

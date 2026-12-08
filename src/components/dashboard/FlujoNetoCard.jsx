@@ -34,7 +34,7 @@ const SkeletonCard = () => (
   </div>
 );
 
-const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, cobradoMes = null, ingresosDealer = null }) => {
+const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, cobradoMes = null, ingresosDealer = null, ventasHermana = null }) => {
   const [showDesglose, setShowDesglose] = useState(false);
 
   if (loading && !data) return <SkeletonCard />;
@@ -75,8 +75,16 @@ const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, 
   // ventas_mes solo existe en el RPC nuevo; si falta, cae al respaldo.
   const tieneMetaVentas = metas.ventas_mes !== undefined && metas.ventas_mes !== null;
   const metaVentas = Number(metas.meta_ventas) || 0;
-  const ventasMes = Number(metas.ventas_mes) || 0;
-  const proyVentas = Number(metas.proyeccion_ventas) || 0;
+  // (08/12/2026) Morla compra por las dos: la meta cuenta también las ventas de
+  // REPUESTOS MORLA #1 (mismo período). La proyección se recalcula igual que el RPC.
+  const ventasPropias = Number(metas.ventas_mes) || 0;
+  const ventasDeHermana = ventasHermana ? Number(ventasHermana.periodo) || 0 : 0;
+  const ventasMes = ventasPropias + ventasDeHermana;
+  const diasTransc = Number(metas.dias_transcurridos) || 0;
+  const diasMes = Number(metas.dias_en_mes) || 0;
+  const proyVentas = ventasHermana && diasTransc > 0 && diasMes > 0
+    ? (ventasMes / diasTransc) * diasMes
+    : Number(metas.proyeccion_ventas) || 0;
   const metaEstado = computeMetaEstado(proyVentas, metaVentas);
   const pctVentas = metaVentas > 0 ? Math.max(0, Math.min((ventasMes / metaVentas) * 100, 100)) : 0;
 
@@ -156,10 +164,11 @@ const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, 
 
       {/* Metas y proyecciones DE VENTAS (mismo display que la app móvil) */}
       {tieneMetaVentas ? (
-        <div className="mt-2 rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 shrink-0">
+        <div className="mt-2 rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 shrink-0"
+          title={ventasHermana ? `Ventas del período: aquí ${formatCurrencyDOP(ventasPropias, { decimals: 0 })} + ${ventasHermana.empresa} ${formatCurrencyDOP(ventasDeHermana, { decimals: 0 })}` : undefined}>
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              <Target className="w-3 h-3" /> Metas y proyecciones
+              <Target className="w-3 h-3" /> {ventasHermana ? 'Metas · las 2 empresas' : 'Metas y proyecciones'}
             </span>
             <span className={`px-1.5 py-0.5 rounded text-[9px] font-black border ${metaEstadoClasses[metaEstado.estado]}`}>
               {metaVentas > 0 ? `${pctVentas.toFixed(1)}%` : 'Sin meta'}

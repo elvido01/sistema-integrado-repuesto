@@ -31,7 +31,7 @@ import { usePanels } from '@/contexts/PanelContext';
 import InstalarAndroid from '@/components/common/InstalarAndroid';
 import PrimerosPasos from '@/components/dashboard/PrimerosPasos';
 import { TARJETAS_DASHBOARD, permisosDashboard } from '@/lib/permissionsHelper';
-import { isSameWeek, addDays, isBefore, startOfToday, differenceInMonths, differenceInYears, addWeeks, addMonths, addYears } from 'date-fns';
+import { isSameWeek, addDays, subDays, format, isBefore, startOfToday, differenceInMonths, differenceInYears, addWeeks, addMonths, addYears } from 'date-fns';
 
 const parseLocalDate = (value) => {
   if (!value) return null;
@@ -96,6 +96,8 @@ const HomePage = () => {
   // Lo que cobró el dealer del grupo, visto desde la financiera. null = esta
   // empresa no es financiera de nadie y la fila no se muestra.
   const [ingresosDealer, setIngresosDealer] = useState(null);
+  // Ventas de la hermana por la que esta empresa compra (Morla ← Morla #1). null = no aplica.
+  const [ventasHermana, setVentasHermana] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -290,6 +292,14 @@ const HomePage = () => {
       // cuando la empresa activa no es financiera de nadie.
       const { data: dealerIng } = await supabase.rpc('get_ingresos_dealer_mes');
       setIngresosDealer(dealerIng || null);
+
+      // (08/12/2026) Morla compra por las dos: las ventas de REPUESTOS MORLA #1
+      // se suman a Ventas del Día y a la meta. Mismo inicio que la meta del flujo.
+      const diasMeta = Number(flujoRes?.data?.metas?.dias_transcurridos) || 0;
+      const { data: hermana } = await supabase.rpc('get_ventas_de_la_hermana', {
+        p_desde: diasMeta > 0 ? format(subDays(new Date(), diasMeta - 1), 'yyyy-MM-dd') : null,
+      });
+      setVentasHermana(hermana || null);
     } catch (error) {
       console.error('Error fetching dashboard stats:', error);
       if (!isRefresh) {
@@ -807,6 +817,7 @@ const HomePage = () => {
                     ventasMesTotal={esVentasTerceros ? ventasTerceros.mesTotal : null}
                     cobradoMes={esVentasTerceros ? ventasTerceros.cobradoMes : null}
                     ingresosDealer={ingresosDealer}
+                    ventasHermana={ventasHermana}
                   />}
                 </motion.div>
 
@@ -819,10 +830,12 @@ const HomePage = () => {
                 >
                   <SummaryCard
                     title="Ventas del Día"
-                    value={`${stats.ventasHoy.toLocaleString('es-DO', { minimumFractionDigits: 2 })}`}
+                    value={`${(Number(stats.ventasHoy || 0) + Number(ventasHermana?.hoy || 0)).toLocaleString('es-DO', { minimumFractionDigits: 2 })}`}
                     icon={TrendingUp}
                     color="accent"
-                    description="ingresos de hoy"
+                    description={ventasHermana
+                      ? `aquí ${Number(stats.ventasHoy || 0).toLocaleString('es-DO', { maximumFractionDigits: 0 })} + ${ventasHermana.empresa} ${Number(ventasHermana.hoy || 0).toLocaleString('es-DO', { maximumFractionDigits: 0 })}`
+                      : 'ingresos de hoy'}
                   />
                   <SummaryCard
                     title="Inventario Crítico"
