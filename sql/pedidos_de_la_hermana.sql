@@ -139,7 +139,9 @@ $function$;
 REVOKE ALL ON FUNCTION public._siguiente_numero_orden(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public._siguiente_numero_orden(uuid) TO service_role;
 
--- La de siempre (pantalla): la empresa de la sesión.
+-- La de siempre (pantalla): la empresa de la sesión. Misma lógica que la de
+-- producción del 08/12/2026 (pg_get_functiondef), ahora en _siguiente_numero_orden;
+-- 'ORD-' con algo que no sea número cuenta 0 en vez de reventar el ::bigint.
 CREATE OR REPLACE FUNCTION public.get_next_orden_compra_numero()
 RETURNS text
 LANGUAGE sql
@@ -192,6 +194,11 @@ BEGIN
       v_tenant, v_numero, p_suplidor_id, CURRENT_DATE, CURRENT_DATE + 30,
       'Pendiente', true, true, 'Abierta automaticamente.'
     ) RETURNING id INTO v_orden;
+  ELSE
+    -- (08/12/2026) Como la pantalla: la orden sube a hoy para que salga en la
+    -- lista de los últimos 30 días y se vea lo que se le agregó.
+    UPDATE public.ordenes_compra SET fecha_orden = CURRENT_DATE
+     WHERE id = v_orden AND (fecha_orden IS NULL OR fecha_orden < CURRENT_DATE);
   END IF;
 
   SELECT id, cantidad, cantidad_pedida INTO v_det
@@ -249,6 +256,7 @@ DECLARE
   v_orden   uuid;
   v_antes   uuid;
   v_ya      boolean := false;
+  v_linea   record;
   v_numero  text;
   v_sup     text;
   v_empresa text;
@@ -314,9 +322,20 @@ BEGIN
 
   -- Si la pieza ya está en esa orden, solo se le suma: su decisión (pedido,
   -- no disponible, por encargo, pospuesto…) la tomó Morla y no se pisa.
-  SELECT EXISTS (SELECT 1 FROM public.ordenes_compra_detalle d
-                  WHERE d.orden_compra_id = v_antes AND d.producto_id = v_par.id)
-    INTO v_ya;
+  SELECT d.id, d.estado_linea, d.decision_estado INTO v_linea
+  FROM public.ordenes_compra_detalle d
+  WHERE d.orden_compra_id = v_antes AND d.producto_id = v_par.id
+  ORDER BY d.id LIMIT 1;
+  v_ya := v_linea.id IS NOT NULL;
+  -- Morla decidió no pedirla (no disponible, pospuesta, por encargo…): no se
+  -- revive a escondidas; se le dice a quien la pidió.
+  IF v_ya AND (COALESCE(v_linea.estado_linea, '') = 'cancelada'
+               OR COALESCE(v_linea.decision_estado, '') IN ('no_disponible', 'pospuesto_presupuesto', 'poca_rotacion', 'sustituido', 'por_encargo')) THEN
+    RETURN jsonb_build_object('hermana', true, 'ok', false,
+      'mensaje', format('%s ya está en la orden %s de %s, pero allá decidieron no pedirla por ahora (%s). Avísales si de verdad hace falta.',
+                        v_par.codigo, (SELECT numero FROM public.ordenes_compra WHERE id = v_antes), v_empresa,
+                        replace(COALESCE(NULLIF(v_linea.decision_estado, ''), v_linea.estado_linea), '_', ' ')));
+  END IF;
 
   v_orden := public.poner_en_borrador_del_suplidor(
     v_cfg.hermana, v_par.suplidor_id, v_par.id, v_cant,
@@ -353,6 +372,8 @@ AS $function$
    WHERE c.tenant_id = public.get_user_tenant()
      AND NOT COALESCE(c.compra_por_hermana, false)
      AND COALESCE(h.compra_por_hermana, false)
+     -- Solo si el lado de Morla de verdad repone lo agotado; si no, Ventas avisa como antes.
+     AND COALESCE(h.feat_venta_alimenta_orden, false)
      AND h.inventario_compartido_con = c.tenant_id);
 $function$;
 REVOKE ALL ON FUNCTION public.compra_la_hermana() FROM PUBLIC, anon;

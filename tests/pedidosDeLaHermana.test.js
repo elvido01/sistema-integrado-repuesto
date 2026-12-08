@@ -20,11 +20,11 @@ describe('enviarALaHermana', () => {
     await enviarALaHermana({ id: 'linea', producto_id: 'p9' }, 1);
     expect(rpc.mock.calls[0][1].p_producto_id).toBe('p9');
   });
-  it('no aplica o falla la llamada → camino de siempre (null)', async () => {
+  it('no aplica → camino de siempre (null); falla la llamada → camino de siempre con el motivo guardado', async () => {
     rpc.mockResolvedValue({ data: { hermana: false }, error: null });
     expect(await enviarALaHermana({ id: 'p' }, 1)).toBeNull();
     rpc.mockResolvedValue({ data: null, error: { code: '57014', message: 'timeout' } });
-    expect(await enviarALaHermana({ id: 'p' }, 1)).toBeNull();
+    expect(await enviarALaHermana({ id: 'p' }, 1)).toEqual({ errorHermana: 'timeout' });
   });
   it('aplica pero no se pudo (sin suplidor allá) → error con el motivo', async () => {
     rpc.mockResolvedValue({ data: { hermana: true, ok: false, mensaje: 'X1 no tiene suplidor en REPUESTOS MORLA' }, error: null });

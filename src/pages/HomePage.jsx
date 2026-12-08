@@ -295,10 +295,11 @@ const HomePage = () => {
 
       // (08/12/2026) Morla compra por las dos: las ventas de REPUESTOS MORLA #1
       // se suman a Ventas del Día y a la meta. Mismo inicio que la meta del flujo.
-      const { data: hermana } = await supabase.rpc('get_ventas_de_la_hermana', {
+      const { data: hermana, error: errHermana } = await supabase.rpc('get_ventas_de_la_hermana', {
         p_desde: flujoRes?.data?.periodo_actual?.fecha_inicio || null,
       });
-      setVentasHermana(hermana || null);
+      // Si falla, se queda lo de antes (como el resto del Inicio).
+      setVentasHermana((prev) => (errHermana ? prev : (hermana || null)));
     } catch (error) {
       console.error('Error fetching dashboard stats:', error);
       if (!isRefresh) {

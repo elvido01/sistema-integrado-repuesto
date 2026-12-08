@@ -42,7 +42,7 @@ export async function enviarALaHermana(product, quantity) {
         // Un fallo aquí no frena a las demás empresas: camino de siempre. (En
         // Morla #1 ese camino se detiene solo: sus piezas no tienen suplidor.)
         console.warn('[OrdenCompra] enviar_a_orden_de_la_hermana:', error.message);
-        return null;
+        return { errorHermana: error.message || 'sin respuesta' };
     }
     if (!data?.hermana) return null;
     if (!data.ok) return { success: false, message: data.mensaje || 'No se pudo enviar a la orden.' };
@@ -72,7 +72,8 @@ export async function sendProductToOrdenCompra(product, options = {}) {
         // (08/12/2026) REPUESTOS MORLA #1 no compra: lo que pide va a la orden de
         // REPUESTOS MORLA, en la gemela y con el suplidor de allá.
         const deLaHermana = await enviarALaHermana(product, quantity);
-        if (deLaHermana) return deLaHermana;
+        if (deLaHermana && !deLaHermana.errorHermana) return deLaHermana;
+        const errorHermana = deLaHermana?.errorHermana || null;
 
         // 1. Fetch product details including suplidor_id and costo
         const { data: productData, error: productError } = await supabase
@@ -92,6 +93,10 @@ export async function sendProductToOrdenCompra(product, options = {}) {
         }
 
         if (!productData.suplidor_id) {
+            // Si la empresa hermana no respondió, el problema es ese, no el suplidor.
+            if (errorHermana) {
+                return { success: false, message: `No se pudo enviar ${productData.codigo} a la orden de la empresa hermana (${errorHermana}). Intenta de nuevo.` };
+            }
             return { success: false, message: `El producto ${productData.codigo} no tiene un suplidor asignado. Asigne un suplidor primero.` };
         }
 
