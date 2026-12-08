@@ -53,6 +53,19 @@ BEGIN
   IF v_tenant IS NULL OR auth.uid() IS NULL OR p_desde IS NULL OR p_hasta IS NULL THEN RETURN NULL; END IF;
   v_hermana := public._hermana_de_compra(v_tenant);
   IF v_hermana IS NULL THEN RETURN NULL; END IF;
+  -- Costos y clientes de otra empresa: solo quien puede ver Rentabilidad Diaria
+  -- (dueño/admin de esta empresa, super admin o el permiso del módulo).
+  IF NOT (
+       EXISTS (SELECT 1 FROM public.profiles p
+                WHERE p.id = auth.uid()
+                  AND (COALESCE(p.is_superadmin, false)
+                       OR (p.tenant_id = v_tenant AND lower(COALESCE(p.role, '')) IN ('admin', 'owner'))))
+    OR EXISTS (SELECT 1 FROM public.usuarios_empresas ue
+                WHERE ue.user_id = auth.uid() AND ue.tenant_id = v_tenant AND ue.rol IN ('owner', 'admin'))
+    OR EXISTS (SELECT 1 FROM public.user_module_permissions m
+                WHERE m.user_id = auth.uid() AND m.module_key = 'rentabilidad-diaria' AND m.can_view)) THEN
+    RAISE EXCEPTION 'No tienes permiso para ver la rentabilidad' USING ERRCODE = '42501';
+  END IF;
   IF p_hasta < p_desde OR p_hasta - p_desde > interval '62 days' THEN
     RAISE EXCEPTION 'Rango de fechas muy grande (62 días como mucho)';
   END IF;
@@ -84,7 +97,7 @@ BEGIN
     LEFT JOIN public.clientes cl ON cl.id = f.cliente_id
     WHERE f.tenant_id = v_hermana
       AND f.fecha >= p_desde AND f.fecha <= p_hasta
-      AND upper(COALESCE(f.estado, '')) <> 'ANULADA'
+      AND f.estado <> 'ANULADA'   -- igual que la pantalla (.neq): mismas facturas en las dos empresas
     LIMIT 5000
   ) s;
 

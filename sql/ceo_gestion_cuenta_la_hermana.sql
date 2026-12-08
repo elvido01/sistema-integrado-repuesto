@@ -2,13 +2,16 @@
 -- ceo_gestion_cuenta_la_hermana.sql (08/12/2026)
 -- ------------------------------------------------------------
 -- Cuarta parte de "las métricas de REPUESTOS MORLA #1 llegan a REPUESTOS
--- MORLA": IA CEO (salud del negocio) y Gestión Empresarial cuentan las VENTAS
--- de la hermana por la que compra la empresa (_empresas_de_ventas /
--- _hermana_de_compra, equipo_ia_cuenta_la_hermana.sql).
+-- MORLA": IA CEO (salud del negocio) y Gestión Empresarial cuentan a la
+-- hermana por la que compra la empresa.
+-- ORDEN: rentabilidad_de_la_hermana.sql (_hermana_de_compra) →
+-- equipo_ia_cuenta_la_hermana.sql (_empresas_de_ventas) → este.
 --  · _impl_ai_business_health_score: ventas 30 días, 30-60 días y cuentas
---    por cobrar (de paso: 'Anulada' no excluía las 'ANULADA').
---  · get_gestion_empresarial_ia: margen de 90 días y ventas del mes.
---    Caja, bancos, inventario y deudas NO: el inventario es el mismo.
+--    por cobrar de las dos (de paso: 'Anulada' no excluía las 'ANULADA').
+--  · get_gestion_empresarial_ia: la hermana entra al GRUPO (ventas, margen,
+--    gastos, nómina, compromisos, caja, cuentas e ingresos del mes, como un
+--    dealer y su financiera), menos el INVENTARIO: es el mismo (espejo).
+--    El margen usa el costo de la ficha si la línea no lo trae.
 -- Armado desde la definición de producción del 08/12/2026 cambiando solo eso.
 -- ============================================================
 
@@ -60,9 +63,9 @@ BEGIN
 
   -- Cuentas por cobrar
   SELECT
-    COUNT(*) FILTER (WHERE monto_pendiente > 0 AND estado != 'Anulada' AND dias_credito > 0
+    COUNT(*) FILTER (WHERE monto_pendiente > 0 AND upper(COALESCE(estado, '')) <> 'ANULADA' AND dias_credito > 0
                      AND (fecha + (dias_credito || ' days')::INTERVAL)::DATE < CURRENT_DATE),
-    COALESCE(SUM(monto_pendiente) FILTER (WHERE monto_pendiente > 0 AND estado != 'Anulada'), 0)
+    COALESCE(SUM(monto_pendiente) FILTER (WHERE monto_pendiente > 0 AND upper(COALESCE(estado, '')) <> 'ANULADA'), 0)
   INTO v_facturas_vencidas, v_cobrar_pendiente
   FROM public.facturas
   -- (08/12/2026) Las cuentas por cobrar de la hermana también.
@@ -209,10 +212,10 @@ DECLARE
   v_abonos      numeric := 0;   v_abonos_n    int := 0;
   v_recibos     numeric := 0;   v_recibos_n   int := 0;
   v_result   json;
-  -- (08/12/2026) Ventas: el grupo y la hermana por la que compra (Morla #1).
-  -- Solo las ventas: caja, bancos, inventario y deudas siguen por grupo
-  -- (el inventario es el mismo; sumarlo lo contaría dos veces).
-  v_grupo_ventas uuid[];
+  -- (08/12/2026) El grupo sin la hermana: solo para el inventario (es el mismo).
+  v_grupo_inv uuid[];
+  v_hermana   uuid;
+  v_dealer_ids uuid[];
 BEGIN
   IF v_tenant IS NULL THEN RAISE EXCEPTION 'No se pudo determinar el tenant'; END IF;
   v_mes_fin := (v_mes_ini + interval '1 month - 1 day')::date;
@@ -236,13 +239,16 @@ BEGIN
   v_grupo := ARRAY[v_tenant];
   IF v_dealer IS NOT NULL AND NOT (v_dealer = ANY(v_grupo)) THEN v_grupo := v_grupo || v_dealer; END IF;
   IF v_financiera IS NOT NULL AND NOT (v_financiera = ANY(v_grupo)) THEN v_grupo := v_grupo || v_financiera; END IF;
+  -- (08/12/2026) La hermana por la que esta empresa compra (Morla #1) es parte del
+  -- grupo: sus ventas, gastos, nómina, compromisos y caja. El inventario NO (es el mismo).
+  v_grupo_inv := v_grupo;
+  v_hermana := public._hermana_de_compra(v_tenant);
+  IF v_hermana IS NOT NULL AND NOT (v_hermana = ANY(v_grupo)) THEN v_grupo := v_grupo || v_hermana; END IF;
 
   -- Tasa del día, para las cuentas en dólares
   SELECT t.tasa INTO v_tasa FROM public.tasas_cambio t
    WHERE t.tenant_id = ANY(v_grupo) ORDER BY t.fecha DESC LIMIT 1;
   v_tasa := COALESCE(NULLIF(v_tasa, 0), 1);
-  v_grupo_ventas := v_grupo || COALESCE(ARRAY(SELECT h FROM (SELECT public._hermana_de_compra(v_tenant) AS h) x
-                                              WHERE h IS NOT NULL AND NOT (h = ANY (v_grupo))), '{}'::uuid[]);
 
   -- Gasto operativo por día — de TODO el grupo (real, 90 días)
   SELECT COALESCE(SUM(monto), 0) / 90.0 INTO v_gasto_d
@@ -258,22 +264,24 @@ BEGIN
 
   -- Margen bruto de los últimos 90 días (quien factura es el dealer)
   SELECT COALESCE(SUM(d.importe), 0),
-         COALESCE(SUM(COALESCE(d.costo_unitario, 0) * d.cantidad), 0)
+         COALESCE(SUM(COALESCE(NULLIF(d.costo_unitario, 0), pr.costo, 0) * d.cantidad), 0)
     INTO v_ventas, v_costo
   FROM public.facturas f
   JOIN public.facturas_detalle d ON d.factura_id = f.id
-  WHERE f.tenant_id = ANY(v_grupo_ventas)
+  -- (08/12/2026) Sin costo en la línea, el de la ficha (como Rentabilidad Diaria).
+  LEFT JOIN public.productos pr ON pr.id = d.producto_id
+  WHERE f.tenant_id = ANY(v_grupo)
     AND f.fecha >= (v_hoy - 90)
-    AND COALESCE(f.estado, '') <> 'ANULADA';
+    AND upper(COALESCE(f.estado, '')) <> 'ANULADA';
   v_margen := CASE WHEN v_ventas > 0 AND v_costo > 0 AND v_costo < v_ventas
                    THEN (v_ventas - v_costo) / v_ventas ELSE NULL END;
 
   -- Ventas del MES en curso: contra qué se compara la facturación necesaria.
   SELECT COALESCE(SUM(f.total), 0) INTO v_ventas_mes
   FROM public.facturas f
-  WHERE f.tenant_id = ANY(v_grupo_ventas)
+  WHERE f.tenant_id = ANY(v_grupo)
     AND f.fecha >= v_mes_ini AND f.fecha < (v_mes_fin + 1)
-    AND COALESCE(f.estado, '') <> 'ANULADA';
+    AND upper(COALESCE(f.estado, '')) <> 'ANULADA';
 
   -- ============ LO QUE TENEMOS ============
   -- Caja y bancos: saldo inicial + movimientos. Los dólares a la tasa del día.
@@ -296,7 +304,7 @@ BEGIN
   SELECT COUNT(*), COALESCE(SUM(COALESCE(p.costo, 0)), 0)
     INTO v_motos_cant, v_motos_valor
   FROM public.productos p
-  WHERE p.tenant_id = ANY(v_grupo)
+  WHERE p.tenant_id = ANY(v_grupo_inv)
     AND COALESCE(p.activo, true)
     AND p.chasis IS NOT NULL AND btrim(p.chasis) <> ''
     AND public.get_stock_actual(p.id) > 0;
@@ -376,10 +384,13 @@ BEGIN
   -- config_empresa, nunca del nombre.
   v_dealer_id := COALESCE(v_dealer, v_tenant);
   v_fin_id    := COALESCE(v_financiera, v_tenant);
+  -- (08/12/2026) Si quien vende es esta empresa, también lo que cobró su hermana (Morla #1).
+  v_dealer_ids := ARRAY[v_dealer_id] || CASE WHEN v_dealer_id = v_tenant AND v_hermana IS NOT NULL
+                                              AND v_hermana <> v_dealer_id THEN ARRAY[v_hermana] ELSE '{}'::uuid[] END;
 
   SELECT COUNT(*), COALESCE(SUM(fa.total - COALESCE(fa.retenido_no_cobrado, 0)), 0) INTO v_contado_n, v_contado
   FROM public.facturas fa
-  WHERE fa.tenant_id = v_dealer_id
+  WHERE fa.tenant_id = ANY (v_dealer_ids)
     AND fa.fecha >= v_mes_ini AND fa.fecha < (v_mes_fin + 1)
     AND fa.forma_pago ILIKE '%contado%'
     AND COALESCE(fa.estado, '') <> 'ANULADA';
@@ -394,7 +405,7 @@ BEGIN
          COALESCE(SUM(ri.monto_pagado) FILTER (WHERE COALESCE(ri.concepto, '') NOT ILIKE '%momento de la venta%'), 0)
     INTO v_iniciales_n, v_iniciales, v_abonos_n, v_abonos
   FROM public.recibos_ingreso ri
-  WHERE ri.tenant_id = v_dealer_id
+  WHERE ri.tenant_id = ANY (v_dealer_ids)
     AND ri.fecha >= v_mes_ini AND ri.fecha < (v_mes_fin + 1)
     AND COALESCE(ri.anulado, false) = false;
 
