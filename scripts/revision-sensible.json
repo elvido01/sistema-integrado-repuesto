@@ -515,16 +515,11 @@
     "sql/cartera_prestamos_a_interes.sql": "e247b0cf72d85f9d",
     "sql/recibo_interes_por_mes.sql": "644af007d6a4d5a3",
     "src/lib/ordenCompraEdicion.js": "e0211e17529cdf48",
-    "sql/ventas_de_la_hermana.sql": "9238fbe12941cd52"
+    "sql/ventas_de_la_hermana.sql": "9238fbe12941cd52",
+    "sql/ceo_gestion_cuenta_la_hermana.sql": "8dd76bef9e7d519e",
+    "sql/equipo_ia_cuenta_la_hermana.sql": "9df668b5206bceae"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high (20/11): guías de la app — en pos.tsx solo se marcaron botones y la tarjeta de oferta; la venta no cambia (confirmado). 10 hallazgos del motor corregidos (no ofrecer antes de cargar, solo pantalla enfocada, reset al cambiar usuario, bloqueo encima, tarjeta con altura real y teclado, Guías se recarga al volver, contexto de registro estable)",
-      "archivos": [
-        "mobile/app/(tabs)/pos.tsx"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high: 10 hallazgos (devolución neta con retención + freno apertura); corregidos: efectivo_devuelto fijado por el servidor al grabar, cierre filtra contado/EFECTIVO y excluye transferencia/tarjeta como las ventas, neto impreso en ticket y PDF, freno solo ventas de contado y sin saldos iniciales, falla cerrado, cálculo compartido con netoDe. Pendiente conocido: venta con fecha atrás solo mira el estado de hoy (igual que la pantalla)",
@@ -1019,6 +1014,14 @@
         "sql/ventas_de_la_hermana.sql",
         "src/hooks/useVentas.js",
         "src/services/sendToOrdenCompra.js"
+      ]
+    },
+    {
+      "fecha": "2026-12-08",
+      "nota": "code-review high x2: métricas de Morla #1 en Rentabilidad, Equipo IA, IA CEO y Gestión. Arreglados: permiso del módulo en RPC de rentabilidad y en Gestión (_puede_ver_modulo), ANULADA en CxC, Gestión con la hermana en el grupo menos inventario, margen con costo de ficha, sin aviso rojo si no aplica, orden antes del tope. Caminero/MotoPréstamos idénticos (probado). Pendientes menores: ventana UTC del health score (pre-existente), carrera de fecha en Rentabilidad (pre-existente).",
+      "archivos": [
+        "sql/ceo_gestion_cuenta_la_hermana.sql",
+        "sql/equipo_ia_cuenta_la_hermana.sql"
       ]
     }
   ]
