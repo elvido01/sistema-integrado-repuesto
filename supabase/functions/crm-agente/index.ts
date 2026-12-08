@@ -25,7 +25,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
-import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
+import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar } from '../_shared/agenteRespuesta.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -541,6 +541,9 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   // Si solo muestra interés, la venta sigue; separar, pagar o venir lo ve una persona.
   if (intencion === 'cierre' && x.ultimo && soloInteres(x.pregunta, x.ultimo)) intencion = 'escoge';
   if (intencion === 'escoge' && /separad|apartad|guardad|reservad|te l[oa]s? (?:separ|apart|guard|reserv)/i.test(borrador)) return { enviar: false, intencion: 'cierre', motivo: 'Quiere comprar: lo atiende una persona' };
+  // (08/12/2026) "Buen días" → la IA buscó switches y los mandó con precio. Un saludo
+  // no lleva piezas ni precios: si los trae, no se manda y lo ve una persona.
+  if (intencion === 'saludo' && traePiezas(borrador, x.herramientas)) return { enviar: false, intencion, motivo: 'solo saludó y la respuesta traía piezas o precios: no se manda' };
   const motivo = String(d.motivo || '').slice(0, 300);
 
   // (01/12/2026) "Pasaré por la tienda, mándame la ubicación": se le da, y se avisa igual.

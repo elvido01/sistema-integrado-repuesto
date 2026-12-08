@@ -535,11 +535,13 @@ export function esCharla(texto, ultimoNuestro) {
 // 2) "millero digital Tauro 150 BZ" → "no tengo, pero tengo el del Navi…" → "No me interesa".
 // 3) "No, no me interesa" → aviso a una persona por algo que se cierra con una frase.
 
-const PALABRAS_SALUDO = new Set(['hola', 'ola', 'holaa', 'buenas', 'buenos', 'buen', 'dia', 'dias', 'tarde', 'tardes', 'noche', 'noches',
+const PALABRAS_SALUDO = new Set(['hola', 'ola', 'holaa', 'buenas', 'buenos', 'buen', 'buena', 'dia', 'dias', 'tarde', 'tardes', 'noche', 'noches',
   'saludos', 'saludo', 'que', 'tal', 'como', 'esta', 'estas', 'estan', 'todo', 'bien', 'hermano', 'hermana', 'mano', 'manito', 'mi', 'amigo',
   'amiga', 'jefe', 'patron', 'bro', 'broder', 'brother', 'pana', 'bendiciones', 'bendicion', 'dios', 'le', 'te', 'lo', 'bendiga', 'y', 'a',
   'todos', 'familia', 'por', 'ahi', 'alla', 'klk', 'q', 'hey', 'oye', 'saludes', 'para', 'su', 'tu', 'muy', 'feliz']);
-const CENTRO_SALUDO = /\b(?:hola|ola|holaa|buenas|buenos|buen dia|saludos|klk|que tal|hermano|hermana|bendiciones|hey)\b/;
+// (08/12/2026) "Buen días" no entraba (el \b después de "buen dia") y se fue a la IA,
+// que le mandó dos switches con precio. Cualquier buen/buena/buenos/buenas + día/tarde/noche.
+const CENTRO_SALUDO = /\b(?:hola|ola|holaa|buenas|buenos|buen(?:a|as|os)? (?:dias?|tardes?|noches?)|saludos|klk|que tal|hermano|hermana|bendiciones|hey)\b/;
 
 /**
  * Solo saluda ("Hola buenas", "Buenos días hermano", "Hermano"): se le saluda y se le
@@ -550,9 +552,20 @@ export function respuestaSaludo(texto) {
   if (!s || !CENTRO_SALUDO.test(s)) return null;
   const palabras = s.split(' ');
   if (palabras.length > 10 || !palabras.every((p) => PALABRAS_SALUDO.has(p))) return null;
-  const hola = /\bbuen(?:os)? dias?\b/.test(s) ? '¡Buenos días!' : /\btardes?\b/.test(s) ? '¡Buenas tardes!'
+  const hola = /\bbuen(?:os|as?)? dias?\b/.test(s) ? '¡Buenos días!' : /\btardes?\b/.test(s) ? '¡Buenas tardes!'
     : /\bnoches?\b/.test(s) ? '¡Buenas noches!' : /\bbuenas\b/.test(s) ? '¡Hola, buenas!' : '¡Hola!';
   return `${hola} ¿En qué te podemos ayudar?`;
+}
+
+/**
+ * (08/12/2026) ¿La respuesta trae piezas o precios? A un saludo nunca se le manda eso:
+ * a "Buen días" la IA buscó "switch" y le ofreció dos con precio.
+ */
+export function traePiezas(borrador, herramientas = []) {
+  const b = String(borrador || '');
+  if (/RD\s?\$|\$\s?\d|\d[\d,.]*\s*pesos\b/i.test(b)) return true;
+  return (Array.isArray(herramientas) ? herramientas : [])
+    .some((h) => h && h.herramienta === 'buscar_piezas' && !h.error && Array.isArray(h.piezas) && h.piezas.length > 0);
 }
 
 /**

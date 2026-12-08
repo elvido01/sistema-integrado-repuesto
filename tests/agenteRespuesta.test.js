@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HERRAMIENTAS_CLIENTE, respuestaFija, respuestaRechazo, respuestaSaludo, sinOtrosModelos, buscoBastante, confirmaEscogida, diceCuantas, esCharla, faltaModelo, sinRelleno, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vieneAComprar, vistaParaModelo,
+  HERRAMIENTAS_CLIENTE, respuestaFija, respuestaRechazo, respuestaSaludo, sinOtrosModelos, buscoBastante, confirmaEscogida, diceCuantas, esCharla, faltaModelo, sinRelleno, diceQueNoHay, esAutomatico, esIlegible, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, pideLlegar, preciosYaDichos, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, sinMotosRecordadas, soloDelModelo, soloInteres, soloLaPieza, soloPregunta, textoMemoria, traeFoto, traePiezas, vieneAComprar, vistaParaModelo,
 } from '../supabase/functions/_shared/agenteRespuesta.mjs';
 
 describe('privacidad', () => {
@@ -324,6 +324,20 @@ describe('revisión 03/12: saludo sin piezas, sin otras motos, cerrar el no', ()
     expect(respuestaSaludo('Hermano')).toBe('¡Hola! ¿En qué te podemos ayudar?');
     expect(respuestaSaludo('Buen día, bendiciones hermano 🙏')).toBe('¡Buenos días! ¿En qué te podemos ayudar?');
     expect(respuestaSaludo('Buenas tardes')).toBe('¡Buenas tardes! ¿En qué te podemos ayudar?');
+  });
+  it('08/12: «Buen días» y variantes también son saludo (la IA le mandó switches)', () => {
+    expect(respuestaSaludo('Buen días')).toBe('¡Buenos días! ¿En qué te podemos ayudar?');
+    expect(respuestaSaludo('buena tarde')).toBe('¡Buenas tardes! ¿En qué te podemos ayudar?');
+    expect(respuestaSaludo('Buen tardes amigo')).toBe('¡Buenas tardes! ¿En qué te podemos ayudar?');
+    expect(respuestaSaludo('Buena noche')).toBe('¡Buenas noches! ¿En qué te podemos ayudar?');
+    expect(respuestaSaludo('Buen días, tiene switch?')).toBeNull();
+  });
+  it('08/12: traePiezas detecta precios o piezas buscadas', () => {
+    expect(traePiezas('Tenemos el switch a RD$350')).toBe(true);
+    expect(traePiezas('Cuesta 350 pesos')).toBe(true);
+    expect(traePiezas('¡Buenos días! ¿En qué te podemos ayudar?')).toBe(false);
+    expect(traePiezas('Hola', [{ herramienta: 'buscar_piezas', piezas: [{ codigo: 'X' }] }])).toBe(true);
+    expect(traePiezas('Hola', [{ herramienta: 'buscar_piezas', piezas: [] }])).toBe(false);
   });
   it('saludo con pregunta NO es saludo', () => {
     expect(respuestaSaludo('Hola, tienen banda de freno?')).toBeNull();
