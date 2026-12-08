@@ -340,7 +340,7 @@
     "src/components/ventas/VentasTable.jsx": "ea37ab94cbea29f8",
     "src/contexts/ComprasContext.jsx": "b13374173cfc10f7",
     "src/contexts/FacturacionContext.jsx": "62d061043619e679",
-    "src/hooks/useVentas.js": "d86965598273e5c3",
+    "src/hooks/useVentas.js": "b444c7688c741037",
     "src/lib/almacenUtils.js": "8db6d7fc5022fc4f",
     "src/lib/chasisFactura.js": "f2bdf117932626a9",
     "src/lib/comisionUnidad.js": "dedd9a888a8d9320",
@@ -383,7 +383,7 @@
     "src/repositories/inventario/productosRepository.js": "76ff7ca5354624bf",
     "src/repositories/ventas/facturasRepository.js": "4adec86b83d8196e",
     "src/services/comprasInteligentesService.js": "38f50108ac180fa0",
-    "src/services/sendToOrdenCompra.js": "bc8d9578d3a17589",
+    "src/services/sendToOrdenCompra.js": "80c9086a1e10ed14",
     "supabase/functions/dgii-callback/deno.json": "39b1cba2499fdc2a",
     "supabase/functions/dgii-callback/import_map.json": "3d5861c491100d4a",
     "supabase/functions/dgii-callback/index.ts": "bb6a9eb0238cd9d4",
@@ -514,22 +514,10 @@
     "sql/cxp_mds_029017_pagare5_febrero.sql": "e79bb513d71a9124",
     "sql/cartera_prestamos_a_interes.sql": "e247b0cf72d85f9d",
     "sql/recibo_interes_por_mes.sql": "644af007d6a4d5a3",
-    "src/lib/ordenCompraEdicion.js": "e0211e17529cdf48"
+    "src/lib/ordenCompraEdicion.js": "e0211e17529cdf48",
+    "sql/ventas_de_la_hermana.sql": "9238fbe12941cd52"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high x2 (20/11): Varias cajas — 10+10 hallazgos corregidos (freno solo en la empresa propia, caja de otro día, factura conserva cajero, préstamos/depósitos, compromiso efectivo salvo nómina, montos con comas, usuario puesto por el servidor, rehacer solo hoy con ventana hasta la siguiente apertura, sin límite de 30 días, no salir con cajas abiertas, superadmin ve todas, guarda resumen de otra caja). Conocido: cobros registrados desde OTRA empresa del grupo no entran en ninguna caja",
-      "archivos": [
-        "mobile/app/(tabs)/pos.tsx",
-        "mobile/src/components/AbrirCajaModal.tsx",
-        "sql/varias_cajas.sql",
-        "src/components/caja/AbrirCajaModal.jsx",
-        "src/components/caja/AdministrarCajas.jsx",
-        "src/pages/Configuracion/CierreCajaPage.jsx",
-        "src/pages/VentasPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high (20/11): guías de la app — en pos.tsx solo se marcaron botones y la tarjeta de oferta; la venta no cambia (confirmado). 10 hallazgos del motor corregidos (no ofrecer antes de cargar, solo pantalla enfocada, reset al cambiar usuario, bloqueo encima, tarjeta con altura real y teclado, Guías se recarga al volver, contexto de registro estable)",
@@ -1022,6 +1010,15 @@
       "archivos": [
         "src/lib/ordenCompraEdicion.js",
         "src/pages/OrdenCompraPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-08",
+      "nota": "code-review high x2: pedidos de Morla #1 a la orden de Morla + ventas de la hermana en el Inicio. Arreglados: dias de periodo_actual y fecha_inicio, decision de la linea no se pisa ni se revive una cancelada, pedida/pendiente/estado/importe, candado por empresa, fecha_orden a hoy, otras empresas no dependen del RPC, Ventas no repone en Morla #1 si Morla repone, error claro. Pendiente pre-existente: la pantalla de Morla no toma el candado al abrir orden.",
+      "archivos": [
+        "sql/ventas_de_la_hermana.sql",
+        "src/hooks/useVentas.js",
+        "src/services/sendToOrdenCompra.js"
       ]
     }
   ]
