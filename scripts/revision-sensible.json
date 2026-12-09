@@ -354,7 +354,7 @@
     "src/lib/printNominaFirmas.js": "3dc0d0313bba5afb",
     "src/pages/AciertoComprasPage.jsx": "7c3682af253a7756",
     "src/pages/AprobacionesComprasPage.jsx": "8fa4055ebf10e96f",
-    "src/pages/ComprasPage.jsx": "6adb7a6a749c3ec9",
+    "src/pages/ComprasPage.jsx": "5963d73cde64f70f",
     "src/pages/Configuracion/CierreCajaPage.jsx": "bd73e0b33bfeab8a",
     "src/pages/Configuracion/DgiiMonitorPage.jsx": "df4010d47aac7307",
     "src/pages/CuentasBancariasPage.jsx": "eb43979d505aac21",
@@ -517,17 +517,16 @@
     "src/lib/ordenCompraEdicion.js": "e0211e17529cdf48",
     "sql/ventas_de_la_hermana.sql": "9238fbe12941cd52",
     "sql/ceo_gestion_cuenta_la_hermana.sql": "8dd76bef9e7d519e",
-    "sql/equipo_ia_cuenta_la_hermana.sql": "9df668b5206bceae"
+    "sql/equipo_ia_cuenta_la_hermana.sql": "9df668b5206bceae",
+    "sql/gestion_margen_itbis_solo_ncf.sql": "c24653c6e3e464cc",
+    "sql/gestion_margen_sin_itbis.sql": "bd55b1120d2b68a7",
+    "sql/motoprestamos_precio_haojue_2026_12_09.sql": "7f60c12d44a69813",
+    "sql/motoprestamos_precio_stryker_2026_12_09.sql": "b78d9008d90f2b15",
+    "sql/motoprestamos_precio_supergato_2026_12_09.sql": "2c3598c40c57a92c",
+    "sql/motoprestamos_precio_tucan_2026_12_09.sql": "89307e408c63aecf",
+    "sql/motoprestamos_precios_usadas_2026_12_09.sql": "52f429ed3482346b"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high x4 (recibos de otra empresa en varias cajas): corregidos regex sin barras, permisos del candado de columnas (SECURITY DEFINER, probado como authenticated), pendientes de otra fecha avisados, externo sin caja no cuenta en la caja de quien lo grabó, edición a efectivo asigna a caja abierta, aviso sin caja escogida, foto del cierre sin pendientes, respaldo de consulta sin columnas nuevas. Aceptado: carrera con un cierre que se está contando; pendientes de otra fecha se cuadran a mano.",
-      "archivos": [
-        "sql/varias_cajas_recibos_otra_empresa.sql",
-        "src/pages/Configuracion/CierreCajaPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high (606 en plantilla oficial DGII, un archivo por mes): corregidos 10 hallazgos — excluidas por mes en el aviso, plantilla con huella (sin caché vieja) y chequeo de zip, aviso honesto de descargas bloqueadas, plantilla preparada una vez, RNC antes de cargar meses, guardia de doble clic, regex de celdas con <f/>, restos del 606 viejo, descargarBlob compartido, archivos en git. Validado con la macro Validar de la DGII: 0 errores en 3 archivos de prueba.",
@@ -1017,6 +1016,20 @@
       "nota": "code-review high: Pago a Suplidores en US$ — 3 importantes (tasa cambiada no recalculaba pesos, usd viejo tras editar en pesos, centavos con varias formas) + 1 previo (sin tasa escribía pesos en filas US$) + rótulo: arreglados",
       "archivos": [
         "src/pages/PagoSuplidoresPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-09",
+      "nota": "code-review high (3 rondas): ComprasPage frena grabar/crear producto si la empresa activa no es la de la compra (anotada del servidor), candado de doble F10, verificación antes de borrar en ruta financiada, recarga de listas al abrir compra de la empresa activa, carrera de carga cancelada, F10/F3 con ficha abierta. Pendiente conocido: insert sin tenant_id explícito (preexistente). SQL de margen y precios ya aplicados; precio2/3 en 0 en 4 motos con auto (se consulta al dueño).",
+      "archivos": [
+        "sql/gestion_margen_itbis_solo_ncf.sql",
+        "sql/gestion_margen_sin_itbis.sql",
+        "sql/motoprestamos_precio_haojue_2026_12_09.sql",
+        "sql/motoprestamos_precio_stryker_2026_12_09.sql",
+        "sql/motoprestamos_precio_supergato_2026_12_09.sql",
+        "sql/motoprestamos_precio_tucan_2026_12_09.sql",
+        "sql/motoprestamos_precios_usadas_2026_12_09.sql",
+        "src/pages/ComprasPage.jsx"
       ]
     }
   ]

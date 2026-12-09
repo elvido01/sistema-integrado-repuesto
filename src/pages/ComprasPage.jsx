@@ -61,6 +61,19 @@ const ComprasPage = () => {
     return () => { ro.disconnect(); window.removeEventListener('resize', medir); };
   }, []);
   const { user, empresa } = useAuth();
+  // (09/12/2026) Empresa DUEÑA de lo que hay en pantalla. La pestaña sigue
+  // abierta si se cambia de empresa con el selector; al grabar, la base usa la
+  // empresa activa: editar no encontraba la compra ("Cannot coerce…") y una
+  // compra nueva caía en la otra empresa con suplidor/almacén/número de la
+  // primera. Se anota (del SERVIDOR, no del contexto, que puede ir atrasado):
+  //   listas = empresa activa cuando se cargaron suplidores/almacenes/número
+  //   compra = tenant_id de la compra abierta para editar
+  // y empresaEquivocada() frena el grabado si la activa es otra.
+  const empresaDeLasListasRef = useRef(null);
+  const empresaDeLaCompraRef = useRef(null);
+  const listasCargadasRef = useRef(false);
+  const cargaInicialRef = useRef(null);   // promesa de la primera carga de listas
+  const guardandoRef = useRef(false);
   // (19/11/2026) Plan FREE: compras solo de contado (el servidor lo frena igual).
   const { esFree } = useSuscripcion();
   const precio2DescuentoPct = Math.max(0, Math.min(100, parseFloat(empresa?.precio2_descuento_pct) || 10));
@@ -192,12 +205,30 @@ const ComprasPage = () => {
     });
   }, [toast]);
 
-  const fetchInitialData = useCallback(async () => {
+  // cambiarEmpresa: solo al abrir una compra de la empresa activa en una
+  // pestaña cuyas listas eran de otra. Cualquier otro refresco (p. ej. al
+  // editar un suplidor) NO cambia de empresa: el formulario sigue siendo de la
+  // anotada y empresaEquivocada() frena el grabado.
+  const fetchInitialData = useCallback(async ({ cambiarEmpresa = false } = {}) => {
+    // Antes de las listas: son de la empresa activa en este momento.
+    const { data: tActiva, error: tErr } = await supabase.rpc('get_user_tenant');
+    const activa = (!tErr && tActiva) || null;
+    // Solo la primera carga (o cambiarEmpresa) puede anotar la empresa. Un
+    // refresco con otra empresa activa, o sin poder confirmarla, no toca
+    // listas ni anotación (si la primera falló, queda null = no se graba).
+    const puedeAnotar = cambiarEmpresa || !listasCargadasRef.current;
+    if (!puedeAnotar && (!activa || activa !== empresaDeLasListasRef.current)) return null;
+    listasCargadasRef.current = true;
+    // Mientras se cargan, la anotación queda vacía: si algo falla, no se graba.
+    empresaDeLasListasRef.current = null;
+
     const { data: provData, error: provError } = await supabase.from('proveedores').select('*');
     if (provError) toast({ variant: 'destructive', title: 'Error', description: 'No se pudieron cargar los proveedores.' });
     else setProveedores(provData);
 
     const { data: almData, error: almError } = await supabase.from('almacenes').select('*');
+    // Listas completas de la empresa confirmada = recién ahí se anota.
+    if (activa && !provError && !almError) empresaDeLasListasRef.current = activa;
     if (almError) toast({ variant: 'destructive', title: 'Error', description: 'No se pudieron cargar los almacenes.' });
     else {
       setAlmacenes(almData);
@@ -224,15 +255,19 @@ const ComprasPage = () => {
       // Antes esto se tragaba el error y la compra se grababa SIN número.
       avisarNumeroFallido(numError);
     }
+    return almError ? null : almData;
   }, [toast, avisarNumeroFallido]);
 
   useEffect(() => {
-    fetchInitialData();
+    cargaInicialRef.current = fetchInitialData();
   }, [fetchInitialData]);
 
   // Refrescar la lista de proveedores cuando otro módulo crea/edita/elimina un
   // suplidor, sin reiniciar el resto del formulario de compra en curso.
+  // Solo si la empresa activa es la de las listas (si no, serían de otra).
   useEffect(() => onProveedoresActualizado(async () => {
+    const { data: activa } = await supabase.rpc('get_user_tenant');
+    if (!activa || activa !== empresaDeLasListasRef.current) return;
     const { data } = await supabase.from('proveedores').select('*');
     if (data) setProveedores(data);
   }), []);
@@ -252,6 +287,7 @@ const ComprasPage = () => {
     setFinanciamientoGrupo(null);
     setCompraConPagos(false);
     numeroOriginal.current = null;
+    empresaDeLaCompraRef.current = null;
     setItbisPorLinea(false);
 
     // Fetch new number after reset
@@ -298,6 +334,7 @@ const ComprasPage = () => {
         if (hermanos && hermanos.length >= 2) grupo = hermanos;
       }
 
+      if (cancelado) return;
       const esGrupo = !!grupo;
       // Editable solo si NINGÚN pagaré tiene pagos aplicados.
       const grupoConPagos = esGrupo && grupo.some(g => Number(g.monto_pagado || 0) > 0 || (g.estado && g.estado !== 'PENDIENTE'));
@@ -308,7 +345,25 @@ const ComprasPage = () => {
         ? (grupo.find(g => Array.isArray(g.compras_detalle) && g.compras_detalle.length > 0) || grupo[0])
         : data;
 
+      if (cancelado) return;
+      // Abierta desde el Reporte en esta misma pestaña después de cambiar de
+      // empresa: la compra es de la activa (si no, no se vería), así que las
+      // listas (suplidores, almacenes) se recargan de esa empresa.
+      // Primero se espera la carga inicial (si no, se cargaría dos veces).
+      let listaAlmacenes = almacenes;
+      if (cargaInicialRef.current) {
+        const alms = await cargaInicialRef.current.catch(() => null);
+        if (alms) listaAlmacenes = alms;
+      }
+      if (cancelado) return;
+      if (data.tenant_id && data.tenant_id !== empresaDeLasListasRef.current) {
+        const alms = await fetchInitialData({ cambiarEmpresa: true });
+        if (cancelado) return;
+        listaAlmacenes = alms || [];
+      }
+      // Recién aquí (ya sin esperas) se fija de quién es lo que se muestra.
       numeroOriginal.current = esGrupo ? baseNum : data.numero;
+      empresaDeLaCompraRef.current = data.tenant_id || null;
       setCompra({
         id: filaDetalle.id,
         numero: esGrupo ? baseNum : data.numero,   // en grupo, el número base (sin sufijo)
@@ -324,7 +379,7 @@ const ComprasPage = () => {
         tipo_bienes_servicios: filaDetalle.tipo_bienes_servicios || '09',
         sub_tipo: filaDetalle.sub_tipo || 'Compra de Merc',
         suplidor_id: data.suplidor_id,
-        almacen_id: filaDetalle.almacen_id || findAlmacenPrincipal(almacenes)?.id || null,
+        almacen_id: filaDetalle.almacen_id || findAlmacenPrincipal(listaAlmacenes)?.id || null,
         itbis_incluido: filaDetalle.itbis_incluido ?? false,
         actualizar_precios: filaDetalle.actualizar_precios ?? true,
         forma_pago: esGrupo ? 'Credito' : (data.forma_pago || 'Contado'),
@@ -404,8 +459,11 @@ const ComprasPage = () => {
       }
     };
     
+    // Si se abre otra compra antes de que termine esta, la vieja no pinta nada.
+    let cancelado = false;
     loadCompraData();
-  }, [compraParaEditar, toast]);
+    return () => { cancelado = true; };
+  }, [compraParaEditar, toast, fetchInitialData]);
 
   // --- Integration with Orden de Compra ---
   useEffect(() => {
@@ -791,6 +849,8 @@ const ComprasPage = () => {
   };
 
   const handleSaveProductFromOCR = async (productData, presentations, isEditing) => {
+    // El producto se crearía en la empresa activa: si no es la de la compra, no.
+    if (await empresaEquivocada()) return;
     try {
       const parseNumeric = (value) => {
         const parsed = parseFloat(value);
@@ -1373,7 +1433,50 @@ const ComprasPage = () => {
     }, 100);
   };
 
+  // true = NO se debe grabar (ya avisó). Se pregunta al servidor, que es
+  // quien decide dónde se graba; si no contesta, tampoco se graba.
+  const empresaEquivocada = async () => {
+    // Sin la anotación de las listas (falló al abrir) no se sabe de qué
+    // empresa es lo que hay en pantalla: no se graba.
+    if (!empresaDeLasListasRef.current) {
+      toast({ variant: "destructive", title: "No se pudo confirmar la empresa", description: "No se grabó nada. Cierra esta pestaña de Compras y ábrela de nuevo." });
+      return true;
+    }
+    const duenas = [empresaDeLaCompraRef.current, empresaDeLasListasRef.current].filter(Boolean);
+    const { data: activa, error: errActiva } = await supabase.rpc('get_user_tenant');
+    if (errActiva || !activa) {
+      toast({ variant: "destructive", title: "No se pudo confirmar la empresa", description: "No se grabó nada. Revisa la conexión e intenta de nuevo." });
+      return true;
+    }
+    const otra = duenas.find((t) => t !== activa);
+    if (!otra) return false;
+    const { data: cfg } = await supabase
+      .from('config_empresa').select('nombre').eq('tenant_id', otra)
+      .order('updated_at', { ascending: false }).limit(1).maybeSingle();
+    const nombre = cfg?.nombre || '';
+    toast({
+      variant: "destructive",
+      title: nombre ? `Esta compra es de ${nombre}` : 'Esta compra es de otra empresa',
+      description: `Cambiaste de empresa con la compra abierta y NO se grabó nada. Para grabarla, vuelve a ${nombre || 'la empresa de la compra'} con el selector de empresa (si el selector ya la muestra, presiona F5 y ábrela de nuevo). Si la compra iba en la empresa nueva, cierra esta pestaña de Compras y hazla otra vez.`,
+      duration: 15000,
+    });
+    return true;
+  };
+
+  // Un solo grabado a la vez aunque se apriete F10 dos veces: el candado es un
+  // ref (el estado isSaving tarda un render) y se suelta al terminar.
   const handleSave = async () => {
+    if (isSaving || guardandoRef.current) return;
+    guardandoRef.current = true;
+    try {
+      if (await empresaEquivocada()) return;
+      await grabarCompra();
+    } finally {
+      guardandoRef.current = false;
+    }
+  };
+
+  const grabarCompra = async () => {
     if (isSaving) return;
 
     if (!compra.suplidor_id || !compra.almacen_id || detalles.length === 0 || (!compra.referencia || compra.referencia.trim() === '')) {
@@ -1793,6 +1896,17 @@ const ComprasPage = () => {
     if (usaDeleteInsert) {
       const oldIds = editandoGrupo ? financiamientoGrupo.ids : (compra.id ? [compra.id] : []);
       const oldNums = editandoGrupo ? financiamientoGrupo.numeros : (compra.numero ? [compra.numero] : []);
+      // ANTES de borrar nada: todas las filas viejas tienen que verse en la
+      // empresa activa (si otra pestaña ya la reemplazó, o la empresa cambió,
+      // borrar líneas y movimientos dejaría la compra sin inventario).
+      if (oldIds.length > 0) {
+        const { data: siguen, error: verErr } = await supabase.from('compras').select('id').in('id', oldIds);
+        if (verErr || (siguen || []).length < oldIds.length) {
+          toast({ variant: "destructive", title: "No se grabó la compra", description: verErr?.message || "La compra ya no está como se abrió (otra pestaña la cambió o se cambió de empresa). Cierra esta pestaña de Compras y ábrela de nuevo desde el Reporte de Compras." , duration: 15000 });
+          setIsSaving(false);
+          return;
+        }
+      }
       for (const oid of oldIds) {
         await supabase.from('compras_detalle').delete().eq('compra_id', oid);
       }
@@ -1800,9 +1914,11 @@ const ComprasPage = () => {
         await supabase.from('inventario_movimientos').delete().eq('referencia_doc', `COMPRA-${onum}`);
       }
       if (oldIds.length > 0) {
-        const { error: delErr } = await supabase.from('compras').delete().in('id', oldIds);
-        if (delErr) {
-          toast({ variant: "destructive", title: "Error al reemplazar la compra", description: delErr.message });
+        const { data: borradas, error: delErr } = await supabase.from('compras').delete().in('id', oldIds).select('id');
+        // Sin error pero sin borrar (la compra no es de la empresa activa):
+        // insertar crearía un duplicado en la otra empresa.
+        if (delErr || (borradas || []).length < oldIds.length) {
+          toast({ variant: "destructive", title: "Error al reemplazar la compra", description: delErr?.message || "La compra no está en la empresa activa: no se grabó nada. Vuelve a la empresa de la compra y ábrela de nuevo." });
           setIsSaving(false);
           return;
         }
@@ -1818,7 +1934,17 @@ const ComprasPage = () => {
     } else if (isEditMode) {
       const { data, error: compraError } = await supabase.from('compras').update(compraData).eq('id', compra.id).select().single();
       if (compraError) {
-        toast({ variant: "destructive", title: "Error al actualizar la compra", description: compraError.message });
+        // PGRST116 = la actualización no tocó ninguna fila: la compra no está
+        // en la empresa activa (o ya no existe). Nada se cambió.
+        const sinFila = compraError.code === 'PGRST116';
+        toast({
+          variant: "destructive",
+          title: sinFila ? "Esta compra no está en la empresa activa" : "Error al actualizar la compra",
+          description: sinFila
+            ? "No se grabó nada. Revisa arriba a la izquierda en qué empresa estás: vuelve a la empresa de la compra y ábrela de nuevo desde el Reporte de Compras."
+            : compraError.message,
+          duration: sinFila ? 15000 : undefined,
+        });
         setIsSaving(false);
         return;
       }
@@ -2192,6 +2318,8 @@ const ComprasPage = () => {
     if (activePanel !== 'compras') return;
     // Si un diálogo ya usó este Escape (Radix lo marca), era para él.
     if (e.key === 'Escape' && e.defaultPrevented) return;
+    // Con la ficha de producto abierta, su F10 es para ella: no grabar la compra.
+    if ((e.key === 'F10' || e.key === 'F3') && isProductModalOpen) return;
     if (e.key === 'F10') {
       e.preventDefault();
       handleSave();
@@ -2204,7 +2332,7 @@ const ComprasPage = () => {
       e.preventDefault();
       setIsSearchModalOpen(true);
     }
-  }, [navigate, handleSave, activePanel]);
+  }, [navigate, handleSave, activePanel, isProductModalOpen]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
