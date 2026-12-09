@@ -34,7 +34,7 @@ const SkeletonCard = () => (
   </div>
 );
 
-const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, cobradoMes = null, ingresosDealer = null, ventasHermana = null }) => {
+const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, cobradoMes = null, ingresosDealer = null, ventasHermana = null, inicialesMes = null }) => {
   const [showDesglose, setShowDesglose] = useState(false);
 
   if (loading && !data) return <SkeletonCard />;
@@ -219,7 +219,8 @@ const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, 
       </button>
 
       <FlujoNetoDesgloseModal open={showDesglose} onOpenChange={setShowDesglose} data={data}
-        ventasMesTotal={ventasMesTotal} cobradoMes={cobradoMes} ingresosDealer={ingresosDealer} />
+        ventasMesTotal={ventasMesTotal} cobradoMes={cobradoMes} ingresosDealer={ingresosDealer}
+        inicialesMes={inicialesMes} />
     </div>
   );
 };

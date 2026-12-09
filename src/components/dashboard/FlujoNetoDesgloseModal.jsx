@@ -19,7 +19,7 @@ const Row = ({ icon: Icon, label, value, negative }) => (
   </div>
 );
 
-const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = null, cobradoMes = null, ingresosDealer = null }) => {
+const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = null, cobradoMes = null, ingresosDealer = null, inicialesMes = null }) => {
   const p = data?.periodo_actual || {};
   const num = (v) => Number(v) || 0;
 
@@ -33,6 +33,12 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
   const ingCobros = num(p.ingreso_cobro_cliente);
   const ingDealer = grupo ? num(d.total) : 0;
   const ingresos = ingCobros + ingDealer + ingContado;
+  // (09/12/2026) Dealer / financiera: la inicial de las ventas financiadas
+  // entra como recibo ("Abono parcial al momento de la venta") y se veía
+  // mezclada con las cuotas. Solo se separa en pantalla: el total no cambia.
+  // Topada al total de recibos por si los dos números no salen del mismo corte.
+  const ingIniciales = (!grupo && inicialesMes != null) ? Math.min(Math.max(num(inicialesMes), 0), ingCobros) : null;
+  const ingCuotas = ingIniciales != null ? ingCobros - ingIniciales : ingCobros;
 
   const egGastos = num(p.gastos_diarios) + (grupo ? num(d.gastos) : 0);
   // GPS, seguro, placa...: el dealer los cobró dentro del precio de la moto y
@@ -86,7 +92,11 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
           {/* La financiera no vende: esa línea era siempre RD$0 y solo
               estorbaba. Se muestra únicamente donde tiene sentido. */}
           {!grupo && <Row icon={FileText} label="Ventas de contado" value={ingContado} />}
-          <Row icon={Users} label="Cobros a clientes (recibos)" value={ingCobros} />
+          {ingIniciales != null && (
+            <Row icon={HandCoins} label="Iniciales de ventas financiadas" value={ingIniciales} />
+          )}
+          <Row icon={Users} label={ingIniciales != null ? 'Cobros a clientes (cuotas y abonos)' : 'Cobros a clientes (recibos)'}
+            value={ingCuotas} />
 
           {grupo && (
             <div className="flex items-start justify-between py-2.5 border-b border-slate-100">

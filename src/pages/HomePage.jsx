@@ -98,6 +98,10 @@ const HomePage = () => {
   const [ingresosDealer, setIngresosDealer] = useState(null);
   // Ventas de la hermana por la que esta empresa compra (Morla ← Morla #1). null = no aplica.
   const [ventasHermana, setVentasHermana] = useState(null);
+  // (09/12/2026) Dealer / financiera: iniciales de ventas financiadas, para
+  // verlas aparte de las cuotas en el desglose del flujo. null = no aplica.
+  const esDealerOFinanciera = ['dealer', 'financiera'].includes(empresa?.tipo_negocio);
+  const [inicialesMes, setInicialesMes] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -293,6 +297,20 @@ const HomePage = () => {
       const { data: dealerIng } = await supabase.rpc('get_ingresos_dealer_mes');
       setIngresosDealer(dealerIng || null);
 
+      // Iniciales del mismo período que "Cobros a clientes" del flujo (mismos
+      // filtros de fecha y anulado que get_flujo_neto_dashboard). El recibo de
+      // la inicial lo crea la venta financiada con ese concepto (useVentas).
+      const perAct = flujoRes?.data?.periodo_actual;
+      if (esDealerOFinanciera && perAct?.fecha_inicio && perAct?.fecha_fin) {
+        const { data: recIni, error: errIni } = await supabase.from('recibos_ingreso')
+          .select('monto_pagado').eq('tenant_id', tenantId)
+          .gte('fecha', perAct.fecha_inicio).lte('fecha', perAct.fecha_fin)
+          .eq('anulado', false).ilike('concepto', '%momento de la venta%');
+        setInicialesMes(errIni ? null : (recIni || []).reduce((s, r) => s + (Number(r.monto_pagado) || 0), 0));
+      } else {
+        setInicialesMes(null);
+      }
+
       // (08/12/2026) Morla compra por las dos: las ventas de REPUESTOS MORLA #1
       // se suman a Ventas del Día y a la meta. Mismo inicio que la meta del flujo.
       const { data: hermana, error: errHermana } = await supabase.rpc('get_ventas_de_la_hermana', {
@@ -313,7 +331,7 @@ const HomePage = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [toast, tenantId, empresa?.financiamiento_tipo]);
+  }, [toast, tenantId, empresa?.financiamiento_tipo, esDealerOFinanciera]);
 
   // Initial load
   useEffect(() => {
@@ -818,6 +836,7 @@ const HomePage = () => {
                     cobradoMes={esVentasTerceros ? ventasTerceros.cobradoMes : null}
                     ingresosDealer={ingresosDealer}
                     ventasHermana={ventasHermana}
+                    inicialesMes={inicialesMes}
                   />}
                 </motion.div>
 
