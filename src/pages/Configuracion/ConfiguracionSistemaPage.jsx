@@ -27,6 +27,7 @@ import { fmtMontoInput, parseMontoInput } from '@/lib/numberFormat';
 import extensionManifest from '../../../whatsapp-quote-extension/public/manifest.json';
 import omniBetaManifest from '../../../whatsapp-quote-extension/public/manifest.beta.json';
 import AdministrarCajas from '@/components/caja/AdministrarCajas';
+import { problemaRnc } from '@/lib/rncProblema';
 
 const versionDe = (m) => m?.version_name || m?.version || '?';
 
@@ -50,6 +51,7 @@ const ConfiguracionSistemaPage = () => {
     const [subiendoSello, setSubiendoSello] = useState(false);
     const selloInputRef = useRef(null);
     const fileInputRef = useRef(null);
+    const rncCargadoRef = useRef('');   // el RNC como se cargó (solo se revisa si cambia)
 
     const [formData, setFormData] = useState({
         codigo: '03',
@@ -122,6 +124,7 @@ const ConfiguracionSistemaPage = () => {
 
             if (error && error.code !== 'PGRST116') throw error;
             if (data) {
+                rncCargadoRef.current = data.rnc || '';
                 setFormData({
                     codigo: data.codigo || '03',
                     rnc: data.rnc || '',
@@ -227,6 +230,12 @@ const ConfiguracionSistemaPage = () => {
 
     const handleSave = async () => {
         setSaving(true);
+        const problema = await problemaRnc(supabase, formData.rnc, rncCargadoRef.current);
+        if (problema) {
+            toast({ variant: 'destructive', title: 'RNC mal escrito', description: problema, duration: 12000 });
+            setSaving(false);
+            return;
+        }
         try {
             let dataToSave = {
                 ...formData,

@@ -14,6 +14,7 @@ import DgiiSimulacionRunner from './DgiiSimulacionRunner';
 import DgiiRepresentacionImpresaRunner from './DgiiRepresentacionImpresaRunner';
 import DgiiRecepcionRunner from './DgiiRecepcionRunner';
 import DgiiGuiaPostulacion from './DgiiGuiaPostulacion';
+import { problemaRnc } from '@/lib/rncProblema';
 
 // Tamano maximo permitido para el .p12 (10 MB; reales son <50KB).
 const MAX_P12_BYTES = 10 * 1024 * 1024;
@@ -155,6 +156,7 @@ const DgiiCertificadoUploader = ({ onGuardado } = {}) => {
     `El vencimiento escrito es ${vencEscrito}, y lo normal es el 31 de diciembre del año siguiente a la autorización (aquí, ${vencNormal}).\n\n` +
     'Si no es exactamente la «Fecha Vencimiento» de tu solicitud aprobada en la Oficina Virtual, la DGII rechaza las facturas.\n\n¿Guardar igual?');
   const fileInputRef = useRef(null);
+  const rncCargadoRef = useRef('');   // el RNC como se cargó (solo se revisa si cambia)
 
   // (23/11/2026) La razón social del e-CF tiene que ser la que la DGII tiene
   // para ese RNC (Aponte: cédula de ISRAEL APONTE MARTINEZ, no "REPUESTOS
@@ -207,6 +209,7 @@ const DgiiCertificadoUploader = ({ onGuardado } = {}) => {
       setInfo(data);
       // Pre-rellenar formulario con valores actuales
       setRnc(data.rnc_emisor || '');
+      rncCargadoRef.current = data.rnc_emisor || '';
       setNombre(data.nombre_emisor || '');
       setNombreComercial(data.nombre_comercial || '');
       setMunicipio(data.municipio || '');
@@ -526,6 +529,16 @@ const DgiiCertificadoUploader = ({ onGuardado } = {}) => {
         return;
       }
     }
+    {
+      // Bloquear antes de preguntar (si no, un doble clic guarda dos veces).
+      setSaving(true);
+      const problemaR = await problemaRnc(supabase, rnc, rncCargadoRef.current);
+      setSaving(false);
+      if (problemaR) {
+        toast({ title: 'RNC del emisor mal escrito', description: `${problemaR} La DGII rechaza todos los comprobantes si el RNC no está bien.`, variant: 'destructive', duration: 12000 });
+        return;
+      }
+    }
     if (!file) {
       toast({ title: 'Falta archivo', description: 'Selecciona el archivo .p12 o .pfx primero.', variant: 'destructive' });
       if (fileInputRef.current) fileInputRef.current.click();
@@ -612,6 +625,16 @@ const DgiiCertificadoUploader = ({ onGuardado } = {}) => {
 
   const handleSaveSettings = async () => {
     if (!info?.configured) return;
+    {
+      // Bloquear antes de preguntar (si no, un doble clic guarda dos veces).
+      setSaving(true);
+      const problemaR = await problemaRnc(supabase, rnc, rncCargadoRef.current);
+      setSaving(false);
+      if (problemaR) {
+        toast({ title: 'RNC del emisor mal escrito', description: `${problemaR} La DGII rechaza todos los comprobantes si el RNC no está bien.`, variant: 'destructive', duration: 12000 });
+        return;
+      }
+    }
     {
       const problema = problemaVencimiento(fechaVencimientoSecuencia, ambiente);
       if (problema) {

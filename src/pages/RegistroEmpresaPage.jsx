@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/lib/customSupabaseClient';
+import { problemaRnc } from '@/lib/rncProblema';
 import MotoFlowLogo from '@/components/common/MotoFlowLogo';
 import CaptchaTurnstile from '@/components/common/CaptchaTurnstile';
 
@@ -49,11 +50,18 @@ const RegistroEmpresaPage = ({ onVolver }) => {
     setUsuario(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleStep1 = (e) => {
+  const handleStep1 = async (e) => {
     e.preventDefault();
     setError('');
     if (!empresa.nombre.trim()) {
       setError('El nombre de la empresa es requerido.');
+      return;
+    }
+    // (10/12/2026) El RNC se revisa aquí: la base lo rechaza al registrar y
+    // en el paso 2 el campo ya no se ve (y habría que repetir el captcha).
+    const problema = await problemaRnc(supabase, empresa.rnc);
+    if (problema) {
+      setError(problema);
       return;
     }
     setStep(2);

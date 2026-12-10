@@ -304,13 +304,13 @@
     "src/components/compras/SuplidorVirtualMenu.jsx": "a99bc9d7b867d4a6",
     "src/components/configuracion/DgiiAprobacionComercialRunner.jsx": "b73f21888e93614d",
     "src/components/configuracion/DgiiCertificacionRunner.jsx": "ad60fe3cddd203e7",
-    "src/components/configuracion/DgiiCertificadoUploader.jsx": "d6e998ab0100d4a8",
+    "src/components/configuracion/DgiiCertificadoUploader.jsx": "fe782541857596b4",
     "src/components/configuracion/DgiiGuiaPostulacion.jsx": "112fe014b85bcdf1",
     "src/components/configuracion/DgiiRecepcionRunner.jsx": "1d70110142f92c7e",
     "src/components/configuracion/DgiiRepresentacionImpresaRunner.jsx": "ed869911f50ec140",
     "src/components/configuracion/DgiiSecuenciasEcf.jsx": "6c1cd4a119298802",
     "src/components/configuracion/DgiiSimulacionRunner.jsx": "d00cb0b02e42771b",
-    "src/components/configuracion/IntegracionFiscalSettings.jsx": "9481b3e1e437658c",
+    "src/components/configuracion/IntegracionFiscalSettings.jsx": "4527b64ef8650eb3",
     "src/components/dashboard/FinancialAlert.jsx": "94f13ee0e3bbaa79",
     "src/components/dashboard/FinancialGoalCard.jsx": "bd663d1215fbf288",
     "src/components/financiera/NuevoPrestamoModal.jsx": "353de477172b1b75",
@@ -527,15 +527,6 @@
     "sql/motoprestamos_precios_usadas_2026_12_09.sql": "52f429ed3482346b"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high (606 en plantilla oficial DGII, un archivo por mes): corregidos 10 hallazgos — excluidas por mes en el aviso, plantilla con huella (sin caché vieja) y chequeo de zip, aviso honesto de descargas bloqueadas, plantilla preparada una vez, RNC antes de cargar meses, guardia de doble clic, regex de celdas con <f/>, restos del 606 viejo, descargarBlob compartido, archivos en git. Validado con la macro Validar de la DGII: 0 errores en 3 archivos de prueba.",
-      "archivos": [
-        "src/assets/plantillas/dgii-606.xlsm",
-        "src/lib/dgiiExport.js",
-        "src/pages/ReportesDGIIPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high (Reportes DGII, un solo selector Desde–Hasta): corregidos — Desde mueve Hasta si es un mes (no arma rangos sin querer), TXT de un mes exige el mes cargado y usa su período, tope de 24 meses con aviso y conteo real, aviso 'bajando archivos', botones/período bloqueados mientras baja (también un mes), toast cuando ningún mes se bajó, RNC y helpers compartidos, no recarga el mes en pantalla. Aceptado: dos estados (rango y mes visto) sincronizados por cambiarDesde/cambiarHasta.",
@@ -1030,6 +1021,14 @@
         "sql/motoprestamos_precio_tucan_2026_12_09.sql",
         "sql/motoprestamos_precios_usadas_2026_12_09.sql",
         "src/pages/ComprasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-10",
+      "nota": "code-review high: validación RNC (9/11 dígitos + dígito verificador, acepta si está en dgii_contribuyentes). Arreglado de la revisión: upsert ya no revalida RNC sin cambio (SQL ajustes), sincronía perfil→DGII solo dgii_directo y no en producción, valida al pasar a dgii_directo, doble clic bloqueado antes del RPC, revisión solo si el RNC cambió, registro avisa en paso 1 (anon), Perfil con .select y aviso si no guardó.",
+      "archivos": [
+        "src/components/configuracion/DgiiCertificadoUploader.jsx",
+        "src/components/configuracion/IntegracionFiscalSettings.jsx"
       ]
     }
   ]

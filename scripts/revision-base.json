@@ -24,7 +24,6 @@
       "src/pages/ClientesPage.jsx": 1,
       "src/pages/ComprasPage.jsx": 11,
       "src/pages/Configuracion/ComprobantesPage.jsx": 2,
-      "src/pages/Configuracion/PerfilEmpresa.jsx": 2,
       "src/pages/CotizacionesMagnaPage.jsx": 1,
       "src/pages/CotizacionPage.jsx": 2,
       "src/pages/CuentasBancariasPage.jsx": 4,
@@ -118,5 +117,5 @@
       "registrar_pago_prestamo"
     ]
   },
-  "actualizado": "2026-12-09"
+  "actualizado": "2026-12-10"
 }

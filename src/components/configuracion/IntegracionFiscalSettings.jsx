@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Loader2, Wifi, WifiOff, Eye, EyeOff, Shield, Trash2, Save, Zap } from 'lucide-react';
 import DgiiCertificadoUploader from './DgiiCertificadoUploader';
 import DgiiSecuenciasEcf from './DgiiSecuenciasEcf';
+import { problemaRnc } from '@/lib/rncProblema';
 
 const PROVEEDORES = [
   {
@@ -51,6 +52,7 @@ const PROVEEDORES = [
 
 const IntegracionFiscalSettings = () => {
   const { toast } = useToast();
+  const rncCargadoRef = useRef('');   // el RNC emisor como se cargó (solo se revisa si cambia)
   const { tenantId, refrescarFiscal } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -83,6 +85,7 @@ const IntegracionFiscalSettings = () => {
         setIntegracion(data);
         setProveedor(data.proveedor || 'alegra');
         setConfig(data.config || {});
+        rncCargadoRef.current = data.config?.rnc_emisor || '';
         setActivo(data.activo || false);
         setModo(data.modo || 'pruebas');
         setUltimoTest(data.ultimo_test);
@@ -126,6 +129,13 @@ const IntegracionFiscalSettings = () => {
     }
 
     setSaving(true);
+    const problemaR = await problemaRnc(supabase, config.rnc_emisor, rncCargadoRef.current);
+    if (problemaR) {
+      toast({ variant: 'destructive', title: 'RNC del emisor mal escrito', description: problemaR, duration: 12000 });
+      setSaving(false);
+      return;
+    }
+
     try {
       const payload = {
         tenant_id: tenantId,

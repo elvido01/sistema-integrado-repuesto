@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
 import { supabase } from '@/lib/customSupabaseClient';
+import { problemaRnc } from '@/lib/rncProblema';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useSuscripcion } from '@/contexts/SuscripcionContext';
@@ -15,6 +16,7 @@ import ConexionesCanales from '@/components/configuracion/ConexionesCanales';
 
 const PerfilEmpresa = () => {
   const { toast } = useToast();
+  const rncCargadoRef = useRef('');   // el RNC como se cargó (solo se revisa si cambia)
   const { profile, empresa, tenantId } = useAuth();
   // (07/11/2026) El plan sale de la suscripción vigente (tenants.plan se queda
   // viejo: decía EDUCA PRO con la empresa en EDUCA INICIAL).
@@ -45,6 +47,7 @@ const PerfilEmpresa = () => {
         .single();
       if (error) throw error;
       setTenant(data);
+      rncCargadoRef.current = data?.rnc || '';
 
       const { data: cfg } = await supabase
         .from('config_empresa')
@@ -94,9 +97,16 @@ const PerfilEmpresa = () => {
 
   const handleSave = async () => {
     if (!tenant) return;
+    // Bloquear antes de preguntar (si no, un doble clic guarda dos veces).
     setIsSaving(true);
+    const problema = await problemaRnc(supabase, tenant.rnc, rncCargadoRef.current);
+    if (problema) {
+      toast({ variant: 'destructive', title: 'RNC mal escrito', description: problema, duration: 12000 });
+      setIsSaving(false);
+      return;
+    }
     try {
-      const { error } = await supabase
+      const { data: tenFilas, error } = await supabase
         .from('tenants')
         .update({
           nombre: tenant.nombre,
@@ -107,12 +117,16 @@ const PerfilEmpresa = () => {
           logo_url: tenant.logo_url,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', tenant.id);
+        .eq('id', tenant.id)
+        .select('id');
 
       if (error) throw error;
+      // Sin error pero sin fila = no se guardó (permiso o empresa activa distinta).
+      if (!tenFilas?.length) throw new Error('No se guardó: la empresa no coincide con la empresa activa. Recargue la página e intente de nuevo.');
 
       // Sync with config_empresa for backward compatibility + add-on prices
-      await supabase
+      // (10/12/2026) Su error se mira: antes se tragaba y decía "Guardado".
+      const { data: cfgFilas, error: cfgError } = await supabase
         .from('config_empresa')
         .update({
           nombre: tenant.nombre,
@@ -127,7 +141,10 @@ const PerfilEmpresa = () => {
           precio_seguro: parseFloat(addonPrices.precio_seguro) || 0,
           updated_at: new Date().toISOString(),
         })
-        .eq('tenant_id', tenant.id);
+        .eq('tenant_id', tenant.id)
+        .select('tenant_id');
+      if (cfgError) throw cfgError;
+      if (!cfgFilas?.length) throw new Error('Se guardaron los datos básicos, pero no la configuración de la empresa. Recargue la página e intente de nuevo.');
 
       toast({ title: '✅ Guardado', description: 'Perfil de empresa actualizado correctamente.' });
     } catch (err) {
