@@ -34,7 +34,7 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
   // MORLA #1 (get_ventas_de_la_hermana.contado, mismo período y misma regla).
   // Solo si la RPC trajo 'contado' y cubre el mismo inicio que este flujo.
   const hermana = (!grupo && ventasHermana && ventasHermana.contado != null
-    && (!p.fecha_inicio || ventasHermana.desde === p.fecha_inicio)) ? ventasHermana : null;
+    && p.fecha_inicio && ventasHermana.desde === p.fecha_inicio) ? ventasHermana : null;
   const ingContadoPropio = grupo ? 0 : num(p.ingreso_venta_contado);
   const ingContadoHermana = hermana ? num(hermana.contado) : 0;
   const ingContado = ingContadoPropio + ingContadoHermana;
@@ -105,7 +105,7 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
               <div className="flex items-start gap-2.5 min-w-0">
                 <FileText className="w-4 h-4 shrink-0 text-emerald-500 mt-0.5" />
                 <div className="min-w-0">
-                  <div className="text-sm text-slate-600 truncate">Ventas de contado (las 2 empresas)</div>
+                  <div className="text-sm text-slate-600 truncate">Ventas de contado (con {hermana.empresa})</div>
                   <div className="text-[10px] text-slate-400 leading-snug">
                     aquí {formatCurrencyDOP(ingContadoPropio, { decimals: 0 })}
                     {' + '}{hermana.empresa} {formatCurrencyDOP(ingContadoHermana, { decimals: 0 })}
@@ -172,7 +172,7 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
           <div className="flex items-center justify-between mt-4 rounded-lg bg-slate-50 border border-slate-100 px-3 py-3">
             <span className="flex items-center gap-2 text-sm font-bold text-slate-700">
               {positivo ? <ArrowUpCircle className="w-5 h-5 text-emerald-500" /> : <ArrowDownCircle className="w-5 h-5 text-rose-500" />}
-              {grupo ? 'Flujo neto del grupo' : hermana ? 'Flujo neto del mes (las 2 empresas)' : 'Flujo neto del mes'}
+              {grupo ? 'Flujo neto del grupo' : hermana ? 'Flujo neto del mes + ventas de la hermana' : 'Flujo neto del mes'}
             </span>
             <span className={`text-lg font-black ${positivo ? 'text-emerald-600' : 'text-rose-600'}`}>
               {positivo ? '' : '-'}{formatCurrencyDOP(Math.abs(flujo), { decimals: 0 })}

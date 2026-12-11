@@ -316,8 +316,9 @@ const HomePage = () => {
       const { data: hermana, error: errHermana } = await supabase.rpc('get_ventas_de_la_hermana', {
         p_desde: flujoRes?.data?.periodo_actual?.fecha_inicio || null,
       });
-      // Si falla, se queda lo de antes (como el resto del Inicio).
-      setVentasHermana((prev) => (errHermana ? prev : (hermana || null)));
+      // Si falla, se limpia: el desglose del flujo suma 'contado' y no puede
+      // quedarse con el de otra empresa tras un cambio de empresa.
+      setVentasHermana(errHermana ? null : (hermana || null));
     } catch (error) {
       console.error('Error fetching dashboard stats:', error);
       if (!isRefresh) {

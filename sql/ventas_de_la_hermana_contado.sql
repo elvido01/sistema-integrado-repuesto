@@ -73,7 +73,7 @@ BEGIN
     AND (f.fecha AT TIME ZONE 'America/Santo_Domingo')::date >= v_desde
     AND (f.fecha AT TIME ZONE 'America/Santo_Domingo')::date <= v_hoy
     AND f.forma_pago ILIKE 'contado'
-    AND COALESCE(f.estado, '') <> 'ANULADA';
+    AND upper(COALESCE(f.estado, '')) <> 'ANULADA';
 
   RETURN jsonb_build_object(
     'empresa',     v_nombre,

@@ -1,10 +1,13 @@
 -- PS-000024 (Teruel, Motoprestamos Los Naranjos, 08/12/2026, US$4,999.52 @61.50)
 -- Se reparte como el recibo de Teruel T02-00115626 (07/12, US$5,000):
 --   F30000106772 cuota 15 = 930.00  -> CAM-OC-0005-15 929.02 + los 0.90 que ya cerraban CAM-OC-0005-03
---                                      (misma factura; los 0.48 que faltan del pago salen de aquí)
+--                                      (misma factura; 0.08 menos que el recibo)
 --   F30000107981 cuota 02 = 476.34  -> CAM-OC-0009-02
 --   F30000108136 cuota 01 = 2803.00 -> CAM-OC-0010-02 2802.60 (la cuota 1 ya está saldada por PS-000014;
---                                      misma factura, mismo monto y tasa; 2802.60 es todo lo que admite)
+--                                      misma factura, mismo monto y tasa; 2802.60 es todo lo que admite, 0.40 menos)
+--   El pago se grabó por 4,999.52: los 0.48 que faltan son esos 0.08 + 0.40. Por eso
+--   CAM-FIN-04295-06 queda con 0.48 pendiente (790.66 + 1,099.75 del PS-000025).
+--   Tasa del pago verificada antes de correr: 61.50; todas las compras tienen tasa.
 --   F30000104295 cuota 06 = 790.66  -> CAM-FIN-04295-06
 -- CAM-FIN-06027-04 deja de recibir los 1,146.28 (el recibo no la toca).
 -- No cambian: total del pago, RD$, forma de pago ni banco. Aprobado por el dueño el 11/12/2026.
