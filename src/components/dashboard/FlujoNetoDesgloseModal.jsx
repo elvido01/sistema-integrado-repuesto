@@ -19,7 +19,7 @@ const Row = ({ icon: Icon, label, value, negative }) => (
   </div>
 );
 
-const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = null, cobradoMes = null, ingresosDealer = null, inicialesMes = null }) => {
+const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = null, cobradoMes = null, ingresosDealer = null, inicialesMes = null, ventasHermana = null }) => {
   const p = data?.periodo_actual || {};
   const num = (v) => Number(v) || 0;
 
@@ -29,7 +29,15 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
   const d = ingresosDealer;
   const grupo = !!d;
 
-  const ingContado = grupo ? 0 : num(p.ingreso_venta_contado);
+  // (11/12/2026) Pedido del dueño: Morla compra y paga a los suplidores por
+  // las dos, así que sus ventas de contado llevan también las de REPUESTOS
+  // MORLA #1 (get_ventas_de_la_hermana.contado, mismo período y misma regla).
+  // Solo si la RPC trajo 'contado' y cubre el mismo inicio que este flujo.
+  const hermana = (!grupo && ventasHermana && ventasHermana.contado != null
+    && (!p.fecha_inicio || ventasHermana.desde === p.fecha_inicio)) ? ventasHermana : null;
+  const ingContadoPropio = grupo ? 0 : num(p.ingreso_venta_contado);
+  const ingContadoHermana = hermana ? num(hermana.contado) : 0;
+  const ingContado = ingContadoPropio + ingContadoHermana;
   const ingCobros = num(p.ingreso_cobro_cliente);
   const ingDealer = grupo ? num(d.total) : 0;
   const ingresos = ingCobros + ingDealer + ingContado;
@@ -54,7 +62,7 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
   const egComisiones = num(p.pagos_comisiones) + (grupo ? num(d.comisiones) : 0);
   const egresos = egGastos + egTerceros + egCompromisos + egSuplidores + egCompras + egComisiones;
 
-  const flujo = grupo ? (ingresos - egresos) : num(p.flujo_neto);
+  const flujo = grupo ? (ingresos - egresos) : num(p.flujo_neto) + ingContadoHermana;
   const positivo = flujo >= 0;
 
   return (
@@ -91,7 +99,24 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
           <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 mb-1">Ingresos cobrados</p>
           {/* La financiera no vende: esa línea era siempre RD$0 y solo
               estorbaba. Se muestra únicamente donde tiene sentido. */}
-          {!grupo && <Row icon={FileText} label="Ventas de contado" value={ingContado} />}
+          {!grupo && !hermana && <Row icon={FileText} label="Ventas de contado" value={ingContado} />}
+          {hermana && (
+            <div className="flex items-start justify-between py-2.5 border-b border-slate-100">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <FileText className="w-4 h-4 shrink-0 text-emerald-500 mt-0.5" />
+                <div className="min-w-0">
+                  <div className="text-sm text-slate-600 truncate">Ventas de contado (las 2 empresas)</div>
+                  <div className="text-[10px] text-slate-400 leading-snug">
+                    aquí {formatCurrencyDOP(ingContadoPropio, { decimals: 0 })}
+                    {' + '}{hermana.empresa} {formatCurrencyDOP(ingContadoHermana, { decimals: 0 })}
+                  </div>
+                </div>
+              </div>
+              <span className="text-sm font-bold shrink-0 text-slate-800">
+                {formatCurrencyDOP(ingContado, { decimals: 0 })}
+              </span>
+            </div>
+          )}
           {ingIniciales != null && (
             <Row icon={HandCoins} label="Iniciales de ventas financiadas" value={ingIniciales} />
           )}
@@ -119,7 +144,7 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
           <div className="flex items-center justify-between py-2 border-b-2 border-slate-200">
             <span className="text-xs font-semibold text-slate-500">Total ingresos</span>
             <span className="text-sm font-black text-emerald-600">
-              {formatCurrencyDOP(grupo ? ingresos : (Number(p.ingresos_cobrados) || 0), { decimals: 0 })}
+              {formatCurrencyDOP(grupo ? ingresos : (Number(p.ingresos_cobrados) || 0) + ingContadoHermana, { decimals: 0 })}
             </span>
           </div>
 
@@ -147,7 +172,7 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
           <div className="flex items-center justify-between mt-4 rounded-lg bg-slate-50 border border-slate-100 px-3 py-3">
             <span className="flex items-center gap-2 text-sm font-bold text-slate-700">
               {positivo ? <ArrowUpCircle className="w-5 h-5 text-emerald-500" /> : <ArrowDownCircle className="w-5 h-5 text-rose-500" />}
-              {grupo ? 'Flujo neto del grupo' : 'Flujo neto del mes'}
+              {grupo ? 'Flujo neto del grupo' : hermana ? 'Flujo neto del mes (las 2 empresas)' : 'Flujo neto del mes'}
             </span>
             <span className={`text-lg font-black ${positivo ? 'text-emerald-600' : 'text-rose-600'}`}>
               {positivo ? '' : '-'}{formatCurrencyDOP(Math.abs(flujo), { decimals: 0 })}
@@ -161,6 +186,14 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
               {d.dealer_nombre} se cuenta del <b>{formatFechaDMY(d.desde)}</b> al <b>{formatFechaDMY(d.hasta)}</b> (mes completo);
               esta empresa, desde su ancla de caja ({formatFechaDMY(p.fecha_inicio)}). La tarjeta del dashboard sigue
               mostrando solo el flujo de esta empresa.
+            </p>
+          )}
+
+          {hermana && (
+            <p className="mt-2 text-[11px] leading-snug text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              Incluye las ventas de contado de <b>{hermana.empresa}</b> porque esta empresa compra y paga a los
+              suplidores por las dos. Sus gastos y cobros no están aquí. La tarjeta del dashboard sigue mostrando
+              solo el flujo de esta empresa.
             </p>
           )}
 

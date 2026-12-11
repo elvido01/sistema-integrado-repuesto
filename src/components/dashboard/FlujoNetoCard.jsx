@@ -220,7 +220,7 @@ const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, 
 
       <FlujoNetoDesgloseModal open={showDesglose} onOpenChange={setShowDesglose} data={data}
         ventasMesTotal={ventasMesTotal} cobradoMes={cobradoMes} ingresosDealer={ingresosDealer}
-        inicialesMes={inicialesMes} />
+        inicialesMes={inicialesMes} ventasHermana={ventasHermana} />
     </div>
   );
 };
