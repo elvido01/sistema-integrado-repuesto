@@ -19,7 +19,7 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import CuentaBancariaSelect from '@/components/bancos/CuentaBancariaSelect';
 import { formasParaGuardar, salidaParaLaCuenta, hayQuePreguntarCuenta } from '@/lib/saleDeLaCuenta';
 import CorregirFormaPagoModal from '@/components/suplidores/CorregirFormaPagoModal';
-import { fmtMontoInput, parseMontoInput } from '@/lib/numberFormat';
+import MontoInput from '@/components/ui/MontoInput';
 
 const initialState = {
   numero: '',
@@ -175,11 +175,13 @@ const PagoSuplidoresPage = () => {
   const handleAbonoChange = (compraId, abono) => {
     montoTecleado.current = false;
     const abonoValue = parseFloat(abono) || 0;
-    setCompras(compras.map(c => {
+    // (11/12/2026) Sobre el estado más reciente (como los repartos), redondeado
+    // a centavos, nunca negativo y sin NaN si el pendiente viene vacío.
+    setCompras(prev => prev.map(c => {
       if (c.id === compraId) {
         // Compras en US$ se abonan en dólares; en pesos, en RD$
-        const montoPendiente = esFilaUSD(c) ? Number(c.pendiente_usd) : parseFloat(c.monto_pendiente);
-        const newAbono = Math.min(Math.max(0, abonoValue), montoPendiente);
+        const montoPendiente = (esFilaUSD(c) ? Number(c.pendiente_usd) : Number(c.monto_pendiente)) || 0;
+        const newAbono = toMoney(Math.max(0, Math.min(abonoValue, montoPendiente)));
         return { ...c, abono: newAbono };
       }
       return c;
@@ -762,10 +764,10 @@ const PagoSuplidoresPage = () => {
                       </SelectContent>
                     </Select>
                     <div>
-                      <Input type="text" inputMode="decimal" placeholder={enDolares ? 'Monto US$' : 'Monto'}
-                        value={fmtMontoInput(enDolares ? (fp.usd ?? toMoney((Number(fp.monto) || 0) / tasa)) : fp.monto)}
+                      <MontoInput as={Input} inputMode="decimal" placeholder={enDolares ? 'Monto US$' : 'Monto'}
+                        value={enDolares ? (fp.usd ?? toMoney((Number(fp.monto) || 0) / tasa)) : fp.monto}
                         disabled={monedaUSD && !(tasa > 0)}
-                        onChange={(e) => handleFormaPagoChange(fp.id, 'monto', parseMontoInput(e.target.value))} onBlur={cuadrarMonto} className="text-right" />
+                        onChange={(v) => handleFormaPagoChange(fp.id, 'monto', v)} onBlur={cuadrarMonto} className="text-right" />
                       {enDolares && Number(fp.monto) > 0 && (
                         <div className="text-[11px] text-gray-500 text-right mt-0.5">
                           US$ {formatCurrency(fp.usd ?? toMoney(Number(fp.monto) / tasa))} ≈ RD$ {formatCurrency(fp.monto)}
@@ -861,7 +863,10 @@ const PagoSuplidoresPage = () => {
                         ) : formatCurrency(c.monto_pendiente)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Input type="text" inputMode="decimal" value={fmtMontoInput(c.abono)} onChange={(e) => handleAbonoChange(c.id, parseMontoInput(e.target.value))} className="text-right h-8 bg-yellow-100" />
+                        {/* (11/12/2026) MontoInput: deja teclear el punto y los centavos
+                            ("1099." se volvía 1099), la coma del teclado en
+                            español es el decimal y el cursor no salta. */}
+                        <MontoInput as={Input} inputMode="decimal" value={c.abono} onChange={(v) => handleAbonoChange(c.id, v)} className="text-right h-8 bg-yellow-100" />
                         {esFilaUSD(c) && c.abono > 0 && tasa > 0 && (
                           <div className="text-[11px] text-gray-500 mt-0.5">US$ {formatCurrency(c.abono)} ≈ RD$ {formatCurrency(c.abono * tasa)}</div>
                         )}
