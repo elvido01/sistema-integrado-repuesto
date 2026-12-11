@@ -214,13 +214,14 @@ Deno.serve(async (req: Request) => {
     // (02/12/2026) "Una batería para mi motor" → se pregunta de qué moto es (las gomas, la
     // medida) antes de buscar: le tiraba cuatro baterías al azar. Una sola vez.
     const contexto = [...charla.slice(-8).map((x: any) => String(x.texto || '')), ctx.memoria || ''].join('\n');
-    const yaPregunto = /de qu[eé] moto es\?|qu[eé] medida es la goma|qu[eé] pieza buscas para/i.test(ctx.ultimo_nuestro);
+    const yaPregunto = /de qu[eé] moto es\?|qu[eé] medida es la goma|qu[eé] pieza buscas para|qu[eé] pieza necesitas/i.test(ctx.ultimo_nuestro);
     // (05/12/2026) "Sobre las manecillas con los gachos": el GANCHO está en promoción. Si nombra
     // una pieza en promoción no se le pregunta la moto: se le da la promoción.
     const nombraPromo = promosNombradas({ promos: ctx.promociones, texto: ctx.pregunta }).length > 0;
     const pideDato = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !yaPregunto && !nombraPromo ? (faltaModelo(ctx.pregunta, contexto) || faltaPieza(ctx.pregunta)
       // (11/12/2026) «una cosa de ese motor», «un repuesto para mi moto»: cuál pieza, sin precios.
-      || piezaGenerica(ctx.pregunta, contexto, ctx.tienda?.nombre || ctx.empresa || '')) : null;
+      || piezaGenerica(ctx.pregunta, charla.slice(-8).filter((x: any) => x.quien === 'cliente').map((x: any) => String(x.texto || '')).join('\n'),
+        ctx.tienda?.nombre || ctx.empresa || '', ctx.memoria || '')) : null;
     // (03/12/2026) Solo saluda, o dice que no a lo ofrecido: lo contesta el código. Con
     // "Hola buenas" la IA le mandó sensores de Platina sacados de lo que recordaba.
     const fija = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !pideDato ? (respuestaFija(ctx.pregunta, ctx.ultimo_nuestro) || respuestaHorario(ctx.pregunta, ctx.tienda?.crm_agente_info)

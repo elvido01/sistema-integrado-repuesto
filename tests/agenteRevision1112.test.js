@@ -70,3 +70,29 @@ describe('pieza genérica («cosa», «repuesto»): pregunta cuál, sin precios'
     expect(piezaGenerica('la pieza esa', '')).toBeNull();
   });
 });
+
+describe('revisión del código (11/12): lo que encontró la segunda mirada', () => {
+  it('la moto que dijo HOY el cliente gana a la de otros días', () => {
+    expect(piezaGenerica('necesito una cosa de ese motor', 'tengo una navi', '', 'Motos que ha nombrado: Platina 125')).toMatch(/para la Navi/);
+    expect(piezaGenerica('necesito una cosa de ese motor', '', '', 'Motos que ha nombrado: Platina 125')).toMatch(/para la Platina/);
+  });
+  it('«me dio el número» no es la moto Dio', () => {
+    expect(piezaGenerica('necesito una cosa de ese motor', 'el mecánico me dio el número')).toMatch(/de qué moto es/);
+  });
+  it('«tienes la pieza?» habla de la que ya se nombró', () => {
+    expect(piezaGenerica('tienes la pieza?', 'careta de la platina 125')).toBeNull();
+  });
+  it('cable, manecilla o disco de freno no son «el cloche»', () => {
+    const texto = 'Tengo:\n1. CABLE CLOCHE PLATINA a RD$ 150\n2. MANECILLA CLOCHE BAJAJ a RD$ 200\n3. DISCO FRENO a RD$ 200';
+    expect(sinRelleno(texto, 'discos de cloche platina', busco('disco cloche platina'))).toMatch(/Ahora no tengo cloche/);
+  });
+  it('buscar «disco freno» no cuenta como haber buscado el cloche', () => {
+    const texto = 'Tengo:\n1. DISCO FRENO PLATINA a RD$ 200';
+    expect(sinRelleno(texto, 'cloche de la platina', busco('disco freno platina'))).toMatch(/te confirmo/i);
+  });
+  it('piezas_por_moto con ese tipo también cuenta como búsqueda', () => {
+    const usadas = [{ herramienta: 'buscar_piezas', argumentos: { texto: 'platina' }, piezas: [{ descripcion: 'X' }] },
+      { herramienta: 'piezas_por_moto', argumentos: { moto: 'platina', tipo: 'cloche' }, piezas: [] }];
+    expect(sinRelleno('Tengo:\n1. CARETA a RD$ 1,000', 'cloche de la platina', usadas)).toMatch(/Ahora no tengo cloche/);
+  });
+});

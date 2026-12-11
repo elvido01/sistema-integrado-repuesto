@@ -430,7 +430,9 @@ const TIPOS = [
   { k: 'amortiguador', pide: /\bamortiguador(?:es)?\b/, primeras: ['amortiguador', 'amortiguadores'], nombre: 'ese amortiguador' },
   // (11/12/2026) «Discos de cliché» → «Ahora no tengo cloche» con el CENTRO CLOCHE y el KIT
   // DISCO CLUTCH en la lista: solo contaba la PRIMERA palabra. contiene = en cualquier parte.
-  { k: 'cloche', pide: /\b(?:cloches?|cliches?|clutch(?:es)?|embragues?)\b/, primeras: ['cloche', 'clutch', 'embrague', 'disco', 'discos'], contiene: /\b(?:cloche|clutch|embrague)\b/, nombre: 'ese cloche' },
+  { k: 'cloche', pide: /\b(?:cloches?|cliches?|clutch(?:es)?|embragues?)\b/, primeras: ['cloche', 'clutch', 'embrague'],
+    // DISCO FRENO no es cloche; CABLE/MANECILLA/PALANCA CLOCHE tampoco son «el cloche».
+    contiene: /^(?!.*\b(?:cables?|manecillas?|palancas?|maniguetas?|switch|sensor)\b).*(?:\b(?:discos?|kit|centro|campana|canasta|platos?|prensa|completo)\b.*\b(?:cloche|clutch|embrague)\b|\b(?:cloche|clutch|embrague)\b.*\b(?:discos?|kit|centro|campana|canasta|platos?|prensa|completo)\b)/, nombre: 'ese cloche' },
   // (11/12/2026) «¿Cuánto cuesta el millero de Bajaj?» → le contestó con caretas.
   { k: 'millero', pide: /\b(?:milleros?|velocimetros?|cuentakilometros?)\b/, primeras: ['millero', 'velocimetro'], contiene: /\b(?:millero|velocimetro|cuentakilometro)/, nombre: 'ese millero' },
   { k: 'carburador', pide: /\bcarburador(?:es)?\b/, primeras: ['carburador'], nombre: 'ese carburador' },
@@ -497,8 +499,11 @@ export function sinRelleno(texto, pregunta, usadas) {
   // búsqueda": se contradice. Si buscó y no lo encontró, es que no lo hay.
   // (11/12/2026) Solo se dice que no la hay si de verdad buscó ESA pieza: «el millero» con
   // una búsqueda de caretas no prueba nada. Si no la buscó, lo confirma una persona.
-  const buscoEsa = () => !!tipo && (Array.isArray(usadas) ? usadas : []).some((u) => u?.herramienta === 'buscar_piezas' && !u.error
-    && (tipo.pide.test(simple(u.argumentos?.texto)) || tipo.primeras.some((w) => w.length >= 4 && simple(u.argumentos?.texto).includes(w))));
+  const buscoEsa = () => !!tipo && (Array.isArray(usadas) ? usadas : []).some((u) => {
+    if (!u || u.error) return false;
+    const q = simple(u.herramienta === 'buscar_piezas' ? u.argumentos?.texto : u.herramienta === 'piezas_por_moto' ? u.argumentos?.tipo : '');
+    return !!q && (tipo.pide.test(q) || (!!tipo.contiene && tipo.contiene.test(q)));
+  });
   const noLaBusco = () => `Deja que te confirmo ${tipo.nombre}.`;
   if (tipo && !items.length && /\bno\s+(?:l[oa]s?\s+)?(?:encontr|aparec)/i.test(String(texto || '')) && buscoBastante(usadas)) return buscoEsa() ? noLaHay() : noLaBusco();
   if (!tipo || !items.length) return texto;
@@ -687,18 +692,24 @@ const GENERICAS = new Set(('tienen tiene tienes tendran tendras hay venden vende
 // repuesto para mi moto»: buscó «cosa»/«repuesto» y tiró gomas, cables y tubos con precio.
 // La persona contestó «¿Qué marca y modelo es la moto?». Sin pieza ni moto en la pregunta:
 // se pregunta cuál pieza (y la moto si no se sabe), sin precios.
-const GENERICAS_PEDIDO = new Set(('necesito ocupo quiero busco buscando ando ando estoy vengo vi video youtube instagram facebook tiktok pagina anuncio publicacion ' +
+const GENERICAS_PEDIDO = new Set(('necesito ocupo quiero busco buscando ando andamos estoy vengo vi video youtube instagram facebook tiktok pagina anuncio publicacion ' +
   'comprar compro conseguir ese esa este esta eso esto otra otro vaina vainas pieza piezas tienda nuevo nueva es son con mas').split(' '));
 const NUCLEO_GENERICO = /\b(?:cosas?|vainas?|repuestos?|piezas?|algo)\b/;
-export function piezaGenerica(pregunta, contexto = '', tienda = '') {
+// Lo que se lee como moto pero suele ser otra cosa («me dio el número»).
+const MOTO_AMBIGUA = /^(?:dio|jog)$/;
+const motoDe = (texto) => {
+  const todas = (simple(texto).match(new RegExp(MOTOS.source, 'g')) || []).filter((m) => !MOTO_AMBIGUA.test(m.trim()));
+  return todas.length ? todas[todas.length - 1].replace(/\s+/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase()) : '';
+};
+/** clientes = lo que escribió el cliente hoy; memoria = lo de otros días (solo si hoy no dijo moto). */
+export function piezaGenerica(pregunta, clientes = '', tienda = '', memoria = '') {
   const s = simple(pregunta).replace(/[^a-z0-9ñ\s]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!s || s.length > 120 || !NUCLEO_GENERICO.test(s) || tipoPedido(s) || mencionaMoto(s)) return null;
   // «Esa pieza la tienes?»: habla de una pieza que ya se nombró, no es genérica.
-  if (/\b(?:es[ae]s?|est[ae]s?|aquel\w*|mism[ao]s?|dich[ao]s?)\s+(?:cosas?|vainas?|repuestos?|piezas?)\b|\b(?:cosas?|vainas?|repuestos?|piezas?)\s+(?:es[ae]s?|est[ae]s?|mism[ao]s?)\b/.test(s)) return null;
+  if (/\b(?:la|el|los|las|es[ae]s?|est[ae]s?|aquel\w*|mism[ao]s?|dich[ao]s?)\s+(?:cosas?|vainas?|repuestos?|piezas?)\b|\b(?:cosas?|vainas?|repuestos?|piezas?)\s+(?:es[ae]s?|est[ae]s?|mism[ao]s?)\b/.test(s)) return null;
   const deLaTienda = new Set(simple(tienda).replace(/[^a-z0-9ñ\s]/g, ' ').split(/\s+/).filter(Boolean));
   if (!s.split(' ').every((w) => GENERICAS.has(w) || GENERICAS_PEDIDO.has(w) || deLaTienda.has(w))) return null;
-  const todas = simple(contexto).match(new RegExp(MOTOS.source, 'g')) || [];
-  const moto = todas.length ? todas[todas.length - 1].replace(/\s+/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase()) : '';
+  const moto = motoDe(clientes) || motoDe(memoria);
   return moto
     ? `¿Qué pieza necesitas para la ${moto}? Dime y te digo si la tengo.`
     : '¿Qué pieza necesitas y de qué moto es? Dime la marca y el modelo (o mándame una foto de la pieza) y te digo si la tengo.';

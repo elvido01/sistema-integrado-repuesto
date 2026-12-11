@@ -30,12 +30,21 @@ export async function fetchOpenAI(ruta: string, funcion: string, init: RequestIn
   // (11/12/2026) 05-06/12: siete «no se pudo revisar (OpenAI 429)» seguidos; el cliente se
   // quedaba sin respuesta con una respuesta buena lista. Directo, hasta tres intentos con
   // espera (la que pida OpenAI en retry-after, máximo 6 s; si no, 1.5 s y 4 s).
-  const ESPERAS = [1500, 4000];
+  // Sin crédito (insufficient_quota) no se reintenta: no se arregla esperando y quien llama
+  // tiene su respaldo (Gemini). Solo 429 y 502/503 (no procesado); tope total de 7 s de espera.
+  const ESPERAS = [1500, 3500];
   let r = await fetch(`${DIRECTO}/${camino}`, init);
+  let esperado = 0;
   for (const espera of ESPERAS) {
-    if (r.status !== 429 && r.status < 500) return r;
+    if (r.status !== 429 && r.status !== 502 && r.status !== 503) return r;
+    if (r.status === 429) {
+      const cuerpo = await r.clone().text().catch(() => '');
+      if (/insufficient_quota|billing/i.test(cuerpo)) return r;
+    }
     const pide = Number(r.headers.get('retry-after'));
-    const ms = Number.isFinite(pide) && pide > 0 ? Math.min(pide * 1000, 6000) : espera;
+    const ms = Number.isFinite(pide) && pide > 0 ? Math.min(pide * 1000, 3500) : espera;
+    if (esperado + ms > 7000) return r;
+    esperado += ms;
     console.warn(`[openai] ${funcion} HTTP ${r.status}: se reintenta en ${ms} ms`);
     await r.body?.cancel().catch(() => {});
     await new Promise((ok) => setTimeout(ok, ms));
