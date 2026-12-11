@@ -192,8 +192,7 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
           {hermana && (
             <p className="mt-2 text-[11px] leading-snug text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
               Incluye las ventas de contado de <b>{hermana.empresa}</b> porque esta empresa compra y paga a los
-              suplidores por las dos. Sus gastos y cobros no están aquí. La tarjeta del dashboard sigue mostrando
-              solo el flujo de esta empresa.
+              suplidores por las dos. Sus gastos y cobros no están aquí. La tarjeta del Inicio muestra este mismo flujo.
             </p>
           )}
 

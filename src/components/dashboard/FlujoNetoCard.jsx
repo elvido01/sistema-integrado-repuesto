@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Waves, TrendingUp, TrendingDown, Info, ChevronRight, Target } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import {
-  formatCurrencyDOP, computeComparacion, computeMetaEstado, tonoClasses, metaEstadoClasses,
+  formatCurrencyDOP, computeComparacion, sumarHermanaAlFlujo, computeMetaEstado, tonoClasses, metaEstadoClasses,
 } from '@/lib/flujoNeto';
 import FlujoNetoDesgloseModal from './FlujoNetoDesgloseModal';
 import FlujoNetoMiniChart from './FlujoNetoMiniChart';
@@ -34,13 +34,13 @@ const SkeletonCard = () => (
   </div>
 );
 
-const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, cobradoMes = null, ingresosDealer = null, ventasHermana = null, inicialesMes = null }) => {
+const FlujoNetoCard = ({ data: crudo, loading = false, onRetry, ventasMesTotal = null, cobradoMes = null, ingresosDealer = null, ventasHermana = null, inicialesMes = null }) => {
   const [showDesglose, setShowDesglose] = useState(false);
 
-  if (loading && !data) return <SkeletonCard />;
+  if (loading && !crudo) return <SkeletonCard />;
 
   // Estado de error: no se pudo calcular.
-  if (!data || !data.periodo_actual) {
+  if (!crudo || !crudo.periodo_actual) {
     return (
       <div className="bg-white border rounded-xl shadow-sm p-3 flex flex-col h-[344px] items-center justify-center text-center">
         <Waves className="w-8 h-8 text-slate-300 mb-3" />
@@ -54,6 +54,10 @@ const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, 
     );
   }
 
+  // La tarjeta usa el flujo con las ventas de contado de la hermana sumadas;
+  // el desglose recibe los datos crudos y la suma por su cuenta.
+  const data = sumarHermanaAlFlujo(crudo, ventasHermana);
+  const conHermana = data !== crudo;
   const pa = data.periodo_actual;
   const flujo = Number(pa.flujo_neto) || 0;
   const ingresos = Number(pa.ingresos_cobrados) || 0;
@@ -103,7 +107,7 @@ const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, 
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1">
-              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider leading-tight">Flujo del mes</p>
+              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider leading-tight">Flujo del mes{conHermana ? ' · 2 empresas' : ''}</p>
               <TooltipProvider delayDuration={150}>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -115,7 +119,8 @@ const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, 
                 </Tooltip>
               </TooltipProvider>
             </div>
-            <p className={`text-lg font-black leading-tight whitespace-nowrap ${flujoColor}`}>
+            <p className={`text-lg font-black leading-tight whitespace-nowrap ${flujoColor}`}
+              title={conHermana ? `Incluye ventas de contado de ${data.hermana_sumada.empresa}: ${formatCurrencyDOP(data.hermana_sumada.actual, { decimals: 0 })}` : undefined}>
               {flujo < 0 ? '-' : ''}{formatCurrencyDOP(Math.abs(flujo), { decimals: 0 })}
             </p>
           </div>
@@ -218,7 +223,7 @@ const FlujoNetoCard = ({ data, loading = false, onRetry, ventasMesTotal = null, 
         Ver desglose <ChevronRight className="w-3.5 h-3.5" />
       </button>
 
-      <FlujoNetoDesgloseModal open={showDesglose} onOpenChange={setShowDesglose} data={data}
+      <FlujoNetoDesgloseModal open={showDesglose} onOpenChange={setShowDesglose} data={crudo}
         ventasMesTotal={ventasMesTotal} cobradoMes={cobradoMes} ingresosDealer={ingresosDealer}
         inicialesMes={inicialesMes} ventasHermana={ventasHermana} />
     </div>

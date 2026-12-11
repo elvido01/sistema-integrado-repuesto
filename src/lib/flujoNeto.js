@@ -131,3 +131,65 @@ export const metaEstadoClasses = {
   rojo: 'text-rose-600 bg-rose-50 border-rose-200',
   gris: 'text-slate-500 bg-slate-50 border-slate-200',
 };
+
+// (11/12/2026) Pedido del dueño: REPUESTOS MORLA compra y paga a los
+// suplidores por las dos, así que su flujo del mes suma las ventas de contado
+// de REPUESTOS MORLA #1 (get_ventas_de_la_hermana.contado_dias, día RD, misma
+// regla que ingreso_venta_contado). Devuelve una copia del flujo con esas
+// ventas sumadas a: flujo, ingresos, hoy, promedio, mes anterior (mismo
+// tramo), proyección y las dos gráficas. Sus gastos y cobros no entran.
+// Si el período no coincide o falta el dato, devuelve el flujo tal cual.
+export const sumarHermanaAlFlujo = (data, hermana) => {
+  const pa = data?.periodo_actual;
+  if (!pa?.fecha_inicio || !pa?.fecha_fin || !hermana || !Array.isArray(hermana.contado_dias)
+    || hermana.desde !== pa.fecha_inicio) return data;
+
+  const dias = hermana.contado_dias
+    .map((x) => ({ fecha: String(x?.fecha || '').slice(0, 10), monto: Number(x?.monto) || 0 }))
+    .filter((x) => x.fecha);
+  const suma = (desde, hasta) => dias.reduce((s, x) => (x.fecha >= desde && x.fecha <= hasta ? s + x.monto : s), 0);
+  const fechaDia = (ym, dia) => `${ym}-${String(dia).padStart(2, '0')}`;
+  const r2 = (v) => Math.round(v * 100) / 100;
+
+  const actual = suma(pa.fecha_inicio, pa.fecha_fin);
+  const hoy = suma(pa.fecha_fin, pa.fecha_fin);
+  const flujo = (Number(pa.flujo_neto) || 0) + actual;
+  const diasTr = Number(pa.dias_transcurridos) || 0;
+  const diasMes = Number(pa.dias_en_mes) || 0;
+
+  const ant = data.periodo_anterior;
+  const antSuma = ant?.fecha_inicio && ant?.fecha_fin ? suma(ant.fecha_inicio, ant.fecha_fin) : 0;
+
+  const ymAct = pa.fecha_fin.slice(0, 7);
+  const ymAnt = ant?.fecha_inicio ? String(ant.fecha_inicio).slice(0, 7) : null;
+  const serieAct = (data.series?.mes_actual || []).map((pt) => ({
+    ...pt, valor: r2((Number(pt.valor) || 0) + suma(pa.fecha_inicio, fechaDia(ymAct, pt.dia))),
+  }));
+  const serieAnt = ymAnt
+    ? (data.series?.mes_anterior || []).map((pt) => ({
+      ...pt, valor: r2((Number(pt.valor) || 0) + suma(`${ymAnt}-01`, fechaDia(ymAnt, pt.dia))),
+    }))
+    : (data.series?.mes_anterior || []);
+
+  return {
+    ...data,
+    periodo_actual: {
+      ...pa,
+      ingresos_cobrados: r2((Number(pa.ingresos_cobrados) || 0) + actual),
+      flujo_neto: r2(flujo),
+      flujo_hoy: r2((Number(pa.flujo_hoy) || 0) + hoy),
+      promedio_diario: diasTr > 0 ? r2(flujo / diasTr) : pa.promedio_diario,
+    },
+    periodo_anterior: ant ? {
+      ...ant,
+      flujo_neto: r2((Number(ant.flujo_neto) || 0) + antSuma),
+      tiene_datos: !!ant.tiene_datos || antSuma > 0,
+    } : ant,
+    metas: data.metas ? {
+      ...data.metas,
+      proyeccion: diasTr > 0 && diasMes > 0 ? r2((flujo / diasTr) * diasMes) : data.metas.proyeccion,
+    } : data.metas,
+    series: { ...(data.series || {}), mes_actual: serieAct, mes_anterior: serieAnt },
+    hermana_sumada: { empresa: hermana.empresa, actual: r2(actual) },
+  };
+};
