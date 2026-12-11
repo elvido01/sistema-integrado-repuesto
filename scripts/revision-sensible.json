@@ -524,16 +524,11 @@
     "sql/motoprestamos_precio_stryker_2026_12_09.sql": "b78d9008d90f2b15",
     "sql/motoprestamos_precio_supergato_2026_12_09.sql": "2c3598c40c57a92c",
     "sql/motoprestamos_precio_tucan_2026_12_09.sql": "89307e408c63aecf",
-    "sql/motoprestamos_precios_usadas_2026_12_09.sql": "52f429ed3482346b"
+    "sql/motoprestamos_precios_usadas_2026_12_09.sql": "52f429ed3482346b",
+    "sql/teruel_ps24_como_recibo_2026_12_11.sql": "4b68f1dc8a1dc23b",
+    "sql/ventas_de_la_hermana_contado.sql": "d2a5d4756ae7dea1"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high (Registro DGII en documentación, financieras): solo agrega columna nullable; hallazgos de borrado/reemplazo de imágenes son previos (no introducidos) y quedan anotados; la columna ya está en prod antes del deploy; regla por tipo 'financiera' según pidió el dueño.",
-      "archivos": [
-        "sql/documentacion_registro_dgii.sql"
-      ]
-    },
     {
       "fecha": "2026-11-20",
       "nota": "code-review high (descripción propia del préstamo en Recibo de Pago): corregidos — ticket busca la descripción si aún no llegó, Nota de Crédito también la muestra, reimpresión con 'Financiamiento' por defecto, doble Enter, escHtml y helper compartido (useDescripcionesPrestamos/descripcionPropia). Columna ya en prod antes del deploy. Aceptado a propósito: no se toca get_prestamos_cliente (versión canónica de la mora).",
@@ -1028,6 +1023,14 @@
       "nota": "code-review high: PagoSuplidores abono y monto de forma de pago con MontoInput (decimales al teclear, coma decimal, cursor); handleAbonoChange con updater funcional, toMoney, sin negativos ni NaN. Hallazgos de la revisión aplicados.",
       "archivos": [
         "src/pages/PagoSuplidoresPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-11",
+      "nota": "code-review high: 1 importante (hermana vieja tras error) + 6 menores; todos aplicados",
+      "archivos": [
+        "sql/teruel_ps24_como_recibo_2026_12_11.sql",
+        "sql/ventas_de_la_hermana_contado.sql"
       ]
     }
   ]
