@@ -49,6 +49,9 @@ const leerConItbis = (tenantId) => {
   try { const v = localStorage.getItem(CLAVE_CON_ITBIS + tenantId); return v === null ? true : v === '1'; } catch { return true; }
 };
 const recortar = (t, max) => [...String(t || '')].slice(0, Math.max(0, max)).join('');
+// (11/12/2026) Línea exenta a mano (VILLAPOLONIA: unas líneas llevan ITBIS y
+// otras no, sin crear servicios). Una línea guardada con ITBIS 0 vuelve exenta.
+const exentaGuardada = (it) => it.naturaleza !== 'inmueble' && n(it.precio) > 0 && pct(it.itbis_pct) === 0;
 const partir = (it) => {
   if (it._desc !== undefined) return { desc: it._desc, ref: it._ref || '' };
   const d = String(it.descripcion || '');
@@ -104,7 +107,8 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
   const armar = useCallback((base, cambios) => {
     const it = { ...base, ...cambios };
     const prod = porId[it.producto_id] || general;
-    const itbis_pct = it.naturaleza === 'inmueble' ? 0 : pct(prod?.itbis_pct ?? 0.18);
+    const _exento = !!it._exento;
+    const itbis_pct = it.naturaleza === 'inmueble' || _exento ? 0 : pct(prod?.itbis_pct ?? 0.18);
     const monto = n(it._monto);
     const enMoneda = (it._conItbis ?? conItbis) ? monto : monto * (1 + itbis_pct);
     const precio = enMoneda * factor;   // el sistema guarda precio CON ITBIS y EN PESOS
@@ -112,6 +116,7 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
     const refTxt = String(it._ref ?? '').trim().toUpperCase();
     return {
       ...it,
+      _exento,
       id: prod?.id, producto_id: prod?.id, codigo: prod?.codigo,
       naturaleza: prod?.naturaleza || 'servicio', servicio_tipo: prod?.servicio_tipo || null,
       descripcion: (descTxt || prod?.descripcion || 'SERVICIO') + (refTxt ? SEP + refTxt : ''),
@@ -124,7 +129,7 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
   // Las líneas que llegan de otro lado (editar una factura) se adoptan tal cual.
   const filas = useMemo(() => items.map((it, i) => {
     const { desc, ref } = partir(it);
-    return { ...it, _lid: it._lid || `x${i}`, _desc: desc, _ref: ref, _monto: it._monto ?? (n(it.precio) * n(it.cantidad || 1)) / factor };
+    return { ...it, _lid: it._lid || `x${i}`, _desc: desc, _ref: ref, _exento: it._exento ?? exentaGuardada(it), _monto: it._monto ?? (n(it.precio) * n(it.cantidad || 1)) / factor };
   }), [items]);
 
   const cambiar = (lid, cambios) => setItems((prev) => prev.map((it, i) => {
@@ -144,6 +149,7 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
       _lid: l, _desc: desc, _ref: ref,
       _monto: sinMonto ? (n(it.precio) * n(it.cantidad || 1)) / factor : it._monto,
       _conItbis: sinMonto ? true : (it._conItbis ?? conItbis), _tecleado: it._tecleado,
+      _exento: it._exento ?? exentaGuardada(it),
       producto_id: it.producto_id, naturaleza: it.naturaleza,
     }, { ...cambios, ...extra });
   }));
@@ -290,6 +296,25 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
                 )}
     </>
   );
+  // ITBIS de la línea: «18 %» (la tasa del servicio) o «Exento», a gusto.
+  const tasaServicio = (f) => pct((porId[f.producto_id] || general)?.itbis_pct ?? 0.18);
+  const selItbis = (f, grande = false) => {
+    if (f.naturaleza === 'inmueble') return <span title="El inmueble no lleva ITBIS">exento</span>;
+    const tasa = tasaServicio(f);
+    if (tasa === 0) return <span title="Este servicio no lleva ITBIS">exento</span>;
+    return (
+      <span className="inline-flex flex-col items-end gap-0.5">
+        <select title="¿Esta línea lleva ITBIS?"
+          className={`rounded border px-1 font-sans font-bold ${f._exento ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-slate-300 bg-white text-slate-700'} ${grande ? 'h-9 text-sm' : 'h-6 text-[11px]'}`}
+          value={f._exento ? 'exento' : 'itbis'}
+          onChange={(e) => cambiar(f._lid, { _exento: e.target.value === 'exento' })}>
+          <option value="itbis">{Math.round(tasa * 100)}%</option>
+          <option value="exento">Exento</option>
+        </select>
+        {!f._exento && <span>{money(n(f.itbis) / factor)}</span>}
+      </span>
+    );
+  };
   const quitar = (lid) => setItems((prev) => prev.filter((it, i) => (it._lid || `x${i}`) !== lid));
   const ponDesc = (f, v) => cambiar(f._lid, { _desc: recortar(v, MAX_NOMBRE - largoRef(f._ref)) });
   const ponRef = (f, v) => cambiar(f._lid, { _ref: recortar(v, MAX_NOMBRE - largo(f._desc) - SEP.length) });
@@ -372,7 +397,7 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
                 </button>
               </div>
               <div className="text-right text-xs text-slate-500">
-                ITBIS: {f.naturaleza === 'inmueble' ? 'exento' : <span className="font-mono">{money(n(f.itbis) / factor)}</span>}
+                <span className="inline-flex items-center gap-2">ITBIS: <span className="font-mono">{selItbis(f, true)}</span></span>
               </div>
               {calc?.lid === f._lid && (
                 <div className="space-y-2 rounded-md bg-blue-50 p-2 text-sm">
@@ -438,7 +463,7 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
                   </div>
                 </td>
                 <td className="border-r border-slate-200 px-2 py-1.5 text-right font-mono text-[12px] text-slate-600">
-                  {f.naturaleza === 'inmueble' ? <span title="El inmueble no lleva ITBIS">exento</span> : money(n(f.itbis) / factor)}
+                  {selItbis(f)}
                 </td>
                 <td className="text-center">
                   <button type="button" title="Quitar línea" className="p-1.5 text-slate-400 hover:text-red-600"

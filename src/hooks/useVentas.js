@@ -1889,7 +1889,11 @@ export const useVentas = () => {
 
       const idsLinea = idsDeLinea(detalles);
       const mappedItems = detalles.map((d, idx) => {
-        const itbis_pct = normalizeItbisPct(d.productos?.itbis_pct);
+        // (11/12/2026) Línea grabada con ITBIS 0 (exenta a mano en la factura de
+        // servicios, o producto que era exento): vuelve exenta, no con la tasa
+        // de hoy del producto.
+        const itbis_pct = (Number(d.itbis) === 0 && Number(d.importe) > 0)
+          ? 0 : normalizeItbisPct(d.productos?.itbis_pct);
         const idLinea = idsLinea[idx];
         const totalLine = d.importe || 0;
         const baseLine = totalLine / (1 + itbis_pct);
