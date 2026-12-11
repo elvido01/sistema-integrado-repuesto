@@ -332,7 +332,7 @@
     "src/components/ventas/CotizacionSearchModal.jsx": "ea0cda9ca966e217",
     "src/components/ventas/DocumentSearchModal.jsx": "df609514b982d18a",
     "src/components/ventas/FacturacionModal.jsx": "688ecef92dd1addc",
-    "src/components/ventas/LineasServicios.jsx": "671500d67680426b",
+    "src/components/ventas/LineasServicios.jsx": "1fa90135d2853a54",
     "src/components/ventas/ProductSearchModal.jsx": "8d18bbc63f285b1b",
     "src/components/ventas/SugerenciasEquivalentesModal.jsx": "5f1402e6c917e0e1",
     "src/components/ventas/VentasFooter.jsx": "d937814b113cacba",
@@ -340,7 +340,7 @@
     "src/components/ventas/VentasTable.jsx": "ea37ab94cbea29f8",
     "src/contexts/ComprasContext.jsx": "b13374173cfc10f7",
     "src/contexts/FacturacionContext.jsx": "62d061043619e679",
-    "src/hooks/useVentas.js": "b444c7688c741037",
+    "src/hooks/useVentas.js": "db20e6d9af779e28",
     "src/lib/almacenUtils.js": "8db6d7fc5022fc4f",
     "src/lib/chasisFactura.js": "f2bdf117932626a9",
     "src/lib/comisionUnidad.js": "dedd9a888a8d9320",
@@ -530,16 +530,6 @@
     "sql/ventas_de_la_hermana_contado_dias.sql": "b065cd14edc38536"
   },
   "historial": [
-    {
-      "fecha": "2026-11-21",
-      "nota": "code-review high (rediseño compacto de Compras + modo oscuro global): corregidos — bordes oscuros más claros que la tarjeta, regla de cajas de texto con peso cero (los avisos ámbar y dark: ganan), quitado color:inherit en transparentes, '(F3)' fuera del texto del suplidor, altura de la tabla MEDIDA (ResizeObserver) y probada a 1100x800/1600x900/1920x1050 sin desborde, readonly del suplidor no se apaga, generador con rutas absolutas. Solo diseño: mismos campos, ids y marcas de la guía; quitadas 2 listas de retención de adorno que no se guardaban.",
-      "archivos": [
-        "src/components/compras/CompraDetalles.jsx",
-        "src/components/compras/CompraFooter.jsx",
-        "src/components/compras/CompraHeader.jsx",
-        "src/pages/ComprasPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-21",
       "nota": "code-review high (aviso de vencimiento de secuencias e-CF): corregidos — nombre de la empresa en título/correo, solo integraciones activas en producción de empresas activas, no cuenta empresas sin admin, aviso en pantalla con la fecha guardada y solo en Produccion, y el viejo fallo de hora (después de 7:59 p.m. decía 'ya pasó'). Ensayado con datos reales: hoy avisa a Ycast, Jopar y Oscar (40 días). Aceptado: el chequeo de salud del superadmin (30 días) sigue aparte.",
@@ -1027,6 +1017,14 @@
       "nota": "code-review high: 1 importante (hermana de otra empresa tras cambio) + 4 menores; todos aplicados",
       "archivos": [
         "sql/ventas_de_la_hermana_contado_dias.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-11",
+      "nota": "code-review high: 4 importantes + 1 menor aplicados; 2 preexistentes anotados (descuento al editar, servicio fuera del catálogo)",
+      "archivos": [
+        "src/components/ventas/LineasServicios.jsx",
+        "src/hooks/useVentas.js"
       ]
     }
   ]
