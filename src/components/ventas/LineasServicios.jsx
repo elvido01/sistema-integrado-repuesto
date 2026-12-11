@@ -142,9 +142,14 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
     // (precio del catálogo, comisión «más ITBIS», factura guardada) trae su
     // propio _conItbis y el cotejo no lo cambia.
     const tecleado = '_monto' in cambios && !('_conItbis' in cambios);
-    const extra = tecleado ? { _conItbis: conItbis, _tecleado: true } : {};
     // Línea guardada (sin _monto): su total = precio × cantidad, con ITBIS.
     const sinMonto = it._monto === undefined;
+    // (11/12/2026) Exento en una línea guardada con el cotejo apagado («montos
+    // sin ITBIS»): el monto de la línea es la base, igual que una tecleada
+    // (11,800 = 10,000 + ITBIS → exenta queda en 10,000, no en 11,800).
+    const baseGuardada = sinMonto && '_exento' in cambios && !('_monto' in cambios) && !conItbis;
+    const extra = tecleado ? { _conItbis: conItbis, _tecleado: true }
+      : baseGuardada ? { _monto: (n(it.precio) * n(it.cantidad || 1)) / (1 + pct(it.itbis_pct)) / factor, _conItbis: false } : {};
     return armar({
       _lid: l, _desc: desc, _ref: ref,
       _monto: sinMonto ? (n(it.precio) * n(it.cantidad || 1)) / factor : it._monto,
@@ -199,6 +204,9 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
     cambiar(lid, {
       producto_id: pid,
       naturaleza: p?.naturaleza,
+      // Exento solo se conserva si lo eligió la persona (el servicio de antes
+      // llevaba ITBIS); si venía de un servicio con tasa 0, no se arrastra.
+      _exento: !!fila?._exento && !!fila && tasaServicio(fila) > 0,
       // También aquí rige el tope de 80 (descripción + referencia).
       _desc: recortar(fila?._desc || (p && p.codigo !== 'SERV-GENERAL' ? p.descripcion : ''), MAX_NOMBRE - largoRef(fila?._ref)),
       // Lo ya tecleado se queda como se escribió; si no, el precio del catálogo (trae ITBIS).
@@ -358,7 +366,7 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
           title="Se recuerda como lo dejes en esta computadora, hasta que lo cambies">
           <input type="checkbox" className={movil ? 'h-5 w-5' : ''} checked={conItbis} onChange={(e) => cambiarConItbis(e.target.checked)} />
           Los montos que escribo <b>incluyen ITBIS</b>
-          {!conItbis && <span>— se le suma el 18%</span>}
+          {!conItbis && <span>— se le suma el ITBIS a las líneas que lo llevan</span>}
         </label>
       </div>
 

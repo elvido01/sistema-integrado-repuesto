@@ -1892,7 +1892,7 @@ export const useVentas = () => {
         // (11/12/2026) Línea grabada con ITBIS 0 (exenta a mano en la factura de
         // servicios, o producto que era exento): vuelve exenta, no con la tasa
         // de hoy del producto.
-        const itbis_pct = (Number(d.itbis) === 0 && Number(d.importe) > 0)
+        const itbis_pct = (d.itbis !== null && d.itbis !== undefined && d.itbis !== '' && Number(d.itbis) === 0 && Number(d.importe) > 0)
           ? 0 : normalizeItbisPct(d.productos?.itbis_pct);
         const idLinea = idsLinea[idx];
         const totalLine = d.importe || 0;

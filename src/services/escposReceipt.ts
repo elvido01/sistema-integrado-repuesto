@@ -92,8 +92,13 @@ const normalizeTaxRate = (value: unknown): number | null => {
 type FacturaDetalle = NonNullable<FacturaData['facturas_detalle']>[number];
 
 const lineItbis = (item: FacturaDetalle): number => {
-    const saved = Number(item.itbis || 0);
-    if (saved > 0) return saved;
+    // (11/12/2026) Lo guardado manda, también el 0: una línea exenta a mano
+    // (factura de servicios) tiene producto al 18% e itbis 0 en la línea.
+    // Solo si la línea no trae el monto se deduce de la tasa del producto.
+    if (item.itbis !== null && item.itbis !== undefined && (item.itbis as unknown) !== '') {
+        const saved = Number(item.itbis);
+        if (Number.isFinite(saved)) return saved;
+    }
 
     const rate = normalizeTaxRate(item.productos?.itbis_pct);
     const importe = Number(item.importe || 0);
