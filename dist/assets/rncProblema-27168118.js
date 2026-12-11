@@ -1,0 +1,1 @@
+const l=r=>String(r??"").replace(/\D/g,"");async function i(r,n,t){if(!String(n??"").trim()||t!==void 0&&l(n)===l(t))return null;try{const{data:e,error:u}=await r.rpc("rnc_problema",{p_rnc:String(n)});return u?null:e||null}catch{return null}}export{i as p};
