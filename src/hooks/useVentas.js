@@ -1899,13 +1899,17 @@ export const useVentas = () => {
         const baseLine = totalLine / (1 + itbis_pct);
         const itbisLine = totalLine - baseLine;
 
-        // Calculate original discount percentage if possible
-        // import = (qty * unit_price) * (1 - desc/100)
-        // unit_price here in state is price with itbis
-        // d.precio is base price. d.precio * (1+itbis) is unit_price_with_itbis
-        const unitPriceWithItbis = (d.precio * (1 + itbis_pct));
-        const brutoTotal = d.cantidad * unitPriceWithItbis;
-        const descPct = brutoTotal > 0 ? (d.descuento / brutoTotal) * 100 : 0;
+        // (11/12/2026) Al grabar, d.precio es la base YA REBAJADA (importe neto
+        // / (1+itbis) / cantidad) y d.descuento el monto rebajado con ITBIS
+        // (las 1,233 líneas con descuento de la base son así). Antes se tomaba
+        // d.precio como precio lleno y se volvía a aplicar el descuento:
+        // 1,000 al 10% (importe 900) se cargaba 900 al 11.1% y al grabar
+        // quedaba en 800. El precio lleno con ITBIS = (importe + descuento) / cantidad.
+        const cant = Number(d.cantidad) || 0;
+        const descMonto = Number(d.descuento) || 0;
+        const brutoTotal = Number(totalLine) + descMonto;
+        const unitPriceWithItbis = cant > 0 ? brutoTotal / cant : (Number(d.precio) || 0) * (1 + itbis_pct);
+        const descPct = brutoTotal > 0 ? (descMonto / brutoTotal) * 100 : 0;
 
         return {
           id: idLinea, // id del producto (o de línea si el producto se repite)
