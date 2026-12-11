@@ -56,7 +56,7 @@ const FlujoNetoCard = ({ data: crudo, loading = false, onRetry, ventasMesTotal =
 
   // La tarjeta usa el flujo con las ventas de contado de la hermana sumadas;
   // el desglose recibe los datos crudos y la suma por su cuenta.
-  const data = sumarHermanaAlFlujo(crudo, ventasHermana);
+  const data = sumarHermanaAlFlujo(crudo, ventasHermana, { grupo: !!ingresosDealer });
   const conHermana = data !== crudo;
   const pa = data.periodo_actual;
   const flujo = Number(pa.flujo_neto) || 0;

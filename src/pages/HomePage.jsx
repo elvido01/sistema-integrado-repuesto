@@ -97,7 +97,10 @@ const HomePage = () => {
   // empresa no es financiera de nadie y la fila no se muestra.
   const [ingresosDealer, setIngresosDealer] = useState(null);
   // Ventas de la hermana por la que esta empresa compra (Morla ← Morla #1). null = no aplica.
-  const [ventasHermana, setVentasHermana] = useState(null);
+  const [ventasHermanaRaw, setVentasHermana] = useState(null);
+  // Solo vale para la empresa que la pidió: tras cambiar de empresa, la de
+  // antes no se suma ni un instante (el flujo nuevo llega antes que esta).
+  const ventasHermana = ventasHermanaRaw && ventasHermanaRaw._tenant === tenantId ? ventasHermanaRaw : null;
   // (09/12/2026) Dealer / financiera: iniciales de ventas financiadas, para
   // verlas aparte de las cuotas en el desglose del flujo. null = no aplica.
   const esDealerOFinanciera = ['dealer', 'financiera'].includes(empresa?.tipo_negocio);
@@ -318,7 +321,7 @@ const HomePage = () => {
       });
       // Si falla, se limpia: el desglose del flujo suma 'contado' y no puede
       // quedarse con el de otra empresa tras un cambio de empresa.
-      setVentasHermana(errHermana ? null : (hermana || null));
+      setVentasHermana(errHermana || !hermana ? null : { ...hermana, _tenant: tenantId });
     } catch (error) {
       console.error('Error fetching dashboard stats:', error);
       if (!isRefresh) {

@@ -4,7 +4,7 @@
 -- Pedido del dueño: la TARJETA del flujo de REPUESTOS MORLA tambien suma las
 -- ventas de contado de REPUESTOS MORLA #1 (flujo, hoy, promedio, comparacion
 -- y grafica). Se agrega 'contado_dias': [{fecha, monto}] por dia RD desde el
--- 1ro del mes anterior hasta hoy, misma regla que ingreso_venta_contado de
+-- 1ro de hace dos meses hasta hoy (cubre el cambio de mes a medianoche), misma regla que ingreso_venta_contado de
 -- get_flujo_neto_dashboard. Lo demas no cambia.
 -- ============================================================
 
@@ -76,7 +76,7 @@ BEGIN
     AND f.forma_pago ILIKE 'contado'
     AND upper(COALESCE(f.estado, '')) <> 'ANULADA';
 
-  -- Por dia, desde el 1ro del mes anterior (para la grafica y la comparacion).
+  -- Por dia, desde el 1ro de hace dos meses (grafica y comparacion; cubre la medianoche de fin de mes).
   SELECT COALESCE(jsonb_agg(jsonb_build_object('fecha', x.dia, 'monto', ROUND(x.m, 2)) ORDER BY x.dia), '[]'::jsonb)
     INTO v_dias
   FROM (
@@ -84,7 +84,7 @@ BEGIN
            SUM(f.total - COALESCE(f.retenido_no_cobrado, 0)) AS m
     FROM public.facturas f
     WHERE f.tenant_id = v_hermana
-      AND (f.fecha AT TIME ZONE 'America/Santo_Domingo')::date >= (date_trunc('month', v_hoy) - interval '1 month')::date
+      AND (f.fecha AT TIME ZONE 'America/Santo_Domingo')::date >= (date_trunc('month', v_hoy) - interval '2 month')::date
       AND (f.fecha AT TIME ZONE 'America/Santo_Domingo')::date <= v_hoy
       AND f.forma_pago ILIKE 'contado'
       AND upper(COALESCE(f.estado, '')) <> 'ANULADA'

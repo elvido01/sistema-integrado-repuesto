@@ -3,7 +3,7 @@ import { ArrowDownCircle, ArrowUpCircle, FileText, Users, BarChart3, ShoppingCar
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
-import { formatCurrencyDOP } from '@/lib/flujoNeto';
+import { formatCurrencyDOP, sumarHermanaAlFlujo } from '@/lib/flujoNeto';
 import { formatFechaDMY } from '@/lib/dateUtils';
 
 // Fila del desglose. Ingresos en verde, egresos en rojo con signo negativo.
@@ -31,12 +31,12 @@ const FlujoNetoDesgloseModal = ({ open, onOpenChange, data, ventasMesTotal = nul
 
   // (11/12/2026) Pedido del dueño: Morla compra y paga a los suplidores por
   // las dos, así que sus ventas de contado llevan también las de REPUESTOS
-  // MORLA #1 (get_ventas_de_la_hermana.contado, mismo período y misma regla).
+  // MORLA #1 (get_ventas_de_la_hermana.contado_dias, mismo período y misma regla).
   // Solo si la RPC trajo 'contado' y cubre el mismo inicio que este flujo.
-  const hermana = (!grupo && ventasHermana && ventasHermana.contado != null
-    && p.fecha_inicio && ventasHermana.desde === p.fecha_inicio) ? ventasHermana : null;
+  // Misma cuenta que la tarjeta (sumarHermanaAlFlujo): mismo período, mismos días.
+  const hermana = sumarHermanaAlFlujo(data, ventasHermana, { grupo })?.hermana_sumada || null;
   const ingContadoPropio = grupo ? 0 : num(p.ingreso_venta_contado);
-  const ingContadoHermana = hermana ? num(hermana.contado) : 0;
+  const ingContadoHermana = hermana ? num(hermana.actual) : 0;
   const ingContado = ingContadoPropio + ingContadoHermana;
   const ingCobros = num(p.ingreso_cobro_cliente);
   const ingDealer = grupo ? num(d.total) : 0;

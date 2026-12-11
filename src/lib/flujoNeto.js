@@ -139,9 +139,9 @@ export const metaEstadoClasses = {
 // ventas sumadas a: flujo, ingresos, hoy, promedio, mes anterior (mismo
 // tramo), proyección y las dos gráficas. Sus gastos y cobros no entran.
 // Si el período no coincide o falta el dato, devuelve el flujo tal cual.
-export const sumarHermanaAlFlujo = (data, hermana) => {
+export const sumarHermanaAlFlujo = (data, hermana, { grupo = false } = {}) => {
   const pa = data?.periodo_actual;
-  if (!pa?.fecha_inicio || !pa?.fecha_fin || !hermana || !Array.isArray(hermana.contado_dias)
+  if (grupo || !pa?.fecha_inicio || !pa?.fecha_fin || !hermana || !Array.isArray(hermana.contado_dias)
     || hermana.desde !== pa.fecha_inicio) return data;
 
   const dias = hermana.contado_dias
@@ -189,6 +189,14 @@ export const sumarHermanaAlFlujo = (data, hermana) => {
       ...data.metas,
       proyeccion: diasTr > 0 && diasMes > 0 ? r2((flujo / diasTr) * diasMes) : data.metas.proyeccion,
     } : data.metas,
+    comparacion: (() => {
+      const antFlujo = (Number(ant?.flujo_neto) || 0) + antSuma;
+      return {
+        ...(data.comparacion || {}),
+        diferencia: r2(flujo - antFlujo),
+        variacion_porcentual: antFlujo !== 0 ? r2(((flujo - antFlujo) / Math.abs(antFlujo)) * 100) : null,
+      };
+    })(),
     series: { ...(data.series || {}), mes_actual: serieAct, mes_anterior: serieAnt },
     hermana_sumada: { empresa: hermana.empresa, actual: r2(actual) },
   };
