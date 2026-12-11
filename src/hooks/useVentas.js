@@ -1908,8 +1908,8 @@ export const useVentas = () => {
         const cant = Number(d.cantidad) || 0;
         const descMonto = Number(d.descuento) || 0;
         const brutoTotal = Number(totalLine) + descMonto;
-        const unitPriceWithItbis = cant > 0 ? brutoTotal / cant : (Number(d.precio) || 0) * (1 + itbis_pct);
-        const descPct = brutoTotal > 0 ? (descMonto / brutoTotal) * 100 : 0;
+        const unitPriceWithItbis = cant !== 0 ? brutoTotal / cant : (Number(d.precio) || 0) * (1 + itbis_pct);
+        const descPct = brutoTotal !== 0 ? (descMonto / brutoTotal) * 100 : 0;
 
         return {
           id: idLinea, // id del producto (o de línea si el producto se repite)
@@ -1923,7 +1923,9 @@ export const useVentas = () => {
           itbis: itbisLine,
           importe: totalLine,
           costo_unitario: Number(d.costo_unitario || d.productos?.costo || 0),
-          max_descuento: d.productos?.max_descuento || 0,
+          // Un descuento de promoción sube el tope al venderse y no se guarda:
+          // al editar, el tope no puede quedar por debajo del que ya tiene.
+          max_descuento: Math.max(Number(d.productos?.max_descuento) || 0, descPct),
           naturaleza: d.naturaleza || d.productos?.naturaleza || 'bien',
           servicio_tipo: d.servicio_tipo || d.productos?.servicio_tipo || null,
           precio_lista: d.precio_catalogo != null ? Number(d.precio_catalogo) : unitPriceWithItbis,

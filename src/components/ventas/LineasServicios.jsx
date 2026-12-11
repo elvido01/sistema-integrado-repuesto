@@ -51,6 +51,9 @@ const leerConItbis = (tenantId) => {
 const recortar = (t, max) => [...String(t || '')].slice(0, Math.max(0, max)).join('');
 // (11/12/2026) Línea exenta a mano (VILLAPOLONIA: unas líneas llevan ITBIS y
 // otras no, sin crear servicios). Una línea guardada con ITBIS 0 vuelve exenta.
+// (11/12/2026) Total de la línea YA con su descuento (una factura grabada con
+// descuento llega con precio lleno + % de descuento; armar la deja en 0).
+const netoLinea = (it) => n(it.precio) * n(it.cantidad || 1) * (1 - n(it.descuento) / 100);
 const exentaGuardada = (it) => it.naturaleza !== 'inmueble' && n(it.precio) > 0 && pct(it.itbis_pct) === 0;
 const partir = (it) => {
   if (it._desc !== undefined) return { desc: it._desc, ref: it._ref || '' };
@@ -129,7 +132,7 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
   // Las líneas que llegan de otro lado (editar una factura) se adoptan tal cual.
   const filas = useMemo(() => items.map((it, i) => {
     const { desc, ref } = partir(it);
-    return { ...it, _lid: it._lid || `x${i}`, _desc: desc, _ref: ref, _exento: it._exento ?? exentaGuardada(it), _monto: it._monto ?? (n(it.precio) * n(it.cantidad || 1)) / factor };
+    return { ...it, _lid: it._lid || `x${i}`, _desc: desc, _ref: ref, _exento: it._exento ?? exentaGuardada(it), _monto: it._monto ?? netoLinea(it) / factor };
   }), [items]);
 
   const cambiar = (lid, cambios) => setItems((prev) => prev.map((it, i) => {
@@ -149,10 +152,10 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
     // (11,800 = 10,000 + ITBIS → exenta queda en 10,000, no en 11,800).
     const baseGuardada = sinMonto && '_exento' in cambios && !('_monto' in cambios) && !conItbis;
     const extra = tecleado ? { _conItbis: conItbis, _tecleado: true }
-      : baseGuardada ? { _monto: (n(it.precio) * n(it.cantidad || 1)) / (1 + pct(it.itbis_pct)) / factor, _conItbis: false } : {};
+      : baseGuardada ? { _monto: netoLinea(it) / (1 + pct(it.itbis_pct)) / factor, _conItbis: false } : {};
     return armar({
       _lid: l, _desc: desc, _ref: ref,
-      _monto: sinMonto ? (n(it.precio) * n(it.cantidad || 1)) / factor : it._monto,
+      _monto: sinMonto ? netoLinea(it) / factor : it._monto,
       _conItbis: sinMonto ? true : (it._conItbis ?? conItbis), _tecleado: it._tecleado,
       _exento: it._exento ?? exentaGuardada(it),
       producto_id: it.producto_id, naturaleza: it.naturaleza,
@@ -222,7 +225,7 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
   // que recalcular_retenciones_factura (sql/retencion_tecnicos_y_propina.sql).
   const pf = !!cfg && (!!cfg.emisor_persona_fisica || cleanRncCedula(cfg.rnc).length === 11);
   const t = useMemo(() => {
-    const totalRD = filas.reduce((s, f) => s + n(f.precio) * n(f.cantidad || 1), 0);
+    const totalRD = filas.reduce((s, f) => s + netoLinea(f), 0);
     const total = totalRD / factor;
     const itbis = filas.reduce((s, f) => s + n(f.itbis), 0) / factor;
     let retI = 0; let retS = 0;
