@@ -1251,8 +1251,9 @@ export function facturaToEcfInput(factura, detalles, cliente, configEmisor, encf
       email: configEmisor.email,
     },
     // E31 lleva FechaVencimientoSecuencia (obligatoria en el XSD); E32/E34 no
-    // (la DGII lo pidió así en el Paso 6 de D Mario).
-    fecha_vencimiento_secuencia: tipoEcf === "32" ? null : (configEmisor.fecha_vencimiento_secuencia || null),
+    // (la DGII lo pidió así en el Paso 6 de D Mario, y los autoriza con
+    // «Fecha Vencimiento: N/A»). En producción llega la del rango del tipo.
+    fecha_vencimiento_secuencia: tipoEcf === "32" || tipoEcf === "34" ? null : (configEmisor.fecha_vencimiento_secuencia || null),
     comprador: cliente
       ? {
           // Con documento válido va siempre (también en E32: consumo grande).
@@ -1377,6 +1378,9 @@ export function notaToEcfInput(nota, facturaOriginal, cliente, configEmisor, enc
     // 0 = dentro de los 30 días de la factura (afecta el ITBIS). Quien emite
     // después de 30 días tiene que pasar "1" a propósito.
     indicador_nota_credito: opts.indicador_nota_credito ?? "0",
+    // (11/12/2026) La nota de débito (E33) lleva FechaVencimientoSecuencia;
+    // la de crédito (E34) no (la DGII la autoriza con «N/A»).
+    fecha_vencimiento_secuencia: tipoEcf === "33" ? (configEmisor.fecha_vencimiento_secuencia || null) : null,
     fecha_emision: nota.fecha || new Date().toISOString(),
     emisor: {
       rnc: configEmisor.rnc_emisor,

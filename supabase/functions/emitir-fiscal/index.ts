@@ -216,6 +216,47 @@ async function anularEncfDgii(supabase, tenantId, { ncf_inicial, ncf_final, fech
       };
 }
 
+// (11/12/2026) La «Fecha Vencimiento» va con cada rango de producción
+// (ecf_secuencias.fecha_vencimiento, sql/ecf_secuencia_vencimiento_por_rango.sql).
+// E32 y E34 no la llevan: la DGII los autoriza con «Fecha Vencimiento: N/A».
+const TIPOS_SIN_VENCIMIENTO = ["32", "34"];
+const llevaVencimientoSecuencia = (tipo) => !TIPOS_SIN_VENCIMIENTO.includes(String(tipo));
+const isoADgii = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
+};
+// Vencida = ya pasó el día completo en hora de RD.
+const fechaVencida = (iso) => new Date(`${String(iso).slice(0, 10)}T23:59:59-04:00`).getTime() < Date.now();
+
+// { fecha: 'DD-MM-AAAA' | null, desde, vencida } del rango activo de producción; null si no hay rango.
+async function vencimientoDelRango(supabase, tenantId, tipo) {
+  const { data, error } = await supabase.from("ecf_secuencias")
+    .select("desde, fecha_vencimiento")
+    .eq("tenant_id", tenantId).eq("tipo_ecf", String(tipo)).eq("serie", "E")
+    .eq("ambiente", "Produccion").eq("activo", true)
+    .maybeSingle();
+  if (error?.code === "42703") return { sinColumna: true }; // falta correr el SQL
+  if (error) throw new Error(`No se pudo leer el rango E${tipo}: ${error.message}`);
+  if (!data) return null;
+  const fecha = isoADgii(data.fecha_vencimiento);
+  return { fecha, desde: Number(data.desde), vencida: fecha ? fechaVencida(data.fecha_vencimiento) : false };
+}
+
+// Rangos activos de producción con su fecha. Si la base aún no tiene la
+// columna (falta correr el SQL), se leen sin ella; otro error se lanza.
+async function leerRangosProduccion(supabase, tenantId, columnas) {
+  const q = (cols) => supabase.from("ecf_secuencias").select(cols)
+    .eq("tenant_id", tenantId).eq("ambiente", "Produccion").eq("activo", true);
+  let { data, error } = await q(`${columnas}, fecha_vencimiento`);
+  let sinColumna = false;
+  if (error?.code === "42703") { sinColumna = true; ({ data, error } = await q(columnas)); }
+  if (error) throw new Error(`No se pudieron leer las secuencias: ${error.message}`);
+  const rangos = data || [];
+  // Sin la columna no se sabe la fecha: quien lee no la revisa.
+  rangos.sinColumna = sinColumna;
+  return rangos;
+}
+
 // soloCert = la empresa ya emite y solo se cambia el certificado: se revisa
 // el certificado (y que la DGII lo acepte), no las secuencias ni los datos.
 async function requisitosProduccion(supabase, tenantId, config, soloCert = false) {
@@ -231,16 +272,17 @@ async function requisitosProduccion(supabase, tenantId, config, soloCert = false
   // Sin código el builder omite Municipio/Provincia (opcionales en el XSD): avisar, no bloquear.
   if (!codigoProvinciaMunicipio(cfg.municipio, "municipio")) avisos.push(`el municipio "${cfg.municipio || ""}" no se reconoce: el e-CF sale sin municipio`);
   if (!codigoProvinciaMunicipio(cfg.provincia, "provincia")) avisos.push(`la provincia "${cfg.provincia || ""}" no se reconoce: el e-CF sale sin provincia`);
-  const mv = String(cfg.fecha_vencimiento_secuencia || "").match(/^(\d{2})-(\d{2})-(\d{4})$/);
-  if (!mv) faltas.push("el vencimiento de las secuencias (DD-MM-AAAA)");
-  else if (new Date(`${mv[3]}-${mv[2]}-${mv[1]}T23:59:59-04:00`).getTime() < Date.now()) {
-    faltas.push(`secuencias vigentes (el vencimiento ${cfg.fecha_vencimiento_secuencia} ya pasó)`);
+  // (11/12/2026) El vencimiento va con cada rango (no uno de la empresa).
+  const secs = await leerRangosProduccion(supabase, tenantId, "tipo_ecf, hasta, ultimo");
+  const conNumeros = (secs || []).filter((x) => Number(x.ultimo || 0) < Number(x.hasta || 0));
+  for (const s of conNumeros) {
+    if (secs.sinColumna || !llevaVencimientoSecuencia(s.tipo_ecf)) continue;
+    // Frena solo por lo que el sistema emite (E31); de los demás, aviso.
+    const lista = String(s.tipo_ecf) === "31" ? faltas : avisos;
+    if (!s.fecha_vencimiento) lista.push(`la fecha de vencimiento del rango E${s.tipo_ecf} (columna «Vence» en Secuencias e-NCF)`);
+    else if (fechaVencida(s.fecha_vencimiento)) lista.push(`un rango E${s.tipo_ecf} vigente (venció el ${isoADgii(s.fecha_vencimiento)})`);
   }
-
-  const { data: secs } = await supabase.from("ecf_secuencias")
-    .select("tipo_ecf, hasta, ultimo")
-    .eq("tenant_id", tenantId).eq("ambiente", "Produccion").eq("activo", true);
-  tipos = (secs || []).filter((x) => Number(x.ultimo || 0) < Number(x.hasta || 0)).map((x) => x.tipo_ecf).sort();
+  tipos = conNumeros.map((x) => x.tipo_ecf).sort();
   if (!tipos.includes("31") && !tipos.includes("32")) faltas.push("una secuencia de PRODUCCIÓN E31 (crédito fiscal) o E32 (consumo) con números disponibles (cárgala en «Secuencias e-NCF autorizadas»)");
   // Sin ninguna de las dos ya es una falta: no se repite como aviso.
   const hayVenta = tipos.includes("31") || tipos.includes("32");
@@ -690,9 +732,8 @@ async function saludDgii(supabase) {
     }
     if (integ.modo !== "produccion") continue;
     // Secuencias de producción
-    const { data: secs } = await supabase.from("ecf_secuencias")
-      .select("tipo_ecf, desde, hasta, ultimo").eq("tenant_id", integ.tenant_id)
-      .eq("ambiente", "Produccion").eq("activo", true);
+    const secs = await leerRangosProduccion(supabase, integ.tenant_id, "tipo_ecf, desde, hasta, ultimo")
+      .catch((e) => { resumen.avisos.push(`ERROR secuencias de ${nombre}: ${e.message}`); return Object.assign([], { sinColumna: true }); });
     for (const s of secs || []) {
       const total = Number(s.hasta) - Number(s.desde) + 1;
       const quedan = Number(s.hasta) - Number(s.ultimo);
@@ -702,14 +743,27 @@ async function saludDgii(supabase) {
           quedan <= 2, quedan <= 2 ? 24 : 72);
       }
     }
-    // Vencimiento de las secuencias (DD-MM-YYYY en la config)
-    const m = String(integ.config?.fecha_vencimiento_secuencia || "").match(/^(\d{2})-(\d{2})-(\d{4})$/);
-    if (m) {
-      const vence = new Date(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59));
+    // (11/12/2026) Vencimiento de cada rango (los que lo llevan), juntos por fecha.
+    const porFecha = new Map();
+    for (const s of secs || []) {
+      if (secs.sinColumna || !llevaVencimientoSecuencia(s.tipo_ecf)) continue;
+      if (Number(s.hasta) - Number(s.ultimo) <= 0) continue;
+      if (!s.fecha_vencimiento) {
+        const e31 = String(s.tipo_ecf) === "31";
+        await avisar(integ.tenant_id, `Al rango E${s.tipo_ecf} de ${nombre} le falta la fecha de vencimiento`,
+          `${e31 ? "Sin esa fecha no se emiten facturas de crédito fiscal (E31)." : `Ponla antes de usar E${s.tipo_ecf}.`} Va en Configuración → DGII → Secuencias e-NCF (columna «Vence»), tal como sale en la autorización de la DGII.`,
+          e31, e31 ? 24 : 24 * 7);
+        continue;
+      }
+      const k = String(s.fecha_vencimiento).slice(0, 10);
+      porFecha.set(k, [...(porFecha.get(k) || []), `E${s.tipo_ecf}`]);
+    }
+    for (const [iso, lista] of porFecha) {
+      const vence = new Date(`${iso}T23:59:59-04:00`);
       const dias = Math.ceil((vence.getTime() - Date.now()) / 86400000);
       if (dias <= 30) {
-        await avisar(integ.tenant_id, `Las secuencias e-CF de ${nombre} vencen ${dias <= 0 ? "YA" : "pronto"}`,
-          `Fecha de vencimiento: ${m[0]} (${dias} días). Solicita las nuevas en la Oficina Virtual de la DGII.`,
+        await avisar(integ.tenant_id, `Las secuencias ${lista.join(", ")} de ${nombre} vencen ${dias <= 0 ? "YA" : "pronto"}`,
+          `Fecha de vencimiento: ${isoADgii(iso)} (${dias} días). Solicita las nuevas en la Oficina Virtual de la DGII y cárgalas con su fecha.`,
           dias <= 7, dias <= 7 ? 24 : 24 * 7);
       }
     }
@@ -980,6 +1034,7 @@ async function dgiiDirectoEmitirFactura(supabase, config, factura, detalles, cli
   //   encfPrevio / xmlPathPrevio: el e-NCF (y el XML firmado) que ya tomó un
   //     intento fallido de ESTA factura. Se reusan: otro número dejaría un
   //     hueco en la secuencia, y el mismo XML conserva código de seguridad/QR.
+  //   fechaVencPrevia: la FechaVencimientoSecuencia que se le dio a ese número.
   //   alAsignar(info): avisa en cuanto hay e-NCF (y luego XML) para guardarlo
   //     antes de hablar con la DGII.
   // 1. Determinar tipo y generar eNCF correlativo
@@ -991,9 +1046,45 @@ async function dgiiDirectoEmitirFactura(supabase, config, factura, detalles, cli
   // del usuario de la sesión, que aquí no existe (service key): "Sin tenant en
   // sesion" en todos los intentos. sql/dgii_encf_por_empresa.sql
   let encf = opts.encfPrevio || null;
-  if (encf) {
-    tipoEcf = String(encf).slice(1, 3); // el número manda: mismo tipo del primer intento
-  } else {
+  if (encf) tipoEcf = String(encf).slice(1, 3); // el número manda: mismo tipo del primer intento
+
+  // (11/12/2026) En producción la FechaVencimientoSecuencia es la del RANGO
+  // de ese tipo (la de su autorización), no una general de la empresa. Sin
+  // fecha o vencida, se frena ANTES de tomar el número. La fecha usada se
+  // guarda con el número (alAsignar) y el reintento usa esa misma.
+  const fechaPorRango = ambiente === "Produccion" && llevaVencimientoSecuencia(tipoEcf);
+  let fechaRango = null;
+  let rangoAntes = null;
+  if (fechaPorRango) {
+    const leido = await vencimientoDelRango(supabase, factura.tenant_id, tipoEcf);
+    const sinColumna = !!leido?.sinColumna; // base sin la columna todavía: queda la fecha de la empresa
+    rangoAntes = sinColumna ? null : leido;
+    if (!encf && !sinColumna) {
+      if (!rangoAntes) {
+        throw new Error(
+          `No hay rango E${tipoEcf} de producción cargado. Cárgalo (con su fecha de vencimiento) en Configuración → DGII → Secuencias e-NCF. No se gastó ningún número.`,
+        );
+      }
+      if (!rangoAntes.fecha) {
+        throw new Error(
+          `Falta la fecha de vencimiento del rango E${tipoEcf}. Ponla en Configuración → DGII → Secuencias e-NCF (columna «Vence»), ` +
+          "tal como sale en la autorización de la DGII. No se gastó ningún número.",
+        );
+      }
+      if (rangoAntes.vencida) {
+        throw new Error(
+          `El rango E${tipoEcf} venció el ${rangoAntes.fecha}. Pide uno nuevo en la Oficina Virtual de la DGII y cárgalo con su fecha. No se gastó ningún número.`,
+        );
+      }
+    } else if (encf) {
+      // Reintento: si el número es del rango cargado, su fecha de AHORA (por
+      // si se corrigió con el lápiz); si ya se cargó otro, la que se le dio.
+      const n = Number(String(encf).slice(3));
+      fechaRango = rangoAntes?.fecha && n >= rangoAntes.desde ? rangoAntes.fecha : (opts.fechaVencPrevia || null);
+    }
+  }
+
+  if (!encf) {
     // (14/10/2026) La DGII rechaza el E32 de RD$250,000 o más sin comprador
     // identificado (código 1381, "RNCComprador ... es obligatorio") y el número
     // queda gastado: D Mario FT-6, E320000000002, RD$514,999. Se frena ANTES
@@ -1018,7 +1109,14 @@ async function dgiiDirectoEmitirFactura(supabase, config, factura, detalles, cli
       );
     }
     encf = nuevo;
-    await opts.alAsignar?.({ encf });
+    if (fechaPorRango && rangoAntes) {
+      // Se relee: pudo cargarse un rango nuevo entre la lectura y el número.
+      const n = Number(String(encf).slice(3));
+      const ahora = await vencimientoDelRango(supabase, factura.tenant_id, tipoEcf).catch(() => null);
+      if (ahora?.fecha && n >= ahora.desde) fechaRango = ahora.fecha;
+      else if (n >= rangoAntes.desde) fechaRango = rangoAntes.fecha;
+    }
+    await opts.alAsignar?.({ encf, fecha_vencimiento: fechaRango });
   }
 
   // 2-3. Cargar .p12; XML: el MISMO del intento anterior si quedó guardado
@@ -1034,7 +1132,8 @@ async function dgiiDirectoEmitirFactura(supabase, config, factura, detalles, cli
     }
   }
   if (!xmlFirmado) {
-    const input = facturaToEcfInput(factura, detalles, cliente, config, encf);
+    const configXml = fechaRango ? { ...config, fecha_vencimiento_secuencia: fechaRango } : config;
+    const input = facturaToEcfInput(factura, detalles, cliente, configXml, encf);
     const xmlSinFirmar = buildEcfXml(input.tipo_ecf, input);
     const firmado = await signEcfXml(xmlSinFirmar, cert, privateKey);
     xmlFirmado = firmado.xmlFirmado; digestValue = firmado.digestValue; signatureValue = firmado.signatureValue;
@@ -1269,6 +1368,7 @@ async function emitirFacturaFiscal(supabase, tenantId, factura_id, callerUserId,
   const alAsignar = async (info) => {
     const rp = { ...(docFiscal.request_payload || {}), encf_asignado: info.encf };
     if (info.xml_path) rp.xml_path_asignado = info.xml_path;
+    if (info.fecha_vencimiento) rp.fecha_vencimiento_asignada = info.fecha_vencimiento;
     docFiscal.request_payload = rp;
     const { error: e } = await supabase.from("documentos_fiscales")
       .update({ request_payload: rp, updated_at: new Date().toISOString() })
@@ -1281,7 +1381,10 @@ async function emitirFacturaFiscal(supabase, tenantId, factura_id, callerUserId,
     const configEmisor = await resolveEmisorConfig(supabase, tenantId, integ.config);
     const resultado = await adaptador.emitirFactura(
       supabase, configEmisor, factura, detalles, cliente,
-      { encfPrevio: asignadoAntes, xmlPathPrevio: xmlAntes, alAsignar },
+      {
+        encfPrevio: asignadoAntes, xmlPathPrevio: xmlAntes, alAsignar,
+        fechaVencPrevia: docFiscal.request_payload?.fecha_vencimiento_asignada || null,
+      },
     );
 
     // 8. Actualizar como emitido
@@ -1632,7 +1735,10 @@ Deno.serve(async (req) => {
         provincia: provincia || integ.config?.provincia || null,
         ambiente: ambiente || integ.config?.ambiente || "TesteCF",
         callback_url: callback_url || null,
-        fecha_vencimiento_secuencia: normalizeDgiiDate(fecha_vencimiento_secuencia),
+        // (11/12/2026) En producción la pantalla no la manda (va por rango): se conserva.
+        fecha_vencimiento_secuencia: fecha_vencimiento_secuencia === undefined
+          ? (integ.config?.fecha_vencimiento_secuencia || null)
+          : normalizeDgiiDate(fecha_vencimiento_secuencia),
       };
 
       // El ambiente decide el modo; a Producción solo si cumple todo.
@@ -3116,7 +3222,11 @@ Deno.serve(async (req) => {
           estado: "procesando",
           // El número nuevo de un intento fallido se reusa, pero el XML se
           // vuelve a armar: si el fallo fue de contenido, ya está corregido.
-          request_payload: { ...traza, ...(nuevoPrevio ? { encf_asignado: nuevoPrevio } : {}) },
+          request_payload: {
+            ...traza,
+            ...(nuevoPrevio ? { encf_asignado: nuevoPrevio } : {}),
+            ...(nuevoPrevio && rp.fecha_vencimiento_asignada ? { fecha_vencimiento_asignada: rp.fecha_vencimiento_asignada } : {}),
+          },
           updated_at: new Date().toISOString(),
         })
         .eq("id", doc.id).eq("estado_dgii", "rechazado")

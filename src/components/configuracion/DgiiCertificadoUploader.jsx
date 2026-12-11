@@ -51,46 +51,16 @@ function normalizarVencimiento(v) {
 }
 
 // null si se puede guardar; si no, el motivo para el toast.
+// (11/12/2026) En producción la fecha va con cada rango (Secuencias e-NCF):
+// esta general solo se usa en pruebas y certificación, y ya no se revisa ahí.
 function problemaVencimiento(v, ambiente) {
+  if (ambiente === 'Produccion') return null;
   const n = normalizarVencimiento(v);
   if (n === null) return 'La fecha de vencimiento de las secuencias no es válida. Escríbela como 31-12-2027.';
-  if (n === '') return ambiente === 'Produccion' ? 'En producción hace falta la fecha de vencimiento de las secuencias (la de la Oficina Virtual).' : null;
+  if (n === '') return null;
   const [d, m, a] = n.split('-').map(Number);
   if (new Date(a, m - 1, d, 23, 59, 59).getTime() < Date.now()) return `Esa fecha (${n}) ya pasó: las secuencias estarían vencidas. Revisa el año.`;
   return null;
-}
-
-// (26/11/2026) Lo normal: la DGII autoriza las secuencias hasta el 31 de
-// diciembre del AÑO SIGUIENTE a la autorización. Dos empresas escribieron mal
-// el año (BRIMAR 2028, Oscar Aristy 2026) y su primera factura salió
-// rechazada (145 "Fecha de vencimiento de secuencia inválida"). No se bloquea
-// (la DGII podría dar otra): se propone y se avisa si no coincide.
-// anioCarga = año de la primera carga de secuencias de producción (la fecha de
-// carga no cambia al cargar un rango nuevo, así que solo sirve de piso).
-// Vale cualquier 31 de diciembre entre anioCarga+1 y el año que viene: una
-// renovación (autorizada este año) vence el 31-12 del año que viene.
-function revisarVencimiento(fecha, anioCarga) {
-  const hoy = new Date().getFullYear();
-  const desde = Math.min(Number(anioCarga) + 1, hoy + 1);
-  const hasta = hoy + 1;
-  // Sugerencia: nunca una fecha que ya pasó.
-  const sugerida = `31-12-${Number(anioCarga) + 1 <= hoy ? hoy + 1 : desde}`;
-  if (!fecha) return { sugerida, raro: false };
-  const [d, m, a] = fecha.split('-').map(Number);
-  const raro = !(d === 31 && m === 12 && a >= desde && a <= hasta);
-  return { sugerida, raro, desde, hasta };
-}
-
-// (21/11/2026) Días que faltan para el vencimiento (negativo = ya venció);
-// null si la fecha no es válida. La fecha NO se cambia sola: es la de la
-// autorización de la DGII. Lo que se hace es avisar a tiempo.
-function diasParaVencer(v) {
-  const n = normalizarVencimiento(v);
-  if (!n) return null;
-  const [d, m, a] = n.split('-').map(Number);
-  const hoy = new Date();
-  const hoyUTC = Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-  return Math.round((Date.UTC(a, m - 1, d) - hoyUTC) / 86400000);
 }
 
 const AMBIENTES = [
@@ -133,28 +103,6 @@ const DgiiCertificadoUploader = ({ onGuardado } = {}) => {
   const [ambiente, setAmbiente] = useState('CerteCF');
   const [callbackUrl, setCallbackUrl] = useState('');
   const [fechaVencimientoSecuencia, setFechaVencimientoSecuencia] = useState('');
-  // Año de la PRIMERA carga de secuencias de producción (piso de la regla);
-  // sin secuencias, el año en curso. Hasta leerlo no se avisa nada.
-  const [anioCarga, setAnioCarga] = useState(null);
-  useEffect(() => {
-    let vivo = true;
-    supabase.from('ecf_secuencias').select('created_at').eq('ambiente', 'Produccion')
-      .order('created_at', { ascending: true }).limit(1)
-      .then(({ data, error }) => {
-        if (!vivo) return;
-        if (error) { console.warn('[dgii] no se leyeron las secuencias para revisar el vencimiento:', error.message); return; }
-        setAnioCarga(data?.[0]?.created_at ? new Date(data[0].created_at).getFullYear() : new Date().getFullYear());
-      });
-    return () => { vivo = false; };
-  }, []);
-  const vencEscrito = normalizarVencimiento(fechaVencimientoSecuencia);
-  const revisionVenc = anioCarga == null ? null : revisarVencimiento(vencEscrito || '', anioCarga);
-  const vencNormal = revisionVenc?.sugerida;
-  const vencRaro = ambiente === 'Produccion' && !!vencEscrito && !!revisionVenc?.raro;
-  // Antes de guardar: si no es una fecha normal, que lo confirme.
-  const confirmarVencimiento = () => !vencRaro || window.confirm(
-    `El vencimiento escrito es ${vencEscrito}, y lo normal es el 31 de diciembre del año siguiente a la autorización (aquí, ${vencNormal}).\n\n` +
-    'Si no es exactamente la «Fecha Vencimiento» de tu solicitud aprobada en la Oficina Virtual, la DGII rechaza las facturas.\n\n¿Guardar igual?');
   const fileInputRef = useRef(null);
   const rncCargadoRef = useRef('');   // el RNC como se cargó (solo se revisa si cambia)
 
@@ -548,7 +496,6 @@ const DgiiCertificadoUploader = ({ onGuardado } = {}) => {
       toast({ title: 'Falta contrasena', description: 'Ingresa la contrasena del certificado .p12.', variant: 'destructive' });
       return;
     }
-    if (!confirmarVencimiento()) return;
 
     setSaving(true);
     try {
@@ -578,7 +525,8 @@ const DgiiCertificadoUploader = ({ onGuardado } = {}) => {
           provincia,
           ambiente,
           callback_url: callbackUrl,
-          fecha_vencimiento_secuencia: normalizarVencimiento(fechaVencimientoSecuencia),
+          // En producción va por rango: no se manda y se conserva la guardada.
+          fecha_vencimiento_secuencia: ambiente === 'Produccion' ? undefined : normalizarVencimiento(fechaVencimientoSecuencia),
           certificado_password: password,
           storage_path: storagePath,
         },
@@ -642,7 +590,6 @@ const DgiiCertificadoUploader = ({ onGuardado } = {}) => {
         return;
       }
     }
-    if (!confirmarVencimiento()) return;
     setSaving(true);
     try {
       const { data, error } = await supabase.functions.invoke('emitir-fiscal', {
@@ -655,7 +602,8 @@ const DgiiCertificadoUploader = ({ onGuardado } = {}) => {
           provincia,
           ambiente,
           callback_url: callbackUrl,
-          fecha_vencimiento_secuencia: normalizarVencimiento(fechaVencimientoSecuencia),
+          // En producción va por rango: no se manda y se conserva la guardada.
+          fecha_vencimiento_secuencia: ambiente === 'Produccion' ? undefined : normalizarVencimiento(fechaVencimientoSecuencia),
         },
       });
       if (error) throw error;
@@ -766,39 +714,24 @@ const DgiiCertificadoUploader = ({ onGuardado } = {}) => {
         </div>
         <div className="space-y-1.5">
           <Label className="text-[11px] font-bold text-gray-700 uppercase">Vencimiento secuencia e-CF</Label>
-          <Input value={fechaVencimientoSecuencia} onChange={(e) => setFechaVencimientoSecuencia(e.target.value)} placeholder="DD-MM-AAAA" />
-          {/* (31/10/2026) Antes había un aviso fijo de la certificación ("DGII marca
-              31-12-2028") que contradecía la fecha real de las secuencias. */}
-          <p className="text-[10px] text-gray-500">
-            La fecha de vencimiento de tus secuencias autorizadas: sale en la Oficina Virtual, en cada solicitud aprobada («Fecha Vencimiento»).
-            Va dentro de los e-CF (todos menos E32) y tiene que ser exactamente esa. No es el vencimiento del certificado.
-          </p>
-          {problemaVencimiento(fechaVencimientoSecuencia, ambiente) && (
-            <p className="text-[10px] text-red-600 font-semibold">
-              {problemaVencimiento(fechaVencimientoSecuencia, ambiente)} Así no se puede guardar.
+          {ambiente === 'Produccion' ? (
+            <p className="rounded border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] text-blue-900">
+              En producción la fecha de vencimiento va con <b>cada rango</b>, más abajo en «Secuencias e-NCF autorizadas» (columna «Vence»).
+              Se pone al cargar el rango, tal como sale en su autorización de la DGII.
             </p>
-          )}
-          {ambiente === 'Produccion' && vencNormal && (vencRaro || !vencEscrito) && (
-            <div className={`rounded border px-2 py-1 text-[11px] ${vencRaro ? 'border-amber-300 bg-amber-50 text-amber-800 font-bold' : 'border-blue-200 bg-blue-50 text-blue-800'}`}>
-              {vencRaro
-                ? <>Ojo con esa fecha: la DGII da las secuencias hasta el 31 de diciembre del año siguiente a la autorización (lo normal aquí: <b>{vencNormal}</b>). Revisa que sea exactamente la de la Oficina Virtual o las facturas salen rechazadas.</>
-                : <>Lo normal es <b>{vencNormal}</b> (31 de diciembre del año siguiente a la autorización).</>}
-              {' '}
-              <button type="button" className="underline" onClick={() => setFechaVencimientoSecuencia(vencNormal)}>Usar {vencNormal}</button>
-            </div>
-          )}
-          {(() => {
-            // Con la fecha GUARDADA y solo en producción (no con lo que se está escribiendo).
-            if (info?.ambiente !== 'Produccion') return null;
-            const dias = diasParaVencer(info?.fecha_vencimiento_secuencia);
-            if (dias === null || dias < 0 || dias > 45) return null;
-            return (
-              <p className="rounded border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800">
-                {dias === 0 ? 'Tus secuencias vencen HOY.' : `Tus secuencias vencen en ${dias} día${dias === 1 ? '' : 's'}.`}{' '}
-                Pide las nuevas en la Oficina Virtual (Solicitudes → Comprobantes Fiscales); cuando las aprueben, cárgalas aquí y cambia esta fecha por la «Fecha Vencimiento» nueva.
+          ) : (
+            <>
+              <Input value={fechaVencimientoSecuencia} onChange={(e) => setFechaVencimientoSecuencia(e.target.value)} placeholder="DD-MM-AAAA" />
+              <p className="text-[10px] text-gray-500">
+                Solo para las pruebas y la certificación. En producción cada rango lleva la suya.
               </p>
-            );
-          })()}
+              {problemaVencimiento(fechaVencimientoSecuencia, ambiente) && (
+                <p className="text-[10px] text-red-600 font-semibold">
+                  {problemaVencimiento(fechaVencimientoSecuencia, ambiente)} Así no se puede guardar.
+                </p>
+              )}
+            </>
+          )}
         </div>
       </div>
 

@@ -304,11 +304,11 @@
     "src/components/compras/SuplidorVirtualMenu.jsx": "a99bc9d7b867d4a6",
     "src/components/configuracion/DgiiAprobacionComercialRunner.jsx": "b73f21888e93614d",
     "src/components/configuracion/DgiiCertificacionRunner.jsx": "ad60fe3cddd203e7",
-    "src/components/configuracion/DgiiCertificadoUploader.jsx": "fe782541857596b4",
+    "src/components/configuracion/DgiiCertificadoUploader.jsx": "a1f504b9b0a9d061",
     "src/components/configuracion/DgiiGuiaPostulacion.jsx": "112fe014b85bcdf1",
     "src/components/configuracion/DgiiRecepcionRunner.jsx": "1d70110142f92c7e",
     "src/components/configuracion/DgiiRepresentacionImpresaRunner.jsx": "ed869911f50ec140",
-    "src/components/configuracion/DgiiSecuenciasEcf.jsx": "6c1cd4a119298802",
+    "src/components/configuracion/DgiiSecuenciasEcf.jsx": "d5484a0897e31555",
     "src/components/configuracion/DgiiSimulacionRunner.jsx": "d00cb0b02e42771b",
     "src/components/configuracion/IntegracionFiscalSettings.jsx": "4527b64ef8650eb3",
     "src/components/dashboard/FinancialAlert.jsx": "94f13ee0e3bbaa79",
@@ -396,14 +396,14 @@
     "supabase/functions/emitir-fiscal/dgii_municipios.ts": "05e84e0c74dc6806",
     "supabase/functions/emitir-fiscal/dgii_rfce_produccion.ts": "b237ba185ea7fe97",
     "supabase/functions/emitir-fiscal/dgii_signer.ts": "3ab01a57d8c1f932",
-    "supabase/functions/emitir-fiscal/dgii_xml_builder.ts": "3ce87e291d537075",
+    "supabase/functions/emitir-fiscal/dgii_xml_builder.ts": "0f2c499745090923",
     "supabase/functions/emitir-fiscal/import_map.json": "3d5861c491100d4a",
-    "supabase/functions/emitir-fiscal/index.ts": "c336ece47e41ac73",
+    "supabase/functions/emitir-fiscal/index.ts": "44682e70ba36fb14",
     "supabase/functions/motoflow-compras-advisor/deno.json": "614da5cfe2cb7462",
     "supabase/functions/motoflow-compras-advisor/index.ts": "e873b25160eded59",
     "supabase/functions/motoflow-compras-advisor/llm.ts": "14e79def6083d158",
     "sql/ecf_secuencia_sin_solape.sql": "58f848af08a0ad40",
-    "src/lib/ecfSecuencias.js": "9ec1d87a0b1c86d0",
+    "src/lib/ecfSecuencias.js": "b9f0108b1ff73989",
     "sql/recibo_transferencia_sale_de_la_caja.sql": "2aca331a0ff3f3ca",
     "sql/recibo_ingreso_amarrado_a_su_pago.sql": "c21d72cd18213fd9",
     "sql/gestion_cobro_interes_atrasado.sql": "1dd6d0352614624f",
@@ -527,16 +527,10 @@
     "sql/motoprestamos_precios_usadas_2026_12_09.sql": "52f429ed3482346b",
     "sql/teruel_ps24_como_recibo_2026_12_11.sql": "4b68f1dc8a1dc23b",
     "sql/ventas_de_la_hermana_contado.sql": "d2a5d4756ae7dea1",
-    "sql/ventas_de_la_hermana_contado_dias.sql": "b065cd14edc38536"
+    "sql/ventas_de_la_hermana_contado_dias.sql": "b065cd14edc38536",
+    "sql/ecf_secuencia_vencimiento_por_rango.sql": "2f8c773b70254f1e"
   },
   "historial": [
-    {
-      "fecha": "2026-11-21",
-      "nota": "code-review high (encabezado de Compras en dos cajas): corregidos — Detalles más ancho entre 1024-1535 px, Suplidor primero en el Tab (a la derecha en pantalla), F3 del suplidor ya no abre también la búsqueda de productos, sin id interno como nombre, puntos suspensivos en dirección y listas, selector de retención único. Medido: 130 px de alto a 1024 y 1600.",
-      "archivos": [
-        "src/components/compras/CompraHeader.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-21",
       "nota": "code-review high: ProductSearchModal títulos fijos — corregido: fila elegida con flechas tapada por el encabezado (scroll-pt-12) y separador del encabezado (border-separate + inset shadow); preexistentes sin tocar: Table de ui rompe sticky en otras pantallas y div dentro de tr en fila de empresa vieja",
@@ -1025,6 +1019,18 @@
       "archivos": [
         "src/components/ventas/LineasServicios.jsx",
         "src/hooks/useVentas.js"
+      ]
+    },
+    {
+      "fecha": "2026-12-11",
+      "nota": "code-review high (3 rondas): vencimiento por rango e-NCF; hallazgos arreglados (fecha del rango del número, reintento/reemisión, columna faltante, aviso diario por rango, año actual raro, backfill solo producción)",
+      "archivos": [
+        "sql/ecf_secuencia_vencimiento_por_rango.sql",
+        "src/components/configuracion/DgiiCertificadoUploader.jsx",
+        "src/components/configuracion/DgiiSecuenciasEcf.jsx",
+        "src/lib/ecfSecuencias.js",
+        "supabase/functions/emitir-fiscal/dgii_xml_builder.ts",
+        "supabase/functions/emitir-fiscal/index.ts"
       ]
     }
   ]
