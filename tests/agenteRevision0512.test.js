@@ -88,7 +88,7 @@ describe('agotadoSinOtrosModelos', () => {
 
 describe('sinRelleno: "lo tengo, pero no lo encontré"', () => {
   it('cabezal de la Super Cup', () => {
-    expect(sinRelleno('Buenos días, tengo el cabezal 140 para la Super Cup, pero no lo encontré en la búsqueda.', 'Cuanto cuesta el cabezal 140 para super cup', BUSCO))
+    expect(sinRelleno('Buenos días, tengo el cabezal 140 para la Super Cup, pero no lo encontré en la búsqueda.', 'Cuanto cuesta el cabezal 140 para super cup', [{ ...BUSCO[0], argumentos: { texto: 'cabezal super cup' } }]))
       .toBe('Ahora no tengo cabezal para la Super Cup. ¿Te lo consigo?');
   });
   it('sin buscar no se dice que no hay', () => {

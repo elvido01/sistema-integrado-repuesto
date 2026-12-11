@@ -32,7 +32,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { promoDeLaPregunta, promoEnRespuesta, promosNombradas } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, respuestaEnvio, respuestaUbicacion, agotadoSinOtrosModelos, sinCentavos, dosPorPieza, faltaModelo, faltaPieza, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, respuestaEnvio, respuestaUbicacion, agotadoSinOtrosModelos, sinCentavos, dosPorPieza, faltaModelo, faltaPieza, piezaGenerica, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
@@ -218,7 +218,9 @@ Deno.serve(async (req: Request) => {
     // (05/12/2026) "Sobre las manecillas con los gachos": el GANCHO está en promoción. Si nombra
     // una pieza en promoción no se le pregunta la moto: se le da la promoción.
     const nombraPromo = promosNombradas({ promos: ctx.promociones, texto: ctx.pregunta }).length > 0;
-    const pideDato = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !yaPregunto && !nombraPromo ? (faltaModelo(ctx.pregunta, contexto) || faltaPieza(ctx.pregunta)) : null;
+    const pideDato = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !yaPregunto && !nombraPromo ? (faltaModelo(ctx.pregunta, contexto) || faltaPieza(ctx.pregunta)
+      // (11/12/2026) «una cosa de ese motor», «un repuesto para mi moto»: cuál pieza, sin precios.
+      || piezaGenerica(ctx.pregunta, contexto, ctx.tienda?.nombre || ctx.empresa || '')) : null;
     // (03/12/2026) Solo saluda, o dice que no a lo ofrecido: lo contesta el código. Con
     // "Hola buenas" la IA le mandó sensores de Platina sacados de lo que recordaba.
     const fija = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !pideDato ? (respuestaFija(ctx.pregunta, ctx.ultimo_nuestro) || respuestaHorario(ctx.pregunta, ctx.tienda?.crm_agente_info)

@@ -27,5 +27,19 @@ export async function fetchOpenAI(ruta: string, funcion: string, init: RequestIn
       console.warn(`[gateway] ${funcion} caído: ${(e as Error)?.message}; se reintenta directo`);
     }
   }
-  return fetch(`${DIRECTO}/${camino}`, init);
+  // (11/12/2026) 05-06/12: siete «no se pudo revisar (OpenAI 429)» seguidos; el cliente se
+  // quedaba sin respuesta con una respuesta buena lista. Directo, hasta tres intentos con
+  // espera (la que pida OpenAI en retry-after, máximo 6 s; si no, 1.5 s y 4 s).
+  const ESPERAS = [1500, 4000];
+  let r = await fetch(`${DIRECTO}/${camino}`, init);
+  for (const espera of ESPERAS) {
+    if (r.status !== 429 && r.status < 500) return r;
+    const pide = Number(r.headers.get('retry-after'));
+    const ms = Number.isFinite(pide) && pide > 0 ? Math.min(pide * 1000, 6000) : espera;
+    console.warn(`[openai] ${funcion} HTTP ${r.status}: se reintenta en ${ms} ms`);
+    await r.body?.cancel().catch(() => {});
+    await new Promise((ok) => setTimeout(ok, ms));
+    r = await fetch(`${DIRECTO}/${camino}`, init);
+  }
+  return r;
 }

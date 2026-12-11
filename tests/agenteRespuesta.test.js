@@ -275,7 +275,9 @@ describe('fotos', () => {
 });
 
 describe('revisión 02/12: sin relleno, pregunta antes de buscar, sin charla', () => {
-  const busco = [{ herramienta: 'buscar_piezas', argumentos: { texto: 'gomas honda lead 100' }, piezas: [{ descripcion: 'CORREA HONDA LED 100' }] }];
+  // (11/12/2026) Cada caso con la búsqueda de SU pieza: «no la tengo» solo si la buscó.
+  const busco = ['gomas honda lead 100', 'kit plastico adress', 'bateria platina 100', 'banda freno', 'careta platina 125', 'filtro']
+    .map((texto) => ({ herramienta: 'buscar_piezas', argumentos: { texto }, piezas: [{ descripcion: 'CORREA HONDA LED 100' }] }));
   it('pide el modelo o la medida', () => {
     expect(faltaModelo('🎤 Hey hermano, envíame una cotización de una batería para el motor mío')).toContain('¿De qué moto es?');
     expect(faltaModelo('una batería para la platina 125')).toBe(null);
