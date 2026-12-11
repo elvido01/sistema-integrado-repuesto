@@ -526,21 +526,10 @@
     "sql/motoprestamos_precio_tucan_2026_12_09.sql": "89307e408c63aecf",
     "sql/motoprestamos_precios_usadas_2026_12_09.sql": "52f429ed3482346b",
     "sql/teruel_ps24_como_recibo_2026_12_11.sql": "4b68f1dc8a1dc23b",
-    "sql/ventas_de_la_hermana_contado.sql": "d2a5d4756ae7dea1"
+    "sql/ventas_de_la_hermana_contado.sql": "d2a5d4756ae7dea1",
+    "sql/ventas_de_la_hermana_contado_dias.sql": "b065cd14edc38536"
   },
   "historial": [
-    {
-      "fecha": "2026-11-20",
-      "nota": "code-review high (descripción propia del préstamo en Recibo de Pago): corregidos — ticket busca la descripción si aún no llegó, Nota de Crédito también la muestra, reimpresión con 'Financiamiento' por defecto, doble Enter, escHtml y helper compartido (useDescripcionesPrestamos/descripcionPropia). Columna ya en prod antes del deploy. Aceptado a propósito: no se toca get_prestamos_cliente (versión canónica de la mora).",
-      "archivos": [
-        "sql/prestamo_descripcion.sql",
-        "src/components/financiera/EditarDescripcionPrestamo.jsx",
-        "src/components/financiera/NuevoPrestamoModal.jsx",
-        "src/pages/FinancieraPrestamosPage.jsx",
-        "src/pages/NotaCreditoFinancieraPage.jsx",
-        "src/pages/ReciboPagoFinancieraPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-21",
       "nota": "code-review high (rediseño compacto de Compras + modo oscuro global): corregidos — bordes oscuros más claros que la tarjeta, regla de cajas de texto con peso cero (los avisos ámbar y dark: ganan), quitado color:inherit en transparentes, '(F3)' fuera del texto del suplidor, altura de la tabla MEDIDA (ResizeObserver) y probada a 1100x800/1600x900/1920x1050 sin desborde, readonly del suplidor no se apaga, generador con rutas absolutas. Solo diseño: mismos campos, ids y marcas de la guía; quitadas 2 listas de retención de adorno que no se guardaban.",
@@ -1031,6 +1020,13 @@
       "archivos": [
         "sql/teruel_ps24_como_recibo_2026_12_11.sql",
         "sql/ventas_de_la_hermana_contado.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-11",
+      "nota": "code-review high: 1 importante (hermana de otra empresa tras cambio) + 4 menores; todos aplicados",
+      "archivos": [
+        "sql/ventas_de_la_hermana_contado_dias.sql"
       ]
     }
   ]
