@@ -1,0 +1,518 @@
+// =====================================================================
+// Videos IA — Mis motocicletas (12/12/2026)
+// ---------------------------------------------------------------------
+// Ficha de la moto, sus fotos por vista y, en cada foto, las piezas marcadas
+// (EditorZonas) con los artículos REALES del inventario vinculados a cada
+// una. Nada se vincula solo: las sugerencias (por código del prototipo o por
+// compatibilidad del catálogo) se confirman una por una.
+// Escribe solo en las tablas videos_ia_* (RLS por empresa). No toca
+// productos, precios ni existencias.
+// =====================================================================
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { supabase } from '@/lib/customSupabaseClient';
+import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { useToast } from '@/components/ui/use-toast';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Bike, Copy, ImagePlus, Link2, Loader2, Plus, RefreshCw, Save, Search, Sparkles, Unlink, Upload } from 'lucide-react';
+import { VISTAS, normalizarPunto } from '@/lib/videosIA';
+import PRUSS from '@/lib/videosIAPruss.json';
+import { EditorZonas, ListaZonas } from './EditorZonas';
+
+const BUCKET = 'ai-marketing';
+const rd = (n) => `RD$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+
+/** Medidas reales de una imagen (las coordenadas son relativas a ellas). */
+const medidas = (src) => new Promise((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => resolve({ ancho: img.naturalWidth, alto: img.naturalHeight });
+  img.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+  img.src = src;
+});
+
+async function subirFoto(tenantId, motoId, vista, archivo) {
+  if (!/^image\/(png|jpe?g|webp)$/.test(archivo.type)) throw new Error('Solo PNG, JPG o WEBP.');
+  if (archivo.size > 12 * 1024 * 1024) throw new Error('La foto pasa de 12 MB.');
+  const url = URL.createObjectURL(archivo);
+  try {
+    const { ancho, alto } = await medidas(url);
+    const ext = archivo.type === 'image/png' ? 'png' : archivo.type === 'image/webp' ? 'webp' : 'jpg';
+    const ruta = `videos-ia/${tenantId}/motos/${motoId}/${vista}-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from(BUCKET).upload(ruta, archivo, { contentType: archivo.type, upsert: false });
+    if (error) throw new Error(error.message);
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(ruta);
+    return { url: data.publicUrl, ancho, alto };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// ── Buscar artículos reales para una zona ────────────────────────────
+function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular }) {
+  const [q, setQ] = useState('');
+  const [compatibles, setCompatibles] = useState(!!moto?.modelo_id);
+  const [lista, setLista] = useState([]);
+  const [cargando, setCargando] = useState(false);
+
+  const buscar = useCallback(async () => {
+    setCargando(true);
+    try {
+      if (compatibles && moto?.modelo_id) {
+        let c = supabase.from('productos').select('id,codigo,referencia,descripcion,precio,imagen_url,activo')
+          .contains('modelos_ids', [moto.modelo_id]).eq('activo', true).order('descripcion').limit(40);
+        const t = q.trim();
+        if (t) c = c.or(`codigo.ilike.%${t}%,referencia.ilike.%${t}%,descripcion.ilike.%${t}%`);
+        const { data, error } = await c;
+        if (error) throw error;
+        const conStock = await Promise.all((data || []).map(async (p) => {
+          const { data: s } = await supabase.rpc('get_stock_actual', { producto_uuid: p.id });
+          return { ...p, existencia: Number(s || 0), compatible: true };
+        }));
+        setLista(conStock);
+      } else {
+        if (q.trim().length < 2) { setLista([]); return; }
+        const { data, error } = await supabase.rpc('get_productos_paginados', {
+          p_limit: 30, p_offset: 0, p_search_term: q.trim(), p_marca_filter: null, p_modelo_filter: null, p_include_zero_stock: true,
+        });
+        if (error) throw error;
+        setLista((data || []).map((p) => ({ ...p, existencia: Number(p.existencia || 0), compatible: false })));
+      }
+    } finally {
+      setCargando(false);
+    }
+  }, [q, compatibles, moto?.modelo_id]);
+
+  useEffect(() => { if (compatibles) buscar(); }, [compatibles]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fila = (p, sugerido = false) => {
+    const ya = yaVinculados.has(p.id);
+    return (
+      <div key={p.id} className={`flex items-center gap-2 rounded border p-1.5 text-[11px] ${sugerido ? 'border-amber-300 bg-amber-50' : 'bg-white'}`}>
+        {p.imagen_url ? <img src={p.imagen_url} alt="" className="h-9 w-9 shrink-0 rounded object-contain" /> : <div className="h-9 w-9 shrink-0 rounded bg-slate-100 text-center text-[9px] leading-9 text-slate-400">sin foto</div>}
+        <div className="min-w-0 flex-1">
+          <div className="truncate font-semibold">{p.descripcion}</div>
+          <div className="text-slate-500">
+            {p.codigo} · {rd(p.precio)} · <span className={p.existencia > 0 ? 'text-emerald-700' : 'font-semibold text-red-600'}>exist. {p.existencia}</span>
+            {p.compatible && <span className="ml-1 rounded bg-emerald-100 px-1 text-emerald-700">compatible</span>}
+          </div>
+        </div>
+        <Button size="sm" variant={ya ? 'ghost' : 'outline'} className="h-6 px-2 text-[10px]" disabled={ya} onClick={() => onVincular(p)}>
+          {ya ? 'vinculado' : <><Link2 className="mr-1 h-3 w-3" />Vincular</>}
+        </Button>
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-1.5">
+      {sugeridos?.length > 0 && (
+        <div className="space-y-1">
+          <div className="text-[11px] font-semibold text-amber-700">Sugeridos (confírmalos tú: no se vinculan solos)</div>
+          {sugeridos.map((p) => fila(p, true))}
+        </div>
+      )}
+      <div className="flex gap-1">
+        <input className="h-7 min-w-0 flex-1 rounded border px-2 text-xs" placeholder="Código, referencia o descripción"
+          value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') buscar(); }} />
+        <Button size="sm" variant="outline" className="h-7 px-2" onClick={buscar} disabled={cargando}>
+          {cargando ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+        </Button>
+      </div>
+      {moto?.modelo_id ? (
+        <label className="flex items-center gap-1 text-[11px] text-slate-600">
+          <input type="checkbox" checked={compatibles} onChange={(e) => setCompatibles(e.target.checked)} />
+          Solo los que el catálogo dice que sirven para {moto.marca} {moto.modelo}
+        </label>
+      ) : (
+        <p className="text-[11px] text-amber-700">Esta moto no está atada a un modelo del catálogo: no hay compatibilidad confirmada. Vincula a mano.</p>
+      )}
+      <div className="max-h-64 space-y-1 overflow-y-auto">
+        {lista.map((p) => fila(p))}
+        {!cargando && !lista.length && <p className="text-[11px] text-slate-400">Busca un artículo para vincularlo a esta pieza.</p>}
+      </div>
+    </div>
+  );
+}
+
+// ── El editor de una foto: zonas + artículos ─────────────────────────
+function EditorFoto({ moto, foto, onVolver }) {
+  const { toast } = useToast();
+  const [zonas, setZonas] = useState([]);
+  const [originales, setOriginales] = useState([]);
+  const [sel, setSel] = useState(0);
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [sugeridos, setSugeridos] = useState({});
+  const [sucio, setSucio] = useState(false);
+
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    const { data, error } = await supabase.from('videos_ia_zonas')
+      .select('id,nombre,poligonos,punto,color,intensidad,orden,revisar,foto_version,videos_ia_zona_productos(producto_id,productos(id,codigo,descripcion,precio,imagen_url,activo))')
+      .eq('foto_id', foto.id).order('orden');
+    setCargando(false);
+    if (error) { toast({ variant: 'destructive', title: 'No se pudieron leer las piezas', description: error.message }); return; }
+    const z = (data || []).map((r) => ({
+      ...r, productos: (r.videos_ia_zona_productos || []).map((x) => x.productos).filter(Boolean),
+    }));
+    setZonas(z);
+    setOriginales(z);
+    setSel(0);
+    setSucio(false);
+  }, [foto.id, toast]);
+  useEffect(() => { cargar(); }, [cargar]);
+
+  // Sugerencias del prototipo (solo la Pruss): por código exacto, para confirmar.
+  useEffect(() => {
+    const esPruss = /loncin/i.test(moto.marca) && /pruss/i.test(moto.modelo);
+    if (!esPruss) return;
+    const codigos = Object.values(PRUSS.sugerencias).flat();
+    if (!codigos.length) return;
+    (async () => {
+      const { data } = await supabase.from('productos').select('id,codigo,descripcion,precio,imagen_url,activo').in('codigo', codigos).eq('activo', true).order('codigo');
+      const conStock = await Promise.all((data || []).map(async (p) => {
+        const { data: s } = await supabase.rpc('get_stock_actual', { producto_uuid: p.id });
+        return { ...p, existencia: Number(s || 0), compatible: true };
+      }));
+      const porNombre = {};
+      Object.entries(PRUSS.sugerencias).forEach(([nombre, cods]) => {
+        porNombre[nombre.toLowerCase()] = conStock.filter((p) => cods.includes(p.codigo));
+      });
+      setSugeridos(porNombre);
+    })();
+  }, [moto.marca, moto.modelo]);
+
+  const z = zonas[sel];
+  const vinculados = useMemo(() => new Set((z?.productos || []).map((p) => p.id)), [z]);
+  const sugeridosZona = (sugeridos[String(z?.nombre || '').toLowerCase()] || []).filter((p) => !vinculados.has(p.id));
+
+  const cambiar = (n) => { setZonas(n); setSucio(true); };
+  const vincular = (p) => {
+    const n = zonas.map((x, i) => (i === sel ? { ...x, productos: [...(x.productos || []), p] } : x));
+    cambiar(n);
+  };
+  const desvincular = (id) => {
+    const n = zonas.map((x, i) => (i === sel ? { ...x, productos: (x.productos || []).filter((p) => p.id !== id) } : x));
+    cambiar(n);
+  };
+
+  const guardar = async () => {
+    const malas = zonas.filter((x) => !String(x.nombre || '').trim());
+    if (malas.length) { toast({ variant: 'destructive', title: 'Cada pieza necesita nombre' }); return; }
+    const sinMarcar = zonas.filter((x) => !(x.poligonos || []).length);
+    if (sinMarcar.length) { toast({ variant: 'destructive', title: 'Hay piezas sin marcar', description: sinMarcar.map((x) => x.nombre).join(', ') }); return; }
+    setGuardando(true);
+    try {
+      const vivos = new Set(zonas.filter((x) => x.id).map((x) => x.id));
+      const borrar = originales.filter((o) => !vivos.has(o.id)).map((o) => o.id);
+      if (borrar.length) {
+        const { data, error } = await supabase.from('videos_ia_zonas').delete().in('id', borrar).select('id');
+        if (error) throw error;
+        if ((data || []).length !== borrar.length) throw new Error('No se pudieron borrar todas las piezas quitadas.');
+      }
+      const finales = [];
+      for (let i = 0; i < zonas.length; i += 1) {
+        const x = zonas[i];
+        const fila = { nombre: x.nombre.trim(), poligonos: x.poligonos, punto: x.punto, color: x.color || '#ff8314', intensidad: Number(x.intensidad ?? 1), orden: i };
+        let id = x.id;
+        if (id) {
+          const { data, error } = await supabase.from('videos_ia_zonas').update(fila).eq('id', id).select('id');
+          if (error) throw error;
+          if (!data?.length) throw new Error(`No se guardó «${x.nombre}» (¿la borraron en otra pantalla?).`);
+        } else {
+          const { data, error } = await supabase.from('videos_ia_zonas').insert({ ...fila, foto_id: foto.id, foto_version: foto.version }).select('id');
+          if (error) throw error;
+          id = data[0].id;
+        }
+        // Los artículos de la pieza: lo nuevo entra, lo quitado sale.
+        const antes = new Set((originales.find((o) => o.id === x.id)?.productos || []).map((p) => p.id));
+        const ahora = new Set((x.productos || []).map((p) => p.id));
+        const entra = [...ahora].filter((p) => !antes.has(p));
+        const sale = [...antes].filter((p) => !ahora.has(p));
+        if (entra.length) {
+          const { error } = await supabase.from('videos_ia_zona_productos').insert(entra.map((producto_id) => ({ zona_id: id, producto_id }))).select('zona_id');
+          if (error) throw error;
+        }
+        if (sale.length) {
+          const { error } = await supabase.from('videos_ia_zona_productos').delete().eq('zona_id', id).in('producto_id', sale).select('zona_id');
+          if (error) throw error;
+        }
+        finales.push(id);
+      }
+      toast({ title: 'Piezas guardadas', description: `${finales.length} pieza(s) en la foto ${VISTAS[foto.vista] || foto.vista}.` });
+      await cargar();
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No se guardó', description: e.message });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => { if (!sucio || window.confirm('Hay cambios sin guardar. ¿Salir igual?')) onVolver(); }}>
+          <ArrowLeft className="mr-1 h-3.5 w-3.5" />Volver
+        </Button>
+        <h3 className="text-sm font-bold text-slate-800">{moto.marca} {moto.modelo} · {VISTAS[foto.vista] || foto.vista} <span className="font-normal text-slate-400">(versión {foto.version})</span></h3>
+        <div className="ml-auto flex gap-2">
+          {sucio && <span className="self-center text-[11px] text-amber-600">cambios sin guardar</span>}
+          <Button size="sm" className="h-7 text-xs" onClick={guardar} disabled={guardando || cargando}>
+            {guardando ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1 h-3.5 w-3.5" />}Guardar piezas
+          </Button>
+        </div>
+      </div>
+      {zonas.some((x) => x.revisar) && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-800">
+          Cambió la foto: revisa que cada zona punteada siga encima de su pieza y pulsa «Guardar piezas». Hasta entonces no se usan en videos.
+        </div>
+      )}
+      {cargando ? <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Cargando…</div> : (
+        <div className="grid gap-3 lg:grid-cols-[1fr_340px]">
+          <EditorZonas foto={foto} zonas={zonas} onCambiar={cambiar} seleccion={sel} onSeleccion={setSel} />
+          <div className="space-y-3">
+            <ListaZonas zonas={zonas} seleccion={sel} onSeleccion={setSel} onCambiar={cambiar} />
+            {z && (
+              <div className="space-y-2 rounded-lg border bg-white p-2">
+                <div className="text-xs font-bold text-slate-700">Artículos de «{z.nombre}»</div>
+                {(z.productos || []).map((p) => (
+                  <div key={p.id} className="flex items-center gap-2 rounded bg-slate-50 p-1 text-[11px]">
+                    {p.imagen_url ? <img src={p.imagen_url} alt="" className="h-8 w-8 rounded object-contain" /> : <div className="h-8 w-8 rounded bg-slate-200" />}
+                    <div className="min-w-0 flex-1"><div className="truncate font-semibold">{p.descripcion}</div><div className="text-slate-500">{p.codigo} · {rd(p.precio)}{!p.imagen_url && ' · sin foto (no entra en videos)'}</div></div>
+                    <button type="button" title="Desvincular" className="text-slate-400 hover:text-red-600" onClick={() => desvincular(p.id)}><Unlink className="h-3.5 w-3.5" /></button>
+                  </div>
+                ))}
+                <BuscarArticulos moto={moto} yaVinculados={vinculados} sugeridos={sugeridosZona} onVincular={vincular} />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Ficha de la moto ─────────────────────────────────────────────────
+function FichaMoto({ moto, onGuardada, onCancelar }) {
+  const { toast } = useToast();
+  const [f, setF] = useState(() => ({
+    marca: moto?.marca || '', modelo: moto?.modelo || '', cilindraje: moto?.cilindraje || '',
+    anio_desde: moto?.anio_desde || '', anio_hasta: moto?.anio_hasta || '', modelo_id: moto?.modelo_id || '', activa: moto?.activa ?? true,
+  }));
+  const [modelos, setModelos] = useState([]);
+  const [guardando, setGuardando] = useState(false);
+  useEffect(() => {
+    supabase.from('modelos').select('id,nombre,marcas(nombre)').eq('activo', true).order('nombre').limit(2000)
+      .then(({ data }) => setModelos((data || []).map((m) => ({ id: m.id, txt: `${m.marcas?.nombre || ''} ${m.nombre}`.trim() }))
+        .sort((a, b) => a.txt.localeCompare(b.txt))));
+  }, []);
+  const n = (v) => (v === '' || v === null ? null : Number(v));
+  const guardar = async () => {
+    if (!f.marca.trim() || !f.modelo.trim()) { toast({ variant: 'destructive', title: 'Falta marca o modelo' }); return; }
+    setGuardando(true);
+    const fila = { marca: f.marca.trim(), modelo: f.modelo.trim(), cilindraje: n(f.cilindraje), anio_desde: n(f.anio_desde), anio_hasta: n(f.anio_hasta), modelo_id: f.modelo_id || null, activa: f.activa };
+    const r = moto?.id
+      ? await supabase.from('videos_ia_motos').update(fila).eq('id', moto.id).select('*')
+      : await supabase.from('videos_ia_motos').insert(fila).select('*');
+    setGuardando(false);
+    if (r.error || !r.data?.length) { toast({ variant: 'destructive', title: 'No se guardó', description: r.error?.message || 'sin filas' }); return; }
+    onGuardada(r.data[0]);
+  };
+  const campo = 'h-8 w-full rounded border px-2 text-sm';
+  return (
+    <div className="grid gap-2 rounded-xl border bg-white p-3 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="text-xs">Marca<input className={campo} value={f.marca} onChange={(e) => setF({ ...f, marca: e.target.value })} placeholder="Loncin" /></label>
+      <label className="text-xs">Modelo<input className={campo} value={f.modelo} onChange={(e) => setF({ ...f, modelo: e.target.value })} placeholder="Pruss 200" /></label>
+      <label className="text-xs">Cilindraje<input className={campo} type="number" value={f.cilindraje} onChange={(e) => setF({ ...f, cilindraje: e.target.value })} /></label>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="text-xs">Año desde<input className={campo} type="number" value={f.anio_desde} onChange={(e) => setF({ ...f, anio_desde: e.target.value })} /></label>
+        <label className="text-xs">hasta<input className={campo} type="number" value={f.anio_hasta} onChange={(e) => setF({ ...f, anio_hasta: e.target.value })} /></label>
+      </div>
+      <label className="text-xs sm:col-span-2">Modelo del catálogo (de aquí sale la compatibilidad confirmada)
+        <select className={campo} value={f.modelo_id} onChange={(e) => setF({ ...f, modelo_id: e.target.value })}>
+          <option value="">— sin atar al catálogo —</option>
+          {modelos.map((m) => <option key={m.id} value={m.id}>{m.txt}</option>)}
+        </select>
+      </label>
+      <label className="flex items-center gap-2 self-end text-xs"><input type="checkbox" checked={f.activa} onChange={(e) => setF({ ...f, activa: e.target.checked })} />Activa</label>
+      <div className="flex items-end justify-end gap-2">
+        <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={onCancelar}>Cancelar</Button>
+        <Button size="sm" className="h-8 text-xs" onClick={guardar} disabled={guardando}>{guardando && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Guardar moto</Button>
+      </div>
+    </div>
+  );
+}
+
+// ── La pantalla ──────────────────────────────────────────────────────
+export function MotosIA() {
+  const { tenantId } = useAuth();
+  const { toast } = useToast();
+  const [motos, setMotos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [ficha, setFicha] = useState(null);        // null | {} (nueva) | moto
+  const [editando, setEditando] = useState(null);  // { moto, foto }
+  const [ocupado, setOcupado] = useState(null);
+
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    const { data, error } = await supabase.from('videos_ia_motos')
+      .select('*, videos_ia_fotos(id,vista,url,ancho,alto,version,activa,created_at)')
+      .order('marca').order('modelo');
+    setCargando(false);
+    if (error) { toast({ variant: 'destructive', title: 'No se pudieron leer las motos', description: error.message }); return; }
+    setMotos(data || []);
+  }, [toast]);
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const subir = async (moto, vista, archivo, foto = null) => {
+    if (foto && !window.confirm('Al cambiar la foto, sus piezas marcadas quedan «por revisar» hasta que las acomodes y guardes. ¿Seguir?')) return;
+    setOcupado(`${moto.id}-${vista}`);
+    try {
+      const s = await subirFoto(tenantId, moto.id, vista, archivo);
+      if (foto) {
+        const { data, error } = await supabase.from('videos_ia_fotos').update({ url: s.url, ancho: s.ancho, alto: s.alto }).eq('id', foto.id).select('id');
+        if (error || !data?.length) throw new Error(error?.message || 'no se actualizó');
+      } else {
+        const { error } = await supabase.from('videos_ia_fotos').insert({ moto_id: moto.id, vista, ...s }).select('id');
+        if (error) throw error;
+      }
+      toast({ title: 'Foto guardada' });
+      await cargar();
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No se subió la foto', description: e.message });
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const copiarZonas = async (moto, a) => {
+    const otras = (moto.videos_ia_fotos || []).filter((f) => f.id !== a.id);
+    if (!otras.length) return;
+    const desde = otras.length === 1 ? otras[0] : otras.find((f) => f.vista === window.prompt(`¿Desde qué vista? (${otras.map((f) => f.vista).join(', ')})`));
+    if (!desde) return;
+    const { data, error } = await supabase.rpc('videos_ia_duplicar_zonas', { p_desde: desde.id, p_a: a.id });
+    if (error) toast({ variant: 'destructive', title: 'No se copiaron', description: error.message });
+    else toast({ title: `${data?.zonas || 0} pieza(s) copiadas`, description: 'Quedan «por revisar»: acomódalas sobre esta foto y guarda.' });
+  };
+
+  // La Loncin Pruss 200 del prototipo: foto + 4 piezas marcadas (los artículos se confirman en el editor).
+  const yaHayPruss = motos.some((m) => /loncin/i.test(m.marca) && /pruss/i.test(m.modelo));
+  const importarPruss = async () => {
+    setOcupado('pruss');
+    try {
+      const r = await fetch(PRUSS.foto);
+      if (!r.ok) throw new Error('No se encontró la foto de la Pruss en la web.');
+      const blob = await r.blob();
+      const { data: mods } = await supabase.from('modelos').select('id,nombre,marcas(nombre)').ilike('nombre', '%pruss%').order('nombre');
+      const modelo = (mods || []).find((m) => /loncin/i.test(m.marcas?.nombre || '')) || null;
+      const { data: m, error: e1 } = await supabase.from('videos_ia_motos')
+        .insert({ marca: PRUSS.marca, modelo: PRUSS.modelo, cilindraje: PRUSS.cilindraje, modelo_id: modelo?.id || null }).select('*');
+      if (e1) throw e1;
+      const archivo = new File([blob], 'loncin-pruss-200.png', { type: 'image/png' });
+      const s = await subirFoto(tenantId, m[0].id, PRUSS.vista, archivo);
+      const { data: f, error: e2 } = await supabase.from('videos_ia_fotos').insert({ moto_id: m[0].id, vista: PRUSS.vista, ...s }).select('*');
+      if (e2) throw e2;
+      // Las coordenadas ya vienen de 0 a 1; se recalculan por si la foto subida midiera distinto (no debería).
+      const filas = PRUSS.zonas.map((z, i) => ({
+        foto_id: f[0].id, foto_version: f[0].version, orden: i, nombre: z.nombre, color: z.color, intensidad: z.intensidad,
+        poligonos: z.poligonos, punto: normalizarPunto([z.punto[0] * PRUSS.ancho, z.punto[1] * PRUSS.alto], PRUSS.ancho, PRUSS.alto),
+      }));
+      const { error: e3 } = await supabase.from('videos_ia_zonas').insert(filas).select('id');
+      if (e3) throw e3;
+      toast({ title: 'Loncin Pruss 200 importada', description: 'Abre la foto y confirma los artículos sugeridos de cada pieza.' });
+      await cargar();
+      setEditando({ moto: m[0], foto: f[0] });
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No se importó', description: e.message });
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  if (editando) {
+    return <EditorFoto moto={editando.moto} foto={editando.foto} onVolver={() => { setEditando(null); cargar(); }} />;
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" className="h-8 text-xs" onClick={() => setFicha({})}><Plus className="mr-1 h-3.5 w-3.5" />Nueva moto</Button>
+        {!cargando && !yaHayPruss && (
+          <Button size="sm" variant="outline" className="h-8 text-xs" onClick={importarPruss} disabled={ocupado === 'pruss'}>
+            {ocupado === 'pruss' ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-1 h-3.5 w-3.5 text-violet-600" />}
+            Importar la Loncin Pruss 200 del prototipo
+          </Button>
+        )}
+        <Button size="sm" variant="ghost" className="ml-auto h-8 px-2" onClick={cargar} title="Actualizar"><RefreshCw className="h-3.5 w-3.5" /></Button>
+      </div>
+      {ficha && <FichaMoto moto={ficha.id ? ficha : null} onCancelar={() => setFicha(null)} onGuardada={() => { setFicha(null); cargar(); }} />}
+      {cargando ? <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Cargando…</div> : !motos.length ? (
+        <div className="rounded-xl border border-dashed bg-white p-6 text-center text-sm text-slate-500">
+          <Bike className="mx-auto mb-2 h-8 w-8 text-slate-300" />
+          Todavía no hay motos. Crea una o importa la Pruss del prototipo.
+        </div>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {motos.map((m) => {
+            const fotos = m.videos_ia_fotos || [];
+            const libres = Object.keys(VISTAS).filter((v) => !fotos.some((f) => f.vista === v));
+            return (
+              <div key={m.id} className={`rounded-xl border bg-white p-3 shadow-sm ${m.activa ? '' : 'opacity-60'}`}>
+                <div className="flex items-center gap-2">
+                  <Bike className="h-4 w-4 text-violet-600" />
+                  <div className="font-bold text-slate-800">{m.marca} {m.modelo}</div>
+                  <div className="text-xs text-slate-500">{m.cilindraje ? `${m.cilindraje} cc` : ''}{m.anio_desde ? ` · ${m.anio_desde}${m.anio_hasta && m.anio_hasta !== m.anio_desde ? `–${m.anio_hasta}` : ''}` : ''}</div>
+                  {!m.modelo_id && <span className="rounded bg-amber-100 px-1 text-[10px] text-amber-700" title="Sin compatibilidad del catálogo">sin catálogo</span>}
+                  {!m.activa && <span className="rounded bg-slate-200 px-1 text-[10px]">inactiva</span>}
+                  <button type="button" className="ml-auto text-[11px] text-violet-700 hover:underline" onClick={() => setFicha(m)}>editar ficha</button>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {fotos.map((f) => (
+                    <div key={f.id} className="rounded-lg border p-1.5">
+                      <button type="button" className="block w-full" onClick={() => setEditando({ moto: m, foto: f })} title="Marcar piezas">
+                        <img src={f.url} alt="" className="h-28 w-full rounded object-contain" />
+                      </button>
+                      <div className="mt-1 flex items-center gap-1 text-[10px]">
+                        <span className="font-semibold">{VISTAS[f.vista] || f.vista}</span>
+                        <span className="text-slate-400">v{f.version}</span>
+                        <label className="ml-auto cursor-pointer text-slate-500 hover:text-violet-700" title="Reemplazar la foto">
+                          <Upload className="h-3 w-3" />
+                          <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
+                            onChange={(e) => { const a = e.target.files?.[0]; e.target.value = ''; if (a) subir(m, f.vista, a, f); }} />
+                        </label>
+                        {fotos.length > 1 && (
+                          <button type="button" className="text-slate-500 hover:text-violet-700" title="Copiar las piezas de otra vista" onClick={() => copiarZonas(m, f)}>
+                            <Copy className="h-3 w-3" />
+                          </button>
+                        )}
+                      </div>
+                      <Button size="sm" variant="outline" className="mt-1 h-6 w-full text-[10px]" onClick={() => setEditando({ moto: m, foto: f })}>Marcar piezas</Button>
+                    </div>
+                  ))}
+                  {libres.length > 0 && (
+                    <div className={`flex h-full min-h-[8rem] flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed text-[11px] text-slate-500 ${ocupado?.startsWith(m.id) ? 'pointer-events-none opacity-60' : ''}`}>
+                      <select className="rounded border px-1 text-[10px]" id={`vista-${m.id}`} defaultValue={libres[0]}>
+                        {libres.map((v) => <option key={v} value={v}>{VISTAS[v]}</option>)}
+                      </select>
+                      <label className="flex cursor-pointer items-center gap-1 rounded border bg-white px-2 py-1 hover:bg-slate-50">
+                        {ocupado?.startsWith(m.id) ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+                        Subir foto
+                        <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
+                          onChange={(e) => {
+                            const a = e.target.files?.[0];
+                            e.target.value = '';
+                            const v = document.getElementById(`vista-${m.id}`)?.value || libres[0];
+                            if (a) subir(m, v, a);
+                          }} />
+                      </label>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <p className="text-[11px] text-slate-500">Nada aquí cambia productos, precios ni existencias: solo se marcan piezas y se vinculan artículos.</p>
+    </div>
+  );
+}

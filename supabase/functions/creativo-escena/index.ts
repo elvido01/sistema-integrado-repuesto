@@ -263,9 +263,27 @@ async function subirVideo(req: Request, sb: any, permiso: any) {
   if (new TextDecoder().decode(bytes.slice(4, 8)) !== 'ftyp') {
     return json({ ok: false, error: 'Eso no es un MP4.' }, 400);
   }
-  const ruta = `${permiso.formato === 'video_sup' ? 'suplidor' : 'reels'}/${permiso.tenant_id}/${permiso.mensaje_id}-${Date.now()}.mp4`;
+  const carpeta = permiso.formato === 'video_sup' ? 'suplidor' : permiso.formato === 'video_ia' ? 'videos-ia' : 'reels';
+  const ruta = `${carpeta}/${permiso.tenant_id}/${permiso.mensaje_id}-${Date.now()}.mp4`;
   const { error } = await sb.storage.from('ai-marketing').upload(ruta, bytes, { contentType: 'video/mp4', upsert: false });
   if (error) return json({ ok: false, error: `No se pudo guardar el video: ${error.message}` }, 502);
+  const { data } = sb.storage.from('ai-marketing').getPublicUrl(ruta);
+  return json({ ok: true, url: data.publicUrl, bytes: bytes.length });
+}
+
+// (12/12/2026) La voz de Videos IA: se guarda para escucharla en la pantalla y
+// para reutilizarla (no se paga dos veces el mismo texto). Solo MP3.
+const MAX_VOZ = 10 * 1024 * 1024;
+async function subirVoz(req: Request, sb: any, permiso: any) {
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  if (bytes.length < 512) return json({ ok: false, error: 'La voz llegó vacía.' }, 400);
+  if (bytes.length > MAX_VOZ) return json({ ok: false, error: `La voz pesa ${bytes.length} bytes; el máximo es ${MAX_VOZ}.` }, 413);
+  // MP3: "ID3" al principio o una trama MPEG (0xFFE?).
+  const esMp3 = (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
+  if (!esMp3) return json({ ok: false, error: 'Eso no es un MP3.' }, 400);
+  const ruta = `videos-ia/${permiso.tenant_id}/voz/${permiso.mensaje_id}-${Date.now()}.mp3`;
+  const { error } = await sb.storage.from('ai-marketing').upload(ruta, bytes, { contentType: 'audio/mpeg', upsert: false });
+  if (error) return json({ ok: false, error: `No se pudo guardar la voz: ${error.message}` }, 502);
   const { data } = sb.storage.from('ai-marketing').getPublicUrl(ruta);
   return json({ ok: true, url: data.publicUrl, bytes: bytes.length });
 }
@@ -449,6 +467,9 @@ Deno.serve(async (req: Request) => {
   }
   // (02/12/2026) 'video_sup': el reel del suplidor con nuestro cierre (mensaje_id = el renglón).
   if (permiso.formato === 'video' || permiso.formato === 'video_sup') return subirVideo(req, sb, permiso);
+  // (12/12/2026) Videos IA: el MP4 armado y la voz grabada (mensaje_id = el proyecto).
+  if (permiso.formato === 'video_ia') return subirVideo(req, sb, permiso);
+  if (permiso.formato === 'audio_ia') return subirVoz(req, sb, permiso);
   const esToma = permiso.formato === 'toma';
   const formato = permiso.formato === 'historia' || esToma ? 'historia' : 'feed';
 

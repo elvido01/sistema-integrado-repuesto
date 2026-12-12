@@ -18,6 +18,7 @@
     "hermes:concurrencia": "node scripts/hermes-prueba-concurrencia.mjs",
     "equipo:comercial": "node scripts/equipo-worker.mjs comercial_creativo",
     "equipo:jarvis": "node scripts/equipo-worker.mjs jarvis",
+    "equipo:videos": "node scripts/equipo-worker.mjs videos_ia",
     "equipo:login": "node scripts/equipo-login.mjs",
     "equipo:cuenta": "node scripts/equipo-login.mjs --ver",
     "meta:estado": "node scripts/meta-estado.mjs",

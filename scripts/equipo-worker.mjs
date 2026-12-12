@@ -60,7 +60,8 @@ import { createRequire } from 'node:module';
 import { hostname } from 'node:os';
 import { writeFile } from 'node:fs/promises';
 import { CONFIG_DIR, resolverClaude, entorno, cuenta, comoIniciarSesion } from './claude-agente.mjs';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, existsSync } from 'node:fs';
+import { ARCHIVO_CLAVE } from './videosIA/elevenlabs.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { montarArte } from './arteCreativo.mjs';
@@ -69,6 +70,7 @@ import { armarReel, escribirGuion } from './armarReel.mjs';
 import { armarSemanal } from './armarSemanal.mjs';
 import { estudiarVideoSuplidor } from './estudioVideoSuplidor.mjs';
 import { armarCierreSuplidor } from './cierreSuplidor.mjs';
+import { procesarVideoIA, procesarVoces } from './videosIA/trabajo.mjs';
 
 const RAIZ = path.resolve(import.meta.dirname, '..');
 const require_ = createRequire(path.join(RAIZ, 'package.json'));
@@ -76,7 +78,10 @@ const { Client } = require_('pg');
 
 try { process.loadEnvFile(path.join(RAIZ, 'scripts/migracion-siif/.env')); } catch { /* opcional */ }
 
-const AGENTES_VALIDOS = ['comercial_creativo', 'jarvis', 'hermes'];
+// 'videos_ia' no es un agente: es el turno de la pestaña Videos IA solo
+// (sin cola del Equipo, sin Claude). Corre en la PC que tiene la llave de
+// ElevenLabs cifrada con DPAPI, que no tiene por qué ser la del Comercial.
+const AGENTES_VALIDOS = ['comercial_creativo', 'jarvis', 'hermes', 'videos_ia'];
 const AGENTE = process.argv[2] || process.env.EQUIPO_AGENTE || 'comercial_creativo';
 if (!AGENTES_VALIDOS.includes(AGENTE)) {
   console.log(`Agente desconocido: ${AGENTE}. Usa uno de: ${AGENTES_VALIDOS.join(', ')}`);
@@ -750,12 +755,48 @@ const armarCierrePendiente = async () => {
   }
 };
 
+// ── VIDEOS IA (12/12/2026) ───────────────────────────────────────────
+// Pestaña Videos IA (sql/videos_ia.sql): la voz con ElevenLabs (llave cifrada
+// en esta PC) y el MP4 de la plantilla «Repuestos iluminados». Uno por vuelta.
+// Si la base aún no tiene las funciones (SQL sin aplicar), se calla y sigue.
+let ultimoVideoIA = 0;
+let videosIAApagado = false;
+// Solo la máquina con la llave toma trabajos: otra los tomaría para fallar.
+const videosIAAqui = (AGENTE === 'videos_ia' || AGENTE === 'comercial_creativo')
+  && (!!process.env.ELEVENLABS_API_KEY || existsSync(ARCHIVO_CLAVE));
+const videosIAPendientes = async () => {
+  if (!videosIAAqui || videosIAApagado || Date.now() - ultimoVideoIA < 20_000) return;
+  ultimoVideoIA = Date.now();
+  try {
+    await procesarVoces({ escribir, log });
+    await procesarVideoIA({ escribir, log });
+  } catch (e) {
+    if (/videos_ia_\w+.*does not exist|no existe/i.test(e.message)) {
+      videosIAApagado = true;
+      log('Videos IA: la base todavía no tiene sql/videos_ia.sql; no se mira más hasta reiniciar.');
+    } else log('Videos IA: no se pudo mirar la cola:', e.message);
+  }
+};
+
 // ── El ciclo ───────────────────────────────────────────────────────────
 let corriendo = true;
 process.on('SIGINT', () => { corriendo = false; log('parando…'); });
 
 await comprobarEscritura();
 log(`worker de ${AGENTE} conectado`);
+
+if (AGENTE === 'videos_ia') {
+  if (!videosIAAqui) {
+    log(`Videos IA: esta PC no tiene la llave de ElevenLabs (${ARCHIVO_CLAVE}).`);
+    process.exit(1);
+  }
+  log('Videos IA: mirando la cola cada 20 s (Ctrl+C para parar).');
+  while (corriendo) {
+    await videosIAPendientes();
+    await new Promise((s) => setTimeout(s, 5000));
+  }
+  process.exit(0);
+}
 
 const { rows: [{ cfg }] } = await consultar(
   'SELECT hermes.equipo_agente_config($1) AS cfg', [AGENTE]);
@@ -862,6 +903,7 @@ while (corriendo) {
     await estudiarReelPendiente();
     await estudiarVideoSuplidorPendiente();
     await armarCierrePendiente();
+    await videosIAPendientes();
     await new Promise((s) => setTimeout(s, ESPERA_VACIO_MS));
     continue;
   }

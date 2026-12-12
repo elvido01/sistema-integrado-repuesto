@@ -15,8 +15,9 @@ import { Helmet } from 'react-helmet';
 import {
   Loader2, RefreshCw, ShieldCheck, Bot, Database, Sparkles, Check, X,
   MessageSquarePlus, AlertTriangle, Clock, ChevronRight, RotateCcw, Ban, Send,
-  Cpu, Cloud, Laptop, Undo2, PlugZap, ClipboardList, CalendarDays, CalendarRange, BarChart3, Package, Palette, Users,
+  Cpu, Cloud, Laptop, Undo2, PlugZap, ClipboardList, CalendarDays, CalendarRange, BarChart3, Package, Palette, Users, Clapperboard,
 } from 'lucide-react';
+import { VideosIA } from '@/components/equipo/videosIA/VideosIA';
 import { supabase } from '@/lib/customSupabaseClient';
 import { conParaQueMoto, lineaParaQueMoto } from '@/lib/arteConPlantilla';
 import { useToast } from '@/components/ui/use-toast';
@@ -255,6 +256,7 @@ const PESTANAS = [
   { id: 'inventario', nombre: 'Inventario', icono: Package, ayuda: 'Fotos que faltan, agotados que se venden y lo que anuncia el suplidor.' },
   { id: 'estilo', nombre: 'Estilo', icono: Palette, ayuda: 'Reglas del arte, voz de la marca, piezas modelo y reels modelo.' },
   { id: 'equipo', nombre: 'Equipo', icono: Users, ayuda: 'Los agentes, su motor y la bitácora de trabajos.' },
+  { id: 'videos', nombre: 'Videos IA', icono: Clapperboard, ayuda: 'Videos de la moto con sus repuestos iluminados mientras la voz los nombra.' },
 ];
 
 const EquipoIAPage = () => {
@@ -284,6 +286,8 @@ const EquipoIAPage = () => {
       return PESTANAS.some((t) => t.id === v) ? v : 'hoy';
     } catch { return 'hoy'; }
   });
+  const [videosVisto, setVideosVisto] = useState(false);
+  useEffect(() => { if (pestana === 'videos') setVideosVisto(true); }, [pestana]);
   const cambiarPestana = useCallback((id) => {
     setPestana(id);
     try { localStorage.setItem(CLAVE_PESTANA, id); } catch { /* sin almacenamiento: solo esta vez */ }
@@ -1198,6 +1202,16 @@ const EquipoIAPage = () => {
         </details>
 
       </div>
+
+      {/* ── VIDEOS IA (12/12/2026): la moto con sus piezas iluminadas ──
+          Se monta la primera vez que se abre (no consulta nada antes) y
+          después solo se esconde, como las demás: lo que se edita no se pierde.
+          El video terminado va al Paso 3 de siempre (usarEnPublicar). */}
+      {(pestana === 'videos' || videosVisto) && (
+        <div className={pestana === 'videos' ? '' : 'hidden'} role="tabpanel">
+          <VideosIA onMandarAPublicar={usarEnPublicar} />
+        </div>
+      )}
 
       {/* ── CAMBIARLE EL MOTOR A UN AGENTE ────────────────────────── */}
       <Dialog open={!!motor} onOpenChange={(v) => !v && setMotor(null)}>
