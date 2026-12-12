@@ -262,7 +262,9 @@ export default function CrmAgentePage() {
     setExamen({ corriendo: true, hechos: 0, total: CASOS_EXAMEN.length });
     const modo = modoSim || (['auto_limitado', 'auto'].includes(form.modo) ? form.modo : 'auto_limitado');
     const res = await correrExamen(
-      (caso) => invocarConSesion('crm-agente', { simular: { historial: caso.historial || [], pregunta: caso.pregunta, canal: 'WhatsApp', modo } }),
+      // (12/12/2026) Los casos de promoción traen promociones y búsqueda inventadas (solo simulación).
+      (caso) => invocarConSesion('crm-agente', { simular: { historial: caso.historial || [], pregunta: caso.pregunta, canal: 'WhatsApp', modo,
+        ...(caso.promociones ? { promociones: caso.promociones } : {}), ...(caso.busqueda ? { busqueda: caso.busqueda } : {}) } }),
       { alAvanzar: (hechos, total) => setExamen((e) => ({ ...e, hechos, total })) },
     );
     setExamen({ corriendo: false, modo, ...res });

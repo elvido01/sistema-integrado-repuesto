@@ -14,8 +14,12 @@ describe('promoDeLaPregunta', () => {
   });
 
   it('empareja por el tipo de pieza que nombra el cliente, con o sin plural', () => {
-    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'precio de la banda?' })?.producto_id).toBe('P2');
-    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'tienen amortiguadores' })?.producto_id).toBe('P1');
+    // (12/12/2026) La banda y el amortiguador son de Platina: sin saber la moto no se marcan.
+    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'precio de la banda?' })).toBeNull();
+    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'precio de la banda? es para platina' })?.producto_id).toBe('P2');
+    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'tienen amortiguadores de platina' })?.producto_id).toBe('P1');
+    // la moto la completa el historial: «precio de la banda?» / «platina»
+    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'precio de la banda?\nplatina' })?.producto_id).toBe('P2');
   });
 
   it('"platina" o "bajaj" solos no emparejan: están en casi todas', () => {
@@ -24,7 +28,10 @@ describe('promoDeLaPregunta', () => {
 
   it('manda lo que Hermes consultó de verdad, por id o por código', () => {
     expect(promoDeLaPregunta({ promos: PROMOS, texto: 'y el lubricante?', piezas: [{ codigo: 'mt7' }] })?.producto_id).toBe('P3');
-    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'x', piezas: [{ id: 'P1' }] })?.producto_id).toBe('P1');
+    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'x para platina', piezas: [{ id: 'P1' }] })?.producto_id).toBe('P1');
+    // (12/12/2026) Salir en la búsqueda no basta: tiene que ser lo que pidió.
+    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'el amortiguador de la platina', piezas: [{ id: 'P2' }] })?.producto_id).toBe('P1');
+    expect(promoDeLaPregunta({ promos: PROMOS, texto: 'la banda de la boxer', piezas: [{ id: 'P2' }] })).toBeNull();
   });
 
   it('sin promociones o sin coincidencia, null', () => {
@@ -39,10 +46,11 @@ describe('promos mal escritas (03/12/2026: "las manecillas con los gachos")', ()
     { producto_id: 'M', descripcion: 'MANECILLA/F1 XPRESS RACING PLATEADO' },
   ];
   it('una letra de menos, o s por c, todavía es la pieza', () => {
-    // (11/12/2026) «manecillas CON LOS gachos» pide el gancho: la manecilla sola no cuenta.
-    expect(promosNombradas({ promos: MAN, texto: 'Sobre las manecillas con los gachos' }).map((p) => p.producto_id)).toEqual(['G']);
-    expect(promoDeLaPregunta({ promos: MAN, texto: 'tiene gachos?' })?.producto_id).toBe('G');
-    expect(promoDeLaPregunta({ promos: MAN, texto: 'las manesillas' })?.producto_id).toBe('M');
+    // (12/12/2026) «manecillas CON LOS gachos» es el conjunto: ni la manecilla ni el gancho sueltos.
+    expect(promosNombradas({ promos: MAN, texto: 'Sobre las manecillas con los gachos' })).toEqual([]);
+    expect(promosNombradas({ promos: MAN, texto: 'tiene gachos?' }).map((p) => p.producto_id)).toEqual(['G']);
+    expect(promoDeLaPregunta({ promos: MAN, texto: 'tiene gachos para xpress?' })?.producto_id).toBe('G');
+    expect(promoDeLaPregunta({ promos: MAN, texto: 'las manesillas de la xpress' })?.producto_id).toBe('M');
   });
   it('una letra cualquiera cambiada no: "manda" no es "banda"', () => {
     expect(casiIgual('manda', 'banda')).toBe(false);

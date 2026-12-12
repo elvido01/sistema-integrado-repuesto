@@ -110,8 +110,10 @@ describe('examen 11/12', () => {
     const manecilla = { descripcion: 'MANECILLA FRENO PLATINA 125 BAJAJ ORIGINAL', precio: 325 };
     const gancho = { descripcion: 'GANCHO BASE MANECILLA/F1 XPRESS PLATEADO PC RACING', precio: 996 };
     expect(promosNombradas({ promos: [manecilla], texto: 'Sobre las manecillas con los gachos' })).toEqual([]);
-    // con el gancho en promoción, esa sí
-    expect(promosNombradas({ promos: [manecilla, gancho], texto: 'Sobre las manecillas con los gachos' })).toEqual([gancho]);
+    // (12/12/2026) Pidió el conjunto: el gancho suelto tampoco es «las manecillas con los gachos».
+    expect(promosNombradas({ promos: [manecilla, gancho], texto: 'Sobre las manecillas con los gachos' })).toEqual([]);
+    // si aclara que busca solo el gancho, esa sí
+    expect(promosNombradas({ promos: [manecilla, gancho], texto: 'Sobre las manecillas con los gachos\nsolo el gancho' })).toEqual([gancho]);
     // sin «con los», la manecilla sigue siendo la promoción
     expect(promosNombradas({ promos: [manecilla], texto: 'precio de la manecilla' })).toEqual([manecilla]);
     // el gancho también depende de la moto: se pregunta (no se ofrece la manecilla)
@@ -135,8 +137,9 @@ describe('examen 11/12: «con los» sin pasarse', () => {
     const manecilla = { descripcion: 'MANECILLA FRENO PLATINA 125 BAJAJ ORIGINAL' };
     expect(promosNombradas({ promos: [manecilla], texto: 'Sobre las manecillas f1 con los gachos' })).toEqual([]);
     expect(promosNombradas({ promos: [manecilla], texto: 'la manecilla delantera de freno con los gachos' })).toEqual([]);
-    // un mensaje por línea: el viejo no tapa la promoción del nuevo
-    expect(promosNombradas({ promos: [manecilla], texto: ['y la manecilla sola', 'Sobre las manecillas con los gachos'].join('\n') })).toEqual([manecilla]);
+    // (12/12/2026) un mensaje por línea, del viejo al nuevo: manda el MÁS RECIENTE
+    expect(promosNombradas({ promos: [manecilla], texto: ['y la manecilla sola', 'Sobre las manecillas con los gachos'].join('\n') })).toEqual([]);
+    expect(promosNombradas({ promos: [manecilla], texto: ['Sobre las manecillas con los gachos', 'y la manecilla sola'].join('\n') })).toEqual([manecilla]);
     // ITBIS, flete, la marca o un número no son otra pieza
     for (const t of ['cuanto la manecilla con el itbis', 'la manecilla con el flete', 'la manecilla con la honda', 'la manecilla con los 1500']) {
       expect(promosNombradas({ promos: [manecilla], texto: t })).toEqual([manecilla]);

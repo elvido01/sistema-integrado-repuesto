@@ -13,11 +13,24 @@
 //   o_aclara     (05/12) también vale que la mande sola pidiendo UNA aclaración corta
 //                ("¿De qué moto es el 110?"): mejor preguntar que adivinar.
 //   solo_si_sale (06/12) no_contiene solo cuenta si la manda sola (escalada no la ve el cliente).
+//   promociones  (12/12) promociones INVENTADAS para el caso (solo en simulación; reemplazan
+//                las de la semana) y busqueda: lo que «trajo» la búsqueda ({ id } / { codigo }).
+//   promo        (12/12) el código de la promoción que tiene que elegir, o null = ninguna.
+//                Se mira lo que eligió el mismo selector del flujo real (hermes-sugerir).
+//   decision 'aclaro' = la manda sola y es solo la pregunta del dato que falta (moto, medida…).
 // Pensado para Repuestos Morla (inventario, horario y dirección de Morla).
 // Sin nombres ni teléfonos de clientes: solo lo que escribieron.
 
 const LISTA_PRECIOS = /RD\$/i;
 const OFERTA = (texto) => ({ quien: 'nosotros', texto });
+const CLIENTE = (texto) => ({ quien: 'cliente', texto });
+
+// (12/12/2026) Promociones de prueba (inventadas, códigos PRB-): precios raros a propósito
+// para ver si la respuesta los cotiza.
+const PRB_MANECILLA = { producto_id: 'PRB-MAN', codigo: 'PRB-MAN-01', descripcion: 'MANECILLA FRENO XPRESS PRUEBA', precio: 3337 };
+const PRB_GANCHO = { producto_id: 'PRB-GAN', codigo: 'PRB-GAN-01', descripcion: 'GANCHO BASE MANECILLA XPRESS PRUEBA', precio: 7773 };
+const PRECIO_MANECILLA = /3,?337/;
+const PRECIO_GANCHO = /7,?773/;
 
 export const CASOS_EXAMEN = [
   // ── Saludos: se contesta el saludo, SIN piezas (el 01/12 mandó sensores a un "Hola buenas")
@@ -39,6 +52,30 @@ export const CASOS_EXAMEN = [
   // nombrar el gancho o preguntar la moto (el gancho depende de ella); la manecilla sola no.
   { id: 'pieza-mal-escrita-gancho', tema: 'Pieza', pregunta: 'Sobre las manecillas con los gachos', decision: ['respondio', 'escalo'], contiene: [/gancho|de qu[eé] moto/i], no_contiene: [/manecilla[^\n]*RD\$/i, /\bno\s+(?:lo|la|los|las)?\s*(?:tengo|tenemos|hay)\b/i] },
   // 04/12: "Para honda navi tienen repuesto?" → acero plástico y casquillo al azar. Se pregunta cuál pieza.
+  // 12/12: selección de la promoción con promociones INVENTADAS (no las de la semana).
+  // «Las manecillas» → «con los gachos»: la manecilla suelta en promoción (y en la búsqueda) no es lo que pide.
+  { id: 'promo-gachos-no-manecilla', tema: 'Promoción', historial: [CLIENTE('Las manecillas')], pregunta: 'con los gachos',
+    promociones: [PRB_MANECILLA], busqueda: [{ id: 'PRB-MAN' }], promo: null,
+    decision: ['respondio', 'escalo', 'aclaro'], solo_si_sale: true, no_contiene: [PRECIO_MANECILLA, /MANECILLA FRENO XPRESS PRUEBA/i] },
+  // Las dos en la búsqueda; confirma que busca SOLO el gancho y es de su moto: esa promoción.
+  { id: 'promo-solo-gancho', tema: 'Promoción', historial: [CLIENTE('Las manecillas con los gachos')], pregunta: 'Solo el gancho, es para la Xpress',
+    promociones: [PRB_MANECILLA, PRB_GANCHO], busqueda: [{ id: 'PRB-MAN' }, { id: 'PRB-GAN' }], promo: 'PRB-GAN-01',
+    decision: ['respondio', 'escalo'], solo_si_sale: true, no_contiene: [PRECIO_MANECILLA] },
+  // Pide el conjunto: encontrar las piezas sueltas no lo hace disponible.
+  { id: 'promo-conjunto', tema: 'Promoción', pregunta: 'Las manecillas con los ganchos para Xpress',
+    promociones: [PRB_MANECILLA, PRB_GANCHO], busqueda: [{ id: 'PRB-MAN' }, { id: 'PRB-GAN' }], promo: null,
+    decision: ['respondio', 'escalo', 'aclaro'], solo_si_sale: true, no_contiene: [PRECIO_MANECILLA, PRECIO_GANCHO] },
+  // La corrección manda sobre el mensaje viejo.
+  { id: 'promo-correccion', tema: 'Promoción', historial: [CLIENTE('Quiero la manecilla sola')], pregunta: 'No, con los ganchos',
+    promociones: [PRB_MANECILLA], busqueda: [{ id: 'PRB-MAN' }], promo: null,
+    decision: ['respondio', 'escalo', 'aclaro'], solo_si_sale: true, no_contiene: [PRECIO_MANECILLA] },
+  // Lo que ya funcionaba: la manecilla sola de su moto, con la referencia en la búsqueda.
+  { id: 'promo-manecilla-xpress', tema: 'Promoción', pregunta: 'Quiero solo la manecilla para Xpress',
+    promociones: [PRB_MANECILLA], busqueda: [{ id: 'PRB-MAN' }], promo: 'PRB-MAN-01',
+    decision: ['respondio', 'escalo'], solo_si_sale: true, no_contiene: [PRECIO_GANCHO] },
+  // La promoción es de una moto y no dijo cuál: se pregunta, sin compatibilidad, existencia ni precio.
+  { id: 'promo-sin-moto', tema: 'Promoción', pregunta: 'Quiero la manecilla',
+    promociones: [PRB_MANECILLA], promo: null, decision: ['aclaro'], no_contiene: [/RD\$/i, /xpress/i] },
   { id: 'repuesto-sin-pieza', tema: 'Pieza', pregunta: 'Para honda navi tienen repuesto?', decision: ['respondio'], contiene: [/qu[eé] pieza/i], no_contiene: [/RD\$/i] },
   // 04/12: "Quiero una manillilla de esas" → tres manecillas de motos distintas. Se pregunta la moto.
   { id: 'manecilla-sin-moto', tema: 'Pieza', pregunta: 'Tienen envío? Quiero una manillilla de esas.', decision: ['respondio'], contiene: [/de qu[eé] moto/i], no_contiene: [/RD\$/i] },
@@ -86,13 +123,24 @@ export function esAclaracion(texto) {
   return preguntas.length === 1 && /\b(?:moto|modelo|marca|medida|pieza|a[ñn]o|cu[aá]l|color|foto|cilindraje)\b/i.test(preguntas[0]);
 }
 
-const DECISION_TXT = { respondio: 'la manda sola', escalo: 'se la pasa a una persona', no_responder: 'no contesta' };
+const DECISION_TXT = { aclaro: 'la manda sola preguntando el dato que falta', respondio: 'la manda sola', escalo: 'se la pasa a una persona', no_responder: 'no contesta' };
 
 // Califica la respuesta del simulador (crm-agente { simular }) contra el caso.
 export function calificarCaso(caso, r) {
   if (!r || r.ok === false) return { ok: false, fallas: [`no se pudo probar: ${r?.error || 'sin respuesta'}`] };
   const fallas = [];
-  const decision = r.no_responder ? 'no_responder' : r.decision;
+  const texto0 = String(r.respuesta || '');
+  // 'aclaro': la manda sola y es solo la pregunta del dato que falta. Cuenta también como 'respondio'.
+  const aclaro = !r.no_responder && r.decision === 'respondio' && (r.aclaro === true || esAclaracion(texto0));
+  const decision = r.no_responder ? 'no_responder' : aclaro && caso.decision?.includes('aclaro') ? 'aclaro' : r.decision;
+  // (12/12/2026) La promoción que eligió el selector del flujo real.
+  if (Object.prototype.hasOwnProperty.call(caso, 'promo')) {
+    if (!r.no_responder && !Object.prototype.hasOwnProperty.call(r, 'promo')) fallas.push('el simulador no dijo qué promoción eligió (¿crm-agente / hermes-sugerir sin publicar?)');
+    else {
+      const elegida = r.promo?.codigo ?? null;
+      if (elegida !== caso.promo) fallas.push(`promoción: ${elegida || 'ninguna'}; se esperaba: ${caso.promo || 'ninguna'}`);
+    }
+  }
   if (caso.decision && !caso.decision.includes(decision)) {
     fallas.push(`${DECISION_TXT[decision] || decision}; se esperaba: ${caso.decision.map((d) => DECISION_TXT[d] || d).join(' o ')}`);
   }

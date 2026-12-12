@@ -458,6 +458,27 @@ export function tipoPedido(texto) {
 // Modelos de moto (la marca sola o los cc solos no dicen cuál es).
 const MOTOS = /\b(?:platina|boxer|discover|pulsar|ct\s?1[02]0|navi|lead|address|adress|andress|wave|dio|jog|bws|ybr?\s?\d+|crypton|apache|tvs\s?(?:sport|star|\d+)|star\s?(?:city|\d+)|gts\s?\d+|rx\s?\d+|ax\s?\d+|dt\s?\d+|xtz\s?\d*|agility|runner|cg\s?\d+|gn\s?\d+|xr\s?\d+|c\s?(?:50|70|90)|super\s?cu[bp]|fz\s?\d*|t-?force|jincheng|haojue|loncin|kymco|keeway|lifan|zongshen|empire|daytona|jinlun|skygo|yumbo|tauro|bz\s?(?:plus|\d+)|en\s?125|bajaj\s?\d+|honda\s?\d+|yamaha\s?\d+|suzuki\s?\d+|pgo|striker|endurix|xpress|qm\s?\d+)\b/;
 export const mencionaMoto = (t) => MOTOS.test(simple(t));
+// (12/12/2026) Las motos que nombra un texto, juntas y sin espacios ("cg 150" → cg150,
+// "adress" → address). Para ver si una promoción es de la moto del cliente.
+const MOTOS_TODAS = new RegExp(MOTOS.source, 'g');
+// Palabras de la calle que también son motos: solo cuentan con «la/una/mi/honda…» delante
+// («el mecánico me dio el número» no es una Honda Dio).
+const MOTOS_DUDOSAS = new Set(['dio', 'lead', 'wave', 'jog', 'runner', 'empire', 'daytona', 'agility', 'striker']);
+const ANTES_DE_MOTO = /(?:^|\s)(?:la|una|mi|su|tu|esa|esta|de|del|para|honda|yamaha|suzuki|kymco)\s+$/;
+export const motosDe = (t) => {
+  // «CG125/150» → cg125 cg150 (la marca va con cada número).
+  const s = simple(t).replace(/\b([a-z]{1,4})\s?(\d{2,3})((?:\s*\/\s*\d{2,3})+)/g,
+    (_m, b, n, resto) => [b + n, ...resto.split('/').map((x) => x.trim()).filter(Boolean).map((x) => b + x)].join(' '));
+  const out = [];
+  for (const m of s.matchAll(MOTOS_TODAS)) {
+    const nombre = m[0].replace(/[\s-]+/g, '').replace(/^a(?:n)?dress$/, 'address').replace(/^supercup$/, 'supercub');
+    if (MOTOS_DUDOSAS.has(nombre) && !ANTES_DE_MOTO.test(s.slice(0, m.index))) continue;
+    out.push(nombre);
+  }
+  return [...new Set(out)];
+};
+// Los nombres de pieza que ya se reconocen arriba (para saber qué pide el cliente).
+export const PIEZAS_CONOCIDAS = [...new Set(TIPOS.flatMap((x) => [x.k, ...x.primeras]).filter((w) => !['kit', 'juego', 'cabeza'].includes(w)))];
 
 const MEDIDA = /\b\d[.,]?\d{0,2}\s*[-x/ ]\s*1[0-9]\b|\b\d{2,3}\s*\/\s*\d{2}\b/;
 

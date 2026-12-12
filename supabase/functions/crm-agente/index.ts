@@ -182,7 +182,7 @@ async function atender(conversationId: string, messageId: string) {
     const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pide_dato && !sug.repetida ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
-      tienda, encargos, promo: sug.promo || null, foto: sug.foto || null, conFoto: !!sug.con_foto, ultimo: sug.ultimo_nuestro || '', memoria: sug.memoria || '', charla: sug.charla || '',
+      tienda, encargos, promo: sug.promo || null, promoDescartada: sug.promo_descartada || null, promoRelacionada: sug.promo_relacionada || null, foto: sug.foto || null, conFoto: !!sug.con_foto, ultimo: sug.ultimo_nuestro || '', memoria: sug.memoria || '', charla: sug.charla || '',
     });
     if (sug.fija === 'ubicacion') dec.avisarCompra = vieneAComprar(p.pregunta, String(sug.charla || '').split('\nCliente:').slice(-6).join('\n'));
     // La foto se reconoce pero falta la moto: se pregunta (una vez) en vez de callarse.
@@ -368,14 +368,19 @@ async function simular(token: string, s: any) {
   if (!estado?.plan_ok) return json({ ok: false, error: 'El agente viene con el plan Pro o Enterprise' }, 403);
   const modo = ['auto_limitado', 'auto'].includes(s?.modo) ? s.modo : (['auto_limitado', 'auto'].includes(estado?.modo) ? estado.modo : 'auto_limitado');
 
-  if (pidePersona(pregunta)) return json({ ok: true, modo, respuesta: null, decision: 'escalo', intencion: 'pide_persona', motivo: 'Pide hablar con una persona: lo atiende una persona', productos: [], herramientas: [] });
-  if (temaDeDinero(pregunta)) return json({ ok: true, modo, respuesta: null, decision: 'escalo', intencion: 'pago_financiamiento', motivo: 'Préstamos, deudas o cuotas: lo atiende una persona', productos: [], herramientas: [] });
+  if (pidePersona(pregunta)) return json({ ok: true, modo, respuesta: null, decision: 'escalo', intencion: 'pide_persona', motivo: 'Pide hablar con una persona: lo atiende una persona', productos: [], herramientas: [], promo: null });
+  if (temaDeDinero(pregunta)) return json({ ok: true, modo, respuesta: null, decision: 'escalo', intencion: 'pago_financiamiento', motivo: 'Préstamos, deudas o cuotas: lo atiende una persona', productos: [], herramientas: [], promo: null });
   if (esOfertaDeSuplidor(pregunta)) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'Un suplidor que nos ofrece: no contestaría.' });
 
   const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, apikey: ANON },
-    body: JSON.stringify({ simulacion: { historial: s?.historial || [], pregunta, canal: s?.canal || 'Instagram' } }),
+    body: JSON.stringify({ simulacion: {
+      historial: s?.historial || [], pregunta, canal: s?.canal || 'Instagram',
+      // (12/12/2026) Examen: promociones y búsqueda inventadas (nada se guarda ni se envía).
+      ...(Array.isArray(s?.promociones) ? { promociones: s.promociones } : {}),
+      ...(Array.isArray(s?.busqueda) ? { busqueda_prueba: s.busqueda } : {}),
+    } }),
   });
   const sug = await r.json().catch(() => null);
   if (!sug?.ok) return json({ ok: false, error: sug?.error || `hermes-sugerir HTTP ${r.status}` }, 502);
@@ -386,11 +391,16 @@ async function simular(token: string, s: any) {
   if (esCharla(pregunta, sug.ultimo_nuestro)) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'Charla sin pregunta: no contestaría.' });
   // (03/12/2026) Igual que el camino real: saludo y "no me interesa" con texto fijo.
   // Sin esto el simulador (y el Examen del agente) no veía lo que de verdad hace.
-  const dec = sug.escogio ? ESCOGIO : sug.pide_dato ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda });
+  const dec = sug.escogio ? ESCOGIO : sug.pide_dato ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda,
+    // (12/12/2026) Igual que el camino real: la promoción elegida y la descartada.
+    promo: sug.promo || null, promoDescartada: sug.promo_descartada || null, promoRelacionada: sug.promo_relacionada || null, ultimo: sug.ultimo_nuestro || '' });
   return json({
     ok: true, modo, respuesta: sug.sugerencia, decision: dec.enviar ? 'respondio' : 'escalo', fija: sug.fija || null,
     intencion: dec.intencion, motivo: dec.motivo, productos: (sug.productos || []).slice(0, 6),
     herramientas: resumenHerramientas(sug.herramientas),
+    // (12/12/2026) Lo que el Examen revisa: la promoción elegida (o ninguna) y si solo aclaró.
+    aclaro: !!sug.pide_dato, ...('promo' in sug ? { promo: sug.promo || null } : {}), promo_por: sug.promo_por || null, promo_falta: sug.promo_falta || null,
+    promo_descartadas: sug.promo_descartadas || [], promo_descartada: sug.promo_descartada || null,
   });
 }
 
@@ -455,13 +465,17 @@ function esTranscripcion(t: unknown) {
   return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
 }
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; promo?: any; foto?: any; conFoto?: boolean; ultimo?: string; memoria?: string; charla?: string }) {
+async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; promo?: any; promoDescartada?: any; promoRelacionada?: any; foto?: any; conFoto?: boolean; ultimo?: string; memoria?: string; charla?: string }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
   // (03/12/2026) "No tengo los gachos" con el GANCHO en promoción: un "no hay" de
   // algo que se está anunciando lo ve una persona.
-  if (x.promo && diceQueNoHay(borrador)) return { enviar: false, intencion: 'existencia', motivo: `decía que no hay, y pregunta por algo en promoción (${String(x.promo.descripcion || '').slice(0, 60)})` };
+  // (12/12/2026) Ofrece una promoción que no es lo que pidió («las manecillas» / «con los
+  // gachos» → la manecilla suelta en promoción): no sale sola.
+  if (x.promoDescartada) return { enviar: false, intencion: 'precio', motivo: `ofrecía ${String(x.promoDescartada.descripcion || '').slice(0, 60)}, que no es lo que pidió (${String(x.promoDescartada.motivo || '').slice(0, 90)})` };
+  const enPromo = x.promo || x.promoRelacionada;
+  if (enPromo && diceQueNoHay(borrador)) return { enviar: false, intencion: 'existencia', motivo: `decía que no hay, y pregunta por algo en promoción (${String(enPromo.descripcion || '').slice(0, 60)})` };
   if (diceCuantas(borrador)) return { enviar: false, intencion: 'existencia', motivo: 'decía cuántas quedan' };
   // (06/12/2026) Ofreció con precio piezas que no son la que buscó (mofle → emblema, cable, goma).
   const otra = ofreceOtraPieza(borrador, x.herramientas);
