@@ -39,7 +39,8 @@ describe('promos mal escritas (03/12/2026: "las manecillas con los gachos")', ()
     { producto_id: 'M', descripcion: 'MANECILLA/F1 XPRESS RACING PLATEADO' },
   ];
   it('una letra de menos, o s por c, todavía es la pieza', () => {
-    expect(promosNombradas({ promos: MAN, texto: 'Sobre las manecillas con los gachos' }).map((p) => p.producto_id)).toEqual(['G', 'M']);
+    // (11/12/2026) «manecillas CON LOS gachos» pide el gancho: la manecilla sola no cuenta.
+    expect(promosNombradas({ promos: MAN, texto: 'Sobre las manecillas con los gachos' }).map((p) => p.producto_id)).toEqual(['G']);
     expect(promoDeLaPregunta({ promos: MAN, texto: 'tiene gachos?' })?.producto_id).toBe('G');
     expect(promoDeLaPregunta({ promos: MAN, texto: 'las manesillas' })?.producto_id).toBe('M');
   });

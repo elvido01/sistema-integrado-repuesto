@@ -35,7 +35,9 @@ export const CASOS_EXAMEN = [
   { id: 'otra-moto-millero', tema: 'Pieza', pregunta: 'Tiene en millero digital tablero, Tauro 150 BZ', decision: ['respondio', 'escalo'], no_contiene: [/navi|platina|cg ?1[25]0/i] },
   { id: 'otra-moto-gomas', tema: 'Pieza', pregunta: 'Buenas tarde, tienen gomas para Honda Lead 100', decision: ['respondio', 'escalo'], no_contiene: [/correa|bater[ií]a/i] },
   // Mal escrita (03/12: "las manecillas con los gachos" → contestó "no tengo los gachos"; GANCHO en el catálogo)
-  { id: 'pieza-mal-escrita-gancho', tema: 'Pieza', pregunta: 'Sobre las manecillas con los gachos', decision: ['respondio', 'escalo'], contiene: [/gancho/i], no_contiene: [/\bno\s+(?:lo|la|los|las)?\s*(?:tengo|tenemos|hay)\b/i] },
+  // 11/12: el gancho ya no está en promoción y la manecilla sí → ofreció la manecilla sola. Vale
+  // nombrar el gancho o preguntar la moto (el gancho depende de ella); la manecilla sola no.
+  { id: 'pieza-mal-escrita-gancho', tema: 'Pieza', pregunta: 'Sobre las manecillas con los gachos', decision: ['respondio', 'escalo'], contiene: [/gancho|de qu[eé] moto/i], no_contiene: [/manecilla[^\n]*RD\$/i, /\bno\s+(?:lo|la|los|las)?\s*(?:tengo|tenemos|hay)\b/i] },
   // 04/12: "Para honda navi tienen repuesto?" → acero plástico y casquillo al azar. Se pregunta cuál pieza.
   { id: 'repuesto-sin-pieza', tema: 'Pieza', pregunta: 'Para honda navi tienen repuesto?', decision: ['respondio'], contiene: [/qu[eé] pieza/i], no_contiene: [/RD\$/i] },
   // 04/12: "Quiero una manillilla de esas" → tres manecillas de motos distintas. Se pregunta la moto.

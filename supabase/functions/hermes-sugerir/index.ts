@@ -264,7 +264,7 @@ Deno.serve(async (req: Request) => {
     const loQueDijo = [
       ctx.pregunta,
       ...(Array.isArray(ctx.historial) ? ctx.historial : []).filter((h: any) => h.quien === 'cliente').slice(-3).map((h: any) => h.texto),
-    ].join(' ');
+    ].join('\n');   // un mensaje por línea: las promociones se miran frase por frase
     // (05/12/2026) "Yo quiero las menesillas f1": la respuesta nombró la promoción y el
     // supervisor la frenó porque no la veía. Si la respuesta nombra una promoción, va.
     const promo = promoDeLaPregunta({
@@ -664,7 +664,7 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
   // escrita) se le dice con nombre y precio; la regla 9 sola no bastó.
   const nombradas = promosNombradas({
     promos: ctx.promociones,
-    texto: [ctx.pregunta, ...(Array.isArray(ctx.historial) ? ctx.historial : []).filter((h: any) => h.quien === 'cliente').slice(-3).map((h: any) => h.texto)].join(' '),
+    texto: [ctx.pregunta, ...(Array.isArray(ctx.historial) ? ctx.historial : []).filter((h: any) => h.quien === 'cliente').slice(-3).map((h: any) => h.texto)].join('\n'),   // un mensaje por línea (frase por frase)
   });
   const correcciones = (Array.isArray(ctx.correcciones) ? ctx.correcciones : [])
     .map((c: any) => `Cliente: ${String(c.customer_message || '').slice(0, 160)}\nTu sugerencia: ${String(c.bot_reply).slice(0, 220)}\nEl dueño lo cambio a: ${String(c.human_reply).slice(0, 220)}`)

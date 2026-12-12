@@ -96,3 +96,69 @@ describe('revisión del código (11/12): lo que encontró la segunda mirada', ()
     expect(sinRelleno('Tengo:\n1. CARETA a RD$ 1,000', 'cloche de la platina', usadas)).toMatch(/Ahora no tengo cloche/);
   });
 });
+
+// Examen del 11/12 (30/32): los dos casos que fallaron.
+import { promosNombradas } from '../supabase/functions/_shared/promoDeLaPregunta.mjs';
+
+describe('examen 11/12', () => {
+  it('Tauro 150 BZ es una moto: no se pregunta cuál', () => {
+    expect(faltaModelo('Tiene en millero digital tablero, Tauro 150 BZ')).toBeNull();
+    expect(faltaModelo('tienes el millero de la bz plus')).toBeNull();
+    expect(faltaModelo('tienes millero?')).toMatch(/de qu[eé] moto/i);
+  });
+  it('«manecillas con los gachos»: no es la promoción de la manecilla', () => {
+    const manecilla = { descripcion: 'MANECILLA FRENO PLATINA 125 BAJAJ ORIGINAL', precio: 325 };
+    const gancho = { descripcion: 'GANCHO BASE MANECILLA/F1 XPRESS PLATEADO PC RACING', precio: 996 };
+    expect(promosNombradas({ promos: [manecilla], texto: 'Sobre las manecillas con los gachos' })).toEqual([]);
+    // con el gancho en promoción, esa sí
+    expect(promosNombradas({ promos: [manecilla, gancho], texto: 'Sobre las manecillas con los gachos' })).toEqual([gancho]);
+    // sin «con los», la manecilla sigue siendo la promoción
+    expect(promosNombradas({ promos: [manecilla], texto: 'precio de la manecilla' })).toEqual([manecilla]);
+    // el gancho también depende de la moto: se pregunta (no se ofrece la manecilla)
+    expect(faltaModelo('Sobre las manecillas con los gachos')).toMatch(/de qu[eé] moto/i);
+    expect(faltaModelo('quiero una manecilla')).toMatch(/de qu[eé] moto/i);
+  });
+});
+
+describe('examen 11/12: «con los» sin pasarse', () => {
+  const banda = { descripcion: 'BANDA FRENO PLATINA 100' };
+  it('envío, garantía o ayuda no son otra pieza', () => {
+    expect(faltaModelo('Buenas, me ayuda con la bateria?')).toMatch(/de qu[eé] moto/i);
+    expect(faltaModelo('cuanto la goma con el envio')).toMatch(/medida/i);
+    expect(faltaModelo('una bateria que venga con la garantia')).toMatch(/de qu[eé] moto/i);
+    expect(promosNombradas({ promos: [banda], texto: 'cuanto la banda con el envio?' })).toEqual([banda]);
+  });
+  it('frase por frase: la banda sola sigue siendo la promoción', () => {
+    expect(promosNombradas({ promos: [banda], texto: 'la banda con los tornillos. y la banda sola?' })).toEqual([banda]);
+  });
+  it('variantes del examen', () => {
+    const manecilla = { descripcion: 'MANECILLA FRENO PLATINA 125 BAJAJ ORIGINAL' };
+    expect(promosNombradas({ promos: [manecilla], texto: 'Sobre las manecillas f1 con los gachos' })).toEqual([]);
+    expect(promosNombradas({ promos: [manecilla], texto: 'la manecilla delantera de freno con los gachos' })).toEqual([]);
+    // un mensaje por línea: el viejo no tapa la promoción del nuevo
+    expect(promosNombradas({ promos: [manecilla], texto: ['y la manecilla sola', 'Sobre las manecillas con los gachos'].join('\n') })).toEqual([manecilla]);
+    // ITBIS, flete, la marca o un número no son otra pieza
+    for (const t of ['cuanto la manecilla con el itbis', 'la manecilla con el flete', 'la manecilla con la honda', 'la manecilla con los 1500']) {
+      expect(promosNombradas({ promos: [manecilla], texto: t })).toEqual([manecilla]);
+    }
+  });
+});
+
+describe('examen 11/12: solo una pieza después del «con»', () => {
+  const banda = { descripcion: 'BANDA FRENO PLATINA 100' };
+  const manecilla = { descripcion: 'MANECILLA FRENO PLATINA 125 BAJAJ ORIGINAL' };
+  it('mensajero, mecánico, pago o una moto no son otra pieza', () => {
+    for (const t of ['mandame la banda con el mensajero', 'la banda con el mecanico', 'cuanto la banda con el pago por transferencia', 'la banda con la boxer']) {
+      expect(promosNombradas({ promos: [banda], texto: t })).toEqual([banda]);
+    }
+  });
+  it('«y» parte la frase; un segundo «con» no tapa la pieza', () => {
+    expect(promosNombradas({ promos: [manecilla], texto: 'la manecilla con los gachos y la manecilla sola' })).toEqual([manecilla]);
+    expect(promosNombradas({ promos: [manecilla], texto: 'la manecilla con el envio con los gachos' })).toEqual([]);
+  });
+  it('«con los gachos» en otro mensaje sigue al anterior; sin artículo o con «unos» también', () => {
+    expect(promosNombradas({ promos: [manecilla], texto: 'las manecillas\ncon los gachos' })).toEqual([]);
+    expect(promosNombradas({ promos: [manecilla], texto: 'la manecilla con unos ganchos' })).toEqual([]);
+    expect(promosNombradas({ promos: [manecilla], texto: 'la manecilla con ganchos' })).toEqual([]);
+  });
+});
