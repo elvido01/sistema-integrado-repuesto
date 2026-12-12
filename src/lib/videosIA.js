@@ -406,3 +406,36 @@ export function disenoDe(formato) {
   };
 }
 
+// ── El sonido (lo usan el navegador y el motor de Node) ─────────────
+/** Voz + música suave (la del prototipo) + un toque discreto al entrar cada pieza. */
+export function mezclar(voz, muestrasTotales, { musica = true, efectos = true, entradas = [], tasa = 24000 } = {}) {
+  const TASA = tasa;
+  const s = new Float32Array(muestrasTotales);
+  let pico = 0;
+  for (let i = 0; i < voz.length; i += 1) pico = Math.max(pico, Math.abs(voz[i]));
+  const kv = pico ? 0.79 / pico : 1;
+  for (let i = 0; i < Math.min(voz.length, s.length); i += 1) s[i] = voz[i] * kv;
+  if (musica) {
+    const golpe = TASA / 2;
+    for (let n = 0, j = 0; n < s.length; n += golpe, j += 1) {
+      const hz = [110, 146.83, 164.81, 130.81][Math.floor(j / 6) % 4];
+      const arm = [4, 6, 8, 6, 9, 8][j % 6];
+      for (let i = 0; i < golpe && n + i < s.length; i += 1) {
+        const t = i / TASA;
+        s[n + i] += 0.055 * Math.sin(6.283 * hz * t) * Math.exp(-7 * t)
+          + 0.075 * Math.sin(6.283 * (58 * t - 1.1 * Math.exp(-60 * t))) * Math.exp(-18 * t)
+          + 0.018 * Math.sin(6.283 * hz * arm * t) * Math.exp(-12 * t);
+      }
+    }
+  }
+  if (efectos) {
+    for (const t0 of entradas) {
+      const n = Math.round(t0 * TASA);
+      for (let i = 0; i < TASA * 0.18 && n + i < s.length; i += 1) {
+        const t = i / TASA;
+        s[n + i] += 0.05 * Math.sin(6.283 * 1320 * t) * Math.exp(-28 * t) + 0.03 * Math.sin(6.283 * 1980 * t) * Math.exp(-40 * t);
+      }
+    }
+  }
+  return s;
+}

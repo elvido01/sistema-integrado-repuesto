@@ -4,6 +4,11 @@
 // moto + foto → piezas reales (videos_ia_candidatos: existencia, foto,
 // compatibilidad, ventas) → guion por fragmentos → voz → video → Paso 3.
 //
+// Independiente, como «Arte gratis con plantilla» (pedido del dueño 12/12):
+// no pasa por Hermes ni por ninguna PC. La voz la graba la función videos-ia
+// (la llave de ElevenLabs vive en los secretos de Supabase) y el MP4 se
+// dibuja y se codifica AQUÍ, en el navegador (grabar.js), y se sube al bucket.
+//
 // Lo que cuesta se pide aparte y se ve antes: «Grabar la voz» gasta
 // créditos de ElevenLabs (1 por letra) UNA vez por texto; cambiar fotos,
 // orden de tiempos, colores o formato NO vuelve a grabarla (misma huella).
@@ -24,6 +29,19 @@ import {
   guionInicial, huellaNarracion, textoParaRedes, unirGuion,
 } from '@/lib/videosIA';
 import { VistaPrevia } from './VistaPrevia';
+import { grabarVideo, sinMp4 } from './grabar';
+
+// Las funciones de Supabase devuelven el motivo en el cuerpo; invoke lo esconde.
+async function llamar(cuerpo) {
+  const { data, error } = await supabase.functions.invoke('videos-ia', { body: cuerpo });
+  if (error) {
+    let motivo = error.message;
+    try { motivo = (await error.context.json())?.error || motivo; } catch { /* sin cuerpo */ }
+    throw new Error(motivo);
+  }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
 
 const rd = (n) => `RD$${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 const CRITERIOS = {
@@ -35,7 +53,7 @@ const CRITERIOS = {
 const OPCIONES_INICIALES = { precios: false, codigos: false, subtitulos: false, musica: true, efectos: true, logo: true, mostrar_direccion: false };
 
 export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar }) {
-  const { empresa } = useAuth();
+  const { empresa, tenantId } = useAuth();
   const { toast } = useToast();
   const [motos, setMotos] = useState([]);
   const [p, setP] = useState(() => ({
@@ -64,6 +82,8 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
   const [cantidad, setCantidad] = useState(4);
   const [sucio, setSucio] = useState(!inicial?.id);
   const arrastrando = useRef(null);
+  const [grabando, setGrabando] = useState(null);   // 0..1 mientras se graba el MP4
+  const corte = useRef(null);
 
   const cambiar = (parche) => { setP((x) => ({ ...x, ...parche })); setSucio(true); };
   const opcion = (k, v) => cambiar({ opciones: { ...p.opciones, [k]: v } });
@@ -175,7 +195,7 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
   }, [estado.narracion_id]);
   const vozVale = narracion && narracion.huella === huella;
 
-  // Mientras el worker trabaja, se mira cada 4 s.
+  // Pedidos viejos de la cola (antes los armaba un worker): se miran cada 4 s hasta cancelarlos.
   const trabajando = ESTADOS_TRABAJANDO.includes(estado.estado);
   useEffect(() => {
     if (!trabajando || !p.id) return undefined;
@@ -219,24 +239,71 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
     ...escenasVivas.filter((e) => e.problema).map((e) => `${e.nombre}: ${e.problema}`),
   ].filter(Boolean);
 
-  const pedir = async (accion) => {
-    if (problemas.length) { toast({ variant: 'destructive', title: 'Falta algo', description: problemas.join(' · ') }); return; }
-    if (accion === 'narracion' && vozVale) { toast({ title: 'Esa voz ya está grabada', description: 'Dale play a la vista previa: no se vuelve a pagar.' }); return; }
-    if (!vozVale && vozActual.proveedor === 'elevenlabs') {
+  // ── La voz: una sola petición a ElevenLabs, por la función videos-ia ──
+  const grabarVoz = async ({ preguntar = true } = {}) => {
+    if (problemas.length) { toast({ variant: 'destructive', title: 'Falta algo', description: problemas.join(' · ') }); return null; }
+    if (vozVale) return narracion;
+    if (preguntar) {
       const quedan = voz?.creditos?.limite != null ? voz.creditos.limite - voz.creditos.usados : null;
-      if (!window.confirm(`Grabar la voz gasta unos ${letras} créditos de ElevenLabs${quedan != null ? ` (te quedan ${quedan.toLocaleString()})` : ''}. ¿Seguir?`)) return;
+      if (!window.confirm(`Grabar la voz gasta unos ${letras} créditos de ElevenLabs${quedan != null ? ` (te quedan ${quedan.toLocaleString()})` : ''}. ¿Seguir?`)) return null;
     }
-    setOcupado(accion);
+    setOcupado('narracion');
     try {
       const id = await guardar({ silencioso: true });
-      if (!id) return;
-      const { error } = await supabase.rpc('videos_ia_pedir', { p_id: id, p_accion: accion });
-      if (error) throw error;
-      setEstado((e) => ({ ...e, estado: 'pendiente', progreso: 0, error: null, paso: null }));
-      toast({ title: accion === 'video' ? 'Video en cola' : 'Voz en cola', description: 'Lo arma el Comercial-Creativo en la PC; aquí ves el avance.' });
+      if (!id) return null;
+      const r = await llamar({ accion: 'voz', proyecto_id: id });
+      setNarracion(r.narracion);
+      setEstado((e) => ({ ...e, estado: r.proyecto?.estado || e.estado, narracion_id: r.narracion.id, creditos_reales: r.proyecto?.creditos_reales ?? e.creditos_reales }));
+      toast({ title: r.reutilizada ? 'Esa voz ya estaba grabada' : 'Voz grabada', description: r.reutilizada ? 'No se gastaron créditos.' : `Se gastaron ${r.creditos} créditos. Dale play a la vista previa.` });
+      return r.narracion;
     } catch (e) {
-      toast({ variant: 'destructive', title: 'No se pudo pedir', description: e.message });
+      toast({ variant: 'destructive', title: 'No se grabó la voz', description: e.message });
+      return null;
     } finally {
+      setOcupado(null);
+    }
+  };
+
+  // ── El video: se dibuja y se graba aquí mismo, se sube y se anota ──
+  const generarVideo = async () => {
+    if (problemas.length) { toast({ variant: 'destructive', title: 'Falta algo', description: problemas.join(' · ') }); return; }
+    const noSe = await sinMp4(p.formato);
+    if (noSe) { toast({ variant: 'destructive', title: 'No se puede armar aquí', description: noSe }); return; }
+    try {
+      let nar = vozVale ? narracion : null;
+      if (!nar) {
+        const quedan = voz?.creditos?.limite != null ? voz.creditos.limite - voz.creditos.usados : null;
+        if (!window.confirm(`Todavía no hay voz. Grabarla gasta unos ${letras} créditos de ElevenLabs${quedan != null ? ` (te quedan ${quedan.toLocaleString()})` : ''}. ¿Grabarla y armar el video?`)) return;
+        nar = await grabarVoz({ preguntar: false });
+        if (!nar) return;
+      }
+      setOcupado('video');
+      const id = await guardar({ silencioso: true });
+      if (!id) return;
+      setGrabando(0);
+      corte.current = new AbortController();
+      const { blob, duracion } = await grabarVideo({
+        formato: p.formato,
+        moto: { marca: moto?.marca, modelo: moto?.modelo, foto: foto.url, ancho: foto.ancho, alto: foto.alto },
+        escenas: escenasVivas, guion: p.guion, ajustes: p.ajustes, alineacion: nar.alineacion, audioUrl: nar.audio_url,
+        opciones: p.opciones, empresa: { nombre: empresa?.nombre, logo: p.opciones.logo === false ? null : empresa?.logo_url, whatsapp: p.opciones.whatsapp ?? empresa?.telefono },
+        alAvance: (x) => setGrabando(x), senal: corte.current.signal,
+      });
+      setGrabando(1);
+      const ruta = `videos-ia/${tenantId}/videos/${id}-${p.formato}-${Date.now()}.mp4`;
+      const up = await supabase.storage.from('ai-marketing').upload(ruta, blob, { contentType: 'video/mp4', upsert: false });
+      if (up.error) throw new Error(`No se pudo subir el MP4: ${up.error.message}`);
+      const url = supabase.storage.from('ai-marketing').getPublicUrl(ruta).data.publicUrl;
+      const r = await llamar({ accion: 'video', proyecto_id: id, url, duracion });
+      setEstado((e) => ({ ...e, estado: r.proyecto.estado, video_url: r.proyecto.video_url, progreso: 100, error: null }));
+      setSucio(false);
+      onGuardado?.();
+      toast({ title: 'Video listo', description: `${(blob.size / 1048576).toFixed(1)} MB · ${duracion.toFixed(1)} s. Revísalo y dale «Mandar a publicar».` });
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No salió el video', description: e.message });
+    } finally {
+      corte.current = null;
+      setGrabando(null);
       setOcupado(null);
     }
   };
@@ -456,7 +523,14 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
             <div className="mt-2 space-y-1">
               <div className="flex items-center gap-2 text-xs text-slate-600"><Loader2 className="h-3.5 w-3.5 animate-spin" />{estado.paso || E.txt} · {estado.progreso}%</div>
               <div className="h-2 rounded bg-slate-100"><div className="h-2 rounded bg-violet-600 transition-all" style={{ width: `${estado.progreso}%` }} /></div>
-              <p className="text-[11px] text-slate-500">Lo arma el Comercial-Creativo en la PC. Si la PC está apagada, se queda en cola.</p>
+              <p className="text-[11px] text-slate-500">Pedido viejo de la cola: cancélalo y vuelve a generarlo (ahora se arma aquí mismo).</p>
+            </div>
+          )}
+          {grabando != null && (
+            <div className="mt-2 space-y-1">
+              <div className="flex items-center gap-2 text-xs text-slate-600"><Loader2 className="h-3.5 w-3.5 animate-spin" />{grabando < 1 ? `Armando el video · ${Math.round(grabando * 100)}%` : 'Subiendo el MP4…'}</div>
+              <div className="h-2 rounded bg-slate-100"><div className="h-2 rounded bg-violet-600 transition-all" style={{ width: `${Math.round(grabando * 100)}%` }} /></div>
+              <p className="text-[11px] text-slate-500">Se arma en este navegador, cuadro por cuadro: no cierres la pestaña hasta que termine.</p>
             </div>
           )}
           {estado.estado === 'error' && <p className="mt-2 rounded bg-red-50 p-2 text-xs text-red-700">No salió: {estado.error}</p>}
@@ -464,14 +538,15 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
 
           <div className="mt-3 grid grid-cols-2 gap-1.5">
             <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => guardar()} disabled={trabajando || !!ocupado}><Save className="mr-1 h-3.5 w-3.5" />Guardar borrador</Button>
-            <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => pedir('narracion')} disabled={trabajando || !!ocupado || !p.guion}
+            <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => grabarVoz()} disabled={trabajando || !!ocupado || !p.guion || vozVale}
               title={vozVale ? 'Ya está grabada: dale play arriba' : 'Graba la voz completa en una sola petición'}>
               {ocupado === 'narracion' ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Mic className="mr-1 h-3.5 w-3.5" />}{vozVale ? 'Voz grabada ✓' : 'Grabar la voz'}
             </Button>
-            <Button size="sm" className="col-span-2 h-9 text-xs" onClick={() => pedir('video')} disabled={trabajando || !!ocupado || !p.guion}>
+            <Button size="sm" className="col-span-2 h-9 text-xs" onClick={generarVideo} disabled={trabajando || !!ocupado || !p.guion}>
               {ocupado === 'video' ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Clapperboard className="mr-1 h-3.5 w-3.5" />}Generar video
             </Button>
             {trabajando && <Button size="sm" variant="ghost" className="col-span-2 h-7 text-xs text-red-600" onClick={cancelar}><Ban className="mr-1 h-3.5 w-3.5" />Cancelar</Button>}
+            {grabando != null && grabando < 1 && <Button size="sm" variant="ghost" className="col-span-2 h-7 text-xs text-red-600" onClick={() => corte.current?.abort()}><Ban className="mr-1 h-3.5 w-3.5" />Cancelar</Button>}
           </div>
 
           {estado.video_url && (

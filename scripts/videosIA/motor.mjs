@@ -27,7 +27,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { FORMATOS, tiemposDelGuion, tramoEn, unirGuion, disenoDe, renglones, AZUL_OSCURO, AZUL, NARANJA, CELESTE } from '../../src/lib/videosIA.js';
+import { FORMATOS, tiemposDelGuion, tramoEn, unirGuion, disenoDe, renglones, mezclar as mezclarCon, AZUL_OSCURO, AZUL, NARANJA, CELESTE } from '../../src/lib/videosIA.js';
 export { disenoDe, renglones };
 
 const FFMPEG = process.env.FFMPEG_CMD || 'ffmpeg';
@@ -198,42 +198,12 @@ function iluminar(base, bw, m, color, potencia, pulso, intensidad) {
   return out;
 }
 
+export const mezclar = (voz, n, o = {}) => mezclarCon(voz, n, { tasa: TASA, ...o });
+
 // ── El sonido ────────────────────────────────────────────────────────
 async function aFlotante(archivo) {
   const b = await correr(FFMPEG, ['-v', 'error', '-i', archivo, '-ar', String(TASA), '-ac', '1', '-f', 'f32le', '-']);
   return new Float32Array(b.buffer, b.byteOffset, Math.floor(b.length / 4));
-}
-
-/** Voz + música suave (la del prototipo) + un toque discreto al entrar cada pieza. */
-export function mezclar(voz, muestrasTotales, { musica = true, efectos = true, entradas = [] } = {}) {
-  const s = new Float32Array(muestrasTotales);
-  let pico = 0;
-  for (let i = 0; i < voz.length; i += 1) pico = Math.max(pico, Math.abs(voz[i]));
-  const kv = pico ? 0.79 / pico : 1;
-  for (let i = 0; i < Math.min(voz.length, s.length); i += 1) s[i] = voz[i] * kv;
-  if (musica) {
-    const golpe = TASA / 2;
-    for (let n = 0, j = 0; n < s.length; n += golpe, j += 1) {
-      const hz = [110, 146.83, 164.81, 130.81][Math.floor(j / 6) % 4];
-      const arm = [4, 6, 8, 6, 9, 8][j % 6];
-      for (let i = 0; i < golpe && n + i < s.length; i += 1) {
-        const t = i / TASA;
-        s[n + i] += 0.055 * Math.sin(6.283 * hz * t) * Math.exp(-7 * t)
-          + 0.075 * Math.sin(6.283 * (58 * t - 1.1 * Math.exp(-60 * t))) * Math.exp(-18 * t)
-          + 0.018 * Math.sin(6.283 * hz * arm * t) * Math.exp(-12 * t);
-      }
-    }
-  }
-  if (efectos) {
-    for (const t0 of entradas) {
-      const n = Math.round(t0 * TASA);
-      for (let i = 0; i < TASA * 0.18 && n + i < s.length; i += 1) {
-        const t = i / TASA;
-        s[n + i] += 0.05 * Math.sin(6.283 * 1320 * t) * Math.exp(-28 * t) + 0.03 * Math.sin(6.283 * 1980 * t) * Math.exp(-40 * t);
-      }
-    }
-  }
-  return s;
 }
 
 // ── Preparar todo lo que se reutiliza en cada cuadro ─────────────────
@@ -397,7 +367,7 @@ export async function renderizar({ cfg, audio, alineacion = null, dir, salida, l
   const durVoz = voz.length / TASA;
   const tiempos = tiemposDelGuion(cfg.guion, { alineacion, duracion: durVoz, ajustes: cfg.ajustes || [] });
   const cuadros = Math.ceil(tiempos.duracion * FPS) + 12;
-  const sonido = mezclar(voz, cuadros * (TASA / FPS), {
+  const sonido = mezclarCon(voz, cuadros * (TASA / FPS), { tasa: TASA,
     musica: cfg.opciones?.musica !== false, efectos: cfg.opciones?.efectos !== false,
     entradas: tiempos.piezas.map(([a]) => a),
   });

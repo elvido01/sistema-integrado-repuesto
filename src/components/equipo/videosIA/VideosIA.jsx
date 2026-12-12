@@ -2,10 +2,11 @@
 // Videos IA (12/12/2026) — la pestaña de Equipo IA
 // ---------------------------------------------------------------------
 // Crear video · Mis motocicletas · Plantillas · Historial · Voces.
-// Hermes coordina, Jarvis aporta los datos reales (existencia, precio,
-// foto, compatibilidad: videos_ia_candidatos), el Comercial-Creativo arma
-// la voz y el video en la PC (scripts/videosIA/trabajo.mjs) y el dueño
-// manda a publicar por el Paso 3 de siempre (onMandarAPublicar).
+// Independiente, como «Arte gratis con plantilla»: no depende de Hermes ni
+// de ninguna PC. Los datos reales salen de la base (videos_ia_candidatos:
+// existencia, precio, foto, compatibilidad), la voz de la función videos-ia
+// (ElevenLabs, llave en los secretos de Supabase) y el MP4 se graba en el
+// navegador (grabar.js). Se publica por el Paso 3 de siempre (onMandarAPublicar).
 // Durante pruebas nada se publica solo: el video espera en el Paso 3.
 // =====================================================================
 import React, { useCallback, useEffect, useState } from 'react';
@@ -107,7 +108,7 @@ function Voces() {
   const [cfg, setCfg] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
-  const [esperando, setEsperando] = useState(false);
+  const [trayendo, setTrayendo] = useState(false);
   const cargar = useCallback(async () => {
     const { data } = await supabase.from('videos_ia_voz_config').select('*').maybeSingle();
     setCfg(data || { ...VOZ_PREDETERMINADA, nuevo: true });
@@ -115,19 +116,21 @@ function Voces() {
     return data;
   }, []);
   useEffect(() => { cargar(); }, [cargar]);
-  useEffect(() => {
-    if (!esperando) return undefined;
-    const t = setInterval(async () => {
-      const d = await cargar();
-      if (d && !d.pedir_voces) setEsperando(false);
-    }, 4000);
-    return () => clearInterval(t);
-  }, [esperando, cargar]);
-
+  // Solo lectura en ElevenLabs: no gasta créditos.
   const pedirVoces = async () => {
-    const { error } = await supabase.rpc('videos_ia_pedir_voces');
-    if (error) toast({ variant: 'destructive', title: 'No se pudo pedir', description: error.message });
-    else { setEsperando(true); toast({ title: 'Pedido a la PC', description: 'El Comercial-Creativo trae las voces y los créditos con la llave guardada allí.' }); }
+    setTrayendo(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('videos-ia', { body: { accion: 'voces' } });
+      let motivo = error?.message || data?.error;
+      if (error) { try { motivo = (await error.context.json())?.error || motivo; } catch { /* sin cuerpo */ } }
+      if (motivo) throw new Error(motivo);
+      await cargar();
+      toast({ title: `${data.voces.length} voces traídas` });
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No se pudieron traer las voces', description: e.message });
+    } finally {
+      setTrayendo(false);
+    }
   };
   const guardar = async () => {
     setGuardando(true);
@@ -158,7 +161,6 @@ function Voces() {
         <label className="text-xs">Proveedor
           <select className="h-8 w-full rounded border px-2 text-sm" value={cfg.proveedor} onChange={(e) => setCfg({ ...cfg, proveedor: e.target.value })}>
             <option value="elevenlabs">ElevenLabs (con marcas de tiempo: sincronía exacta)</option>
-            <option value="openai">OpenAI (la voz de siempre de MotoFlow: tiempos estimados)</option>
           </select>
         </label>
         {cfg.proveedor === 'elevenlabs' && (
@@ -177,16 +179,16 @@ function Voces() {
           <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => setCfg({ ...cfg, ...VOZ_PREDETERMINADA })}>La del prototipo</Button>
         </div>
         <p className="text-[11px] text-slate-500">
-          La llave de ElevenLabs vive cifrada en la PC del worker (Windows DPAPI) y nunca pasa por aquí.
+          La llave de ElevenLabs vive en los secretos del servidor (Supabase) y nunca pasa por el navegador.
           Un video de 4 piezas gasta ~220 créditos (1 por letra) la primera vez; con el mismo texto y la misma voz se reutiliza gratis.
         </p>
       </div>
       <div className="space-y-2 rounded-xl border bg-white p-3 shadow-sm">
         <div className="flex items-center gap-2">
           <div className="text-sm font-bold text-slate-800">Voces de la cuenta</div>
-          <Button size="sm" variant="outline" className="ml-auto h-7 text-xs" onClick={pedirVoces} disabled={esperando || cfg.nuevo}
+          <Button size="sm" variant="outline" className="ml-auto h-7 text-xs" onClick={pedirVoces} disabled={trayendo || cfg.nuevo}
             title={cfg.nuevo ? 'Guarda primero la voz de la empresa' : ''}>
-            {esperando ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1 h-3.5 w-3.5" />}Traer voces y créditos
+            {trayendo ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1 h-3.5 w-3.5" />}Traer voces y créditos
           </Button>
         </div>
         {cr && !cr.error && cr.limite != null && (
@@ -209,7 +211,7 @@ function Voces() {
               </Button>
             </div>
           ))}
-          {!voces.length && <p className="text-xs text-slate-400">Pulsa «Traer voces y créditos» (la PC del worker debe estar encendida).</p>}
+          {!voces.length && <p className="text-xs text-slate-400">Pulsa «Traer voces y créditos» (no gasta créditos).</p>}
         </div>
       </div>
     </div>

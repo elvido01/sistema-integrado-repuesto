@@ -1,5 +1,5 @@
 // Videos IA (12/12/2026): guion por fragmentos, tiempos, huella de la voz,
-// selección automática y lo que frena el worker antes de gastar.
+// selección automática, la función videos-ia y el sonido.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
@@ -7,7 +7,8 @@ import {
   huellaNarracion, normalizarPoligonos, aPixeles, poligonoValido, centroDe, elegirAutomatico, textoParaRedes,
   VOZ_PREDETERMINADA, disenoDe, renglones, FORMATOS,
 } from '../src/lib/videosIA.js';
-import { problemasDe, configDelMotor, vozDe } from '../scripts/videosIA/trabajo.mjs';
+import { unirGuion as unirServidor, huellaNarracion as huellaServidor, VOZ_PREDETERMINADA as VOZ_SERVIDOR } from '../supabase/functions/videos-ia/comun.js';
+import { mezclar as mezclarNavegador } from '../src/lib/videosIA.js';
 import { mezclar } from '../scripts/videosIA/motor.mjs';
 
 const PRUSS = JSON.parse(readFileSync(new URL('../src/lib/videosIAPruss.json', import.meta.url), 'utf8'));
@@ -146,42 +147,23 @@ describe('texto para el Paso 3', () => {
   });
 });
 
-describe('el worker frena antes de gastar', () => {
-  const trabajo = (extra = {}) => ({
-    accion: 'video', guion: guionPruss(), moto: { foto: 'https://x/m.png', marca: 'Loncin', modelo: 'Pruss 200' },
-    escenas: NOMBRES.map((nombre, i) => ({ nombre, zona_id: `z${i}`, poligonos: PRUSS.zonas[i].poligonos, producto_id: `p${i}`, activo: true, existencia: 1, foto: 'https://x/p.png' })),
-    ...extra,
+describe('la función videos-ia y la pantalla dicen lo mismo', () => {
+  const guiones = () => [
+    guionPruss(),
+    { intro: '', piezas: ['el farol'], cierre: '' },
+    { intro: '  Hola   amigo ', piezas: ['uno', ' dos ', 'tres'], cierre: 'Chao.' },
+  ];
+  it('el texto que se graba es el mismo', () => {
+    for (const g of guiones()) expect(unirServidor(g)).toEqual(unirGuion(g));
   });
-  it('todo en orden: sin problemas', () => { expect(problemasDe(trabajo())).toEqual([]); });
-  it('agotado, sin foto o zona por revisar: no se arma', () => {
-    const t = trabajo();
-    t.escenas[0].existencia = 0;
-    t.escenas[1].foto = null;
-    t.escenas[2].revisar = true;
-    const p = problemasDe(t).join(' | ');
-    expect(p).toMatch(/Portafarol: está agotado/);
-    expect(p).toMatch(/Farol delantero: el artículo no tiene foto/);
-    expect(p).toMatch(/Covers de manecillas: su zona está por revisar/);
+  it('la huella es la misma (si no, se pagaría la voz dos veces)', () => {
+    for (const g of guiones()) {
+      const t = unirGuion(g).texto;
+      expect(huellaServidor(t, VOZ_PREDETERMINADA)).toBe(huellaNarracion(t, VOZ_PREDETERMINADA));
+      expect(huellaServidor(t, { ...VOZ_PREDETERMINADA, speed: 1.05 })).toBe(huellaNarracion(t, { ...VOZ_PREDETERMINADA, speed: 1.05 }));
+    }
   });
-  it('guion y piezas desparejos', () => {
-    expect(problemasDe(trabajo({ guion: { ...guionPruss(), piezas: ['uno'] } })).join()).toMatch(/1 frase/);
-  });
-  it('solo la voz no exige existencia ni fotos', () => {
-    const t = trabajo({ accion: 'narracion' });
-    t.escenas[0].existencia = 0;
-    expect(problemasDe(t)).toEqual([]);
-  });
-  it('la voz sin configurar cae en la del prototipo', () => {
-    expect(vozDe({ voz_id: null, speed: null })).toMatchObject({ voz_id: 'UcpB3f4Ne4RRTJYYSYto', speed: 0.97 });
-    expect(vozDe({ speed: 1.05 }).speed).toBe(1.05);
-  });
-  it('la configuración del motor respeta las opciones', () => {
-    const c = configDelMotor({ ...trabajo(), formato: 'cuadrado', opciones: { precios: true, whatsapp: '', logo: false }, empresa: { nombre: 'REPUESTOS MORLA SRL', telefono: '809', logo: 'l.png' } });
-    expect(c.formato).toBe('cuadrado');
-    expect(c.empresa).toMatchObject({ nombre: 'Repuestos Morla', logo: null, whatsapp: '' });
-    expect(c.opciones).toMatchObject({ precios: true, musica: true });
-    expect(c.moto.titulo).toBe('Pruss 200');
-  });
+  it('la voz predeterminada es la misma', () => { expect(VOZ_SERVIDOR).toEqual(VOZ_PREDETERMINADA); });
 });
 
 describe('plantilla', () => {
@@ -201,5 +183,12 @@ describe('plantilla', () => {
     const finVoz = Math.max(...Array.from(s.slice(30000, 48000)).map(Math.abs));
     expect(Math.abs(s[100])).toBeGreaterThan(0.7);
     expect(finVoz).toBeLessThan(0.2);
+  });
+  it('en el navegador (44.1 kHz) el sonido dura lo mismo y los efectos caen en su segundo', () => {
+    const voz = new Float32Array(44100);
+    const s = mezclarNavegador(voz, 88200, { tasa: 44100, musica: false, efectos: true, entradas: [1] });
+    expect(s).toHaveLength(88200);
+    expect(Math.max(...Array.from(s.slice(0, 44000)).map(Math.abs))).toBe(0);
+    expect(Math.max(...Array.from(s.slice(44100, 44400)).map(Math.abs))).toBeGreaterThan(0.01);
   });
 });
