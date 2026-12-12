@@ -269,7 +269,9 @@ export default function CotizacionesScreen() {
           existencia: 0,
           precio_venta_1: Number(detalle.precio_unitario || 0),
           precio_venta_2: Number(detalle.precio_unitario || 0),
-          itbis_pct: Number(producto.itbis_pct ?? 0.18),
+          // (11/12/2026) Servicio guardado exento (ITBIS 0, modo «por línea»): vuelve exento.
+          itbis_pct: ['servicio', 'inmueble'].includes(producto.naturaleza) && detalle.itbis != null && Number(detalle.itbis) === 0
+            ? 0 : Number(producto.itbis_pct ?? 0.18),
           url_imagen: producto.imagen_url || undefined,
         };
 
@@ -325,7 +327,9 @@ export default function CotizacionesScreen() {
           existencia: 0,
           precio_venta_1: Number(detalle.precio_unitario || 0),
           precio_venta_2: Number(detalle.precio_unitario || 0),
-          itbis_pct: Number(producto.itbis_pct ?? 0.18),
+          // (11/12/2026) Servicio guardado exento (ITBIS 0, modo «por línea»): vuelve exento.
+          itbis_pct: ['servicio', 'inmueble'].includes(producto.naturaleza) && detalle.itbis != null && Number(detalle.itbis) === 0
+            ? 0 : Number(producto.itbis_pct ?? 0.18),
           url_imagen: producto.imagen_url || undefined,
         };
 

@@ -11,6 +11,10 @@
 //
 // La referencia viaja dentro de la descripción ("… — PAGO DE 5%"), igual que
 // en la web, para que salga en todos los formatos de impresión.
+//
+// (11/12/2026) ITBIS «por línea» (config_empresa.itbis_servicios_modo, como en
+// la web): sin el interruptor «ya incluye el ITBIS»; el monto se escribe SIN
+// ITBIS y cada línea elige 18% o Exento (VILLAPOLONIA).
 // =====================================================================
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, TextInput, ScrollView, ActivityIndicator, Alert, Switch, KeyboardAvoidingView, Platform } from 'react-native';
@@ -52,6 +56,11 @@ export default function ServicioLineaModal({
   const [ref, setRef] = useState('');
   const [monto, setMonto] = useState('');
   const [conItbis, setConItbis] = useState(true);
+  const [porLinea, setPorLinea] = useState(false);
+  const [exento, setExento] = useState(false);
+  // El monto que puso el sistema al elegir el servicio (no lo escribió la persona).
+  const [montoAuto, setMontoAuto] = useState('');
+  const [precioAuto, setPrecioAuto] = useState(0);   // precio del catálogo CON ITBIS
 
   // Se carga cada vez que se abre (la empresa pudo cambiar, o crearse un
   // servicio nuevo en la web): el SERVICIO GENERAL (se crea si la empresa no
@@ -59,19 +68,29 @@ export default function ServicioLineaModal({
   useEffect(() => {
     if (!visible) return undefined;
     let vivo = true;
-    setDesc(''); setRef(''); setMonto(''); setConItbis(true);
+    setDesc(''); setRef(''); setMonto(''); setConItbis(true); setExento(false); setMontoAuto(''); setPrecioAuto(0);
     setGeneral(null); setCatalogo([]); setElegido(null);
     setCargando(true);
+    // Modo de ITBIS de la empresa; si la base aún no tiene la columna, general.
+    const leerModo = async () => {
+      const { data, error } = await supabase.from('config_empresa').select('itbis_servicios_modo')
+        .eq('tenant_id', tenantId as string).maybeSingle();
+      if (error && error.code !== '42703') throw error;
+      return !error && (data as { itbis_servicios_modo?: string } | null)?.itbis_servicios_modo === 'por_linea';
+    };
     (async () => {
-      const [{ data: gen, error: eGen }, { data: prods, error: eProds }] = await Promise.all([
+      const [{ data: gen, error: eGen }, { data: prods, error: eProds }, modoLinea] = await Promise.all([
         supabase.rpc('asegurar_servicio_general'),
         supabase.from('productos')
           .select('id, codigo, descripcion, precio, costo, itbis_pct, naturaleza, servicio_tipo')
           .eq('tenant_id', tenantId as string)
           .eq('activo', true).in('naturaleza', ['servicio', 'inmueble'])
           .order('descripcion').limit(300),
+        leerModo().catch((e) => { setTimeout(() => Alert.alert('Revisa el ITBIS', `No se pudo saber cómo va el ITBIS de los servicios (${e?.message || 'sin conexión'}). Mira el interruptor «ya incluye el ITBIS» antes de agregar.`), 0); return false; }),
       ]);
       if (!vivo) return;
+      setPorLinea(modoLinea);
+      setConItbis(!modoLinea);
       setCargando(false);
       if (eGen || !gen) {
         Alert.alert('Falta el servicio general', eGen?.message || 'No se pudo preparar el SERVICIO GENERAL de la empresa.');
@@ -91,10 +110,14 @@ export default function ServicioLineaModal({
   const opciones = useMemo(() => [...(general ? [general] : []), ...catalogo], [general, catalogo]);
   const prod = opciones.find((p) => p.id === elegido) || general;
   const esInmueble = prod?.naturaleza === 'inmueble';
-  const itbisPct = esInmueble ? 0 : pct(prod?.itbis_pct ?? 0.18);
+  const tasaProd = esInmueble ? 0 : pct(prod?.itbis_pct ?? 0.18);
+  const itbisPct = porLinea && exento ? 0 : tasaProd;
   const montoNum = n(monto.replace(/,/g, ''));
   // El sistema guarda el precio CON ITBIS.
-  const precio = round2(conItbis ? montoNum : montoNum * (1 + itbisPct));
+  // Monto puesto por el catálogo y con ITBIS: el precio exacto del catálogo
+  // (la base redondeada × 1.18 puede dar un centavo de más o de menos).
+  const delCatalogo = porLinea && !exento && precioAuto > 0 && !!montoAuto && monto === montoAuto;
+  const precio = delCatalogo ? round2(precioAuto) : round2(conItbis ? montoNum : montoNum * (1 + itbisPct));
   const itbis = round2(precio - precio / (1 + itbisPct));
 
   // Al cambiar de servicio, la descripción y el monto que puso el anterior se
@@ -102,13 +125,19 @@ export default function ServicioLineaModal({
   const elegir = (p: ProductoServicio) => {
     const ant = prod && prod.codigo !== 'SERV-GENERAL' ? prod : null;
     const descDelAnterior = !desc.trim() || (ant && desc.trim().toUpperCase() === String(ant.descripcion || '').trim().toUpperCase());
-    const montoDelAnterior = !montoNum || (ant && montoNum === n(ant.precio));
+    const montoDelAnterior = !montoNum || (!!montoAuto && monto === montoAuto);
     setElegido(p.id);
+    if (tasaProd === 0) setExento(false);
     const esGeneral = p.codigo === 'SERV-GENERAL';
     if (descDelAnterior) setDesc(esGeneral ? '' : p.descripcion);
     if (montoDelAnterior) {
-      setMonto(!esGeneral && n(p.precio) > 0 ? String(n(p.precio)) : '');
-      setConItbis(true);
+      // El precio del catálogo trae el ITBIS; en «por línea» se muestra la base.
+      const tasa = p.naturaleza === 'inmueble' ? 0 : pct(p.itbis_pct ?? 0.18);
+      const nuevo = !esGeneral && n(p.precio) > 0 ? String(porLinea ? round2(n(p.precio) / (1 + tasa)) : n(p.precio)) : '';
+      setMonto(nuevo);
+      setMontoAuto(nuevo);
+      setPrecioAuto(nuevo ? n(p.precio) : 0);
+      setConItbis(!porLinea);
     }
   };
 
@@ -207,6 +236,24 @@ export default function ServicioLineaModal({
 
                 {esInmueble ? (
                   <Text className="text-gray-500 text-xs mt-2">El inmueble no lleva ITBIS.</Text>
+                ) : porLinea ? (
+                  tasaProd === 0 ? (
+                    <Text className="text-gray-500 text-xs mt-2">Este servicio no lleva ITBIS.</Text>
+                  ) : (
+                    <View className="mt-2">
+                      <Text className="text-gray-500 text-xs mb-1">El monto va sin ITBIS. ¿Esta línea lleva ITBIS?</Text>
+                      <View className="flex-row">
+                        {[false, true].map((ex) => (
+                          <TouchableOpacity key={String(ex)} onPress={() => setExento(ex)}
+                            className={`flex-1 py-2 rounded-lg border items-center ${ex ? 'ml-2' : ''} ${exento === ex ? (ex ? 'bg-amber-100 border-amber-400' : 'bg-brand border-brand') : 'bg-white border-gray-300'}`}>
+                            <Text className={exento === ex ? (ex ? 'text-amber-900 font-bold' : 'text-white font-bold') : 'text-gray-700'}>
+                              {ex ? 'Exento' : `${Math.round(tasaProd * 100)}%`}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </View>
+                  )
                 ) : (
                   <View className="flex-row items-center justify-between mt-2">
                     <Text className="text-gray-700 text-sm flex-1">El monto que escribo ya incluye el ITBIS</Text>
