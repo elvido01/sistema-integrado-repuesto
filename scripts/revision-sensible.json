@@ -332,7 +332,7 @@
     "src/components/ventas/CotizacionSearchModal.jsx": "ea0cda9ca966e217",
     "src/components/ventas/DocumentSearchModal.jsx": "df609514b982d18a",
     "src/components/ventas/FacturacionModal.jsx": "688ecef92dd1addc",
-    "src/components/ventas/LineasServicios.jsx": "bd013b1c424d8ad4",
+    "src/components/ventas/LineasServicios.jsx": "25fab7e04af6be84",
     "src/components/ventas/ProductSearchModal.jsx": "8d18bbc63f285b1b",
     "src/components/ventas/SugerenciasEquivalentesModal.jsx": "5f1402e6c917e0e1",
     "src/components/ventas/VentasFooter.jsx": "d937814b113cacba",
@@ -528,16 +528,11 @@
     "sql/teruel_ps24_como_recibo_2026_12_11.sql": "4b68f1dc8a1dc23b",
     "sql/ventas_de_la_hermana_contado.sql": "d2a5d4756ae7dea1",
     "sql/ventas_de_la_hermana_contado_dias.sql": "b065cd14edc38536",
-    "sql/ecf_secuencia_vencimiento_por_rango.sql": "2f8c773b70254f1e"
+    "sql/ecf_secuencia_vencimiento_por_rango.sql": "2f8c773b70254f1e",
+    "sql/ecf_vencimiento_aponte_jopar_2027_2026_12_11.sql": "366218548d313dca",
+    "sql/itbis_servicios_modo.sql": "81b8dc2dc41669bd"
   },
   "historial": [
-    {
-      "fecha": "2026-11-21",
-      "nota": "code-review high: ProductSearchModal títulos fijos — corregido: fila elegida con flechas tapada por el encabezado (scroll-pt-12) y separador del encabezado (border-separate + inset shadow); preexistentes sin tocar: Table de ui rompe sticky en otras pantallas y div dentro de tr en fila de empresa vieja",
-      "archivos": [
-        "src/components/ventas/ProductSearchModal.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-21",
       "nota": "code-review high x2: servicios con precio libre. Corregido: comparación de precio en mismas unidades (caja manda precio_catalogo), servicios a precios distintos en líneas separadas, naturaleza síncrona (lista de servicios), autor conservado al editar solo por admin, cliente no repisa precio de servicio, pedido/Magna/cotización con naturaleza, precio>0. Pendiente preexistente: re-editar factura con descuento lo aplica doble (precio guardado neto)",
@@ -1031,6 +1026,15 @@
         "src/lib/ecfSecuencias.js",
         "supabase/functions/emitir-fiscal/dgii_xml_builder.ts",
         "supabase/functions/emitir-fiscal/index.ts"
+      ]
+    },
+    {
+      "fecha": "2026-12-12",
+      "nota": "code-review high (2 rondas): ITBIS de servicios general/por linea; arreglados base en por linea (guardadas y catalogo), selector solo en exentas en general, relectura de config, cambio de modo sin re-precio, empresa al cambiar, USD en catalogo; APONTE/JOPAR revisado",
+      "archivos": [
+        "sql/ecf_vencimiento_aponte_jopar_2027_2026_12_11.sql",
+        "sql/itbis_servicios_modo.sql",
+        "src/components/ventas/LineasServicios.jsx"
       ]
     }
   ]

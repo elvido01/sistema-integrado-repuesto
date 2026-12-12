@@ -54,6 +54,8 @@ const recortar = (t, max) => [...String(t || '')].slice(0, Math.max(0, max)).joi
 // (11/12/2026) Total de la línea YA con su descuento (una factura grabada con
 // descuento llega con precio lleno + % de descuento; armar la deja en 0).
 const netoLinea = (it) => n(it.precio) * n(it.cantidad || 1) * (1 - n(it.descuento) / 100);
+// Base SIN ITBIS de la línea (en pesos).
+const baseLinea = (it) => netoLinea(it) / (1 + pct(it.itbis_pct));
 const exentaGuardada = (it) => it.naturaleza !== 'inmueble' && n(it.precio) > 0 && pct(it.itbis_pct) === 0;
 const partir = (it) => {
   if (it._desc !== undefined) return { desc: it._desc, ref: it._ref || '' };
@@ -81,18 +83,34 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
   const [conItbis, setConItbis] = useState(() => leerConItbis(tenantId));
   const conItbisRef = useRef(conItbis);
   conItbisRef.current = conItbis;
+  const porLineaRef = useRef(false);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
   const [calc, setCalc] = useState(null);            // { lid, base, pct }
   const [cfg, setCfg] = useState(null);
   const [cargando, setCargando] = useState(true);
 
+  const COLS_CFG = 'rnc, emisor_persona_fisica, retencion_itbis_aplica, isr_retencion_pct, isr_retencion_tecnico_pct, usa_propina';
+  // Con la columna del modo; si la base aún no la tiene, sin ella (modo general).
+  const leerCfg = async (ten) => {
+    const q = (cols) => supabase.from('config_empresa').select(cols).eq('tenant_id', ten).maybeSingle();
+    let r = await q(`${COLS_CFG}, itbis_servicios_modo`);
+    if (r.error?.code === '42703') r = await q(COLS_CFG);
+    return r;
+  };
+  const tenantRef = useRef(tenantId);
+  tenantRef.current = tenantId;
   useEffect(() => {
     let vivo = true;
+    setCfg(null);
+    setCargando(true);
+    modoAntes.current = null;   // otra empresa: no es un «cambio de modo»
     (async () => {
       const [{ data: prods }, { data: gen, error: eGen }, { data: c }] = await Promise.all([
         supabase.from('productos').select('id, codigo, descripcion, precio, costo, itbis_pct, naturaleza, servicio_tipo')
           .eq('tenant_id', tenantId).eq('activo', true).in('naturaleza', ['servicio', 'inmueble']).order('descripcion').limit(500),
         supabase.rpc('asegurar_servicio_general'),
-        supabase.from('config_empresa').select('rnc, emisor_persona_fisica, retencion_itbis_aplica, isr_retencion_pct, isr_retencion_tecnico_pct, usa_propina').eq('tenant_id', tenantId).maybeSingle(),
+        leerCfg(tenantId),
       ]);
       if (!vivo) return;
       setCatalogo((prods || []).filter((p) => p.codigo !== 'SERV-GENERAL'));
@@ -102,7 +120,42 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
       setCargando(false);
     })();
     return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId, toast]);
+
+  // (11/12/2026) Si se cambia la configuración con Ventas abierto, se relee
+  // (los paneles quedan montados).
+  useEffect(() => {
+    const releer = async () => {
+      const ten = tenantId;
+      const { data: c, error } = await leerCfg(ten);
+      if (!error && tenantRef.current === ten) setCfg(c || null);   // no la de otra empresa
+    };
+    window.addEventListener('config-empresa:actualizada', releer);
+    return () => window.removeEventListener('config-empresa:actualizada', releer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenantId]);
+
+  // (11/12/2026) ITBIS por línea (Configuración del Sistema): sin la casilla de
+  // arriba; el monto se escribe SIN ITBIS y cada línea elige 18 % o Exento
+  // (VILLAPOLONIA). 'general' = la casilla de arriba, como siempre.
+  const porLinea = cfg?.itbis_servicios_modo === 'por_linea';
+  porLineaRef.current = porLinea;
+  // Cuando llega la configuración de la empresa: por línea = sin ITBIS en el
+  // monto; general = la casilla como se dejó en esta computadora.
+  // Lo ya escrito se queda como se escribió (cada línea guarda si traía ITBIS):
+  // el modo nuevo vale para lo que se escriba después.
+  const modoAntes = useRef(null);
+  useEffect(() => {
+    if (cargando) return;   // sin fila de config = general
+    const v = porLinea ? false : leerConItbis(tenantId);
+    if (v !== conItbisRef.current) setConItbis(v);
+    if (modoAntes.current !== null && modoAntes.current !== porLinea && itemsRef.current.some((it) => n(it._monto) > 0)) {
+      toast({ title: 'Cambió cómo se pone el ITBIS', description: 'Los montos ya escritos en esta venta se quedan como estaban. Revísalos antes de grabar.' });
+    }
+    modoAntes.current = porLinea;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [porLinea, cfg, cargando]);
 
   const porId = useMemo(() => Object.fromEntries([...(general ? [general] : []), ...catalogo].map((p) => [p.id, p])), [catalogo, general]);
 
@@ -132,8 +185,8 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
   // Las líneas que llegan de otro lado (editar una factura) se adoptan tal cual.
   const filas = useMemo(() => items.map((it, i) => {
     const { desc, ref } = partir(it);
-    return { ...it, _lid: it._lid || `x${i}`, _desc: desc, _ref: ref, _exento: it._exento ?? exentaGuardada(it), _monto: it._monto ?? netoLinea(it) / factor };
-  }), [items]);
+    return { ...it, _lid: it._lid || `x${i}`, _desc: desc, _ref: ref, _exento: it._exento ?? exentaGuardada(it), _monto: it._monto ?? (porLinea ? baseLinea(it) : netoLinea(it)) / factor };
+  }), [items, porLinea, factor]);
 
   const cambiar = (lid, cambios) => setItems((prev) => prev.map((it, i) => {
     const l = it._lid || `x${i}`;
@@ -150,13 +203,14 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
     // (11/12/2026) Exento en una línea guardada con el cotejo apagado («montos
     // sin ITBIS»): el monto de la línea es la base, igual que una tecleada
     // (11,800 = 10,000 + ITBIS → exenta queda en 10,000, no en 11,800).
-    const baseGuardada = sinMonto && '_exento' in cambios && !('_monto' in cambios) && !conItbis;
+    // En «por línea» la guardada ya se toma por su base (abajo).
+    const baseGuardada = !porLinea && sinMonto && '_exento' in cambios && !('_monto' in cambios) && !conItbis;
     const extra = tecleado ? { _conItbis: conItbis, _tecleado: true }
       : baseGuardada ? { _monto: netoLinea(it) / (1 + pct(it.itbis_pct)) / factor, _conItbis: false } : {};
     return armar({
       _lid: l, _desc: desc, _ref: ref,
-      _monto: sinMonto ? netoLinea(it) / factor : it._monto,
-      _conItbis: sinMonto ? true : (it._conItbis ?? conItbis), _tecleado: it._tecleado,
+      _monto: sinMonto ? (porLinea ? baseLinea(it) : netoLinea(it)) / factor : it._monto,
+      _conItbis: sinMonto ? !porLinea : (it._conItbis ?? conItbis), _tecleado: it._tecleado,
       _exento: it._exento ?? exentaGuardada(it),
       producto_id: it.producto_id, naturaleza: it.naturaleza,
     }, { ...cambios, ...extra });
@@ -215,7 +269,14 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
       // Lo ya tecleado se queda como se escribió; si no, el precio del catálogo (trae ITBIS).
       ...(n(fila?._monto) && fila?._tecleado
         ? { _monto: fila._monto, _conItbis: fila._conItbis ?? conItbis }
-        : { _monto: n(fila?._monto) || n(p?.precio), _conItbis: true, _tecleado: false }),
+        : porLinea
+          ? {
+            _monto: n(fila?._monto)
+              ? ((fila._conItbis ?? true) ? n(fila._monto) / (1 + pct(fila.itbis_pct)) : n(fila._monto))
+              : n(p?.precio) / (1 + pct(p?.itbis_pct ?? 0.18)) / factor,
+            _conItbis: false, _tecleado: false,
+          }
+          : { _monto: n(fila?._monto) || n(p?.precio) / factor, _conItbis: true, _tecleado: false }),
     });
   };
 
@@ -313,6 +374,9 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
     if (f.naturaleza === 'inmueble') return <span title="El inmueble no lleva ITBIS">exento</span>;
     const tasa = tasaServicio(f);
     if (tasa === 0) return <span title="Este servicio no lleva ITBIS">exento</span>;
+    // Modo general: la línea lleva la tasa de su servicio (no se escoge aquí).
+    // (una que quedó exenta conserva el selector para volverla a 18 %).
+    if (!porLinea && !f._exento) return <span>{money(n(f.itbis) / factor)}</span>;
     return (
       <span className="inline-flex flex-col items-end gap-0.5">
         <select title="¿Esta línea lleva ITBIS?"
@@ -365,12 +429,16 @@ export default function LineasServicios({ items, setItems, cliente, moneda = 'DO
       <div className={`flex border-b bg-slate-50 px-3 py-1.5 text-xs ${movil ? 'flex-col gap-1 py-2 text-sm' : 'items-center justify-between'}`}>
         <span className="font-bold uppercase text-slate-600">Detalle de la factura</span>
         {/* Apagado se marca en ámbar: se recuerda entre sesiones y cambia el total (+18%). */}
+        {porLinea ? (
+          <span className="text-slate-600">Escribe los montos <b>sin ITBIS</b> y elige en cada línea <b>18%</b> o <b>Exento</b>.</span>
+        ) : (
         <label className={`flex items-center gap-1.5 rounded px-1.5 ${conItbis ? 'text-slate-600' : 'bg-amber-100 font-semibold text-amber-900 ring-1 ring-amber-300'}`}
           title="Se recuerda como lo dejes en esta computadora, hasta que lo cambies">
           <input type="checkbox" className={movil ? 'h-5 w-5' : ''} checked={conItbis} onChange={(e) => cambiarConItbis(e.target.checked)} />
           Los montos que escribo <b>incluyen ITBIS</b>
           {!conItbis && <span>— se le suma el ITBIS a las líneas que lo llevan</span>}
         </label>
+        )}
       </div>
 
       {movil ? (

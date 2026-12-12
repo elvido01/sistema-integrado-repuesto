@@ -97,6 +97,7 @@ const ConfiguracionSistemaPage = () => {
         isr_retencion_pct: 15,
         isr_retencion_tecnico_pct: 3,
         usa_propina: false,
+        itbis_servicios_modo: 'general',
         incluir_existencias_cero_default: true,
         cobranza_hora_corte: '17:50',
         cobranza_buscador_telefono: '',
@@ -169,6 +170,7 @@ const ConfiguracionSistemaPage = () => {
                     isr_retencion_pct: data.isr_retencion_pct ?? 15,
                     isr_retencion_tecnico_pct: data.isr_retencion_tecnico_pct ?? 3,
                     usa_propina: !!data.usa_propina,
+                    itbis_servicios_modo: data.itbis_servicios_modo === 'por_linea' ? 'por_linea' : 'general',
                     incluir_existencias_cero_default: data.incluir_existencias_cero_default ?? true,
                     cobranza_hora_corte: (data.cobranza_hora_corte || '17:50').slice(0, 5),
                     cobranza_buscador_telefono: data.cobranza_buscador_telefono || '',
@@ -249,6 +251,7 @@ const ConfiguracionSistemaPage = () => {
                 isr_retencion_pct: Number.isFinite(parseFloat(formData.isr_retencion_pct)) ? parseFloat(formData.isr_retencion_pct) : 15,
                 isr_retencion_tecnico_pct: Number.isFinite(parseFloat(formData.isr_retencion_tecnico_pct)) ? parseFloat(formData.isr_retencion_tecnico_pct) : 3,
                 usa_propina: !!formData.usa_propina,
+                itbis_servicios_modo: formData.itbis_servicios_modo === 'por_linea' ? 'por_linea' : 'general',
                 updated_at: new Date().toISOString()
             };
             
@@ -306,6 +309,8 @@ const ConfiguracionSistemaPage = () => {
             // (12/11/2026) Que las facturas tomen ya el logo/firma/sello/nota
             // nuevos, sin tener que salir y volver a entrar.
             try { refreshPermissions?.(); } catch { /* se toma al volver a entrar */ }
+            // (11/12/2026) Ventas abierto relee la config (ITBIS de servicios por línea).
+            window.dispatchEvent(new CustomEvent('config-empresa:actualizada'));
         } catch (error) {
             console.error('CRITICAL Error saving config:', error);
             toast({ variant: 'destructive', title: 'Error', description: `No se pudo guardar la configuración: ${error.message || 'Error desconocido'}` });
@@ -800,6 +805,20 @@ const ConfiguracionSistemaPage = () => {
                                         onChange={(e) => setFormData(prev => ({ ...prev, usa_propina: e.target.checked }))} />
                                     <span>Mostrar el campo <strong>Propina</strong> al facturar servicios (legal 10% o el monto que deje el cliente). No lleva ITBIS ni retención y va aparte en el 607.</span>
                                 </label>
+                                {/* (11/12/2026) ITBIS de las facturas de servicios: casilla general o por línea. */}
+                                <div className="space-y-1 rounded border border-slate-200 bg-white p-2 text-sm">
+                                    <span className="font-semibold">ITBIS al facturar servicios:</span>
+                                    <label className="flex items-start gap-2">
+                                        <input type="radio" name="itbis_servicios_modo" className="mt-1" checked={formData.itbis_servicios_modo !== 'por_linea'}
+                                            onChange={() => setFormData(prev => ({ ...prev, itbis_servicios_modo: 'general' }))} />
+                                        <span><strong>Casilla general arriba</strong>: «Los montos que escribo incluyen ITBIS». Todas las líneas llevan la tasa de su servicio.</span>
+                                    </label>
+                                    <label className="flex items-start gap-2">
+                                        <input type="radio" name="itbis_servicios_modo" className="mt-1" checked={formData.itbis_servicios_modo === 'por_linea'}
+                                            onChange={() => setFormData(prev => ({ ...prev, itbis_servicios_modo: 'por_linea' }))} />
+                                        <span><strong>Por línea</strong>: el monto se escribe sin ITBIS y en cada línea se elige <strong>18%</strong> o <strong>Exento</strong> (una factura con líneas gravadas y exentas).</span>
+                                    </label>
+                                </div>
                                 <p className="text-[10px] text-gray-500 italic">Solo aplica a líneas de SERVICIO y a clientes marcados como "Agente de retención". La factura vale su total; lo que se cobra es el neto. Confirma las tasas con tu contador.</p>
                             </div>
 
