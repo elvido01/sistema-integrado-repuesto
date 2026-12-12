@@ -5,6 +5,7 @@ import { prepararEcfImpresion, ecfBloqueHtml, ecfVenceHtml, esEncf, extrasFactur
 import { printHtmlSmart, printViaBrowser, isSilentPrintEnabled } from './printHtmlSmart';
 import { IDS_GENERICOS } from '@/lib/clienteGenerico';
 import { fechaCapitalVencimiento } from '@/lib/clienteDesdeSolicitud';
+import { importeLineaCompra, pctDescuentoTexto } from '@/lib/compraLinea';
 
 // Emite una plantilla HTML. Si el usuario activó "impresión sin diálogo" y el
 // agente está corriendo, sale por el agente (silencioso); si no, por el
@@ -2445,8 +2446,8 @@ const printCompraHtml = (compra, suplidor, detalles, paperSize = '4inch') => {
             <tr class="item-details">
               <td width="20%">${item.cantidad} ${item.unidad || 'UND'}</td>
               <td width="35%" class="text-right">${formatCurrency(item.costo_unitario)}</td>
-              <td width="15%" class="text-right">${(item.descuento_pct || 0)}%</td>
-              <td width="30%" class="text-right">${formatCurrency(item.importe)}</td>
+              <td width="15%" class="text-right" style="white-space: nowrap; overflow: hidden; font-size: 12px;">${pctDescuentoTexto(item.descuento_pct)}</td>
+              <td width="30%" class="text-right">${formatCurrency(importeLineaCompra(item, !!compra.itbis_incluido))}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -2610,7 +2611,7 @@ export const printOrdenCompraPOS = (orden, suplidor, detalles, paperSize = '4inc
             <tr class="item-details">
               <td width="20%">${item.cantidad} ${item.unidad || 'UND'}</td>
               <td width="35%" class="text-right">${formatCurrency(item.precio)}</td>
-              <td width="15%" class="text-right">${item.descuento_pct || 0}%</td>
+              <td width="15%" class="text-right" style="white-space: nowrap; overflow: hidden; font-size: 12px;">${pctDescuentoTexto(item.descuento_pct)}</td>
               <td width="30%" class="text-right">${formatCurrency(item.importe)}</td>
             </tr>
           `).join('')}

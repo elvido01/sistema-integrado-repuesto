@@ -19,6 +19,7 @@ import { addDays } from 'date-fns';
 import { formatInTimeZone, getCurrentDateInTimeZone, formatDateForSupabase } from '@/lib/dateUtils';
 import { fmtMontoInput, parseMontoInput } from '@/lib/numberFormat';
 import { normalizeTaxRate } from '@/lib/taxUtils';
+import { pctDescuentoTexto } from '@/lib/compraLinea';
 import { useNavigate } from 'react-router-dom';
 import { usePanels } from '@/contexts/PanelContext';
 import { useCompras } from '@/contexts/ComprasContext';
@@ -2977,7 +2978,7 @@ const OrdenCompraPage = () => {
                   <TableCell className="py-0 px-2 h-6 text-center">{pd.cantidad}</TableCell>
                   <TableCell className="py-0 px-2 h-6 text-center">{pd.unidad}</TableCell>
                   <TableCell className="py-0 px-2 h-6 text-right">{pd.precio?.toFixed(2)}</TableCell>
-                  <TableCell className="py-0 px-2 h-6 text-right">{pd.descuento_pct}%</TableCell>
+                  <TableCell className="py-0 px-2 h-6 text-right">{pctDescuentoTexto(pd.descuento_pct)}</TableCell>
                   <TableCell className="py-0 px-2 h-6 text-right border-r-0">{pd.importe?.toFixed(2)}</TableCell>
                 </TableRow>
               ))
@@ -3514,7 +3515,7 @@ const OrdenCompraPage = () => {
                         </TableCell>
                         <TableCell className="py-0 px-2 text-center font-bold" style={{ color: (d.existencia ?? 0) <= 0 ? '#dc2626' : '#059669' }}>{d.existencia ?? 0}</TableCell>
                         <TableCell className="py-0 px-2 text-right font-mono">{Number(d.precio || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
-                        <TableCell className="py-0 px-2 text-right text-slate-500">{d.descuento_pct}%</TableCell>
+                        <TableCell className="py-0 px-2 text-right text-slate-500">{pctDescuentoTexto(d.descuento_pct)}</TableCell>
                         <TableCell className="py-0 px-2 text-right text-slate-500 text-[10px]">{desgloseLinea(d, orden.aplicar_itbis, orden.itbis_incluido).itbis.toFixed(2)}</TableCell>
                         <TableCell className={`py-0 px-2 text-right font-bold ${pedidoHoy ? 'text-slate-800' : 'text-slate-400 line-through'}`}>{Number(d.importe || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
                         <TableCell className="py-0 px-1 text-center" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>

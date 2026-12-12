@@ -354,7 +354,7 @@
     "src/lib/printNominaFirmas.js": "3dc0d0313bba5afb",
     "src/pages/AciertoComprasPage.jsx": "7c3682af253a7756",
     "src/pages/AprobacionesComprasPage.jsx": "8fa4055ebf10e96f",
-    "src/pages/ComprasPage.jsx": "5963d73cde64f70f",
+    "src/pages/ComprasPage.jsx": "36a7143a24fab16c",
     "src/pages/Configuracion/CierreCajaPage.jsx": "bd73e0b33bfeab8a",
     "src/pages/Configuracion/DgiiMonitorPage.jsx": "df4010d47aac7307",
     "src/pages/CuentasBancariasPage.jsx": "eb43979d505aac21",
@@ -368,7 +368,7 @@
     "src/pages/ListaChasisPrestamosPage.jsx": "b1b70541508a15c1",
     "src/pages/NominaPage.jsx": "6be48f0f62f10ad9",
     "src/pages/NotaCreditoFinancieraPage.jsx": "60f22f98d7f187ac",
-    "src/pages/OrdenCompraPage.jsx": "c1620de7b39a0b35",
+    "src/pages/OrdenCompraPage.jsx": "b2e34ad484733f71",
     "src/pages/OrdenCompraPage.jsx.bak": "110571cb948515bc",
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
     "src/pages/PagoSuplidoresPage.jsx": "d86c0802d0b036ca",
@@ -417,7 +417,7 @@
     "sql/centros_educativos_factura_fiscal.sql": "94015fd6b1d979ec",
     "src/components/colegio/FacturaFiscalDialog.jsx": "60cdf92b7afe90ea",
     "sql/compras_itbis_incluido_importe.sql": "f3ec3ff0510af2b8",
-    "src/lib/compraLinea.js": "5eb03c51ccce7259",
+    "src/lib/compraLinea.js": "084dc11aa0d185f2",
     "src/components/ventas/VarianteVentaModal.jsx": "b5614dae50ceb98e",
     "sql/ecf_quitar_secuencia.sql": "1421b83e85017acd",
     "src/lib/docFiscal.js": "545261c10cc50d1e",
@@ -533,14 +533,6 @@
     "sql/itbis_servicios_modo.sql": "81b8dc2dc41669bd"
   },
   "historial": [
-    {
-      "fecha": "2026-11-21",
-      "nota": "code-review high x2: servicios con precio libre. Corregido: comparación de precio en mismas unidades (caja manda precio_catalogo), servicios a precios distintos en líneas separadas, naturaleza síncrona (lista de servicios), autor conservado al editar solo por admin, cliente no repisa precio de servicio, pedido/Magna/cotización con naturaleza, precio>0. Pendiente preexistente: re-editar factura con descuento lo aplica doble (precio guardado neto)",
-      "archivos": [
-        "src/components/ventas/VentasTable.jsx",
-        "src/hooks/useVentas.js"
-      ]
-    },
     {
       "fecha": "2026-11-22",
       "nota": "code-review high: unificacion Morla/Morla Vieja (hermanas, inventario compartido, por contar, codigos anteriores) + Inventario Fisico por contar; corregidos: marca recuperada del respaldo, halladas por descripcion a por contar, inactivas desmarcadas, por contar se quita solo si el conteo grabo y desde cualquier vista, lista con get_stock_actual y sin tildes, opcion solo si hay marcadas. Duplicados por codigo descartado (indice unico y 0 repetidos)",
@@ -1035,6 +1027,15 @@
         "sql/ecf_vencimiento_aponte_jopar_2027_2026_12_11.sql",
         "sql/itbis_servicios_modo.sql",
         "src/components/ventas/LineasServicios.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-12",
+      "nota": "code-review high: ticket compra/OC descuento redondeado (pctDescuentoTexto con redondeo 1e-7), celda DESC nowrap, total de linea con importeLineaCompra como ESC/POS, OCR redondea descuento al leer, pantallas OC formateadas. Pendientes pre-existentes reportados: PDF compra usa importe guardado; compra en US$ mezcla monedas en el ticket",
+      "archivos": [
+        "src/lib/compraLinea.js",
+        "src/pages/ComprasPage.jsx",
+        "src/pages/OrdenCompraPage.jsx"
       ]
     }
   ]

@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import { importeLineaCompra } from '@/lib/compraLinea';
+import { importeLineaCompra, pctDescuentoTexto } from '@/lib/compraLinea';
 import { pieMotoFlowVisible, pieMotoFlowLineasTexto } from '@/lib/pieMotoFlow';
 import { numeroRecibo, NOTA_FISCAL_COLEGIO } from '@/lib/printColegio';
 /**
@@ -840,7 +840,7 @@ export function buildCompraEscPos(
         lines.push(itemRow(
             `  ${Number(item.cantidad || 0)} ${item.unidad || 'UND'}`,
             fmt(Number(item.costo_unitario || 0)),
-            `${Number(item.descuento_pct || 0)}%`,
+            pctDescuentoTexto(item.descuento_pct),
             fmt(totalLineaCompra(item, !!compra.itbis_incluido)),
         ));
     }

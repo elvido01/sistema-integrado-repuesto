@@ -1260,7 +1260,9 @@ const ComprasPage = () => {
       }
 
       // Total de la línea: la regla única (lib/compraLinea).
-      const importe = importeLineaCompra({ cantidad, costo_unitario: costo, descuento_pct: discount_pct * 100, itbis_pct }, itbisIncluidoOcr);
+      // 0.15 × 100 = 15.000000000000002: se redondea a 2 decimales al leerlo (OC-0416).
+      const descuentoPct = Math.round((Number(discount_pct) || 0) * 10000) / 100;
+      const importe = importeLineaCompra({ cantidad, costo_unitario: costo, descuento_pct: descuentoPct, itbis_pct }, itbisIncluidoOcr);
 
       return {
         id: Math.random(),
@@ -1273,7 +1275,7 @@ const ComprasPage = () => {
         cantidad,
         unidad: item.unit || 'UND',
         costo_unitario: costo,
-        descuento_pct: discount_pct * 100, // Lo guardamos como entero (e.g. 15) para el resto del sistema
+        descuento_pct: descuentoPct, // Lo guardamos como entero (e.g. 15) para el resto del sistema
         itbis_pct,
         importe,
         producto_id,

@@ -116,3 +116,11 @@ export function totalesCompraPorLinea(detalles, itbisIncluido) {
   const total = Number((gravado + exento + itbis).toFixed(2));
   return { exento, gravado, descuento, itbis, total };
 }
+
+// Descuento % para imprimir (12/12/2026): se guarda con decimales de
+// computadora (15.000000000000002) y en el ticket de 80mm se montaba encima
+// de la columna TOTAL (OC-0416). Hasta 2 decimales, sin ceros de más.
+export function pctDescuentoTexto(v) {
+  const n = pesos(centavos(v)); // redondeo con la corrección de 1e-7 (1.005 → 1.01)
+  return `${Number.isInteger(n) ? n : n.toFixed(2).replace(/0+$/, '')}%`;
+}
