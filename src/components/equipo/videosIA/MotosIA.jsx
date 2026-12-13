@@ -49,16 +49,18 @@ async function subirFoto(tenantId, motoId, vista, archivo) {
 // ── Buscar artículos reales para una zona ────────────────────────────
 function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular }) {
   const [q, setQ] = useState('');
-  const [compatibles, setCompatibles] = useState(!!moto?.modelo_id);
+  const ids = moto?.modelos_ids?.length ? moto.modelos_ids : (moto?.modelo_id ? [moto.modelo_id] : []);
+  const clave = ids.join(',');
+  const [compatibles, setCompatibles] = useState(ids.length > 0);
   const [lista, setLista] = useState([]);
   const [cargando, setCargando] = useState(false);
 
   const buscar = useCallback(async () => {
     setCargando(true);
     try {
-      if (compatibles && moto?.modelo_id) {
+      if (compatibles && ids.length) {
         let c = supabase.from('productos').select('id,codigo,referencia,descripcion,precio,imagen_url,activo')
-          .contains('modelos_ids', [moto.modelo_id]).eq('activo', true).order('descripcion').limit(40);
+          .overlaps('modelos_ids', ids).eq('activo', true).order('descripcion').limit(40);
         const t = q.trim();
         if (t) c = c.or(`codigo.ilike.%${t}%,referencia.ilike.%${t}%,descripcion.ilike.%${t}%`);
         const { data, error } = await c;
@@ -79,7 +81,7 @@ function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular }) {
     } finally {
       setCargando(false);
     }
-  }, [q, compatibles, moto?.modelo_id]);
+  }, [q, compatibles, clave]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (compatibles) buscar(); }, [compatibles]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -117,7 +119,7 @@ function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular }) {
           {cargando ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
         </Button>
       </div>
-      {moto?.modelo_id ? (
+      {ids.length ? (
         <label className="flex items-center gap-1 text-[11px] text-slate-600">
           <input type="checkbox" checked={compatibles} onChange={(e) => setCompatibles(e.target.checked)} />
           Solo los que el catálogo dice que sirven para {moto.marca} {moto.modelo}
@@ -292,24 +294,101 @@ function EditorFoto({ moto, foto, onVolver }) {
 }
 
 // ── Ficha de la moto ─────────────────────────────────────────────────
+// Para comparar nombres del catálogo: «Stryker 125» y «STRYKER-125» son lo mismo.
+const norm = (t) => String(t || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]+/g, ' ').trim();
+// Modelos que parecen la misma moto: uno empieza con el otro («STRYKER» / «STRYKER 125»).
+const parecido = (a, b) => { const x = norm(a); const y = norm(b); return !!x && !!y && (x === y || x.startsWith(`${y} `) || y.startsWith(`${x} `)); };
+const ccDe = (t) => { const m = String(t || '').match(/\b(\d{2,4})\b/); return m && Number(m[1]) >= 50 && Number(m[1]) <= 1500 ? Number(m[1]) : null; };
+
+// La moto se elige del catálogo (marcas → modelos): de ahí sale la compatibilidad
+// confirmada (productos.modelos_ids). Como el catálogo a veces tiene la misma
+// moto repartida en varios modelos, se pueden marcar todos los que son ella.
 function FichaMoto({ moto, onGuardada, onCancelar }) {
   const { toast } = useToast();
+  const [cat, setCat] = useState(null);   // { marcas: [{nombre, ids}], modelos: [{id, nombre, marca_id}] }
   const [f, setF] = useState(() => ({
     marca: moto?.marca || '', modelo: moto?.modelo || '', cilindraje: moto?.cilindraje || '',
-    anio_desde: moto?.anio_desde || '', anio_hasta: moto?.anio_hasta || '', modelo_id: moto?.modelo_id || '', activa: moto?.activa ?? true,
+    anio_desde: moto?.anio_desde || '', anio_hasta: moto?.anio_hasta || '', activa: moto?.activa ?? true,
+    modelos_ids: moto?.modelos_ids?.length ? moto.modelos_ids : (moto?.modelo_id ? [moto.modelo_id] : []),
   }));
-  const [modelos, setModelos] = useState([]);
+  const [conteo, setConteo] = useState({});
   const [guardando, setGuardando] = useState(false);
+
   useEffect(() => {
-    supabase.from('modelos').select('id,nombre,marcas(nombre)').eq('activo', true).order('nombre').limit(2000)
-      .then(({ data }) => setModelos((data || []).map((m) => ({ id: m.id, txt: `${m.marcas?.nombre || ''} ${m.nombre}`.trim() }))
-        .sort((a, b) => a.txt.localeCompare(b.txt))));
+    Promise.all([
+      supabase.from('marcas').select('id,nombre').eq('activo', true).order('nombre').limit(2000),
+      supabase.from('modelos').select('id,nombre,marca_id').eq('activo', true).order('nombre').limit(5000),
+    ]).then(([ma, mo]) => {
+      const porNombre = new Map();
+      (ma.data || []).forEach((m) => {
+        const k = norm(m.nombre);
+        if (!k) return;
+        if (!porNombre.has(k)) porNombre.set(k, { nombre: m.nombre.trim(), ids: [] });
+        porNombre.get(k).ids.push(m.id);
+      });
+      setCat({ marcas: [...porNombre.values()].sort((x, y) => x.nombre.localeCompare(y.nombre)), modelos: mo.data || [] });
+    });
   }, []);
+
+  const marca = cat?.marcas.find((m) => norm(m.nombre) === norm(f.marca)) || null;
+  // Los modelos de esa marca, juntando los que se llaman igual.
+  const modelos = useMemo(() => {
+    if (!cat || !marca) return [];
+    const porNombre = new Map();
+    cat.modelos.filter((m) => marca.ids.includes(m.marca_id)).forEach((m) => {
+      const k = norm(m.nombre);
+      if (!porNombre.has(k)) porNombre.set(k, { nombre: m.nombre.trim(), ids: [] });
+      porNombre.get(k).ids.push(m.id);
+    });
+    return [...porNombre.values()].sort((x, y) => x.nombre.localeCompare(y.nombre));
+  }, [cat, marca]);
+  const modelo = modelos.find((m) => norm(m.nombre) === norm(f.modelo)) || null;
+
+  // Cuántos artículos tiene atados cada modelo: ayuda a ver cuál es el bueno.
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      const r = {};
+      await Promise.all(modelos.map(async (m) => {
+        const { count } = await supabase.from('productos').select('id', { count: 'exact', head: true }).overlaps('modelos_ids', m.ids);
+        r[norm(m.nombre)] = count || 0;
+      }));
+      if (vivo) setConteo(r);
+    })();
+    return () => { vivo = false; };
+  }, [modelos]);
+
+  // Una moto vieja (sin catálogo) cuyo nombre sí está: se ata sola al abrirla; se guarda al darle Guardar.
+  useEffect(() => {
+    if (modelo && !f.modelos_ids.length) {
+      setF((x) => ({ ...x, modelos_ids: modelos.filter((m) => parecido(m.nombre, modelo.nombre)).flatMap((m) => m.ids) }));
+    }
+  }, [modelo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const elegirMarca = (nombre) => setF({ ...f, marca: nombre, modelo: '', modelos_ids: [] });
+  const elegirModelo = (nombre) => {
+    const m = modelos.find((x) => x.nombre === nombre);
+    if (!m) { setF({ ...f, modelo: '', modelos_ids: [] }); return; }
+    // El elegido primero (es el principal) y después los que parecen la misma moto.
+    const ids = [...m.ids, ...modelos.filter((x) => x !== m && parecido(x.nombre, m.nombre)).flatMap((x) => x.ids)];
+    setF({ ...f, modelo: m.nombre, modelos_ids: ids, cilindraje: f.cilindraje || ccDe(m.nombre) || '' });
+  };
+  const alternar = (m, si) => {
+    const sin = f.modelos_ids.filter((id) => !m.ids.includes(id));
+    setF({ ...f, modelos_ids: si ? [...sin, ...m.ids] : sin });
+  };
+
   const n = (v) => (v === '' || v === null ? null : Number(v));
   const guardar = async () => {
-    if (!f.marca.trim() || !f.modelo.trim()) { toast({ variant: 'destructive', title: 'Falta marca o modelo' }); return; }
+    if (!marca || !modelo) { toast({ variant: 'destructive', title: 'Elige la marca y el modelo del catálogo' }); return; }
+    // El principal va primero.
+    const ids = [...modelo.ids.filter((id) => f.modelos_ids.includes(id)), ...f.modelos_ids.filter((id) => !modelo.ids.includes(id))];
+    if (!ids.length) { toast({ variant: 'destructive', title: 'Marca al menos un modelo del catálogo' }); return; }
     setGuardando(true);
-    const fila = { marca: f.marca.trim(), modelo: f.modelo.trim(), cilindraje: n(f.cilindraje), anio_desde: n(f.anio_desde), anio_hasta: n(f.anio_hasta), modelo_id: f.modelo_id || null, activa: f.activa };
+    const fila = {
+      marca: marca.nombre, modelo: modelo.nombre, cilindraje: n(f.cilindraje), anio_desde: n(f.anio_desde), anio_hasta: n(f.anio_hasta),
+      modelos_ids: ids, modelo_id: ids[0], activa: f.activa,
+    };
     const r = moto?.id
       ? await supabase.from('videos_ia_motos').update(fila).eq('id', moto.id).select('*')
       : await supabase.from('videos_ia_motos').insert(fila).select('*');
@@ -317,26 +396,50 @@ function FichaMoto({ moto, onGuardada, onCancelar }) {
     if (r.error || !r.data?.length) { toast({ variant: 'destructive', title: 'No se guardó', description: r.error?.message || 'sin filas' }); return; }
     onGuardada(r.data[0]);
   };
+
   const campo = 'h-8 w-full rounded border px-2 text-sm';
+  if (!cat) return <div className="flex items-center gap-2 rounded-xl border bg-white p-3 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Leyendo el catálogo…</div>;
   return (
-    <div className="grid gap-2 rounded-xl border bg-white p-3 sm:grid-cols-2 lg:grid-cols-4">
-      <label className="text-xs">Marca<input className={campo} value={f.marca} onChange={(e) => setF({ ...f, marca: e.target.value })} placeholder="Loncin" /></label>
-      <label className="text-xs">Modelo<input className={campo} value={f.modelo} onChange={(e) => setF({ ...f, modelo: e.target.value })} placeholder="Pruss 200" /></label>
-      <label className="text-xs">Cilindraje<input className={campo} type="number" value={f.cilindraje} onChange={(e) => setF({ ...f, cilindraje: e.target.value })} /></label>
-      <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs">Año desde<input className={campo} type="number" value={f.anio_desde} onChange={(e) => setF({ ...f, anio_desde: e.target.value })} /></label>
-        <label className="text-xs">hasta<input className={campo} type="number" value={f.anio_hasta} onChange={(e) => setF({ ...f, anio_hasta: e.target.value })} /></label>
+    <div className="space-y-2 rounded-xl border bg-white p-3">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="text-xs">Marca (del catálogo)
+          <select className={campo} value={marca?.nombre || ''} onChange={(e) => elegirMarca(e.target.value)}>
+            <option value="">— elige —</option>
+            {cat.marcas.map((m) => <option key={m.nombre} value={m.nombre}>{m.nombre}</option>)}
+          </select>
+        </label>
+        <label className="text-xs">Modelo (del catálogo)
+          <select className={campo} value={modelo?.nombre || ''} onChange={(e) => elegirModelo(e.target.value)} disabled={!marca}>
+            <option value="">{marca ? '— elige —' : 'elige la marca'}</option>
+            {modelos.map((m) => <option key={m.nombre} value={m.nombre}>{m.nombre}{conteo[norm(m.nombre)] != null ? ` · ${conteo[norm(m.nombre)]} artículos` : ''}</option>)}
+          </select>
+        </label>
+        <label className="text-xs">Cilindraje<input className={campo} type="number" value={f.cilindraje} onChange={(e) => setF({ ...f, cilindraje: e.target.value })} /></label>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-xs">Año desde<input className={campo} type="number" value={f.anio_desde} onChange={(e) => setF({ ...f, anio_desde: e.target.value })} /></label>
+          <label className="text-xs">hasta<input className={campo} type="number" value={f.anio_hasta} onChange={(e) => setF({ ...f, anio_hasta: e.target.value })} /></label>
+        </div>
       </div>
-      <label className="text-xs sm:col-span-2">Modelo del catálogo (de aquí sale la compatibilidad confirmada)
-        <select className={campo} value={f.modelo_id} onChange={(e) => setF({ ...f, modelo_id: e.target.value })}>
-          <option value="">— sin atar al catálogo —</option>
-          {modelos.map((m) => <option key={m.id} value={m.id}>{m.txt}</option>)}
-        </select>
-      </label>
-      <label className="flex items-center gap-2 self-end text-xs"><input type="checkbox" checked={f.activa} onChange={(e) => setF({ ...f, activa: e.target.checked })} />Activa</label>
-      <div className="flex items-end justify-end gap-2">
+      {f.marca && !marca && <p className="text-[11px] text-amber-700">«{f.marca}» no está en el catálogo de marcas: elige la que corresponde.</p>}
+      {marca && f.modelo && !modelo && <p className="text-[11px] text-amber-700">«{f.modelo}» no está en el catálogo de {marca.nombre}: elige el modelo que corresponde.</p>}
+      {modelo && modelos.length > 1 && (
+        <div className="rounded-lg bg-slate-50 p-2 text-xs">
+          <div className="mb-1 font-semibold text-slate-700">Modelos del catálogo que son esta moto <span className="font-normal text-slate-500">(la compatibilidad sale de todos los marcados)</span></div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {modelos.map((m) => (
+              <label key={m.nombre} className="flex items-center gap-1">
+                <input type="checkbox" checked={m.ids.every((id) => f.modelos_ids.includes(id))} disabled={m === modelo}
+                  onChange={(e) => alternar(m, e.target.checked)} />
+                {m.nombre}{conteo[norm(m.nombre)] != null && <span className="text-slate-400">({conteo[norm(m.nombre)]})</span>}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="flex items-center justify-end gap-3">
+        <label className="mr-auto flex items-center gap-2 text-xs"><input type="checkbox" checked={f.activa} onChange={(e) => setF({ ...f, activa: e.target.checked })} />Activa</label>
         <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={onCancelar}>Cancelar</Button>
-        <Button size="sm" className="h-8 text-xs" onClick={guardar} disabled={guardando}>{guardando && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Guardar moto</Button>
+        <Button size="sm" className="h-8 text-xs" onClick={guardar} disabled={guardando || !modelo}>{guardando && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Guardar moto</Button>
       </div>
     </div>
   );
@@ -402,10 +505,13 @@ export function MotosIA() {
       const r = await fetch(PRUSS.foto);
       if (!r.ok) throw new Error('No se encontró la foto de la Pruss en la web.');
       const blob = await r.blob();
-      const { data: mods } = await supabase.from('modelos').select('id,nombre,marcas(nombre)').ilike('nombre', '%pruss%').order('nombre');
-      const modelo = (mods || []).find((m) => /loncin/i.test(m.marcas?.nombre || '')) || null;
+      const { data: mods } = await supabase.from('modelos').select('id,nombre,marcas(nombre)').ilike('nombre', '%pruss%').eq('activo', true).order('nombre');
+      const loncin = (mods || []).filter((m) => /loncin/i.test(m.marcas?.nombre || ''));
       const { data: m, error: e1 } = await supabase.from('videos_ia_motos')
-        .insert({ marca: PRUSS.marca, modelo: PRUSS.modelo, cilindraje: PRUSS.cilindraje, modelo_id: modelo?.id || null }).select('*');
+        .insert({
+          marca: loncin[0]?.marcas?.nombre || PRUSS.marca, modelo: loncin[0]?.nombre || PRUSS.modelo, cilindraje: PRUSS.cilindraje,
+          modelos_ids: loncin.map((x) => x.id), modelo_id: loncin[0]?.id || null,
+        }).select('*');
       if (e1) throw e1;
       const archivo = new File([blob], 'loncin-pruss-200.png', { type: 'image/png' });
       const s = await subirFoto(tenantId, m[0].id, PRUSS.vista, archivo);
@@ -461,7 +567,7 @@ export function MotosIA() {
                   <Bike className="h-4 w-4 text-violet-600" />
                   <div className="font-bold text-slate-800">{m.marca} {m.modelo}</div>
                   <div className="text-xs text-slate-500">{m.cilindraje ? `${m.cilindraje} cc` : ''}{m.anio_desde ? ` · ${m.anio_desde}${m.anio_hasta && m.anio_hasta !== m.anio_desde ? `–${m.anio_hasta}` : ''}` : ''}</div>
-                  {!m.modelo_id && <span className="rounded bg-amber-100 px-1 text-[10px] text-amber-700" title="Sin compatibilidad del catálogo">sin catálogo</span>}
+                  {!(m.modelos_ids?.length || m.modelo_id) && <span className="rounded bg-amber-100 px-1 text-[10px] text-amber-700" title="Sin compatibilidad del catálogo">sin catálogo</span>}
                   {!m.activa && <span className="rounded bg-slate-200 px-1 text-[10px]">inactiva</span>}
                   <button type="button" className="ml-auto text-[11px] text-violet-700 hover:underline" onClick={() => setFicha(m)}>editar ficha</button>
                 </div>
