@@ -439,3 +439,112 @@ export function mezclar(voz, muestrasTotales, { musica = true, efectos = true, e
   }
   return s;
 }
+
+// ── De la máscara de Gemini a polígonos del editor (detección automática) ──
+// alfa: Uint8Array (w*h, 0..255) de la máscara recortada a la caja;
+// box_2d: [ymin, xmin, ymax, xmax] en 0..1000 sobre la foto entera.
+// Devuelve polígonos normalizados (0..1 de la foto): el pedazo más grande y
+// los que pasen de 25 % de él (una pieza puede verse en dos partes).
+const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+
+function componentes(m, w, h) {
+  const etiqueta = new Int32Array(w * h).fill(-1);
+  const lista = [];
+  for (let i = 0; i < w * h; i += 1) {
+    if (!m[i] || etiqueta[i] >= 0) continue;
+    const id = lista.length;
+    const pila = [i];
+    etiqueta[i] = id;
+    let n = 0;
+    let inicio = i;
+    while (pila.length) {
+      const k = pila.pop();
+      n += 1;
+      if (k < inicio) inicio = k;
+      const x = k % w;
+      const y = (k - x) / w;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const X = x + dx;
+        const Y = y + dy;
+        if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        const q = Y * w + X;
+        if (m[q] && etiqueta[q] < 0) { etiqueta[q] = id; pila.push(q); }
+      }
+    }
+    lista.push({ id, n, inicio });
+  }
+  return { etiqueta, lista };
+}
+
+// Borde exterior por vecindad de Moore, empezando por el píxel de más arriba a la izquierda.
+function borde(etiqueta, id, w, h, inicio) {
+  const dentro = (x, y) => x >= 0 && y >= 0 && x < w && y < h && etiqueta[y * w + x] === id;
+  const x0 = inicio % w;
+  const y0 = (inicio - x0) / w;
+  const pts = [[x0, y0]];
+  let x = x0;
+  let y = y0;
+  let dir = 7;
+  for (let paso = 0; paso < 4 * w * h + 8; paso += 1) {
+    let k = 0;
+    for (; k < 8; k += 1) {
+      const d = (dir + k) % 8;
+      if (dentro(x + DIRS[d][0], y + DIRS[d][1])) { dir = d; break; }
+    }
+    if (k === 8) break;
+    x += DIRS[dir][0];
+    y += DIRS[dir][1];
+    if (x === x0 && y === y0) break;
+    pts.push([x, y]);
+    dir = (dir + 6) % 8;
+  }
+  return pts;
+}
+
+function simplificar(pts, eps) {
+  if (pts.length < 4) return pts;
+  const dist = (p, a, b) => {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const L = Math.hypot(dx, dy) || 1;
+    return Math.abs(dy * p[0] - dx * p[1] + b[0] * a[1] - b[1] * a[0]) / L;
+  };
+  const dp = (a, b) => {
+    let max = 0;
+    let idx = -1;
+    for (let i = a + 1; i < b; i += 1) {
+      const d = dist(pts[i], pts[a], pts[b]);
+      if (d > max) { max = d; idx = i; }
+    }
+    if (max <= eps || idx < 0) return [pts[a]];
+    return [...dp(a, idx), ...dp(idx, b)];
+  };
+  // Contorno cerrado: se parte en el punto más lejano al primero.
+  let lejos = 0;
+  let dl = -1;
+  pts.forEach((p, i) => { const d = Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]); if (d > dl) { dl = d; lejos = i; } });
+  return [...dp(0, lejos), ...dp(lejos, pts.length - 1), pts[pts.length - 1]];
+}
+
+export function poligonosDeMascara({ alfa, w, h, box_2d: caja, umbral = 127, maxPuntos = 40 }) {
+  const [ymin, xmin, ymax, xmax] = caja.map((v) => Math.min(1000, Math.max(0, Number(v))));
+  const aFoto = ([px, py]) => [
+    Math.min(1, Math.max(0, (xmin + ((px + 0.5) / w) * (xmax - xmin)) / 1000)),
+    Math.min(1, Math.max(0, (ymin + ((py + 0.5) / h) * (ymax - ymin)) / 1000)),
+  ];
+  const rect = () => [[[xmin / 1000, ymin / 1000], [xmax / 1000, ymin / 1000], [xmax / 1000, ymax / 1000], [xmin / 1000, ymax / 1000]]];
+  if (!alfa || !w || !h) return rect();
+  const m = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i += 1) m[i] = alfa[i] > umbral ? 1 : 0;
+  const { etiqueta, lista } = componentes(m, w, h);
+  if (!lista.length) return rect();
+  lista.sort((a, b) => b.n - a.n);
+  const grandes = lista.filter((c) => c.n >= Math.max(12, lista[0].n * 0.25));
+  return grandes.map((c) => {
+    let pts = borde(etiqueta, c.id, w, h, c.inicio);
+    let eps = Math.max(0.6, Math.hypot(w, h) * 0.006);
+    let s = simplificar(pts, eps);
+    while (s.length > maxPuntos) { eps *= 1.4; s = simplificar(pts, eps); }
+    return s.map(aFoto);
+  }).filter((P) => P.length >= 3);
+}

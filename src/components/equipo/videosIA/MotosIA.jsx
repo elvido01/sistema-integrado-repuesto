@@ -14,7 +14,7 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Bike, Copy, ImagePlus, Link2, Loader2, Plus, RefreshCw, Save, Search, Sparkles, Unlink, Upload } from 'lucide-react';
-import { VISTAS, normalizarPunto } from '@/lib/videosIA';
+import { VISTAS, normalizarPunto, poligonosDeMascara } from '@/lib/videosIA';
 import PRUSS from '@/lib/videosIAPruss.json';
 import { EditorZonas, ListaZonas, NOMBRE_SIN_PONER } from './EditorZonas';
 import { ponerFotoProducto } from '@/lib/fotoProducto';
@@ -177,6 +177,19 @@ function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular, onFoto }) 
 }
 
 // ── El editor de una foto: zonas + artículos ─────────────────────────
+// La máscara que devuelve Gemini (PNG gris, recortado a su caja) → brillo por píxel.
+async function leerMascara(dataUrl) {
+  const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = dataUrl; });
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const px = g.getImageData(0, 0, w, h).data;
+  const alfa = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i += 1) alfa[i] = px[i * 4];
+  return { alfa, w, h };
+}
+const normNombre = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
 function EditorFoto({ moto, foto, onVolver }) {
   const { toast } = useToast();
   const [zonas, setZonas] = useState([]);
@@ -186,6 +199,7 @@ function EditorFoto({ moto, foto, onVolver }) {
   const [guardando, setGuardando] = useState(false);
   const [sugeridos, setSugeridos] = useState({});
   const [sucio, setSucio] = useState(false);
+  const [detectando, setDetectando] = useState(false);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -253,6 +267,56 @@ function EditorFoto({ moto, foto, onVolver }) {
     cambiar(n);
   };
 
+  // La IA busca en la foto las piezas que ya tienen nombre pero no están marcadas
+  // (con la foto del artículo como referencia). Quedan «por revisar»: se corrigen y se guardan.
+  const detectar = async () => {
+    const buscar = zonas.map((x, i) => ({ x, i })).filter(({ x }) => !(x.poligonos || []).length && !NOMBRE_SIN_PONER.test(String(x.nombre || '').trim()) && String(x.nombre || '').trim());
+    if (!buscar.length) {
+      toast({ title: 'No hay piezas que buscar', description: 'Agrega la pieza con «+», vincúlale su artículo (le pone nombre) y déjala sin marcar; luego pulsa «Detectar piezas».' });
+      return;
+    }
+    if (buscar.length > 8) { toast({ variant: 'destructive', title: 'Máximo 8 piezas a la vez', description: 'Detecta en tandas.' }); return; }
+    setDetectando(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('videos-ia', { body: {
+        accion: 'detectar', foto_url: foto.url, moto: `${moto.marca} ${moto.modelo}`,
+        piezas: buscar.map(({ x }) => ({ nombre: x.nombre.trim(), producto_id: (x.productos || []).find((p) => p.imagen_url)?.id || null })),
+      } });
+      if (error) {
+        let msg = error.message;
+        try { msg = (await error.context.json()).error || msg; } catch { /* sin cuerpo */ }
+        throw new Error(msg);
+      }
+      const halladas = data?.piezas || [];
+      const usadas = new Set();
+      const resultado = {};
+      for (const { x, i } of buscar) {
+        const k = halladas.findIndex((h, j) => !usadas.has(j) && normNombre(h.label) === normNombre(x.nombre));
+        if (k < 0) continue;
+        usadas.add(k);
+        const h = halladas[k];
+        let m = { alfa: null, w: 0, h: 0 };
+        try { if (h.mask) m = await leerMascara(h.mask); } catch { /* queda la caja */ }
+        const poligonos = poligonosDeMascara({ ...m, box_2d: h.box_2d });
+        const P = poligonos[0] || [];
+        const punto = P.length ? [P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length] : null;
+        resultado[i] = { poligonos, punto, revisar: true, detectada: true };
+      }
+      const n = Object.keys(resultado).length;
+      if (n) cambiar(zonas.map((x, i) => (resultado[i] ? { ...x, ...resultado[i] } : x)));
+      const faltan = buscar.filter(({ i }) => !resultado[i]).map(({ x }) => x.nombre);
+      toast({
+        variant: n ? 'default' : 'destructive',
+        title: n ? `La IA marcó ${n} pieza(s)` : 'La IA no encontró las piezas',
+        description: [n ? 'Revisa cada zona punteada, corrígela si hace falta y pulsa «Guardar piezas».' : '', faltan.length ? `No encontró: ${faltan.join(', ')} (márcalas a mano).` : ''].filter(Boolean).join(' '),
+      });
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No se pudo detectar', description: e.message });
+    } finally {
+      setDetectando(false);
+    }
+  };
+
   const guardar = async () => {
     const malas = zonas.filter((x) => !String(x.nombre || '').trim());
     if (malas.length) { toast({ variant: 'destructive', title: 'Cada pieza necesita nombre' }); return; }
@@ -314,6 +378,10 @@ function EditorFoto({ moto, foto, onVolver }) {
         <h3 className="text-sm font-bold text-slate-800">{moto.marca} {moto.modelo} · {VISTAS[foto.vista] || foto.vista} <span className="font-normal text-slate-400">(versión {foto.version})</span></h3>
         <div className="ml-auto flex gap-2">
           {sucio && <span className="self-center text-[11px] text-amber-600">cambios sin guardar</span>}
+          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={detectar} disabled={detectando || guardando || cargando}
+            title="La IA busca en la foto las piezas con nombre que aún no están marcadas">
+            {detectando ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-1 h-3.5 w-3.5" />}{detectando ? 'Buscando…' : 'Detectar piezas'}
+          </Button>
           <Button size="sm" className="h-7 text-xs" onClick={guardar} disabled={guardando || cargando}>
             {guardando ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1 h-3.5 w-3.5" />}Guardar piezas
           </Button>
@@ -321,7 +389,7 @@ function EditorFoto({ moto, foto, onVolver }) {
       </div>
       {zonas.some((x) => x.revisar) && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-800">
-          Cambió la foto: revisa que cada zona punteada siga encima de su pieza y pulsa «Guardar piezas». Hasta entonces no se usan en videos.
+          {zonas.some((x) => x.revisar && !x.detectada) ? 'Cambió la foto: revisa' : 'La IA marcó piezas: revisa'} que cada zona punteada esté encima de su pieza (corrígela si hace falta) y pulsa «Guardar piezas». Hasta entonces no se usan en videos.
         </div>
       )}
       {cargando ? <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Cargando…</div> : (

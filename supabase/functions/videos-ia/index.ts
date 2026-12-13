@@ -19,11 +19,16 @@
 //            ai-marketing/videos-ia/<empresa>/videos/; aquí se anota en el
 //            proyecto (el trigger no deja que la pantalla lo haga sola).
 //   · voces  {} → voces y créditos de la cuenta (solo lectura, no gasta).
+//   · detectar { foto_url, moto, piezas: [{ nombre, producto_id? }] } → Gemini
+//            busca cada pieza en la foto (con la foto del artículo como
+//            referencia) y devuelve caja + máscara; la pantalla las vuelve
+//            zonas «por revisar». No guarda nada. (detectar.js)
 // ════════════════════════════════════════════════════════════════════════
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { VOZ_PREDETERMINADA, huellaNarracion, unirGuion } from './comun.js';
+import { detectarPiezas, imagenDe } from './detectar.js';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -182,6 +187,30 @@ async function voces(servicio, tenant) {
   return { ok: true, voces: lista, creditos };
 }
 
+async function detectar(usuario, tenant, { foto_url, moto, piezas }) {
+  if (!Array.isArray(piezas) || !piezas.length) throw new Fallo('Falta decir qué piezas buscar.');
+  if (piezas.length > 8) throw new Fallo('Máximo 8 piezas por foto.');
+  const nombres = piezas.map((p) => String(p?.nombre || '').trim().slice(0, 80));
+  if (nombres.some((n) => !n)) throw new Fallo('Cada pieza necesita nombre.');
+  // Solo imágenes de nuestro almacenamiento o de la web de MotoFlow.
+  const permitidos = [`${URL_SUPA}/storage/v1/object/public/`, 'https://motoflow.com.do/', 'https://repuestosmorla.com/'];
+  const foto = await imagenDe(String(foto_url || ''), permitidos);
+  // La foto de referencia de cada pieza: la del artículo vinculado (con RLS: solo de esta empresa).
+  const ids = [...new Set(piezas.map((p) => p?.producto_id).filter(Boolean))].slice(0, 8);
+  const fotos = {};
+  if (ids.length) {
+    const { data } = await usuario.from('productos').select('id,imagen_url').in('id', ids);
+    await Promise.all((data || []).filter((p) => p.imagen_url).map(async (p) => {
+      try { fotos[p.id] = await imagenDe(p.imagen_url, permitidos); } catch { /* sin referencia */ }
+    }));
+  }
+  const r = await detectarPiezas({
+    apiKey: Deno.env.get('GEMINI_API_KEY'), moto: String(moto || '').slice(0, 80), foto,
+    piezas: piezas.map((p, i) => ({ nombre: nombres[i], foto: fotos[p?.producto_id] || null })),
+  });
+  return { ok: true, ...r };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'Solo POST' }, 405);
@@ -201,6 +230,7 @@ Deno.serve(async (req) => {
     if (cuerpo.accion === 'voz') return json(await voz(usuario, servicio, tenant, cuerpo));
     if (cuerpo.accion === 'video') return json(await video(usuario, servicio, tenant, cuerpo));
     if (cuerpo.accion === 'voces') return json(await voces(servicio, tenant));
+    if (cuerpo.accion === 'detectar') return json(await detectar(usuario, tenant, cuerpo));
     throw new Fallo('Acción desconocida.');
   } catch (e) {
     return json({ error: e.message || String(e) }, e.status || 500);

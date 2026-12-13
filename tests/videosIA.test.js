@@ -8,7 +8,7 @@ import {
   VOZ_PREDETERMINADA, disenoDe, renglones, FORMATOS,
 } from '../src/lib/videosIA.js';
 import { unirGuion as unirServidor, huellaNarracion as huellaServidor, VOZ_PREDETERMINADA as VOZ_SERVIDOR } from '../supabase/functions/videos-ia/comun.js';
-import { mezclar as mezclarNavegador } from '../src/lib/videosIA.js';
+import { mezclar as mezclarNavegador, poligonosDeMascara } from '../src/lib/videosIA.js';
 import { mezclar } from '../scripts/videosIA/motor.mjs';
 
 const PRUSS = JSON.parse(readFileSync(new URL('../src/lib/videosIAPruss.json', import.meta.url), 'utf8'));
@@ -190,5 +190,36 @@ describe('plantilla', () => {
     expect(s).toHaveLength(88200);
     expect(Math.max(...Array.from(s.slice(0, 44000)).map(Math.abs))).toBe(0);
     expect(Math.max(...Array.from(s.slice(44100, 44400)).map(Math.abs))).toBeGreaterThan(0.01);
+  });
+});
+
+describe('poligonosDeMascara (detección → zona)', () => {
+  const area = (P) => Math.abs(P.reduce((s, [x, y], i) => { const [x2, y2] = P[(i + 1) % P.length]; return s + x * y2 - x2 * y; }, 0)) / 2;
+  const mascara = (w, h, dentro) => { const a = new Uint8Array(w * h); for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) a[y * w + x] = dentro(x, y) ? 255 : 0; return a; };
+
+  it('una elipse queda como un polígono con su área, dentro de la caja', () => {
+    const w = 100, h = 60;
+    const alfa = mascara(w, h, (x, y) => ((x - 50) / 45) ** 2 + ((y - 30) / 27) ** 2 <= 1);
+    const P = poligonosDeMascara({ alfa, w, h, box_2d: [200, 100, 500, 600] });
+    expect(P).toHaveLength(1);
+    expect(P[0].length).toBeGreaterThanOrEqual(3);
+    expect(P[0].length).toBeLessThanOrEqual(40);
+    for (const [x, y] of P[0]) { expect(x).toBeGreaterThanOrEqual(0.1); expect(x).toBeLessThanOrEqual(0.6); expect(y).toBeGreaterThanOrEqual(0.2); expect(y).toBeLessThanOrEqual(0.5); }
+    const esperada = Math.PI * (45 / w * 0.5) * (27 / h * 0.3);
+    expect(Math.abs(area(P[0]) - esperada) / esperada).toBeLessThan(0.12);
+  });
+
+  it('dos manchas grandes salen como dos zonas; la mota chiquita se descarta', () => {
+    const w = 80, h = 40;
+    const alfa = mascara(w, h, (x, y) => (x >= 5 && x < 30 && y >= 5 && y < 35) || (x >= 45 && x < 75 && y >= 5 && y < 35) || (x >= 37 && x < 39 && y >= 1 && y < 3));
+    const P = poligonosDeMascara({ alfa, w, h, box_2d: [0, 0, 1000, 1000] });
+    expect(P).toHaveLength(2);
+  });
+
+  it('sin máscara o vacía devuelve el rectángulo de la caja', () => {
+    const caja = [100, 200, 300, 400];
+    const rect = [[[0.2, 0.1], [0.4, 0.1], [0.4, 0.3], [0.2, 0.3]]];
+    expect(poligonosDeMascara({ alfa: null, w: 0, h: 0, box_2d: caja })).toEqual(rect);
+    expect(poligonosDeMascara({ alfa: new Uint8Array(100), w: 10, h: 10, box_2d: caja })).toEqual(rect);
   });
 });

@@ -404,7 +404,7 @@ export function ListaZonas({ zonas, seleccion, onSeleccion, onCambiar }) {
           <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
             <span>{(z.poligonos || []).length} zona(s)</span>
             <span>{(z.productos || []).length} artículo(s)</span>
-            {z.revisar && <span className="rounded bg-amber-100 px-1 font-semibold text-amber-700">revisar: cambió la foto</span>}
+            {z.revisar && <span className="rounded bg-amber-100 px-1 font-semibold text-amber-700">{z.detectada ? 'revisar: la marcó la IA' : 'revisar: cambió la foto'}</span>}
             {!(z.poligonos || []).length && <span className="text-amber-600">sin marcar</span>}
           </div>
           {i === seleccion && (

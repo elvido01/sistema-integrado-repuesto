@@ -1,0 +1,78 @@
+// Detectar las piezas en la foto de la moto con Gemini (13/12/2026).
+// El dueño: "le di la foto de la moto y las fotos de las piezas con sus
+// nombres... que el agente detecte automáticamente la pieza y cualquier cosa
+// la corrijo manualmente". Gemini 2.5 Flash devuelve, por pieza, la caja y una
+// máscara (PNG) recortada a la caja; la pantalla la vuelve polígono
+// (poligonosDeMascara en src/lib/videosIA.js) y la deja «por revisar».
+// JS puro (fetch + base64): corre en la función y en Node para probar.
+
+export const MODELO_DETECTAR = 'gemini-2.5-flash';
+
+const aBase64 = (bytes) => {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+
+/** { b64, mime } de una imagen por URL (solo de los orígenes permitidos). */
+export async function imagenDe(url, permitidos = []) {
+  if (!permitidos.some((o) => url.startsWith(o))) throw new Error(`Imagen de un origen no permitido: ${url.slice(0, 80)}`);
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`No se pudo abrir la imagen (${r.status}).`);
+  const mime = (r.headers.get('content-type') || 'image/jpeg').split(';')[0];
+  if (!mime.startsWith('image/')) throw new Error('Eso no es una imagen.');
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  if (bytes.length > 8 * 1024 * 1024) throw new Error('Imagen de más de 8 MB.');
+  return { b64: aBase64(bytes), mime };
+}
+
+export function promptDetectar(moto, piezas) {
+  const lista = piezas.map((p, i) => `${i + 1}. "${p.nombre}"${p.foto ? ' (reference photo provided below)' : ''}${p.pista ? ` — ${p.pista}` : ''}`).join('\n');
+  return `The FIRST image is a photo of a motorcycle${moto ? ` (${moto})` : ''}.
+Find these parts MOUNTED ON THE MOTORCYCLE in the first image:
+${lista}
+
+After the motorcycle photo there may be reference photos, each one preceded by the part name. They show the loose spare part as sold (not mounted), only so you know what it looks like. Never segment the reference photos.
+
+Give the segmentation masks for those parts on the FIRST image. Output a JSON list where each entry contains the 2D bounding box in the key "box_2d" ([ymin, xmin, ymax, xmax] normalized to 0-1000 on the first image), the segmentation mask in key "mask", and the exact part name as written above in key "label".
+Segment only the visible surface of that part (for a headlight: the lens and its housing; for a fairing or cover: that plastic panel). If a part is not visible in the first image, leave it out. One entry per part.`;
+}
+
+/**
+ * Llama a Gemini. foto y piezas[].foto son { b64, mime }.
+ * Devuelve [{ label, box_2d, mask }] tal como lo da el modelo (mask = data URL PNG).
+ */
+export async function detectarPiezas({ apiKey, moto, foto, piezas, modelo = MODELO_DETECTAR, maxTokens = 16384, segundos = 100 }) {
+  if (!apiKey) throw new Error('Falta la llave de Gemini.');
+  const parts = [{ text: promptDetectar(moto, piezas) }, { inline_data: { mime_type: foto.mime, data: foto.b64 } }];
+  piezas.forEach((p) => {
+    if (!p.foto) return;
+    parts.push({ text: `Reference photo of "${p.nombre}" (loose part, NOT the motorcycle):` });
+    parts.push({ inline_data: { mime_type: p.foto.mime, data: p.foto.b64 } });
+  });
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    signal: AbortSignal.timeout(segundos * 1000),
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } },
+    }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Gemini respondió ${r.status}: ${String(j?.error?.message || '').slice(0, 200)}`);
+  const texto = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || '').join('').trim();
+  const fin = j.candidates?.[0]?.finishReason || '';
+  if (fin === 'MAX_TOKENS') throw new Error(`Gemini se pasó del tope de salida (${texto.length} letras).`);
+  const limpio = texto.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+  let lista;
+  try { lista = JSON.parse(limpio); } catch { throw new Error('Gemini no devolvió una lista válida.'); }
+  if (!Array.isArray(lista)) lista = lista?.items || [];
+  const uso = j.usageMetadata || {};
+  return {
+    piezas: lista.filter((x) => Array.isArray(x?.box_2d) && x.box_2d.length === 4).map((x) => ({
+      label: String(x.label || ''), box_2d: x.box_2d.map(Number), mask: typeof x.mask === 'string' ? x.mask : null,
+    })),
+    tokens: { entrada: uso.promptTokenCount || 0, salida: uso.candidatesTokenCount || 0 },
+  };
+}
