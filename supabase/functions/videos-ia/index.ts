@@ -206,7 +206,7 @@ async function detectar(usuario, { foto_url, moto, vista, piezas }) {
   }
   const r = await detectarPiezas({
     apiKey: Deno.env.get('GEMINI_API_KEY'), moto: String(moto || '').slice(0, 80), vista: String(vista || '').slice(0, 40), foto,
-    piezas: piezas.map((p, i) => ({ nombre: nombres[i], foto: fotos[p?.producto_id] || null })),
+    piezas: piezas.map((p, i) => ({ nombre: nombres[i], pista: String(p?.pista || '').slice(0, 120), foto: fotos[p?.producto_id] || null })),
   });
   return { ok: true, ...r };
 }

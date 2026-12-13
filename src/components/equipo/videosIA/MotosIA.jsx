@@ -14,7 +14,7 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Bike, Copy, ImagePlus, Link2, Loader2, Plus, RefreshCw, Save, Search, Sparkles, Unlink, Upload } from 'lucide-react';
-import { VISTAS, normalizarPunto, poligonosDeMascara } from '@/lib/videosIA';
+import { VISTAS, nombrePieza, normalizarPunto, poligonosDeMascara } from '@/lib/videosIA';
 import PRUSS from '@/lib/videosIAPruss.json';
 import { EditorZonas, ListaZonas, NOMBRE_SIN_PONER } from './EditorZonas';
 import { ponerFotoProducto } from '@/lib/fotoProducto';
@@ -258,11 +258,8 @@ function EditorFoto({ moto, foto, onVolver }) {
     setOriginales(poner);
     setSugeridos((sg) => Object.fromEntries(Object.entries(sg).map(([k, l]) => [k, l.map((p) => (p.id === id ? { ...p, imagen_url: url } : p))])));
   };
-  // Si la pieza aún se llama «Pieza N», toma el nombre de las dos primeras palabras del artículo.
-  const nombreDe = (desc) => {
-    const t = String(desc || '').trim().split(/\s+/).slice(0, 2).join(' ').toLowerCase();
-    return t ? t[0].toUpperCase() + t.slice(1) : '';
-  };
+  // Si la pieza aún se llama «Pieza N», toma el nombre del artículo («GUARDALODO DELT STRAYKER 125» → «Guardalodo delantero»).
+  const nombreDe = (desc) => nombrePieza(desc, [moto.marca, moto.modelo]);
   const vincular = (p) => {
     const actual = zonas[sel];
     const nombre = NOMBRE_SIN_PONER.test(String(actual?.nombre || '').trim()) ? nombreDe(p.descripcion) : '';
@@ -303,6 +300,28 @@ function EditorFoto({ moto, foto, onVolver }) {
       });
       tareas.push(...grupos.values());
     }
+    // 3) artículos metidos en una pieza que es otra cosa (p. ej. un guardalodo
+    //    dentro de «Amortiguador trasero»): se separan a su propia pieza.
+    const mal = [];
+    zonas.forEach((x, zi) => {
+      const prods = x.productos || [];
+      if (prods.length < 2) return;
+      const propio = new Set([normNombre(x.nombre), normNombre(nombreDe(prods[0].descripcion))]);
+      prods.forEach((p) => {
+        const nombre = nombreDe(p.descripcion);
+        const k = normNombre(nombre);
+        if (!k || propio.has(k) || [...propio].some((n) => n && (n.startsWith(k) || k.startsWith(n)))) return;
+        mal.push({ p, zi, nombre, k, zona: x.nombre });
+      });
+    });
+    if (mal.length && window.confirm(`Estos artículos están dentro de una pieza que parece otra cosa:\n\n${mal.map((m) => `· ${m.p.descripcion}  (en «${m.zona}»)`).join('\n')}\n\n¿Separarlos para que la IA les marque su propio lugar? (Si no los encuentra, se quedan donde están.)`)) {
+      mal.forEach((m) => {
+        let t = tareas.find((x) => x.i == null && normNombre(x.nombre) === m.k);
+        if (!t) { t = { i: null, nombre: m.nombre, productos: [], sacar: [] }; tareas.push(t); }
+        t.productos.push(m.p);
+        (t.sacar = t.sacar || []).push({ zi: m.zi, id: m.p.id });
+      });
+    }
     if (!tareas.length) {
       toast({ title: 'No hay nada nuevo que marcar', description: 'Todos los artículos con foto de esta moto ya están en una pieza. A los que no tienen foto, ponle una (doble clic en el cuadrito) y vuelve a pulsar.' });
       return;
@@ -318,7 +337,7 @@ function EditorFoto({ moto, foto, onVolver }) {
         setAvance(`${Math.min(a + TANDA, tareas.length)} de ${tareas.length}`);
         const { data, error } = await supabase.functions.invoke('videos-ia', { body: {
           accion: 'detectar', foto_url: foto.url, moto: `${moto.marca} ${moto.modelo}`, vista: VISTAS_EN[foto.vista] || '',
-          piezas: tanda.map((t) => ({ nombre: t.nombre, producto_id: t.productos.find((p) => p.imagen_url)?.id || null })),
+          piezas: tanda.map((t) => ({ nombre: t.nombre, pista: t.productos[0]?.descripcion || '', producto_id: t.productos.find((p) => p.imagen_url)?.id || null })),
         } });
         if (error) {
           let msg = error.message;
@@ -345,7 +364,13 @@ function EditorFoto({ moto, foto, onVolver }) {
           const punto = P.length ? [P.reduce((s2, p) => s2 + p[0], 0) / P.length, P.reduce((s2, p) => s2 + p[1], 0) / P.length] : null;
           const marca = { poligonos, punto, revisar: true, detectada: true };
           if (t.i != null) actuales = actuales.map((x, n) => (n === t.i ? { ...x, ...marca } : x));
-          else actuales = [...actuales, { nombre: t.nombre, color: '#ff8314', intensidad: 1, productos: t.productos, ...marca }];
+          else {
+            // Si venían de otra pieza, salen de allí (se agregan al final: los índices de antes no cambian).
+            (t.sacar || []).forEach(({ zi, id }) => {
+              actuales = actuales.map((x, n) => (n === zi ? { ...x, productos: (x.productos || []).filter((p) => p.id !== id) } : x));
+            });
+            actuales = [...actuales, { nombre: t.nombre, color: '#ff8314', intensidad: 1, productos: t.productos, ...marca }];
+          }
           halladas.push(t.nombre);
         }
         cambiar(actuales);

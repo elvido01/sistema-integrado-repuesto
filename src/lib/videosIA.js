@@ -548,3 +548,27 @@ export function poligonosDeMascara({ alfa, w, h, box_2d: caja, umbral = 127, max
     return s.map(aFoto);
   }).filter((P) => P.length >= 3);
 }
+
+// ── Nombre corto de la pieza a partir de la descripción del catálogo ──
+// «CIGUENAL STRYKER125/HLX125/HLX150 TVS 125» → «Ciguenal»;
+// «GUARDALODO DELT STRAYKER 125 ROJO TVS» → «Guardalodo delantero».
+// Se corta en la primera palabra que es marca, modelo, medida o relleno.
+const RELLENO = new Set(['TVS', 'STRYKER', 'STRAYKER', 'STRIKER', 'LONCIN', 'PRUSS', 'APACHE', 'HLX', 'RAIDER', 'SPORT', 'BAJAJ', 'HONDA', 'YAMAHA', 'SUZUKI', 'HAOJUE', 'JINCHENG', 'VINI', 'ENDURIX', 'ORIGINAL', 'GENERICO', 'GENERICA', 'STD', 'STDANDAR', 'STANDARD', 'ESTANDAR', 'COMPLETO', 'COMPLETA', 'UNIDAD', 'PAR', 'JUEGO', 'BANDA', 'NEGRO', 'NEGRA', 'ROJO', 'ROJA', 'AZUL', 'BLANCO', 'BLANCA', 'GRIS', 'VERDE', 'CROMADO', 'CROMADA', 'MARGARITA']);
+const ABREVIADO = { DELT: 'DELANTERO', DEL: 'DELANTERO', DELA: 'DELANTERO', TRAS: 'TRASERO', TRAC: 'TRASERO', IZQ: 'IZQUIERDO', DER: 'DERECHO' };
+const CONECTOR = new Set(['Y', 'DE', 'DEL', 'CON', 'PARA', 'P/', 'C/']);
+export function nombrePieza(descripcion, extras = []) {
+  const fuera = new Set([...RELLENO, ...extras.flatMap((e) => String(e || '').toUpperCase().split(/\s+/)).filter(Boolean)]);
+  const sinTilde = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const palabras = String(descripcion || '').toUpperCase().split(/\s+/).filter(Boolean);
+  const quedan = [];
+  for (const crudo of palabras) {
+    const p = ABREVIADO[sinTilde(crudo)] || crudo;
+    const malo = /[\d/]/.test(p) || fuera.has(sinTilde(p)) || !/[A-ZÁÉÍÓÚÑ]/.test(p);
+    if (malo) { if (quedan.length) break; continue; }
+    quedan.push(p);
+    if (quedan.length === 3) break;
+  }
+  while (quedan.length > 1 && CONECTOR.has(quedan[quedan.length - 1])) quedan.pop();
+  const t = quedan.join(' ').toLowerCase();
+  return t ? t[0].toUpperCase() + t.slice(1) : '';
+}

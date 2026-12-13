@@ -27,10 +27,12 @@ export async function imagenDe(url, permitidos = []) {
 }
 
 export function promptDetectar(moto, piezas, vista = '') {
-  const lista = piezas.map((p, i) => `${i + 1}. "${p.nombre}"${p.foto ? ' (reference photo provided below)' : ''}${p.pista ? ` — ${p.pista}` : ''}`).join('\n');
+  const lista = piezas.map((p, i) => `${i + 1}. "${p.nombre}"${p.foto ? ' (reference photo provided below)' : ''}${p.pista ? ` — catalog description: ${p.pista}` : ''}`).join('\n');
   return `The FIRST image is a photo of a motorcycle${moto ? ` (${moto})` : ''}${vista ? `, seen from its ${vista}` : ''}.
 Find these parts MOUNTED ON THE MOTORCYCLE in the first image:
 ${lista}
+
+Part names are in Dominican Spanish. Glossary: aro = wheel rim; guardalodo = fender/mudguard (delantero = front, trasero = rear); careta / portafarol = headlight cowl; farol = headlight; stop = tail light; direccional = turn signal; manecilla = brake/clutch lever; cover de manecillas = hand guards; protector/cover del tanque = tank shroud; tanque = fuel tank; asiento = seat; burro (centro/lateral) = center/side stand; pateo = kick-start lever; pedal de cambio = gear shift pedal; catalina = rear sprocket; piñón = front sprocket; cadena = drive chain; caliper = brake caliper; disco de freno = brake disc; amortiguador = shock absorber; barra / horquilla = front fork; tijera = swingarm; mofle / escape = exhaust muffler; culata = cylinder head; cilindro = cylinder; pistón, anilla = piston, piston rings (internal); cigüeñal = crankshaft (internal); disco clutch, pianito, margarita, campana = clutch plates and clutch hub (internal); ramal = wiring harness (internal, mark the frame area under the tank/seat where it runs); estator / bobina de encendido = stator (internal, magneto cover); carburador = carburetor; filtro de aire = air filter box; radiador = radiator; retrovisor = mirror; manubrio = handlebar; velocímetro = speedometer/dashboard.
 
 After the motorcycle photo there may be reference photos, each one preceded by the part name. They show the loose spare part as sold (not mounted), only so you know what it looks like. Never segment the reference photos.
 

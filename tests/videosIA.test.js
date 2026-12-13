@@ -223,3 +223,16 @@ describe('poligonosDeMascara (detección → zona)', () => {
     expect(poligonosDeMascara({ alfa: new Uint8Array(100), w: 10, h: 10, box_2d: caja })).toEqual(rect);
   });
 });
+
+describe('nombrePieza (nombre corto desde el catálogo)', () => {
+  it('quita marca, modelo, medidas y relleno; expande abreviaturas', async () => {
+    const { nombrePieza } = await import('../src/lib/videosIA.js');
+    expect(nombrePieza('CIGUENAL STRYKER125/HLX125/HLX150 TVS 125')).toBe('Ciguenal');
+    expect(nombrePieza('GUARDALODO DELT STRAYKER 125 ROJO TVS')).toBe('Guardalodo delantero');
+    expect(nombrePieza('KIT DISCO CLUTCH FIBRA TVS 125/100 ORIGINAL')).toBe('Kit disco clutch');
+    expect(nombrePieza('AMORTIGUADOR TRASERO TVS 125 UNIDAD')).toBe('Amortiguador trasero');
+    expect(nombrePieza('PORTAFAROL LONCIN PRUSS 200', ['Loncin', 'Pruss'])).toBe('Portafarol');
+    expect(nombrePieza('FOCO XYZ 200', ['xyz'])).toBe('Foco');
+    expect(nombrePieza('')).toBe('');
+  });
+});
