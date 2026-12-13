@@ -26,8 +26,9 @@ import {
 } from 'lucide-react';
 import {
   ESTADOS_VIDEO, ESTADOS_TRABAJANDO, FORMATOS, MAX_ESCENAS, VISTAS, VOZ_PREDETERMINADA, caracteresDe, elegirAutomatico,
-  guionInicial, huellaNarracion, textoParaRedes, unirGuion,
+  guionInicial, huellaNarracion, nombrePieza, textoParaRedes, unirGuion,
 } from '@/lib/videosIA';
+import { marcarConIA } from './marcarIA';
 import { VistaPrevia } from './VistaPrevia';
 import { grabarVideo, sinMp4 } from './grabar';
 
@@ -138,11 +139,43 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
     };
   }), [p.escenas, zonas, candidatas]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [separando, setSeparando] = useState(null);   // producto_id mientras la IA lo marca
+  const meter = (zonaId, productoId, nombre) => {
+    setP((x) => ({ ...x, escenas: [...x.escenas, { zona_id: zonaId, producto_id: productoId, nombre }], guion: x.guion ? { ...x.guion, piezas: [...x.guion.piezas, ''] } : null }));
+    setSucio(true);
+  };
+  // El artículo comparte pieza con otro que ya está en el video (p. ej. un guardalodo
+  // metido en «Amortiguador trasero»): la IA le marca su propio lugar en la foto,
+  // se le crea su pieza, sale de la otra y entra al video.
+  const separarYAgregar = async (c) => {
+    const nombre = nombrePieza(c.descripcion, [moto?.marca, moto?.modelo]) || String(c.descripcion || '').slice(0, 30);
+    if (!window.confirm(`«${c.descripcion}» está dentro de la pieza «${c.zona}», que ya está en el video.\n\n¿Lo separo? La IA le busca su propio lugar en la foto (unos segundos), le crea la pieza «${nombre}» y lo agrego al video. Después puedes corregir la zona en «Mis motocicletas».`)) return;
+    setSeparando(c.producto_id);
+    try {
+      const [marca] = await marcarConIA({ foto, moto, piezas: [{ nombre, pista: c.descripcion, producto_id: c.producto_id }] });
+      if (!marca) { toast({ variant: 'destructive', title: `La IA no encontró «${nombre}» en esta foto`, description: 'Márcalo a mano en «Mis motocicletas» (Agregar pieza → Dibujar zona).' }); return; }
+      const orden = zonas.reduce((m, z) => Math.max(m, Number(z.orden) || 0), 0) + 1;
+      const { data: nueva, error: e1 } = await supabase.from('videos_ia_zonas')
+        .insert({ foto_id: foto.id, foto_version: foto.version, nombre, poligonos: marca.poligonos, punto: marca.punto, color: '#ff8314', intensidad: 1, orden }).select('id');
+      if (e1) throw e1;
+      const zonaNueva = nueva[0].id;
+      const { error: e2 } = await supabase.from('videos_ia_zona_productos').insert({ zona_id: zonaNueva, producto_id: c.producto_id }).select('zona_id');
+      if (e2) throw e2;
+      const { error: e3 } = await supabase.from('videos_ia_zona_productos').delete().eq('zona_id', c.zona_id).eq('producto_id', c.producto_id).select('zona_id');
+      if (e3) throw e3;
+      await cargarCandidatas();
+      meter(zonaNueva, c.producto_id, nombre);
+      toast({ title: `«${nombre}» separado y agregado`, description: 'La IA marcó su lugar; si quedó corrido, corrígelo en «Mis motocicletas».' });
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No se pudo separar', description: e.message });
+    } finally {
+      setSeparando(null);
+    }
+  };
   const agregar = (c) => {
     if (p.escenas.length >= MAX_ESCENAS) { toast({ title: `Máximo ${MAX_ESCENAS} piezas por video` }); return; }
-    if (p.escenas.some((e) => e.zona_id === c.zona_id)) { toast({ title: `«${c.zona}» ya está en el video`, description: `Este artículo está vinculado a la pieza «${c.zona}» y cada pieza sale una vez. Si es otra pieza (por ejemplo, un aro), en «Mis motocicletas» desvincúlalo de «${c.zona}» y pulsa «Detectar piezas»: la IA le marca su propia zona.` }); return; }
-    const escenas = [...p.escenas, { zona_id: c.zona_id, producto_id: c.producto_id, nombre: c.zona }];
-    cambiar({ escenas, guion: p.guion ? { ...p.guion, piezas: [...p.guion.piezas, ''] } : null });
+    if (p.escenas.some((e) => e.zona_id === c.zona_id)) { separarYAgregar(c); return; }
+    meter(c.zona_id, c.producto_id, c.zona);
   };
   const quitar = (i) => {
     const escenas = p.escenas.filter((_, k) => k !== i);
@@ -445,7 +478,7 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
                         <td className="p-1 text-right">{Number(c.vendidos_30d)}</td>
                         <td className="p-1 text-right">
                           {no ? <span className="text-[10px]">{no}</span> : (
-                            <Button size="sm" variant="outline" className="h-5 px-1.5 text-[10px]" disabled={ya} onClick={() => agregar(c)}>{ya ? 'en el video' : 'Agregar'}</Button>
+                            <Button size="sm" variant="outline" className="h-5 px-1.5 text-[10px]" disabled={ya || !!separando} onClick={() => agregar(c)}>{ya ? 'en el video' : separando === c.producto_id ? <><Loader2 className="mr-1 h-3 w-3 animate-spin" />La IA lo busca…</> : 'Agregar'}</Button>
                           )}
                         </td>
                       </tr>

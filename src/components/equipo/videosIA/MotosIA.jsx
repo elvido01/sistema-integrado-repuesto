@@ -14,7 +14,8 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Bike, Copy, ImagePlus, Link2, Loader2, Plus, RefreshCw, Save, Search, Sparkles, Unlink, Upload } from 'lucide-react';
-import { VISTAS, nombrePieza, normalizarPunto, poligonosDeMascara } from '@/lib/videosIA';
+import { VISTAS, nombrePieza, normalizarPunto } from '@/lib/videosIA';
+import { TANDA, marcarConIA, normNombre } from './marcarIA';
 import PRUSS from '@/lib/videosIAPruss.json';
 import { EditorZonas, ListaZonas, NOMBRE_SIN_PONER } from './EditorZonas';
 import { ponerFotoProducto } from '@/lib/fotoProducto';
@@ -177,26 +178,6 @@ function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular, onFoto }) 
 }
 
 // ── El editor de una foto: zonas + artículos ─────────────────────────
-// La máscara que devuelve Gemini (PNG gris, recortado a su caja) → brillo por píxel.
-async function leerMascara(dataUrl) {
-  const src = dataUrl.startsWith('data:') ? dataUrl : `data:image/png;base64,${dataUrl}`;
-  const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
-  const w = img.naturalWidth, h = img.naturalHeight;
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-  const px = g.getImageData(0, 0, w, h).data;
-  const alfa = new Uint8Array(w * h);
-  // Gris (R=G=B) o con transparencia: se toma lo más claro de los dos.
-  let max = 0;
-  for (let i = 0; i < w * h; i += 1) { const v = Math.min(px[i * 4], px[i * 4 + 3]); alfa[i] = v; if (v > max) max = v; }
-  // Si la máscara viene tenue, el corte va a la mitad de su máximo.
-  return { alfa, w, h, umbral: max > 0 && max <= 127 ? Math.floor(max / 2) : 127 };
-}
-// La vista de la foto, en inglés para Gemini.
-const TANDA = 4;
-const VISTAS_EN = { lateral_der: 'right side', lateral_izq: 'left side', frontal: 'front', trasera: 'rear' };
-const normNombre = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-
 function EditorFoto({ moto, foto, onVolver }) {
   const { toast } = useToast();
   const [zonas, setZonas] = useState([]);
@@ -335,33 +316,14 @@ function EditorFoto({ moto, foto, onVolver }) {
       for (let a = 0; a < tareas.length; a += TANDA) {
         const tanda = tareas.slice(a, a + TANDA);
         setAvance(`${Math.min(a + TANDA, tareas.length)} de ${tareas.length}`);
-        const { data, error } = await supabase.functions.invoke('videos-ia', { body: {
-          accion: 'detectar', foto_url: foto.url, moto: `${moto.marca} ${moto.modelo}`, vista: VISTAS_EN[foto.vista] || '',
+        const marcas = await marcarConIA({
+          foto, moto,
           piezas: tanda.map((t) => ({ nombre: t.nombre, pista: t.productos[0]?.descripcion || '', producto_id: t.productos.find((p) => p.imagen_url)?.id || null })),
-        } });
-        if (error) {
-          let msg = error.message;
-          try { msg = (await error.context.json()).error || msg; } catch { /* sin cuerpo */ }
-          throw new Error(msg);
-        }
-        const lista = data?.piezas || [];
-        const usadas = new Set();
-        const buscarLa = (nombre) => {
-          const k = normNombre(nombre);
-          let j = lista.findIndex((h, n) => !usadas.has(n) && normNombre(h.label) === k);
-          if (j < 0) j = lista.findIndex((h, n) => !usadas.has(n) && (normNombre(h.label).includes(k) || k.includes(normNombre(h.label))) && normNombre(h.label));
-          return j;
-        };
-        for (const t of tanda) {
-          const j = buscarLa(t.nombre);
-          if (j < 0) { faltan.push(t.nombre); continue; }
-          usadas.add(j);
-          const h = lista[j];
-          let m = { alfa: null, w: 0, h: 0 };
-          try { if (h.mask) m = await leerMascara(h.mask); } catch { /* queda la caja */ }
-          const poligonos = poligonosDeMascara({ ...m, box_2d: h.box_2d });
-          const P = poligonos[0] || [];
-          const punto = P.length ? [P.reduce((s2, p) => s2 + p[0], 0) / P.length, P.reduce((s2, p) => s2 + p[1], 0) / P.length] : null;
+        });
+        for (let n = 0; n < tanda.length; n += 1) {
+          const t = tanda[n];
+          if (!marcas[n]) { faltan.push(t.nombre); continue; }
+          const { poligonos, punto } = marcas[n];
           const marca = { poligonos, punto, revisar: true, detectada: true };
           if (t.i != null) actuales = actuales.map((x, n) => (n === t.i ? { ...x, ...marca } : x));
           else {
