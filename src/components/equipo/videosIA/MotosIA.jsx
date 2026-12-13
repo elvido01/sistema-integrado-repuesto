@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Bike, Copy, ImagePlus, Link2, Loader2, Plus, RefreshCw, Save, Search, Sparkles, Unlink, Upload } from 'lucide-react';
 import { VISTAS, normalizarPunto } from '@/lib/videosIA';
 import PRUSS from '@/lib/videosIAPruss.json';
-import { EditorZonas, ListaZonas } from './EditorZonas';
+import { EditorZonas, ListaZonas, NOMBRE_SIN_PONER } from './EditorZonas';
 import { ponerFotoProducto } from '@/lib/fotoProducto';
 
 const BUCKET = 'ai-marketing';
@@ -236,9 +236,17 @@ function EditorFoto({ moto, foto, onVolver }) {
     setOriginales(poner);
     setSugeridos((sg) => Object.fromEntries(Object.entries(sg).map(([k, l]) => [k, l.map((p) => (p.id === id ? { ...p, imagen_url: url } : p))])));
   };
+  // Si la pieza aún se llama «Pieza N», toma el nombre de las dos primeras palabras del artículo.
+  const nombreDe = (desc) => {
+    const t = String(desc || '').trim().split(/\s+/).slice(0, 2).join(' ').toLowerCase();
+    return t ? t[0].toUpperCase() + t.slice(1) : '';
+  };
   const vincular = (p) => {
-    const n = zonas.map((x, i) => (i === sel ? { ...x, productos: [...(x.productos || []), p] } : x));
+    const actual = zonas[sel];
+    const nombre = NOMBRE_SIN_PONER.test(String(actual?.nombre || '').trim()) ? nombreDe(p.descripcion) : '';
+    const n = zonas.map((x, i) => (i === sel ? { ...x, ...(nombre ? { nombre } : {}), productos: [...(x.productos || []), p] } : x));
     cambiar(n);
+    if (nombre) toast({ title: `Le puse de nombre «${nombre}»`, description: 'Así sale escrito en el video. Cámbialo a la derecha si quieres.' });
   };
   const desvincular = (id) => {
     const n = zonas.map((x, i) => (i === sel ? { ...x, productos: (x.productos || []).filter((p) => p.id !== id) } : x));

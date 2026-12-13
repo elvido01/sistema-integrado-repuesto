@@ -16,13 +16,58 @@
 // =====================================================================
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Eye, EyeOff, Hand, MousePointer2, PenTool, Plus, Redo2, Target, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
+import { Check, Eye, EyeOff, Hand, MousePointer2, PenTool, Plus, Redo2, Target, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react';
 import { centroDe, poligonoValido } from '@/lib/videosIA';
 
 const COLORES = ['#ff8314', '#ffb000', '#ff3b30', '#22c55e', '#0ea5e9', '#a855f7'];
 const MAX_HISTORIA = 60;
 
 const copiar = (z) => JSON.parse(JSON.stringify(z));
+export const NOMBRE_SIN_PONER = /^Pieza \d+$/;
+
+// ── La guía: qué le falta a la pieza y qué hacer ahora (13/12, el dueño no
+// entendía el orden de los pasos) ──
+function Guia({ z, modo, puntos, onDibujar, onOrigen }) {
+  if (!z) {
+    return <div className="rounded-lg border border-violet-200 bg-violet-50 p-2 text-xs text-violet-900"><b>Para empezar:</b> pulsa «Agregar pieza» a la derecha.</div>;
+  }
+  const pasos = [
+    { txt: 'Marcarla en la foto', ok: (z.poligonos || []).length > 0 },
+    { txt: 'Vincular el artículo', ok: (z.productos || []).length > 0 },
+    { txt: 'Ponerle nombre', ok: !!String(z.nombre || '').trim() && !NOMBRE_SIN_PONER.test(String(z.nombre).trim()) },
+  ];
+  let ahora;
+  if (modo === 'dibujar') {
+    ahora = puntos === 0 ? <>Haz <b>clic en el borde de la pieza</b> en la foto, punto por punto, rodeándola. Con la rueda del ratón te acercas.</>
+      : puntos < 3 ? <>Sigue rodeando la pieza con clics ({puntos} punto{puntos === 1 ? '' : 's'}; hacen falta al menos 3).</>
+        : <>Para cerrar la zona: <b>clic en el primer punto</b> (el morado) o tecla <b>Enter</b>. Esc la cancela.</>;
+  } else if (modo === 'punto') {
+    ahora = <>Haz clic donde debe <b>nacer la línea</b> que va a la foto del artículo (normalmente en medio de la pieza). Es opcional: si no, sale del centro.</>;
+  } else if (!pasos[0].ok) {
+    ahora = <>Pulsa <Button size="sm" className="mx-1 h-6 px-2 text-[11px]" onClick={onDibujar}><PenTool className="mr-1 h-3 w-3" />Dibujar zona</Button> y rodea «{z.nombre}» en la foto con clics.</>;
+  } else if (!pasos[1].ok) {
+    ahora = <>Ahora, a la derecha, busca el artículo y pulsa <b>«Vincular»</b>. Es lo que se va a promocionar cuando esta pieza se ilumine.</>;
+  } else if (!pasos[2].ok) {
+    ahora = <>Cámbiale el nombre «{z.nombre}» a la derecha por cómo se llama la pieza (así sale escrito en el video).</>;
+  } else {
+    ahora = <>«{z.nombre}» está lista. Pulsa <b>«Guardar piezas»</b> arriba, o «Agregar pieza» para la siguiente.
+      {' '}<button type="button" className="text-violet-700 underline" onClick={onOrigen}>Mover dónde nace la línea</button> · <button type="button" className="text-violet-700 underline" onClick={onDibujar}>marcar otra zona de la misma pieza</button></>;
+  }
+  return (
+    <div className="space-y-1 rounded-lg border border-violet-200 bg-violet-50 p-2 text-xs text-violet-900">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <b>«{z.nombre}»:</b>
+        {pasos.map((p, i) => (
+          <span key={p.txt} className={`flex items-center gap-1 ${p.ok ? 'text-emerald-700' : 'text-slate-600'}`}>
+            {p.ok ? <Check className="h-3.5 w-3.5" /> : <span className="flex h-4 w-4 items-center justify-center rounded-full border border-slate-400 text-[10px]">{i + 1}</span>}
+            {p.txt}
+          </span>
+        ))}
+      </div>
+      <div>{ahora}</div>
+    </div>
+  );
+}
 
 /**
  * foto: { url, ancho, alto }
@@ -99,6 +144,7 @@ export function EditorZonas({ foto, zonas, onCambiar, seleccion, onSeleccion }) 
     nuevas[seleccion].poligonos = [...(nuevas[seleccion].poligonos || []), borrador];
     if (!nuevas[seleccion].punto) nuevas[seleccion].punto = centroDe(nuevas[seleccion].poligonos);
     setBorrador([]);
+    setModo('editar');
     cambiar(nuevas);
   }, [borrador, z, zonas, seleccion, cambiar]);
 
@@ -131,6 +177,7 @@ export function EditorZonas({ foto, zonas, onCambiar, seleccion, onSeleccion }) 
     } else if (modo === 'punto') {
       const nuevas = copiar(zonas);
       nuevas[seleccion].punto = aFoto(e);
+      setModo('editar');
       cambiar(nuevas);
     }
   };
@@ -227,10 +274,12 @@ export function EditorZonas({ foto, zonas, onCambiar, seleccion, onSeleccion }) 
         <Button size="sm" variant={previa ? 'default' : 'outline'} className="h-7 px-2 text-xs" onClick={() => setPrevia((p) => !p)} disabled={!z}>
           {previa ? <EyeOff className="mr-1 h-3.5 w-3.5" /> : <Eye className="mr-1 h-3.5 w-3.5" />}Ver iluminación
         </Button>
-        {modo === 'dibujar' && borrador.length > 0 && (
-          <span className="text-[11px] text-slate-500">{borrador.length} punto(s) · clic en el primero o Enter para cerrar · Esc cancela</span>
-        )}
       </div>
+      {!previa && (
+        <Guia z={z} modo={modo} puntos={borrador.length}
+          onDibujar={() => { setModo('dibujar'); setBorrador([]); cajaRef.current?.focus(); }}
+          onOrigen={() => { setModo('punto'); setBorrador([]); cajaRef.current?.focus(); }} />
+      )}
 
       <div ref={cajaRef} tabIndex={0} onKeyDown={teclado} onWheel={rueda}
         onPointerMove={alMover} onPointerUp={alSoltar} onPointerLeave={alSoltar}
@@ -345,8 +394,9 @@ export function ListaZonas({ zonas, seleccion, onSeleccion, onCambiar }) {
           className={`cursor-pointer rounded-lg border p-2 text-xs ${i === seleccion ? 'border-violet-400 bg-violet-50' : 'bg-white hover:bg-slate-50'}`}>
           <div className="flex items-center gap-1.5">
             <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: z.color || '#ff8314' }} />
-            <input className="min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 py-0.5 font-semibold hover:border-slate-200 focus:border-violet-300 focus:bg-white"
-              value={z.nombre} onChange={(e) => cambiar(i, 'nombre', e.target.value)} />
+            <input className="min-w-0 flex-1 rounded border border-slate-200 bg-white px-1.5 py-0.5 font-semibold focus:border-violet-400"
+              value={z.nombre} onChange={(e) => cambiar(i, 'nombre', e.target.value)}
+              placeholder="Nombre de la pieza" title="Así sale escrito en el video" />
             <button type="button" className="text-slate-400 hover:text-red-600" title="Quitar pieza" onClick={(e) => { e.stopPropagation(); quitar(i); }}>
               <Trash2 className="h-3.5 w-3.5" />
             </button>
