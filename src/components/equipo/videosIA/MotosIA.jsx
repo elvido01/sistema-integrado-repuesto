@@ -179,15 +179,22 @@ function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular, onFoto }) 
 // ── El editor de una foto: zonas + artículos ─────────────────────────
 // La máscara que devuelve Gemini (PNG gris, recortado a su caja) → brillo por píxel.
 async function leerMascara(dataUrl) {
-  const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = dataUrl; });
+  const src = dataUrl.startsWith('data:') ? dataUrl : `data:image/png;base64,${dataUrl}`;
+  const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
   const w = img.naturalWidth, h = img.naturalHeight;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); g.drawImage(img, 0, 0);
   const px = g.getImageData(0, 0, w, h).data;
   const alfa = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i += 1) alfa[i] = px[i * 4];
-  return { alfa, w, h };
+  // Gris (R=G=B) o con transparencia: se toma lo más claro de los dos.
+  let max = 0;
+  for (let i = 0; i < w * h; i += 1) { const v = Math.min(px[i * 4], px[i * 4 + 3]); alfa[i] = v; if (v > max) max = v; }
+  // Si la máscara viene tenue, el corte va a la mitad de su máximo.
+  return { alfa, w, h, umbral: max > 0 && max <= 127 ? Math.floor(max / 2) : 127 };
 }
+// La vista de la foto, en inglés para Gemini.
+const TANDA = 4;
+const VISTAS_EN = { lateral_der: 'right side', lateral_izq: 'left side', frontal: 'front', trasera: 'rear' };
 const normNombre = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 function EditorFoto({ moto, foto, onVolver }) {
@@ -200,6 +207,7 @@ function EditorFoto({ moto, foto, onVolver }) {
   const [sugeridos, setSugeridos] = useState({});
   const [sucio, setSucio] = useState(false);
   const [detectando, setDetectando] = useState(false);
+  const [avance, setAvance] = useState('');
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -267,54 +275,93 @@ function EditorFoto({ moto, foto, onVolver }) {
     cambiar(n);
   };
 
-  // La IA busca en la foto las piezas que ya tienen nombre pero no están marcadas
-  // (con la foto del artículo como referencia). Quedan «por revisar»: se corrigen y se guardan.
+  // La IA marca las piezas en la foto, sola:
+  //  · las piezas con nombre que aún no están marcadas, y
+  //  · los artículos del catálogo de esta moto que tienen foto y todavía no
+  //    están en ninguna pieza (se agrupan por nombre: «Aro trasero», …).
+  // Va en tandas de 4 (la función tiene 150 s); todo queda «por revisar» hasta «Guardar piezas».
   const detectar = async () => {
-    const buscar = zonas.map((x, i) => ({ x, i })).filter(({ x }) => !(x.poligonos || []).length && !NOMBRE_SIN_PONER.test(String(x.nombre || '').trim()) && String(x.nombre || '').trim());
-    if (!buscar.length) {
-      toast({ title: 'No hay piezas que buscar', description: 'Agrega la pieza con «+», vincúlale su artículo (le pone nombre) y déjala sin marcar; luego pulsa «Detectar piezas».' });
+    const ids = moto?.modelos_ids?.length ? moto.modelos_ids : (moto?.modelo_id ? [moto.modelo_id] : []);
+    const yaEnPieza = new Set(zonas.flatMap((x) => (x.productos || []).map((p) => p.id)));
+    // 1) piezas con nombre y sin marcar
+    const tareas = zonas.map((x, i) => ({ x, i }))
+      .filter(({ x }) => !(x.poligonos || []).length && String(x.nombre || '').trim() && !NOMBRE_SIN_PONER.test(String(x.nombre).trim()))
+      .map(({ x, i }) => ({ i, nombre: x.nombre.trim(), productos: x.productos || [] }));
+    // 2) artículos compatibles con foto que no están en ninguna pieza
+    if (ids.length) {
+      const { data, error } = await supabase.from('productos').select('id,codigo,descripcion,precio,imagen_url,activo')
+        .overlaps('modelos_ids', ids).eq('activo', true).not('imagen_url', 'is', null).order('descripcion').limit(300);
+      if (error) { toast({ variant: 'destructive', title: 'No se pudo leer el catálogo', description: error.message }); return; }
+      const nombres = new Set(tareas.map((t) => normNombre(t.nombre)));
+      const grupos = new Map();
+      (data || []).filter((p) => p.imagen_url && !yaEnPieza.has(p.id)).forEach((p) => {
+        const nombre = nombreDe(p.descripcion);
+        const k = normNombre(nombre);
+        if (!k || nombres.has(k)) return;
+        if (!grupos.has(k)) grupos.set(k, { i: null, nombre, productos: [] });
+        grupos.get(k).productos.push(p);
+      });
+      tareas.push(...grupos.values());
+    }
+    if (!tareas.length) {
+      toast({ title: 'No hay nada nuevo que marcar', description: 'Todos los artículos con foto de esta moto ya están en una pieza. A los que no tienen foto, ponle una (doble clic en el cuadrito) y vuelve a pulsar.' });
       return;
     }
-    if (buscar.length > 8) { toast({ variant: 'destructive', title: 'Máximo 8 piezas a la vez', description: 'Detecta en tandas.' }); return; }
+    if (tareas.length > TANDA && !window.confirm(`La IA va a buscar ${tareas.length} piezas en la foto (${Math.ceil(tareas.length / TANDA)} tandas, cerca de 1 minuto cada una):\n\n${tareas.map((t) => t.nombre).join(', ')}\n\n¿Seguir?`)) return;
     setDetectando(true);
+    let actuales = zonas;
+    const halladas = [];
+    const faltan = [];
     try {
-      const { data, error } = await supabase.functions.invoke('videos-ia', { body: {
-        accion: 'detectar', foto_url: foto.url, moto: `${moto.marca} ${moto.modelo}`,
-        piezas: buscar.map(({ x }) => ({ nombre: x.nombre.trim(), producto_id: (x.productos || []).find((p) => p.imagen_url)?.id || null })),
-      } });
-      if (error) {
-        let msg = error.message;
-        try { msg = (await error.context.json()).error || msg; } catch { /* sin cuerpo */ }
-        throw new Error(msg);
+      for (let a = 0; a < tareas.length; a += TANDA) {
+        const tanda = tareas.slice(a, a + TANDA);
+        setAvance(`${Math.min(a + TANDA, tareas.length)} de ${tareas.length}`);
+        const { data, error } = await supabase.functions.invoke('videos-ia', { body: {
+          accion: 'detectar', foto_url: foto.url, moto: `${moto.marca} ${moto.modelo}`, vista: VISTAS_EN[foto.vista] || '',
+          piezas: tanda.map((t) => ({ nombre: t.nombre, producto_id: t.productos.find((p) => p.imagen_url)?.id || null })),
+        } });
+        if (error) {
+          let msg = error.message;
+          try { msg = (await error.context.json()).error || msg; } catch { /* sin cuerpo */ }
+          throw new Error(msg);
+        }
+        const lista = data?.piezas || [];
+        const usadas = new Set();
+        const buscarLa = (nombre) => {
+          const k = normNombre(nombre);
+          let j = lista.findIndex((h, n) => !usadas.has(n) && normNombre(h.label) === k);
+          if (j < 0) j = lista.findIndex((h, n) => !usadas.has(n) && (normNombre(h.label).includes(k) || k.includes(normNombre(h.label))) && normNombre(h.label));
+          return j;
+        };
+        for (const t of tanda) {
+          const j = buscarLa(t.nombre);
+          if (j < 0) { faltan.push(t.nombre); continue; }
+          usadas.add(j);
+          const h = lista[j];
+          let m = { alfa: null, w: 0, h: 0 };
+          try { if (h.mask) m = await leerMascara(h.mask); } catch { /* queda la caja */ }
+          const poligonos = poligonosDeMascara({ ...m, box_2d: h.box_2d });
+          const P = poligonos[0] || [];
+          const punto = P.length ? [P.reduce((s2, p) => s2 + p[0], 0) / P.length, P.reduce((s2, p) => s2 + p[1], 0) / P.length] : null;
+          const marca = { poligonos, punto, revisar: true, detectada: true };
+          if (t.i != null) actuales = actuales.map((x, n) => (n === t.i ? { ...x, ...marca } : x));
+          else actuales = [...actuales, { nombre: t.nombre, color: '#ff8314', intensidad: 1, productos: t.productos, ...marca }];
+          halladas.push(t.nombre);
+        }
+        cambiar(actuales);
       }
-      const halladas = data?.piezas || [];
-      const usadas = new Set();
-      const resultado = {};
-      for (const { x, i } of buscar) {
-        const k = halladas.findIndex((h, j) => !usadas.has(j) && normNombre(h.label) === normNombre(x.nombre));
-        if (k < 0) continue;
-        usadas.add(k);
-        const h = halladas[k];
-        let m = { alfa: null, w: 0, h: 0 };
-        try { if (h.mask) m = await leerMascara(h.mask); } catch { /* queda la caja */ }
-        const poligonos = poligonosDeMascara({ ...m, box_2d: h.box_2d });
-        const P = poligonos[0] || [];
-        const punto = P.length ? [P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length] : null;
-        resultado[i] = { poligonos, punto, revisar: true, detectada: true };
-      }
-      const n = Object.keys(resultado).length;
-      if (n) cambiar(zonas.map((x, i) => (resultado[i] ? { ...x, ...resultado[i] } : x)));
-      const faltan = buscar.filter(({ i }) => !resultado[i]).map(({ x }) => x.nombre);
-      toast({
-        variant: n ? 'default' : 'destructive',
-        title: n ? `La IA marcó ${n} pieza(s)` : 'La IA no encontró las piezas',
-        description: [n ? 'Revisa cada zona punteada, corrígela si hace falta y pulsa «Guardar piezas».' : '', faltan.length ? `No encontró: ${faltan.join(', ')} (márcalas a mano).` : ''].filter(Boolean).join(' '),
-      });
     } catch (e) {
-      toast({ variant: 'destructive', title: 'No se pudo detectar', description: e.message });
+      toast({ variant: 'destructive', title: halladas.length ? `Se cortó después de marcar ${halladas.length}` : 'No se pudo detectar', description: e.message });
+      return;
     } finally {
       setDetectando(false);
+      setAvance('');
     }
+    toast({
+      variant: halladas.length ? 'default' : 'destructive',
+      title: halladas.length ? `La IA marcó ${halladas.length} pieza(s)` : 'La IA no encontró las piezas',
+      description: [halladas.length ? 'Revisa cada zona punteada, corrígela si hace falta y pulsa «Guardar piezas».' : '', faltan.length ? `No están en esta foto: ${faltan.join(', ')}.` : ''].filter(Boolean).join(' '),
+    });
   };
 
   const guardar = async () => {
@@ -379,8 +426,8 @@ function EditorFoto({ moto, foto, onVolver }) {
         <div className="ml-auto flex gap-2">
           {sucio && <span className="self-center text-[11px] text-amber-600">cambios sin guardar</span>}
           <Button size="sm" variant="outline" className="h-7 text-xs" onClick={detectar} disabled={detectando || guardando || cargando}
-            title="La IA busca en la foto las piezas con nombre que aún no están marcadas">
-            {detectando ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-1 h-3.5 w-3.5" />}{detectando ? 'Buscando…' : 'Detectar piezas'}
+            title="La IA marca sola los artículos con foto de esta moto que aún no están en una pieza (y las piezas con nombre sin marcar)">
+            {detectando ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Sparkles className="mr-1 h-3.5 w-3.5" />}{detectando ? `Buscando… ${avance}` : 'Detectar piezas'}
           </Button>
           <Button size="sm" className="h-7 text-xs" onClick={guardar} disabled={guardando || cargando}>
             {guardando ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1 h-3.5 w-3.5" />}Guardar piezas

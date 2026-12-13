@@ -140,7 +140,7 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
 
   const agregar = (c) => {
     if (p.escenas.length >= MAX_ESCENAS) { toast({ title: `Máximo ${MAX_ESCENAS} piezas por video` }); return; }
-    if (p.escenas.some((e) => e.zona_id === c.zona_id)) { toast({ title: `«${c.zona}» ya está en el video`, description: 'Una pieza por zona: si no, se ilumina lo mismo dos veces.' }); return; }
+    if (p.escenas.some((e) => e.zona_id === c.zona_id)) { toast({ title: `«${c.zona}» ya está en el video`, description: `Este artículo está vinculado a la pieza «${c.zona}» y cada pieza sale una vez. Si es otra pieza (por ejemplo, un aro), en «Mis motocicletas» desvincúlalo de «${c.zona}» y pulsa «Detectar piezas»: la IA le marca su propia zona.` }); return; }
     const escenas = [...p.escenas, { zona_id: c.zona_id, producto_id: c.producto_id, nombre: c.zona }];
     cambiar({ escenas, guion: p.guion ? { ...p.guion, piezas: [...p.guion.piezas, ''] } : null });
   };

@@ -26,25 +26,27 @@ export async function imagenDe(url, permitidos = []) {
   return { b64: aBase64(bytes), mime };
 }
 
-export function promptDetectar(moto, piezas) {
+export function promptDetectar(moto, piezas, vista = '') {
   const lista = piezas.map((p, i) => `${i + 1}. "${p.nombre}"${p.foto ? ' (reference photo provided below)' : ''}${p.pista ? ` — ${p.pista}` : ''}`).join('\n');
-  return `The FIRST image is a photo of a motorcycle${moto ? ` (${moto})` : ''}.
+  return `The FIRST image is a photo of a motorcycle${moto ? ` (${moto})` : ''}${vista ? `, seen from its ${vista}` : ''}.
 Find these parts MOUNTED ON THE MOTORCYCLE in the first image:
 ${lista}
 
 After the motorcycle photo there may be reference photos, each one preceded by the part name. They show the loose spare part as sold (not mounted), only so you know what it looks like. Never segment the reference photos.
 
 Give the segmentation masks for those parts on the FIRST image. Output a JSON list where each entry contains the 2D bounding box in the key "box_2d" ([ymin, xmin, ymax, xmax] normalized to 0-1000 on the first image), the segmentation mask in key "mask", and the exact part name as written above in key "label".
-Segment only the visible surface of that part (for a headlight: the lens and its housing; for a fairing or cover: that plastic panel). If a part is not visible in the first image, leave it out. One entry per part.`;
+Segment only the visible surface of that part (for a headlight: the lens and its housing; for a fairing or cover: that plastic panel; for a wheel rim: the rim itself, not the whole wheel area).
+INTERNAL parts that cannot be seen (inside the engine or another housing: clutch discs/plates, clutch springs, piston, piston rings, cylinder kit, valves, camshaft, crankshaft, bearings, gaskets, oil pump, gearbox gears, timing chain, stator, filters...) must be marked on the outer cover or housing where they live: clutch parts → the clutch cover on the side of the engine crankcase; piston, rings, cylinder, valves → the engine cylinder and head; stator → the magneto cover; gears → the crankcase. Never mark an internal part on a wheel, hub or brake disc.
+If a part does not exist on this side of the motorcycle and is not internal, leave it out. One entry per part.`;
 }
 
 /**
  * Llama a Gemini. foto y piezas[].foto son { b64, mime }.
  * Devuelve [{ label, box_2d, mask }] tal como lo da el modelo (mask = data URL PNG).
  */
-export async function detectarPiezas({ apiKey, moto, foto, piezas, modelo = MODELO_DETECTAR, maxTokens = 16384, segundos = 100 }) {
+export async function detectarPiezas({ apiKey, moto, vista = '', foto, piezas, modelo = MODELO_DETECTAR, maxTokens = 16384, segundos = 100 }) {
   if (!apiKey) throw new Error('Falta la llave de Gemini.');
-  const parts = [{ text: promptDetectar(moto, piezas) }, { inline_data: { mime_type: foto.mime, data: foto.b64 } }];
+  const parts = [{ text: promptDetectar(moto, piezas, vista) }, { inline_data: { mime_type: foto.mime, data: foto.b64 } }];
   piezas.forEach((p) => {
     if (!p.foto) return;
     parts.push({ text: `Reference photo of "${p.nombre}" (loose part, NOT the motorcycle):` });
@@ -69,6 +71,8 @@ export async function detectarPiezas({ apiKey, moto, foto, piezas, modelo = MODE
   try { lista = JSON.parse(limpio); } catch { throw new Error('Gemini no devolvió una lista válida.'); }
   if (!Array.isArray(lista)) lista = lista?.items || [];
   const uso = j.usageMetadata || {};
+  // Solo forma y tamaño (nada de la imagen): para saber si las máscaras llegan.
+  console.log('detectar', JSON.stringify(lista.map((x) => ({ label: x?.label, caja: x?.box_2d, mascara: typeof x?.mask === 'string' ? `${x.mask.slice(0, 22)}…(${x.mask.length})` : null }))));
   return {
     piezas: lista.filter((x) => Array.isArray(x?.box_2d) && x.box_2d.length === 4).map((x) => ({
       label: String(x.label || ''), box_2d: x.box_2d.map(Number), mask: typeof x.mask === 'string' ? x.mask : null,

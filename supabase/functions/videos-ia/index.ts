@@ -187,7 +187,7 @@ async function voces(servicio, tenant) {
   return { ok: true, voces: lista, creditos };
 }
 
-async function detectar(usuario, tenant, { foto_url, moto, piezas }) {
+async function detectar(usuario, { foto_url, moto, vista, piezas }) {
   if (!Array.isArray(piezas) || !piezas.length) throw new Fallo('Falta decir qué piezas buscar.');
   if (piezas.length > 8) throw new Fallo('Máximo 8 piezas por foto.');
   const nombres = piezas.map((p) => String(p?.nombre || '').trim().slice(0, 80));
@@ -205,7 +205,7 @@ async function detectar(usuario, tenant, { foto_url, moto, piezas }) {
     }));
   }
   const r = await detectarPiezas({
-    apiKey: Deno.env.get('GEMINI_API_KEY'), moto: String(moto || '').slice(0, 80), foto,
+    apiKey: Deno.env.get('GEMINI_API_KEY'), moto: String(moto || '').slice(0, 80), vista: String(vista || '').slice(0, 40), foto,
     piezas: piezas.map((p, i) => ({ nombre: nombres[i], foto: fotos[p?.producto_id] || null })),
   });
   return { ok: true, ...r };
@@ -230,7 +230,7 @@ Deno.serve(async (req) => {
     if (cuerpo.accion === 'voz') return json(await voz(usuario, servicio, tenant, cuerpo));
     if (cuerpo.accion === 'video') return json(await video(usuario, servicio, tenant, cuerpo));
     if (cuerpo.accion === 'voces') return json(await voces(servicio, tenant));
-    if (cuerpo.accion === 'detectar') return json(await detectar(usuario, tenant, cuerpo));
+    if (cuerpo.accion === 'detectar') return json(await detectar(usuario, cuerpo));
     throw new Fallo('Acción desconocida.');
   } catch (e) {
     return json({ error: e.message || String(e) }, e.status || 500);
