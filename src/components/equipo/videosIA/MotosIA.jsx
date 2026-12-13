@@ -8,7 +8,7 @@
 // Escribe solo en las tablas videos_ia_* (RLS por empresa). No toca
 // productos, precios ni existencias.
 // =====================================================================
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
@@ -17,6 +17,7 @@ import { ArrowLeft, Bike, Copy, ImagePlus, Link2, Loader2, Plus, RefreshCw, Save
 import { VISTAS, normalizarPunto } from '@/lib/videosIA';
 import PRUSS from '@/lib/videosIAPruss.json';
 import { EditorZonas, ListaZonas } from './EditorZonas';
+import { ponerFotoProducto } from '@/lib/fotoProducto';
 
 const BUCKET = 'ai-marketing';
 const rd = (n) => `RD$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
@@ -46,8 +47,48 @@ async function subirFoto(tenantId, motoId, vista, archivo) {
   }
 }
 
+// ── La foto del artículo: doble clic para ponerla o cambiarla ───────
+// Es la foto del artículo en todo MotoFlow (catálogo, tienda, promociones):
+// cambiar una que ya existe se confirma. No toca precio ni existencia.
+function FotoArticulo({ producto, tam = 'h-9 w-9', onFoto }) {
+  const { tenantId } = useAuth();
+  const { toast } = useToast();
+  const entrada = useRef(null);
+  const [subiendo, setSubiendo] = useState(false);
+  const abrir = () => {
+    if (subiendo) return;
+    if (producto.imagen_url && !window.confirm(`¿Cambiar la foto de «${producto.descripcion}»? Se cambia en todo MotoFlow (catálogo, tienda y promociones).`)) return;
+    entrada.current?.click();
+  };
+  const subir = async (e) => {
+    const archivo = e.target.files?.[0];
+    e.target.value = '';
+    if (!archivo) return;
+    setSubiendo(true);
+    try {
+      const url = await ponerFotoProducto({ tenantId, producto, archivo });
+      onFoto?.(producto.id, url);
+      toast({ title: 'Foto puesta', description: `${producto.codigo} · ${producto.descripcion}` });
+    } catch (err) {
+      toast({ variant: 'destructive', title: 'No se subió la foto', description: err.message || 'Inténtalo otra vez.' });
+    } finally {
+      setSubiendo(false);
+    }
+  };
+  const titulo = producto.imagen_url ? 'Doble clic para cambiar la foto' : 'Doble clic para poner la foto';
+  return (
+    <div className={`relative shrink-0 cursor-pointer ${tam}`} onDoubleClick={abrir} title={titulo}>
+      {producto.imagen_url
+        ? <img src={producto.imagen_url} alt="" className="h-full w-full rounded object-contain" />
+        : <div className="flex h-full w-full items-center justify-center rounded border border-dashed border-slate-300 bg-slate-100 text-center text-[9px] leading-tight text-slate-400 hover:border-violet-400 hover:text-violet-600">sin foto</div>}
+      {subiendo && <div className="absolute inset-0 flex items-center justify-center rounded bg-white/70"><Loader2 className="h-4 w-4 animate-spin text-violet-600" /></div>}
+      <input ref={entrada} type="file" accept="image/*" className="hidden" onChange={subir} />
+    </div>
+  );
+}
+
 // ── Buscar artículos reales para una zona ────────────────────────────
-function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular }) {
+function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular, onFoto }) {
   const [q, setQ] = useState('');
   const ids = moto?.modelos_ids?.length ? moto.modelos_ids : (moto?.modelo_id ? [moto.modelo_id] : []);
   const clave = ids.join(',');
@@ -89,9 +130,9 @@ function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular }) {
     const ya = yaVinculados.has(p.id);
     return (
       <div key={p.id} className={`flex items-center gap-2 rounded border p-1.5 text-[11px] ${sugerido ? 'border-amber-300 bg-amber-50' : 'bg-white'}`}>
-        {p.imagen_url ? <img src={p.imagen_url} alt="" className="h-9 w-9 shrink-0 rounded object-contain" /> : <div className="h-9 w-9 shrink-0 rounded bg-slate-100 text-center text-[9px] leading-9 text-slate-400">sin foto</div>}
+        <FotoArticulo producto={p} onFoto={(id, url) => { setLista((l) => l.map((x) => (x.id === id ? { ...x, imagen_url: url } : x))); onFoto?.(id, url); }} />
         <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{p.descripcion}</div>
+          <div className="break-words font-semibold leading-tight">{p.descripcion}</div>
           <div className="text-slate-500">
             {p.codigo} · {rd(p.precio)} · <span className={p.existencia > 0 ? 'text-emerald-700' : 'font-semibold text-red-600'}>exist. {p.existencia}</span>
             {p.compatible && <span className="ml-1 rounded bg-emerald-100 px-1 text-emerald-700">compatible</span>}
@@ -127,7 +168,7 @@ function BuscarArticulos({ moto, yaVinculados, sugeridos, onVincular }) {
       ) : (
         <p className="text-[11px] text-amber-700">Esta moto no está atada a un modelo del catálogo: no hay compatibilidad confirmada. Vincula a mano.</p>
       )}
-      <div className="max-h-64 space-y-1 overflow-y-auto">
+      <div className="max-h-[55vh] space-y-1 overflow-y-auto pr-1">
         {lista.map((p) => fila(p))}
         {!cargando && !lista.length && <p className="text-[11px] text-slate-400">Busca un artículo para vincularlo a esta pieza.</p>}
       </div>
@@ -188,6 +229,13 @@ function EditorFoto({ moto, foto, onVolver }) {
   const sugeridosZona = (sugeridos[String(z?.nombre || '').toLowerCase()] || []).filter((p) => !vinculados.has(p.id));
 
   const cambiar = (n) => { setZonas(n); setSucio(true); };
+  // La foto nueva de un artículo, en todas partes donde se ve (no es un cambio de piezas: no ensucia).
+  const fotoPuesta = (id, url) => {
+    const poner = (lista) => lista.map((x) => ({ ...x, productos: (x.productos || []).map((p) => (p.id === id ? { ...p, imagen_url: url } : p)) }));
+    setZonas(poner);
+    setOriginales(poner);
+    setSugeridos((sg) => Object.fromEntries(Object.entries(sg).map(([k, l]) => [k, l.map((p) => (p.id === id ? { ...p, imagen_url: url } : p))])));
+  };
   const vincular = (p) => {
     const n = zonas.map((x, i) => (i === sel ? { ...x, productos: [...(x.productos || []), p] } : x));
     cambiar(n);
@@ -269,7 +317,9 @@ function EditorFoto({ moto, foto, onVolver }) {
         </div>
       )}
       {cargando ? <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Cargando…</div> : (
-        <div className="grid gap-3 lg:grid-cols-[1fr_340px]">
+        // La columna de la foto mide lo que la foto (su alto tope es 62vh); el resto es para las piezas y artículos.
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,var(--ancho-foto))_minmax(360px,1fr)]"
+          style={{ '--ancho-foto': `min(calc(62vh * ${foto.ancho || 4} / ${foto.alto || 3}), 62%)` }}>
           <EditorZonas foto={foto} zonas={zonas} onCambiar={cambiar} seleccion={sel} onSeleccion={setSel} />
           <div className="space-y-3">
             <ListaZonas zonas={zonas} seleccion={sel} onSeleccion={setSel} onCambiar={cambiar} />
@@ -278,12 +328,13 @@ function EditorFoto({ moto, foto, onVolver }) {
                 <div className="text-xs font-bold text-slate-700">Artículos de «{z.nombre}»</div>
                 {(z.productos || []).map((p) => (
                   <div key={p.id} className="flex items-center gap-2 rounded bg-slate-50 p-1 text-[11px]">
-                    {p.imagen_url ? <img src={p.imagen_url} alt="" className="h-8 w-8 rounded object-contain" /> : <div className="h-8 w-8 rounded bg-slate-200" />}
-                    <div className="min-w-0 flex-1"><div className="truncate font-semibold">{p.descripcion}</div><div className="text-slate-500">{p.codigo} · {rd(p.precio)}{!p.imagen_url && ' · sin foto (no entra en videos)'}</div></div>
+                    <FotoArticulo producto={p} tam="h-8 w-8" onFoto={fotoPuesta} />
+                    <div className="min-w-0 flex-1"><div className="break-words font-semibold leading-tight">{p.descripcion}</div><div className="text-slate-500">{p.codigo} · {rd(p.precio)}{!p.imagen_url && ' · sin foto (no entra en videos: doble clic en el cuadrito)'}</div></div>
                     <button type="button" title="Desvincular" className="text-slate-400 hover:text-red-600" onClick={() => desvincular(p.id)}><Unlink className="h-3.5 w-3.5" /></button>
                   </div>
                 ))}
-                <BuscarArticulos moto={moto} yaVinculados={vinculados} sugeridos={sugeridosZona} onVincular={vincular} />
+                <BuscarArticulos moto={moto} yaVinculados={vinculados} sugeridos={sugeridosZona} onVincular={vincular} onFoto={fotoPuesta} />
+                <p className="text-[10px] text-slate-400">Doble clic en el cuadrito de un artículo para ponerle o cambiarle la foto.</p>
               </div>
             )}
           </div>

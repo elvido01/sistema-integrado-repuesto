@@ -3,6 +3,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { Camera, Check, Loader2, RefreshCw } from 'lucide-react';
+import { achicar } from '@/lib/fotoProducto';
 
 // FOTOS DEL DÍA — cinco piezas sin imagen para fotografiar cada día.
 //
@@ -16,26 +17,6 @@ import { Camera, Check, Loader2, RefreshCw } from 'lucide-react';
 // producto: se ve en el catálogo, en el buscador y en las promociones.
 
 const META = 5;
-const LADO_MAX = 1200;
-
-const achicar = (file) => new Promise((resolve, reject) => {
-  const url = URL.createObjectURL(file);
-  const img = new Image();
-  img.onload = () => {
-    const escala = Math.min(1, LADO_MAX / Math.max(img.width, img.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(img.width * escala);
-    canvas.height = Math.round(img.height * escala);
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';   // los PNG transparentes no quedan negros en JPG
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    URL.revokeObjectURL(url);
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo leer la imagen.'))), 'image/jpeg', 0.85);
-  };
-  img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Ese archivo no es una imagen.')); };
-  img.src = url;
-});
 
 export function FotosDelDia({ onFotoSubida }) {
   const { tenantId } = useAuth();
