@@ -1,5 +1,37 @@
 import { expect, it, vi } from 'vitest';
-import { extraerCodigos, sugerirProductos } from '../src/lib/catalogoCoincidencias';
+import { extraerCodigos, sugerirProductos, aprenderPerfil, interpretarFoto, alternativas } from '../src/lib/catalogoCoincidencias';
+
+const perfil = aprenderPerfil({
+  catalogo: [{ codigo: '002689', descripcion: 'EJE LEVAS 3 HOYOS PRESS CUB VINI' }],
+  compras: ['000014', '000066', 'PC007440'].map(codigo => ({ codigo })),
+});
+
+it('separa el código de la referencia y el modelo con el ruido real del OCR', () => {
+  const texto = 'EJELEVA, 3 HOYOS "SUPER RACING"\ncODIGO: 002683\nC 70/C90\n14100-6B5-003SR-VI';
+  expect(interpretarFoto(texto, perfil)).toEqual({
+    codigos: ['002683'], referencias: ['14100-6B5-003SR-VI'], modelos: ['C 70/C90'], dudoso: false,
+  });
+  expect(alternativas(texto, perfil)[0].codigo).toBe('002689');
+});
+
+it('no confunde referencia etiquetada de seis dígitos con código', () => {
+  expect(interpretarFoto('REF: 002683 C70/C90', perfil).codigos).toEqual([]);
+  expect(interpretarFoto('002683 C70/C90', perfil)).toMatchObject({ codigos: ['002683'], dudoso: true });
+});
+
+it('aísla perfiles y no aprende de compras repetidas del mismo código', () => {
+  const otro = aprenderPerfil({ catalogo: [], compras: ['Y-1234','Y-2222','Y-7777','001111','001111','001111'].map(codigo => ({ codigo })) });
+  expect(interpretarFoto('Y-8888 002683', otro).codigos).toEqual(['Y-8888']);
+  expect(interpretarFoto('Y-8888 002683', perfil).codigos).toEqual(['002683']);
+});
+
+it('excluye el cover ajeno y permite variantes aprendidas del suplidor', async () => {
+  const buscar = vi.fn(async () => [{ id: 1, codigo: '002683', suplidor_id: 9, compradoAlSuplidor: false }]);
+  const r = await sugerirProductos(['002683'], 7, buscar, perfil);
+  expect(r.productos).toEqual([]);
+  expect(r.estado).toContain('sin vínculo');
+  expect(buscar).toHaveBeenCalledWith(expect.arrayContaining(['PC002683']), 7);
+});
 
 it('distingue sufijos separados y no inventa ceros ante ruido de OCR', () => {
   expect(extraerCodigos('TVS-XX-0001 V\nTVS-XX-0001 E\nOO2683')).toEqual(['TVS-XX-0001V', 'TVS-XX-0001E', 'OO2683']);

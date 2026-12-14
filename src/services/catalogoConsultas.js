@@ -14,6 +14,17 @@ export function consultasCatalogo(db, tenantId) {
     suplidores: () => paginas(() => db.from('proveedores').select('id,nombre')
       .eq('tenant_id', tenantId).order('nombre').order('id')),
 
+    async perfil(suplidorId) {
+      if (!suplidorId) throw new Error('Selecciona un suplidor');
+      const [catalogo, compras] = await Promise.all([
+        paginas(() => db.from('productos').select('id,codigo,descripcion')
+          .eq('tenant_id', tenantId).eq('suplidor_id', suplidorId).order('id')),
+        paginas(() => db.from('compras_detalle').select('producto_id,codigo,descripcion,compras!inner(id)')
+          .eq('compras.tenant_id', tenantId).eq('compras.suplidor_id', suplidorId)
+          .neq('compras.estado', 'ANULADA').order('compra_id').order('producto_id')),
+      ]);
+      return { catalogo, compras };
+    },
     async buscar(codigos, suplidorId) {
       // Solo caracteres literales seguros para la sintaxis OR de PostgREST.
       const claves = [...new Set(codigos.map(c => c.trim().toUpperCase()))];
@@ -23,7 +34,7 @@ export function consultasCatalogo(db, tenantId) {
       const productos = new Map();
       for (let i = 0; i < claves.length; i += 18) {
         const filtro = claves.slice(i, i + 18).map(c => 'codigo.ilike.' + c).join(',');
-        const filas = await paginas(() => db.from('productos').select('id,codigo,descripcion')
+        const filas = await paginas(() => db.from('productos').select('id,codigo,descripcion,suplidor_id')
           .eq('tenant_id', tenantId).or(filtro).order('id'));
         for (const p of filas) productos.set(p.id, p);
       }

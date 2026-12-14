@@ -34,7 +34,7 @@ function LoteEmpresa({ tenantId }) {
   if (lista === null) return <p>Cargando suplidores…</p>;
   if (!lista?.length) return <p>{lista === false ? 'No se pudieron cargar los suplidores.' : 'No hay suplidores disponibles.'}
     <button type="button" className="ml-2 underline" onClick={() => reintentar(i => i + 1)}>Reintentar</button></p>;
-  return <ImportadorCatalogo suplidores={lista} leerTexto={ocr.leer} cerrarOCR={ocr.cerrar} buscarProductos={consultas.buscar} />;
+  return <ImportadorCatalogo suplidores={lista} leerTexto={ocr.leer} cerrarOCR={ocr.cerrar} buscarProductos={consultas.buscar} cargarPerfil={consultas.perfil} />;
 }
 
 export function CatalogoIA() {
