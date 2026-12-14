@@ -312,6 +312,7 @@ function EditorFoto({ moto, foto, onVolver }) {
     let actuales = zonas;
     const halladas = [];
     const faltan = [];
+    const cajas = [];
     try {
       for (let a = 0; a < tareas.length; a += TANDA) {
         const tanda = tareas.slice(a, a + TANDA);
@@ -323,7 +324,8 @@ function EditorFoto({ moto, foto, onVolver }) {
         for (let n = 0; n < tanda.length; n += 1) {
           const t = tanda[n];
           if (!marcas[n]) { faltan.push(t.nombre); continue; }
-          const { poligonos, punto } = marcas[n];
+          const { poligonos, punto, soloCaja } = marcas[n];
+          if (soloCaja) cajas.push(`${t.nombre}: ${soloCaja}`);
           const marca = { poligonos, punto, revisar: true, detectada: true };
           if (t.i != null) actuales = actuales.map((x, n) => (n === t.i ? { ...x, ...marca } : x));
           else {
@@ -347,7 +349,7 @@ function EditorFoto({ moto, foto, onVolver }) {
     toast({
       variant: halladas.length ? 'default' : 'destructive',
       title: halladas.length ? `La IA marcó ${halladas.length} pieza(s)` : 'La IA no encontró las piezas',
-      description: [halladas.length ? 'Revisa cada zona punteada, corrígela si hace falta y pulsa «Guardar piezas».' : '', faltan.length ? `No están en esta foto: ${faltan.join(', ')}.` : ''].filter(Boolean).join(' '),
+      description: [halladas.length ? 'Revisa cada zona punteada, corrígela si hace falta y pulsa «Guardar piezas».' : '', faltan.length ? `No están en esta foto: ${faltan.join(', ')}.` : '', cajas.length ? `Quedaron como rectángulo: ${cajas.join('; ')}.` : ''].filter(Boolean).join(' '),
     });
   };
 

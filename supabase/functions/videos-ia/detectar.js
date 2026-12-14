@@ -26,8 +26,27 @@ export async function imagenDe(url, permitidos = []) {
   return { b64: aBase64(bytes), mime };
 }
 
+// Piezas que van por dentro: no se ven, se marca la tapa o el bloque donde viven.
+// El dueño (13/12): «los discos de clutch van dentro de la máquina».
+const ALOJAMIENTOS = [
+  [/clutch|embrague|pianito|margarita|prensa/, 'the CLUTCH COVER: the large rounded cover on the side of the engine crankcase'],
+  [/piston|anilla|biela|valvula|arbol de leva|leva|cadenilla|tensor|balancin/, 'the ENGINE CYLINDER and cylinder head: the finned block on top of the crankcase'],
+  [/ciguenal|engranaje|caja de cambio|bomba de aceite|rolinera|rodamiento|eje de cambio/, 'the ENGINE CRANKCASE: the lower central block of the engine'],
+  [/estator|magneto|volante|bobina de carga/, 'the MAGNETO / STATOR COVER on the side of the crankcase (if this side has none, the crankcase)'],
+  [/ramal|arnes|cableado/, 'the middle of the frame under the fuel tank and seat, where the wiring harness runs'],
+];
+const sinTilde = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export function alojamiento(nombre, pista = '') {
+  const t = sinTilde(`${nombre} ${pista}`);
+  const hit = ALOJAMIENTOS.find(([re]) => re.test(t));
+  return hit ? hit[1] : null;
+}
+
 export function promptDetectar(moto, piezas, vista = '') {
-  const lista = piezas.map((p, i) => `${i + 1}. "${p.nombre}"${p.foto ? ' (reference photo provided below)' : ''}${p.pista ? ` — catalog description: ${p.pista}` : ''}`).join('\n');
+  const lista = piezas.map((p, i) => {
+    const dentro = alojamiento(p.nombre, p.pista);
+    return `${i + 1}. "${p.nombre}"${p.foto ? ' (reference photo provided below)' : ''}${p.pista ? ` — catalog description: ${p.pista}` : ''}${dentro ? ` — INTERNAL part, not visible: segment ${dentro}, and still use the label "${p.nombre}"` : ''}`;
+  }).join('\n');
   return `The FIRST image is a photo of a motorcycle${moto ? ` (${moto})` : ''}${vista ? `, seen from its ${vista}` : ''}.
 Find these parts MOUNTED ON THE MOTORCYCLE in the first image:
 ${lista}
@@ -80,5 +99,6 @@ export async function detectarPiezas({ apiKey, moto, vista = '', foto, piezas, m
       label: String(x.label || ''), box_2d: x.box_2d.map(Number), mask: typeof x.mask === 'string' ? x.mask : null,
     })),
     tokens: { entrada: uso.promptTokenCount || 0, salida: uso.candidatesTokenCount || 0 },
+    con_mascara: lista.filter((x) => typeof x?.mask === 'string' && x.mask.length > 30).length,
   };
 }

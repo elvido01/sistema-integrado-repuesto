@@ -19,16 +19,20 @@ async function leerMascara(dataUrl) {
   const g = c.getContext('2d'); g.drawImage(img, 0, 0);
   const px = g.getImageData(0, 0, w, h).data;
   const alfa = new Uint8Array(w * h);
-  // Gris (R=G=B) o con transparencia: se toma lo más claro de los dos.
+  // Puede venir en gris (sin transparencia) o en la transparencia (color negro o blanco):
+  // si algún píxel es transparente, manda la transparencia; si no, el gris.
+  let transparente = false;
+  for (let i = 0; i < w * h && !transparente; i += 1) if (px[i * 4 + 3] < 250) transparente = true;
   let max = 0;
-  for (let i = 0; i < w * h; i += 1) { const v = Math.min(px[i * 4], px[i * 4 + 3]); alfa[i] = v; if (v > max) max = v; }
+  for (let i = 0; i < w * h; i += 1) { const v = transparente ? px[i * 4 + 3] : px[i * 4]; alfa[i] = v; if (v > max) max = v; }
   // Si la máscara viene tenue, el corte va a la mitad de su máximo.
   return { alfa, w, h, umbral: max > 0 && max <= 127 ? Math.floor(max / 2) : 127 };
 }
 
 /**
  * Una tanda (hasta TANDA piezas). piezas: [{ nombre, pista?, producto_id? }].
- * Devuelve, en el mismo orden, { poligonos, punto } o null si no la encontró.
+ * Devuelve, en el mismo orden, { poligonos, punto, soloCaja } o null si no la encontró
+ * (soloCaja = motivo si quedó un rectángulo en vez de la forma de la pieza).
  */
 export async function marcarConIA({ foto, moto, piezas }) {
   const { data, error } = await supabase.functions.invoke('videos-ia', { body: {
@@ -56,11 +60,15 @@ export async function marcarConIA({ foto, moto, piezas }) {
     usadas.add(j);
     const h = lista[j];
     let m = { alfa: null, w: 0, h: 0 };
-    try { if (h.mask) m = await leerMascara(h.mask); } catch { /* queda la caja */ }
+    let fallo = null;
+    if (!h.mask) fallo = 'la IA no mandó la forma';
+    else { try { m = await leerMascara(h.mask); } catch { fallo = `la forma no se pudo leer (${String(h.mask).slice(0, 15)}…)`; } }
     const poligonos = poligonosDeMascara({ ...m, box_2d: h.box_2d });
     const P = poligonos[0] || [];
     const punto = P.length ? [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length] : null;
-    salida.push({ poligonos, punto });
+    // soloCaja: por qué quedó un rectángulo (para corregir la causa, no solo la zona).
+    if (!fallo && poligonos.length === 1 && poligonos[0].length === 4) fallo = `la forma vino vacía (${m.w}×${m.h}, umbral ${m.umbral})`;
+    salida.push({ poligonos, punto, soloCaja: fallo });
   }
   return salida;
 }

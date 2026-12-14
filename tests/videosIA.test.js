@@ -236,3 +236,15 @@ describe('nombrePieza (nombre corto desde el catálogo)', () => {
     expect(nombrePieza('')).toBe('');
   });
 });
+
+describe('alojamiento (piezas internas → la tapa donde viven)', () => {
+  it('clutch a la tapa del clutch, pistón al cilindro; lo de fuera no', async () => {
+    const { alojamiento } = await import('../supabase/functions/videos-ia/detectar.js');
+    expect(alojamiento('Kit disco clutch', 'KIT DISCO CLUTCH FIBRA TVS 125')).toMatch(/CLUTCH COVER/);
+    expect(alojamiento('Pianito', 'PIANITO STRAYKER MARGARITA')).toMatch(/CLUTCH COVER/);
+    expect(alojamiento('Piston y anilla')).toMatch(/CYLINDER/);
+    expect(alojamiento('Ciguenal')).toMatch(/CRANKCASE/);
+    expect(alojamiento('Guardalodo delantero', 'GUARDALODO DELT STRAYKER')).toBeNull();
+    expect(alojamiento('Aro trasero')).toBeNull();
+  });
+});

@@ -165,7 +165,7 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
       if (e3) throw e3;
       await cargarCandidatas();
       meter(zonaNueva, c.producto_id, nombre);
-      toast({ title: `«${nombre}» separado y agregado`, description: 'La IA marcó su lugar; si quedó corrido, corrígelo en «Mis motocicletas».' });
+      toast({ title: `«${nombre}» separado y agregado`, description: marca.soloCaja ? `Quedó como un rectángulo (${marca.soloCaja}); ajústalo en «Mis motocicletas».` : 'La IA marcó su lugar; si quedó corrido, corrígelo en «Mis motocicletas».' });
     } catch (e) {
       toast({ variant: 'destructive', title: 'No se pudo separar', description: e.message });
     } finally {
