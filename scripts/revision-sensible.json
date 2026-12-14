@@ -333,7 +333,7 @@
     "src/components/ventas/DocumentSearchModal.jsx": "df609514b982d18a",
     "src/components/ventas/FacturacionModal.jsx": "688ecef92dd1addc",
     "src/components/ventas/LineasServicios.jsx": "25fab7e04af6be84",
-    "src/components/ventas/ProductSearchModal.jsx": "8d18bbc63f285b1b",
+    "src/components/ventas/ProductSearchModal.jsx": "2b2478fdb56962a0",
     "src/components/ventas/SugerenciasEquivalentesModal.jsx": "5f1402e6c917e0e1",
     "src/components/ventas/VentasFooter.jsx": "d937814b113cacba",
     "src/components/ventas/VentasHeader.jsx": "92b4d604ebcc8007",
@@ -368,7 +368,7 @@
     "src/pages/ListaChasisPrestamosPage.jsx": "b1b70541508a15c1",
     "src/pages/NominaPage.jsx": "6be48f0f62f10ad9",
     "src/pages/NotaCreditoFinancieraPage.jsx": "60f22f98d7f187ac",
-    "src/pages/OrdenCompraPage.jsx": "b2e34ad484733f71",
+    "src/pages/OrdenCompraPage.jsx": "903dfe80a1bd4c67",
     "src/pages/OrdenCompraPage.jsx.bak": "110571cb948515bc",
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
     "src/pages/PagoSuplidoresPage.jsx": "d86c0802d0b036ca",
@@ -377,7 +377,7 @@
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
     "src/pages/SolicitudesComprasPage.jsx": "c51f59242bbd6afb",
-    "src/pages/VentasPage.jsx": "2ef61b3d6c338ca4",
+    "src/pages/VentasPage.jsx": "d3d529bf6904d0a5",
     "src/pages/gps/GpsFinancingPage.jsx": "aafaa511e2938686",
     "src/repositories/compras/ordenesCompraRepository.js": "49a433f44e6b6ec6",
     "src/repositories/inventario/productosRepository.js": "76ff7ca5354624bf",
@@ -535,15 +535,6 @@
     "sql/magna_refacturar_3188.sql": "fd6f9e40a5b24d0a"
   },
   "historial": [
-    {
-      "fecha": "2026-11-23",
-      "nota": "code-review high: 4 importantes arreglados (fecha nacimiento no se borra a medio escribir; razon social del RNC anterior se limpia; razon_social_manual para listado viejo; trigger solo dgii_directo) + nits (comparacion sin mayusculas, prueba real, key en FechaFacil). Pendientes previos en emitir-fiscal: fallback config_empresa sin rnc_emisor y nombre_comercial vacio no se puede limpiar",
-      "archivos": [
-        "sql/dgii_razon_social_del_registro.sql",
-        "sql/dgii_razon_social_del_registro_ajustes.sql",
-        "src/components/configuracion/DgiiCertificadoUploader.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-23",
       "nota": "code-review high emitir-fiscal: 3 importantes arreglados (nombre comercial borrado no se rellena: flag nombre_comercial_borrado; comparacion con espacios normalizados; sin config_empresa tambien pasa por el registro) + nits (error de PostgREST se registra; listado se mira en cada emision; null no borra)",
@@ -1037,6 +1028,15 @@
       "archivos": [
         "sql/historial_inventario_compartido.sql",
         "sql/magna_refacturar_3188.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-14",
+      "nota": "code-review high: 4 rondas. Ultima: 2 importantes corregidos (ficha por id; F10 bajo Relacionar + menu solo Ventas/OC). Pendientes previos sin tocar: ajuste de existencia sin confirmar, primer almacen, grupo no atomico, numero de ajuste sin chequear",
+      "archivos": [
+        "src/components/ventas/ProductSearchModal.jsx",
+        "src/pages/OrdenCompraPage.jsx",
+        "src/pages/VentasPage.jsx"
       ]
     }
   ]
