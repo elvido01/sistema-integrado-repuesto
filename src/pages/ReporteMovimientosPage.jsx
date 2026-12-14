@@ -10,6 +10,7 @@ import {
   Loader2,
   PackageSearch,
   Printer,
+  FileText,
   RefreshCw,
   Search,
   Truck,
@@ -144,6 +145,38 @@ const MovimientoMercanciasPage = () => {
       if (!data?.length) throw new Error('No se encontraron las líneas de ese movimiento.');
       ventana.document.open();
       ventana.document.write(htmlMovimiento(data, empresa));
+      ventana.document.close();
+      ventana.focus();
+      setTimeout(() => ventana.print(), 300);
+    } catch (error) {
+      ventana.close();
+      toast({ variant: 'destructive', title: 'No se pudo reimprimir', description: error.message });
+    } finally {
+      setImprimiendo(false);
+    }
+  }, [empresa, toast]);
+
+  // La factura/compra tal como salió del SiiF (cliente, NCF, precios),
+  // cargada en siif_documentos desde el respaldo del sistema anterior.
+  const reimprimirDocumentoSiif = useCallback(async (mov) => {
+    setMenu(null);
+    const ventana = window.open('', '_blank');
+    if (!ventana) {
+      toast({ variant: 'destructive', title: 'El navegador bloqueó la ventana', description: 'Permite ventanas emergentes para MotoFlow y vuelve a intentarlo.' });
+      return;
+    }
+    ventana.document.write('<p style="font-family:sans-serif">Buscando el documento del SiiF...</p>');
+    setImprimiendo(true);
+    try {
+      const { data, error } = await supabase.rpc('documento_siif', {
+        p_referencia: mov.referencia_doc,
+        p_hermana: Boolean(mov.deHermana),
+      });
+      if (error) throw error;
+      const doc = Array.isArray(data) ? data[0] : data;
+      if (!doc) throw new Error(`${cleanDoc(mov.referencia_doc)} no es un documento del SiiF (o no se migró). Use "Reimprimir movimiento original".`);
+      ventana.document.open();
+      ventana.document.write(htmlDocumentoSiif(doc, mov.empresaOrigen || empresa?.nombre || ''));
       ventana.document.close();
       ventana.focus();
       setTimeout(() => ventana.print(), 300);
@@ -715,7 +748,7 @@ const MovimientoMercanciasPage = () => {
       {menu && (
         <div
           className="fixed z-[100] min-w-[240px] rounded-md border border-slate-200 bg-white py-1 text-sm shadow-xl"
-          style={{ left: Math.min(menu.x, window.innerWidth - 260), top: Math.min(menu.y, window.innerHeight - 90) }}
+          style={{ left: Math.min(menu.x, window.innerWidth - 260), top: Math.min(menu.y, window.innerHeight - 130) }}
           onMouseDown={(event) => event.stopPropagation()}
         >
           <div className="px-3 py-1 text-[11px] font-semibold uppercase text-slate-400">
@@ -729,6 +762,15 @@ const MovimientoMercanciasPage = () => {
           >
             <Printer className="h-4 w-4" />
             Reimprimir movimiento original
+          </button>
+          <button
+            type="button"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-slate-100 disabled:opacity-50"
+            disabled={imprimiendo}
+            onClick={() => reimprimirDocumentoSiif(menu.mov)}
+          >
+            <FileText className="h-4 w-4" />
+            Reimprimir documento del SiiF
           </button>
         </div>
       )}
@@ -797,6 +839,77 @@ const htmlMovimiento = (lineas, empresaActual) => {
   <tfoot><tr><td colspan="4" class="n">TOTAL (${lineas.length} línea${lineas.length === 1 ? '' : 's'})</td><td class="n">RD$ ${fmtNumber(total)}</td></tr></tfoot>
 </table>
 <div class="nota">Reimpresión del movimiento de inventario (a costo). Generado por MotoFlow el ${esc(new Date().toLocaleString('es-DO'))}.</div>
+</body></html>`;
+};
+
+const TITULO_SIIF = {
+  FT: 'FACTURA', CM: 'COMPRA DE MERCANCÍAS', EN: 'ENTRADA DE MERCANCÍAS',
+  SA: 'SALIDA DE MERCANCÍAS', DV: 'DEVOLUCIÓN DE CLIENTE', DM: 'DEVOLUCIÓN A SUPLIDOR',
+};
+
+const htmlDocumentoSiif = (doc, empresaNombre) => {
+  const esVenta = ['FT', 'DV'].includes(doc.tipo);
+  const lineas = Array.isArray(doc.lineas) ? doc.lineas : [];
+  let sumaLineas = 0;
+  const filas = lineas.map((l) => {
+    const cant = Number(l.cantidad || 0);
+    const pu = esVenta ? Number(l.precio || 0) : Number(l.costo || l.precio || 0);
+    const desc = Number(l.pdescuento || 0);
+    const importe = cant * pu * (1 - desc / 100);
+    sumaLineas += importe;
+    return `<tr>
+      <td>${esc(l.codigo)}</td>
+      <td>${esc(l.descripcion)}${pareceChasis(l.codigo) ? `<div class="moto">Chasis <b>${esc(l.codigo)}</b></div>` : ''}${l.seriales ? `<div class="moto">${esc(l.seriales)}</div>` : ''}</td>
+      <td class="n">${fmtQty(cant)}</td>
+      <td class="n">${fmtNumber(pu)}</td>
+      <td class="n">${desc ? `${fmtQty(desc)}%` : '0.00'}</td>
+      <td class="n">${fmtQty(Number(l.pitbis || 0))}%</td>
+      <td class="n">${fmtNumber(importe)}</td>
+    </tr>`;
+  }).join('');
+  const total = doc.total != null ? Number(doc.total) : sumaLineas;
+  const tercero = esVenta
+    ? `<div>Cliente: <b>${esc(doc.cliente_codigo || '')}</b> ${esc(doc.cliente_nombre || '')}</div>${doc.cliente_rnc ? `<div>RNC/Cédula: ${esc(doc.cliente_rnc)}</div>` : ''}`
+    : doc.suplidor_nombre || doc.suplidor_codigo
+      ? `<div>Suplidor: <b>${esc(doc.suplidor_codigo || '')}</b> ${esc(doc.suplidor_nombre || '')}</div>${doc.suplidor_rnc ? `<div>RNC: ${esc(doc.suplidor_rnc)}</div>` : ''}`
+      : '';
+  const fila = (k, v) => (v == null ? '' : `<tr><td>${k}</td><td class="n">${fmtNumber(v)}</td></tr>`);
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<title>${esc(doc.referencia_doc)}</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 12px; color: #111; margin: 24px; }
+  .cab { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #111; padding-bottom: 8px; }
+  h1 { font-size: 18px; margin: 0; } h2 { font-size: 13px; margin: 4px 0 0; }
+  .meta { text-align: right; line-height: 1.5; }
+  .terc { margin-top: 10px; line-height: 1.5; }
+  table.l { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  table.l th { text-align: left; border-bottom: 1px solid #111; padding: 4px; font-size: 11px; }
+  table.l td { border-bottom: 1px solid #ddd; padding: 5px 4px; vertical-align: top; }
+  .n { text-align: right; white-space: nowrap; }
+  .moto { color: #444; font-size: 11px; margin-top: 2px; }
+  table.t { margin: 12px 0 0 auto; border-collapse: collapse; min-width: 260px; }
+  table.t td { padding: 3px 4px; } table.t tr:last-child td { border-top: 2px solid #111; font-weight: bold; font-size: 14px; }
+  .nota { margin-top: 18px; color: #666; font-size: 10px; }
+</style></head><body>
+<div class="cab">
+  <div><h1>${esc(empresaNombre)}</h1><h2>${esc(TITULO_SIIF[doc.tipo] || 'DOCUMENTO')}${doc.condicion ? ` · ${esc(doc.condicion)}` : ''}</h2></div>
+  <div class="meta">
+    Número: <b>${esc(doc.referencia_doc)}</b><br>
+    Fecha: ${esc(formatFechaDMY(doc.fecha))}${doc.hora ? ` ${esc(doc.hora)}` : ''}<br>
+    ${doc.ncf ? `NCF: <b>${esc(doc.ncf)}</b><br>` : ''}
+    ${doc.factura_suplidor ? `Referencia: ${esc(doc.factura_suplidor)}<br>` : ''}
+  </div>
+</div>
+<div class="terc">${tercero}${doc.descripcion ? `<div>${esc(doc.descripcion)}</div>` : ''}</div>
+<table class="l">
+  <thead><tr><th>Código</th><th>Descripción</th><th class="n">Cant.</th><th class="n">${esVenta ? 'Precio' : 'Costo'}</th><th class="n">Desc.</th><th class="n">ITBIS</th><th class="n">Total</th></tr></thead>
+  <tbody>${filas}</tbody>
+</table>
+<table class="t">
+  ${fila('Exento', doc.exento)}${fila('Gravado', doc.gravado)}${Number(doc.descuento) ? fila('Descuento', doc.descuento) : ''}${fila('ITBIS', doc.itbis)}
+  <tr><td>TOTAL</td><td class="n">RD$ ${fmtNumber(total)}</td></tr>
+</table>
+<div class="nota">Reimpresión de un documento del SiiF (sistema anterior)${doc.usuario ? ` · usuario ${esc(doc.usuario)}` : ''}${doc.caja ? ` · caja ${esc(doc.caja)}` : ''}. Generado por MotoFlow el ${esc(new Date().toLocaleString('es-DO'))}.</div>
 </body></html>`;
 };
 
