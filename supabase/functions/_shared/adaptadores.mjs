@@ -122,15 +122,28 @@ export async function facebookHistoriaVideo({ fetchFn, token, cuentaId, media, e
   if (!up.ok || upBody?.error || upBody?.success === false) {
     return { ok: false, paso: 'subir', http: up.status, error: upBody?.error?.message || upBody?.debug_info?.message || `HTTP ${up.status}`, token_vencido: esTokenVencido(upBody?.error) };
   }
-  // Facebook baja el video por su cuenta: se le da un momento antes del finish
-  // y se reintenta unas veces si todavía no está.
-  let fin = null;
-  for (let i = 0; i < 6; i += 1) {
+  // Facebook baja el video por su cuenta (file_url). El finish antes de que
+  // termine de bajarlo contesta "Invalid parameter" (14/12, Stryker: 3 intentos
+  // fallidos así). Se mira el estado de la subida hasta 60 s y luego el finish.
+  for (let i = 0; i < 12; i += 1) {
     await esperar(5000);
+    const st = await metaLeer(fetchFn, `https://graph.facebook.com/${V_META}/${id}?fields=status`, token);
+    const s2 = st.body?.status;
+    if (s2?.uploading_phase?.status === 'error' || s2?.video_status === 'error') {
+      return { ok: false, paso: 'subir', http: st.http, error: `Facebook no pudo bajar el video de la historia: ${s2?.uploading_phase?.error?.message || 'error'}` };
+    }
+    if (s2?.uploading_phase?.status === 'complete' || s2?.video_status === 'ready' || s2?.processing_phase?.status) break;
+  }
+  let fin = null;
+  for (let i = 0; i < 4; i += 1) {
+    if (i > 0) await esperar(5000);
     fin = await meta(fetchFn, `https://graph.facebook.com/${V_META}/${cuentaId}/video_stories`, token, { upload_phase: 'finish', video_id: id });
     if (fin.ok && fin.body?.success !== false) break;
   }
-  if (!fin.ok || fin.body?.success === false) return fallo(fin, 'historia');
+  if (!fin.ok || fin.body?.success === false) {
+    const r = fallo(fin, 'historia');
+    return { ...r, error: `historia de video (finish): ${r.error}` };
+  }
   const postId = fin.body?.post_id || id;
   return { ok: true, external_post_id: String(postId), external_url: `https://www.facebook.com/stories/${cuentaId}` };
 }

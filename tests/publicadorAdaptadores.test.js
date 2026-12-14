@@ -361,6 +361,7 @@ describe('Historia con video (sin imagen vertical)', () => {
     const f = fetchFalso([
       { body: { video_id: 'V1', upload_url: 'https://rupload.facebook.com/x/V1' } },
       { body: { success: true } },
+      { body: { status: { uploading_phase: { status: 'complete' } } } },
       { body: { success: true, post_id: 'HV1' } },
     ]);
     const r = await facebookHistoria({ fetchFn: f, token: 'T', cuentaId: 'PAG', media: SOLO_VIDEO, esperar: sinEsperar });
@@ -369,7 +370,8 @@ describe('Historia con video (sin imagen vertical)', () => {
     expect(f.pedidos[0].cuerpo.upload_phase).toBe('start');
     expect(f.pedidos[1].url).toBe('https://rupload.facebook.com/x/V1');
     expect(f.pedidos[1].init.headers.file_url).toBe('https://ejemplo/v.mp4');
-    expect(f.pedidos[2].cuerpo).toMatchObject({ upload_phase: 'finish', video_id: 'V1' });
+    expect(f.pedidos[2].url).toContain('/V1?fields=status');
+    expect(f.pedidos[3].cuerpo).toMatchObject({ upload_phase: 'finish', video_id: 'V1' });
     expect(r.external_post_id).toBe('HV1');
     // Nunca se intenta subir el video como foto.
     expect(f.pedidos.some((p) => String(p.url).includes('/photos'))).toBe(false);
@@ -394,5 +396,21 @@ describe('Historia con video (sin imagen vertical)', () => {
     expect(f.pedidos[0].cuerpo).toMatchObject({ media_type: 'STORIES', video_url: 'https://ejemplo/v.mp4' });
     expect(f.pedidos[0].cuerpo.image_url).toBeUndefined();
     expect(r.ok).toBe(true);
+  });
+});
+
+describe('Historia de video de Facebook: espera a que baje el video', () => {
+  it('mira el estado de la subida antes del finish', async () => {
+    const f = fetchFalso([
+      { body: { video_id: 'V2', upload_url: 'https://rupload.facebook.com/x/V2' } },
+      { body: { success: true } },
+      { body: { status: { uploading_phase: { status: 'in_progress' } } } },
+      { body: { status: { uploading_phase: { status: 'complete' } } } },
+      { body: { success: true, post_id: 'HV2' } },
+    ]);
+    const r = await facebookHistoria({ fetchFn: f, token: 'T', cuentaId: 'PAG', media: { imagen: null, video: 'https://ejemplo/v.mp4' }, esperar: async () => {} });
+    expect(r.ok).toBe(true);
+    expect(f.pedidos[2].url).toContain('/V2?fields=status');
+    expect(f.pedidos[4].cuerpo).toMatchObject({ upload_phase: 'finish', video_id: 'V2' });
   });
 });

@@ -416,7 +416,8 @@ Deno.serve(async () => {
         status: r.ok ? 'published' : 'failed',
         platform_post_id: r.external_post_id || null,
         platform_post_url: r.external_url || null,
-        error: r.ok ? null : (r.error || 'sin detalle'),
+        // (14/12/2026) Con el paso que falló: «Invalid parameter» solo no dice dónde.
+        error: r.ok ? null : `${r.paso ? `[${r.paso}] ` : ''}${r.error || 'sin detalle'}`,
         published_at: r.ok ? new Date().toISOString() : null,
         token_vencido: !!r.token_vencido,
       };
