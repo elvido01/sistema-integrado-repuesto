@@ -12,7 +12,7 @@ function Foto({ file }) {
 }
 
 // Montar con key={tenantId} para descartar el lote al cambiar de empresa.
-export function ImportadorCatalogo({ suplidores = [], leerTexto, buscarProductos }) {
+export function ImportadorCatalogo({ suplidores = [], leerTexto, buscarProductos, cerrarOCR }) {
   const [id, setId] = useState('');
   const [lote, setLote] = useState([]);
   const [activo, setActivo] = useState(false);
@@ -40,14 +40,15 @@ export function ImportadorCatalogo({ suplidores = [], leerTexto, buscarProductos
         }
       }
     } finally {
+      cerrarOCR?.();
       setActivo(false);
     }
   }
 
   const control = 'rounded-md border px-3 py-2 text-sm disabled:opacity-50';
   return <section className="space-y-3 rounded-xl border p-4">
-    <h3 className="font-semibold">Fotos de suplidores</h3>
-    <p className="text-sm">Selecciona fotos de un mismo suplidor. Al analizar se enviarán al servicio de lectura. El inventario quedará intacto.</p>
+    <h3 className="font-semibold">Catálogo IA · Fotos de suplidores</h3>
+    <p className="text-sm">Elige fotos de un mismo suplidor. El navegador lee las imágenes localmente y consulta los códigos en MotoFlow. Puedes corregirlos antes de volver a buscar. No se guarda ningún cambio.</p>
     <div className="flex flex-wrap items-center gap-2">
       <select aria-label="Suplidor" className={control} disabled={activo} value={id} onChange={e => {
         setId(e.target.value);

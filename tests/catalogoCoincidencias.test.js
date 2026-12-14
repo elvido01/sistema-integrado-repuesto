@@ -1,6 +1,10 @@
 import { expect, it, vi } from 'vitest';
 import { extraerCodigos, sugerirProductos } from '../src/lib/catalogoCoincidencias';
 
+it('distingue sufijos separados y no inventa ceros ante ruido de OCR', () => {
+  expect(extraerCodigos('TVS-XX-0001 V\nTVS-XX-0001 E\nOO2683')).toEqual(['TVS-XX-0001V', 'TVS-XX-0001E', 'OO2683']);
+});
+
 it('conserva ceros, separadores y códigos únicos', () => {
   expect(extraerCodigos('Código: 002683\n002683 AB-123/4')).toEqual(['002683', 'AB-123/4']);
 });

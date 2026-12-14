@@ -2,6 +2,7 @@ const normalizar = valor => String(valor ?? '').trim().toUpperCase();
 
 export function extraerCodigos(texto) {
   const tokens = normalizar(texto)
+    .replace(/\b([A-Z0-9./-]*\d)[ \t]+(TVS|V|E)(?=[ \t]*(?:\r?$))/gm, '$1$2')
     .replace(/\b(?:C[ÓO]D(?:IGO)?|REF(?:ERENCIA)?|SKU)\s*[.:#-]?\s+(?=[A-Z0-9])/g, ' ')
     .match(/[A-Z0-9]+(?:[-/.][A-Z0-9]+)*/g) ?? [];
   return [...new Set(tokens.filter(t => t.length <= 40 && /\d.*\d.*\d/.test(t)))];

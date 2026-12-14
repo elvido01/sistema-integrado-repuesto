@@ -16,6 +16,14 @@ export default defineConfig({
     // hmr: { clientPort: 5173 }, // Útil si usas proxy inverso más adelante
   },
   build: {
+    // Tesseract solicita eng.traineddata.gz por nombre fijo.
+    rollupOptions: {
+      output: {
+        assetFileNames: asset => asset.name?.endsWith('.traineddata.gz')
+          ? 'assets/[hash]/[name][extname]'
+          : 'assets/[name]-[hash][extname]',
+      },
+    },
     chunkSizeWarningLimit: 2000,
   },
   resolve: {

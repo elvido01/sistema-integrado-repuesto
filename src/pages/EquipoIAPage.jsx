@@ -27,6 +27,7 @@ import { RecomendacionesDelDia } from '@/components/equipo/RecomendacionesDelDia
 import { PiezasModelo } from '@/components/equipo/PiezasModelo';
 import { ReelsModelo } from '@/components/equipo/ReelsModelo';
 import { FotosDelDia } from '@/components/equipo/FotosDelDia';
+import { CatalogoIA } from '@/components/equipo/CatalogoIA';
 import { EfectividadPublicaciones } from '@/components/equipo/EfectividadPublicaciones';
 import { AgotadosQueSeVenden } from '@/components/equipo/AgotadosQueSeVenden';
 import { PublicacionDiaria } from '@/components/equipo/PublicacionDiaria';
@@ -889,6 +890,7 @@ const EquipoIAPage = () => {
       {/* ── INVENTARIO: lo que alimenta a Hermes ── */}
       <div className={pestana === 'inventario' ? '' : 'hidden'} role="tabpanel">
         {/* Piezas sin foto: cinco al día. Sin foto no entran al Paso 1. */}
+        <CatalogoIA />
         <FotosDelDia />
         {/* Lo que se vende y no está: no se promociona y se pide. */}
         <AgotadosQueSeVenden />
