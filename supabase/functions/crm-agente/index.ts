@@ -26,6 +26,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { modelosDeRegistro, modelosDeSesion } from '../_shared/crmModelos.mjs';
 import { verificarLuna } from '../_shared/crmVerificar.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
+import { revisarCompatibilidad } from '../_shared/compatibilidadHermes.mjs';
 import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar, enlaceInventado } from '../_shared/agenteRespuesta.mjs';
 
@@ -495,7 +496,11 @@ function esTranscripcion(t: unknown) {
   return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
 }
 
-async function decidir(modelos: any, x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; promo?: any; promoDescartada?: any; promoRelacionada?: any; foto?: any; conFoto?: boolean; ultimo?: string; memoria?: string; charla?: string }) {
+async function decidir(modelos: any, x: Parameters<typeof evaluarBorrador>[1]) {
+  return revisarCompatibilidad(await evaluarBorrador(modelos, x), x.borrador, x.herramientas, x.promo);
+}
+
+async function evaluarBorrador(modelos: any, x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; promo?: any; promoDescartada?: any; promoRelacionada?: any; foto?: any; conFoto?: boolean; ultimo?: string; memoria?: string; charla?: string }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };

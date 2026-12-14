@@ -32,6 +32,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { modelosDeSesion } from '../_shared/crmModelos.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
+import { filtrarHermes } from '../_shared/compatibilidadHermes.mjs';
 import { elegirPromo, mensajesDelCliente, descartadaEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { HERRAMIENTAS_CLIENTE, respuestaEnvio, respuestaUbicacion, agotadoSinOtrosModelos, sinCentavos, dosPorPieza, faltaModelo, faltaPieza, mencionaMoto, piezaGenerica, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
@@ -779,7 +780,10 @@ async function redactar(modelos: any, ctx: any, apiKey: string, mcpUrl: string, 
         // pieza en el estante y nadie veia por que. Ahora el error queda escrito.
         resultado = out?.content?.[0]?.text || JSON.stringify({ error: 'El MCP no devolvio resultado', crudo: out ?? null });
         try {
-          const parsed = JSON.parse(resultado);
+          const bruto = JSON.parse(resultado);
+          const parsed = ['buscar_piezas','piezas_por_moto'].includes(c.function.name)
+            ? filtrarHermes(bruto, ctx.pregunta, args.texto || [args.tipo,args.moto].filter(Boolean).join(' '))
+            : bruto;
           usadas.push({ herramienta: c.function.name, argumentos: args, ...parsed });
           // El modelo ve HAY/AGOTADA, nunca cuántas quedan, dónde están ni el costo.
           resultado = JSON.stringify(vistaParaModelo(parsed));

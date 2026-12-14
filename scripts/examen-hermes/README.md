@@ -1,5 +1,11 @@
 # Examen aislado de Hermes para Repuestos Morla
 
+## Etapa 2.1
+
+Reutilizar el mismo casos.json para comparar con la fase anterior. No repetir la consulta SQL si se quiere congelar el inventario. Cada ejecución nueva genera otra clave y otro archivo de resultados. El buscador filtra los candidatos devueltos por la herramienta según la pregunta y el término de búsqueda. No interpreta la falta de coincidencias como inventario agotado.
+
+Para auditar un lote de esta fase realizado antes del control final del supervisor, ejecutar `node scripts/examen-hermes/informe.mjs --revision` y `node scripts/examen-hermes/detalle.mjs --revision`. La revisión usa los borradores originales y el conjunto máximo de candidatos compatibles con la pregunta. No conoce los términos intermedios de las herramientas, por lo que puede subestimar las retenciones. No sobrescribe las respuestas del proveedor. Los lotes futuros compilados con el supervisor nuevo incluyen el control en línea y no necesitan esta opción.
+
 Compara la redacción y la supervisión de 200 consultas de texto con el mismo conjunto de candidatos para ambos modelos. La prueba usa los módulos locales de Hermes. No modifica el modelo del CRM ni envía mensajes. No mide el flujo completo de producción, las respuestas fijas, las promociones, el historial, la visión ni la capacidad del buscador en vivo.
 
 1. Desde la raíz, crear node_modules/bench como directorio privado temporal. Ejecutar muestra.sql con acceso autorizado y guardar el resultado JSON en node_modules/bench/casos.json. Revisar el resultado antes de usarlo. La consulta conserva solo palabras autorizadas, excluye conversaciones privadas y limita los candidatos de inventario a tres. El campo d estima cuántos términos se perdieron al normalizar. Una lista vacía significa información insuficiente.

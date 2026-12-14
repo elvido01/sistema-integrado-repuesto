@@ -3,8 +3,10 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const read=f=>readFileSync('node_modules/bench/'+f,'utf8')
 const id=createHash('sha256').update(read('clave')).digest('hex').slice(0,16)
-const datos=read(id+'.jsonl').trim().split('\n').map(x=>JSON.parse(x))
+import {revisarLote} from './revisar.mjs'
+const originales=read(id+'.jsonl').trim().split('\n').map(x=>JSON.parse(x))
 const casos=JSON.parse(read('casos.json'))
+const datos=process.argv.includes('--revision')?revisarLote(originales,casos):originales
 if(datos.length!==400||casos.length!==200)throw Error('Faltan pares')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const votos=['Mini','Luna'].map((_,b)=>datos.filter(x=>x.b===b&&x.dec.enviar).length)
@@ -17,6 +19,7 @@ input,select{padding:8px;max-width:90%;font:inherit;border:0;border-radius:5px;m
 section{background:white;margin:16px 0;padding:16px;border-radius:10px}div{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 article{min-width:0;overflow-wrap:anywhere}small{color:#566782}p{white-space:pre-line}.ok{color:#03735c}summary{cursor:pointer;color:#285492;margin:8px 0}b{color:#935422}</style>
 <h1>Hermes · Repuestos Morla</h1>
+${process.argv.includes('--revision')?'<p>Etapa 2.1 · Incluye revisión local posterior de afirmaciones sin respaldo. Los candidatos mostrados son los originales antes del filtro. La revisión utiliza la pregunta y desconoce los términos intermedios que eligió cada modelo.</p>':''}
 <p>200 consultas de texto anonimizadas. Prueba aislada, sin envíos. Una aprobación indica que el supervisor permitiría responder. La precisión de la pieza requiere revisión. Las palabras fuera de la lista permitida se omitieron. Cada consulta tuvo hasta tres candidatos fijos, sin acceso al catálogo completo.</p>
 <header><input id="q" placeholder="Buscar pieza o respuesta" aria-label="Buscar"><select id="f" aria-label="Filtrar"><option value="">Todos</option><option value="dif">Decisión diferente</option><option value="cat">Con candidatos</option><option value="igual">Sin palabras omitidas</option></select> <span id="n">200</span>
 <div><strong>GPT-4o mini · ${votos[0]} aprobadas</strong><strong>GPT-6 Luna · ${votos[1]} aprobadas</strong></div></header>
@@ -27,4 +30,4 @@ ${casos.map(({p,d,piezas},i)=>{
  <div>${ficha(a)}${ficha(b)}</div></section>`
 }).join('')}
 <script>const q=document.querySelector('#q'),f=document.querySelector('#f');q.oninput=f.onchange=()=>{let n=0;for(const s of document.querySelectorAll('section')){s.hidden=!s.dataset.f.includes(f.value)||!s.textContent.toLowerCase().includes(q.value.toLowerCase());if(!s.hidden)n++}document.querySelector('#n').textContent=n}</script></html>`
-writeFileSync(process.argv[2]||'node_modules/bench/informe.html',html)
+writeFileSync(process.argv.slice(2).find(s=>!s.startsWith('--'))||'node_modules/bench/informe.html',html)

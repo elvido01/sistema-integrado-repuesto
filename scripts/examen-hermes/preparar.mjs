@@ -17,7 +17,7 @@ function trozo(s,a,b){
  if(i<0||j<i) throw Error('Revisar fuente '+a)
  return s.slice(i,j)
 }
-const imports=[h,c].flatMap(s=>s.split('\n').filter(l=>l.startsWith('import ')&&/agenteRespuesta|promoDeLaPregunta/.test(l)))
+const imports=[h,c].flatMap(s=>s.split('\n').filter(l=>l.startsWith('import ')&&/agenteRespuesta|promoDeLaPregunta|compatibilidadHermes/.test(l)))
 const fuente=[
  ...imports,
  "import {fetchOpenAI as pedir} from '../_shared/openaiGateway.ts'",
