@@ -530,18 +530,11 @@
     "sql/ventas_de_la_hermana_contado_dias.sql": "b065cd14edc38536",
     "sql/ecf_secuencia_vencimiento_por_rango.sql": "2f8c773b70254f1e",
     "sql/ecf_vencimiento_aponte_jopar_2027_2026_12_11.sql": "366218548d313dca",
-    "sql/itbis_servicios_modo.sql": "81b8dc2dc41669bd"
+    "sql/itbis_servicios_modo.sql": "81b8dc2dc41669bd",
+    "sql/historial_inventario_compartido.sql": "de6ae418abfaf7de",
+    "sql/magna_refacturar_3188.sql": "fd6f9e40a5b24d0a"
   },
   "historial": [
-    {
-      "fecha": "2026-11-22",
-      "nota": "code-review high: unificacion Morla/Morla Vieja (hermanas, inventario compartido, por contar, codigos anteriores) + Inventario Fisico por contar; corregidos: marca recuperada del respaldo, halladas por descripcion a por contar, inactivas desmarcadas, por contar se quita solo si el conteo grabo y desde cualquier vista, lista con get_stock_actual y sin tildes, opcion solo si hay marcadas. Duplicados por codigo descartado (indice unico y 0 repetidos)",
-      "archivos": [
-        "sql/inventario_por_contar.sql",
-        "sql/morla_vieja_hermana_un_inventario.sql",
-        "src/pages/InventarioFisicoPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-23",
       "nota": "code-review high: 4 importantes arreglados (fecha nacimiento no se borra a medio escribir; razon social del RNC anterior se limpia; razon_social_manual para listado viejo; trigger solo dgii_directo) + nits (comparacion sin mayusculas, prueba real, key en FechaFacil). Pendientes previos en emitir-fiscal: fallback config_empresa sin rnc_emisor y nombre_comercial vacio no se puede limpiar",
@@ -1036,6 +1029,14 @@
         "src/lib/compraLinea.js",
         "src/pages/ComprasPage.jsx",
         "src/pages/OrdenCompraPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-14",
+      "nota": "code-review high: 2 rondas. Arreglado: gemelas solo motos por VIN/motor, paginado 1000, historial compartido con corte por ficha y solo fichas sin historia propia (probado en ensayo MP/Caminero), suplidor en historia, Magna SQL atado con CTE (ya aplicado y verificado). Aceptado: periodo filtra movimientos reales (saldo artificial no se cuenta); 608 de julio requiere rectificativa (avisado al dueño).",
+      "archivos": [
+        "sql/historial_inventario_compartido.sql",
+        "sql/magna_refacturar_3188.sql"
       ]
     }
   ]
