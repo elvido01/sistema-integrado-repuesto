@@ -140,8 +140,9 @@ const ProductsPage = ({ extraData }) => {
   const paginationRef = useRef(pagination);
   const lastRoutedSearchRef = useRef('');
   // (14/12/2026) Ver producto desde Buscar producto: llega con productId y,
-  // cuando la búsqueda por código lo trae, se abre su ficha.
-  const fichaPendienteRef = useRef(null);
+  // cuando termina la búsqueda por su código, se abre su ficha (o se avisa).
+  const fichaPendienteRef = useRef(null); // { id, vioCarga }
+  const fichaAbiertaRef = useRef(false);
   // (20/11/2026) En ventanas angostas el encabezado crece (el título se parte,
   // los botones bajan) y tapaba la barra de filtros, que estaba pegada a 88 px
   // fijos. Ahora se pega justo debajo del encabezado, mida lo que mida.
@@ -167,7 +168,12 @@ const ProductsPage = ({ extraData }) => {
     if (!productCode || routeKey === lastRoutedSearchRef.current) return;
 
     lastRoutedSearchRef.current = routeKey;
-    fichaPendienteRef.current = extraData?.productId || null;
+    // Con una ficha abierta aquí (quizá a medio editar) no se toca nada.
+    if (fichaAbiertaRef.current) {
+      toast({ title: 'Hay una ficha abierta en Mercancías', description: `Grábala o ciérrala y busca ${productCode}.` });
+      return;
+    }
+    fichaPendienteRef.current = extraData?.productId ? { id: extraData.productId, vioCarga: false } : null;
     setSelectedProduct(null);
     setFilters({ marca: '', modelo: '', tipo: '' });
     setPagination((prev) => ({ ...prev, page: 1 }));
@@ -603,13 +609,17 @@ const ProductsPage = ({ extraData }) => {
     }
   };
 
+  useEffect(() => { fichaAbiertaRef.current = isFormModalOpen; }, [isFormModalOpen]);
+
   useEffect(() => {
-    const id = fichaPendienteRef.current;
-    if (!id || loading) return;
-    const encontrado = products.find((p) => String(p.id) === String(id));
-    if (!encontrado) return;
-    fichaPendienteRef.current = null;
-    handleOpenFormModal(encontrado);
+    const pend = fichaPendienteRef.current;
+    if (!pend) return;
+    if (loading) { pend.vioCarga = true; return; }
+    if (!pend.vioCarga) return; // todavía no ha corrido la búsqueda de este código
+    fichaPendienteRef.current = null; // se resuelve UNA vez: nada se abre más tarde
+    const encontrado = products.find((p) => String(p.id) === String(pend.id));
+    if (encontrado) handleOpenFormModal(encontrado);
+    else toast({ title: 'No apareció en la lista', description: 'Búscalo y ábrelo con doble clic.' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [products, loading]);
 

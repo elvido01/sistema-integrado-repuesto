@@ -48,8 +48,12 @@ const RelacionarEquivalentesDialog = ({ productoA, etiquetaA = 'de la orden', or
     }
     setGuardando(true);
     try {
-      const { data: mA } = await supabase.from('producto_grupo_miembros').select('grupo_id').eq('producto_id', A.producto_id).maybeSingle();
-      const { data: mB } = await supabase.from('producto_grupo_miembros').select('grupo_id').eq('producto_id', B.id).maybeSingle();
+      // Si una consulta falla, NO se sigue: con null se creería que no tiene
+      // grupo y el producto acabaría en dos grupos.
+      const { data: mA, error: eA } = await supabase.from('producto_grupo_miembros').select('grupo_id').eq('producto_id', A.producto_id).maybeSingle();
+      if (eA) throw eA;
+      const { data: mB, error: eB } = await supabase.from('producto_grupo_miembros').select('grupo_id').eq('producto_id', B.id).maybeSingle();
+      if (eB) throw eB;
 
       if (mA?.grupo_id && mB?.grupo_id) {
         if (mA.grupo_id === mB.grupo_id) {
@@ -145,6 +149,7 @@ const RelacionarEquivalentesDialog = ({ productoA, etiquetaA = 'de la orden', or
       {buscando && (
         <ProductSearchModal
           isOpen
+          menuAdmin={false}
           onClose={() => setBuscando(false)}
           onSelectProduct={(p) => {
             setOtro(p);

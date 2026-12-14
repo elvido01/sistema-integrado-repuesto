@@ -1255,6 +1255,7 @@ const VentasPage = () => {
         sessionKey={modalSessionKey}
         useConfigDefault={true}
         permiteTraspaso
+        conVerProducto
         movil={movil}
       />
 

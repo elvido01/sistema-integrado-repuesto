@@ -2504,13 +2504,16 @@ const OrdenCompraPage = () => {
       // Escondida, esta pestaña oía las teclas de las demás: un F10 apretado
       // en Ventas o en Pedidos grababa TAMBIÉN la orden de compra.
       if (activePanel !== 'orden-compra') return;
+      // Con la ficha del producto o "relacionar" abiertos, F10/Esc son de esa
+      // ventana: antes el F10 de la ficha grababa también la orden.
+      if (verProducto.ocupado || eqLink) return;
       if (e.key === 'Escape' && e.defaultPrevented) return; // era de un diálogo
       if (e.key === 'F10') { e.preventDefault(); handleSave(); }
       if (e.key === 'Escape') { e.preventDefault(); navigate(-1); }
     },
     // handleSave va en la lista: sin él, F10 llamaba a la versión del PRIMER
     // render, que ve el formulario como estaba al abrir la pantalla.
-    [navigate, activePanel, handleSave]
+    [navigate, activePanel, handleSave, verProducto.ocupado, eqLink]
   );
 
   useEffect(() => {

@@ -34,13 +34,18 @@ const ProductSearchModal = ({
   onlyWithStock = false, // si true: solo productos con existencia > 0 y oculta el checkbox
   permiteTraspaso = false, // solo Ventas: traer piezas de la otra empresa del grupo (mueve inventario)
   movil = false, // (11/11/2026) teléfono: pantalla completa y un toque escoge
+  // (14/12/2026) clic derecho de administrador. conVerProducto solo lo pide
+  // un buscador abierto DIRECTO por una página (Ventas): desde uno anidado
+  // en otra ventana, ir a Mercancías dejaría esa ventana abierta encima.
+  conVerProducto = false,
+  menuAdmin = true,
 }) => {
   const { toast } = useToast();
   const { tenantId, user, empresa, profile, isSuperAdmin } = useAuth();
   // "Ver producto" y "Relacionar equivalentes" en el clic derecho (los mismos
   // de Orden de Compra), aquí SOLO para administradores: el vendedor no edita
   // fichas ni grupos desde la venta.
-  const esAdmin = isSuperAdmin || ['admin', 'owner'].includes(profile?.role);
+  const esAdmin = menuAdmin && (isSuperAdmin || ['admin', 'owner'].includes(profile?.role));
   const [eqProducto, setEqProducto] = useState(null);
   // Dealers y financieras manejan códigos largos (chasis/VIN) que deben verse
   // completos; repuestos usa códigos cortos en columna angosta.
@@ -832,13 +837,17 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
                           <ContextMenuContent className="w-64" style={{ zIndex: 10000 }}>
                             {esAdmin && !esVieja && !product._vieja && (
                               <>
-                                {paneles?.openPanel && (
+                                {conVerProducto && paneles?.openPanel && (
                                   <ContextMenuItem
                                     className="font-semibold text-slate-800 cursor-pointer flex items-center gap-2 py-2"
                                     title="Abre la ficha en la pestaña Mercancías"
                                     onSelect={() => {
-                                      onClose();
-                                      paneles.openPanel('mercancias', { productCode: product.codigo, productId: product.id, openedAt: Date.now() });
+                                      // Después de que el menú se cierre: cerrar el diálogo desde
+                                      // el onSelect de un menú Radix puede dejar el body sin clics.
+                                      setTimeout(() => {
+                                        onClose();
+                                        paneles.openPanel('mercancias', { productCode: product.codigo, productId: product.id, openedAt: Date.now() });
+                                      }, 0);
                                     }}
                                   >
                                     <Eye className="w-4 h-4 text-blue-600" />
@@ -848,7 +857,7 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
                                 <ContextMenuItem
                                   className="font-semibold text-slate-800 cursor-pointer flex items-center gap-2 py-2 border-b border-slate-100"
                                   title="Agrupa este producto con un equivalente de otra marca: la Orden Automática los tratará como el mismo stock"
-                                  onSelect={() => setEqProducto(product)}
+                                  onSelect={() => setTimeout(() => setEqProducto(product), 0)}
                                 >
                                   <Link2 className="w-4 h-4 text-purple-600" />
                                   Relacionar equivalentes

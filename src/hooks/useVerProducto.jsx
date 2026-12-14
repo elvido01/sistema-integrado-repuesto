@@ -89,7 +89,8 @@ export default function useVerProducto({ origen = 'Orden de Compra', onSaved } =
         .filter(pid => pid && !pid.toString().startsWith('new-'));
       let deleteQuery = supabase.from('presentaciones').delete().eq('producto_id', savedProduct.id); // revisado: borrar 0 filas es válido (no había presentaciones quitadas); el .select() va abajo
       if (keepIds.length > 0) deleteQuery = deleteQuery.not('id', 'in', `(${keepIds.join(',')})`);
-      await deleteQuery.select('id');
+      const { error: delErr } = await deleteQuery.select('id');
+      if (delErr) throw delErr;
       if (presentations && presentations.length > 0) {
         const presentationsToUpsert = presentations.map((p) => {
           const { id: pid, ...rest } = p;
@@ -114,7 +115,7 @@ export default function useVerProducto({ origen = 'Orden de Compra', onSaved } =
       const currentExistencia = producto?.existencia || 0;
       const diff = parseFloat(existencia || 0) - parseFloat(currentExistencia);
       if (Math.abs(diff) > 0.001) {
-        const { data: alms } = await supabase.from('almacenes').select('id').limit(1); // revisado: copia fiel de OrdenCompraPage (primer almacén)
+        const { data: alms } = await supabase.from('almacenes').select('id').limit(1); // revisado: misma regla que tenía OrdenCompraPage (primer almacén visible); elegir el principal queda pendiente
         const almacenId = alms?.[0]?.id;
         if (!almacenId) {
           toast({ variant: 'destructive', title: 'Falta el Almacén Principal', description: 'Se guardó la mercancía, pero el ajuste de existencia no se generó (no hay almacén).' });
