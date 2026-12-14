@@ -38,7 +38,9 @@ const ProductSearchModal = ({
   // un buscador abierto DIRECTO por una página (Ventas): desde uno anidado
   // en otra ventana, ir a Mercancías dejaría esa ventana abierta encima.
   conVerProducto = false,
-  menuAdmin = true,
+  // Solo las páginas que lo piden (Ventas, Orden de Compra). Dentro de otra
+  // ventana (ficha, facturación) su Esc/F10 actuaría por debajo del diálogo.
+  menuAdmin = false,
 }) => {
   const { toast } = useToast();
   const { tenantId, user, empresa, profile, isSuperAdmin } = useAuth();
@@ -80,6 +82,16 @@ const ProductSearchModal = ({
   // Con "relacionar" abierto encima, este buscador NO escucha el teclado: un
   // Enter ahí escogería (y metería en la venta) la fila marcada.
   const ventanaEncima = !!eqProducto;
+  // Y con "relacionar" abierto, F10/F3 no llegan a la página de abajo (F10
+  // en Ventas grabaría la factura). Se atrapan antes que nadie (captura).
+  useEffect(() => {
+    if (!eqProducto) return undefined;
+    const atrapar = (e) => {
+      if (e.key === 'F10' || e.key === 'F3') { e.preventDefault(); e.stopImmediatePropagation(); }
+    };
+    window.addEventListener('keydown', atrapar, true); // revisado: solo vive mientras el diálogo de relacionar está abierto delante
+    return () => window.removeEventListener('keydown', atrapar, true);
+  }, [eqProducto]);
   const tieneVieja = !!empresa?.empresa_vieja_tenant_id;
   const [buscarEnVieja, setBuscarEnVieja] = useState(false);
   // (10/11/2026) Vender del catálogo de otra empresa del grupo (Caminero

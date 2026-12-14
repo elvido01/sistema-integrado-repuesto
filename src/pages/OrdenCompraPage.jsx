@@ -3860,6 +3860,7 @@ const OrdenCompraPage = () => {
         isOpen={isSearchModalOpen}
         onClose={() => setIsSearchModalOpen(false)}
         onSelectProduct={handleSelectProduct}
+        menuAdmin
       />
 
       <SuplidorSearchModal

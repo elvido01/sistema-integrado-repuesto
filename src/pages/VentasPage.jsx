@@ -1256,6 +1256,7 @@ const VentasPage = () => {
         useConfigDefault={true}
         permiteTraspaso
         conVerProducto
+        menuAdmin
         movil={movil}
       />
 

@@ -141,7 +141,6 @@ const ProductsPage = ({ extraData }) => {
   const lastRoutedSearchRef = useRef('');
   // (14/12/2026) Ver producto desde Buscar producto: llega con productId y,
   // cuando termina la búsqueda por su código, se abre su ficha (o se avisa).
-  const fichaPendienteRef = useRef(null); // { id, vioCarga }
   const fichaAbiertaRef = useRef(false);
   // (20/11/2026) En ventanas angostas el encabezado crece (el título se parte,
   // los botones bajan) y tapaba la barra de filtros, que estaba pegada a 88 px
@@ -173,7 +172,20 @@ const ProductsPage = ({ extraData }) => {
       toast({ title: 'Hay una ficha abierta en Mercancías', description: `Grábala o ciérrala y busca ${productCode}.` });
       return;
     }
-    fichaPendienteRef.current = extraData?.productId ? { id: extraData.productId, vioCarga: false } : null;
+    // La ficha se abre por el id, no buscándola en la lista (un código corto
+    // puede no salir en la primera página, o la lista aún no ha cargado).
+    const pid = extraData?.productId;
+    if (pid) {
+      (async () => {
+        const { data, error } = await supabase.from('productos').select('*').eq('id', pid).maybeSingle();
+        if (fichaAbiertaRef.current) return; // abrieron otra mientras tanto
+        if (error || !data) {
+          toast({ title: 'No pude abrir la ficha', description: `Búscalo (${productCode}) y ábrelo con doble clic.` });
+          return;
+        }
+        handleOpenFormModal(data);
+      })();
+    }
     setSelectedProduct(null);
     setFilters({ marca: '', modelo: '', tipo: '' });
     setPagination((prev) => ({ ...prev, page: 1 }));
@@ -610,18 +622,6 @@ const ProductsPage = ({ extraData }) => {
   };
 
   useEffect(() => { fichaAbiertaRef.current = isFormModalOpen; }, [isFormModalOpen]);
-
-  useEffect(() => {
-    const pend = fichaPendienteRef.current;
-    if (!pend) return;
-    if (loading) { pend.vioCarga = true; return; }
-    if (!pend.vioCarga) return; // todavía no ha corrido la búsqueda de este código
-    fichaPendienteRef.current = null; // se resuelve UNA vez: nada se abre más tarde
-    const encontrado = products.find((p) => String(p.id) === String(pend.id));
-    if (encontrado) handleOpenFormModal(encontrado);
-    else toast({ title: 'No apareció en la lista', description: 'Búscalo y ábrelo con doble clic.' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [products, loading]);
 
   const handleOpenChangeCodeModal = (product) => {
     setSelectedProduct(product);
