@@ -1,5 +1,9 @@
 # Examen aislado de Hermes para Repuestos Morla
 
+## Etapa 2.3
+
+El lote de 200 conserva la instantánea original sin datos de suplidores. Para los 10 escenarios comerciales sintéticos ejecutar `node scripts/examen-hermes/ejecutar.mjs --comercio` y `node scripts/examen-hermes/detalle-comercio.mjs`. Se guardan por separado. La consulta real requiere empresa activa, código único, suplidor activo, bandera de disponibilidad positiva, al menos una unidad y actualización en las últimas 24 horas. Este umbral es una decisión inicial y no asegura la reserva. El modelo solo recibe el indicador de confirmación. La prueba no consulta a proveedores externos.
+
 ## Etapa 2.2
 
 El lote de 200 sigue sin historial para comparar con las versiones anteriores. El paquete incluye además 12 controles ficticios independientes. Ejecutar `node scripts/examen-hermes/ejecutar.mjs --memoria` con la misma función temporal y generar el informe con `node scripts/examen-hermes/detalle-memoria.mjs`. Los controles usan historial sintético y no llaman la base de datos. No sumar sus aprobaciones al lote comercial.

@@ -27,6 +27,7 @@ import { modelosDeRegistro, modelosDeSesion } from '../_shared/crmModelos.mjs';
 import { verificarLuna } from '../_shared/crmVerificar.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { revisarCompatibilidad } from '../_shared/compatibilidadHermes.mjs';
+import { validarComercio } from '../_shared/validacionComercial.mjs';
 import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar, enlaceInventado } from '../_shared/agenteRespuesta.mjs';
 
@@ -209,7 +210,7 @@ async function atender(conversationId: string, messageId: string) {
     const tienda = await datosTienda(admin, p.tenant_id);
     // La pregunta de la foto la arma el código (no promete nada): no pasa por la IA.
     // Tampoco la confirmación de lo que escogió: repite la pieza y el precio que ya se le dio.
-    const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pide_dato && !sug.repetida ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir(modelos, {
+    const dec = sug.escogio && !sug.repetida ? validarComercio(ESCOGIO, { borrador: sug.sugerencia, herramientas: sug.herramientas || [], promo: sug.promo }) : sug.pide_dato && !sug.repetida ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir(modelos, {
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
       tienda, encargos, promo: sug.promo || null, promoDescartada: sug.promo_descartada || null, promoRelacionada: sug.promo_relacionada || null, foto: sug.foto || null, conFoto: !!sug.con_foto, ultimo: sug.ultimo_nuestro || '', memoria: sug.memoria || '', charla: sug.charla || '',
@@ -422,7 +423,7 @@ async function simular(token: string, s: any) {
   if (esCharla(pregunta, sug.ultimo_nuestro)) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'Charla sin pregunta: no contestaría.' });
   // (03/12/2026) Igual que el camino real: saludo y "no me interesa" con texto fijo.
   // Sin esto el simulador (y el Examen del agente) no veía lo que de verdad hace.
-  const dec = sug.escogio ? ESCOGIO : sug.pide_dato ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : await decidir(modelos, { pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda,
+  const dec = sug.escogio ? validarComercio(ESCOGIO, { borrador: sug.sugerencia, herramientas: sug.herramientas || [], promo: sug.promo }) : sug.pide_dato ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : await decidir(modelos, { pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda,
     // (12/12/2026) Igual que el camino real: la promoción elegida y la descartada.
     promo: sug.promo || null, promoDescartada: sug.promo_descartada || null, promoRelacionada: sug.promo_relacionada || null, ultimo: sug.ultimo_nuestro || '' });
   return json({
@@ -465,7 +466,11 @@ async function datosTienda(admin: any, tenantId: string) {
 // Lo que de verdad devolvió cada consulta: sin esto el supervisor no puede saber
 // si un precio es inventado ni si "no la tengo" es cierto.
 function detalleConsultas(herramientas: any[]) {
-  const pieza = (p: any) => `  - ${String(p.descripcion || p.codigo || '').slice(0, 90)} | RD$ ${p.precio ?? p.precio_contado ?? '?'} | ${p.disponible === true || Number(p.existencia) > 0 ? 'HAY' : 'AGOTADA'}`;
+  const pieza = (p: any) => {
+    const estado = p.disponible === true || Number(p.existencia) > 0 ? 'HAY'
+      : p.existencia != null && String(p.existencia).trim() && Number(p.existencia) === 0 ? 'AGOTADA' : 'SIN CONFIRMAR';
+    return `  - ${String(p.descripcion || p.codigo || '').slice(0, 90)} | RD$ ${p.precio ?? p.precio_contado ?? '?'} | ${estado}${p.suplidor_confirmado === true ? ' | suplidor confirmado, sin fecha garantizada' : ''}`;
+  };
   const lineas = (Array.isArray(herramientas) ? herramientas : []).slice(-9).map((h: any) => {
     const titulo = `${h.herramienta} ${JSON.stringify(h.argumentos || {}).slice(0, 120)}`;
     if (h.error) return `${titulo}: ERROR`;
@@ -497,7 +502,7 @@ function esTranscripcion(t: unknown) {
 }
 
 async function decidir(modelos: any, x: Parameters<typeof evaluarBorrador>[1]) {
-  return revisarCompatibilidad(await evaluarBorrador(modelos, x), x.borrador, x.herramientas, x.promo);
+  return validarComercio(revisarCompatibilidad(await evaluarBorrador(modelos, x), x.borrador, x.herramientas, x.promo), x);
 }
 
 async function evaluarBorrador(modelos: any, x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; promo?: any; promoDescartada?: any; promoRelacionada?: any; foto?: any; conFoto?: boolean; ultimo?: string; memoria?: string; charla?: string }) {
@@ -551,9 +556,10 @@ async function evaluarBorrador(modelos: any, x: { pregunta: string; borrador: st
     // (30/11/2026) Filtro de Address: salía AGOTADO como "APACHE/ANDRESS-125" y se escaló por "confusión".
     'Una pieza que sirve a VARIAS motos las trae juntas en la descripción y a veces mal escritas (APACHE/ANDRESS-125 sirve a la Address): es la pieza de esa moto, no es confusión.',
     'La lista de las consultas es la verdad del inventario y puede traer piezas PARECIDAS que no son la que pidió.',
-    'Decir "no la tengo, te la puedo conseguir" es una respuesta clara y SEGURA si en la lista esa pieza está AGOTADA o no aparece; NO lo es si aparece HAY.',
+    'Sin coincidencia no se sabe si está agotada. No aprobar ofertas de encargo sin confirmación reciente del suplidor para la pieza exacta.',
+    'Una pregunta para consultar disponibilidad no es un encargo registrado. Clasifica según el borrador, no como encargo solo porque el cliente preguntó si pueden conseguirla.',
     // (30/11/2026) Forma que pidió el dueño para ganar pedidos con lo agotado.
-    'También es clara y SEGURA: "El último precio de esa pieza es RD$ X, pero ahora no la tengo. Es posible que el precio haya cambiado. ¿Te la consigo?", si esa misma pieza está AGOTADA en la lista con ese precio. Decir que el precio pudo cambiar u ofrecer conseguirla NO es ambiguo ni es prometer.',
+    'Para la pieza exacta AGOTADA con precio, permite informar el último precio indicando que puede cambiar y que está agotada. Nunca prometas entrega.',
     // (30/11/2026) Seguimiento de vendedor: proponer el paso siguiente no es inventar.
     'Cerrar con una pregunta de venta ("¿te lo pido?", "¿a qué ciudad te lo mando?", "¿para cuándo la necesitas?") u ofrecer el envío que está en los DATOS DE LA TIENDA es SEGURO. Dar costo de envío, fecha de llegada, descuento o garantía que no esté en los datos o ya dicho en la conversación NO lo es.',
     'Dar una o dos opciones (marca, color o calidad) de la pieza y la moto que el cliente dijo y preguntar cuál quiere es SEGURO.',

@@ -33,6 +33,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { modelosDeSesion } from '../_shared/crmModelos.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { filtrarHermes } from '../_shared/compatibilidadHermes.mjs';
+import { verificarSuplidores } from '../_shared/validacionComercial.mjs';
 import { memoriaHermes, aclaracionMemoria } from '../_shared/memoriaHermes.mjs';
 import { elegirPromo, mensajesDelCliente, descartadaEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { HERRAMIENTAS_CLIENTE, respuestaEnvio, respuestaUbicacion, agotadoSinOtrosModelos, sinCentavos, dosPorPieza, faltaModelo, faltaPieza, mencionaMoto, piezaGenerica, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
@@ -114,6 +115,7 @@ Deno.serve(async (req: Request) => {
     // más de una fila y limit(1) podía traer la dirección de la otra.
     const { data: tenantActivo } = await supabase.rpc('get_user_tenant');
     const modelos = await modelosDeSesion(supabase, !!sim);
+    if (!sim && !sombra && tenantActivo) ctx.verificarSuplidores = (piezas: any[]) => verificarSuplidores(supabase, tenantActivo, piezas);
     let consultaTienda = supabase.from('config_empresa').select('nombre, direccion1, direccion, telefono, crm_agente_info');
     if (tenantActivo) consultaTienda = consultaTienda.eq('tenant_id', tenantActivo);
     const { data: tienda } = await consultaTienda.order('tenant_id', { ascending: true }).limit(1).maybeSingle();
@@ -506,9 +508,11 @@ async function redactar(modelos: any, ctx: any, apiKey: string, mcpUrl: string, 
     '   piezas_por_moto: primero sin tipo para ver que hay, despues con el tipo.',
     '2. NUNCA preguntes el año de la moto. Si de verdad no sabes para que moto es,',
     '   pregunta solo "¿de que moto es?". Si ya lo dijo, no lo vuelvas a preguntar.',
-    '3. Si NO la tienes, dilo claro y ofrece conseguirla: "no la tengo ahora,',
-    '   ¿quieres que te avise cuando llegue?" o "te la puedo conseguir con mi',
-    '   suplidor". Nunca lo mandes a otra tienda ni a buscar en linea.',
+    '3. Si no hay coincidencia exacta pide modelo, foto o medida. No digas que está agotada.',
+    '   Una pieza solo está agotada si figura AGOTADA. Solo con suplidor_confirmado=true',
+    '   para esa pieza puedes ofrecer consultar el encargo. Nunca garantices entrega ni fecha.',
+    '   Si piden conseguirla y está AGOTADA con suplidor_confirmado=true, tras el último precio pregunta "¿Quieres que consultemos el encargo?". Si no hay confirmación, no ofrezcas conseguirla.',
+    '   Si figura SIN CONFIRMAR, responde "Deja que te confirmo." Nunca la llames agotada.',
     '4. Lo agotado (existencia 0) no se ofrece como opcion. Y nunca digas cuantas',
     '   unidades quedan: solo si hay o no hay.',
     // (24/11/2026) Goma Michelin 18 agotada: el cliente insistio "digame el
@@ -518,7 +522,7 @@ async function redactar(modelos: any, ctx: any, apiKey: string, mcpUrl: string, 
     '   PERO si la pieza EXACTA que pidio sale en la busqueda con existencia 0 y tiene',
     '   precio, aunque no haya preguntado cuanto vale, contesta asi:',
     '   "El ultimo precio de ese asiento es RD$ 3,100, pero ahora no lo tengo. Es posible',
-    '   que el precio haya cambiado. ¿Te lo consigo?"',
+    '   que el precio haya cambiado. ¿Quieres que revisemos otras opciones?"',
     '   Cambia el nombre de la pieza y el genero (lo/la). El precio sale SOLO de la busqueda',
     '   y tiene que ser de ESA pieza, no de una parecida ni de otro modelo; si no estas',
     '   seguro de que es la misma, o sale sin precio, usa la regla 3 sin dar precio. Nunca',
@@ -548,7 +552,7 @@ async function redactar(modelos: any, ctx: any, apiKey: string, mcpUrl: string, 
     '   ofrecela como cualquier otra, con su precio. NUNCA digas "almacen", "mostrador",',
     '   "sistema", "inventario" ni donde esta guardada.',
     '12. Habla por la casa en plural: "¿en que te podemos ayudar?".',
-    '13. Si no la tienes y no sale su precio: "no la tengo ahora, pero la puedo conseguir con mi suplidor".',
+    '13. Sin precio confirmado no cotices. Usa RD$ y redondea al peso más cercano. Nunca inventes un suplidor.',
     '   Nada de "piezas relacionadas" ni ofrecer otra cosa que no pidio.',
     '14. Plasticos, carroceria, colores o calcomanias: hay muchas variantes. Pide que te',
     '   mande una FOTO de la pieza que necesita y el color, antes de ofrecer nada.',
@@ -798,6 +802,7 @@ async function redactar(modelos: any, ctx: any, apiKey: string, mcpUrl: string, 
           const parsed = ['buscar_piezas','piezas_por_moto'].includes(c.function.name)
             ? filtrarHermes(bruto, ctx.pregunta, args.texto || [args.tipo,args.moto].filter(Boolean).join(' '))
             : bruto;
+          if (ctx.verificarSuplidores && Array.isArray(parsed?.piezas)) parsed.piezas = await ctx.verificarSuplidores(parsed.piezas);
           usadas.push({ herramienta: c.function.name, argumentos: args, ...parsed });
           // El modelo ve HAY/AGOTADA, nunca cuántas quedan, dónde están ni el costo.
           resultado = JSON.stringify(vistaParaModelo(parsed));

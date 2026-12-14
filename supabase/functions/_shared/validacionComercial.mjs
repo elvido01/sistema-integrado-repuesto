@@ -1,0 +1,90 @@
+import {filtrarHermes} from './compatibilidadHermes.mjs'
+// Evidencia de esta consulta únicamente. Nunca usar el costo como precio de venta.
+const normal=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const tokens=s=>normal(s).match(/[a-z]+|\d+/g)||[]
+const stock=p=>p?.existencia==null||String(p.existencia).trim()===''?NaN:Number(p.existencia)
+export function suplidorVigente(f,ahora=Date.now()) {
+  const edad=ahora-Date.parse(f?.actualizado_at)
+  return f?.activo===true && f.disponible===true && Number(f.existencia_suplidor)>=1 &&
+    edad>=0 && edad<=86400000
+}
+
+// Solo consulta con el JWT del usuario y devuelve un indicador, sin nombres ni costos.
+export async function verificarSuplidores(db,tenant,piezas) {
+  const codigos=[...new Set(piezas.filter(p=>stock(p)===0&&p.codigo).map(p=>p.codigo))]
+  if(!tenant||!codigos.length)return piezas
+  try {
+    const {data:productos,error}=await db.from('productos').select('id,codigo').eq('tenant_id',tenant).eq('activo',true).in('codigo',codigos)
+    if(error||!productos?.length)return piezas
+    const {data:filas,error:err}=await db.from('producto_suplidor_equivalencias')
+      .select('producto_id,disponible,existencia_suplidor,actualizado_at,suplidores_locales!inner(activo,tenant_id)')
+      .eq('tenant_id',tenant).eq('suplidores_locales.tenant_id',tenant).in('producto_id',productos.map(p=>p.id))
+    if(err||!filas)return piezas
+    return piezas.map(p=>{
+      const ids=productos.filter(o=>o.codigo===p.codigo)
+      if(stock(p)!==0||ids.length!==1)return p
+      const si=filas.some(f=>f.producto_id===ids[0].id&&f.suplidores_locales?.tenant_id===tenant&&suplidorVigente({...f,activo:f.suplidores_locales.activo}))
+      return {...p,suplidor_confirmado:si}
+    })
+  }catch{return piezas}
+}
+
+const dinero=/(?:rd\s*\$|\$|\brd\b|\b(?:cuesta|vale|sale en|precio de|precio es)\s+)\s*(\d[\d.,]*\d|\d)|(\d[\d.,]*\d|\d)\s*pesos\b/gi
+const positivo=/\b(?:tengo|tenemos|hay|disponibles?|en stock|en inventario|en existencia|me queda[n]?)\b/
+const negativo=/\b(?:agotad[ao]s?|no (?:l[ao]s? )?(?:hay|tengo|tenemos|queda[n]?|esta disponible|esta en existencia)|sin (?:stock|existencia))\b/
+const promesa=/\b(?:consig\w*|conseguir\w*|encargar\w*|suplidor\w*|proveedor\w*|te (?:la |lo )?(?:traigo|traemos|pido|pedimos)|por encargo|consult\w* (?:el |un )?encargo)\b/
+const plazo=/\b(?:llega\w*|entreg\w*|recib\w*|traigo|traemos)\b.{0,38}\b(?:hoy|manana|lunes|martes|miercoles|jueves|viernes|sabado|domingo|horas?|dias?|semanas?|\d+)\b/
+function coincide(p,linea,todas) {
+  const atributo=normal(linea).replace(/(?:rd\s*)?\$[\d,. ]*/g,'').replace(/\b\d+\.\s*/g,'')
+  if(!filtrarHermes({piezas:[p]},atributo).piezas.length)return false
+  const propios=tokens(p.descripcion)
+  const visibles=tokens(linea.replace(dinero,'')).filter(t=>t.length>=2&&todas.some(x=>tokens(x.descripcion).includes(t)))
+  return todas.length===1||visibles.length>0&&visibles.every(t=>propios.includes(t))
+}
+export function validarComercio(dec,x) {
+  if(!dec.enviar)return dec
+  const retener=motivo=>({enviar:false,intencion:'otro',motivo:'Validación comercial: '+motivo})
+  const texto=normal(x.borrador)
+  if(plazo.test(texto))return retener('fecha de entrega sin confirmar')
+  const lista=(x.herramientas||[]).filter(h=>!h.error&&['buscar_piezas','piezas_por_moto','ver_pieza'].includes(h.herramienta))
+    .flatMap(h=>h.piezas||[h.pieza].filter(Boolean))
+  const unicas=new Map()
+  for(const p of lista){
+    const clave=p.codigo||p.descripcion
+    const previa=unicas.get(clave)
+    if(previa&&(Number(previa.precio)!==Number(p.precio)||stock(previa)!==stock(p)))
+      return retener('resultados contradictorios para el mismo código')
+    unicas.set(clave,p)
+  }
+  const piezas=[...unicas.values()]
+  if(/\b(?:garantiz\w*|te aseguro|te prometo|seguro que llega)\b/.test(texto)&&promesa.test(texto))
+    return retener('promesa de suministro')
+  if(promesa.test(texto)&&!(piezas.length===1&&stock(piezas[0])===0&&piezas[0].suplidor_confirmado===true))
+    return retener('sin disponibilidad reciente del suplidor para esa pieza')
+  const importes=[...texto.matchAll(dinero)]
+  if((texto.match(/\$/g)||[]).length>importes.length||(!importes.length&&/\b(?:pesos|en \d+|precio[: ]+\d+)/.test(texto)))return retener('importe ambiguo')
+  if(!importes.length&&!negativo.test(texto)&&!positivo.test(texto))return dec
+  if(!importes.length&&['horario','ubicacion','envio','saludo'].includes(dec.intencion)&&!piezas.length)return dec
+  if(!piezas.length)return retener('sin evidencia de inventario')
+  if(!importes.length){
+    if(negativo.test(texto)?!piezas.every(p=>stock(p)===0):!piezas.every(p=>stock(p)>0))
+      return retener('existencia contradictoria o desconocida')
+    return dec
+  }
+  for(const m of importes) {
+    const bruto=m[1]||m[2]
+    if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(bruto))return retener('formato de precio ambiguo')
+    const importe=Number(bruto.replaceAll(',',''))
+    const linea=texto.slice(texto.lastIndexOf('\n',m.index)+1,m.index)
+    const candidatas=piezas.filter(p=>{
+      const promo=x.promo?.codigo&&x.promo.codigo===p.codigo
+      return importe>0&&Math.round(Number(promo?x.promo.precio:p.precio))===importe&&coincide(p,linea,piezas)
+    })
+    if(candidatas.length!==1)return retener('precio sin coincidencia única con la pieza')
+    const n=stock(candidatas[0])
+    const fila=importes.length===1?texto:texto.split('\n')[texto.slice(0,m.index).split('\n').length-1]
+    if(negativo.test(fila)?n!==0||!/ultimo precio|precio anterior|estaba en|costaba|tenia un precio/.test(fila):!(n>0))
+      return retener('el precio no corresponde a la disponibilidad')
+  }
+  return dec
+}

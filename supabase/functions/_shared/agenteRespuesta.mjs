@@ -18,7 +18,11 @@ export function vistaParaModelo(v) {
   if (!v || typeof v !== 'object') return v;
   const out = {};
   for (const [k, x] of Object.entries(v)) {
-    if (k === 'existencia' || k === 'stock') { out.disponible = Number(x) > 0 ? 'HAY' : 'AGOTADA'; continue; }
+    if (k === 'existencia' || k === 'stock') {
+      out.disponible = x == null || String(x).trim() === '' || !Number.isFinite(Number(x)) || Number(x) < 0
+        ? 'SIN CONFIRMAR' : Number(x) > 0 ? 'HAY' : 'AGOTADA';
+      continue;
+    }
     if (FUERA.has(k)) continue;
     if (k === 'con_existencia' && typeof x === 'number') { out.con_existencia = x > 0 ? 'HAY' : 'AGOTADAS'; continue; }
     out[k] = vistaParaModelo(x);
