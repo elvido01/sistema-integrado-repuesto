@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
-import { subDays } from 'date-fns';
+import { subDays, subYears, startOfYear } from 'date-fns';
 import {
   ArrowDownCircle,
   ArrowUpCircle,
@@ -45,6 +45,32 @@ const cleanDoc = (ref) => String(ref || '').replace(/^(ENTRADA|SALIDA)-/i, '').t
 const TH = 'h-auto px-2 py-1.5 text-[11px] leading-tight';
 const TD = 'px-2 py-1.5 text-[12px] leading-tight';
 
+// Como el SiiF: por defecto se mira la historia completa de la mercancía
+// (20 años). Con 30 días una moto vendida hace meses salía "sin movimientos".
+const ANOS_PREDETERMINADOS = 20;
+const periodoPredeterminado = () => ({
+  from: subYears(getCurrentDateInTimeZone(), ANOS_PREDETERMINADOS),
+  to: getCurrentDateInTimeZone(),
+});
+const ATAJOS_PERIODO = [
+  { label: '30 días', rango: () => ({ from: subDays(getCurrentDateInTimeZone(), 30), to: getCurrentDateInTimeZone() }) },
+  { label: 'Este año', rango: () => ({ from: startOfYear(getCurrentDateInTimeZone()), to: getCurrentDateInTimeZone() }) },
+  { label: '20 años', rango: periodoPredeterminado },
+];
+
+const LIMITE_MOVIMIENTOS = 10000;
+const CAMPOS_PRODUCTO = 'id, codigo, descripcion, suplidor_id, chasis, motor, referencia, activo';
+
+// Para .or() de PostgREST: la coma y los paréntesis parten el filtro.
+const limpiarTermino = (texto) => String(texto || '').replace(/[,()%*]/g, ' ').trim();
+
+// Una moto a veces tiene dos fichas: una con el chasis de código y otra con
+// el número de motor (LC162FMJ...) de código y el chasis en "referencia".
+// Los movimientos quedan en una sola; al elegir cualquiera se traen las dos.
+const identificadores = (p) => [p?.codigo, p?.chasis, p?.motor, p?.referencia]
+  .map((v) => String(v || '').trim().toUpperCase())
+  .filter((v) => v.length >= 8);
+
 const MovimientoMercanciasPage = () => {
   const { empresa } = useAuth();
   const { toast } = useToast();
@@ -62,11 +88,10 @@ const MovimientoMercanciasPage = () => {
     suplidorId: 'all',
     direccion: 'all',
     referencia: '',
-    dateRange: {
-      from: subDays(getCurrentDateInTimeZone(), 30),
-      to: getCurrentDateInTimeZone(),
-    },
+    dateRange: periodoPredeterminado(),
   });
+  const [gemelos, setGemelos] = useState([]);
+  const [recortado, setRecortado] = useState(false);
 
   const cargarCatalogos = useCallback(async () => {
     setLoadingCatalogs(true);
@@ -74,7 +99,7 @@ const MovimientoMercanciasPage = () => {
       const [productosRes, proveedoresRes] = await Promise.all([
         supabase
           .from('productos')
-          .select('id, codigo, descripcion, suplidor_id')
+          .select(CAMPOS_PRODUCTO)
           .eq('activo', true)
           .order('codigo', { ascending: true })
           .limit(5000),
@@ -125,8 +150,11 @@ const MovimientoMercanciasPage = () => {
             )
           )
         `)
-        .order('fecha', { ascending: true })
-        .limit(10000);
+        // Lo más reciente primero para que, si pasa del límite, se corte lo
+        // viejo y no lo de ahora; se muestra de antiguo a reciente abajo.
+        .order('fecha', { ascending: false })
+        .order('id', { ascending: false })
+        .limit(LIMITE_MOVIMIENTOS);
 
       // inventario_movimientos.fecha lleva hora: los extremos van en
       // instantes de aquí, no en texto sin zona. Ver rangoDeFechas().
@@ -135,8 +163,25 @@ const MovimientoMercanciasPage = () => {
       const rango = rangoDeMovimientos(desde, hasta);
       if (rango.desde) query = query.gte('fecha', rango.desde);
       if (rango.hasta) query = query.lte('fecha', rango.hasta);
+      let otros = [];
       if (filters.productoId) {
-        query = query.eq('producto_id', filters.productoId);
+        const elegido = productos.find((p) => String(p.id) === String(filters.productoId));
+        const ids = identificadores(elegido);
+        if (ids.length) {
+          const lista = ids.map((v) => `"${v}"`).join(',');
+          const { data: gem, error: gemError } = await supabase
+            .from('productos')
+            .select(CAMPOS_PRODUCTO)
+            .or(`codigo.in.(${lista}),chasis.in.(${lista}),motor.in.(${lista}),referencia.in.(${lista})`)
+            .neq('id', filters.productoId)
+            .order('codigo', { ascending: true })
+            .limit(10);
+          if (gemError) throw gemError;
+          otros = gem || [];
+        }
+        query = otros.length
+          ? query.in('producto_id', [filters.productoId, ...otros.map((p) => p.id)])
+          : query.eq('producto_id', filters.productoId);
       }
       if (filters.suplidorId && filters.suplidorId !== 'all') {
         query = query.eq('productos.suplidor_id', filters.suplidorId);
@@ -155,7 +200,9 @@ const MovimientoMercanciasPage = () => {
       if (error) throw error;
 
       // Las que guardan solo el día caen en SU día (ver diaDelMovimiento).
-      setMovimientos(enPeriodo(data, desde, hasta));
+      setMovimientos(enPeriodo([...(data || [])].reverse(), desde, hasta));
+      setGemelos(otros);
+      setRecortado((data || []).length >= LIMITE_MOVIMIENTOS);
       setHasSearched(true);
       setLastSync(new Date());
     } catch (error) {
@@ -167,7 +214,7 @@ const MovimientoMercanciasPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [filters, toast]);
+  }, [filters, productos, toast]);
 
   // Colapsa el menu lateral al entrar para dar mas ancho al reporte.
   useEffect(() => { setSidebarOpen(false); }, [setSidebarOpen]);
@@ -221,11 +268,9 @@ const MovimientoMercanciasPage = () => {
       suplidorId: 'all',
       direccion: 'all',
       referencia: '',
-      dateRange: {
-        from: subDays(getCurrentDateInTimeZone(), 30),
-        to: getCurrentDateInTimeZone(),
-      },
+      dateRange: periodoPredeterminado(),
     });
+    setGemelos([]);
   };
 
   return (
@@ -329,6 +374,14 @@ const MovimientoMercanciasPage = () => {
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
+                    <div className="flex gap-1 border-b p-2">
+                      {ATAJOS_PERIODO.map((a) => (
+                        <Button key={a.label} type="button" variant="outline" size="sm" className="h-7 text-xs"
+                          onClick={() => setFilter('dateRange', a.rango())}>
+                          {a.label}
+                        </Button>
+                      ))}
+                    </div>
                     <Calendar
                       initialFocus
                       mode="range"
@@ -377,6 +430,18 @@ const MovimientoMercanciasPage = () => {
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 border border-emerald-100">
                     <Truck className="h-3.5 w-3.5" />
                     {selectedSuplidor.nombre}
+                  </span>
+                )}
+                {gemelos.map((g) => (
+                  <span key={g.id} title="Otra ficha de la misma moto (chasis o motor): sus movimientos se incluyen"
+                    className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-800 border border-amber-200">
+                    <PackageSearch className="h-3.5 w-3.5" />
+                    + {g.codigo}
+                  </span>
+                ))}
+                {recortado && (
+                  <span className="rounded-full bg-red-50 px-2.5 py-1 font-semibold text-red-700 border border-red-200">
+                    Se muestran los {LIMITE_MOVIMIENTOS.toLocaleString('es-DO')} movimientos más recientes: elija una mercancía o acorte el periodo.
                   </span>
                 )}
                 {!selectedProducto && !selectedSuplidor && <span>Use mercancia o suplidor para enfocar el reporte.</span>}
@@ -555,11 +620,13 @@ const ProductSearchSelect = ({
   const searchProducts = useCallback(async (term) => {
     setLoading(true);
     try {
-      const text = term.trim();
+      const text = limpiarTermino(term);
       const limit = text ? 30 : 20;
 
+      // Sin texto solo activas; buscando, también las inactivas: una moto
+      // vendida hace años se consulta por su chasis igual que en el SiiF.
       const applyBaseFilters = (queryBuilder) => {
-        let q = queryBuilder.eq('activo', true);
+        let q = text ? queryBuilder : queryBuilder.eq('activo', true);
         if (suplidorId && suplidorId !== 'all') q = q.eq('suplidor_id', suplidorId);
         return q;
       };
@@ -567,12 +634,14 @@ const ProductSearchSelect = ({
       let byCode = applyBaseFilters(
         supabase
           .from('productos')
-          .select('id, codigo, descripcion, suplidor_id')
+          .select(CAMPOS_PRODUCTO)
           .order('codigo', { ascending: true })
           .limit(limit)
       );
 
-      byCode = text ? byCode.ilike('codigo', `%${text}%`) : byCode;
+      byCode = text
+        ? byCode.or(['codigo', 'chasis', 'motor', 'referencia'].map((c) => `${c}.ilike.%${text}%`).join(','))
+        : byCode;
       const { data: codeData, error: codeError } = await byCode;
       if (codeError) throw codeError;
 
@@ -582,7 +651,7 @@ const ProductSearchSelect = ({
         const { data: descData, error: descError } = await applyBaseFilters(
           supabase
             .from('productos')
-            .select('id, codigo, descripcion, suplidor_id')
+            .select(CAMPOS_PRODUCTO)
             .ilike('descripcion', `%${text}%`)
             .order('codigo', { ascending: true })
             .limit(remaining)
@@ -674,7 +743,7 @@ const ProductSearchSelect = ({
               ref={inputRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar por código o descripción..."
+              placeholder="Código, chasis, motor o descripción..."
               className="h-9"
             />
           </div>
@@ -696,7 +765,10 @@ const ProductSearchSelect = ({
                   onClick={() => handleSelect(producto)}
                 >
                   <div className="font-bold text-sm text-slate-800">{producto.codigo || 'S/C'}</div>
-                  <div className="text-xs text-slate-500 truncate">{producto.descripcion || 'Sin descripcion'}</div>
+                  <div className="text-xs text-slate-500 truncate">
+                    {producto.descripcion || 'Sin descripcion'}
+                    {producto.activo === false && <span className="ml-1 font-semibold text-slate-400">(inactiva)</span>}
+                  </div>
                 </button>
               ))
             )}
