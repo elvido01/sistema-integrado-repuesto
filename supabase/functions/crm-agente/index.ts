@@ -23,6 +23,8 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { modelosDeRegistro, modelosDeSesion } from '../_shared/crmModelos.mjs';
+import { verificarLuna } from '../_shared/crmVerificar.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar, enlaceInventado } from '../_shared/agenteRespuesta.mjs';
@@ -30,7 +32,6 @@ import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplido
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-const MODELO = 'gpt-4o-mini';
 const ESCOGIO = { enviar: true, intencion: 'escoge', motivo: 'escogió una de las que se le ofrecieron: se le confirmó y se le preguntó cómo la recibe' };
 // (02/12/2026) La pregunta la arma el código y no promete nada: de qué moto es, o la medida.
 // (03/12/2026) Saludo y "no, gracias": los arma el código, sin piezas ni supervisor.
@@ -68,6 +69,33 @@ Deno.serve(async (req: Request) => {
   let body: any = {};
   try { body = await req.json(); } catch { return json({ ok: false, error: 'json_invalido' }, 400); }
 
+  if (body?.verificar_modelo) {
+    const usuario = createClient(URL_BASE, ANON, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false } });
+    const { data: config } = await usuario.rpc('crm_ia_modelos');
+    if (!config?.puede || config.modo !== 'prueba' || config.empresa !== body.verificar_modelo) {
+      return json({ ok: false, error: 'Se requiere un administrador en modo prueba.' }, 403);
+    }
+    const admin = createClient(URL_BASE, SERVICE, { auth: { persistSession: false } });
+    const { data: cambio, error } = await admin.from('crm_ia_config').update({ verificado_en: null })
+      .eq('tenant_id', config.empresa).eq('modo', 'prueba').select('actualizado_en').single();
+    if (error || !cambio) return json({ ok: false, error: 'Revisa la configuración.' });
+    try {
+      const resultado = await verificarLuna(async (peticion: any) => {
+        const res = await fetchOpenAI('chat/completions', 'crm-verificar', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Deno.env.get('OPENAI_API_KEY')}` },
+          body: JSON.stringify(peticion), signal: AbortSignal.timeout(25000),
+        });
+        if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}. Verifica acceso al modelo, cuota y compatibilidad.`);
+        return (await res.json()).choices[0].message;
+      });
+      const { error: guardar } = await admin.from('crm_ia_config').update({ verificado_en: new Date().toISOString() })
+        .eq('tenant_id', config.empresa).eq('modo', 'prueba').eq('actualizado_en', cambio.actualizado_en).select('tenant_id').single();
+      if (guardar) return json({ ok: false, error: 'Cambió la configuración. Verifica de nuevo.' });
+      return json({ ok: true, ...resultado });
+    } catch (e) {
+      return json({ ok: false, error: e instanceof SyntaxError ? 'Respuesta de prueba inválida.' : e.message });
+    }
+  }
   if (body?.simular) return simular(token, body.simular);
 
   // Automático: solo con la llave de servicio (lo llama zernio-webhook).
@@ -87,11 +115,12 @@ Deno.serve(async (req: Request) => {
 async function atender(conversationId: string, messageId: string) {
   await new Promise((r) => setTimeout(r, ESPERA_MS));
   const admin = createClient(URL_BASE, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
+  const modelos = await modelosDeRegistro(admin, 'sales_conversations', conversationId);
 
   // (30/11/2026) ¿Aceptó esperar una pieza que le ofrecimos conseguir? Va a la
   // orden de compra AUNQUE lo esté atendiendo una persona (el agente no habla,
   // pero el encargo no se pierde). Si falla, se atiende igual.
-  const encargos = await capturarEncargo(admin, conversationId, messageId)
+  const encargos = await capturarEncargo(modelos, admin, conversationId, messageId)
     .catch((e) => { console.error('[crm-agente] encargo', e?.message || e); return []; });
 
   const { data: p, error: ep } = await admin.rpc('crm_agente_puede', { p_conversation_id: conversationId, p_message_id: messageId });
@@ -179,7 +208,7 @@ async function atender(conversationId: string, messageId: string) {
     const tienda = await datosTienda(admin, p.tenant_id);
     // La pregunta de la foto la arma el código (no promete nada): no pasa por la IA.
     // Tampoco la confirmación de lo que escogió: repite la pieza y el precio que ya se le dio.
-    const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pide_dato && !sug.repetida ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir({
+    const dec = sug.escogio && !sug.repetida ? ESCOGIO : sug.pide_dato && !sug.repetida ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : sug.pregunta_foto ? { enviar: true, intencion: 'pedido', motivo: 'reconoció la pieza en la foto y preguntó de qué moto es' } : sug.repetida ? { enviar: false, intencion: 'otro', motivo: 'iba a repetirle lo mismo: sigue tú la venta' } : await decidir(modelos, {
       pregunta: sug.pregunta || p.pregunta, borrador: sug.sugerencia, modo: p.modo,
       tieneInfo: !!p.tiene_info, herramientas: sug.herramientas || [], huboFoto: !!sug.hubo_foto || p.tipo_mensaje === 'image', fueAudio: audioTranscrito,
       tienda, encargos, promo: sug.promo || null, promoDescartada: sug.promo_descartada || null, promoRelacionada: sug.promo_relacionada || null, foto: sug.foto || null, conFoto: !!sug.con_foto, ultimo: sug.ultimo_nuestro || '', memoria: sug.memoria || '', charla: sug.charla || '',
@@ -192,7 +221,7 @@ async function atender(conversationId: string, messageId: string) {
       dec.motivo = 'reconoció la pieza en la foto y preguntó de qué moto es';
       sug.sugerencia = sug.foto.pregunta;
     }
-    const base = { intencion: dec.intencion, respuesta: sug.sugerencia, herramientas: resumenHerramientas(sug.herramientas), modelo: MODELO };
+    const base = { intencion: dec.intencion, respuesta: sug.sugerencia, herramientas: resumenHerramientas(sug.herramientas), modelo: sug.modelo || modelos.texto };
 
     if (!dec.enviar) {
       await cerrar({ ...base, decision: 'escalo', motivo: dec.motivo });
@@ -276,13 +305,13 @@ async function avisarCerrado(admin: any, conversationId: string, p: any, token?:
 // conseguir algo). La IA dice si aceptó y qué pieza es; la base vuelve a
 // comprobar (existe, agotada, no pedida ya) y la pone en el BORRADOR del
 // suplidor. Nada se manda al suplidor solo: el dueño recibe el aviso.
-async function preguntarIA(sistema: string, usuario: string, nombre: string, schema: any) {
+async function preguntarIA(modelos: any, sistema: string, usuario: string, nombre: string, schema: any) {
   const apiKey = Deno.env.get('OPENAI_API_KEY');
   if (!apiKey) throw new Error('falta OPENAI_API_KEY');
   const r = await fetchOpenAI('chat/completions', 'crm-agente', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model: MODELO, temperature: 0, max_tokens: 300,
+    body: JSON.stringify({ model: modelos.texto, temperature: 0, max_tokens: 300,
       response_format: { type: 'json_schema', json_schema: { name: nombre, strict: true, schema } },
       messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
   });
@@ -314,14 +343,14 @@ const SISTEMA_PIEZA = [
   'Si ninguna lo es con seguridad, o hay varias posibles y el chat no dice cuál, codigo = "". Nunca adivines: se va a comprar.',
 ].join('\n');
 
-async function capturarEncargo(admin: any, conversationId: string, messageId: string) {
+async function capturarEncargo(modelos: any, admin: any, conversationId: string, messageId: string) {
   const { data: c, error } = await admin.rpc('crm_encargo_contexto', { p_conversation_id: conversationId, p_message_id: messageId });
   if (error) throw new Error(error.message);
   if (!c?.ok) return [];
   const charla = (c.historial || []).map((h: any) => `${h.quien}: ${h.texto}`).join('\n');
   const ya = (c.encargos || []).map((e: any) => `${e.pieza} x${e.cantidad}`).join('; ') || 'ninguno';
 
-  const d = await preguntarIA(SISTEMA_ACEPTA, `ENCARGOS YA REGISTRADOS: ${ya}\n\nCHAT:\n${charla}`, 'encargo', ESQUEMA_ACEPTA);
+  const d = await preguntarIA(modelos, SISTEMA_ACEPTA, `ENCARGOS YA REGISTRADOS: ${ya}\n\nCHAT:\n${charla}`, 'encargo', ESQUEMA_ACEPTA);
   const piezas = (Array.isArray(d.piezas) ? d.piezas : []).filter((x: any) => String(x?.pieza || '').trim()).slice(0, 3);
 
   if (d.decision === 'cancela' && (c.encargos || []).length) {
@@ -344,7 +373,7 @@ async function capturarEncargo(admin: any, conversationId: string, messageId: st
     let codigo = '';
     if (lista.length) {
       const filas = lista.map((p: any) => `${p.codigo} | ${p.descripcion} | marca ${p.marca || '-'} | modelos ${p.modelos || '-'} | RD$ ${p.precio} | ${Number(p.existencia) > 0 ? 'HAY' : 'AGOTADA'}`).join('\n');
-      const e = await preguntarIA(SISTEMA_PIEZA, `PIEZA: ${nombre}\n\nCHAT:\n${charla}\n\nLISTA:\n${filas}`, 'pieza',
+      const e = await preguntarIA(modelos, SISTEMA_PIEZA, `PIEZA: ${nombre}\n\nCHAT:\n${charla}\n\nLISTA:\n${filas}`, 'pieza',
         { type: 'object', additionalProperties: false, required: ['codigo'], properties: { codigo: { type: 'string' } } });
       codigo = lista.some((p: any) => p.codigo === e.codigo) ? e.codigo : '';
     }
@@ -368,8 +397,8 @@ async function simular(token: string, s: any) {
   if (!estado?.plan_ok) return json({ ok: false, error: 'El agente viene con el plan Pro o Enterprise' }, 403);
   const modo = ['auto_limitado', 'auto'].includes(s?.modo) ? s.modo : (['auto_limitado', 'auto'].includes(estado?.modo) ? estado.modo : 'auto_limitado');
 
-  if (pidePersona(pregunta)) return json({ ok: true, modo, respuesta: null, decision: 'escalo', intencion: 'pide_persona', motivo: 'Pide hablar con una persona: lo atiende una persona', productos: [], herramientas: [], promo: null });
-  if (temaDeDinero(pregunta)) return json({ ok: true, modo, respuesta: null, decision: 'escalo', intencion: 'pago_financiamiento', motivo: 'Préstamos, deudas o cuotas: lo atiende una persona', productos: [], herramientas: [], promo: null });
+  if (pidePersona(pregunta)) return json({ ok: true, modo, modelo: 'codigo', respuesta: null, decision: 'escalo', intencion: 'pide_persona', motivo: 'Pide hablar con una persona: lo atiende una persona', productos: [], herramientas: [], promo: null });
+  if (temaDeDinero(pregunta)) return json({ ok: true, modo, modelo: 'codigo', respuesta: null, decision: 'escalo', intencion: 'pago_financiamiento', motivo: 'Préstamos, deudas o cuotas: lo atiende una persona', productos: [], herramientas: [], promo: null });
   if (esOfertaDeSuplidor(pregunta)) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'Un suplidor que nos ofrece: no contestaría.' });
 
   const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
@@ -387,15 +416,16 @@ async function simular(token: string, s: any) {
   if (sug.no_responder) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'No parece un mensaje de cliente: no contestaría.' });
 
   const { data: tenantActivo } = await usuario.rpc('get_user_tenant');
+  const modelos = await modelosDeSesion(usuario, true);
   const tienda = tenantActivo ? await datosTienda(createClient(URL_BASE, SERVICE, { auth: { persistSession: false } }), tenantActivo) : '';
   if (esCharla(pregunta, sug.ultimo_nuestro)) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'Charla sin pregunta: no contestaría.' });
   // (03/12/2026) Igual que el camino real: saludo y "no me interesa" con texto fijo.
   // Sin esto el simulador (y el Examen del agente) no veía lo que de verdad hace.
-  const dec = sug.escogio ? ESCOGIO : sug.pide_dato ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : await decidir({ pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda,
+  const dec = sug.escogio ? ESCOGIO : sug.pide_dato ? PIDE_DATO : sug.fija && FIJA[sug.fija] ? { ...FIJA[sug.fija] } : await decidir(modelos, { pregunta, borrador: sug.sugerencia, modo, tieneInfo: !!estado?.info, herramientas: sug.herramientas || [], huboFoto: false, tienda,
     // (12/12/2026) Igual que el camino real: la promoción elegida y la descartada.
     promo: sug.promo || null, promoDescartada: sug.promo_descartada || null, promoRelacionada: sug.promo_relacionada || null, ultimo: sug.ultimo_nuestro || '' });
   return json({
-    ok: true, modo, respuesta: sug.sugerencia, decision: dec.enviar ? 'respondio' : 'escalo', fija: sug.fija || null,
+    ok: true, modo, modelo: sug.modelo, supervisor: modelos.texto, respuesta: sug.sugerencia, decision: dec.enviar ? 'respondio' : 'escalo', fija: sug.fija || null,
     intencion: dec.intencion, motivo: dec.motivo, productos: (sug.productos || []).slice(0, 6),
     herramientas: resumenHerramientas(sug.herramientas),
     // (12/12/2026) Lo que el Examen revisa: la promoción elegida (o ninguna) y si solo aclaró.
@@ -465,7 +495,7 @@ function esTranscripcion(t: unknown) {
   return /^🎤\s*\S/u.test(x) && !/^🎤\s*audio$/iu.test(x);
 }
 
-async function decidir(x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; promo?: any; promoDescartada?: any; promoRelacionada?: any; foto?: any; conFoto?: boolean; ultimo?: string; memoria?: string; charla?: string }) {
+async function decidir(modelos: any, x: { pregunta: string; borrador: string; modo: string; tieneInfo: boolean; herramientas: any[]; huboFoto: boolean; tienda?: string; fueAudio?: boolean; encargos?: any[]; promo?: any; promoDescartada?: any; promoRelacionada?: any; foto?: any; conFoto?: boolean; ultimo?: string; memoria?: string; charla?: string }) {
   const borrador = String(x.borrador || '');
   // Frenos que no dependen de la IA.
   if (/te confirmo|d[eé]jame confirmar|deja que (te )?confirme/i.test(borrador)) return { enviar: false, intencion: 'otro', motivo: 'el agente no estaba seguro ("deja que te confirmo")' };
@@ -547,7 +577,7 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   const r = await fetchOpenAI('chat/completions', 'crm-agente', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model: MODELO, temperature: 0, max_tokens: 150, response_format: { type: 'json_schema', json_schema: ESQUEMA },
+    body: JSON.stringify({ model: modelos.texto, temperature: 0, max_tokens: 150, response_format: { type: 'json_schema', json_schema: ESQUEMA },
       messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
   });
   if (!r.ok) return { enviar: false, intencion: 'otro', motivo: `no se pudo revisar (OpenAI ${r.status})` };

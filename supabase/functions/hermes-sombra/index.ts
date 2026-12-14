@@ -25,11 +25,11 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { modelosDeRegistro, contratoOpenAI } from '../_shared/crmModelos.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const ANON = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-const MODELO_JUEZ = 'gpt-4o-mini';
 const TOPE_MS = 110_000;          // dejar margen al límite de la función
 const POR_VUELTA = 4;             // propuestas por minuto (cada una usa el MCP)
 
@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
     for (const x of porJuzgar || []) {
       if (Date.now() - t0 > TOPE_MS) break;
       try {
-        const ev = await juzgar(apiKey, x);
+        const ev = await juzgar(await modelosDeRegistro(admin, 'sales_ai_training_logs', x.id), apiKey, x);
         await admin.rpc('hermes_sombra_guardar_evaluacion', { p_id: x.id, p_eval: ev });
         out.juzgadas++;
       } catch (e) {
@@ -120,7 +120,7 @@ const ESQUEMA = {
   },
 };
 
-async function juzgar(apiKey: string, x: any) {
+async function juzgar(modelos: any, apiKey: string, x: any) {
   const sistema = [
     'Eres el supervisor de ventas de una tienda de repuestos de motos en República Dominicana.',
     'Comparas lo que HERMES (un asistente de IA) habría contestado a un cliente con lo que la TIENDA contestó de verdad.',
@@ -151,10 +151,10 @@ async function juzgar(apiKey: string, x: any) {
   const r = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model: MODELO_JUEZ, ...cuerpo }),
+    body: JSON.stringify(contratoOpenAI({ model: modelos.texto, ...cuerpo })),
   });
   const j = await r.json().catch(() => null);
-  if (r.ok) return { ...JSON.parse(j.choices[0].message.content), modelo: MODELO_JUEZ };
+  if (r.ok) return { ...JSON.parse(j.choices[0].message.content), modelo: modelos.texto };
 
   // (24/11/2026) Sin saldo en OpenAI, el juez sigue con Gemini (igual que hermes-sugerir).
   const geminiKey = Deno.env.get('GEMINI_API_KEY');
@@ -165,9 +165,9 @@ async function juzgar(apiKey: string, x: any) {
   const g = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${geminiKey}` },
-    body: JSON.stringify({ model: 'gemini-2.5-flash', reasoning_effort: 'none', ...cuerpo }),
+    body: JSON.stringify({ model: modelos.respaldo, reasoning_effort: 'none', ...cuerpo }),
   });
   const gj = await g.json().catch(() => null);
   if (!g.ok) throw new Error(`Gemini ${g.status}: ${JSON.stringify(gj ?? {}).slice(0, 200)}`);
-  return { ...JSON.parse(gj.choices[0].message.content), modelo: 'gemini-2.5-flash' };
+  return { ...JSON.parse(gj.choices[0].message.content), modelo: modelos.respaldo };
 }

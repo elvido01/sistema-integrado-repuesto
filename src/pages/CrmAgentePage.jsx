@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Bot, Loader2, RefreshCw, RotateCcw, Save, Send, ShieldCheck, UserRound, AlertTriangle, Link2, Smartphone, ClipboardCheck, CheckCircle2, XCircle } from 'lucide-react';
 import { CASOS_EXAMEN, correrExamen } from '@/lib/agenteExamen';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { AdministradorIA } from '@/components/whatsapp/AdministradorIA';
 
 // (28/11/2026) Solo superadmin: las redes conectadas por Zernio (función
 // zernio-admin, que usa la llave guardada en Supabase). Aquí se conecta el
@@ -288,6 +289,7 @@ export default function CrmAgentePage() {
         <Button variant="outline" size="sm" onClick={cargar} disabled={cargando}><RefreshCw className={`w-4 h-4 mr-1 ${cargando ? 'animate-spin' : ''}`} />Actualizar</Button>
       </div>
 
+      {tenantId && <AdministradorIA key={tenantId} tenantId={tenantId} />}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {[['Contestó solo hoy', hoy.respondio, 'text-green-700'], ['Pasó a una persona', hoy.escalo, 'text-amber-700'], ['No actuó', hoy.omitido, 'text-slate-600'], ['Errores', hoy.error, 'text-red-700']].map(([t, n, c]) => (
           <div key={t} className="border rounded-lg bg-white p-3">
@@ -380,6 +382,7 @@ export default function CrmAgentePage() {
                       <div className={`text-[11px] border rounded px-2 py-1 ${c.decision === 'respondio' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
                         {c.decision === 'respondio' ? <><ShieldCheck className="w-3 h-3 inline mr-1" />La mandaría sola</> : <><UserRound className="w-3 h-3 inline mr-1" />Se la pasaría a una persona</>}
                         {' · '}{c.motivo}
+                        {c.modelo && <div>Redacción · {c.modelo === 'codigo' ? 'Regla fija' : c.modelo}</div>}
                         {c.productos?.length ? <div className="text-slate-600 mt-0.5">Consultó: {c.productos.slice(0, 3).map((p) => p.descripcion || p.codigo).filter(Boolean).join(' · ')}</div> : null}
                       </div>
                     </div>

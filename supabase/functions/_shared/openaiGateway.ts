@@ -7,6 +7,7 @@
 // rechaza la llave, se reintenta directo: el cliente nunca se queda sin respuesta
 // por culpa del panel.
 
+import { contratoOpenAI } from './crmModelos.mjs';
 const DIRECTO = 'https://api.openai.com/v1';
 const REINTENTAR_DIRECTO = new Set([401, 403, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524]);
 
@@ -14,6 +15,9 @@ export async function fetchOpenAI(ruta: string, funcion: string, init: RequestIn
   const gw = (Deno.env.get('AI_GATEWAY_URL') || '').trim().replace(/\/+$/, '');
   const llave = (Deno.env.get('AI_GATEWAY_TOKEN') || '').trim();
   const camino = ruta.replace(/^\/+/, '');
+  if (camino === 'chat/completions' && typeof init.body === 'string') {
+    init = { ...init, body: JSON.stringify(contratoOpenAI(JSON.parse(init.body))) };
+  }
   if (gw && llave) {
     try {
       const headers = new Headers(init.headers || {});

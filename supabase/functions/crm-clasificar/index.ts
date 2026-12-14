@@ -15,9 +15,9 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { modelosDeRegistro } from '../_shared/crmModelos.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 
-const MODELO = 'gpt-4o-mini';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -105,7 +105,7 @@ const ESQUEMA = {
   },
 };
 
-async function clasificar(apiKey: string, conv: any) {
+async function clasificar(modelos: any, apiKey: string, conv: any) {
   const charla = (conv.mensajes || [])
     .map((m: any) => `[${m.cuando}] ${m.de === 'cliente' ? 'CLIENTE' : 'TIENDA'}: ${m.texto}`)
     .join('\n');
@@ -113,7 +113,7 @@ async function clasificar(apiKey: string, conv: any) {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: MODELO,
+      model: modelos.texto,
       temperature: 0,
       response_format: { type: 'json_schema', json_schema: ESQUEMA },
       messages: [
@@ -149,7 +149,7 @@ Deno.serve(async (req: Request) => {
   for (const conv of cola || []) {
     try {
       if (!conv.mensajes?.length) continue;
-      const { resultado, tokens } = await clasificar(apiKey, conv);
+      const { resultado, tokens } = await clasificar(await modelosDeRegistro(supabase, 'sales_conversations', conv.id), apiKey, conv);
       const { data: r, error: e } = await supabase.rpc('crm_guardar_clasificacion', {
         p_conversation_id: conv.id, p_resultado: resultado, p_hasta: conv.last_user_message_at, p_tokens: tokens,
       });

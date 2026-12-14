@@ -30,11 +30,11 @@
 
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { modelosDeSesion } from '../_shared/crmModelos.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { elegirPromo, mensajesDelCliente, descartadaEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { HERRAMIENTAS_CLIENTE, respuestaEnvio, respuestaUbicacion, agotadoSinOtrosModelos, sinCentavos, dosPorPieza, faltaModelo, faltaPieza, mencionaMoto, piezaGenerica, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
-const MODELO = 'gpt-4o-mini';
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
 
 const corsHeaders = {
@@ -111,6 +111,7 @@ Deno.serve(async (req: Request) => {
     // (28/11/2026) De la empresa ACTIVA: con empresas hermanas, RLS deja ver
     // más de una fila y limit(1) podía traer la dirección de la otra.
     const { data: tenantActivo } = await supabase.rpc('get_user_tenant');
+    const modelos = await modelosDeSesion(supabase, !!sim);
     let consultaTienda = supabase.from('config_empresa').select('nombre, direccion1, direccion, telefono, crm_agente_info');
     if (tenantActivo) consultaTienda = consultaTienda.eq('tenant_id', tenantActivo);
     const { data: tienda } = await consultaTienda.order('tenant_id', { ascending: true }).limit(1).maybeSingle();
@@ -211,7 +212,7 @@ Deno.serve(async (req: Request) => {
     // Primero se MIRA la foto con el modelo fuerte: con el chico y a baja calidad,
     // ante una careta de Bajaj escribió "no distingo bien, parece del Navi".
     if (conFoto && !sombra && ctx.fotos.length && !ctx.escogio) {
-      ctx.foto_vista = await mirarFoto(ctx.fotos, apiKey, charla.slice(-8)).catch((e) => { console.warn('[hermes-sugerir] mirar', e?.message || e); return null; });
+      ctx.foto_vista = await mirarFoto(modelos, ctx.fotos, apiKey, charla.slice(-8)).catch((e) => { console.warn('[hermes-sugerir] mirar', e?.message || e); return null; });
     }
     const preguntaFoto = fotoPendiente ? preguntaDeFoto(ctx.foto_vista, ctx.ultimo_nuestro) : null;
     // (02/12/2026) "Una batería para mi motor" → se pregunta de qué moto es (las gomas, la
@@ -240,10 +241,10 @@ Deno.serve(async (req: Request) => {
       || respuestaEnvio(ctx.pregunta, ctx.tienda?.crm_agente_info)
       || respuestaUbicacion(ctx.pregunta, ctx.tienda?.direccion1 || ctx.tienda?.direccion, ctx.tienda?.crm_agente_info)) : null;
     const borrador = ctx.escogio ? { texto: oferta || confirmaEscogida(ctx.escogio, ctx.tienda?.crm_agente_info), usadas: [], modelo: 'codigo' }
-      : preguntaFoto ? { texto: preguntaFoto, usadas: [], modelo: MODELO_FOTO }
+      : preguntaFoto ? { texto: preguntaFoto, usadas: [], modelo: modelos.vision }
       : pideDato ? { texto: pideDato, usadas: [], modelo: 'codigo' }
       : fija ? { texto: fija.texto, usadas: [], modelo: 'codigo' }
-      : await redactar(ctx, apiKey, mcpUrl, token);
+      : await redactar(modelos, ctx, apiKey, mcpUrl, token);
     const { usadas, modelo } = borrador;
     // (28/11/2026) Regla 16 a la fuerza: precios SIN centavos. El modelo la
     // saltaba ("RD$ 3,279.69" para el asiento de la Platina): se redondea.
@@ -301,7 +302,7 @@ Deno.serve(async (req: Request) => {
     // (01/12/2026) Con foto, el agente solo contesta solo si OTRA mirada confirma que
     // la pieza de la foto es la de la respuesta. Lo pide crm-agente.
     const foto = body?.verificar_foto === true && conFoto && !ctx.escogio
-      ? await verificarFoto(ctx, texto, usadas, apiKey).catch((e) => ({ ok: false, motivo: `no se pudo revisar la foto (${String(e?.message || e).slice(0, 80)})` }))
+      ? await verificarFoto(modelos, ctx, texto, usadas, apiKey).catch((e) => ({ ok: false, motivo: `no se pudo revisar la foto (${String(e?.message || e).slice(0, 80)})` }))
       : null;
 
     await supabase.rpc('hermes_guardar_sugerencia', {
@@ -334,7 +335,7 @@ Deno.serve(async (req: Request) => {
       foto,
       // Las últimas líneas, para que el supervisor entienda "el de alante y el de atrás".
       charla: charla.slice(-8).map((h: any) => `${h.quien === 'cliente' ? 'Cliente' : 'Nosotros'}: ${String(h.texto || '').slice(0, 200)}`).join('\n'),
-      herramientas: usadas,
+      herramientas: usadas, modelo,
       // Lo que el modelo consulto de verdad, para pintarlo en la pantalla.
       productos: usadas.flatMap((u: any) => u.piezas || []),
       promo: promo ? { descripcion: promo.descripcion, precio: promo.precio, imagen_url: promo.imagen_url, codigo: promo.codigo } : null,
@@ -349,13 +350,13 @@ Deno.serve(async (req: Request) => {
 });
 
 // Qué se ve en la foto, dicho por el modelo fuerte (para buscar la pieza correcta).
-async function mirarFoto(fotos: any[], apiKey: string, charla: any[] = []) {
+async function mirarFoto(modelos: any, fotos: any[], apiKey: string, charla: any[] = []) {
   const chat = charla.map((h: any) => `${h.quien === 'cliente' ? 'Cliente' : 'Nosotros'}: ${String(h.texto || '').slice(0, 160)}`).join('\n');
   const r = await fetchOpenAI('chat/completions', 'hermes-sugerir', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
-      model: MODELO_FOTO, temperature: 0, max_tokens: 150,
+      model: modelos.vision, temperature: 0, max_tokens: 150,
       response_format: { type: 'json_schema', json_schema: { name: 'vista', strict: true, schema: {
         type: 'object', additionalProperties: false, required: ['es_pieza', 'pieza', 'texto', 'marca', 'modelo'],
         properties: { es_pieza: { type: 'boolean' }, pieza: { type: 'string' }, texto: { type: 'string' }, marca: { type: 'string' }, modelo: { type: 'string' } } } } },
@@ -376,8 +377,7 @@ async function mirarFoto(fotos: any[], apiKey: string, charla: any[] = []) {
 
 // ¿La pieza de la foto es la que dice la respuesta? Modelo más fuerte y estricto:
 // ante la duda, no. Si la respuesta solo PREGUNTA (¿de qué moto es?), no hay riesgo.
-const MODELO_FOTO = 'gpt-4o';
-async function verificarFoto(ctx: any, respuesta: string, usadas: any[], apiKey: string) {
+async function verificarFoto(modelos: any, ctx: any, respuesta: string, usadas: any[], apiKey: string) {
   if (soloPregunta(respuesta)) return { ok: true, motivo: 'solo pregunta' };
   // Se tiene que ver TODO lo que mandó: con una foto menos se aprobaba mirando otra.
   if (ctx.fotos_perdidas > 0) return { ok: false, motivo: 'no se pudo abrir una foto' };
@@ -391,7 +391,7 @@ async function verificarFoto(ctx: any, respuesta: string, usadas: any[], apiKey:
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
-      model: MODELO_FOTO, temperature: 0, max_tokens: 200,
+      model: modelos.vision, temperature: 0, max_tokens: 200,
       response_format: { type: 'json_schema', json_schema: { name: 'foto', strict: true, schema: {
         type: 'object', additionalProperties: false, required: ['es_pieza', 'pieza_en_foto', 'moto_segura', 'coincide', 'certeza', 'motivo'],
         properties: { es_pieza: { type: 'boolean' }, pieza_en_foto: { type: 'string' }, moto_segura: { type: 'boolean' }, coincide: { type: 'boolean' },
@@ -460,7 +460,7 @@ async function mcp(url: string, token: string, method: string, params: any) {
   return j.result;
 }
 
-async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string) {
+async function redactar(modelos: any, ctx: any, apiKey: string, mcpUrl: string, token: string) {
   // Las herramientas se DESCUBREN. Nada esta escrito a mano aqui: lo que el
   // MCP publique hoy es lo que Hermes sabe hacer hoy.
   const lista = await mcp(mcpUrl, token, 'tools/list', {});
@@ -727,7 +727,7 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
   let corregida = false;  // ya se le pidió no repetirse
   let porPromo = false;   // ya se le recordó que la pieza está en promoción
 
-  const prov = { usar: 'openai' as 'openai' | 'gemini', modelo: MODELO };
+  const prov = { usar: 'openai' as 'openai' | 'gemini', modelo: modelos.texto, respaldo: modelos.respaldo };
 
   for (let vuelta = 0; vuelta < MAX_VUELTAS; vuelta++) {
     const peticion = {
@@ -805,14 +805,13 @@ async function redactar(ctx: any, apiKey: string, mcpUrl: string, token: string)
 // OpenAI: mismos mensajes, mismas herramientas. Una vez que cambia, se queda
 // en Gemini hasta terminar esa sugerencia.
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-const MODELO_GEMINI = 'gemini-2.5-flash';
 
-async function pedirAlModelo(prov: { usar: 'openai' | 'gemini'; modelo: string }, apiKey: string, peticion: any) {
+async function pedirAlModelo(prov: { usar: 'openai' | 'gemini'; modelo: string; respaldo: string }, apiKey: string, peticion: any) {
   if (prov.usar === 'openai') {
     const r = await fetchOpenAI('chat/completions', 'hermes-sugerir', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model: MODELO, ...peticion }),
+      body: JSON.stringify({ model: prov.modelo, ...peticion }),
     });
     if (r.ok) {
       const data = await r.json();
@@ -826,7 +825,7 @@ async function pedirAlModelo(prov: { usar: 'openai' | 'gemini'; modelo: string }
     if (!geminiKey || !sePuedeCambiar) throw new Error(`OpenAI ${r.status}: ${detalle.slice(0, 200)}`);
     console.warn('[hermes-sugerir] OpenAI', r.status, '→ Gemini');
     prov.usar = 'gemini';
-    prov.modelo = MODELO_GEMINI;
+    prov.modelo = prov.respaldo;
   }
 
   const geminiKey = Deno.env.get('GEMINI_API_KEY') ?? '';
@@ -834,7 +833,7 @@ async function pedirAlModelo(prov: { usar: 'openai' | 'gemini'; modelo: string }
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${geminiKey}` },
     body: JSON.stringify({
-      model: MODELO_GEMINI,
+      model: prov.respaldo,
       // Sin "pensar": con max_tokens 400 el razonamiento se comería la respuesta.
       reasoning_effort: 'none',
       ...peticion,
