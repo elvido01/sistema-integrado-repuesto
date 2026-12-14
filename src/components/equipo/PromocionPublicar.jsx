@@ -432,6 +432,11 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
     if (prefill.media?.imagen_historia && !prefill.media?.video && !videoQueHabia) {
       setMedia((m) => ({ ...m, video: '' }));
     }
+    // (14/12/2026) Llega SOLO un video (Videos IA): sin imagen no hay feed. Se
+    // desmarcan los feed; reels, historias (con el video), TikTok y YouTube quedan.
+    if (!mismaPieza && prefill.media?.video && !prefill.media?.imagen_feed && !prefill.media?.imagen_historia) {
+      setElegidos(REDES.filter((r) => r.placement !== 'feed').map((r) => `${r.platform}:${r.placement}`));
+    }
   }, [prefill]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Una cuenta por red (la conexión vigente manda sobre el registro manual
@@ -583,7 +588,8 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
       }
     });
     if (destinos.some((d) => d.placement === 'feed') && !media.imagen_feed) p.push('Falta la imagen del feed.');
-    if (destinos.some((d) => d.placement === 'story') && !media.imagen_historia) p.push('Falta la imagen de la historia.');
+    // (14/12/2026) La historia puede ir con el video (Videos IA solo entrega el MP4).
+    if (destinos.some((d) => d.placement === 'story') && !media.imagen_historia && !media.video) p.push('Falta la imagen o el video de la historia.');
     // Sin video pero con la historia: el de 8 s se graba al publicar («lanzar»).
     if (destinos.some((d) => ['reel', 'short'].includes(d.placement)) && !media.video
       && !(media.imagen_historia && formatoDeVideo())) p.push('Falta el video vertical.');
@@ -840,6 +846,8 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
                 )
                 : media[campo]
                   ? <span className="font-bold text-emerald-700"><CheckCircle2 className="mx-auto mb-1 h-4 w-4" />{etiqueta} ✓</span>
+                  : campo === 'imagen_historia' && media.video
+                    ? <span className="text-emerald-700"><CheckCircle2 className="mx-auto mb-1 h-4 w-4" />La historia sale con el video<span className="block text-slate-500">o sube una imagen</span></span>
                   : <span className="text-slate-500"><Upload className="mx-auto mb-1 h-4 w-4" />{etiqueta}</span>}
             </label>
           ))}

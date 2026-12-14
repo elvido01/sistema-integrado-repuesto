@@ -86,7 +86,9 @@ export async function facebookFeed({ fetchFn, token, cuentaId, media, texto }) {
 
 // La historia de una página tiene su propio camino: se sube la foto SIN
 // publicarla (published=false) y después se convierte en historia.
-export async function facebookHistoria({ fetchFn, token, cuentaId, media }) {
+export async function facebookHistoria({ fetchFn, token, cuentaId, media, esperar = pausa }) {
+  // (14/12/2026) Sin imagen vertical pero con video (Videos IA): historia de video.
+  if (!media.imagen && media.video) return facebookHistoriaVideo({ fetchFn, token, cuentaId, media, esperar });
   const subida = await meta(fetchFn, `https://graph.facebook.com/${V_META}/${cuentaId}/photos`,
     token, { url: media.imagen, published: false });
   if (!subida.ok) return fallo(subida, 'subir');
@@ -101,6 +103,36 @@ export async function facebookHistoria({ fetchFn, token, cuentaId, media }) {
   // facebook.com/<id de la historia> no abre nada ("Este contenido no está
   // disponible", 29/09): las historias se ven desde las de la página, 24 horas.
   return { ok: true, external_post_id: String(id), external_url: `https://www.facebook.com/stories/${cuentaId}` };
+}
+
+// (14/12/2026) Historia de VIDEO de la página: como el reel, en tres pasos
+// (start → subir por URL a rupload → finish) contra /video_stories.
+export async function facebookHistoriaVideo({ fetchFn, token, cuentaId, media, esperar = pausa }) {
+  if (!media.video) return { ok: false, paso: 'iniciar', error: 'Falta el video de la historia.' };
+  const ini = await meta(fetchFn, `https://graph.facebook.com/${V_META}/${cuentaId}/video_stories`, token, { upload_phase: 'start' });
+  if (!ini.ok) return fallo(ini, 'iniciar');
+  const id = ini.body?.video_id;
+  if (!id) return { ok: false, paso: 'iniciar', http: ini.http, error: 'Facebook no dio el id de la historia de video.' };
+  const up = await fetchFn(ini.body?.upload_url || `https://rupload.facebook.com/video-upload/${V_META}/${id}`, {
+    method: 'POST',
+    headers: { Authorization: `OAuth ${token}`, file_url: media.video },
+  });
+  let upBody = null;
+  try { upBody = await up.json(); } catch { /* puede no venir JSON */ }
+  if (!up.ok || upBody?.error || upBody?.success === false) {
+    return { ok: false, paso: 'subir', http: up.status, error: upBody?.error?.message || upBody?.debug_info?.message || `HTTP ${up.status}`, token_vencido: esTokenVencido(upBody?.error) };
+  }
+  // Facebook baja el video por su cuenta: se le da un momento antes del finish
+  // y se reintenta unas veces si todavía no está.
+  let fin = null;
+  for (let i = 0; i < 6; i += 1) {
+    await esperar(5000);
+    fin = await meta(fetchFn, `https://graph.facebook.com/${V_META}/${cuentaId}/video_stories`, token, { upload_phase: 'finish', video_id: id });
+    if (fin.ok && fin.body?.success !== false) break;
+  }
+  if (!fin.ok || fin.body?.success === false) return fallo(fin, 'historia');
+  const postId = fin.body?.post_id || id;
+  return { ok: true, external_post_id: String(postId), external_url: `https://www.facebook.com/stories/${cuentaId}` };
 }
 
 // (20/10/2026) Video vertical en la página (promo de MotoFlow por las redes
@@ -208,7 +240,8 @@ async function instagram({ fetchFn, token, cuentaId, contenedor, esperar = pausa
   // y procesar el video (status_code FINISHED). Suele ser de 20 a 60 s. Se
   // pregunta cada 5 s hasta 90 s; si no, se dice y la próxima vuelta del
   // publicador lo intenta de nuevo con un contenedor nuevo.
-  if (contenedor.media_type === 'REELS') {
+  // (14/12/2026) También la historia de video: el video tiene que procesarse antes.
+  if (contenedor.media_type === 'REELS' || contenedor.video_url) {
     let listo = false;
     for (let i = 0; i < 18 && !listo; i += 1) {
       await esperar(5000);
@@ -256,8 +289,11 @@ export const instagramReel = ({ fetchFn, token, cuentaId, media, texto, esperar 
       contenedor: { media_type: 'REELS', video_url: media.video, caption: texto, share_to_feed: true, thumb_offset: 400 } })
   : Promise.resolve({ ok: false, paso: 'contenedor', error: 'Falta el video del reel.' }));
 
+// (14/12/2026) Sin imagen vertical pero con video (Videos IA): historia de video.
 export const instagramHistoria = ({ fetchFn, token, cuentaId, media, esperar }) =>
-  instagram({ fetchFn, token, cuentaId, esperar, contenedor: { image_url: media.imagen, media_type: 'STORIES' } });
+  instagram({ fetchFn, token, cuentaId, esperar, contenedor: (!media.imagen && media.video)
+    ? { video_url: media.video, media_type: 'STORIES' }
+    : { image_url: media.imagen, media_type: 'STORIES' } });
 
 // ── TIKTOK: a la bandeja del dueño ──────────────────────────────────────
 // Desde el 30/09/2026 el video va como BORRADOR a la bandeja de TikTok del

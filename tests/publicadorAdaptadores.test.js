@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   facebookFeed,
   facebookHistoria,
+  instagramHistoria,
   instagramFeed,
   instagramReel,
   tiktokVideo,
@@ -348,5 +349,50 @@ describe('Facebook video y primer comentario (20/10/2026)', () => {
     expect(f.pedidos[1].url).toMatch(/graph\.instagram\.com\/v[\d.]+\/M1\/comments$/);
     expect(f.pedidos[1].cuerpo).toEqual({ message: 'link' });
     expect((await comentarPrimero({ fetchFn: f, token: 'T', platform: 'tiktok', postId: 'X', texto: 'link' })).ok).toBe(false);
+  });
+});
+
+// (14/12/2026) Videos IA entrega solo el MP4: la historia sale con el video.
+describe('Historia con video (sin imagen vertical)', () => {
+  const SOLO_VIDEO = { imagen: null, video: 'https://ejemplo/v.mp4' };
+  const sinEsperar = async () => {};
+
+  it('Facebook: start → subida por URL → finish en video_stories', async () => {
+    const f = fetchFalso([
+      { body: { video_id: 'V1', upload_url: 'https://rupload.facebook.com/x/V1' } },
+      { body: { success: true } },
+      { body: { success: true, post_id: 'HV1' } },
+    ]);
+    const r = await facebookHistoria({ fetchFn: f, token: 'T', cuentaId: 'PAG', media: SOLO_VIDEO, esperar: sinEsperar });
+    expect(r.ok).toBe(true);
+    expect(f.pedidos[0].url).toContain('/PAG/video_stories');
+    expect(f.pedidos[0].cuerpo.upload_phase).toBe('start');
+    expect(f.pedidos[1].url).toBe('https://rupload.facebook.com/x/V1');
+    expect(f.pedidos[1].init.headers.file_url).toBe('https://ejemplo/v.mp4');
+    expect(f.pedidos[2].cuerpo).toMatchObject({ upload_phase: 'finish', video_id: 'V1' });
+    expect(r.external_post_id).toBe('HV1');
+    // Nunca se intenta subir el video como foto.
+    expect(f.pedidos.some((p) => String(p.url).includes('/photos'))).toBe(false);
+  });
+
+  it('Facebook: con imagen vertical sigue siendo historia de foto', async () => {
+    const f = fetchFalso([{ body: { id: 'FOTO1' } }, { body: { post_id: 'HIST1' } }]);
+    const r = await facebookHistoria({ fetchFn: f, token: 'T', cuentaId: 'PAG', media: MEDIA, esperar: sinEsperar });
+    expect(r.ok).toBe(true);
+    expect(f.pedidos[1].url).toContain('photo_stories');
+  });
+
+  it('Instagram: contenedor STORIES con video_url, espera a FINISHED y publica', async () => {
+    const f = fetchFalso([
+      { body: { id: 'C1' } },
+      { body: { status_code: 'FINISHED' } },
+      { body: { id: 'IGH1' } },
+      { body: { permalink: 'https://instagram.com/stories/x/1' } },
+    ]);
+    const r = await instagramHistoria({ fetchFn: f, token: 'EAA', cuentaId: 'IG1', media: SOLO_VIDEO, esperar: sinEsperar });
+    // El contenedor lleva el video, no una imagen.
+    expect(f.pedidos[0].cuerpo).toMatchObject({ media_type: 'STORIES', video_url: 'https://ejemplo/v.mp4' });
+    expect(f.pedidos[0].cuerpo.image_url).toBeUndefined();
+    expect(r.ok).toBe(true);
   });
 });

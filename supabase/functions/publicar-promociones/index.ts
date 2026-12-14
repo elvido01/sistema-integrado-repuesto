@@ -386,9 +386,12 @@ Deno.serve(async () => {
     for (const destino of job.destinos || []) {
       // La historia va con la imagen vertical y el feed con la cuadrada. El
       // trabajo tiene una sola media_url; las dos piezas viajan aparte.
+      // (14/12/2026) Un trabajo de VIDEO no tiene imagen: su media_url es el MP4
+      // (la historia hecha con el video de Videos IA). Antes se tomaba como imagen.
+      const urlImagen = job.media_type === 'video' ? null : job.media_url;
       const imagen = destino.placement === 'story'
-        ? (cfg.imagen_historia || job.media_url)
-        : (cfg.imagen_feed || job.media_url);
+        ? (cfg.imagen_historia || urlImagen)
+        : (cfg.imagen_feed || urlImagen);
 
       // El video (TikTok, YouTube) viaja en channel_config.video; si el
       // trabajo es de video, también en media_url.
