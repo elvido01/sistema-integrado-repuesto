@@ -33,8 +33,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { modelosDeSesion } from '../_shared/crmModelos.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { filtrarHermes } from '../_shared/compatibilidadHermes.mjs';
+import { memoriaHermes, aclaracionMemoria } from '../_shared/memoriaHermes.mjs';
 import { elegirPromo, mensajesDelCliente, descartadaEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
-import { HERRAMIENTAS_CLIENTE, respuestaEnvio, respuestaUbicacion, agotadoSinOtrosModelos, sinCentavos, dosPorPieza, faltaModelo, faltaPieza, mencionaMoto, piezaGenerica, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, textoMemoria, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
+import { HERRAMIENTAS_CLIENTE, respuestaEnvio, respuestaUbicacion, agotadoSinOtrosModelos, sinCentavos, dosPorPieza, faltaModelo, faltaPieza, mencionaMoto, piezaGenerica, respuestaFija, respuestaHorario, sinOtrosModelos, sinRelleno, buscoBastante, confirmaEscogida, diceQueNoHay, esAutomatico, escogeOpcion, fechaSiNoEsHoy, fotoVigente, fotosDeAhora, limpiarRespuesta, ofreceComplemento, pendientesDelCliente, preguntaDeFoto, repite, respondeComplemento, sinLoNoEscogido, soloDelModelo, soloLaPieza, soloPregunta, traeFoto, vistaParaModelo } from '../_shared/agenteRespuesta.mjs';
 
 const MAX_VUELTAS = 6;   // tope de idas y vueltas con las herramientas
 
@@ -131,9 +132,9 @@ Deno.serve(async (req: Request) => {
     // (01/12/2026) Lo que este cliente habló otros días. Si falla, contesta igual sin eso.
     ctx.memoria = '';
     if (!sim && !sombra) {
-      const { data: mem, error: errMem } = await supabase.rpc('crm_memoria_cliente', { p_conversation_id: conversationId });
+      const { data: mem, error: errMem } = await supabase.rpc('crm_memoria_hermes_v2', { p_conversation_id: conversationId });
       if (errMem) console.warn('[hermes-sugerir] memoria', errMem.message);
-      ctx.memoria = textoMemoria(mem);
+      ctx.memoria = memoriaHermes(mem,ctx.pregunta,ctx.historial || []);
     }
 
     // (30/11/2026) Las fotos de WhatsApp por Zernio piden su llave: el modelo no
@@ -225,8 +226,8 @@ Deno.serve(async (req: Request) => {
     // (12/12/2026) Lo que pide AHORA (la última aclaración manda; el historial completa) y
     // la promoción que de verdad le sirve: misma pieza, lo que pidió con ella y su moto.
     ctx.mensajes_cliente = mensajesDelCliente(ctx.historial, ctx.pregunta);
-    // La moto también sale de lo que recordamos del cliente (como faltaModelo), no de lo que dijimos nosotros.
-    ctx.contexto_moto = ctx.memoria || '';
+    // Una moto histórica permite pedir confirmación, nunca elegir una oferta.
+    ctx.contexto_moto = '';
     ctx.promo_previa = elegirPromo({ promos: ctx.promociones, mensajes: ctx.mensajes_cliente, contexto: ctx.contexto_moto });
     const nombraPromo = !!ctx.promo_previa.promo;
     const pideDato = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !yaPregunto && !nombraPromo ? (faltaModelo(ctx.pregunta, contexto) || faltaPieza(ctx.pregunta)
@@ -634,6 +635,7 @@ async function redactar(modelos: any, ctx: any, apiKey: string, mcpUrl: string, 
     '   - Copia los enlaces TAL CUAL. Nunca escribas un enlace que no venga de enlace_tienda.',
     ...(ctx.memoria ? [
       '28. RECUERDA AL CLIENTE: tienes lo que hablo con la tienda otros dias. Usalo para no hacerle repetir:',
+      '   - Si hay varias motos, pregunta cuál. Si retoma una pieza, nómbrala en tu pregunta. Nunca prometas disponibilidad ni encargos a partir de memoria.',
       '   - Si pide una pieza sin decir la moto y ya habia nombrado UNA sola moto, pregunta por esa:',
       '     "¿es para la Platina 125?". No des precio de esa moto hasta que diga que si.',
       '   - Si retoma algo ("la careta aquella", "lo que le pregunte"), busca en la memoria que era y',
@@ -729,6 +731,18 @@ async function redactar(modelos: any, ctx: any, apiKey: string, mcpUrl: string, 
   let porPromo = false;   // ya se le recordó que la pieza está en promoción
 
   const prov = { usar: 'openai' as 'openai' | 'gemini', modelo: modelos.texto, respaldo: modelos.respaldo };
+
+  const aclarar = aclaracionMemoria(ctx);
+  if (aclarar) {
+    const r = await pedirAlModelo(prov, apiKey, { messages: [
+      { role: 'system', content: 'Solo redacta una pregunta corta en español. Sin saludo, precios, inventario ni promesas.' },
+      { role: 'user', content: aclarar },
+    ], temperature: 0, max_tokens: 80 });
+    const t = String(r.content || '').trim();
+    if (/^¿[^?!$]{3,115}\?$/.test(t) && !/agotad|disponib|precio|tenemos|suplidor/i.test(t))
+      return { texto: t, usadas, modelo: prov.modelo };
+    return { texto: 'Deja que te confirmo.', usadas, modelo: prov.modelo };
+  }
 
   for (let vuelta = 0; vuelta < MAX_VUELTAS; vuelta++) {
     const peticion = {

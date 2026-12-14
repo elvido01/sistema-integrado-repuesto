@@ -1,5 +1,11 @@
 # Examen aislado de Hermes para Repuestos Morla
 
+## Etapa 2.2
+
+El lote de 200 sigue sin historial para comparar con las versiones anteriores. El paquete incluye además 12 controles ficticios independientes. Ejecutar `node scripts/examen-hermes/ejecutar.mjs --memoria` con la misma función temporal y generar el informe con `node scripts/examen-hermes/detalle-memoria.mjs`. Los controles usan historial sintético y no llaman la base de datos. No sumar sus aprobaciones al lote comercial.
+
+Antes de desplegar hermes-sugerir comprobar que exista la función de sql/crm_memoria_hermes_v2.sql. Lee hasta 80 mensajes del mismo hilo de la empresa activa, de entre 1 y 180 días, bajo las políticas de acceso del usuario. Para las últimas horas se usa el contexto de conversación. Los encargos se consultan por separado según su estado actual. No se crea una segunda copia del historial ni se recuperan conversaciones por similitud telefónica.
+
 ## Etapa 2.1
 
 Reutilizar el mismo casos.json para comparar con la fase anterior. No repetir la consulta SQL si se quiere congelar el inventario. Cada ejecución nueva genera otra clave y otro archivo de resultados. El buscador filtra los candidatos devueltos por la herramienta según la pregunta y el término de búsqueda. No interpreta la falta de coincidencias como inventario agotado.

@@ -1,15 +1,17 @@
 import {readFileSync,appendFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {setTimeout as esperar} from 'node:timers/promises'
+import {controles} from './controles.mjs'
+const memoria=process.argv.includes('--memoria')
 process.loadEnvFile('.env.production')
 const dir='node_modules/bench/',url=process.env.VITE_SUPABASE_URL
 if(url!=='https://zdvxowpuklbypweyqqki.supabase.co') throw Error('Proyecto incorrecto')
 const clave=readFileSync(dir+'clave','utf8'),key=process.env.VITE_SUPABASE_ANON_KEY
-const file=dir+createHash('sha256').update(clave).digest('hex').slice(0,16)+'.jsonl'
+const file=dir+createHash('sha256').update(clave).digest('hex').slice(0,16)+(memoria?'-memoria-v3':'')+'.jsonl'
 const id=({i,b})=>2*i+b
 const list=existsSync(file)?readFileSync(file,'utf8').trim().split('\n').map(s=>JSON.parse(s)):[]
 const done=new Set(list.map(id))
-const queue=Array.from({length:process.argv.includes('--piloto')?2:400},(_,j)=>({i:j>>1,b:(j%2)^((j>>1)%2)})).filter(x=>!done.has(id(x)))
+const queue=Array.from({length:process.argv.includes('--piloto')?2:memoria?2*controles.length:400},(_,j)=>({i:(memoria?200:0)+(j>>1),b:(j%2)^((j>>1)%2)})).filter(x=>!done.has(id(x)))
 let fallos=0
 async function worker(){
  while(queue.length&&fallos<8){

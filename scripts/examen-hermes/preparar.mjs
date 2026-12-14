@@ -3,6 +3,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {randomBytes,createHash} from 'node:crypto'
 import {buildSync} from 'esbuild'
+import {controles} from './controles.mjs'
 const dir='node_modules/bench/'
 const read=f=>readFileSync(f,'utf8').replaceAll('\r','')
 const casos=JSON.parse(read(dir+'casos.json'))
@@ -28,7 +29,8 @@ const fuente=[
  trozo(h,'function promosRegla9','function promosDePrueba'),
  trozo(c,'const etiqueta =','function resumenHerramientas'),
  'const MAX_VUELTAS=6',
- 'const lote='+JSON.stringify(casos.map(({p,piezas})=>({p,piezas}))),
+ "import {memoriaHermes,aclaracionMemoria} from '../_shared/memoriaHermes.mjs'",
+ 'const lote='+JSON.stringify([...casos.map(({p,piezas})=>({p,piezas})),...controles]),
  'const huella="'+hash+'",caduca='+(Date.now()+3600000),
  read('scripts/examen-hermes/aislado.ts'),
  trozo(h,'async function redactar','const GEMINI_URL'),

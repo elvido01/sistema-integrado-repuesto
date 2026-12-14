@@ -9,7 +9,7 @@ Deno.serve(async req=>{
  try{return Response.json(await evaluar(lote[i],b))}
  catch(e){return Response.json({error:String(e.message).slice(0,110)},{status:502})}
 })
-async function evaluar({p,piezas},b){
+async function evaluar({p,piezas,lineas=[],encargos=[]},b){
  const modelos=modelosCRM(b?'prueba':'anterior',true)
  const llamadas=[]
  async function fetchOpenAI(ruta,_,init){
@@ -25,9 +25,10 @@ async function evaluar({p,piezas},b){
    const datos=piezas.length?{piezas}:{error:'Sin datos verificables en esta muestra. No equivale a agotado.'}
    return {content:[{type:'text',text:JSON.stringify(datos)}]}
  }
- const ctx={pregunta:p,canal:'WhatsApp',empresa:'Repuestos Morla',historial:[],ejemplos:[],promociones:[],fotos:[],ultimo_nuestro:'',mensajes_cliente:[p]}
+ const memoria=memoriaHermes({lineas:lineas.map(l=>({...l,cuando:new Date(Date.now()-l.dias*86400000).toISOString()}))},p)
+ const ctx={pregunta:p,canal:'WhatsApp',empresa:'Repuestos Morla',historial:[],ejemplos:[],promociones:[],fotos:[],ultimo_nuestro:'',mensajes_cliente:[p],memoria,encargos}
  const {texto,usadas}=await redactar(modelos,ctx,Deno.env.get('OPENAI_API_KEY'),'','')
  const respuesta=limpiarRespuesta(sinCentavos(texto))
  if(!respuesta)throw Error('Sin texto')
- const dec=respuesta==='NO_RESPONDER'?{enviar:false,intencion:'silencio'}:await decidir(modelos,{pregunta:p,borrador:respuesta,modo:'auto_limitado',tieneInfo:false,herramientas:usadas,huboFoto:false})
+ const dec=respuesta==='NO_RESPONDER'?{enviar:false,intencion:'silencio'}:await decidir(modelos,{pregunta:p,borrador:respuesta,modo:'auto_limitado',tieneInfo:false,herramientas:usadas,huboFoto:false,memoria,encargos:encargos.map(e=>({pieza:e.producto_texto,cantidad:1}))})
  return {respuesta,dec,llamadas,busco:usadas.length>0}
