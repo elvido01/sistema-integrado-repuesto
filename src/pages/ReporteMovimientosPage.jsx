@@ -67,9 +67,21 @@ const limpiarTermino = (texto) => String(texto || '').replace(/[,()%*]/g, ' ').t
 // Una moto a veces tiene dos fichas: una con el chasis de código y otra con
 // el número de motor (LC162FMJ...) de código y el chasis en "referencia".
 // Los movimientos quedan en una sola; al elegir cualquiera se traen las dos.
-const identificadores = (p) => [p?.codigo, p?.chasis, p?.motor, p?.referencia]
-  .map((v) => String(v || '').trim().toUpperCase())
-  .filter((v) => v.length >= 8);
+// SOLO motos: en piezas "referencia" es un número OEM/equivalente que varias
+// fichas comparten, y juntarlas mezclaría el kardex de piezas distintas.
+const PAGINA = 1000; // tope de filas por respuesta de PostgREST en este proyecto
+const SALDO_COMPARTIDO = 'SALDO INICIAL INVENTARIO COMPARTIDO';
+const pareceChasis = (v) => /^[A-HJ-NPR-Z0-9]{17}$/.test(String(v || '').trim().toUpperCase());
+const esMoto = (p) => Boolean(
+  String(p?.chasis || '').trim() || String(p?.motor || '').trim()
+  || pareceChasis(p?.codigo) || pareceChasis(p?.referencia)
+  || /^MOTOCICLETA\b/i.test(String(p?.descripcion || '').trim())
+);
+const identificadores = (p) => (esMoto(p)
+  ? [p?.codigo, p?.chasis, p?.motor, p?.referencia]
+    .map((v) => String(v || '').trim().toUpperCase())
+    .filter((v) => v.length >= 8)
+  : []);
 
 const MovimientoMercanciasPage = () => {
   const { empresa } = useAuth();
@@ -129,7 +141,7 @@ const MovimientoMercanciasPage = () => {
   const cargarMovimientos = useCallback(async () => {
     setLoading(true);
     try {
-      let query = supabase
+      const nuevaConsulta = () => supabase
         .from('inventario_movimientos')
         .select(`
           id,
@@ -153,17 +165,18 @@ const MovimientoMercanciasPage = () => {
         // Lo más reciente primero para que, si pasa del límite, se corte lo
         // viejo y no lo de ahora; se muestra de antiguo a reciente abajo.
         .order('fecha', { ascending: false })
-        .order('id', { ascending: false })
-        .limit(LIMITE_MOVIMIENTOS);
+        .order('id', { ascending: false });
 
       // inventario_movimientos.fecha lleva hora: los extremos van en
       // instantes de aquí, no en texto sin zona. Ver rangoDeFechas().
       const desde = filters.dateRange?.from ? formatDateForSupabase(filters.dateRange.from) : null;
       const hasta = filters.dateRange?.to ? formatDateForSupabase(filters.dateRange.to) : null;
       const rango = rangoDeMovimientos(desde, hasta);
-      if (rango.desde) query = query.gte('fecha', rango.desde);
-      if (rango.hasta) query = query.lte('fecha', rango.hasta);
+      const conSuplidor = filters.suplidorId && filters.suplidorId !== 'all';
+      const textoDoc = filters.referencia.trim();
+
       let otros = [];
+      let idsElegidos = [];
       if (filters.productoId) {
         const elegido = productos.find((p) => String(p.id) === String(filters.productoId));
         const ids = identificadores(elegido);
@@ -177,32 +190,74 @@ const MovimientoMercanciasPage = () => {
             .order('codigo', { ascending: true })
             .limit(10);
           if (gemError) throw gemError;
-          otros = gem || [];
+          otros = (gem || []).filter(esMoto)
+            // Con suplidor elegido, la gemela de otro suplidor no se cuenta.
+            .filter((p) => !conSuplidor || String(p.suplidor_id) === String(filters.suplidorId));
         }
-        query = otros.length
-          ? query.in('producto_id', [filters.productoId, ...otros.map((p) => p.id)])
-          : query.eq('producto_id', filters.productoId);
-      }
-      if (filters.suplidorId && filters.suplidorId !== 'all') {
-        query = query.eq('productos.suplidor_id', filters.suplidorId);
-      }
-      if (filters.direccion === 'entrada') {
-        query = query.gt('cantidad', 0);
-      }
-      if (filters.direccion === 'salida') {
-        query = query.lt('cantidad', 0);
-      }
-      if (filters.referencia.trim()) {
-        query = query.ilike('referencia_doc', `%${filters.referencia.trim()}%`);
+        idsElegidos = [filters.productoId, ...otros.map((p) => p.id)];
       }
 
-      const { data, error } = await query;
-      if (error) throw error;
+      const filtrar = (q) => {
+        let query = q;
+        if (rango.desde) query = query.gte('fecha', rango.desde);
+        if (rango.hasta) query = query.lte('fecha', rango.hasta);
+        if (idsElegidos.length) query = query.in('producto_id', idsElegidos);
+        if (conSuplidor) query = query.eq('productos.suplidor_id', filters.suplidorId);
+        if (filters.direccion === 'entrada') query = query.gt('cantidad', 0);
+        if (filters.direccion === 'salida') query = query.lt('cantidad', 0);
+        if (textoDoc) query = query.ilike('referencia_doc', `%${textoDoc}%`);
+        return query;
+      };
+
+      // PostgREST devuelve hasta 1,000 filas por vez: se pide por páginas
+      // hasta el límite, para que los totales no salgan de una parte.
+      const data = [];
+      for (let desdeFila = 0; desdeFila < LIMITE_MOVIMIENTOS; desdeFila += PAGINA) {
+        const { data: pagina, error } = await filtrar(nuevaConsulta()).range(desdeFila, desdeFila + PAGINA - 1);
+        if (error) throw error;
+        data.push(...(pagina || []));
+        if (!pagina || pagina.length < PAGINA) break;
+      }
+
+      // Empresas con inventario compartido: la historia de antes de compartir
+      // (compras y ventas del SiiF) vive en la ficha gemela de la empresa
+      // hermana. Se muestra aquí, solo lectura, y en su lugar se quita el
+      // "saldo inicial compartido", que resumía esa misma historia.
+      let historia = [];
+      if (idsElegidos.length) {
+        const { data: hist, error: histError } = await supabase
+          .rpc('historial_inventario_compartido', { p_producto_ids: idsElegidos });
+        if (histError) {
+          // La función puede no existir aún: el reporte sigue con lo propio.
+          console.warn('[TransaccionesInventario] historial compartido:', histError.message);
+        } else {
+          const porId = new Map([...productos, ...otros].map((p) => [String(p.id), p]));
+          historia = (hist || [])
+            .filter((h) => filters.direccion !== 'entrada' || Number(h.cantidad) > 0)
+            .filter((h) => filters.direccion !== 'salida' || Number(h.cantidad) < 0)
+            .filter((h) => !textoDoc || String(h.referencia_doc || '').toUpperCase().includes(textoDoc.toUpperCase()))
+            .map((h) => ({
+              id: `hist-${h.id}`,
+              producto_id: h.producto_local,
+              tipo: h.tipo,
+              cantidad: h.cantidad,
+              costo_unitario: h.costo_unitario,
+              referencia_doc: h.referencia_doc,
+              fecha: h.fecha,
+              empresaOrigen: h.empresa,
+              productos: porId.get(String(h.producto_local)) || {},
+            }));
+        }
+      }
+      const conHistoria = new Set(historia.map((h) => String(h.producto_id)));
+      const propios = data.filter((m) => !(conHistoria.has(String(m.producto_id)) && m.referencia_doc === SALDO_COMPARTIDO));
+      const todos = [...propios.reverse(), ...historia]
+        .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
 
       // Las que guardan solo el día caen en SU día (ver diaDelMovimiento).
-      setMovimientos(enPeriodo([...(data || [])].reverse(), desde, hasta));
+      setMovimientos(enPeriodo(todos, desde, hasta));
       setGemelos(otros);
-      setRecortado((data || []).length >= LIMITE_MOVIMIENTOS);
+      setRecortado(data.length >= LIMITE_MOVIMIENTOS);
       setHasSearched(true);
       setLastSync(new Date());
     } catch (error) {
@@ -271,6 +326,7 @@ const MovimientoMercanciasPage = () => {
       dateRange: periodoPredeterminado(),
     });
     setGemelos([]);
+    setRecortado(false);
   };
 
   return (
@@ -322,6 +378,7 @@ const MovimientoMercanciasPage = () => {
                   suplidorId={filters.suplidorId}
                   onChange={(value, producto) => {
                     setFilter('productoId', value);
+                    setGemelos([]);
                     if (producto) {
                       setProductos((prev) => (
                         prev.some((item) => String(item.id) === String(producto.id))
@@ -530,6 +587,11 @@ const MovimientoMercanciasPage = () => {
                           {mov.tipo && (
                             <div className="text-[10px] uppercase text-slate-400">{mov.tipo}</div>
                           )}
+                          {mov.empresaOrigen && (
+                            <div className="text-[10px] font-sans font-semibold text-amber-700" title="Historia de antes de compartir el inventario: la ficha gemela de la otra empresa">
+                              {mov.empresaOrigen}
+                            </div>
+                          )}
                         </TableCell>
                         <TableCell className={cn(TD, 'font-bold text-slate-800 whitespace-nowrap')}>
                           {producto.codigo || 'S/C'}
@@ -635,6 +697,7 @@ const ProductSearchSelect = ({
         supabase
           .from('productos')
           .select(CAMPOS_PRODUCTO)
+          .order('activo', { ascending: false })
           .order('codigo', { ascending: true })
           .limit(limit)
       );
