@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { supabase } from '@/lib/customSupabaseClient';
+import { ponerFotoProducto } from '@/lib/fotoProducto';
 import { consultasCatalogo } from '@/services/catalogoConsultas';
 import { ImportadorCatalogo } from './ImportadorCatalogo';
 
@@ -34,7 +35,9 @@ function LoteEmpresa({ tenantId }) {
   if (lista === null) return <p>Cargando suplidores…</p>;
   if (!lista?.length) return <p>{lista === false ? 'No se pudieron cargar los suplidores.' : 'No hay suplidores disponibles.'}
     <button type="button" className="ml-2 underline" onClick={() => reintentar(i => i + 1)}>Reintentar</button></p>;
-  return <ImportadorCatalogo suplidores={lista} leerTexto={ocr.leer} cerrarOCR={ocr.cerrar} buscarProductos={consultas.buscar} cargarPerfil={consultas.perfil} />;
+  return <ImportadorCatalogo suplidores={lista} leerTexto={ocr.leer} cerrarOCR={ocr.cerrar}
+    buscarProductos={consultas.buscar} cargarPerfil={consultas.perfil} consultarProducto={consultas.producto}
+    guardarFoto={(producto, archivo) => ponerFotoProducto({ tenantId, producto, archivo, verificar: consultas.producto })} />;
 }
 
 export function CatalogoIA() {

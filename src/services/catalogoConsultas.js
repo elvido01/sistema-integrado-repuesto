@@ -11,6 +11,12 @@ async function paginas(consulta) {
 export function consultasCatalogo(db, tenantId) {
   if (!tenantId) throw new Error('Selecciona una empresa');
   return {
+    async producto(id) {
+      const { data, error } = await db.from('productos').select('id,codigo,descripcion,imagen_url')
+        .eq('tenant_id', tenantId).eq('id', id).single();
+      if (error || !data) throw new Error('No se pudo verificar el artículo en esta empresa.');
+      return data;
+    },
     suplidores: () => paginas(() => db.from('proveedores').select('id,nombre')
       .eq('tenant_id', tenantId).order('nombre').order('id')),
 

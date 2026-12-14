@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ConfirmarFotoCatalogo } from './ConfirmarFotoCatalogo';
 import { aprenderPerfil, interpretarFoto, alternativas, sugerirProductos } from '@/lib/catalogoCoincidencias';
 
 function Foto({ file }) {
@@ -12,7 +13,8 @@ function Foto({ file }) {
 }
 
 // Montar con key={tenantId} para descartar el lote al cambiar de empresa.
-export function ImportadorCatalogo({ suplidores = [], leerTexto, buscarProductos, cerrarOCR, cargarPerfil }) {
+export function ImportadorCatalogo({ suplidores = [], leerTexto, buscarProductos, cerrarOCR, cargarPerfil, consultarProducto, guardarFoto }) {
+  const [revision, setRevision] = useState(null);
   const [resumen, setResumen] = useState('');
   const [id, setId] = useState('');
   const [lote, setLote] = useState([]);
@@ -34,6 +36,7 @@ export function ImportadorCatalogo({ suplidores = [], leerTexto, buscarProductos
       for (const i of indices) {
         if (cancelar.current) break;
         const fila = lote[i];
+        if (fila.confirmado) continue;
         actualizar(i, { estado: 'Analizando…', productos: [], opciones: [], ...(manual ? {} : { codigo: '', lectura: null }) });
         try {
           const texto = manual ? '' : await leerTexto(fila.file);
@@ -56,9 +59,27 @@ export function ImportadorCatalogo({ suplidores = [], leerTexto, buscarProductos
   }
 
   const control = 'rounded-md border px-3 py-2 text-sm disabled:opacity-50';
+  function acciones(i, candidato, campo) {
+    return <div className="my-2 flex flex-wrap gap-2">
+      <button type="button" disabled={activo} className={control + ' bg-blue-700 text-white'}
+        onClick={() => setRevision({ i, candidato })}>Revisar y confirmar pieza</button>
+      <button type="button" disabled={activo} className={control} onClick={() => {
+        const restantes = lote[i][campo].filter(p => p.id !== candidato.id);
+        actualizar(i, { [campo]: restantes, estado: restantes.length ? 'Revisar' : 'Descartado · Puedes buscar otro código' });
+      }}>Descartar</button>
+    </div>;
+  }
   return <section className="space-y-3 rounded-xl border p-4">
     <h3 className="font-semibold">Catálogo IA · Fotos de suplidores</h3>
-    <p className="text-sm">Elige fotos de un mismo suplidor. El navegador lee las imágenes localmente y consulta los códigos en MotoFlow. Puedes corregirlos antes de volver a buscar. No se guarda ningún cambio.</p>
+    <p className="text-sm">El análisis es local. Solo se sube la foto que revises y guardes. Las confirmaciones sin foto duran hasta que cambies de lote o suplidor.</p>
+    {revision && <ConfirmarFotoCatalogo file={lote[revision.i].file} candidato={revision.candidato}
+      consultarProducto={consultarProducto} guardarFoto={guardarFoto} terminar={resultado => {
+        if (resultado) actualizar(revision.i, {
+          confirmado: resultado.producto, url: resultado.url,
+          estado: resultado.url ? (resultado.producto.imagen_url ? 'Foto reemplazada' : 'Foto guardada') : 'Pieza confirmada · Sin cambios en la foto',
+        });
+        setRevision(null);
+      }} />}
     <div className="flex flex-wrap items-center gap-2">
       <select aria-label="Suplidor" className={control} disabled={activo} value={id} onChange={e => {
         setId(e.target.value);
@@ -80,10 +101,16 @@ export function ImportadorCatalogo({ suplidores = [], leerTexto, buscarProductos
     </div>
     <p role="status" className="text-xs text-slate-600">{resumen}</p>
     <div className="max-h-[60vh] overflow-auto divide-y">
-      {lote.map(({ file, codigo = '', estado, productos, lectura, opciones }, i) => <div key={i} className="flex flex-wrap gap-3 py-3 text-sm">
+      {lote.map(({ file, codigo = '', estado, productos, lectura, opciones, confirmado, url }, i) => <div key={i} className="flex flex-wrap gap-3 py-3 text-sm">
         <Foto file={file} />
         <div className="min-w-0 flex-1 space-y-2">
           <p className="break-all">{file.name} · <strong>{estado || 'Pendiente'}</strong></p>
+          {confirmado ? <div className="space-y-2">
+            <p>{confirmado.codigo} · {confirmado.descripcion}</p>
+            {url ? <a href={url} target="_blank" rel="noreferrer" className="text-blue-700 underline">Ver foto guardada</a>
+              : <><button type="button" className={control} disabled={activo} onClick={() => setRevision({ i, candidato: confirmado })}>Preparar foto</button>
+                <button type="button" className={control} disabled={activo} onClick={() => actualizar(i, { confirmado: null, estado: 'Revisar' })}>Cambiar pieza</button></>}
+          </div> : <>
           <div className="flex flex-wrap gap-2">
             <input className={control + ' min-w-0'} aria-label={'Código de ' + file.name} placeholder="Código o lista con comas" disabled={activo}
               value={codigo} onChange={e => actualizar(i, { codigo: e.target.value, productos: [], opciones: [], estado: 'Sin consultar' })} />
@@ -92,14 +119,17 @@ export function ImportadorCatalogo({ suplidores = [], leerTexto, buscarProductos
           </div>
           {!!lectura?.referencias.length && <p>Referencia leída · {lectura.referencias.join(', ')}</p>}
           {!!lectura?.modelos.length && <p>Modelo leído · {lectura.modelos.join(', ')}</p>}
-          {productos?.map(p => <p key={p.id}><b>{p.codigo}</b> · {p.descripcion} · {p.compradoAlSuplidor === true ? 'Compra confirmada' : p.compradoAlSuplidor === false ? 'Asignado en catálogo, sin compra confirmada' : 'Historial desconocido'}</p>)}
+          {productos?.map(p => <div key={p.id}><b>{p.codigo}</b> · {p.descripcion} · {p.compradoAlSuplidor === true ? 'Compra confirmada' : p.compradoAlSuplidor === false ? 'Asignado en catálogo, sin compra confirmada' : 'Historial desconocido'}
+            {acciones(i, p, 'productos')}</div>)}
           {!!opciones?.length && <div className="rounded bg-amber-50 p-2 text-amber-950">
             <strong>Solo por descripción · verificar antes de elegir</strong>
             {opciones.map(p => <div key={p.id} className="mt-2">
               <b>{p.codigo}</b> · {p.descripcion}
               <p className="text-xs">{p.puntos} puntos · {p.motivos.join(' · ')}{p.modeloPendiente && ' · Modelo por confirmar'}</p>
+              {acciones(i, p, 'opciones')}
             </div>)}
           </div>}
+          </>}
         </div>
       </div>)}
     </div>

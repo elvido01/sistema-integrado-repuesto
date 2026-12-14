@@ -27,7 +27,7 @@ export const achicar = (file) => new Promise((resolve, reject) => {
 });
 
 /** Sube la foto y la deja como imagen del artículo. Devuelve la URL pública. */
-export async function ponerFotoProducto({ tenantId, producto, archivo }) {
+export async function ponerFotoProducto({ tenantId, producto, archivo, verificar }) {
   const blob = await achicar(archivo);
   const codigo = String(producto.codigo || 'pieza').replace(/[^a-zA-Z0-9]/g, '_');
   const ruta = `fotos/${tenantId}/${codigo}_${Date.now()}.jpg`;
@@ -35,6 +35,17 @@ export async function ponerFotoProducto({ tenantId, producto, archivo }) {
     .upload(ruta, blob, { contentType: 'image/jpeg', cacheControl: '3600', upsert: false });
   if (upErr) throw upErr;
   const { data: pub } = supabase.storage.from('product-images').getPublicUrl(ruta);
+  if (verificar) {
+    try {
+      const actual = await verificar(producto.id);
+      if (actual.imagen_url !== producto.imagen_url || actual.codigo !== producto.codigo || actual.descripcion !== producto.descripcion) {
+        throw new Error('El artículo cambió. Cierra y vuelve a revisar la foto actual.');
+      }
+    } catch (e) {
+      await supabase.storage.from('product-images').remove([ruta]);
+      throw e;
+    }
+  }
   const { error } = await supabase.rpc('equipo_foto_guardar', { p_producto_id: producto.id, p_url: pub.publicUrl });
   if (error) {
     await supabase.storage.from('product-images').remove([ruta]);
