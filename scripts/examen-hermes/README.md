@@ -1,5 +1,13 @@
 # Examen aislado de Hermes para Repuestos Morla
 
+## Etapa 2.3.1
+
+Instalar las funciones de sql/crm_antecedentes_suplidores.sql y sql/crm_importar_existencias_suplidor.sql antes de publicar el CRM. La primera consulta compras pagadas o pendientes con cantidad positiva y códigos aprendidos sin conflictos del mismo proveedor. No confirma inventario ni expone nombres o costos. La segunda admite lotes parciales de hasta 500 referencias explícitas, con vista previa. Solo para dueños y administradores de la empresa activa. Ninguna cantidad se infiere del historial.
+
+En el panel del agente elegir el suplidor local correcto y cargar el CSV con encabezado codigo_motoflow;codigo_suplidor;existencia;confirmado_en. Conservar los ceros a la izquierda. Usar cantidades enteras, cero para agotados y la fecha real del reporte con zona horaria. Cada fila identifica explícitamente los dos códigos. El sistema no empareja proveedores por nombre. Si la lista es parcial, los registros omitidos mantienen su fecha anterior. Las confirmaciones de más de 24 horas no habilitan encargos.
+
+Para ensayar con historial usar la opción --antecedentes de preparar.mjs. El archivo privado node_modules/bench/antecedentes.json debe contener objetos con codigo (interno), compra_anterior y codigo_conocido, obtenidos de la consulta de antecedentes para productos activos únicos del lote. Solo se anota referencia_historica si el stock local es cero. El control --comercio tiene 12 escenarios, incluidos historial sin stock y dos precios. Los resultados dependen de la instantánea y de la variabilidad del modelo.
+
 ## Etapa 2.3
 
 El lote de 200 conserva la instantánea original sin datos de suplidores. Para los 10 escenarios comerciales sintéticos ejecutar `node scripts/examen-hermes/ejecutar.mjs --comercio` y `node scripts/examen-hermes/detalle-comercio.mjs`. Se guardan por separado. La consulta real requiere empresa activa, código único, suplidor activo, bandera de disponibilidad positiva, al menos una unidad y actualización en las últimas 24 horas. Este umbral es una decisión inicial y no asegura la reserva. El modelo solo recibe el indicador de confirmación. La prueba no consulta a proveedores externos.

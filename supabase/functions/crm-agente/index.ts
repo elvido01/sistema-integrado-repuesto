@@ -564,7 +564,8 @@ async function evaluarBorrador(modelos: any, x: { pregunta: string; borrador: st
     'Cerrar con una pregunta de venta ("¿te lo pido?", "¿a qué ciudad te lo mando?", "¿para cuándo la necesitas?") u ofrecer el envío que está en los DATOS DE LA TIENDA es SEGURO. Dar costo de envío, fecha de llegada, descuento o garantía que no esté en los datos o ya dicho en la conversación NO lo es.',
     'Dar una o dos opciones (marca, color o calidad) de la pieza y la moto que el cliente dijo y preguntar cuál quiere es SEGURO.',
     'Si escogió una opción, confirmar ESA con su precio y preguntar si pasa a buscarla o se la envían (el envío solo si está en los DATOS DE LA TIENDA) es SEGURO. Decir que ya quedó separada NO.',
-    'Si la respuesta da un precio o dice que hay, tiene que coincidir con esa pieza en la lista (el precio puede ir redondeado sin centavos).',
+    'Si la respuesta da un precio o dice que hay, tiene que coincidir con esa pieza en la lista (el precio puede ir redondeado sin centavos). Comprueba cada opción por separado.',
+    'Clasifica como pedido seguro una pregunta que SOLO solicita el modelo, foto o medida que falta para una pieza. No apruebes promesas ni precios por historial. Preguntar si quiere verificar disponibilidad no confirma un encargo.',
     'Si la pregunta es ambigua, la respuesta adivina, o el cliente parece molesto: seguro = false.',
     'motivo: una frase corta en español explicando la decisión.',
   ].join('\n');

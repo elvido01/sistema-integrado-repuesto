@@ -16,15 +16,19 @@ export async function verificarSuplidores(db,tenant,piezas) {
   try {
     const {data:productos,error}=await db.from('productos').select('id,codigo').eq('tenant_id',tenant).eq('activo',true).in('codigo',codigos)
     if(error||!productos?.length)return piezas
-    const {data:filas,error:err}=await db.from('producto_suplidor_equivalencias')
+    const idsProductos=productos.map(p=>p.id)
+    const historial=typeof db.rpc==='function'
+      ? Promise.resolve(db.rpc('crm_antecedentes_suplidores',{empresa:tenant,productos_ids:idsProductos})).then(r=>r.error?[]:r.data||[]).catch(()=>[])
+      : []
+    const [referencias,{data:filas,error:err}]=await Promise.all([historial,db.from('producto_suplidor_equivalencias')
       .select('producto_id,disponible,existencia_suplidor,actualizado_at,suplidores_locales!inner(activo,tenant_id)')
-      .eq('tenant_id',tenant).eq('suplidores_locales.tenant_id',tenant).in('producto_id',productos.map(p=>p.id))
-    if(err||!filas)return piezas
+      .eq('tenant_id',tenant).eq('suplidores_locales.tenant_id',tenant).in('producto_id',idsProductos)])
     return piezas.map(p=>{
       const ids=productos.filter(o=>o.codigo===p.codigo)
       if(stock(p)!==0||ids.length!==1)return p
-      const si=filas.some(f=>f.producto_id===ids[0].id&&f.suplidores_locales?.tenant_id===tenant&&suplidorVigente({...f,activo:f.suplidores_locales.activo}))
-      return {...p,suplidor_confirmado:si}
+      const si=!err&&Array.isArray(filas)&&filas.some(f=>f.producto_id===ids[0].id&&f.suplidores_locales?.tenant_id===tenant&&suplidorVigente({...f,activo:f.suplidores_locales.activo}))
+      const anterior=referencias.some(r=>r.producto_id===ids[0].id&&(r.compra_anterior===true||r.codigo_conocido===true))
+      return {...p,suplidor_confirmado:si,...(anterior?{referencia_historica:true}:{})}
     })
   }catch{return piezas}
 }
@@ -38,7 +42,7 @@ function coincide(p,linea,todas) {
   const atributo=normal(linea).replace(/(?:rd\s*)?\$[\d,. ]*/g,'').replace(/\b\d+\.\s*/g,'')
   if(!filtrarHermes({piezas:[p]},atributo).piezas.length)return false
   const propios=tokens(p.descripcion)
-  const visibles=tokens(linea.replace(dinero,'')).filter(t=>t.length>=2&&todas.some(x=>tokens(x.descripcion).includes(t)))
+  const visibles=tokens(atributo).filter(t=>!['la','de','del','el','los','las','en','con','un','una','para','por','al'].includes(t)&&todas.some(x=>tokens(x.descripcion).includes(t)))
   return todas.length===1||visibles.length>0&&visibles.every(t=>propios.includes(t))
 }
 export function validarComercio(dec,x) {
@@ -59,7 +63,8 @@ export function validarComercio(dec,x) {
   const piezas=[...unicas.values()]
   if(/\b(?:garantiz\w*|te aseguro|te prometo|seguro que llega)\b/.test(texto)&&promesa.test(texto))
     return retener('promesa de suministro')
-  if(promesa.test(texto)&&!(piezas.length===1&&stock(piezas[0])===0&&piezas[0].suplidor_confirmado===true))
+  const compromisos=texto.replace(/\bno (?:tengo|tenemos) confirmacion para conseguir(?:la|lo|las|los)?(?=[.?!,]|$)/g,'')
+  if(promesa.test(compromisos)&&!(piezas.length===1&&stock(piezas[0])===0&&piezas[0].suplidor_confirmado===true))
     return retener('sin disponibilidad reciente del suplidor para esa pieza')
   const importes=[...texto.matchAll(dinero)]
   if((texto.match(/\$/g)||[]).length>importes.length||(!importes.length&&/\b(?:pesos|en \d+|precio[: ]+\d+)/.test(texto)))return retener('importe ambiguo')
@@ -71,14 +76,21 @@ export function validarComercio(dec,x) {
       return retener('existencia contradictoria o desconocida')
     return dec
   }
+  if(importes.length>1&&/\b(?:total|subtotal|cada una|cada uno|por unidad|ambas por)\b|\b\d+\s*x\b/.test(texto))return retener('validar cantidades o total')
+  let inicio=0
+  const usados=new Set()
   for(const m of importes) {
     const bruto=m[1]||m[2]
     if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(bruto))return retener('formato de precio ambiguo')
     const importe=Number(bruto.replaceAll(',',''))
-    const linea=texto.slice(texto.lastIndexOf('\n',m.index)+1,m.index)
+    const linea=texto.slice(Math.max(inicio,texto.lastIndexOf('\n',m.index)+1),m.index)
+    inicio=m.index+m[0].length
+    const identificadas=piezas.filter(p=>coincide(p,linea,piezas))
+    if(importes.length>1&&(identificadas.length!==1||usados.has(identificadas[0])))return retener('desglose ambiguo o repetido')
+    usados.add(identificadas[0])
     const candidatas=piezas.filter(p=>{
       const promo=x.promo?.codigo&&x.promo.codigo===p.codigo
-      return importe>0&&Math.round(Number(promo?x.promo.precio:p.precio))===importe&&coincide(p,linea,piezas)
+      return importe>0&&Math.round(Number(promo?x.promo.precio:p.precio))===importe&&identificadas.includes(p)
     })
     if(candidatas.length!==1)return retener('precio sin coincidencia única con la pieza')
     const n=stock(candidatas[0])

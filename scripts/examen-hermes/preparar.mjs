@@ -8,6 +8,11 @@ import {comercio} from './comercio.mjs'
 const dir='node_modules/bench/'
 const read=f=>readFileSync(f,'utf8').replaceAll('\r','')
 const casos=JSON.parse(read(dir+'casos.json'))
+if(process.argv.includes('--antecedentes')){
+ const refs=JSON.parse(read(dir+'antecedentes.json'))
+ const codigos=new Set(refs.filter(r=>r.compra_anterior===true||r.codigo_conocido===true).map(r=>r.codigo))
+ for(const c of casos)for(const p of c.piezas)if(p.existencia===0&&codigos.has(p.codigo))p.referencia_historica=true
+}
 if(casos.length!==200||new Set(casos.map(c=>c.p)).size!==200) throw Error('Muestra inválida')
 const clave=process.argv.includes('--reanudar')?read(dir+'clave'):randomBytes(32).toString('hex')
 writeFileSync(dir+'clave',clave,{mode:0o600})
