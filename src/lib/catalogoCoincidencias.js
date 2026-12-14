@@ -51,13 +51,64 @@ export function interpretarFoto(texto, perfil) {
   return { codigos, dudoso, referencias: unico(referencias), modelos: unico(modelos) };
 }
 
+const tipos = [
+  ['eje de levas', /\b(?:EJES?|ARBOL)\s*(?:DE\s*)?LEVAS?\b/],
+  ['bobina', /\b(?:BOBINAS?|COIL)\b/],
+  ['cover de manecilla', /\bCOVER\s+(?:DE\s+)?MANE[SC]ILLAS?\b/],
+  ['pistón', /\bPISTON(?:ES)?\b/],
+  ['carburador', /\bCARBURADOR(?:ES)?\b/],
+  ['cilindro', /\bCILINDROS?\b/],
+  ['cadena', /\bCADENAS?\b/],
+  ['bujía', /\bBUJIAS?\b/],
+];
+const comerciales = new Set(['SUPER', 'RACING', 'SPORT', 'PREMIUM', 'PRO', 'COMPETICION', 'ORIGINAL']);
+const marcas = new Set(['VINI', 'TAURO', 'ENDURIX', 'ECOSPEED', 'RHYNO', 'HAO', 'GTS', 'NGK']);
+
+function rasgos(texto) {
+  const t = normalizar(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\b(?:COD(?:IGO)?|SKU|REF(?:ERENCIA)?|OEM)\s*[:.#-]*\s*[A-Z0-9./-]+/g, ' ')
+    .replace(/\b[A-Z0-9]+(?:-[A-Z0-9]+){2,}\b/g, ' ');
+  const modelos = unico([...t.matchAll(/\b(CG|C|CRX|XR|XLR|CB|CBR|AX|RX|DT|FZ|YZ|XT|KLR|STRYKER|SPORT|WAVE|CUB)[ \t-]*(\d{2,4})\b/g)]
+    .map(m => m[1] + m[2]));
+  const palabras = unico(t.match(/\b[A-Z]{3,}\b/g) || []);
+  return {
+    tipo: tipos.find(([, re]) => re.test(t))?.[0],
+    modelos,
+    marca: palabras.filter(w => marcas.has(w)),
+    publicidad: palabras.filter(w => comerciales.has(w)),
+    atributos: new Map([...t.matchAll(/\b(\d+)\s*(HOYOS?|ORIFICIOS?|DIENTES?|PIN(?:ES)?|MM|CC)\b/g)]
+      .map(m => [m[2].replace(/S$/, '').replace('ORIFICIO', 'HOYO').replace('PINE', 'PIN'), m[1]])),
+    claves: palabras.filter(w => !marcas.has(w) && !comerciales.has(w) &&
+      !/^(PARA|CON|DEL|SET|MODELO|HOYOS?|COLOR|NEGRO|BLANCO|UNIVERSAL|HOT|PARTS)$/.test(w)),
+  };
+}
+
+// Puntos de evidencia, no porcentajes. Sin modelo explícito no se premia compatibilidad.
 export function alternativas(texto, perfil) {
-  const palabras = t => unico((normalizar(t).replace(/EJELEVA/g, 'EJE LEVA').match(/[A-Z]{3,}/g) || [])
-    .filter(w => !['CODIGO','REF','REFERENCIA','PARA','CON','DEL','SET','MODELO'].includes(w))
-    .map(w => w.replace(/S$/, '')));
-  const claves = palabras(texto);
-  return perfil.catalogo.map(p => ({ ...p, puntos: palabras(p.descripcion).filter(w => claves.includes(w)).length }))
-    .filter(p => p.puntos >= 2).sort((a, b) => b.puntos - a.puntos).slice(0, 3);
+  const foto = rasgos(texto);
+  return perfil.catalogo.flatMap(p => {
+    const pieza = rasgos(p.descripcion);
+    const comunes = foto.claves.filter(w => pieza.claves.includes(w));
+    if (foto.tipo ? foto.tipo !== pieza.tipo : comunes.length < 2) return [];
+    const modelo = foto.modelos.find(m => pieza.modelos.includes(m));
+    if (foto.modelos.length && pieza.modelos.length && !modelo) return [];
+    const motivos = [foto.tipo || comunes.slice(0, 2).join(' ')];
+    let puntos = 35;
+    if (modelo) { puntos += 30; motivos.push(modelo); }
+    const marca = foto.marca.find(m => pieza.marca.includes(m));
+    if (marca) { puntos += 15; motivos.push(marca); }
+    const atributos = [];
+    for (const [clave, valor] of foto.atributos) {
+      if (!pieza.atributos.has(clave)) continue;
+      if (pieza.atributos.get(clave) !== valor) return [];
+      atributos.push(valor + ' ' + (clave === 'HOYO' ? 'hoyos' : clave));
+    }
+    if (atributos.length) { puntos += 15; motivos.push(...atributos); }
+    const comercial = foto.publicidad.find(w => pieza.publicidad.includes(w));
+    if (comercial) { puntos += 5; motivos.push(comercial); }
+    if (!modelo && !marca && !atributos.length && comunes.length < 2) return [];
+    return [{ ...p, puntos, motivos, modeloPendiente: !!foto.modelos.length && !modelo }];
+  }).sort((a, b) => b.puntos - a.puntos).slice(0, 3);
 }
 
 export async function sugerirProductos(codigos, suplidorId, buscarProductos, perfil, dudoso = false) {

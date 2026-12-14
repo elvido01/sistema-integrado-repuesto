@@ -6,6 +6,24 @@ const perfil = aprenderPerfil({
   compras: ['000014', '000066', 'PC007440'].map(codigo => ({ codigo })),
 });
 
+it('prioriza los tres hoyos y C70 y excluye otros modelos, tipos y medidas', () => {
+  const catalogo = [
+    'EJE LEVA CG200 RACING V2 VINI COMPETICION', 'COIL SUPER RACING 4G',
+    'EJE LEVAS 3 HOYOS PRESS CUB VINI', 'EJE LEVA 3 HOYOS C70 VINI',
+    'EJE DE LEVAS 2 HOYOS C90', 'EJE LEVA STRYKER 125 ENDURIX',
+  ].map(descripcion => ({ descripcion }));
+  const filas = alternativas('EJELEVA, 3 HOYOS SUPER RACING C 70/C90', { catalogo });
+  expect(filas.map(p => [p.descripcion, p.puntos, p.modeloPendiente])).toEqual([
+    [catalogo[3].descripcion, 80, false], [catalogo[2].descripcion, 50, true],
+  ]);
+});
+
+it('valora marca y texto comercial por separado y admite el segundo modelo', () => {
+  const catalogo = [{ descripcion: 'EJE LEVA C90 VINI SUPER RACING 3 ORIFICIOS' }];
+  expect(alternativas('EJE DE LEVAS C70/C90 VINI 3 HOYOS SUPER RACING', { catalogo })[0].puntos).toBe(100);
+  expect(alternativas('VINI SUPER RACING', { catalogo })).toEqual([]);
+});
+
 it('separa el código de la referencia y el modelo con el ruido real del OCR', () => {
   const texto = 'EJELEVA, 3 HOYOS "SUPER RACING"\ncODIGO: 002683\nC 70/C90\n14100-6B5-003SR-VI';
   expect(interpretarFoto(texto, perfil)).toEqual({

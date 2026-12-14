@@ -95,7 +95,10 @@ export function ImportadorCatalogo({ suplidores = [], leerTexto, buscarProductos
           {productos?.map(p => <p key={p.id}><b>{p.codigo}</b> · {p.descripcion} · {p.compradoAlSuplidor === true ? 'Compra confirmada' : p.compradoAlSuplidor === false ? 'Asignado en catálogo, sin compra confirmada' : 'Historial desconocido'}</p>)}
           {!!opciones?.length && <div className="rounded bg-amber-50 p-2 text-amber-950">
             <strong>Solo por descripción · verificar antes de elegir</strong>
-            {opciones.map(p => <p key={p.id}>{p.codigo} · {p.descripcion}</p>)}
+            {opciones.map(p => <div key={p.id} className="mt-2">
+              <b>{p.codigo}</b> · {p.descripcion}
+              <p className="text-xs">{p.puntos} puntos · {p.motivos.join(' · ')}{p.modeloPendiente && ' · Modelo por confirmar'}</p>
+            </div>)}
           </div>}
         </div>
       </div>)}
