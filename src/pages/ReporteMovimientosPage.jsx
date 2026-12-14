@@ -9,6 +9,7 @@ import {
   FileSearch,
   Loader2,
   PackageSearch,
+  Printer,
   RefreshCw,
   Search,
   Truck,
@@ -108,6 +109,51 @@ const MovimientoMercanciasPage = () => {
   });
   const [gemelos, setGemelos] = useState([]);
   const [recortado, setRecortado] = useState(false);
+  const [menu, setMenu] = useState(null); // { x, y, mov } del clic derecho
+  const [imprimiendo, setImprimiendo] = useState(false);
+
+  useEffect(() => {
+    if (!menu) return undefined;
+    const cerrar = () => setMenu(null);
+    document.addEventListener('mousedown', cerrar);
+    window.addEventListener('scroll', cerrar, true);
+    return () => {
+      document.removeEventListener('mousedown', cerrar);
+      window.removeEventListener('scroll', cerrar, true);
+    };
+  }, [menu]);
+
+  // Como el SiiF: clic derecho → la transacción completa (todas sus líneas)
+  // tal como entró al inventario. Los documentos del SiiF no se migraron
+  // como facturas/compras; la hoja sale del kardex.
+  const reimprimirMovimiento = useCallback(async (mov) => {
+    setMenu(null);
+    const ventana = window.open('', '_blank');
+    if (!ventana) {
+      toast({ variant: 'destructive', title: 'El navegador bloqueó la ventana', description: 'Permite ventanas emergentes para MotoFlow y vuelve a intentarlo.' });
+      return;
+    }
+    ventana.document.write('<p style="font-family:sans-serif">Preparando el movimiento...</p>');
+    setImprimiendo(true);
+    try {
+      const { data, error } = await supabase.rpc('movimiento_original', {
+        p_referencia: mov.referencia_doc,
+        p_hermana: Boolean(mov.deHermana),
+      });
+      if (error) throw error;
+      if (!data?.length) throw new Error('No se encontraron las líneas de ese movimiento.');
+      ventana.document.open();
+      ventana.document.write(htmlMovimiento(data, empresa));
+      ventana.document.close();
+      ventana.focus();
+      setTimeout(() => ventana.print(), 300);
+    } catch (error) {
+      ventana.close();
+      toast({ variant: 'destructive', title: 'No se pudo reimprimir', description: error.message });
+    } finally {
+      setImprimiendo(false);
+    }
+  }, [empresa, toast]);
 
   const cargarCatalogos = useCallback(async () => {
     setLoadingCatalogs(true);
@@ -251,6 +297,7 @@ const MovimientoMercanciasPage = () => {
               referencia_doc: h.referencia_doc,
               fecha: h.fecha,
               empresaOrigen: h.empresa,
+              deHermana: true,
               productos: porId.get(String(h.producto_local)) || {},
             }));
         }
@@ -584,7 +631,16 @@ const MovimientoMercanciasPage = () => {
                     const esEntrada = cantidad > 0;
 
                     return (
-                      <TableRow key={mov.id} className="hover:bg-slate-50">
+                      <TableRow
+                        key={mov.id}
+                        className="hover:bg-slate-50 cursor-context-menu"
+                        title="Clic derecho: reimprimir el movimiento original"
+                        onContextMenu={(event) => {
+                          if (!mov.referencia_doc) return;
+                          event.preventDefault();
+                          setMenu({ x: event.clientX, y: event.clientY, mov });
+                        }}
+                      >
                         <TableCell className={cn(TD, 'whitespace-nowrap')}>
                           {mov.fecha ? formatFechaDMY(diaDelMovimiento(mov.fecha)) : 'N/A'}
                         </TableCell>
@@ -655,8 +711,93 @@ const MovimientoMercanciasPage = () => {
           </div>
         </div>
       </motion.div>
+
+      {menu && (
+        <div
+          className="fixed z-[100] min-w-[240px] rounded-md border border-slate-200 bg-white py-1 text-sm shadow-xl"
+          style={{ left: Math.min(menu.x, window.innerWidth - 260), top: Math.min(menu.y, window.innerHeight - 90) }}
+          onMouseDown={(event) => event.stopPropagation()}
+        >
+          <div className="px-3 py-1 text-[11px] font-semibold uppercase text-slate-400">
+            {cleanDoc(menu.mov.referencia_doc)}{menu.mov.empresaOrigen ? ` · ${menu.mov.empresaOrigen}` : ''}
+          </div>
+          <button
+            type="button"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-slate-100 disabled:opacity-50"
+            disabled={imprimiendo}
+            onClick={() => reimprimirMovimiento(menu.mov)}
+          >
+            <Printer className="h-4 w-4" />
+            Reimprimir movimiento original
+          </button>
+        </div>
+      )}
     </>
   );
+};
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const tituloMovimiento = (ref) => {
+  const r = String(ref || '').toUpperCase().replace(/^.*·\s*/, '');
+  if (/^(CM-|COMPRA-)/.test(r)) return 'COMPRA DE MERCANCÍAS';
+  if (/^FT-/.test(r)) return 'FACTURA · SALIDA DE INVENTARIO';
+  if (/^(EN-|ENTRADA-)/.test(r)) return 'ENTRADA DE MERCANCÍAS';
+  if (/^(SA-|SALIDA-)/.test(r)) return 'SALIDA DE MERCANCÍAS';
+  if (/^(DV|DEV)/.test(r)) return 'DEVOLUCIÓN';
+  return 'TRANSACCIÓN DE INVENTARIO';
+};
+
+// Hoja imprimible del movimiento (una ventana nueva + imprimir del navegador).
+const htmlMovimiento = (lineas, empresaActual) => {
+  const l0 = lineas[0];
+  const empresaNombre = l0.empresa || empresaActual?.nombre || '';
+  const suplidores = [...new Set(lineas.map((l) => l.suplidor).filter(Boolean))];
+  const total = lineas.reduce((s, l) => s + Math.abs(Number(l.cantidad || 0)) * Number(l.costo_unitario || 0), 0);
+  const filas = lineas.map((l) => {
+    const cant = Math.abs(Number(l.cantidad || 0));
+    const costo = Number(l.costo_unitario || 0);
+    const datosMoto = [
+      l.chasis && `Chasis <b>${esc(l.chasis)}</b>`,
+      l.motor && `Motor ${esc(l.motor)}`,
+      l.color && `Color ${esc(l.color)}`,
+      l.anio && `Año ${esc(l.anio)}`,
+    ].filter(Boolean).join(' · ');
+    return `<tr>
+      <td>${esc(l.codigo)}</td>
+      <td>${esc(l.descripcion)}${datosMoto ? `<div class="moto">${datosMoto}</div>` : ''}</td>
+      <td class="n">${fmtQty(cant)}</td>
+      <td class="n">${fmtNumber(costo)}</td>
+      <td class="n">${fmtNumber(cant * costo)}</td>
+    </tr>`;
+  }).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<title>${esc(cleanDoc(l0.referencia_doc))}</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 12px; color: #111; margin: 24px; }
+  .cab { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #111; padding-bottom: 8px; }
+  h1 { font-size: 18px; margin: 0; } h2 { font-size: 13px; margin: 4px 0 0; font-weight: normal; }
+  .meta { text-align: right; line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th { text-align: left; border-bottom: 1px solid #111; padding: 4px; font-size: 11px; }
+  td { border-bottom: 1px solid #ddd; padding: 5px 4px; vertical-align: top; }
+  .n { text-align: right; white-space: nowrap; }
+  .moto { color: #444; font-size: 11px; margin-top: 2px; }
+  tfoot td { border-top: 2px solid #111; border-bottom: none; font-weight: bold; }
+  .nota { margin-top: 18px; color: #666; font-size: 10px; }
+</style></head><body>
+<div class="cab">
+  <div><h1>${esc(empresaNombre)}</h1><h2>${esc(tituloMovimiento(l0.referencia_doc))}</h2>
+    ${suplidores.length ? `<div style="margin-top:6px">Suplidor: <b>${esc(suplidores.join(', '))}</b></div>` : ''}</div>
+  <div class="meta">Número: <b>${esc(cleanDoc(l0.referencia_doc))}</b><br>Fecha: ${esc(formatFechaDMY(diaDelMovimiento(l0.fecha)))}<br>Tipo: ${esc(l0.tipo)}</div>
+</div>
+<table>
+  <thead><tr><th>Código</th><th>Descripción</th><th class="n">Cant.</th><th class="n">Costo c/u</th><th class="n">Total</th></tr></thead>
+  <tbody>${filas}</tbody>
+  <tfoot><tr><td colspan="4" class="n">TOTAL (${lineas.length} línea${lineas.length === 1 ? '' : 's'})</td><td class="n">RD$ ${fmtNumber(total)}</td></tr></tfoot>
+</table>
+<div class="nota">Reimpresión del movimiento de inventario (a costo). Generado por MotoFlow el ${esc(new Date().toLocaleString('es-DO'))}.</div>
+</body></html>`;
 };
 
 const metricTones = {
