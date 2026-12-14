@@ -7,6 +7,9 @@
 // =====================================================================
 import { AZUL, AZUL_OSCURO, CELESTE, NARANJA, renglones, tramoEn } from '@/lib/videosIA';
 
+// La llamada a la acción del cierre si no se escribe otra (2 renglones).
+export const CTA_PREDETERMINADA = '¡Escríbenos y pide\nel tuyo!';
+
 export const FUENTE = (t) => `bold ${t}px "Segoe UI", Arial, sans-serif`;
 const dinero = (n) => `RD$${Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 const contener = (img, w, h) => {
@@ -215,7 +218,9 @@ export function dibujarCuadro(ctx, { D, t, tiempos, imgs, escenas, moto, empresa
     const intro = tr.tipo === 'intro';
     const l = intro
       ? [`¿Tienes una ${moto?.marca || ''}`.trim(), `${moto?.modelo || ''}?`, `CONOCE ESTOS ${n} REPUESTOS`]
-      : [...(opciones.cta ? [opciones.cta.split('\n')[0], opciones.cta.split('\n')[1] || ''] : ['¡Escríbenos y pide', 'el tuyo!']), String(empresa?.nombre || '').toUpperCase()];
+      : opciones.mostrar_cta === false
+        ? ['', String(empresa?.nombre || '').toUpperCase(), '']
+        : [...(opciones.cta ?? CTA_PREDETERMINADA).split('\n').concat('').slice(0, 2), String(empresa?.nombre || '').toUpperCase()];
     ctx.textAlign = 'center';
     [['#fff', 0], [NARANJA, 1], ['#fff', 2]].forEach(([c2, i]) => {
       ctx.fillStyle = c2;
@@ -226,6 +231,12 @@ export function dibujarCuadro(ctx, { D, t, tiempos, imgs, escenas, moto, empresa
       ctx.fillStyle = '#fff';
       ctx.font = FUENTE(D.pie.tam[0]);
       ctx.fillText(`WhatsApp ${empresa.whatsapp}`, D.pie.cx, D.pie.y[0]);
+    }
+    // La dirección, debajo (el cuadrado no tiene renglón para ella: va solo en el texto de redes).
+    if (!intro && empresa?.direccion && D.pie.tam[1] > 0) {
+      ctx.fillStyle = '#cfd8ea';
+      ctx.font = FUENTE(D.pie.tam[1]);
+      ctx.fillText(empresa.direccion, D.pie.cx, empresa?.whatsapp ? D.pie.y[1] : D.pie.y[0], I.ancho);
     }
   }
   if (opciones.subtitulos) {

@@ -31,6 +31,7 @@ import {
 import { marcarConIA } from './marcarIA';
 import { VistaPrevia } from './VistaPrevia';
 import { grabarVideo, sinMp4 } from './grabar';
+import { CTA_PREDETERMINADA } from './dibujo';
 
 // Las funciones de Supabase devuelven el motivo en el cuerpo; invoke lo esconde.
 async function llamar(cuerpo) {
@@ -51,7 +52,7 @@ const CRITERIOS = {
   sin_rotacion: 'Más días sin venderse',
   no_promocionados: 'Más días sin promocionar',
 };
-const OPCIONES_INICIALES = { precios: false, codigos: false, subtitulos: false, musica: true, efectos: true, logo: true, mostrar_direccion: false };
+const OPCIONES_INICIALES = { precios: false, codigos: false, subtitulos: false, musica: true, efectos: true, logo: true, mostrar_direccion: true, mostrar_cta: true };
 
 export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar }) {
   const { empresa, tenantId } = useAuth();
@@ -327,7 +328,7 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
         formato: p.formato,
         moto: { marca: moto?.marca, modelo: moto?.modelo, foto: foto.url, ancho: foto.ancho, alto: foto.alto },
         escenas: escenasVivas, guion: p.guion, ajustes: p.ajustes, alineacion: nar.alineacion, audioUrl: nar.audio_url,
-        opciones: p.opciones, empresa: { nombre: empresa?.nombre, logo: p.opciones.logo === false ? null : empresa?.logo_url, whatsapp: p.opciones.whatsapp ?? empresa?.telefono },
+        opciones: p.opciones, empresa: { nombre: empresa?.nombre, logo: p.opciones.logo === false ? null : empresa?.logo_url, whatsapp: p.opciones.whatsapp ?? empresa?.telefono, direccion: p.opciones.mostrar_direccion ? (p.opciones.direccion ?? empresa?.direccion ?? '') : '' },
         alAvance: (x) => setGrabando(x), senal: corte.current.signal,
       });
       setGrabando(1);
@@ -373,7 +374,7 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
       const motoTxt = `${moto?.marca || ''} ${moto?.modelo || ''}`.trim();
       const txt = textoParaRedes({
         moto: motoTxt, empresa: empresa?.nombre, escenas: escenasVivas, whatsapp: p.opciones.whatsapp ?? empresa?.telefono,
-        direccion: p.opciones.mostrar_direccion ? p.opciones.direccion : '', conPrecio: p.opciones.precios,
+        direccion: p.opciones.mostrar_direccion ? (p.opciones.direccion ?? empresa?.direccion ?? '') : '', conPrecio: p.opciones.precios,
       });
       onMandarAPublicar({
         producto: { ...prod, existencia: Number(stock || 0) },
@@ -511,10 +512,13 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
             <label className="text-xs">WhatsApp en el cierre<input className="h-7 w-full rounded border px-2 text-xs" value={p.opciones.whatsapp ?? empresa?.telefono ?? ''} onChange={(e) => opcion('whatsapp', e.target.value)} placeholder="vacío = no sale" /></label>
             <label className="text-xs">
               <span className="flex items-center gap-1"><input type="checkbox" checked={!!p.opciones.mostrar_direccion} onChange={(e) => opcion('mostrar_direccion', e.target.checked)} />Dirección</span>
-              <input className="h-7 w-full rounded border px-2 text-xs" value={p.opciones.direccion || ''} onChange={(e) => opcion('direccion', e.target.value)} placeholder={empresa?.direccion || 'la de la empresa'} disabled={!p.opciones.mostrar_direccion} />
+              {/* Ya viene escrita la de la empresa: solo se toca para cambiarla. */}
+              <input className="h-7 w-full rounded border px-2 text-xs disabled:bg-slate-50 disabled:text-slate-400" value={p.opciones.direccion ?? empresa?.direccion ?? ''} onChange={(e) => opcion('direccion', e.target.value)} placeholder="escribe la dirección" disabled={!p.opciones.mostrar_direccion} />
             </label>
-            <label className="text-xs">Llamada a la acción (2 renglones)
-              <textarea rows={2} className="w-full rounded border px-2 text-xs" value={p.opciones.cta || ''} onChange={(e) => opcion('cta', e.target.value)} placeholder={'¡Escríbenos y pide\nel tuyo!'} />
+            <label className="text-xs">
+              <span className="flex items-center gap-1"><input type="checkbox" checked={p.opciones.mostrar_cta !== false} onChange={(e) => opcion('mostrar_cta', e.target.checked)} />Llamada a la acción (2 renglones)</span>
+              {/* Ya viene escrita: solo se toca para cambiarla. Sin marcar, el cierre lleva solo el nombre de la empresa. */}
+              <textarea rows={2} className="w-full rounded border px-2 text-xs disabled:bg-slate-50 disabled:text-slate-400" value={p.opciones.cta ?? CTA_PREDETERMINADA} onChange={(e) => opcion('cta', e.target.value)} placeholder="2 renglones" disabled={p.opciones.mostrar_cta === false} />
             </label>
           </div>
         </div>
@@ -557,7 +561,7 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
               moto={{ marca: moto?.marca, modelo: moto?.modelo, foto: foto.url, ancho: foto.ancho, alto: foto.alto }}
               escenas={escenasVivas} guion={p.guion} ajustes={p.ajustes} onAjustes={(a) => cambiar({ ajustes: a })}
               alineacion={vozVale ? narracion.alineacion : null} audioUrl={vozVale ? narracion.audio_url : null}
-              opciones={p.opciones} empresa={{ nombre: empresa?.nombre, logo: p.opciones.logo === false ? null : empresa?.logo_url, whatsapp: p.opciones.whatsapp ?? empresa?.telefono }} />
+              opciones={p.opciones} empresa={{ nombre: empresa?.nombre, logo: p.opciones.logo === false ? null : empresa?.logo_url, whatsapp: p.opciones.whatsapp ?? empresa?.telefono, direccion: p.opciones.mostrar_direccion ? (p.opciones.direccion ?? empresa?.direccion ?? '') : '' }} />
           ) : <p className="py-8 text-center text-xs text-slate-400">Elige moto, piezas y guion para verla.</p>}
 
           {trabajando && (
