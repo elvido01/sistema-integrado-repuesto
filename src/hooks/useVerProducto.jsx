@@ -14,7 +14,6 @@
 // ============================================================
 
 import React, { useCallback, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
 import ProductFormModal from '@/components/products/ProductFormModal';
@@ -162,11 +161,7 @@ export default function useVerProducto({ origen = 'Orden de Compra', onSaved } =
     }
   }, [producto, origen, onSaved, cerrar, toast]);
 
-  // Al final de <body>: así queda ENCIMA de cualquier ventana Radix abierta
-  // (Buscar producto) en vez de quedar debajo de su capa.
-  const modal = abierto
-    ? createPortal(<ProductFormModal isOpen={abierto} onClose={cerrar} onSave={guardar} product={producto} />, document.body)
-    : null;
+  const modal = <ProductFormModal isOpen={abierto} onClose={cerrar} onSave={guardar} product={producto} />;
 
   // ocupado: también mientras carga, para que quien la abrió no reaccione
   // al teclado en ese medio segundo.

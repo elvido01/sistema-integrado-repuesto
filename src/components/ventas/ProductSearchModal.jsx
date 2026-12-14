@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useContext } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,7 @@ import { sendNotaToSuplidorVirtual } from '@/services/sendToSuplidorVirtual';
 import { loadGruposMap } from '@/lib/equivalentesInfo';
 import EquivalentesHoverCard from '@/components/products/EquivalentesHoverCard';
 import RelacionarEquivalentesDialog from '@/components/products/RelacionarEquivalentesDialog';
-import useVerProducto from '@/hooks/useVerProducto';
+import { PanelContext } from '@/contexts/panelCore';
 
 const PAGE_LIMIT = 20;
 
@@ -68,15 +68,13 @@ const ProductSearchModal = ({
   //  · esVieja    = esta empresa es de SOLO CONSULTA (Morla Vieja, Caminero Viejo…)
   //  · tieneVieja = esta empresa tiene una empresa vieja asociada → puede "traer de ella"
   const esVieja = !!empresa?.solo_consulta;
-  const verProducto = useVerProducto({
-    origen: 'Buscar producto',
-    // Se vuelve a buscar: la fila trae precio/costo/ITBIS calculados por la
-    // base, y lo que se escoja después tiene que salir con lo recién grabado.
-    onSaved: () => fetchProducts(0, true),
-  });
-  // Con la ficha o "relacionar" abiertos encima, este buscador NO escucha el
-  // teclado: un Enter ahí escogería (y metería en la venta) la fila marcada.
-  const ventanaEncima = verProducto.ocupado || !!eqProducto;
+  // "Ver producto" abre la ficha en la pestaña Mercancías (no encima de la
+  // venta: la ficha graba con F10, y Ventas también). Sin paneles (móvil) no
+  // se ofrece.
+  const paneles = useContext(PanelContext);
+  // Con "relacionar" abierto encima, este buscador NO escucha el teclado: un
+  // Enter ahí escogería (y metería en la venta) la fila marcada.
+  const ventanaEncima = !!eqProducto;
   const tieneVieja = !!empresa?.empresa_vieja_tenant_id;
   const [buscarEnVieja, setBuscarEnVieja] = useState(false);
   // (10/11/2026) Vender del catálogo de otra empresa del grupo (Caminero
@@ -553,13 +551,8 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
 
   return (
     <>
-    {/* Con la ficha (que no es Radix) encima, este diálogo deja de ser modal:
-        si no, le quitaría el foco y los clics, y un clic en ella lo cerraría. */}
-    <Dialog open={isOpen} onOpenChange={onClose} modal={!verProducto.ocupado}>
-      <DialogContent
-        onInteractOutside={(e) => { if (ventanaEncima) e.preventDefault(); }}
-        onEscapeKeyDown={(e) => { if (verProducto.ocupado) e.preventDefault(); }}
-        className={`${movil ? 'max-w-none w-screen h-[100dvh] rounded-none border-0' : 'max-w-6xl h-[90vh] border-2'} flex flex-col p-0 gap-0 overflow-hidden bg-gray-50/30 border-morla-gold shadow-2xl [&>button[class*='absolute']]:hidden`}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className={`${movil ? 'max-w-none w-screen h-[100dvh] rounded-none border-0' : 'max-w-6xl h-[90vh] border-2'} flex flex-col p-0 gap-0 overflow-hidden bg-gray-50/30 border-morla-gold shadow-2xl [&>button[class*='absolute']]:hidden`}>
         {/* Custom Header matching "información de la mercancía" */}
         <div className="bg-blue-300 border-b border-blue-400 px-4 py-2 flex items-center justify-between flex-shrink-0">
           <h2 className="text-md font-bold text-blue-900 uppercase tracking-wider">Buscar Producto</h2>
@@ -839,13 +832,19 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
                           <ContextMenuContent className="w-64" style={{ zIndex: 10000 }}>
                             {esAdmin && !esVieja && !product._vieja && (
                               <>
-                                <ContextMenuItem
-                                  className="font-semibold text-slate-800 cursor-pointer flex items-center gap-2 py-2"
-                                  onSelect={() => verProducto.abrir({ producto_id: product.id, codigo: product.codigo })}
-                                >
-                                  <Eye className="w-4 h-4 text-blue-600" />
-                                  Ver producto
-                                </ContextMenuItem>
+                                {paneles?.openPanel && (
+                                  <ContextMenuItem
+                                    className="font-semibold text-slate-800 cursor-pointer flex items-center gap-2 py-2"
+                                    title="Abre la ficha en la pestaña Mercancías"
+                                    onSelect={() => {
+                                      onClose();
+                                      paneles.openPanel('mercancias', { productCode: product.codigo, productId: product.id, openedAt: Date.now() });
+                                    }}
+                                  >
+                                    <Eye className="w-4 h-4 text-blue-600" />
+                                    Ver producto
+                                  </ContextMenuItem>
+                                )}
                                 <ContextMenuItem
                                   className="font-semibold text-slate-800 cursor-pointer flex items-center gap-2 py-2 border-b border-slate-100"
                                   title="Agrupa este producto con un equivalente de otra marca: la Orden Automática los tratará como el mismo stock"
@@ -956,7 +955,6 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
       </DialogContent>
     </Dialog>
 
-    {verProducto.modal}
     {eqProducto && (
       <RelacionarEquivalentesDialog
         productoA={{ producto_id: eqProducto.id, codigo: eqProducto.codigo, descripcion: eqProducto.descripcion }}

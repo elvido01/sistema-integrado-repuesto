@@ -139,6 +139,9 @@ const ProductsPage = ({ extraData }) => {
   const filtersRef = useRef(filters);
   const paginationRef = useRef(pagination);
   const lastRoutedSearchRef = useRef('');
+  // (14/12/2026) Ver producto desde Buscar producto: llega con productId y,
+  // cuando la búsqueda por código lo trae, se abre su ficha.
+  const fichaPendienteRef = useRef(null);
   // (20/11/2026) En ventanas angostas el encabezado crece (el título se parte,
   // los botones bajan) y tapaba la barra de filtros, que estaba pegada a 88 px
   // fijos. Ahora se pega justo debajo del encabezado, mida lo que mida.
@@ -164,6 +167,7 @@ const ProductsPage = ({ extraData }) => {
     if (!productCode || routeKey === lastRoutedSearchRef.current) return;
 
     lastRoutedSearchRef.current = routeKey;
+    fichaPendienteRef.current = extraData?.productId || null;
     setSelectedProduct(null);
     setFilters({ marca: '', modelo: '', tipo: '' });
     setPagination((prev) => ({ ...prev, page: 1 }));
@@ -598,6 +602,16 @@ const ProductsPage = ({ extraData }) => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const id = fichaPendienteRef.current;
+    if (!id || loading) return;
+    const encontrado = products.find((p) => String(p.id) === String(id));
+    if (!encontrado) return;
+    fichaPendienteRef.current = null;
+    handleOpenFormModal(encontrado);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products, loading]);
 
   const handleOpenChangeCodeModal = (product) => {
     setSelectedProduct(product);
