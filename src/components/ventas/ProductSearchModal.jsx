@@ -37,9 +37,9 @@ const ProductSearchModal = ({
 }) => {
   const { toast } = useToast();
   const { tenantId, user, empresa, profile, isSuperAdmin } = useAuth();
-  // "Ver producto" y "Relacionar equivalentes" en el clic derecho: SOLO
-  // administradores (lo mismo que en Orden de Compra; el vendedor no edita
-  // fichas ni grupos desde la venta).
+  // "Ver producto" y "Relacionar equivalentes" en el clic derecho (los mismos
+  // de Orden de Compra), aquí SOLO para administradores: el vendedor no edita
+  // fichas ni grupos desde la venta.
   const esAdmin = isSuperAdmin || ['admin', 'owner'].includes(profile?.role);
   const [eqProducto, setEqProducto] = useState(null);
   // Dealers y financieras manejan códigos largos (chasis/VIN) que deben verse
@@ -70,17 +70,13 @@ const ProductSearchModal = ({
   const esVieja = !!empresa?.solo_consulta;
   const verProducto = useVerProducto({
     origen: 'Buscar producto',
-    onSaved: (saved, stockNuevo) => {
-      setProducts((prev) => prev.map((p) => (
-        p.id === saved.id
-          ? { ...p, descripcion: saved.descripcion, existencia: stockNuevo ?? p.existencia }
-          : p
-      )));
-    },
+    // Se vuelve a buscar: la fila trae precio/costo/ITBIS calculados por la
+    // base, y lo que se escoja después tiene que salir con lo recién grabado.
+    onSaved: () => fetchProducts(0, true),
   });
   // Con la ficha o "relacionar" abiertos encima, este buscador NO escucha el
   // teclado: un Enter ahí escogería (y metería en la venta) la fila marcada.
-  const ventanaEncima = verProducto.abierto || !!eqProducto;
+  const ventanaEncima = verProducto.ocupado || !!eqProducto;
   const tieneVieja = !!empresa?.empresa_vieja_tenant_id;
   const [buscarEnVieja, setBuscarEnVieja] = useState(false);
   // (10/11/2026) Vender del catálogo de otra empresa del grupo (Caminero
@@ -557,8 +553,13 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
 
   return (
     <>
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className={`${movil ? 'max-w-none w-screen h-[100dvh] rounded-none border-0' : 'max-w-6xl h-[90vh] border-2'} flex flex-col p-0 gap-0 overflow-hidden bg-gray-50/30 border-morla-gold shadow-2xl [&>button[class*='absolute']]:hidden`}>
+    {/* Con la ficha (que no es Radix) encima, este diálogo deja de ser modal:
+        si no, le quitaría el foco y los clics, y un clic en ella lo cerraría. */}
+    <Dialog open={isOpen} onOpenChange={onClose} modal={!verProducto.ocupado}>
+      <DialogContent
+        onInteractOutside={(e) => { if (ventanaEncima) e.preventDefault(); }}
+        onEscapeKeyDown={(e) => { if (verProducto.ocupado) e.preventDefault(); }}
+        className={`${movil ? 'max-w-none w-screen h-[100dvh] rounded-none border-0' : 'max-w-6xl h-[90vh] border-2'} flex flex-col p-0 gap-0 overflow-hidden bg-gray-50/30 border-morla-gold shadow-2xl [&>button[class*='absolute']]:hidden`}>
         {/* Custom Header matching "información de la mercancía" */}
         <div className="bg-blue-300 border-b border-blue-400 px-4 py-2 flex items-center justify-between flex-shrink-0">
           <h2 className="text-md font-bold text-blue-900 uppercase tracking-wider">Buscar Producto</h2>
@@ -962,6 +963,12 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
         etiquetaA="el de la búsqueda"
         origen="Buscar producto"
         onClose={() => setEqProducto(null)}
+        onDone={() => {
+          // Que el 🔗 de la fila se vea ya: se vuelven a consultar los grupos.
+          gruposConsultadosRef.current = new Set();
+          setGruposMap({});
+          setProducts((prev) => [...prev]);
+        }}
       />
     )}
     </>

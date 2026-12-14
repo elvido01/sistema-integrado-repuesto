@@ -14,6 +14,7 @@
 // ============================================================
 
 import React, { useCallback, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
 import ProductFormModal from '@/components/products/ProductFormModal';
@@ -23,12 +24,16 @@ export default function useVerProducto({ origen = 'Orden de Compra', onSaved } =
   const { toast } = useToast();
   const [abierto, setAbierto] = useState(false);
   const [producto, setProducto] = useState(null);
+  const [cargando, setCargando] = useState(false);
 
   const cerrar = useCallback(() => { setAbierto(false); setProducto(null); }, []);
 
   const abrir = useCallback(async (item) => {
+    setCargando(true);
     try {
-      let productId = item?.producto_id || item?.id;
+      // Solo producto_id: en Orden de Compra item.id es el id de la LÍNEA,
+      // no del producto; sin producto_id se busca por código.
+      let productId = item?.producto_id;
       if (!productId && item?.codigo) {
         const { data: byCode } = await supabase
           .from('productos').select('id').eq('codigo', item.codigo).limit(1).maybeSingle(); // revisado: el código es único por empresa (RLS)
@@ -56,6 +61,8 @@ export default function useVerProducto({ origen = 'Orden de Compra', onSaved } =
       setAbierto(true);
     } catch (err) {
       toast({ variant: 'destructive', title: 'No se pudo abrir la mercancía', description: err.message });
+    } finally {
+      setCargando(false);
     }
   }, [toast]);
 
@@ -155,9 +162,13 @@ export default function useVerProducto({ origen = 'Orden de Compra', onSaved } =
     }
   }, [producto, origen, onSaved, cerrar, toast]);
 
-  const modal = abierto ? (
-    <ProductFormModal isOpen={abierto} onClose={cerrar} onSave={guardar} product={producto} />
-  ) : null;
+  // Al final de <body>: así queda ENCIMA de cualquier ventana Radix abierta
+  // (Buscar producto) en vez de quedar debajo de su capa.
+  const modal = abierto
+    ? createPortal(<ProductFormModal isOpen={abierto} onClose={cerrar} onSave={guardar} product={producto} />, document.body)
+    : null;
 
-  return { abrir, cerrar, abierto, modal };
+  // ocupado: también mientras carga, para que quien la abrió no reaccione
+  // al teclado en ese medio segundo.
+  return { abrir, cerrar, abierto, ocupado: abierto || cargando, modal };
 }

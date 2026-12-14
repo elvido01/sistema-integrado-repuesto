@@ -56,6 +56,10 @@ const initialFormData = {
 
 import NaturalezaProducto from '@/components/products/form/NaturalezaProducto';
 
+// Fichas abiertas, la última es la de arriba (una ficha puede abrir un
+// buscador y desde ahí otra ficha): solo la de arriba atiende F10/Esc.
+const PILA_FICHAS = [];
+
 const ProductFormModal = ({ isOpen, onClose, onSave, product }) => {
   const { toast } = useToast();
   const { tenantId, empresa } = useAuth();
@@ -435,12 +439,25 @@ const ProductFormModal = ({ isOpen, onClose, onSave, product }) => {
   useEffect(() => { handleSubmitRef.current = handleSubmit; }, [handleSubmit]);
   useEffect(() => { handleCloseRef.current = handleClose; }, [handleClose]);
 
+  // (14/12/2026) F10/Ctrl+S/Esc se atienden en CAPTURA y no siguen: la ficha
+  // se abre encima de Ventas, Compras, Entradas... que también graban con F10
+  // escuchando en window; antes el F10 de la ficha grababa además la factura
+  // de abajo. Solo actúa la ficha de ARRIBA (pila) y solo si la tecla viene de
+  // ella (o del body): si encima hay otra ventana (un buscador), es de esa.
+  const panelRef = useRef(null);
+  const idFichaRef = useRef(Symbol('ficha'));
   const handleKeyDown = useCallback((e) => {
+    if (PILA_FICHAS[PILA_FICHAS.length - 1] !== idFichaRef.current) return;
+    const t = e.target;
+    const deLaFicha = panelRef.current?.contains(t) || t === document.body || t === document.documentElement;
+    if (!deLaFicha) return;
     if (e.key === 'F10' || (e.ctrlKey && e.key === 's')) {
       e.preventDefault();
+      e.stopPropagation();
       handleSubmitRef.current(e);
     }
     if (e.key === 'Escape') {
+      e.preventDefault();
       e.stopPropagation();
       handleCloseRef.current();
     }
@@ -455,8 +472,20 @@ const ProductFormModal = ({ isOpen, onClose, onSave, product }) => {
 
   useEffect(() => {
     if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-      return () => window.removeEventListener('keydown', handleKeyDown);
+      const id = idFichaRef.current;
+      PILA_FICHAS.push(id);
+      window.addEventListener('keydown', handleKeyDown, true);
+      // Si el foco quedó afuera (en el menú o el buscador que la abrió), se
+      // trae a la ficha: el teclado es de la ventana que se ve arriba.
+      const t = setTimeout(() => {
+        if (panelRef.current && !panelRef.current.contains(document.activeElement)) panelRef.current.focus();
+      }, 50);
+      return () => {
+        clearTimeout(t);
+        window.removeEventListener('keydown', handleKeyDown, true);
+        const i = PILA_FICHAS.lastIndexOf(id);
+        if (i >= 0) PILA_FICHAS.splice(i, 1);
+      };
     }
   }, [isOpen, handleKeyDown]);
 
@@ -475,6 +504,8 @@ const ProductFormModal = ({ isOpen, onClose, onSave, product }) => {
           }}
         >
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             key="modal-panel"
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
