@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Loader2, Search, X, Package, PackageX, ArrowRightLeft } from 'lucide-react';
+import { Loader2, Search, X, Package, PackageX, ArrowRightLeft, Eye, Link2 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -16,6 +16,8 @@ import { sendProductToOrdenCompra } from '@/services/sendToOrdenCompra';
 import { sendNotaToSuplidorVirtual } from '@/services/sendToSuplidorVirtual';
 import { loadGruposMap } from '@/lib/equivalentesInfo';
 import EquivalentesHoverCard from '@/components/products/EquivalentesHoverCard';
+import RelacionarEquivalentesDialog from '@/components/products/RelacionarEquivalentesDialog';
+import useVerProducto from '@/hooks/useVerProducto';
 
 const PAGE_LIMIT = 20;
 
@@ -34,7 +36,12 @@ const ProductSearchModal = ({
   movil = false, // (11/11/2026) teléfono: pantalla completa y un toque escoge
 }) => {
   const { toast } = useToast();
-  const { tenantId, user, empresa } = useAuth();
+  const { tenantId, user, empresa, profile, isSuperAdmin } = useAuth();
+  // "Ver producto" y "Relacionar equivalentes" en el clic derecho: SOLO
+  // administradores (lo mismo que en Orden de Compra; el vendedor no edita
+  // fichas ni grupos desde la venta).
+  const esAdmin = isSuperAdmin || ['admin', 'owner'].includes(profile?.role);
+  const [eqProducto, setEqProducto] = useState(null);
   // Dealers y financieras manejan códigos largos (chasis/VIN) que deben verse
   // completos; repuestos usa códigos cortos en columna angosta.
   const codigosLargos = empresa?.tipo_negocio === 'dealer' || empresa?.tipo_negocio === 'financiera';
@@ -61,6 +68,19 @@ const ProductSearchModal = ({
   //  · esVieja    = esta empresa es de SOLO CONSULTA (Morla Vieja, Caminero Viejo…)
   //  · tieneVieja = esta empresa tiene una empresa vieja asociada → puede "traer de ella"
   const esVieja = !!empresa?.solo_consulta;
+  const verProducto = useVerProducto({
+    origen: 'Buscar producto',
+    onSaved: (saved, stockNuevo) => {
+      setProducts((prev) => prev.map((p) => (
+        p.id === saved.id
+          ? { ...p, descripcion: saved.descripcion, existencia: stockNuevo ?? p.existencia }
+          : p
+      )));
+    },
+  });
+  // Con la ficha o "relacionar" abiertos encima, este buscador NO escucha el
+  // teclado: un Enter ahí escogería (y metería en la venta) la fila marcada.
+  const ventanaEncima = verProducto.abierto || !!eqProducto;
   const tieneVieja = !!empresa?.empresa_vieja_tenant_id;
   const [buscarEnVieja, setBuscarEnVieja] = useState(false);
   // (10/11/2026) Vender del catálogo de otra empresa del grupo (Caminero
@@ -396,7 +416,7 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
 
   // Keyboard navigation listener
   useEffect(() => {
-    if (!isOpen || products.length === 0) return;
+    if (!isOpen || products.length === 0 || ventanaEncima) return;
 
     const handleGlobalKeyDown = (e) => {
       if (e.key === 'ArrowDown') {
@@ -433,7 +453,7 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
 
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, [isOpen, products, selectedIndex, onSelectProduct, onClose]);
+  }, [isOpen, products, selectedIndex, onSelectProduct, onClose, ventanaEncima]);
 
   // Initial fetch on open
   useEffect(() => {
@@ -536,6 +556,7 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
 
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className={`${movil ? 'max-w-none w-screen h-[100dvh] rounded-none border-0' : 'max-w-6xl h-[90vh] border-2'} flex flex-col p-0 gap-0 overflow-hidden bg-gray-50/30 border-morla-gold shadow-2xl [&>button[class*='absolute']]:hidden`}>
         {/* Custom Header matching "información de la mercancía" */}
@@ -815,6 +836,25 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
                             </TableRow>
                           </ContextMenuTrigger>
                           <ContextMenuContent className="w-64" style={{ zIndex: 10000 }}>
+                            {esAdmin && !esVieja && !product._vieja && (
+                              <>
+                                <ContextMenuItem
+                                  className="font-semibold text-slate-800 cursor-pointer flex items-center gap-2 py-2"
+                                  onSelect={() => verProducto.abrir({ producto_id: product.id, codigo: product.codigo })}
+                                >
+                                  <Eye className="w-4 h-4 text-blue-600" />
+                                  Ver producto
+                                </ContextMenuItem>
+                                <ContextMenuItem
+                                  className="font-semibold text-slate-800 cursor-pointer flex items-center gap-2 py-2 border-b border-slate-100"
+                                  title="Agrupa este producto con un equivalente de otra marca: la Orden Automática los tratará como el mismo stock"
+                                  onSelect={() => setEqProducto(product)}
+                                >
+                                  <Link2 className="w-4 h-4 text-purple-600" />
+                                  Relacionar equivalentes
+                                </ContextMenuItem>
+                              </>
+                            )}
                             {esVieja && (
                               <ContextMenuItem
                                 className="font-bold text-emerald-700 cursor-pointer flex items-center gap-2 py-2"
@@ -914,6 +954,17 @@ Al grabar la factura se pasan de ${origen} a esta empresa y salen con el comprob
         </div>
       </DialogContent>
     </Dialog>
+
+    {verProducto.modal}
+    {eqProducto && (
+      <RelacionarEquivalentesDialog
+        productoA={{ producto_id: eqProducto.id, codigo: eqProducto.codigo, descripcion: eqProducto.descripcion }}
+        etiquetaA="el de la búsqueda"
+        origen="Buscar producto"
+        onClose={() => setEqProducto(null)}
+      />
+    )}
+    </>
   );
 };
 

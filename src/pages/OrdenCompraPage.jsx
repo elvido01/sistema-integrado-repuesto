@@ -28,7 +28,8 @@ import SuplidorSearchModal from '@/components/compras/SuplidorSearchModal';
 // import AgenteCambioSuplidor from '@/components/compras/AgenteCambioSuplidor'; // desactivado temporalmente
 import SuplidorVirtualMenu from '@/components/compras/SuplidorVirtualMenu';
 import SugerenciasSuplidorVirtual from '@/components/compras/SugerenciasSuplidorVirtual';
-import ProductFormModal from '@/components/products/ProductFormModal';
+import RelacionarEquivalentesDialog from '@/components/products/RelacionarEquivalentesDialog';
+import useVerProducto from '@/hooks/useVerProducto';
 import { getPresupuestoCompras, analizarOrdenActual, asesorCompras } from '@/services/comprasInteligentesService';
 import { generarImagenesPedido, compartirImagenes } from '@/lib/pedidoImagen';
 
@@ -172,8 +173,6 @@ const OrdenCompraPage = () => {
   // Menú contextual "Suplidor Virtual" (clic derecho en línea de detalle)
   const [supVirtMenu, setSupVirtMenu] = useState(null);
   // "Ver producto" (clic derecho): abre Información de la Mercancía
-  const [prodModalOpen, setProdModalOpen] = useState(false);
-  const [prodEditando, setProdEditando] = useState(null);
   // Calibración de lead time del suplidor (entrega/ciclo reales del historial)
   const [leadInfo, setLeadInfo] = useState(null);
   useEffect(() => {
@@ -238,9 +237,7 @@ const OrdenCompraPage = () => {
   const [equivalentesMap, setEquivalentesMap] = useState({});  // { producto_id: [{...}, ...] }
   const [eqRefresh, setEqRefresh] = useState(0); // fuerza recarga tras relacionar
   // Fase 4: "Relacionar equivalentes" desde el clic derecho
-  const [eqLink, setEqLink] = useState(null);        // { detalle, otro, preferido: 'A'|'B' }
-  const [eqSearchOpen, setEqSearchOpen] = useState(false);
-  const [eqSaving, setEqSaving] = useState(false);
+  const [eqLink, setEqLink] = useState(null);        // { detalle } → RelacionarEquivalentesDialog
 
   // Detectar pares de productos equivalentes EN LA MISMA ORDEN
   // (potencial duplicacion de stock)
@@ -303,62 +300,6 @@ const OrdenCompraPage = () => {
     return () => { cancel = true; };
   }, [detalles.map(d => d.producto_id).filter(Boolean).sort().join(','), eqRefresh]);
 
-  // Fase 4: vincular el producto de la línea (A) con otro producto (B) como
-  // equivalentes. Reglas: si uno ya tiene grupo, el otro entra de sustituto;
-  // si ninguno tiene, se crea el grupo con el preferido elegido.
-  const guardarRelacionEq = async () => {
-    const A = eqLink?.detalle; const B = eqLink?.otro;
-    if (!A?.producto_id || !B?.id) return;
-    if (A.producto_id === B.id) {
-      toast({ variant: 'destructive', title: 'Es el mismo producto' });
-      return;
-    }
-    setEqSaving(true);
-    try {
-      const { data: mA } = await supabase.from('producto_grupo_miembros').select('grupo_id').eq('producto_id', A.producto_id).maybeSingle();
-      const { data: mB } = await supabase.from('producto_grupo_miembros').select('grupo_id').eq('producto_id', B.id).maybeSingle();
-
-      if (mA?.grupo_id && mB?.grupo_id) {
-        if (mA.grupo_id === mB.grupo_id) {
-          toast({ title: 'Ya están relacionados', description: 'Ambos productos pertenecen al mismo grupo.' });
-        } else {
-          toast({ variant: 'destructive', title: 'Grupos distintos', description: 'Cada producto ya está en un grupo diferente. Fusiónalos desde el módulo de grupos de equivalentes.' });
-        }
-        return;
-      }
-
-      if (mA?.grupo_id || mB?.grupo_id) {
-        // Uno ya tiene grupo: el otro entra como sustituto (se respeta el preferido existente)
-        const grupoId = mA?.grupo_id || mB.grupo_id;
-        const nuevoId = mA?.grupo_id ? B.id : A.producto_id;
-        const { error } = await supabase.from('producto_grupo_miembros').insert({ producto_id: nuevoId, grupo_id: grupoId, prioridad: 2 });
-        if (error) throw error;
-        toast({ title: '🔗 Relacionados', description: 'Se agregó al grupo existente como sustituto (el preferido actual se mantiene).' });
-      } else {
-        // Ninguno tiene grupo: crear uno nuevo con el preferido elegido
-        const nombre = `EQ ${A.codigo || ''} + ${B.codigo || ''}`.trim().slice(0, 60);
-        const { data: grupo, error: gErr } = await supabase
-          .from('producto_grupos')
-          .insert({ tenant_id: tenantId, nombre, descripcion: `Creado desde Orden de Compra (${A.descripcion || ''})`.slice(0, 200) })
-          .select('id')
-          .single();
-        if (gErr) throw gErr;
-        const pref = eqLink.preferido || 'A';
-        const { error: mErr } = await supabase.from('producto_grupo_miembros').insert([
-          { producto_id: A.producto_id, grupo_id: grupo.id, prioridad: pref === 'A' ? 1 : 2 },
-          { producto_id: B.id, grupo_id: grupo.id, prioridad: pref === 'B' ? 1 : 2 },
-        ]);
-        if (mErr) throw mErr;
-        toast({ title: '🔗 Grupo de equivalentes creado', description: `${A.codigo} y ${B.codigo} ahora cuentan como el mismo stock en la Orden Automática.` });
-      }
-      setEqLink(null);
-      setEqRefresh(v => v + 1);
-    } catch (err) {
-      toast({ variant: 'destructive', title: 'No se pudo relacionar', description: err.message });
-    } finally {
-      setEqSaving(false);
-    }
-  };
 
   // Nuevo Producto Rapido (sin salir de la OC)
   const [quickProdModalOpen, setQuickProdModalOpen] = useState(false);
@@ -1610,141 +1551,19 @@ const OrdenCompraPage = () => {
   // ── "Ver producto" desde el clic derecho: Información de la Mercancía ──
   // Mismo patrón probado de EtiquetasMasivasPage (carga completa + guardado
   // con presentaciones + ajuste real de existencia Entrada/Salida).
-  const abrirProductoDesdeOrden = async (detalle) => {
-    try {
-      let productId = detalle.producto_id;
-      if (!productId && detalle.codigo) {
-        const { data: byCode } = await supabase
-          .from('productos').select('id').eq('codigo', detalle.codigo).limit(1).maybeSingle();
-        productId = byCode?.id;
-      }
-      if (!productId) {
-        toast({ variant: 'destructive', title: 'Producto no encontrado', description: `No existe una mercancía con el código ${detalle.codigo}.` });
-        return;
-      }
-      const { data, error } = await supabase
-        .from('productos')
-        .select('*, presentaciones(*), tipo:tipos_producto(id, nombre), marca:marcas(id, nombre), modelo:modelos(id, nombre), suplidor:proveedores(id, nombre)')
-        .eq('id', productId)
-        .single();
-      if (error) throw error;
-      const { data: stockData } = await supabase.rpc('get_stock_actual', { producto_uuid: productId });
-      setProdEditando({
-        ...data,
-        tipo_id: data.tipo?.id?.toString() || data.tipo_id?.toString() || '',
-        marca_id: data.marca?.id?.toString() || data.marca_id?.toString() || '',
-        modelos_ids: data.modelos_ids || (data.modelo_id ? [data.modelo_id] : []),
-        suplidor_id: data.suplidor?.id?.toString() || data.suplidor_id?.toString() || '',
-        existencia: stockData || 0,
-      });
-      setProdModalOpen(true);
-    } catch (err) {
-      toast({ variant: 'destructive', title: 'No se pudo abrir la mercancía', description: err.message });
-    }
-  };
-
-  const handleSaveProductoOrden = async (productData, presentations) => {
-    try {
-      const parseNumeric = (v) => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
-      const { existencia, ...productDataWithoutStock } = productData;
-      const productPayload = {
-        ...productDataWithoutStock,
-        costo: parseNumeric(productData.costo),
-        precio: parseNumeric(productData.precio),
-        itbis_pct: parseNumeric(productData.itbis_pct),
-        min_stock: parseNumeric(productData.min_stock),
-        max_stock: parseNumeric(productData.max_stock),
-        garantia_meses: parseInt(productData.garantia_meses, 10) || 0,
-      };
-      const { id, ...updateData } = productPayload;
-      const { data: savedProduct, error } = await supabase
-        .from('productos').update(updateData).eq('id', id).select().single();
-      if (error) throw error;
-
-      // Presentaciones: mismo patrón keep/delete que ProductsPage
-      const keepIds = (presentations || [])
-        .map(p => p.id)
-        .filter(pid => pid && !pid.toString().startsWith('new-'));
-      let deleteQuery = supabase.from('presentaciones').delete().eq('producto_id', savedProduct.id);
-      if (keepIds.length > 0) deleteQuery = deleteQuery.not('id', 'in', `(${keepIds.join(',')})`);
-      await deleteQuery;
-      if (presentations && presentations.length > 0) {
-        const presentationsToUpsert = presentations.map((p) => {
-          const { id: pid, ...rest } = p;
-          const payload = {
-            ...rest,
-            producto_id: savedProduct.id,
-            cantidad: parseNumeric(p.cantidad),
-            costo: parseNumeric(p.costo),
-            margen_pct: parseNumeric(p.margen_pct),
-            precio1: parseNumeric(p.precio1),
-            descuento_pct: parseNumeric(p.descuento_pct),
-            precio_final: parseNumeric(p.precio_final),
-          };
-          if (pid && !pid.toString().startsWith('new-')) payload.id = pid;
-          return payload;
-        });
-        const { error: presError } = await supabase.from('presentaciones').upsert(presentationsToUpsert);
-        if (presError) throw presError;
-      }
-
-      // Ajuste de existencia: Entrada/Salida real (trazable)
-      const currentExistencia = prodEditando?.existencia || 0;
-      const diff = parseFloat(existencia || 0) - parseFloat(currentExistencia);
-      if (Math.abs(diff) > 0.001) {
-        const { data: alms } = await supabase.from('almacenes').select('id').limit(1);
-        const almacenId = alms?.[0]?.id;
-        if (!almacenId) {
-          toast({ variant: 'destructive', title: 'Falta el Almacén Principal', description: 'Se guardó la mercancía, pero el ajuste de existencia no se generó (no hay almacén).' });
-        } else {
-          const mainPresentation = (presentations || []).find(p => p.afecta_ft) || (presentations || [])[0];
-          const unitToUse = mainPresentation ? mainPresentation.tipo : 'UND - Unidad';
-          const rpcName = diff > 0 ? 'crear_entrada_inventario' : 'crear_salida_inventario';
-          const numRpc = diff > 0 ? 'get_next_entrada_numero' : 'get_next_salida_numero';
-          const absDiff = Math.abs(diff);
-          const { data: numData } = await supabase.rpc(numRpc);
-          const { error: ajusteError } = await supabase.rpc(rpcName, {
-            [diff > 0 ? 'p_entrada_data' : 'p_salida_data']: {
-              numero: numData,
-              fecha: formatDateForSupabase(getCurrentDateInTimeZone()),
-              referencia: 'AJUSTE DESDE ORDEN DE COMPRA',
-              concepto: diff > 0 ? 'AJUSTE DE INVENTARIO' : 'AJUSTE DE SALIDA',
-              almacen_id: almacenId,
-              notas: `Ajuste desde Orden de Compra, producto ${savedProduct.codigo}`,
-              total_costo: (absDiff * savedProduct.costo) || 0,
-            },
-            p_detalles_data: [{
-              producto_id: savedProduct.id,
-              codigo: savedProduct.codigo,
-              descripcion: savedProduct.descripcion,
-              cantidad: absDiff,
-              unidad: unitToUse,
-              costo_unitario: savedProduct.costo || 0,
-              importe: (absDiff * savedProduct.costo) || 0,
-            }],
-            p_tipo_movimiento: 'AJUSTE',
-          });
-          if (ajusteError) toast({ variant: 'destructive', title: 'Advertencia', description: 'Se guardó la mercancía pero falló el ajuste de existencia.' });
-          else toast({ title: 'Ajuste automático', description: `${diff > 0 ? 'Entrada' : 'Salida'} ${numData} por ${diff > 0 ? '+' : '-'}${absDiff} uds.` });
-        }
-      } else {
-        toast({ title: 'Producto actualizado', description: 'Los cambios se guardaron correctamente.' });
-      }
-
-      // Refrescar la línea de la orden con existencia/descripcion nuevas
-      const { data: stockNuevo } = await supabase.rpc('get_stock_actual', { producto_uuid: savedProduct.id });
+  // "Ver producto" (clic derecho): ficha de la mercancía; al guardar se
+  // refresca la línea de la orden. Lógica compartida en useVerProducto.
+  const verProducto = useVerProducto({
+    origen: 'Orden de Compra',
+    onSaved: (savedProduct, stockNuevo) => {
       setDetalles(prev => prev.map(d => (
         d.producto_id === savedProduct.id
           ? { ...d, descripcion: savedProduct.descripcion, existencia: stockNuevo ?? d.existencia }
           : d
       )));
-
-      setProdModalOpen(false);
-      setProdEditando(null);
-    } catch (err) {
-      toast({ variant: 'destructive', title: 'Error al guardar', description: err.message });
-    }
-  };
+    },
+  });
+  const abrirProductoDesdeOrden = verProducto.abrir;
 
   // Los pendientes del Suplidor Virtual entran como líneas normales de la orden.
   // Van sin producto_id a propósito: son piezas que ni siquiera existen en el
@@ -4095,17 +3914,12 @@ const OrdenCompraPage = () => {
             toast({ variant: 'destructive', title: 'Producto sin ID', description: 'Guarda el producto en mercancías primero.' });
             return;
           }
-          setEqLink({ detalle, otro: null, preferido: 'A' });
+          setEqLink({ detalle });
         }}
       />
 
       {/* Ver/editar la mercancía de una línea (Información de la Mercancía) */}
-      <ProductFormModal
-        isOpen={prodModalOpen}
-        onClose={() => { setProdModalOpen(false); setProdEditando(null); }}
-        onSave={handleSaveProductoOrden}
-        product={prodEditando}
-      />
+      {verProducto.modal}
 
       {/* Suplidor Virtual: notas parecidas a una línea recién grabada */}
       <Dialog open={!!svParecidas} onOpenChange={(open) => { if (!open && !svParecidasGuardando) setSvParecidas(null); }}>
@@ -4174,64 +3988,16 @@ const OrdenCompraPage = () => {
       </Dialog>
 
       {/* Fase 4: Relacionar equivalentes desde la orden */}
-      <Dialog open={!!eqLink} onOpenChange={(open) => { if (!open) setEqLink(null); }}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-purple-700">🔗 Relacionar equivalentes</DialogTitle>
-            <DialogDescription className="text-slate-600 text-xs">
-              Los productos relacionados cuentan como el MISMO stock en la Orden Automática: si uno tiene existencia, no te sugiere comprar el otro.
-            </DialogDescription>
-          </DialogHeader>
-          {eqLink && (
-            <div className="space-y-3 text-sm">
-              <div className="bg-slate-50 border rounded p-2">
-                <p className="text-[10px] uppercase font-bold text-slate-400">Producto A (de la orden)</p>
-                <p className="font-bold text-slate-800">{eqLink.detalle.codigo} — {eqLink.detalle.descripcion}</p>
-              </div>
-              <div className="bg-purple-50 border border-purple-200 rounded p-2">
-                <p className="text-[10px] uppercase font-bold text-purple-500">Producto B (equivalente)</p>
-                {eqLink.otro ? (
-                  <p className="font-bold text-slate-800">{eqLink.otro.codigo} — {eqLink.otro.descripcion}</p>
-                ) : (
-                  <p className="text-slate-400 italic">Sin seleccionar…</p>
-                )}
-                <Button type="button" variant="outline" size="sm" className="mt-1.5" onClick={() => setEqSearchOpen(true)}>
-                  <Search className="w-3.5 h-3.5 mr-1" /> {eqLink.otro ? 'Cambiar producto' : 'Buscar producto (F3)'}
-                </Button>
-              </div>
-              {eqLink.otro && (
-                <div className="space-y-1">
-                  <Label className="text-[11px] uppercase font-bold text-slate-600">¿Cuál es el PREFERIDO del grupo?</Label>
-                  <Select value={eqLink.preferido} onValueChange={(v) => setEqLink(prev => ({ ...prev, preferido: v }))}>
-                    <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="A">⭐ {eqLink.detalle.codigo} (el de la orden)</SelectItem>
-                      <SelectItem value="B">⭐ {eqLink.otro.codigo}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <p className="text-[10px] text-slate-500">El preferido es el que la Orden Automática pide primero; el otro queda de sustituto. Si uno de los dos ya tiene grupo, el nuevo entra como sustituto y el preferido actual se respeta. Cada noche el sistema deja de preferido al que más vende (salvo que lo fijes a mano en Equivalentes).</p>
-                </div>
-              )}
-            </div>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEqLink(null)} disabled={eqSaving}>Cancelar</Button>
-            <Button onClick={guardarRelacionEq} disabled={eqSaving || !eqLink?.otro} className="bg-purple-600 hover:bg-purple-700 text-white">
-              {eqSaving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : '🔗'} Relacionar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {eqLink && (
+        <RelacionarEquivalentesDialog
+          productoA={eqLink.detalle}
+          etiquetaA="el de la orden"
+          origen="Orden de Compra"
+          onClose={() => setEqLink(null)}
+          onDone={() => setEqRefresh(v => v + 1)}
+        />
+      )}
 
-      {/* Buscador para elegir el producto equivalente */}
-      <ProductSearchModal
-        isOpen={eqSearchOpen}
-        onClose={() => setEqSearchOpen(false)}
-        onSelectProduct={(p) => {
-          setEqLink(prev => (prev ? { ...prev, otro: p } : prev));
-          setEqSearchOpen(false);
-        }}
-      />
 
       {/* ════════════════════════════════════════════════════ */}
       {/* Modal PIN supervisor — Compra Inteligente v2 Fase A  */}
