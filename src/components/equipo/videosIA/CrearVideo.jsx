@@ -86,6 +86,12 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
   const [grabando, setGrabando] = useState(null);   // 0..1 mientras se graba el MP4
   const corte = useRef(null);
 
+  // El id del proyecto también en una ref: «Generar video» graba la voz (que guarda
+  // y crea el proyecto) y luego vuelve a guardar dentro de la MISMA llamada; con
+  // p.id del render viejo (null) se creaba un segundo borrador sin voz y la función
+  // respondía «Ese video no tiene voz grabada» (13/12, Stryker).
+  const idRef = useRef(inicial?.id || null);
+  useEffect(() => { if (p.id) idRef.current = p.id; }, [p.id]);
   const cambiar = (parche) => { setP((x) => ({ ...x, ...parche })); setSucio(true); };
   const opcion = (k, v) => cambiar({ opciones: { ...p.opciones, [k]: v } });
 
@@ -248,14 +254,16 @@ export function CrearVideo({ proyecto: inicial, onGuardado, onMandarAPublicar })
       escenas: p.escenas.map(({ zona_id, producto_id, nombre }) => ({ zona_id, producto_id, nombre })),
       guion: p.guion, ajustes: p.ajustes, opciones: p.opciones, voz: vozActual, creditos_estimados: vozVale ? 0 : letras,
     };
-    const r = p.id
-      ? await supabase.from('videos_ia_proyectos').update(fila).eq('id', p.id).select('id,estado,video_url,narracion_id')
+    const yaId = idRef.current || p.id;
+    const r = yaId
+      ? await supabase.from('videos_ia_proyectos').update(fila).eq('id', yaId).select('id,estado,video_url,narracion_id')
       : await supabase.from('videos_ia_proyectos').insert(fila).select('id,estado,video_url,narracion_id');
     if (r.error || !r.data?.length) {
       toast({ variant: 'destructive', title: 'No se guardó', description: r.error?.message || 'sin filas (¿se está armando?)' });
       return null;
     }
     const g = r.data[0];
+    idRef.current = g.id;
     setP((x) => ({ ...x, id: g.id, titulo: fila.titulo }));
     setEstado((e) => ({ ...e, estado: g.estado, video_url: g.video_url, narracion_id: g.narracion_id }));
     setSucio(false);
