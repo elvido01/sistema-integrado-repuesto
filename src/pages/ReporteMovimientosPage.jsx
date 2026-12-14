@@ -62,7 +62,7 @@ const LIMITE_MOVIMIENTOS = 10000;
 const CAMPOS_PRODUCTO = 'id, codigo, descripcion, suplidor_id, chasis, motor, referencia, activo';
 
 // Para .or() de PostgREST: la coma y los paréntesis parten el filtro.
-const limpiarTermino = (texto) => String(texto || '').replace(/[,()%*]/g, ' ').trim();
+const limpiarTermino = (texto) => String(texto || '').replace(/[,()%*"\\]/g, ' ').trim();
 
 // Una moto a veces tiene dos fichas: una con el chasis de código y otra con
 // el número de motor (LC162FMJ...) de código y el chasis en "referencia".
@@ -77,11 +77,15 @@ const esMoto = (p) => Boolean(
   || pareceChasis(p?.codigo) || pareceChasis(p?.referencia)
   || /^MOTOCICLETA\b/i.test(String(p?.descripcion || '').trim())
 );
-const identificadores = (p) => (esMoto(p)
-  ? [p?.codigo, p?.chasis, p?.motor, p?.referencia]
-    .map((v) => String(v || '').trim().toUpperCase())
-    .filter((v) => v.length >= 8)
-  : []);
+// Solo chasis (17 caracteres VIN) y el número de motor: un código de modelo
+// u OEM en referencia lo comparten muchas unidades y juntaría motos distintas.
+const identificadores = (p) => {
+  if (!esMoto(p)) return [];
+  const vins = [p?.codigo, p?.chasis, p?.referencia].filter(pareceChasis);
+  const motor = String(p?.motor || '').trim();
+  return [...new Set([...vins, ...(motor.length >= 8 ? [motor] : [])]
+    .map((v) => String(v).trim().toUpperCase()))];
+};
 
 const MovimientoMercanciasPage = () => {
   const { empresa } = useAuth();
@@ -233,6 +237,8 @@ const MovimientoMercanciasPage = () => {
         } else {
           const porId = new Map([...productos, ...otros].map((p) => [String(p.id), p]));
           historia = (hist || [])
+            .filter((h) => !conSuplidor
+              || String(porId.get(String(h.producto_local))?.suplidor_id) === String(filters.suplidorId))
             .filter((h) => filters.direccion !== 'entrada' || Number(h.cantidad) > 0)
             .filter((h) => filters.direccion !== 'salida' || Number(h.cantidad) < 0)
             .filter((h) => !textoDoc || String(h.referencia_doc || '').toUpperCase().includes(textoDoc.toUpperCase()))
@@ -716,6 +722,7 @@ const ProductSearchSelect = ({
             .from('productos')
             .select(CAMPOS_PRODUCTO)
             .ilike('descripcion', `%${text}%`)
+            .order('activo', { ascending: false })
             .order('codigo', { ascending: true })
             .limit(remaining)
         );
