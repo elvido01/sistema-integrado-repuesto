@@ -1,5 +1,11 @@
 # Examen aislado de Hermes para Repuestos Morla
 
+## Etapa 2.4
+
+Para el control visual guardar en node_modules/bench/fotos.json una lista local de productos activos de Morla con codigo, descripcion, familia y url pública del catálogo. Seleccionar una imagen por familia y revisar los sinónimos en calificarFoto.mjs antes de ejecutar. No incluir imágenes de conversaciones. Usar preparar.mjs --antecedentes --fotos. El paquete temporal incluye únicamente las URL de la muestra visual, sin las fichas de respuesta. El proveedor de visión recibe los bytes de cada archivo y un mensaje sin descripción del producto.
+
+Ejecutar ejecutar.mjs --fotos --piloto, después ejecutar.mjs --fotos y generar el HTML con detalle-fotos.mjs. Los tres grupos son GPT-4o mini directo, GPT-6 Luna y GPT-4o, que es el modelo de visión predeterminado para la configuración anterior. La mediana incluye la lectura del archivo. El indicador verifica únicamente familia y clasificación positiva del objeto. No certifica compatibilidad, SKU, precisión del OCR ni venta. La verificación posterior con hasta tres fotos de referencia y el comportamiento ante mensajes reales se prueban por separado del reconocimiento. Los enlaces a las fotos en el informe requieren conexión. Eliminar la función temporal al terminar los lotes.
+
 ## Etapa 2.3.1
 
 Instalar las funciones de sql/crm_antecedentes_suplidores.sql y sql/crm_importar_existencias_suplidor.sql antes de publicar el CRM. La primera consulta compras pagadas o pendientes con cantidad positiva y códigos aprendidos sin conflictos del mismo proveedor. No confirma inventario ni expone nombres o costos. La segunda admite lotes parciales de hasta 500 referencias explícitas, con vista previa. Solo para dueños y administradores de la empresa activa. Ninguna cantidad se infiere del historial.

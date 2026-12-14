@@ -4,7 +4,23 @@ Deno.serve(async req=>{
  const secreto=req.headers.get('x-examen')||''
  const firma=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secreto))),n=>n.toString(16).padStart(2,'0')).join('')
  if(req.method!=='POST'||firma!==huella||Date.now()>caduca) return new Response(null,{status:403})
- const {i,b}=await req.json()
+ const {i,b,visual}=await req.json()
+ if(visual===true){
+   if(!Number.isInteger(i)||!fotosPrueba[i]||![0,1,2].includes(b))return new Response(null,{status:400})
+   const modelo=['gpt-4o-mini','gpt-6-luna','gpt-4o'][b], llamadas=[]
+   try {
+     const vista=await reconocerFoto(modelo,[{url:await imagenCiega(fotosPrueba[i])}],'',async body=>{
+       const r=await pedir('chat/completions','examen-foto',{method:'POST',headers:{Authorization:'Bearer '+Deno.env.get('OPENAI_API_KEY'),'Content-Type':'application/json'},body:JSON.stringify(body)})
+       if(r.ok){
+         const {model,usage}=await r.clone().json()
+         if(model!==modelo&&!model.startsWith(modelo+'-20'))throw Error('Modelo distinto')
+         llamadas.push({model,in:usage.prompt_tokens,out:usage.completion_tokens})
+       }
+       return r
+     })
+     return Response.json({vista,llamadas})
+   }catch(e){return Response.json({error:String(e.message).slice(0,110)},{status:502})}
+ }
  if(!Number.isInteger(i)||!lote[i]||![0,1].includes(b))return new Response(null,{status:400})
  try{return Response.json(await evaluar(lote[i],b))}
  catch(e){return Response.json({error:String(e.message).slice(0,110)},{status:502})}

@@ -8,6 +8,9 @@ import {comercio} from './comercio.mjs'
 const dir='node_modules/bench/'
 const read=f=>readFileSync(f,'utf8').replaceAll('\r','')
 const casos=JSON.parse(read(dir+'casos.json'))
+const fotos=process.argv.includes('--fotos')?JSON.parse(read(dir+'fotos.json')).map(f=>f.url):[]
+const origen='https://zdvxowpuklbypweyqqki.supabase.co/storage/v1/object/public/product-images/'
+if(fotos.some(url=>!url.startsWith(origen)||!/^(?:(?:fotos\/)?00000000-0000-0000-0000-000000000001\/(?:[a-f0-9-]+\/)?)?[\w-]+\.(jpg|jpeg|png|webp)$/i.test(url.slice(origen.length))))throw Error('Imagen ajena al catálogo')
 if(process.argv.includes('--antecedentes')){
  const refs=JSON.parse(read(dir+'antecedentes.json'))
  const codigos=new Set(refs.filter(r=>r.compra_anterior===true||r.codigo_conocido===true).map(r=>r.codigo))
@@ -31,6 +34,9 @@ const fuente=[
  "import {TOOLS} from '../motoflow-mcp/tools.ts'",
  "import {modelosCRM} from '../_shared/crmModelos.mjs'",
  "import {validarComercio} from '../_shared/validacionComercial.mjs'",
+ "import {reconocerFoto} from '../_shared/fotoHermes.mjs'",
+ "import {imagenCiega} from '../../../scripts/examen-hermes/imagenCiega.mjs'",
+ 'const fotosPrueba='+JSON.stringify(fotos),
  trozo(c,'const SEGURAS_LIMITADO','const corsHeaders'),
  trozo(c,'const ESQUEMA =','async function datosTienda'),
  trozo(h,'function promosRegla9','function promosDePrueba'),
