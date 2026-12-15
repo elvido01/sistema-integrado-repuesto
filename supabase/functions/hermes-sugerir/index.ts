@@ -33,6 +33,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { modelosDeSesion } from '../_shared/crmModelos.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { filtrarHermes } from '../_shared/compatibilidadHermes.mjs';
+import { reintentarVacio } from '../_shared/variantesHermes.mjs';
 import { verificarSuplidores } from '../_shared/validacionComercial.mjs';
 import { reconocerFoto, pedirOtraFoto, fotoParaCotizar, referenciasFoto, revisionVisualValida } from '../_shared/fotoHermes.mjs';
 import { memoriaHermes, aclaracionMemoria } from '../_shared/memoriaHermes.mjs';
@@ -764,7 +765,15 @@ async function redactar(modelos: any, ctx: any, apiKey: string, mcpUrl: string, 
         // pieza en el estante y nadie veia por que. Ahora el error queda escrito.
         resultado = out?.content?.[0]?.text || JSON.stringify({ error: 'El MCP no devolvio resultado', crudo: out ?? null });
         try {
-          const bruto = JSON.parse(resultado);
+          let bruto = JSON.parse(resultado);
+          if (c.function.name === 'buscar_piezas' && !out?.isError) {
+            bruto = await reintentarVacio(bruto, args.texto, async (texto: string) => {
+              const otra = await mcp(mcpUrl, token, 'tools/call', {
+                name: 'buscar_piezas', arguments: { ...args, texto }
+              });
+              return otra?.isError ? null : JSON.parse(otra?.content?.[0]?.text || 'null');
+            });
+          }
           const parsed = ['buscar_piezas','piezas_por_moto'].includes(c.function.name)
             ? filtrarHermes(bruto, [ctx.pregunta,ctx.foto_vista?.modelo,ctx.foto_vista?.medida].filter(Boolean).join(" "), args.texto || [args.tipo,args.moto].filter(Boolean).join(' '))
             : bruto;

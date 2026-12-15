@@ -1,10 +1,15 @@
 // Etapa 2.6: valida que un borrador del CRM de motos sea solo una pregunta breve de aclaración.
-// JS ESM puro, sin dependencias.
+import { preguntaSimple } from './variantesHermes.mjs';
 
-const MODELOS = Object.freeze(['Platina', 'TVS 125', 'Honda Dio', 'Pulsar 125', 'Tauro CRX 250', 'Honda Navi', 'Loncin 200', 'Bajaj Pulsar 200', 'Honda CB 190R', 'Yamaha FZ 150', 'Suzuki GN 125', 'Italika FT 150']);
+const MODELOS = Object.freeze(['AX100', 'Honda Lead 90', 'Platina', 'TVS 125', 'Honda Dio', 'Pulsar 125', 'Tauro CRX 250', 'Honda Navi', 'Loncin 200', 'Bajaj Pulsar 200', 'Honda CB 190R', 'Yamaha FZ 150', 'Suzuki GN 125', 'Italika FT 150']);
 
 const FIJAS = new Set([
   '¿qué pieza necesitas?',
+  '¿qué pieza y de qué moto estás buscando?',
+  '¿cuáles dos piezas dices?',
+  '¿qué piezas buscas?',
+  '¿qué piezas necesitas?',
+  '¿me puedes mandar una foto de la pieza?',
   '¿de qué moto es?',
   '¿para qué moto es?',
   '¿de qué pieza me preguntas?',
@@ -45,7 +50,13 @@ function enConsulta(c, modelo) {
 
 function preguntaValida(q, c) {
   const l = q.toLowerCase();
-  if (FIJAS.has(l)) return true;
+  if (FIJAS.has(l) || preguntaSimple(l)) return true;
+  const conMoto = /^¿(?:qué (?:pieza|repuesto) necesitas (?:para|de) (?:la|el)|qué piezas? de la) (.+?)\?$/.exec(l);
+  if (conMoto) {
+    const nombre = l.startsWith('¿qué pieza de la ') || l.startsWith('¿qué piezas de la ')
+      ? conMoto[1].replace(/ (?:necesitas|quieres cotizar)$/, '') : conMoto[1];
+    return MODELOS.some(m => m.toLowerCase() === nombre && enConsulta(c, m));
+  }
   for (const pre of CON_MODELO) {
     if (!l.startsWith(pre)) continue;
     const resto = l.slice(pre.length, -1);
@@ -63,7 +74,7 @@ export function aclaracionSegura(pregunta, borrador) {
   const c = plano(pregunta);
   if (c.length < 2 || SENSIBLE.test(c)) return false;
 
-  const b = norm(borrador);
+  const b = norm(borrador).replace(/^(?:saludos|buenas|buenos días|buenas tardes|buenas noches)[,.] (?=¿)/i, '');
   if (!/^[\p{L}\p{N} ¿?]+$/u.test(b)) return false;
   const m = b.match(/^(¿[^¿?]+\?)(?: (¿[^¿?]+\?))?$/u);
   if (!m) return false;

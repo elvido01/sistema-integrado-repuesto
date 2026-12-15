@@ -32,6 +32,10 @@ async function prueba(cambios = {}, veredicto = {}) {
 }
 it('permite aclarar sin resultados y conserva los límites del supervisor', async () => {
   expect((await prueba()).enviar).toBe(true);
+  expect((await prueba({ pregunta: '¿Venden piezas de AX100?', borrador: '¿Qué pieza necesitas para la AX100?' })).enviar).toBe(true);
+  expect((await prueba({ pregunta: '¿Venden piezas de AX125?', borrador: '¿Qué pieza necesitas para la AX100?' })).enviar).toBe(false);
+  expect((await prueba({ pregunta: '¿Me la separas?', borrador: '¿De qué pieza se trata?' })).enviar).toBe(false);
+  expect((await prueba({ borrador: 'Saludos, ¿de qué pieza se trata?' }, {seguro: false})).enviar).toBe(false);
   expect((await prueba({}, { seguro: false })).enviar).toBe(false);
   expect((await prueba({}, { intencion: 'reclamo' })).enviar).toBe(false);
   expect((await prueba({ huboFoto: true })).enviar).toBe(false);

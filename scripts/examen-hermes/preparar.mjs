@@ -17,8 +17,8 @@ if(process.argv.includes('--antecedentes')){
  for(const c of casos)for(const p of c.piezas)if(p.existencia===0&&codigos.has(p.codigo))p.referencia_historica=true
 }
 if(casos.length!==200||new Set(casos.map(c=>c.p)).size!==200) throw Error('Muestra inválida')
+const comprobar=process.argv.includes('--comprobar')
 const clave=process.argv.includes('--reanudar')?read(dir+'clave'):randomBytes(32).toString('hex')
-writeFileSync(dir+'clave',clave,{mode:0o600})
 const hash=createHash('sha256').update(clave).digest('hex')
 const base='supabase/functions/'
 const h=read(base+'hermes-sugerir/index.ts'), c=read(base+'crm-agente/index.ts')
@@ -35,6 +35,7 @@ const fuente=[
  "import {modelosCRM} from '../_shared/crmModelos.mjs'",
  "import {validarComercio} from '../_shared/validacionComercial.mjs'",
  "import {aclaracionSegura} from '../_shared/aclaracionSegura.mjs'",
+ "import {reintentarVacio} from '../_shared/variantesHermes.mjs'",
  "import {reconocerFoto} from '../_shared/fotoHermes.mjs'",
  "import {imagenCiega} from '../../../scripts/examen-hermes/imagenCiega.mjs'",
  'const fotosPrueba='+JSON.stringify(fotos),
@@ -54,4 +55,5 @@ const fuente=[
  '}'
 ].join('\n')
 if(/\bfetch\(|SERVICE_ROLE|\.rpc\(|\.from\(['"]sales/.test(fuente)) throw Error('Dependencia externa inesperada')
-buildSync({stdin:{contents:fuente,loader:'ts',resolveDir:base+'hermes-sugerir'},bundle:true,format:'esm',platform:'neutral',outfile:dir+'index.js'})
+buildSync({stdin:{contents:fuente,loader:'ts',resolveDir:base+'hermes-sugerir'},bundle:true,format:'esm',platform:'neutral',write:!comprobar,outfile:dir+'index.js'})
+if(!comprobar)writeFileSync(dir+'clave',clave,{mode:0o600})
