@@ -4,12 +4,16 @@ import {encabezadoExistencias,leerExistencias} from '@/lib/existenciasSuplidor.m
 
 export function ExistenciasSuplidor({tenantId}){
   const [lista,setLista]=useState([]), [local,setLocal]=useState('')
+  // descripciones: código MotoFlow → descripción. Excel le quita los ceros a
+  // la izquierda (001 → 1); con la descripción al lado se ve si un código
+  // apunta a otra pieza antes de confirmar.
+  const [descripciones,setDescripciones]=useState({})
   const [previa,setPrevia]=useState(null), [aviso,setAviso]=useState(''), [ocupado,setOcupado]=useState(false)
   const cargar=async e=>{
     if(!e.currentTarget.open||lista.length)return
     const {data,error}=await supabase.from('suplidores_locales').select('id,nombre').eq('tenant_id',tenantId).eq('activo',true).order('nombre')
     if(error||!data?.length)setAviso(error?.message||'No hay suplidores locales activos.')
-    else setLista(data)
+    else{setLista(data);setAviso('')}
   }
   const procesar=async(guardar,archivo)=>{
     if(ocupado||!local||(!guardar&&!archivo))return
@@ -19,9 +23,14 @@ export function ExistenciasSuplidor({tenantId}){
       const filas=guardar?previa:leerExistencias(await archivo.text())
       const {data,error}=await supabase.rpc('crm_importar_existencias_suplidor',{p_empresa:tenantId,p_local:local,p_filas:filas,p_guardar:guardar})
       if(error)throw error
+      if(!guardar){
+        const {data:prods,error:eProd}=await supabase.from('productos').select('codigo,descripcion').eq('tenant_id',tenantId).eq('activo',true).in('codigo',filas.map(r=>r.codigo))
+        if(eProd)throw eProd
+        setDescripciones(Object.fromEntries((prods||[]).map(p=>[p.codigo,p.descripcion])))
+      }
       setPrevia(guardar?null:filas)
-      setAviso(guardar?'Existencias actualizadas para '+data+' productos.':data+' filas verificadas. Revisa los códigos antes de guardar.')
-    }catch(e){setPrevia(null);setAviso(e.message)}finally{setOcupado(false)}
+      setAviso(guardar?'Existencias actualizadas para '+data+' productos.':data+' filas verificadas. Mira que cada descripción sea la pieza correcta (Excel quita los ceros a la izquierda) antes de guardar.')
+    }catch(e){if(!guardar)setPrevia(null);setAviso(e.message)}finally{setOcupado(false)}
   }
   return <details onToggle={cargar} className="rounded-xl border bg-white p-4 text-sm space-y-3">
     <summary className="cursor-pointer font-semibold">Existencias de suplidores locales</summary>
@@ -36,7 +45,7 @@ export function ExistenciasSuplidor({tenantId}){
       <input type="file" aria-label="Revisar existencias CSV" accept=".csv" disabled={ocupado||!local} onChange={e=>{const f=e.target.files[0];e.target.value='';setPrevia(null);procesar(false,f)}}/>
     </div>
     <p role="status">{ocupado?'Procesando…':aviso}</p>
-    {previa&&<><div className="max-h-56 overflow-auto"><table className="w-full text-left"><thead><tr><th>MotoFlow</th><th>Suplidor</th><th>Cantidad</th><th>Confirmación</th></tr></thead><tbody>{previa.map(r=><tr key={r.codigo}><td>{r.codigo}</td><td>{r.externo}</td><td>{r.cantidad}</td><td>{new Date(r.fecha).toLocaleString('es-DO')}</td></tr>)}</tbody></table></div>
+    {previa&&<><div className="max-h-56 overflow-auto"><table className="w-full text-left"><thead><tr><th>MotoFlow</th><th>Descripción</th><th>Suplidor</th><th>Cantidad</th><th>Confirmación</th></tr></thead><tbody>{previa.map(r=><tr key={r.codigo}><td>{r.codigo}</td><td>{descripciones[r.codigo]||'—'}</td><td>{r.externo}</td><td>{r.cantidad}</td><td>{new Date(r.fecha).toLocaleString('es-DO')}</td></tr>)}</tbody></table></div>
     <button type="button" disabled={ocupado} className="rounded bg-blue-600 text-white p-2" onClick={()=>procesar(true)}>Confirmar actualización de {previa.length} productos</button>
     <button type="button" className="ml-3" disabled={ocupado} onClick={()=>{setPrevia(null);setAviso('')}}>Cancelar</button></>}
   </details>
