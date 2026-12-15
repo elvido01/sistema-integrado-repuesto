@@ -1,12 +1,12 @@
 const MAX = 120;
 const SIN = {
-  embrague: 'cloche',
+  embrague: 'clutch',
   clutch: 'cloche',
   guardafango: 'guardalodo',
   mofle: 'silenciador',
   mofles: 'silenciadores',
-  cloche: 'embrague',
-  clochi: 'embrague',
+  cloche: 'clutch',
+  clochi: 'clutch',
   guardalodo: 'guardafango',
   guardalodos: 'guardafangos',
   pito: 'bocina',

@@ -2,11 +2,22 @@ import { describe, it, expect } from 'vitest';
 import { reintentarVacio, varianteBusqueda, preguntaSimple } from '../supabase/functions/_shared/variantesHermes.mjs';
 
 describe('varianteBusqueda', () => {
+  it('recupera cable de cloche sin mezclar manecillas, marcas ni cilindradas', async () => {
+    const piezas = ['CABLE CLUTCH APACHE 180 VINI', 'CABLE CLUTCH APACHE 180/160 TVS',
+      'MANECILLA CLUTCH RTR APACHE 180 VINI', 'PLATO CLUTCH APACHE 180/SPORT 100']
+      .map(descripcion => ({ descripcion }));
+    const buscar = texto => reintentarVacio({ piezas: [] }, texto, async () => ({ piezas }));
+    expect((await buscar('cable cloche Apache 180 Vini')).piezas).toEqual([piezas[0]]);
+    expect((await buscar('cable cloche Apache 200')).piezas).toEqual([]);
+    expect((await buscar('cable cloche Apache 180 rojo')).piezas).toEqual([]);
+  });
   it('sustituye sinónimo y conserva modelo, posición y color', () => {
     expect(varianteBusqueda('Mofle CG150 trasero negro')).toBe('silenciador CG150 trasero negro');
   });
   it('cloche con año', () => {
-    expect(varianteBusqueda('cloche XR 2020')).toBe('embrague XR 2020');
+    expect(varianteBusqueda('cloche XR 2020')).toBe('clutch XR 2020');
+    expect(varianteBusqueda('embrague Apache')).toBe('clutch Apache');
+    expect(varianteBusqueda('clochi 90')).toBe('clutch 90');
   });
   it('conserva puntuación y demás palabras', () => {
     expect(varianteBusqueda('guardalodo, delantero rojo')).toBe('guardafango, delantero rojo');
