@@ -1,0 +1,139 @@
+{
+ "empresa": "piloto (Repuestos Morla)",
+ "consultado": "2026-12-15",
+ "tipo": "solo lectura, sin datos personales",
+ "nota": "El 14/12 había 13 fichas pendientes; hoy 12 (una salió del estado precio_enviado por el proceso existente).",
+ "fichas_pendientes": 12,
+ "identificacion": {
+  "automaticas": 0,
+  "ambiguas": 0,
+  "sin_coincidencia": 10,
+  "sin_telefono": 1,
+  "extranjero": 1,
+  "coincidencias_en_otras_empresas": 0,
+  "regla": "solo teléfono dominicano normalizado (809/829/849, 1809, +1809), misma empresa; nunca por nombre"
+ },
+ "compra": {
+  "facturas_30_dias": 279,
+  "a_cliente_de_contado": 251,
+  "porcentaje_contado": 90,
+  "conclusion": "sin cliente identificado y con 90% de ventas de mostrador, la ausencia de factura NO prueba que no compró → compra_no_verificable"
+ },
+ "decision_luna_27": {
+  "fuente": "ensayo en la base real dentro de una transacción deshecha (ROLLBACK), 15/12/2026",
+  "contactaria": 0,
+  "simulados": 0,
+  "por_motivo": [
+   {
+    "motivo": "ventana_vencida",
+    "n": 9,
+    "nota": "la ventana de 24 h de WhatsApp ya cerró (26–381 h desde la cotización)"
+   },
+   {
+    "motivo": "actividad_posterior",
+    "n": 2,
+    "nota": "hubo mensajes después de la cotización"
+   },
+   {
+    "motivo": "sin_mensaje_cliente",
+    "n": 1,
+    "nota": "chat sin mensaje del cliente (y sin teléfono)"
+   }
+  ],
+  "identificacion": {
+   "sin_coincidencia": 10,
+   "sin_telefono": 2
+  },
+  "compra": {
+   "no_verificable": 12
+  },
+  "lectura": "Las fichas pendientes son viejas: cuando el proceso actual las crea, la ventana ya está cerrada. En marcha, Luna las evalúa a las 18 h, dentro de la ventana; aun así, sin cliente vinculado la compra no es verificable y quedan para revisión humana.",
+  "como_desbloquear": "una persona vincula el cliente (Vincular) o marca «Verificado: no compró» en la bandeja"
+ },
+ "casos": [
+  {
+   "caso": "M1",
+   "telefono": "rd_valido",
+   "horas_desde_ficha": 362,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M2",
+   "telefono": "rd_valido",
+   "horas_desde_ficha": 294,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M3",
+   "telefono": "rd_valido",
+   "horas_desde_ficha": 271,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M4",
+   "telefono": "rd_valido",
+   "horas_desde_ficha": 267,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M5",
+   "telefono": "rd_valido",
+   "horas_desde_ficha": 200,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M6",
+   "telefono": "rd_valido",
+   "horas_desde_ficha": 105,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M7",
+   "telefono": "rd_valido",
+   "horas_desde_ficha": 81,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M8",
+   "telefono": "rd_valido",
+   "horas_desde_ficha": 57,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M9",
+   "telefono": "rd_valido",
+   "horas_desde_ficha": 51,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M10",
+   "telefono": "sin_telefono",
+   "horas_desde_ficha": 9,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M11",
+   "telefono": "rd_valido",
+   "horas_desde_ficha": 9,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  },
+  {
+   "caso": "M12",
+   "telefono": "extranjero_o_invalido",
+   "horas_desde_ficha": 7,
+   "cliente_en_ficha": false,
+   "coincidencias_clientes": 0
+  }
+ ]
+}

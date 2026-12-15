@@ -1,0 +1,255 @@
+// Banco de pruebas de la etapa 2.7: PostgreSQL 17 real, aislado, temporal.
+// Instala los mismos archivos SQL que producción sobre un esquema mínimo de
+// MotoFlow (solo las columnas que la 2.7 lee). Sin red, sin datos reales.
+//
+// Requisito (Windows, una vez):
+//   npm install --prefix node_modules/bench/pg27 --ignore-scripts --no-save \
+//     @embedded-postgres/windows-x64@17.12.0-beta.19 pg@8
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdtempSync, unlinkSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import pg from '../../node_modules/bench/pg27/node_modules/pg/lib/index.js';
+
+export const A = '00000000-0000-0000-0000-000000000001'; // empresa piloto (simulada)
+export const B = '00000000-0000-0000-0000-0000000000b2'; // otra empresa
+export const ADMIN_A = '0a000000-0000-0000-0000-00000000000a';
+export const ADMIN_B = '0b000000-0000-0000-0000-00000000000b';
+export const VENDEDOR_A = '0c000000-0000-0000-0000-00000000000c';
+export const H = 3600000;
+// Miércoles 16/12/2026 11:00 hora dominicana.
+export const T = Date.parse('2026-12-16T15:00:00Z');
+export const iso = (ms) => new Date(ms).toISOString();
+
+const ESQUEMA = `
+create role anon; create role authenticated; create role service_role;
+create schema auth;
+create function auth.uid() returns uuid language sql stable as
+  $$ select nullif(current_setting('request.jwt.claims', true)::jsonb->>'sub','')::uuid $$;
+create schema cron; create table cron.llamadas(nombre text, horario text, comando text);
+create table cron.job(jobname text primary key, schedule text, command text);
+create function cron.schedule(a text, b text, c text) returns bigint language sql as
+  $$ insert into cron.llamadas values (a,b,c);
+     insert into cron.job values (a,b,c) on conflict (jobname) do update set schedule = b, command = c; select 1::bigint $$;
+create function cron.unschedule(a text) returns boolean language sql as $$ delete from cron.job where jobname = a returning true $$;
+create schema net; create table net.llamadas(id bigserial, url text, headers jsonb);
+create function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds int) returns bigint
+  language sql as $$ insert into net.llamadas(url, headers) values (url, headers) returning id $$;
+
+create table t_reloj(ahora timestamptz not null);
+create table t_stock(producto uuid primary key, n numeric);
+create table t_excluidas(chat uuid primary key);
+
+create table tenants(id uuid primary key, nombre text);
+create table profiles(id uuid primary key, tenant_id uuid, role text);
+create table usuarios_empresas(id uuid default gen_random_uuid(), user_id uuid, tenant_id uuid, rol text);
+create function get_user_tenant() returns uuid language sql stable security definer as
+  $$ select tenant_id from public.profiles where id = auth.uid() $$;
+create table config_empresa(tenant_id uuid primary key, feat_seguimiento_auto boolean, crm_agente_modo text, nombre text);
+create schema vault; create table vault.decrypted_secrets(name text, decrypted_secret text);
+create table correos_pendientes(id bigserial primary key, empresa_id uuid, para text, tipo text, asunto text, html text);
+create table crm_ia_config(tenant_id uuid primary key, modo text);
+create table zernio_cuentas(zernio_account_id text, tenant_id uuid, platform text, activo boolean);
+create table zernio_conversacion_tel(tenant_id uuid, zernio_conversation_id text, telefono text, creado_at timestamptz default now());
+create table clientes(id uuid primary key default gen_random_uuid(), tenant_id uuid, nombre text, telefono text,
+  activo boolean default true, updated_at timestamptz default now());
+create table vendedores(id uuid primary key default gen_random_uuid(), tenant_id uuid, nombre text, activo boolean default true);
+create table sales_conversations(id uuid primary key default gen_random_uuid(), tenant_id uuid, platform text,
+  customer_name text, customer_phone text, assigned_to uuid, cliente_id uuid, cotizacion_id uuid,
+  last_message_preview text, metadata jsonb);
+create table sales_messages(id uuid primary key default gen_random_uuid(), tenant_id uuid, conversation_id uuid,
+  platform text default 'whatsapp', sender_type text, message_type text default 'text', message_text text,
+  status text, external_message_id text, raw_data jsonb, enviado_en timestamptz,
+  created_at timestamptz not null default now(), unique (tenant_id, platform, external_message_id));
+create table crm_whatsapp_contacts(id uuid default gen_random_uuid(), tenant_id uuid, cliente_id uuid, phone text, wa_id text);
+create table solicitudes_clientes(id uuid default gen_random_uuid(), tenant_id uuid, cliente_id uuid, phone_normalized text,
+  cliente_telefono text, estado text, created_at timestamptz default now());
+create table crm_seguimiento(id uuid primary key default gen_random_uuid(), tenant_id uuid, conversation_id uuid,
+  cliente_id uuid, cliente_nombre text, telefono text, producto_id uuid, estado text, prioridad text, proxima_accion text,
+  factura_id uuid, solicitud_id uuid, creado_por text, creado_en timestamptz, actualizado_en timestamptz);
+create table productos(id uuid primary key default gen_random_uuid(), tenant_id uuid, descripcion text);
+create function get_stock_actual(producto_uuid uuid) returns numeric language sql stable as
+  $$ select coalesce((select n from public.t_stock where producto = producto_uuid), 5) $$;
+create table facturas(id uuid primary key default gen_random_uuid(), tenant_id uuid, cliente_id uuid, fecha timestamptz,
+  total numeric default 1000, estado text default 'PAGADA', vendedor_id uuid, created_at timestamptz default now());
+create table facturas_detalle(id uuid default gen_random_uuid(), factura_id uuid, tenant_id uuid, producto_id uuid);
+create table pedidos(id uuid default gen_random_uuid(), tenant_id uuid, cliente_id uuid, estado text,
+  created_at timestamptz default now(), updated_at timestamptz default now());
+create table cotizaciones(id uuid primary key default gen_random_uuid(), tenant_id uuid, cliente_id uuid, estado text,
+  created_at timestamptz default now());
+create table cotizaciones_detalle(id uuid default gen_random_uuid(), cotizacion_id uuid, tenant_id uuid, producto_id uuid);
+create table crm_agente_acciones(id uuid default gen_random_uuid(), tenant_id uuid, conversation_id uuid, decision text,
+  intencion text, motivo text, pregunta text, modelo text,
+  enviado_message_id uuid, herramientas jsonb, created_at timestamptz default now());
+create table crm_no_seguir(id uuid primary key default gen_random_uuid(), tenant_id uuid, nombre text, telefono text,
+  motivo text, creado_por text, creado_at timestamptz default now());
+create function _ia_conversacion_excluida(p_conv uuid) returns boolean language sql stable as
+  $$ select exists(select 1 from public.t_excluidas where chat = p_conv) $$;
+create function _crm_agente_plan_ok(p_tenant uuid) returns boolean language sql stable as 'select true';
+create function crm_texto_es_precio(p_texto text) returns boolean language sql immutable as
+  $$ select p_texto ~ 'RD\\$' $$;
+create function registrar_migracion(p text) returns text language sql as $$ select p $$;
+grant usage on schema public to authenticated, anon, service_role;
+`;
+
+const DATOS_BASE = `
+insert into tenants values ('${A}','EMPRESA PILOTO'), ('${B}','OTRA EMPRESA');
+insert into profiles values ('${ADMIN_A}','${A}','admin'), ('${ADMIN_B}','${B}','admin'), ('${VENDEDOR_A}','${A}','vendedor');
+insert into config_empresa values ('${A}', true, 'auto_limitado', 'REPUESTOS MORLA'), ('${B}', true, 'auto_limitado', 'OTRA');
+insert into vault.decrypted_secrets values ('luna_morla_destino', 'destino-de-prueba@invalid');
+insert into crm_ia_config values ('${A}','luna'), ('${B}','luna');
+insert into zernio_cuentas values ('cuenta-a','${A}','whatsapp',true), ('cuenta-b','${B}','whatsapp',true);
+`;
+
+export async function iniciarBanco({ silencioso = true, sinInstalar = false } = {}) {
+  const root = resolve('node_modules/bench/pg27');
+  const dir = mkdtempSync(root + '/test-');
+  const port = 49000 + Math.floor(Math.random() * 10000);
+  const password = randomUUID();
+  const stdio = silencioso ? 'ignore' : 'inherit';
+  const run = (cmd, ...args) => execFileSync(resolve(root, 'node_modules/@embedded-postgres/windows-x64/native/bin', cmd + '.exe'),
+    ['-D', dir + '/data', ...args], { windowsHide: true, stdio });
+  writeFileSync(dir + '/pw', password + '\n');
+  try { run('initdb', '-U', 'postgres', '-A', 'scram-sha-256', '--pwfile=' + dir + '/pw', '-E', 'UTF8', '--locale=C'); }
+  finally { unlinkSync(dir + '/pw'); }
+  run('pg_ctl', '-l', dir + '/log', '-o', `-h 127.0.0.1 -p ${port} -F -c max_connections=150`, '-w', 'start');
+  const pool = new pg.Pool({ host: '127.0.0.1', port, user: 'postgres', database: 'postgres', password, max: 120 });
+  const q = (sql, args) => pool.query(sql, args);
+  await q(ESQUEMA);
+  await q(DATOS_BASE);
+
+  const migracion = readFileSync('sql/luna_seguimiento_27.sql', 'utf8');
+  const cron = readFileSync('sql/luna_seguimiento_27_cron.sql', 'utf8');
+  const instalar = async () => {
+    await q(migracion);
+    await q(cron);
+    // El reloj de la base pasa a ser el de la prueba.
+    await q(`create or replace function luna_privada.ahora() returns timestamptz language sql volatile
+             set search_path = '' as $$ select ahora from public.t_reloj $$`);
+  };
+  if (!sinInstalar) await instalar();
+  await q('insert into t_reloj values ($1)', [iso(T)]);
+
+  const banco = {
+    q, pool, instalar,
+    async cerrar() {
+      await pool.end();
+      try { run('pg_ctl', '-m', 'fast', '-w', 'stop'); } finally { rmSync(dir, { recursive: true, force: true }); }
+    },
+    reloj: (ms) => q('update t_reloj set ahora = $1', [iso(ms)]),
+    async reset() {
+      await q(`truncate luna_privada.oportunidades_27, luna_privada.intentos_27, luna_privada.eventos_27,
+               luna_privada.vinculos_27, luna_privada.consentimientos_27, sales_conversations, sales_messages,
+               crm_seguimiento, clientes, facturas, facturas_detalle, pedidos, cotizaciones, cotizaciones_detalle,
+               crm_agente_acciones, crm_no_seguir, crm_whatsapp_contacts, solicitudes_clientes, zernio_conversacion_tel,
+               productos, t_stock, t_excluidas, vendedores, net.llamadas`);
+      await q(`delete from luna_privada.config_27 where empresa <> '${A}'`);
+      await q(`update luna_privada.config_27 set modo = 'simulacion', horas_espera = 18, hora_inicio = 9, hora_fin = 18,
+               dias = '{1,2,3,4,5,6}', dias_entre_cliente = 7, limite_diario = 20, plantilla_general = null,
+               plantilla_producto = null, pausa = false, pausa_motivo = null, envio_real_autorizado = false`);
+      await banco.reloj(T);
+      // Historial de ventas "con cliente": así la ausencia de factura es
+      // verificable (menos de 20 % a cliente de contado) salvo que la prueba
+      // diga lo contrario.
+      await q(`with k as (insert into clientes(tenant_id, nombre, telefono) values ('${A}','Cliente Habitual','8295559999') returning id)
+               insert into facturas(tenant_id, cliente_id, fecha) select '${A}', k.id, $1::timestamptz - (i || ' days')::interval
+               from k, generate_series(1, 10) i`, [iso(T)]);
+    },
+    /**
+     * Una cotización sin respuesta, como la deja el proceso viejo del CRM.
+     * o: { empresa, tel, telFmt, cliente:'telefono'|'ninguno'|'ficha', consentimiento:true,
+     *      precioMs, ultimoClienteMs, producto:'texto pieza', productoId, chats:1 }
+     */
+    async caso(o = {}) {
+      const empresa = o.empresa ?? A;
+      const tel = o.tel ?? '8095550100';
+      const precio = o.precioMs ?? T - 20 * H;
+      const ultimo = o.ultimoClienteMs ?? T - 21 * H;
+      const n = randomUUID().slice(0, 8);
+      let cliente = null;
+      if ((o.cliente ?? 'telefono') === 'telefono') {
+        cliente = (await q(`insert into clientes(tenant_id, nombre, telefono) values ($1,'Cliente '||$2,$3) returning id`,
+          [empresa, n, o.telefonoCliente ?? tel])).rows[0].id;
+      }
+      const chat = (await q(`insert into sales_conversations(tenant_id, platform, customer_name, customer_phone, cliente_id,
+          cotizacion_id, last_message_preview, metadata) values ($1,'whatsapp','Cliente chat',$2,$3,$4,'último',
+          jsonb_build_object('source','zernio','zernio_conversation_id','zc-'||$5::text,'zernio_account_id',$6::text))
+          returning id`, [empresa, o.telFmt === undefined ? tel : o.telFmt, o.clienteEnChat ? cliente : null,
+          o.cotizacion ?? null, n, empresa === A ? 'cuenta-a' : 'cuenta-b'])).rows[0].id;
+      await q(`insert into sales_messages(tenant_id, conversation_id, sender_type, status, message_text, created_at)
+               values ($1,$2,'user','received',$3,$4)`, [empresa, chat, o.pregunta ?? 'buenas, cuánto vale el kit de arrastre', iso(ultimo)]);
+      const precioMsg = (await q(`insert into sales_messages(tenant_id, conversation_id, sender_type, status, message_text, created_at)
+               values ($1,$2,'agent','sent','Le sale en RD$ 1,450. ¿Se lo separo?',$3) returning id`, [empresa, chat, iso(precio)])).rows[0].id;
+      if (o.producto !== null) {
+        await q(`insert into crm_agente_acciones(tenant_id, conversation_id, decision, enviado_message_id, herramientas, created_at)
+                 values ($1,$2,'respondio',$3,$4,$5)`, [empresa, chat, precioMsg,
+          JSON.stringify([{ herramienta: 'buscar_piezas', argumentos: { texto: o.producto ?? 'kit de arrastre CG', limite: 8 }, resultados: 3 }]),
+          iso(precio)]);
+      }
+      const ficha = (await q(`insert into crm_seguimiento(tenant_id, conversation_id, cliente_id, telefono, producto_id, estado,
+               creado_por, creado_en, actualizado_en) values ($1,$2,$3,$4,$5,'precio_enviado','auto',$6,$6) returning id`,
+        [empresa, chat, o.cliente === 'ficha' ? cliente : null, o.telFmt === undefined ? tel : o.telFmt,
+         o.productoId ?? null, iso(precio + 18 * H + 300000)])).rows[0].id;
+      const telNorm = (await q('select luna_privada.tel_rd($1) t', [o.telFmt === undefined ? tel : o.telFmt])).rows[0].t;
+      if ((o.consentimiento ?? true) && telNorm) {
+        await q(`insert into luna_privada.consentimientos_27(empresa, telefono, alcance, fuente)
+                 values ($1,$2,'general','El cliente pidió que le escribieran (prueba)')`, [empresa, telNorm]);
+      }
+      return { chat, ficha, precioMsg, cliente, tel: telNorm, n, empresa };
+    },
+    evaluar: async () => (await q('select luna_privada.evaluar_27() r')).rows[0].r,
+    opp: async (ficha) => (await q('select * from luna_privada.oportunidades_27 where ficha = $1', [ficha])).rows[0],
+    llave: async () => (await q('select llave from luna_privada.ajustes_27')).rows[0].llave,
+    async rpcServicio(nombre, args) {
+      const llave = await banco.llave();
+      const nombres = Object.keys(args);
+      const sql = `select public.${nombre}(p_llave => $1${nombres.map((k, i) => `, ${k} => $${i + 2}`).join('')}) r`;
+      return (await q(sql, [llave, ...nombres.map((k) => (args[k] !== null && typeof args[k] === 'object') ? JSON.stringify(args[k]) : args[k])])).rows[0].r;
+    },
+    /** Llama una función como un usuario autenticado de la app. */
+    async comoUsuario(usuario, sql, args = []) {
+      const c = await pool.connect();
+      try {
+        await c.query('begin');
+        await c.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: usuario, role: 'authenticated' })]);
+        await c.query('set local role authenticated');
+        const r = await c.query(sql, args);
+        await c.query('commit');
+        return r.rows[0]?.r;
+      } catch (e) {
+        await c.query('rollback');
+        throw e;
+      } finally { c.release(); }
+    },
+    async permitirEnvio(modo = 'automatico') {
+      await q(`update luna_privada.config_27 set modo = $1, envio_real_autorizado = true where empresa = '${A}'`, [modo]);
+    },
+  };
+  return banco;
+}
+
+/** Proveedor de mensajería falso: cuenta todo, no envía nada. */
+export function proveedorFalso(comportamiento = 'ok') {
+  const p = {
+    envios: 0, lecturas: 0, enviados: [], modo: comportamiento, historialExtra: [],
+    async enviar({ conversacion, texto, clave }) {
+      p.envios++;
+      const m = typeof p.modo === 'function' ? p.modo : null;
+      if (m) return m({ conversacion, texto, clave, n: p.envios });
+      if (p.modo === 'red') throw new Error('ECONNRESET');
+      if (p.modo === 'colgado') return new Promise(() => {});
+      const id = 'wamid.' + clave;
+      p.enviados.push({ conversacion, texto, id, createdAt: new Date(T).toISOString() });
+      if (p.modo === 'sin_id') return { ok: true, status: 200, body: { success: true, data: {} } };
+      if (p.modo === 'rechazo') return { ok: false, status: 400, body: { error: 'window closed' } };
+      return { ok: true, status: 200, body: { success: true, data: { messageId: id } } };
+    },
+    async historial({ conversacion }) {
+      p.lecturas++;
+      const mensajes = [...p.enviados, ...p.historialExtra].filter((m) => m.conversacion === conversacion)
+        .map((m) => ({ id: m.id, message: m.texto, direction: 'outgoing', createdAt: m.createdAt }));
+      return { ok: true, status: 200, body: { messages: mensajes } };
+    },
+  };
+  return p;
+}

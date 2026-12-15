@@ -1,59 +1,113 @@
-const H=3600000;
-const BOOL=['consentimiento','excluido','compra','respuesta','pendiente','humano','duplicado'];
-const NUM=['precioMs','ultimoClienteMs'];
-const PERMITIDOS=new Set([...BOOL,...NUM]);
-export const MENSAJE='¡Saludos! Le escribimos por la cotización que le compartimos. Si tiene alguna duda, estamos a la orden para ayudarle. Si prefiere no recibir más mensajes, solo díganos.';
-const no=motivo=>({ok:false,motivo});
-const esMs=v=>Number.isSafeInteger(v)&&v>0;
-export function decidirSeguimiento(c,ahoraMs){
-  let d;
-  try{
-    if(c===null||typeof c!=='object'||Array.isArray(c))return no('datos_invalidos');
-    const p=Object.getPrototypeOf(c);
-    if(p!==Object.prototype&&p!==null)return no('datos_invalidos');
-    const k=Reflect.ownKeys(c);
-    if(k.some(x=>!PERMITIDOS.has(x)))return no('campos_no_permitidos');
-    d={};
-    for(const x of k){
-      const s=Object.getOwnPropertyDescriptor(c,x);
-      if(!s||!('value' in s))return no('datos_invalidos');
-      d[x]=s.value;
-    }
-  }catch{return no('datos_invalidos');}
-  if(!esMs(ahoraMs))return no('reloj_invalido');
-  for(const b of BOOL)if(typeof d[b]!=='boolean')return no('datos_faltantes');
-  for(const n of NUM)if(!esMs(d[n]))return no('datos_faltantes');
-  if(d.precioMs>ahoraMs||d.ultimoClienteMs>ahoraMs)return no('contradictorio');
-  if(d.ultimoClienteMs>d.precioMs&&!d.respuesta)return no('contradictorio');
-  if(!d.consentimiento)return no('sin_consentimiento');
-  for(const b of ['excluido','compra','respuesta','pendiente','humano','duplicado'])if(d[b])return no(b);
-  if(ahoraMs-d.precioMs<18*H)return no('antes_de_18h');
-  const gap=ahoraMs-d.ultimoClienteMs;
-  if(gap<0||gap>=24*H)return no('fuera_ventana_24h');
-  const h=new Date(ahoraMs-4*H).getUTCHours();
-  if(!Number.isFinite(h))return no('reloj_invalido');
-  if(h<9||h>=18)return no('fuera_horario');
-  return{ok:true,motivo:'apto'};
+// Etapa 2.7 — envío de seguimientos de Luna. Lógica pura, sin Deno ni red:
+// la Edge Function le pasa `rpc`, `enviar` y `historial`; las pruebas, falsos.
+//
+// Reglas que este archivo garantiza:
+// - Solo se envía lo que la base RESERVÓ (luna27_reservar). La fila de la
+//   reserva existe antes de tocar al proveedor y su id es la Idempotency-Key.
+// - Un timeout, un 409, un 5xx o un 200 sin id = INCIERTO. Lo incierto no se
+//   reintenta nunca: solo se concilia leyendo el historial del proveedor.
+// - Sin la llave de envío real (secreto + base), no se llama al proveedor.
+
+export const MAX_POR_LOTE = 5;
+export const TIMEOUT_MS = 15000;
+
+// Errores definitivos del proveedor: el mensaje NO salió (petición inválida,
+// sin permiso, ventana cerrada…). 409 no: significa "la misma clave sigue en
+// proceso" y el mensaje pudo salir.
+const DEFINITIVOS = new Set([400, 401, 402, 403, 404, 422]);
+
+/** Qué pasó con un envío, según la respuesta del proveedor (o su ausencia). */
+export function clasificarEnvio(resp) {
+  if (!resp || typeof resp !== 'object') return { resultado: 'incierto', motivo: 'sin_respuesta' };
+  const id = resp.body?.data?.messageId;
+  if (resp.ok && resp.body?.success !== false && typeof id === 'string' && id.trim()) {
+    return { resultado: 'enviado', externo: id.trim() };
+  }
+  if (!resp.ok && DEFINITIVOS.has(Number(resp.status))) {
+    return { resultado: 'rechazado_proveedor', motivo: 'http_' + resp.status };
+  }
+  return { resultado: 'incierto', motivo: resp.ok ? 'sin_id' : 'http_' + (resp.status ?? 0) };
 }
 
-/** Solo la llamada que recibe la reserva exclusiva puede tocar el proveedor.
- * Un timeout no demuestra un fallo de entrega. Nunca reintentar a ciegas. */
-export async function procesarSeguimiento(c, deps) {
-  const decision = decidirSeguimiento(c.datos, deps.ahora());
-  if (!decision.ok || !deps.activo) return decision.motivo;
-  const reserva = await deps.reservar(c);
-  if (!reserva) return 'descartado';
-  let resultado;
-  try {
-    resultado = await deps.enviar({
-      conversationId: reserva.conversacion, accountId: reserva.cuenta,
-      texto: MENSAJE, idMensaje: reserva.id,
-    });
-  } catch {
-    return 'incierto';
+/** Busca en el historial del proveedor el mensaje que reservamos. */
+export function buscarEnHistorial(mensajes, texto, reservadoIso) {
+  if (!Array.isArray(mensajes) || typeof texto !== 'string') return null;
+  const desde = Date.parse(reservadoIso) - 60000;
+  if (!Number.isFinite(desde)) return null;
+  const limpio = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
+  const objetivo = limpio(texto);
+  const hallado = mensajes.find((m) => m && m.direction === 'outgoing'
+    && limpio(m.message) === objetivo && Date.parse(m.createdAt) >= desde
+    && typeof m.id === 'string' && m.id);
+  return hallado ? hallado.id : null;
+}
+
+/** Espera una promesa con límite de tiempo: al vencer, lanza. */
+export function conLimite(promesa, ms = TIMEOUT_MS) {
+  let reloj;
+  const limite = new Promise((_, no) => { reloj = setTimeout(() => no(new Error('timeout')), ms); });
+  return Promise.race([promesa, limite]).finally(() => clearTimeout(reloj));
+}
+
+/**
+ * Un lote del programador.
+ * deps: { rpc(nombre, args), enviar({conversacion,cuenta,texto,clave}), historial({conversacion,cuenta}),
+ *         envioReal: boolean, max?: number, ms?: number }
+ */
+export async function ejecutarLote(deps) {
+  const lote = await deps.rpc('luna27_por_enviar', {});
+  const pendientes = Array.isArray(lote?.enviar) ? lote.enviar : [];
+  const conciliar = Array.isArray(lote?.conciliar) ? lote.conciliar : [];
+  if (!deps.envioReal) {
+    // Simulación: ni una llamada al proveedor, ni una reserva.
+    return { envioReal: false, pendientes: pendientes.length, conciliar: conciliar.length, conteo: {} };
   }
-  const externo = resultado?.body?.data?.messageId;
-  if (!resultado?.ok || resultado.body?.success === false || !externo) return 'incierto';
-  await deps.confirmar(reserva.id, String(externo), MENSAJE);
-  return 'enviado';
+  const conteo = {};
+  const sumar = (k) => { conteo[k] = (conteo[k] || 0) + 1; };
+
+  // 1) Conciliar lo incierto: solo LEER el historial. Jamás reenviar.
+  for (const c of conciliar.slice(0, 10)) {
+    try {
+      const h = await conLimite(deps.historial({ conversacion: c.conversacion, cuenta: c.cuenta }), deps.ms);
+      const id = h?.ok ? buscarEnHistorial(h.body?.messages, c.texto, c.reservado) : null;
+      await deps.rpc('luna27_resultado', id
+        ? { p_intento: c.intento, p_resultado: 'enviado', p_externo: id, p_detalle: { conciliado: true } }
+        : { p_intento: c.intento, p_resultado: 'incierto', p_detalle: { conciliacion: h?.ok ? 'no_hallado' : 'sin_historial' } });
+      sumar(id ? 'conciliado' : 'sigue_incierto');
+    } catch {
+      sumar('sigue_incierto');
+    }
+  }
+
+  // 2) Enviar lo aprobado, de uno en uno. Un incierto detiene el lote.
+  let enviados = 0;
+  for (const oportunidad of pendientes) {
+    if (enviados >= (deps.max ?? MAX_POR_LOTE)) break;
+    const reserva = await deps.rpc('luna27_reservar', { p_oportunidad: oportunidad });
+    if (!reserva?.intento) { sumar('no_reservado'); continue; }
+    let resp = null;
+    try {
+      resp = await conLimite(deps.enviar({
+        conversacion: reserva.conversacion, cuenta: reserva.cuenta, texto: reserva.texto, clave: reserva.intento,
+      }), deps.ms);
+    } catch {
+      resp = null; // timeout o red: no sabemos si salió
+    }
+    const r = clasificarEnvio(resp);
+    try {
+      await deps.rpc('luna27_resultado', {
+        p_intento: reserva.intento, p_resultado: r.resultado, p_externo: r.externo ?? null,
+        p_detalle: { motivo: r.motivo ?? null },
+      });
+    } catch {
+      // Si ni siquiera se pudo anotar, el intento queda "reservado" y la
+      // conciliación lo revisará: tampoco se reenvía.
+      sumar('sin_anotar');
+      break;
+    }
+    sumar(r.resultado);
+    if (r.resultado === 'enviado') enviados++;
+    if (r.resultado === 'incierto') break;
+  }
+  return { envioReal: true, pendientes: pendientes.length, conteo };
 }

@@ -21,6 +21,7 @@ import { CASOS_EXAMEN, correrExamen } from '@/lib/agenteExamen';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { AdministradorIA } from '@/components/whatsapp/AdministradorIA';
 import { ExistenciasSuplidor } from '@/components/whatsapp/ExistenciasSuplidor';
+import { LunaSeguimiento } from '@/components/whatsapp/LunaSeguimiento';
 
 // (28/11/2026) Solo superadmin: las redes conectadas por Zernio (función
 // zernio-admin, que usa la llave guardada en Supabase). Aquí se conecta el
@@ -292,6 +293,7 @@ export default function CrmAgentePage() {
 
       {tenantId && <AdministradorIA key={tenantId} tenantId={tenantId} />}
       {tenantId && ['owner','admin'].includes(profile?.role) && <ExistenciasSuplidor key={'suplidor-'+tenantId} tenantId={tenantId} />}
+      {tenantId && ['owner','admin'].includes(profile?.role) && <LunaSeguimiento key={'luna27-'+tenantId} />}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {[['Contestó solo hoy', hoy.respondio, 'text-green-700'], ['Pasó a una persona', hoy.escalo, 'text-amber-700'], ['No actuó', hoy.omitido, 'text-slate-600'], ['Errores', hoy.error, 'text-red-700']].map(([t, n, c]) => (
           <div key={t} className="border rounded-lg bg-white p-3">

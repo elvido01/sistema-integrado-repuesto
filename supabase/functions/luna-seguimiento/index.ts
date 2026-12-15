@@ -1,37 +1,59 @@
+// Etapa 2.7 — envío de seguimientos de Luna (cotizaciones sin respuesta).
+// La llama el programador de Supabase (luna_privada.disparar_envio_27) con la
+// llave de luna_privada.ajustes_27 en x-luna-cron. Desplegada sin JWT: sin la
+// llave no hace nada, y la llave solo vive en la base.
+//
+// Llave 3 de 3 del envío real: el secreto LUNA_27_ENVIO_REAL debe valer 'si'.
+// Sin él, la función solo cuenta lo pendiente y NO llama a Zernio.
+// @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3'
-import { hayZernio, enviarPorZernio } from '../_shared/zernio.ts'
-import { procesarSeguimiento } from '../_shared/seguimientoLuna.mjs'
+import { ejecutarLote } from '../_shared/seguimientoLuna.mjs'
 
-Deno.serve(async req => {
+const BASE = 'https://zernio.com/api/v1'
+
+async function zernioConLimite(ruta: string, init: RequestInit, ms = 15000) {
+  const key = Deno.env.get('ZERNIO_API_KEY')
+  if (!key) throw new Error('sin_clave')
+  const r = await fetch(BASE + ruta, {
+    ...init,
+    headers: { Authorization: `Bearer ${key}`, ...(init.headers || {}) },
+    signal: AbortSignal.timeout(ms),
+  })
+  const texto = await r.text()
+  let body: any
+  try { body = JSON.parse(texto) } catch { body = { raw: texto.slice(0, 300) } }
+  return { ok: r.ok, status: r.status, body }
+}
+
+Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response(null, { status: 405 })
-  const llave = req.headers.get('x-luna-cron')
-  if (!llave || !/^[a-f0-9-]{36}$/i.test(llave)) return new Response(null, { status: 403 })
+  const llave = req.headers.get('x-luna-cron') || ''
+  if (!/^[a-f0-9-]{36}$/i.test(llave)) return new Response(null, { status: 403 })
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-  async function rpc(args: Record<string, string> = {}) {
-    const { data, error } = await db.rpc('luna_seguimiento_27', { p_llave: llave, ...args })
-    if (error) throw new Error('Error de seguimiento')
+
+  const rpc = async (nombre: string, args: Record<string, unknown>) => {
+    const { data, error } = await db.rpc(nombre, { p_llave: llave, ...args })
+    if (error) throw new Error(error.code === '42501' ? 'llave' : 'rpc')
     return data
   }
+
   try {
-    const lote = await rpc()
-    const activo = lote.activo === true && hayZernio() && (await req.json())?.simular === false
-    const conteo: Record<string, number> = {}
-    let intentos = 0
-    for (const fila of lote.filas) {
-      if (intentos >= 5) break
-      const estado = await procesarSeguimiento(fila, {
-        activo, ahora: Date.now,
-        reservar: () => rpc({ p_ficha: fila.ficha, p_precio: fila.precio }),
-        enviar: enviarPorZernio,
-        confirmar: (id: string, externo: string, texto: string) =>
-          rpc({ p_intento: id, p_externo: externo, p_texto: texto }),
-      })
-      conteo[estado] = (conteo[estado] || 0) + 1
-      if (estado === 'enviado') intentos++
-      if (estado === 'incierto') break
-    }
-    return Response.json({ activo, conteo })
-  } catch {
-    return new Response(null, { status: 500 })
+    const envioReal = Deno.env.get('LUNA_27_ENVIO_REAL') === 'si' && !!Deno.env.get('ZERNIO_API_KEY')
+    const res = await ejecutarLote({
+      rpc,
+      envioReal,
+      enviar: ({ conversacion, cuenta, texto, clave }) =>
+        zernioConLimite(`/inbox/conversations/${encodeURIComponent(conversacion)}/messages`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': clave },
+          body: JSON.stringify({ accountId: cuenta, message: texto }),
+        }),
+      historial: ({ conversacion, cuenta }) =>
+        zernioConLimite(`/inbox/conversations/${encodeURIComponent(conversacion)}/messages?accountId=${encodeURIComponent(cuenta)}&limit=50&sortOrder=desc`, { method: 'GET' }),
+    })
+    return Response.json(res)
+  } catch (e) {
+    // Sin detalles: ni claves ni datos de clientes en la respuesta.
+    return new Response(null, { status: e?.message === 'llave' ? 403 : 500 })
   }
 })

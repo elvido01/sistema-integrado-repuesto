@@ -1,65 +1,129 @@
-import {describe,it,expect} from 'vitest';
-import {decidirSeguimiento as f,MENSAJE} from '../supabase/functions/_shared/seguimientoLuna.mjs';
-const H=3600000;
-const T=Date.UTC(2026,11,15,14);
-const BOOL=['consentimiento','excluido','compra','respuesta','pendiente','humano','duplicado'];
-const base=(o={})=>({consentimiento:true,excluido:false,compra:false,respuesta:false,pendiente:false,humano:false,duplicado:false,precioMs:T-19*H,ultimoClienteMs:T-21*H,...o});
-describe('decidirSeguimiento',()=>{
-  it('caso apto',()=>expect(f(base(),T)).toEqual({ok:true,motivo:'apto'}));
-  it.each(BOOL)('falta %s',k=>{const c=base();delete c[k];expect(f(c,T)).toEqual({ok:false,motivo:'datos_faltantes'});});
-  it.each(BOOL)('%s no booleano',k=>{expect(f(base({[k]:'true'}),T).ok).toBe(false);expect(f(base({[k]:1}),T).ok).toBe(false);});
-  it.each([null,undefined,[],'x',42])('entrada inválida %s',c=>expect(f(c,T).ok).toBe(false));
-  it.each([NaN,Infinity,-1,0,1.5,'1',null])('timestamp inválido %s',v=>{
-    expect(f(base({precioMs:v}),T).ok).toBe(false);
-    expect(f(base({ultimoClienteMs:v}),T).ok).toBe(false);
-    expect(f(base(),v).ok).toBe(false);
+import { describe, it, expect } from 'vitest';
+import {
+  clasificarEnvio, buscarEnHistorial, conLimite, ejecutarLote, MAX_POR_LOTE,
+} from '../supabase/functions/_shared/seguimientoLuna.mjs';
+
+describe('clasificarEnvio', () => {
+  it('confirmado solo con éxito y id del proveedor', () => {
+    expect(clasificarEnvio({ ok: true, status: 200, body: { success: true, data: { messageId: 'wamid.1' } } }))
+      .toEqual({ resultado: 'enviado', externo: 'wamid.1' });
   });
-  it('rechaza campos extra con datos personales',()=>expect(f(base({telefono:'x'}),T).motivo).toBe('campos_no_permitidos'));
-  it('rechaza clave símbolo',()=>expect(f({...base(),[Symbol('s')]:1},T).ok).toBe(false));
-  it('rechaza prototipo heredado',()=>expect(f(Object.create(base()),T).ok).toBe(false));
-  it('rechaza getter',()=>{const c=base();Object.defineProperty(c,'compra',{get:()=>false,enumerable:true});expect(f(c,T).ok).toBe(false);});
-  it('proxy que lanza',()=>expect(f(new Proxy(base(),{ownKeys(){throw new Error('x');}}),T).ok).toBe(false));
-  it('precio futuro',()=>expect(f(base({precioMs:T+H}),T).motivo).toBe('contradictorio'));
-  it('cliente escribió tras precio sin respuesta',()=>expect(f(base({ultimoClienteMs:T-H}),T).motivo).toBe('contradictorio'));
-  it('cliente escribió tras precio con respuesta',()=>expect(f(base({ultimoClienteMs:T-H,respuesta:true}),T).motivo).toBe('respuesta'));
-  it('sin consentimiento',()=>expect(f(base({consentimiento:false}),T).motivo).toBe('sin_consentimiento'));
-  it.each(['excluido','compra','respuesta','pendiente','humano','duplicado'])('bloquea %s',k=>expect(f(base({[k]:true}),T)).toEqual({ok:false,motivo:k}));
-  it('límite 18h',()=>{
-    expect(f(base({precioMs:T-18*H,ultimoClienteMs:T-19*H}),T).ok).toBe(true);
-    expect(f(base({precioMs:T-18*H+1,ultimoClienteMs:T-19*H}),T).motivo).toBe('antes_de_18h');
-  });
-  it('límite 24h',()=>{
-    const p=T;
-    expect(f(base({ultimoClienteMs:p-24*H+1}),T).ok).toBe(true);
-    expect(f(base({ultimoClienteMs:p-24*H}),T).motivo).toBe('fuera_ventana_24h');
-  });
-  const at=(h,m,s)=>Date.UTC(2026,11,15,h+4,m,s);
-  const c=x=>base({precioMs:x-19*H,ultimoClienteMs:x-20*H});
-  it.each([[9,0,0,true],[8,59,59,false],[17,59,59,true],[18,0,0,false],[3,0,0,false]])('hora RD %i:%i:%i',(h,m,s,ok)=>{const x=at(h,m,s);expect(f(c(x),x).ok).toBe(ok);});
-  it('no muta entrada congelada',()=>expect(()=>f(Object.freeze(base()),T)).not.toThrow());
+  it.each([
+    ['sin respuesta', null],
+    ['200 sin id', { ok: true, status: 200, body: { success: true, data: {} } }],
+    ['200 con id vacío', { ok: true, status: 200, body: { data: { messageId: '  ' } } }],
+    ['200 success:false', { ok: true, status: 200, body: { success: false, data: { messageId: 'x' } } }],
+    ['409 clave en proceso', { ok: false, status: 409, body: {} }],
+    ['429', { ok: false, status: 429, body: {} }],
+    ['500', { ok: false, status: 500, body: {} }],
+    ['502', { ok: false, status: 502, body: {} }],
+  ])('%s → incierto', (_, r) => expect(clasificarEnvio(r).resultado).toBe('incierto'));
+  it.each([400, 401, 402, 403, 404, 422])('%i → rechazado (no salió)', (s) =>
+    expect(clasificarEnvio({ ok: false, status: s, body: {} }).resultado).toBe('rechazado_proveedor'));
 });
-describe('MENSAJE',()=>{
-  it('breve, de cotización, sin presión ni datos',()=>{
-    expect(MENSAJE.length).toBeLessThan(200);
-    expect(MENSAJE).toMatch(/cotizaci/i);
-    expect(MENSAJE).not.toMatch(/descuento|oferta|stock|existencia|quedan|últim|urgente|promo|gratis|garantiz|\d|@/i);
+
+describe('buscarEnHistorial', () => {
+  const reservado = '2026-12-16T15:00:00Z';
+  const m = (o) => ({ id: 'w1', message: 'Hola', direction: 'outgoing', createdAt: '2026-12-16T15:00:05Z', ...o });
+  it('encuentra el mensaje saliente con el mismo texto', () =>
+    expect(buscarEnHistorial([m()], 'Hola', reservado)).toBe('w1'));
+  it('ignora espacios extra', () => expect(buscarEnHistorial([m({ message: ' Hola\n' })], 'Hola', reservado)).toBe('w1'));
+  it.each([
+    ['entrante', m({ direction: 'incoming' })],
+    ['otro texto', m({ message: 'Otro' })],
+    ['anterior a la reserva', m({ createdAt: '2026-12-16T14:50:00Z' })],
+    ['sin id', m({ id: '' })],
+  ])('no confunde un %s', (_, x) => expect(buscarEnHistorial([x], 'Hola', reservado)).toBeNull());
+  it('entradas inválidas', () => {
+    expect(buscarEnHistorial(null, 'Hola', reservado)).toBeNull();
+    expect(buscarEnHistorial([m()], 'Hola', 'no-fecha')).toBeNull();
   });
 });
 
-import { procesarSeguimiento } from '../supabase/functions/_shared/seguimientoLuna.mjs';
-it('no contacta en simulación, ante compra ni sin reserva',async()=>{
-  const d={ahora:()=>T,activo:false,reservar:async()=>null};
-  expect(await procesarSeguimiento({datos:base()},d)).toBe('apto');
-  d.activo=true;
-  expect(await procesarSeguimiento({datos:base({compra:true})},d)).toBe('compra');
-  expect(await procesarSeguimiento({datos:base()},d)).toBe('descartado');
+describe('conLimite', () => {
+  it('vence', async () => { await expect(conLimite(new Promise(() => {}), 10)).rejects.toThrow('timeout'); });
+  it('deja pasar lo que llega a tiempo', async () => { await expect(conLimite(Promise.resolve(7), 50)).resolves.toBe(7); });
 });
-it('un timeout deja el intento bloqueado y no cambia de canal',async()=>{
-  let llamadas=0, libre=true;
-  const d={ahora:()=>T,activo:true,reservar:async()=>{if(!libre)return null;libre=false;return {id:'abc'}},
-    enviar:async()=>{llamadas++;throw Error('timeout')}};
-  const estados=await Promise.all(Array.from({length:40},()=>procesarSeguimiento({datos:base()},d)));
-  expect(llamadas).toBe(1);
-  expect(estados.filter(e=>e==='incierto')).toHaveLength(1);
-  expect(await procesarSeguimiento({datos:base()},d)).toBe('descartado');
+
+// Base falsa: reserva exclusiva por oportunidad, como la de PostgreSQL.
+function baseFalsa(pendientes = ['o1'], conciliar = []) {
+  const reservas = new Set();
+  const resultados = [];
+  return {
+    resultados,
+    rpc: async (nombre, a) => {
+      if (nombre === 'luna27_por_enviar') return { enviar: pendientes, conciliar };
+      if (nombre === 'luna27_reservar') {
+        if (reservas.has(a.p_oportunidad)) return null;
+        reservas.add(a.p_oportunidad);
+        return { intento: 'i-' + a.p_oportunidad, texto: '¡Saludos!', conversacion: 'zc', cuenta: 'ca' };
+      }
+      if (nombre === 'luna27_resultado') { resultados.push(a); return true; }
+      throw new Error('rpc desconocida');
+    },
+  };
+}
+
+describe('ejecutarLote', () => {
+  it('simulación: no reserva ni llama al proveedor', async () => {
+    const db = baseFalsa(['o1', 'o2']);
+    let llamadas = 0;
+    const r = await ejecutarLote({ ...db, envioReal: false, enviar: async () => { llamadas++; }, historial: async () => { llamadas++; } });
+    expect(llamadas).toBe(0);
+    expect(r).toMatchObject({ envioReal: false, pendientes: 2 });
+    expect(db.resultados).toHaveLength(0);
+  });
+
+  it('envía con la reserva como clave de idempotencia y anota el id', async () => {
+    const db = baseFalsa(['o1']);
+    const claves = [];
+    await ejecutarLote({ ...db, envioReal: true, ms: 50,
+      enviar: async ({ clave }) => { claves.push(clave); return { ok: true, status: 200, body: { data: { messageId: 'w' } } }; } });
+    expect(claves).toEqual(['i-o1']);
+    expect(db.resultados[0]).toMatchObject({ p_resultado: 'enviado', p_externo: 'w' });
+  });
+
+  it('timeout: incierto, detiene el lote y no reintenta', async () => {
+    const db = baseFalsa(['o1', 'o2']);
+    let envios = 0;
+    const r = await ejecutarLote({ ...db, envioReal: true, ms: 10, enviar: () => { envios++; return new Promise(() => {}); } });
+    expect(envios).toBe(1);
+    expect(r.conteo).toEqual({ incierto: 1 });
+    expect(db.resultados[0].p_resultado).toBe('incierto');
+  });
+
+  it('40 lotes simultáneos sobre la misma oportunidad: un solo envío', async () => {
+    const db = baseFalsa(['o1']);
+    let envios = 0;
+    const enviar = async () => { envios++; return { ok: true, status: 200, body: { data: { messageId: 'w' } } }; };
+    await Promise.all(Array.from({ length: 40 }, () => ejecutarLote({ ...db, envioReal: true, ms: 50, enviar })));
+    expect(envios).toBe(1);
+  });
+
+  it(`no envía más de ${MAX_POR_LOTE} por lote`, async () => {
+    const db = baseFalsa(Array.from({ length: 12 }, (_, i) => 'o' + i));
+    let envios = 0;
+    await ejecutarLote({ ...db, envioReal: true, ms: 50,
+      enviar: async () => { envios++; return { ok: true, status: 200, body: { data: { messageId: 'w' + envios } } }; } });
+    expect(envios).toBe(MAX_POR_LOTE);
+  });
+
+  it('conciliación solo lee el historial y jamás reenvía', async () => {
+    const db = baseFalsa([], [{ intento: 'i9', texto: 'Hola', reservado: '2026-12-16T15:00:00Z', conversacion: 'zc', cuenta: 'ca' }]);
+    let envios = 0;
+    await ejecutarLote({ ...db, envioReal: true, ms: 50, enviar: async () => { envios++; },
+      historial: async () => ({ ok: true, body: { messages: [{ id: 'w9', message: 'Hola', direction: 'outgoing', createdAt: '2026-12-16T15:00:03Z' }] } }) });
+    expect(envios).toBe(0);
+    expect(db.resultados[0]).toMatchObject({ p_intento: 'i9', p_resultado: 'enviado', p_externo: 'w9' });
+  });
+
+  it('si no se puede anotar el resultado, se detiene (queda reservado, sin reenvío)', async () => {
+    const db = baseFalsa(['o1', 'o2']);
+    const rpc = async (n, a) => { if (n === 'luna27_resultado') throw new Error('caída'); return db.rpc(n, a); };
+    let envios = 0;
+    const r = await ejecutarLote({ rpc, envioReal: true, ms: 50,
+      enviar: async () => { envios++; return { ok: true, status: 200, body: { data: { messageId: 'w' } } }; } });
+    expect(envios).toBe(1);
+    expect(r.conteo).toEqual({ sin_anotar: 1 });
+  });
 });

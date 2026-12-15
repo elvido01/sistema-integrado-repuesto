@@ -5,6 +5,13 @@
 -- (procesar_pago_suplidor → registrar_movimiento_bancario_compartido →
 -- sincronizar_pago_a_dealer → set_tasa_dia), como el usuario de MotoPréstamos.
 --
+-- EJECUTADO 15/12/2026 19:31 UTC (PS-000026). El bloque de duplicado impide
+-- correrlo otra vez. Revisión code-review high 15/12: se endureció después
+-- (nulos, cuenta en US$, fecha fija, resultado del dealer). Verificado en la
+-- base: fechas 15/12, saldos correctos, sin duplicado; el dealer no aplica
+-- (ningún pagaré tiene factura del dealer). Queda 1 centavo: encabezado
+-- RD$125,000.00 y detalle RD$125,000.01 por redondeo línea a línea.
+--
 -- Reparto (decisión del dueño 15/12: según el recibo; los US$413 de la
 -- F30000106841, que no existe en MotoFlow, al pagaré más viejo; tasa 62.50):
 --   F30000106027  US$311.75 → pagaré 5/6 (le quedaban 79.36) + 232.39 al 4/6
@@ -38,20 +45,30 @@ DECLARE
   v_total_usd numeric := 0;
   v_num text;
   v_pago_id uuid;
+  v_sync json;
 BEGIN
   IF public.get_user_tenant() IS DISTINCT FROM c_mp THEN
     RAISE EXCEPTION 'El usuario no resuelve a MotoPréstamos';
   END IF;
-  -- No grabar dos veces el mismo recibo.
+  IF NOT EXISTS (SELECT 1 FROM public.cuentas_bancarias
+                 WHERE id = c_cuenta AND tenant_id = c_mp AND moneda = 'USD') THEN
+    RAISE EXCEPTION 'La cuenta no es la caja en US$ de MotoPréstamos';
+  END IF;
+  -- No grabar dos veces el mismo recibo (ni el mismo monto hoy desde la pantalla).
+  IF EXISTS (SELECT 1 FROM public.pagos_suplidores
+             WHERE tenant_id = c_mp AND suplidor_id = c_suplidor AND fecha = '2026-12-15'
+               AND NOT COALESCE(anulado, false)) THEN
+    RAISE EXCEPTION 'Ya hay un pago a Teruel con fecha 15/12: revisar antes de grabar otro';
+  END IF;
   IF EXISTS (SELECT 1 FROM public.pagos_suplidores
              WHERE tenant_id = c_mp AND formas_pago::text ILIKE '%T02-00115767%') THEN
     RAISE EXCEPTION 'El recibo T02-00115767 ya está grabado';
   END IF;
 
   FOR a IN SELECT * FROM jsonb_array_elements(v_abonos) LOOP
-    SELECT id, pendiente_usd, moneda INTO v_compra FROM public.compras
-     WHERE tenant_id = c_mp AND suplidor_id = c_suplidor AND numero = a->>'numero';
-    IF v_compra.id IS NULL OR v_compra.moneda <> 'USD' THEN
+    SELECT id, COALESCE(pendiente_usd, total_usd) AS pendiente_usd, moneda INTO STRICT v_compra FROM public.compras
+     WHERE tenant_id = c_mp AND suplidor_id = c_suplidor AND numero = a->>'numero' AND estado = 'PENDIENTE';
+    IF v_compra.moneda IS DISTINCT FROM 'USD' OR v_compra.pendiente_usd IS NULL THEN
       RAISE EXCEPTION 'No encontré el pagaré % en US$', a->>'numero';
     END IF;
     IF (a->>'usd')::numeric > v_compra.pendiente_usd + 0.001 THEN
@@ -84,10 +101,16 @@ BEGIN
   PERFORM public.registrar_movimiento_bancario_compartido(
     c_cuenta, 'SALIDA', v_total_usd,
     'Pago suplidor TERUEL & COMPANIA SRL (' || v_num || ')',
-    c_ref, 'pago_suplidor', v_pago_id, NULL);
+    c_ref, 'pago_suplidor', v_pago_id, '2026-12-15'::date);
 
-  PERFORM public.sincronizar_pago_a_dealer(v_pago_id, 'Efectivo');
-  PERFORM public.set_tasa_dia(c_tasa);
+  v_sync := public.sincronizar_pago_a_dealer(v_pago_id, 'Efectivo');
+  RAISE NOTICE 'Dealer: %', v_sync;
+  IF (v_sync->>'ok') = 'false' AND v_sync->>'codigo' NOT IN ('no_aplica', 'sin_dealer') THEN
+    RAISE WARNING 'El pago no llegó completo al dealer: %', v_sync;
+  END IF;
+  IF (now() AT TIME ZONE 'America/Santo_Domingo')::date = '2026-12-15' THEN
+    PERFORM public.set_tasa_dia(c_tasa);
+  END IF;
 
   RAISE NOTICE 'Grabado %', v_num;
 END $$;
