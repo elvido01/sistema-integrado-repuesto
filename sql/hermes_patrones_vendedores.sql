@@ -2,7 +2,8 @@ create or replace function public.hermes_patrones_vendedores(p_empresa uuid)
 returns table(clave text, a_favor bigint, en_contra bigint)
 language sql
 stable
-security invoker
+-- El chequeo privado de administrador se ejecuta dentro de esta consulta cerrada.
+security definer
 set search_path = ''
 as $$
 with base as (
@@ -56,6 +57,7 @@ select t.clave,
        count(distinct x.hilo) filter (where x.en_anterior and not x.en_humano) as en_contra
 from temas t
 left join votos x on x.clave = t.clave
+where p_empresa = public.get_user_tenant() and public._es_admin_de(p_empresa)
 group by t.clave
 order by t.clave;
 $$;
