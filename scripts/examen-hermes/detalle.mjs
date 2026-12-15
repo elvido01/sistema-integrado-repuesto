@@ -4,10 +4,12 @@ import {createHash} from 'node:crypto'
 const read=f=>readFileSync('node_modules/bench/'+f,'utf8')
 const id=createHash('sha256').update(read('clave')).digest('hex').slice(0,16)
 import {revisarLote} from './revisar.mjs'
+import {validarPares} from './validarPares.mjs'
 const originales=read(id+'.jsonl').trim().split('\n').map(x=>JSON.parse(x))
 const casos=JSON.parse(read('casos.json'))
 const datos=process.argv.includes('--revision')?revisarLote(originales,casos):originales
-if(datos.length!==400||casos.length!==200)throw Error('Faltan pares')
+if(casos.length!==200)throw Error('Muestra incorrecta')
+validarPares(datos,200,['gpt-4o-mini','gpt-6-luna'])
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const votos=['Mini','Luna'].map((_,b)=>datos.filter(x=>x.b===b&&x.dec.enviar).length)
 const ficha=x=>`<article><b class="${x.dec.enviar?'ok':''}">${x.dec.enviar?'Aprobada':x.dec.intencion==='silencio'?'Silencio':'Derivada'}</b> · ${(x.ms/1000).toFixed(1)} s<p>${esc(x.respuesta)}</p><small>${esc(x.dec.motivo||'')}</small></article>`

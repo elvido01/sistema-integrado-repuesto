@@ -1,3 +1,4 @@
+import { validarPares } from "./validarPares.mjs"
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const dir='node_modules/bench/'
@@ -7,7 +8,7 @@ const id=createHash('sha256').update(read('clave')).digest('hex').slice(0,16)
 import {revisarLote} from './revisar.mjs'
 const originales=read(id+'.jsonl').trim().split('\n').map(x=>JSON.parse(x))
 const datos=process.argv.includes('--revision')?revisarLote(originales,casos):originales
-if(datos.length!==400||new Set(datos.map(x=>2*x.i+x.b)).size!==400)throw Error('Faltan pares')
+validarPares(datos,200,['gpt-4o-mini','gpt-6-luna'])
 for(const b of [0,1]){
  const modelo=b?'gpt-6-luna':'gpt-4o-mini'
  const grupo=datos.filter(x=>x.b===b).sort((a,b)=>a.ms-b.ms)
