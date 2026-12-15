@@ -28,6 +28,7 @@ import { verificarLuna } from '../_shared/crmVerificar.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { revisarCompatibilidad } from '../_shared/compatibilidadHermes.mjs';
 import { validarComercio } from '../_shared/validacionComercial.mjs';
+import { aclaracionSegura } from '../_shared/aclaracionSegura.mjs';
 import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar, enlaceInventado } from '../_shared/agenteRespuesta.mjs';
 
@@ -627,6 +628,13 @@ ${x.tienda}` : 'DATOS DE LA TIENDA: no hay.',
   if (intencion === 'encargo' && !(x.encargos || []).length) return { enviar: false, intencion, motivo: 'aceptó un encargo que no quedó en la orden: míralo tú' };
   if (['precio', 'existencia'].includes(intencion) || (intencion === 'escoge' && !preciosYaDichos(borrador, x.charla)) || (intencion === 'pedido' && !soloPregunta(sinMotosRecordadas(borrador, x.memoria)))) {
     const consulto = (x.herramientas || []).some((h: any) => !h.error);
+    // Una pregunta de identificación no cotiza. Se conservan los filtros finales
+    // de compatibilidad y comercio de decidir(), además de los frenos anteriores.
+    if (!consulto && d.seguro === true && ['precio', 'existencia', 'pedido'].includes(intencion)
+        && !x.huboFoto && !x.conFoto && !x.encargos?.length && !x.promo
+        && aclaracionSegura(x.pregunta, borrador)) {
+      return { enviar: true, intencion, motivo: 'Aclaración de pieza sin oferta comercial' };
+    }
     // La promoción vigente también es dato del sistema (hermes_promociones_activas), si la nombra tal cual.
     if (!consulto && !(x.promo && promoEnRespuesta([x.promo], borrador))) return { enviar: false, intencion, motivo: 'dio precio o existencia sin consultar el sistema' };
   }

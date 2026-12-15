@@ -1,5 +1,11 @@
 # Examen aislado de Hermes para Repuestos Morla
 
+## Etapa 2.6
+
+Usar la misma muestra y los mismos antecedentes del lote anterior. Guardar el identificador del lote anterior antes de ejecutar `preparar.mjs --antecedentes`. Generar un HTML distinto para cada ejecución con `node scripts/examen-hermes/detalle.mjs node_modules/bench/etapa-26.html`.
+
+El filtro «Aclaraciones de la etapa 2.6» identifica las autorizaciones que antes se bloqueaban por falta de consulta válida. Revisar esas preguntas y las nuevas cotizaciones contra los candidatos. Contar por separado silencios, derivaciones y aprobaciones. La diferencia entre ejecuciones también incluye variación del modelo. Pedir un dato no implica resolver la venta.
+
 ## Etapa 2.4
 
 Para el control visual guardar en node_modules/bench/fotos.json una lista local de productos activos de Morla con codigo, descripcion, familia y url pública del catálogo. Seleccionar una imagen por familia y revisar los sinónimos en calificarFoto.mjs antes de ejecutar. No incluir imágenes de conversaciones. Usar preparar.mjs --antecedentes --fotos. El paquete temporal incluye únicamente las URL de la muestra visual, sin las fichas de respuesta. El proveedor de visión recibe los bytes de cada archivo y un mensaje sin descripción del producto.

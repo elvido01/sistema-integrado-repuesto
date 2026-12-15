@@ -34,6 +34,7 @@ const fuente=[
  "import {TOOLS} from '../motoflow-mcp/tools.ts'",
  "import {modelosCRM} from '../_shared/crmModelos.mjs'",
  "import {validarComercio} from '../_shared/validacionComercial.mjs'",
+ "import {aclaracionSegura} from '../_shared/aclaracionSegura.mjs'",
  "import {reconocerFoto} from '../_shared/fotoHermes.mjs'",
  "import {imagenCiega} from '../../../scripts/examen-hermes/imagenCiega.mjs'",
  'const fotosPrueba='+JSON.stringify(fotos),

@@ -23,11 +23,11 @@ article{min-width:0;overflow-wrap:anywhere}small{color:#566782}p{white-space:pre
 <h1>Hermes · Repuestos Morla</h1>
 ${process.argv.includes('--revision')?'<p>Etapa 2.1 · Incluye revisión local posterior de afirmaciones sin respaldo. Los candidatos mostrados son los originales antes del filtro. La revisión utiliza la pregunta y desconoce los términos intermedios que eligió cada modelo.</p>':''}
 <p>200 consultas de texto anonimizadas. Prueba aislada, sin envíos. Una aprobación indica que el supervisor permitiría responder. La precisión de la pieza requiere revisión. Las palabras fuera de la lista permitida se omitieron. Cada consulta tuvo hasta tres candidatos fijos, sin acceso al catálogo completo.</p>
-<header><input id="q" placeholder="Buscar pieza o respuesta" aria-label="Buscar"><select id="f" aria-label="Filtrar"><option value="">Todos</option><option value="dif">Decisión diferente</option><option value="cat">Con candidatos</option><option value="igual">Sin palabras omitidas</option></select> <span id="n">200</span>
+<header><input id="q" placeholder="Buscar pieza o respuesta" aria-label="Buscar"><select id="f" aria-label="Filtrar"><option value="">Todos</option><option value="dif">Decisión diferente</option><option value="cat">Con candidatos</option><option value="igual">Sin palabras omitidas</option><option value="aclara">Aclaraciones de la etapa 2.6</option></select> <span id="n">200</span>
 <div><strong>GPT-4o mini · ${votos[0]} aprobadas</strong><strong>GPT-6 Luna · ${votos[1]} aprobadas</strong></div></header>
 ${casos.map(({p,d,piezas},i)=>{
  const [a,b]=[0,1].map(b=>datos.find(x=>x.i===i&&x.b===b))
- return `<section data-f="${a.dec.enviar!==b.dec.enviar||((a.dec.intencion==='silencio')!==(b.dec.intencion==='silencio'))?'dif':''} ${piezas.length?'cat':''} ${d===0?'igual':''}"><strong>#${i+1} · ${esc(p)}</strong> <small>· ${d} término(s) omitido(s)</small>
+ return `<section data-f="${[a,b].some(x=>x.dec.enviar && x.dec.motivo==='Aclaración de pieza sin oferta comercial')?'aclara':''} ${a.dec.enviar!==b.dec.enviar||((a.dec.intencion==='silencio')!==(b.dec.intencion==='silencio'))?'dif':''} ${piezas.length?'cat':''} ${d===0?'igual':''}"><strong>#${i+1} · ${esc(p)}</strong> <small>· ${d} término(s) omitido(s)</small>
  <details><summary>${piezas.length} candidatos</summary>${piezas.map(x=>esc(x.descripcion)+' · RD$ '+esc(x.precio)+' · '+(x.existencia?'Disponible':'Agotado')).join('<br>')}</details>
  <div>${ficha(a)}${ficha(b)}</div></section>`
 }).join('')}
