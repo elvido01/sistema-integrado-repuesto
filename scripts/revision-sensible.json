@@ -532,16 +532,12 @@
     "sql/ecf_vencimiento_aponte_jopar_2027_2026_12_11.sql": "366218548d313dca",
     "sql/itbis_servicios_modo.sql": "81b8dc2dc41669bd",
     "sql/historial_inventario_compartido.sql": "de6ae418abfaf7de",
-    "sql/magna_refacturar_3188.sql": "fd6f9e40a5b24d0a"
+    "sql/magna_refacturar_3188.sql": "fd6f9e40a5b24d0a",
+    "sql/crm_importar_existencias_suplidor.sql": "3fc8532ef0b05b22",
+    "src/components/whatsapp/ExistenciasSuplidor.jsx": "33404f09c8ecb16c",
+    "src/lib/existenciasSuplidor.mjs": "d25a9a55d07ebfdc"
   },
   "historial": [
-    {
-      "fecha": "2026-11-23",
-      "nota": "code-review high emitir-fiscal: 3 importantes arreglados (nombre comercial borrado no se rellena: flag nombre_comercial_borrado; comparacion con espacios normalizados; sin config_empresa tambien pasa por el registro) + nits (error de PostgREST se registra; listado se mira en cada emision; null no borra)",
-      "archivos": [
-        "supabase/functions/emitir-fiscal/index.ts"
-      ]
-    },
     {
       "fecha": "2026-11-23",
       "nota": "code-review high superadmin app + admin_registrar_pago: arreglados carrito al cambiar empresa, la app ya no mueve la empresa activa de la web al abrir, monto 0/vacio, coma decimal, cambio a medias, 1 año = 365 dias, sin sumar dias de prueba, registro al final, hoja del selector; prueba SQL encontro y se arreglo choque (tenant,plan,fecha_inicio)",
@@ -1037,6 +1033,15 @@
         "src/components/ventas/ProductSearchModal.jsx",
         "src/pages/OrdenCompraPage.jsx",
         "src/pages/VentasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-15",
+      "nota": "code-review high: ExistenciasSuplidor + existenciasSuplidor.mjs. 1 importante corregido (descripcion en la vista previa por ceros que quita Excel); nits: previa no se borra al fallar confirmar, aviso viejo se limpia. Pendientes nits: numeracion fila/linea, reloj PC vs servidor, regla de admin panel vs RPC",
+      "archivos": [
+        "sql/crm_importar_existencias_suplidor.sql",
+        "src/components/whatsapp/ExistenciasSuplidor.jsx",
+        "src/lib/existenciasSuplidor.mjs"
       ]
     }
   ]
