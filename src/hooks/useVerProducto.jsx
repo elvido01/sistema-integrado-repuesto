@@ -66,6 +66,22 @@ export default function useVerProducto({ origen = 'Orden de Compra', onSaved } =
   }, [toast]);
 
   const guardar = useCallback(async (productData, presentations) => {
+    // Igual que en Mercancías (caso I-7191): cambiar la existencia aquí crea
+    // una entrada/salida de ajuste; si además se corrige la compra o la venta,
+    // las mismas unidades se cuentan dos veces. Se pregunta ANTES de grabar
+    // nada; si dice que no, la ficha sigue abierta como estaba.
+    const antes = parseFloat(producto?.existencia || 0) || 0;
+    const despues = parseFloat(productData?.existencia || 0) || 0;
+    const dif = despues - antes;
+    if (Math.abs(dif) > 0.001) {
+      const ok = window.confirm(
+        `¿Cambiar la existencia de ${productData?.codigo || 'este producto'} de ${antes} a ${despues}?\n\n` +
+        `Se creará una ${dif < 0 ? 'SALIDA' : 'ENTRADA'} de ajuste por ${Math.abs(dif)} unidad(es).\n\n` +
+        `Si la diferencia viene de una compra o venta mal registrada, corrige ESE documento y no la existencia: ` +
+        `si haces las dos cosas, se descuenta dos veces.`
+      );
+      if (!ok) return;
+    }
     try {
       const parseNumeric = (v) => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
       const { existencia, ...productDataWithoutStock } = productData;
