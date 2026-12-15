@@ -45,13 +45,38 @@ function coincide(p,linea,todas) {
   const visibles=tokens(atributo).filter(t=>!['la','de','del','el','los','las','en','con','un','una','para','por','al'].includes(t)&&todas.some(x=>tokens(x.descripcion).includes(t)))
   return todas.length===1||visibles.length>0&&visibles.every(t=>propios.includes(t))
 }
+// Una reparación no acredita el precio ni la disponibilidad del conjunto.
+export function confundeCaja(pregunta,borrador,piezas=[]) {
+  const q=normal(pregunta), t=normal(borrador)
+  const caja=/\bcaja\s+(?:de\s+)?(?:cloche|clutch|embrague)\b/
+  const parcial=/\b(?:reparaci(?:on|ones)|kits?|reparar)\b/
+  if(!caja.test(q)||parcial.test(q))return false
+  if(!/[$]|\b(?:pesos|cuesta|precio|vale)\b/.test(t)&&!positivo.test(t)&&!negativo.test(t))return false
+  const fichas=piezas.map(p=>normal(p?.descripcion)).filter(s=>caja.test(s))
+  return parcial.test(t)||(fichas.length>0&&fichas.every(s=>parcial.test(s)))
+}
+
+// Si el turno solo identifica la moto, el resultado de búsqueda por sí solo
+// no determina la pieza que quiso pedir el cliente.
+export function faltaPieza(x) {
+  if(x.foto?.ok || x.ultimo || x.memoria || x.promo) return false
+  const q=tokens(x.pregunta)
+  const modelo=/^(?:tvs|gato|tauro|crx|cg|ax|navi|lead|honda|yamaha|suzuki|bajaj|pulsar|platina|apache|boxer|loncin|dio|bws|wave|stryker|super|xpress|express)$/
+  const vacia=/^(?:hola|buenos|buenas|dias|tardes|noches|ustedes|hay|tiene|tienen|disponible|precio|cuanto|cuesta|sale|vale|a|en|la|el|lo|un|una|de|del|para|y|o|me|esa|ese|pasola|motor|moto|\d+)$/
+  if(!q.some(t=>modelo.test(t)) || q.some(t=>!modelo.test(t)&&!vacia.test(t)))return false
+  const t=normal(x.borrador)
+  return /[$]|\b(?:pesos|cuesta|precio|vale)\b/.test(t)||positivo.test(t)||negativo.test(t)
+}
+
 export function validarComercio(dec,x) {
   if(!dec.enviar)return dec
   const retener=motivo=>({enviar:false,intencion:'otro',motivo:'Validación comercial: '+motivo})
+  if(faltaPieza(x))return retener('identificar la pieza antes de cotizar por modelo')
   const texto=normal(x.borrador)
   if(plazo.test(texto))return retener('fecha de entrega sin confirmar')
   const lista=(x.herramientas||[]).filter(h=>!h.error&&['buscar_piezas','piezas_por_moto','ver_pieza'].includes(h.herramienta))
     .flatMap(h=>h.piezas||[h.pieza].filter(Boolean))
+  if(confundeCaja(x.pregunta,x.borrador,lista))return retener('confirmar si busca la caja completa o su reparación')
   const unicas=new Map()
   for(const p of lista){
     const clave=p.codigo||p.descripcion

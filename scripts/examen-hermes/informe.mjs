@@ -1,4 +1,5 @@
 import { validarPares } from "./validarPares.mjs"
+import {esDinamico,piezasDe,revisarIdentificacion} from './evidencia.mjs'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const dir='node_modules/bench/'
@@ -7,7 +8,8 @@ const casos=JSON.parse(read('casos.json'))
 const id=createHash('sha256').update(read('clave')).digest('hex').slice(0,16)
 import {revisarLote} from './revisar.mjs'
 const originales=read(id+'.jsonl').trim().split('\n').map(x=>JSON.parse(x))
-const datos=process.argv.includes('--revision')?revisarLote(originales,casos):originales
+const dinamico=esDinamico(originales,process.argv.includes('--revision'))
+const datos=process.argv.includes('--revision')?revisarLote(originales,casos):process.argv.includes('--identificacion')?revisarIdentificacion(originales,casos):originales
 validarPares(datos,200,['gpt-4o-mini','gpt-6-luna'])
 for(const b of [0,1]){
  const modelo=b?'gpt-6-luna':'gpt-4o-mini'
@@ -22,10 +24,11 @@ for(const b of [0,1]){
  const precios=x=>[...x.respuesta.matchAll(/(?:RD\s*)?\$\s*([\d,]+(?:\.\d+)?)/gi)].map(m=>Number(m[1].replaceAll(',','')))
  const cotiza=respuestas.filter(x=>precios(x).length)
  // Coincidencia numérica con la muestra. La compatibilidad requiere revisión aparte.
- const revisar=cotiza.filter(x=>precios(x).some(n=>!x.busco||!casos[x.i].piezas.some(y=>Math.round(y.precio)===n))).map(x=>x.i)
+ const revisar=cotiza.filter(x=>precios(x).some(n=>!x.busco||!piezasDe(x,casos).some(y=>Math.round(y.precio)===n))).map(x=>x.i+1)
  console.log({modelo,retenidas:grupo.filter(x=>x.retenida).length,llamadas:llamadas.length,entrada,cache,salida,usd,mediana:(grupo[99].ms+grupo[100].ms)/2,p95:grupo[189].ms,
  aprobadas:respuestas.length,silencio,derivadas:200-respuestas.length-silencio,cotiza:cotiza.length,revisar,
- sinCandidatos:respuestas.filter(x=>!casos[x.i].piezas.length).length,
+ dinamico,conCandidatos:grupo.filter(x=>piezasDe(x,casos).length).length,
+ sinCandidatos:respuestas.filter(x=>!piezasDe(x,casos).length).length,
  completas:respuestas.filter(x=>!casos[x.i].d).length,
  preguntas:respuestas.filter(x=>x.respuesta.includes('?')).length})
 }

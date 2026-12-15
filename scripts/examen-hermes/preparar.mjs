@@ -8,6 +8,9 @@ import {comercio} from './comercio.mjs'
 const dir='node_modules/bench/'
 const read=f=>readFileSync(f,'utf8').replaceAll('\r','')
 const casos=JSON.parse(read(dir+'casos.json'))
+const dinamico=process.argv.includes('--dinamico')
+const catalogo=dinamico?JSON.parse(read(dir+'catalogo.json')):[]
+if(dinamico&&(!catalogo.length||catalogo.some(p=>typeof p.descripcion!=='string'||!(p.precio>0)||![0,1,null].includes(p.existencia)||Object.keys(p).some(k=>!['codigo','descripcion','precio','existencia'].includes(k)))))throw Error('Catálogo inválido')
 const fotos=process.argv.includes('--fotos')?JSON.parse(read(dir+'fotos.json')).map(f=>f.url):[]
 const origen='https://zdvxowpuklbypweyqqki.supabase.co/storage/v1/object/public/product-images/'
 if(fotos.some(url=>!url.startsWith(origen)||!/^(?:(?:fotos\/)?00000000-0000-0000-0000-000000000001\/(?:[a-f0-9-]+\/)?)?[\w-]+\.(jpg|jpeg|png|webp)$/i.test(url.slice(origen.length))))throw Error('Imagen ajena al catálogo')
@@ -36,6 +39,8 @@ const fuente=[
  "import {validarComercio} from '../_shared/validacionComercial.mjs'",
  "import {aclaracionSegura} from '../_shared/aclaracionSegura.mjs'",
  "import {reintentarVacio} from '../_shared/variantesHermes.mjs'",
+ "import {prepararIndice,candidatos} from '../../../scripts/examen-hermes/buscadorDinamico.mjs'",
+ 'const catalogo='+JSON.stringify(catalogo)+', indice=prepararIndice(catalogo)',
  "import {reconocerFoto} from '../_shared/fotoHermes.mjs'",
  "import {imagenCiega} from '../../../scripts/examen-hermes/imagenCiega.mjs'",
  'const fotosPrueba='+JSON.stringify(fotos),

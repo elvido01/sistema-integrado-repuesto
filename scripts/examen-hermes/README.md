@@ -1,5 +1,26 @@
 # Examen aislado de Hermes para Repuestos Morla
 
+## Etapa 2.6.2
+
+Usar una copia privada de productos activos de Morla en `node_modules/bench/catalogo.json`. Exportar a JSON la consulta siguiente, sin agregar costos, proveedores, cantidades ni identificadores de clientes.
+
+```sql
+select v.codigo, v.descripcion, v.precio, (v.existencia > 0)::int as existencia
+from public.v_productos_catalogo v
+join public.productos p on p.id = v.id
+where p.activo and p.tenant_id = '00000000-0000-0000-0000-000000000001'
+  and v.precio > 0
+order by p.id;
+```
+
+Con los mismos 200 casos, ejecutar `node scripts/examen-hermes/preparar.mjs --dinamico`. Añadir `--comprobar` para validar la compilación sin cambiar la clave del lote. Seguir el procedimiento de despliegue temporal, piloto y ejecución que figura abajo. Retirar la función y la copia de catálogo al terminar. Nunca versionar el catálogo ni el paquete temporal.
+
+Cada modelo elige los términos y puede obtener hasta ocho coincidencias por búsqueda. El índice exige todos los términos significativos y prioriza las piezas disponibles. Es un simulador en memoria, con diferencias frente al RPC de producción. Los resultados guardan la evidencia después de filtrar compatibilidad. Un arreglo vacío significa que no hay evidencia y nunca se rellena con los tres candidatos históricos.
+
+Generar el detalle con `node scripts/examen-hermes/detalle.mjs node_modules/bench/etapa-262.html`. Revisar los importes, las variantes y las afirmaciones de existencia contra la evidencia de cada respuesta. Comparar por separado las preguntas aclaratorias y las cotizaciones. La decisión de enviar no implica que la venta se haya resuelto.
+
+Para comparar retenciones sobre los mismos borradores, agregar `--identificacion` a `informe.mjs` y `detalle.mjs`. Esta revisión local puede retener una oferta de reparación en lugar de caja de cloche y una cotización que solo identifica la moto. No genera nuevas respuestas ni sustituye el archivo original.
+
 ## Etapa 2.6
 
 Usar la misma muestra y los mismos antecedentes del lote anterior. Guardar el identificador del lote anterior antes de ejecutar `preparar.mjs --antecedentes`. Generar un HTML distinto para cada ejecución con `node scripts/examen-hermes/detalle.mjs node_modules/bench/etapa-26.html`.

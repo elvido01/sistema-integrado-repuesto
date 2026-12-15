@@ -38,7 +38,8 @@ async function evaluar({p,piezas,lineas=[],encargos=[]},b){
  }
  async function mcp(_,__,metodo,args){
    if(metodo==='tools/list')return {tools:TOOLS.filter(t=>t.name==='buscar_piezas')}
-   const datos=piezas.length?{piezas}:{error:'Sin datos verificables en esta muestra. No equivale a agotado.'}
+   const datos=catalogo.length?{piezas:candidatos(args.arguments?.texto,catalogo,indice)}:
+     piezas.length?{piezas}:{error:'Sin datos verificables en esta muestra. No equivale a agotado.'}
    return {content:[{type:'text',text:JSON.stringify(datos)}]}
  }
  const memoria=memoriaHermes({lineas:lineas.map(l=>({...l,cuando:new Date(Date.now()-l.dias*86400000).toISOString()}))},p)
@@ -47,4 +48,5 @@ async function evaluar({p,piezas,lineas=[],encargos=[]},b){
  const respuesta=limpiarRespuesta(sinCentavos(texto))
  if(!respuesta)throw Error('Sin texto')
  const dec=respuesta==='NO_RESPONDER'?{enviar:false,intencion:'silencio'}:await decidir(modelos,{pregunta:p,borrador:respuesta,modo:'auto_limitado',tieneInfo:false,herramientas:usadas,huboFoto:false,memoria,encargos:encargos.map(e=>({pieza:e.producto_texto,cantidad:1}))})
- return {respuesta,dec,llamadas,busco:usadas.length>0}
+ const evidencia=catalogo.length?usadas.map(h=>({texto:h.argumentos?.texto,alternativa:h.alternativa,piezas:h.piezas||[]})):undefined
+ return {respuesta,dec,llamadas,busco:usadas.length>0,evidencia}

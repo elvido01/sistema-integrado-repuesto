@@ -6,6 +6,23 @@ const b={codigo:'02',descripcion:'ASIENTO CG',precio:900,existencia:0}
 const ok=(borrador,piezas=[a],promo)=>validarComercio({enviar:true,intencion:'precio'},{borrador,herramientas:[{herramienta:'buscar_piezas',piezas}],promo}).enviar
 
 describe('Validación comercial de Hermes',()=>{
+ it('no deduce la pieza a partir de una moto y un número',()=>{
+   const probar=(pregunta,borrador)=>validarComercio({enviar:true,intencion:'existencia'},
+     {pregunta,borrador,herramientas:[{herramienta:'buscar_piezas',piezas:[a]}]})
+   expect(probar('tiene 42 TVS 125','Tenemos la catalina a RD$ 525').motivo).toContain('identificar la pieza')
+   expect(probar('la de la pasola Gato','La válvula está agotada').motivo).toContain('identificar la pieza')
+   expect(probar('tiene 42 TVS 125','¿Qué pieza necesitas?').enviar).toBe(true)
+   expect(probar('tiene la culata 110 TVS','RD$ 3360').enviar).toBe(true)
+ })
+ it('separa una caja de cloche de su reparación y permite pedir aclaración',()=>{
+   const pieza={codigo:'R',descripcion:'REPARACION CAJA CLOCHE C90',precio:400,existencia:1}
+   const probar=(pregunta,borrador)=>validarComercio({enviar:true,intencion:'precio'},
+     {pregunta,borrador,herramientas:[{herramienta:'buscar_piezas',piezas:[pieza]}]}).enviar
+   expect(probar('caja de cloche de 90','La reparación cuesta RD$ 400')).toBe(false)
+   expect(probar('caja clutch','Hay caja completa')).toBe(false)
+   expect(probar('caja de cloche','¿Buscas la caja o su reparación?')).toBe(true)
+   expect(probar('reparación de caja de cloche','La reparación cuesta RD$ 400')).toBe(true)
+ })
  it.each(['RD$ 3,360','$3360','Cuesta 3360 pesos'])('precio correcto %s',s=>expect(ok(s)).toBe(true))
  it.each(['RD$ 3,359','RD$ 0','RD$ 3.359','Cuesta 1150 pesos','Vale 3000','No la tengo','Agotada','Te la consigo','Llega mañana','La puedo conseguir con mi suplidor'])('rechaza %s',s=>expect(ok(s)).toBe(false))
  it('acepta aclaraciones sin inventario',()=>expect(ok('¿Para qué moto es?',[])).toBe(true))
