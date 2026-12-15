@@ -131,7 +131,7 @@ export default function useVerProducto({ origen = 'Orden de Compra', onSaved } =
       const currentExistencia = producto?.existencia || 0;
       const diff = parseFloat(existencia || 0) - parseFloat(currentExistencia);
       if (Math.abs(diff) > 0.001) {
-        const { data: alms } = await supabase.from('almacenes').select('id').limit(1); // revisado: misma regla que tenía OrdenCompraPage (primer almacén visible); elegir el principal queda pendiente
+        const { data: alms } = await supabase.from('almacenes').select('id').eq('activo', true).order('nombre').limit(1); // revisado: misma regla que Mercancías (primer almacén activo por nombre); hoy cada empresa tiene uno solo
         const almacenId = alms?.[0]?.id;
         if (!almacenId) {
           toast({ variant: 'destructive', title: 'Falta el Almacén Principal', description: 'Se guardó la mercancía, pero el ajuste de existencia no se generó (no hay almacén).' });
