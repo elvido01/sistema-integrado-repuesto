@@ -11,7 +11,8 @@ import {esDinamico,piezasDe,revisarIdentificacion} from './evidencia.mjs'
 const dinamico=esDinamico(originales,process.argv.includes('--revision'))
 const lista=ps=>ps.map(p=>esc(p.descripcion)+' · RD$ '+esc(p.precio)+' · '+(p.existencia==null?'Sin verificar':p.existencia?'Disponible':'Agotado')).join('<br>')
 const evidencia=x=>(x.evidencia||[]).map(h=>'<details><summary>'+esc(h.texto||'Búsqueda')+(h.alternativa?' → '+esc(h.alternativa):'')+' · '+h.piezas.length+' candidatos</summary>'+lista(h.piezas)+'</details>').join('')
-const datos=process.argv.includes('--revision')?revisarLote(originales,casos):process.argv.includes('--identificacion')?revisarIdentificacion(originales,casos):originales
+const variantes=process.argv.includes('--variantes')
+const datos=process.argv.includes('--revision')?revisarLote(originales,casos):variantes||process.argv.includes('--identificacion')?revisarIdentificacion(originales,casos,variantes):originales
 if(casos.length!==200)throw Error('Muestra incorrecta')
 validarPares(datos,200,['gpt-4o-mini','gpt-6-luna'])
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -25,6 +26,7 @@ input,select{padding:8px;max-width:90%;font:inherit;border:0;border-radius:5px;m
 section{background:white;margin:16px 0;padding:16px;border-radius:10px}div{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 article{min-width:0;overflow-wrap:anywhere}small{color:#566782}p{white-space:pre-line}.ok{color:#03735c}summary{cursor:pointer;color:#285492;margin:8px 0}b{color:#935422}</style>
 <h1>Hermes · Repuestos Morla</h1>
+${variantes?'<p>Etapa 2.6.3 · Revisión local posterior de identificación, posición y colores sobre las respuestas originales.</p>':''}
 ${process.argv.includes('--identificacion')?'<p>Etapa 2.6.2 · Revisión local posterior para distinguir la caja de cloche de su reparación y detectar cotizaciones sin pieza identificada. Las respuestas originales se conservan.</p>':''}
 ${process.argv.includes('--revision')?'<p>Etapa 2.1 · Incluye revisión local posterior de afirmaciones sin respaldo. Los candidatos mostrados son los originales antes del filtro. La revisión utiliza la pregunta y desconoce los términos intermedios que eligió cada modelo.</p>':''}
 <p>200 consultas de texto anonimizadas. Prueba aislada, sin envíos. Una aprobación indica que el supervisor permitiría responder. La precisión de la pieza requiere revisión. Las palabras fuera de la lista permitida se omitieron. ${dinamico?'Cada modelo buscó en una copia del catálogo. Abre las búsquedas para revisar qué productos recibió.':'Cada consulta tuvo hasta tres candidatos fijos, sin acceso al catálogo completo.'}</p>

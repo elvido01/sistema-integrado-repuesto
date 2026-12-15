@@ -1,5 +1,11 @@
 # Examen aislado de Hermes para Repuestos Morla
 
+## Etapa 2.6.3
+
+La preparación ejecuta tres regresiones locales anonimizadas mediante `regresionesMorla.mjs`. Si falla una se detiene antes de cambiar la clave. Se verifican la solicitud de foto sin promesa de encargo, la aclaración del modelo después de una foto y un audio, y la derivación de asuntos contables. Se usan fragmentos de texto y señales de adjuntos. Estas comprobaciones no evalúan la transcripción ni la visión y se cuentan aparte de los 200 pares.
+
+En los lotes dinámicos, `--variantes` en `informe.mjs` y `detalle.mjs` aplica a las respuestas guardadas la revisión de identificación, posición y colores. Por ejemplo, `node scripts/examen-hermes/detalle.mjs node_modules/bench/etapa-263.html --variantes`. Comparar ambos lotes con los mismos controles. Un importe presente en la lista de candidatos no garantiza que se haya elegido la pieza correcta.
+
 ## Etapa 2.6.2
 
 Usar una copia privada de productos activos de Morla en `node_modules/bench/catalogo.json`. Exportar a JSON la consulta siguiente, sin agregar costos, proveedores, cantidades ni identificadores de clientes.

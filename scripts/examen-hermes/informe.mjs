@@ -9,7 +9,8 @@ const id=createHash('sha256').update(read('clave')).digest('hex').slice(0,16)
 import {revisarLote} from './revisar.mjs'
 const originales=read(id+'.jsonl').trim().split('\n').map(x=>JSON.parse(x))
 const dinamico=esDinamico(originales,process.argv.includes('--revision'))
-const datos=process.argv.includes('--revision')?revisarLote(originales,casos):process.argv.includes('--identificacion')?revisarIdentificacion(originales,casos):originales
+const variantes=process.argv.includes('--variantes')
+const datos=process.argv.includes('--revision')?revisarLote(originales,casos):variantes||process.argv.includes('--identificacion')?revisarIdentificacion(originales,casos,variantes):originales
 validarPares(datos,200,['gpt-4o-mini','gpt-6-luna'])
 for(const b of [0,1]){
  const modelo=b?'gpt-6-luna':'gpt-4o-mini'

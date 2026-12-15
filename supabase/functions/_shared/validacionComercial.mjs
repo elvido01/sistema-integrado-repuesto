@@ -1,5 +1,6 @@
 import {filtrarHermes} from './compatibilidadHermes.mjs'
 // Evidencia de esta consulta únicamente. Nunca usar el costo como precio de venta.
+import { sinSolicitudDeFoto } from './contextoMixto.mjs'
 const normal=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const tokens=s=>normal(s).match(/[a-z]+|\d+/g)||[]
 const stock=p=>p?.existencia==null||String(p.existencia).trim()===''?NaN:Number(p.existencia)
@@ -68,6 +69,25 @@ export function faltaPieza(x) {
   return /[$]|\b(?:pesos|cuesta|precio|vale)\b/.test(t)||positivo.test(t)||negativo.test(t)
 }
 
+export function varianteSinEvidencia(x, piezas) {
+  const t=normal(x.borrador), q=normal(x.pregunta)
+  if (!/[$]|\b(?:pesos|cuesta|vale)\b/.test(t) && !positivo.test(t) && !negativo.test(t)) return ''
+  if (/\b(?:varios|distintos|diferentes) colores\b/.test(t)) {
+    const colores=new Set(piezas.filter(p=>stock(p)>0).flatMap(p=>
+      normal(p.descripcion).match(/\b(?:negr|blanc|roj|azul|verd|dorad|platead|gris|amarill|morad)[aoe]?\b/g)||[]).map(s=>s.slice(0,4)))
+    if (colores.size<2) return 'confirmar existencias por color'
+  }
+  if (x.foto?.ok || x.ultimo || x.memoria || x.promo) return ''
+  if (/\b(?:esa|ese|esta|este) (?:bomba|defensa|manecilla|carburador|pieza|repuesto|tapa|aro|asiento)\b/.test(q)
+    && !/\d|\b(?:navi|platina|apache|express|xpress|pulsar|loncin|cg|gato|tauro|tvs)\b/.test(q))
+    return 'confirmar referencia de la pieza antes de ofrecer una variante'
+  const desc=piezas.map(p=>normal(p.descripcion)).join(' ')
+  for (const lado of ['delanter','traser','izquierd','derech']) {
+    if(t.includes(lado)&&!desc.includes(lado)&&!q.includes(lado))return 'confirmar posición de la pieza'
+  }
+  return ''
+}
+
 export function validarComercio(dec,x) {
   if(!dec.enviar)return dec
   const retener=motivo=>({enviar:false,intencion:'otro',motivo:'Validación comercial: '+motivo})
@@ -77,6 +97,8 @@ export function validarComercio(dec,x) {
   const lista=(x.herramientas||[]).filter(h=>!h.error&&['buscar_piezas','piezas_por_moto','ver_pieza'].includes(h.herramienta))
     .flatMap(h=>h.piezas||[h.pieza].filter(Boolean))
   if(confundeCaja(x.pregunta,x.borrador,lista))return retener('confirmar si busca la caja completa o su reparación')
+  const variante=varianteSinEvidencia(x,lista)
+  if(variante)return retener(variante)
   const unicas=new Map()
   for(const p of lista){
     const clave=p.codigo||p.descripcion
@@ -88,7 +110,7 @@ export function validarComercio(dec,x) {
   const piezas=[...unicas.values()]
   if(/\b(?:garantiz\w*|te aseguro|te prometo|seguro que llega)\b/.test(texto)&&promesa.test(texto))
     return retener('promesa de suministro')
-  const compromisos=texto.replace(/\bno (?:tengo|tenemos) confirmacion para conseguir(?:la|lo|las|los)?(?=[.?!,]|$)/g,'')
+  const compromisos=sinSolicitudDeFoto(texto.replace(/\bno (?:tengo|tenemos) confirmacion para conseguir(?:la|lo|las|los)?(?=[.?!,]|$)/g,''))
   if(promesa.test(compromisos)&&!(piezas.length===1&&stock(piezas[0])===0&&piezas[0].suplidor_confirmado===true))
     return retener('sin disponibilidad reciente del suplidor para esa pieza')
   const importes=[...texto.matchAll(dinero)]

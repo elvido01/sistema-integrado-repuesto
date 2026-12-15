@@ -3,6 +3,8 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {randomBytes,createHash} from 'node:crypto'
 import {buildSync} from 'esbuild'
+import {regresionesMorla} from './regresionesMorla.mjs'
+regresionesMorla()
 import {controles} from './controles.mjs'
 import {comercio} from './comercio.mjs'
 const dir='node_modules/bench/'

@@ -197,9 +197,14 @@ async function atender(conversationId: string, messageId: string) {
     const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenHermes}`, apikey: ANON },
-      body: JSON.stringify({ conversation_id: conversationId, verificar_foto: true }),
+      body: JSON.stringify({ conversation_id: conversationId, verificar_foto: true, audio_transcrito: audioTranscrito }),
     });
     const sug = await r.json().catch(() => null);
+    if (sug?.requiere_contabilidad) {
+      await cerrar({ decision: 'escalo', intencion: 'pago_financiamiento', motivo: 'Posible abono, recibo o aplicación de factura. Revisión humana.' });
+      await avisar(admin, conversationId, p.cliente, 'revisar el recibo o la aplicación del pago', undefined);
+      return;
+    }
     if (sug?.no_responder) { await cerrar({ decision: 'no_responder', motivo: 'no parece un mensaje de cliente' }); return; }
     if (!sug?.ok || !sug?.sugerencia) throw new Error(sug?.error || `hermes-sugerir HTTP ${r.status}`);
     // (02/12/2026) "Ya voy, toy entregando la ropa", "Eso e gana de vender 👍": no se
@@ -416,6 +421,7 @@ async function simular(token: string, s: any) {
   });
   const sug = await r.json().catch(() => null);
   if (!sug?.ok) return json({ ok: false, error: sug?.error || `hermes-sugerir HTTP ${r.status}` }, 502);
+  if (sug.requiere_contabilidad) return json({ ok: true, modo, modelo: 'codigo', respuesta: null, decision: 'escalo', intencion: 'pago_financiamiento', motivo: 'Revisión contable' });
   if (sug.no_responder) return json({ ok: true, no_responder: true, decision: 'no_responder', motivo: 'No parece un mensaje de cliente: no contestaría.' });
 
   const { data: tenantActivo } = await usuario.rpc('get_user_tenant');

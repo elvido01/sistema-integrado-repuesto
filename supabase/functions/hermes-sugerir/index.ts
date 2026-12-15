@@ -34,6 +34,7 @@ import { modelosDeSesion } from '../_shared/crmModelos.mjs';
 import { fetchOpenAI } from '../_shared/openaiGateway.ts';
 import { filtrarHermes } from '../_shared/compatibilidadHermes.mjs';
 import { reintentarVacio } from '../_shared/variantesHermes.mjs';
+import { revisarTurno } from '../_shared/contextoMixto.mjs';
 import { verificarSuplidores } from '../_shared/validacionComercial.mjs';
 import { reconocerFoto, pedirOtraFoto, fotoParaCotizar, referenciasFoto, revisionVisualValida } from '../_shared/fotoHermes.mjs';
 import { memoriaHermes, aclaracionMemoria } from '../_shared/memoriaHermes.mjs';
@@ -192,6 +193,12 @@ Deno.serve(async (req: Request) => {
     const vigente = fotoVigente(fotosCuando, ultimo);
     const fotoPendiente = !!ctx.hubo_foto || traeFoto(pendientes) || vigente.pendiente;
     const conFoto = fotoPendiente || vigente.sigue;
+    const turno = revisarTurno({ actual: String(ctx.pregunta || ''), historial: charla,
+      hayFoto: fotoPendiente, esAudio: body.audio_transcrito === true || /🎤/.test(ctx.pregunta),
+      ultimo: ctx.ultimo_nuestro });
+    if (!sombra && (body.verificar_foto || sim) && turno.tipo === 'contabilidad') {
+      return json({ ok: true, requiere_contabilidad: true });
+    }
     if (!conFoto) { ctx.fotos = []; ctx.fotos_perdidas = 0; }
     ctx.fotos_pendientes = pendientes.filter((t: string) => traeFoto([t])).length;
 
@@ -200,7 +207,9 @@ Deno.serve(async (req: Request) => {
     if (conFoto && !sombra && ctx.fotos.length && !ctx.escogio) {
       ctx.foto_vista = await mirarFoto(modelos, ctx.fotos, apiKey, [...charla.slice(-8),{quien:'cliente',texto:ctx.pregunta}]).catch((e) => { console.warn('[hermes-sugerir] mirar', e?.message || e); return null; });
     }
-    const preguntaFoto = fotoPendiente && !sombra && !ctx.escogio
+    const modeloPendiente = !sombra && !ctx.escogio && reciente && turno.tipo === 'aclarar'
+      && !ctx.foto_vista?.modelo && ctx.foto_vista?.es_pieza !== false ? turno.pregunta : null;
+    const preguntaFoto = !modeloPendiente && fotoPendiente && !sombra && !ctx.escogio
       ? (pedirOtraFoto(ctx.foto_vista) || (ctx.foto_vista?.certeza === 'media'
         ? '¿Puedes confirmar el nombre de la pieza y enviarme otra foto desde un ángulo distinto?'
         : preguntaDeFoto(ctx.foto_vista, ctx.ultimo_nuestro))) : null;
@@ -217,12 +226,12 @@ Deno.serve(async (req: Request) => {
     ctx.contexto_moto = '';
     ctx.promo_previa = elegirPromo({ promos: ctx.promociones, mensajes: ctx.mensajes_cliente, contexto: ctx.contexto_moto });
     const nombraPromo = !!ctx.promo_previa.promo;
-    const pideDato = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !yaPregunto && !nombraPromo ? (faltaModelo(ctx.pregunta, contexto) || faltaPieza(ctx.pregunta)
+    const pideDato = modeloPendiente || (!sombra && !ctx.escogio && !preguntaFoto && !conFoto && !yaPregunto && !nombraPromo ? (faltaModelo(ctx.pregunta, contexto) || faltaPieza(ctx.pregunta)
       // (11/12/2026) «una cosa de ese motor», «un repuesto para mi moto»: cuál pieza, sin precios.
       || piezaGenerica(ctx.pregunta, charla.slice(-8).filter((x: any) => x.quien === 'cliente').map((x: any) => String(x.texto || '')).join('\n'),
         ctx.tienda?.nombre || ctx.empresa || '', ctx.memoria || '')
       // (12/12/2026) La promoción depende de la moto y no se sabe cuál: se pregunta una vez.
-      || (ctx.promo_previa.falta === 'modelo' && !mencionaMoto(contexto) ? PREGUNTA_MOTO : null)) : null;
+      || (ctx.promo_previa.falta === 'modelo' && !mencionaMoto(contexto) ? PREGUNTA_MOTO : null)) : null);
     // (03/12/2026) Solo saluda, o dice que no a lo ofrecido: lo contesta el código. Con
     // "Hola buenas" la IA le mandó sensores de Platina sacados de lo que recordaba.
     const fija = !sombra && !ctx.escogio && !preguntaFoto && !conFoto && !pideDato ? (respuestaFija(ctx.pregunta, ctx.ultimo_nuestro) || respuestaHorario(ctx.pregunta, ctx.tienda?.crm_agente_info)
