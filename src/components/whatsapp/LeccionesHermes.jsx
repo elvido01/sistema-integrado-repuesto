@@ -35,8 +35,16 @@ function Caso({ e }) {
   );
 }
 
+import PatronesHermes from './PatronesHermes';
+
 export default function LeccionesHermes({ open, onOpenChange }) {
   const { tenantId } = useAuth();
+  return tenantId ? <PanelLecciones key={tenantId} tenantId={tenantId} open={open} onOpenChange={onOpenChange} /> : null;
+}
+
+function PanelLecciones({ tenantId, open, onOpenChange }) {
+  const [patrones,setPatrones] = useState([]);
+  const borrador = React.useRef(null);
   const { toast } = useToast();
   const [filas, setFilas] = useState([]);
   const [resumen, setResumen] = useState(null);
@@ -49,14 +57,16 @@ export default function LeccionesHermes({ open, onOpenChange }) {
   const cargar = useCallback(async () => {
     if (!tenantId) return;
     setCargando(true);
-    const [l, r] = await Promise.all([
+    const [l, r, p] = await Promise.all([
       supabase.from('hermes_lecciones')
         .select('id, texto, estado, origen, veces, ejemplos, creado_en, visto_ultimo')
         .eq('tenant_id', tenantId)
         .order('veces', { ascending: false }).order('visto_ultimo', { ascending: false })
         .limit(200),
       supabase.rpc('hermes_sombra_resumen', { p_dias: 30, p_tenant: tenantId }),
+      supabase.rpc('hermes_patrones_vendedores', { p_empresa: tenantId }),
     ]);
+    setPatrones(p.error ? [] : (p.data || []));
     setCargando(false);
     if (l.error) { toast({ variant: 'destructive', title: 'No pude cargar las lecciones', description: l.error.message }); return; }
     setFilas(l.data || []);
@@ -195,6 +205,10 @@ export default function LeccionesHermes({ open, onOpenChange }) {
           <p className="text-[11px] text-slate-500">Meta: 60 % de acierto antes de dejarlo contestar solo.</p>
         )}
 
+        {patrones.length > 0 && <PatronesHermes ocupado={!!nueva.trim() || !!ocupado} filas={patrones} onPreparar={texto=>{
+          setNueva(texto);
+          borrador.current?.focus();
+        }}/>}
         <section className="space-y-2">
           <h3 className="text-sm font-black text-slate-800">Por revisar ({grupos.pendiente.length})</h3>
           {grupos.pendiente.length === 0 && (
@@ -208,6 +222,7 @@ export default function LeccionesHermes({ open, onOpenChange }) {
           {grupos.aprobada.map((f) => <React.Fragment key={f.id}>{renderFila(f)}</React.Fragment>)}
           <div className="flex gap-2 items-start">
             <Textarea
+              ref={borrador}
               value={nueva}
               onChange={(e) => setNueva(e.target.value)}
               placeholder='Escribe una regla tuya. Ej.: "Los envíos al interior van por Caribe Tours y se pagan antes."'
