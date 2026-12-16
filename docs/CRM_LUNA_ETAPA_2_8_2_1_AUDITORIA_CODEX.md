@@ -557,7 +557,8 @@ Solo con la autorización expresa del propietario, después de la auditoría de 
 
 ## 37. Hashes de commits
 
-Ver el commit de esta etapa en la rama `feat/mercancias-filtros`: el primer commit posterior a 82c8c0cf8 con el título «Luna 2.8.2.1». El hash definitivo queda anotado en el commit siguiente, igual que en etapas anteriores.
+- Etapa 2.8.2.1: `9fc446714` (rama `feat/mercancias-filtros`, subido).
+- Referencia anterior: 137f3dd73, 3f15fcd77, b6ccec841, 82c8c0cf8.
 
 ## 38. Comandos reproducibles
 
