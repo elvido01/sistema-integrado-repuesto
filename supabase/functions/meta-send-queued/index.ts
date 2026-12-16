@@ -229,6 +229,14 @@ async function dispatchMessage(supabase: any, tenantId: string, messageId: strin
     // (prueba del dueño: "Cuanto cuesta ?" → "235" rechazado por los dos lados).
     const sub = Number(sent.body?.error?.error_subcode);
     if (privadoPorComentario && (sub === 2534023 || sub === 2534024)) {
+      // (16/12/2026) Lo que redacta el agente para un comentario NO sale en público
+      // (decisión del dueño: el precio no queda a la vista). Falla y crm-agente
+      // avisa a una persona. Lo que manda una persona sigue cayendo a público.
+      if (message.raw_data?.sin_publico) {
+        return failMessage(supabase, message, sub === 2534023 ? 'privada_ya_usada' : 'privada_vencida', {
+          meta: sent.body, zernio: errorZernio, privado_por_comentario: privadoPorComentario,
+        });
+      }
       return dispatchCommentReply(supabase, tenantId, {
         ...message,
         raw_data: { ...(message.raw_data || {}), responder_a: privadoPorComentario, salio_en_publico: true,

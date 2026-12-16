@@ -265,7 +265,8 @@ async function atender(conversationId: string, messageId: string) {
       sender_type: 'agent', message_type: 'text', message_text: sug.sugerencia, status: 'queued',
       external_message_id: `agente:${accionId}`,
       raw_data: { autor: 'agente', accion_id: accionId, intencion: dec.intencion,
-        ...(comentarioId ? { privado_por_comentario: comentarioId, origen: 'comentario' } : {}) },
+        // sin_publico: si Meta ya no deja el privado, NO cae a respuesta pública (decisión del dueño 16/12).
+        ...(comentarioId ? { privado_por_comentario: comentarioId, origen: 'comentario', sin_publico: true } : {}) },
     }).select('id').single();
     if (em) throw new Error(`mensaje: ${em.message}`);
 
@@ -275,6 +276,15 @@ async function atender(conversationId: string, messageId: string) {
       body: JSON.stringify({ message_id: msg.id }),
     });
     const ej = await env.json().catch(() => null);
+    const errorEnvio = String(ej?.message?.raw_data?.dispatch_error || '');
+    if (!ej?.ok && comentarioId && ['privada_ya_usada', 'privada_vencida'].includes(errorEnvio)) {
+      const porque = errorEnvio === 'privada_ya_usada'
+        ? 'la respuesta automática de Business Suite ya usó el único privado que Meta permite'
+        : 'pasaron más de 7 días desde el comentario';
+      await cerrar({ ...base, decision: 'escalo', motivo: `comentario: no se pudo escribir por privado (${errorEnvio}); no se publicó nada`, enviado_message_id: msg.id });
+      await avisar(admin, conversationId, p.cliente, `comentó y no se le pudo escribir por privado (${porque}). No se publicó nada: contéstale tú`, sug.sugerencia);
+      return;
+    }
     if (!ej?.ok) {
       await cerrar({ ...base, decision: 'error', motivo: `no salió: ${ej?.message?.error || ej?.error || env.status}`, enviado_message_id: msg.id });
       await avisar(admin, conversationId, p.cliente, 'el agente contestó pero el mensaje NO SALIÓ: contéstale tú', sug.sugerencia);
