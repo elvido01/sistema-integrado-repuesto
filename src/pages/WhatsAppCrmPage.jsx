@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import NewManualConversationModal from '@/components/whatsapp/NewManualConversationModal';
+import { useAvisosCrm, contarAvisos, marcarAvisosVistos } from '@/lib/avisosCrm';
 import EmbudoCrm from '@/components/whatsapp/EmbudoCrm';
 import LeccionesHermes from '@/components/whatsapp/LeccionesHermes';
 import { Label } from '@/components/ui/label';
@@ -97,6 +98,9 @@ const salesTabs = [
   { value: 'unread', label: 'No leidos', icon: CheckCircle2 },
   { value: 'instagram', label: 'Instagram', icon: Instagram },
   { value: 'facebook', label: 'Facebook', icon: Facebook },
+  // (16/12/2026) TikTok entra por Zernio; y «Contesta tú»: los chats con aviso del agente.
+  { value: 'tiktok', label: 'TikTok', icon: MessageCircle },
+  { value: 'avisos', label: 'Contesta tú', icon: AlertTriangle },
   { value: 'followups', label: 'Seguimientos', icon: CalendarClock },
   { value: 'quotes', label: 'Cotizaciones', icon: FileText },
 ];
@@ -360,6 +364,9 @@ const EstadoEnvio = ({ status }) => {
 
 const WhatsAppCrmPage = ({ extraData } = {}) => {
   const { empresa, tenantId, user } = useAuth();
+  // (16/12/2026) Avisos del agente sin ver: en las pestañas (por red) y en cada chat.
+  const listaAvisosCrm = useAvisosCrm(user?.id);
+  const avisosCrm = useMemo(() => contarAvisos(listaAvisosCrm), [listaAvisosCrm]);
   const { toast } = useToast();
   const { openPanel } = usePanels();
   const { setPedidoParaFacturar } = useFacturacion();
@@ -926,7 +933,8 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
       if (inboxTab === 'followups') return needsFollowup(c);
       if (inboxTab === 'quotes') return Boolean(c.cotizacion_id || c.quote_items_count > 0);
       if (inboxTab === 'unread') return Number(unreadByConversation[c.id] || c.unread_count || 0) > 0;
-      if (['whatsapp', 'instagram', 'facebook'].includes(inboxTab)) return platform === inboxTab;
+      if (inboxTab === 'avisos') return Boolean(avisosCrm.porChat[c.id]);
+      if (['whatsapp', 'instagram', 'facebook', 'tiktok'].includes(inboxTab)) return platform === inboxTab;
       return true;
     });
     const filtered = !term ? source : source.filter(c =>
@@ -938,11 +946,14 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
       String(c.last_message_preview || '').toLowerCase().includes(term)
     );
     return [...filtered].sort((a, b) => {
+      // Primero los que tienen aviso del agente: ahí hay que contestar.
+      const avisoDiff = Number(Boolean(avisosCrm.porChat[b.id])) - Number(Boolean(avisosCrm.porChat[a.id]));
+      if (avisoDiff) return avisoDiff;
       const unreadDiff = Number(unreadByConversation[b.id] || 0) - Number(unreadByConversation[a.id] || 0);
       if (unreadDiff) return unreadDiff;
       return new Date(b.last_message_at || 0) - new Date(a.last_message_at || 0);
     });
-  }, [conversations, inboxTab, search, unreadByConversation]);
+  }, [conversations, inboxTab, search, unreadByConversation, avisosCrm]);
 
   const followupCount = useMemo(
     () => conversations.filter(c => needsFollowup(c)).length,
@@ -2240,6 +2251,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                     : tab.value === 'unread'
                       ? totalUnread
                       : null;
+                  const avisosTab = tab.value === 'all' || tab.value === 'avisos' ? avisosCrm.total : (avisosCrm.porRed[tab.value] || 0);
                   return (
                     <button
                       key={tab.value}
@@ -2251,6 +2263,11 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                       <TabIcon className="h-3.5 w-3.5" />
                       <span className="truncate">{tab.label}</span>
                       {count ? <span>({count})</span> : null}
+                      {avisosTab > 0 && (
+                        <span title={avisosTab + ' aviso(s) del agente: contesta tú'} className="min-w-4 h-4 px-1 rounded-full bg-red-500 text-[9px] font-black leading-none text-white flex items-center justify-center">
+                          {avisosTab > 99 ? '99+' : avisosTab}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -2283,6 +2300,10 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                       onClick={() => {
                         setSelected(conv);
                         markConversationRead(conv.id);
+                        // Abrirlo a mano = el aviso del agente ya se vio (el chat que se
+                        // abre solo al cargar no cuenta).
+                        const idsAviso = listaAvisosCrm.filter(a => a.conversation_id === conv.id).map(a => a.id);
+                        if (idsAviso.length) marcarAvisosVistos(idsAviso).catch(e => console.error('[avisosCrm] marcar', e.message));
                       }}
                       className={`w-full min-w-0 text-left px-3 2xl:px-4 py-3 transition-colors hover:bg-[#f5f6f6] ${selected?.id === conv.id ? 'bg-[#f0f2f5]' : unreadCount ? 'bg-white' : 'bg-white'}`}
                     >
@@ -2319,6 +2340,11 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                               <Badge className={`border text-[10px] ${conversationStatusStyles[conv.status] || conversationStatusStyles.abierta}`}>
                                 {conversationStatusLabels[conv.status] || conv.status}
                               </Badge>
+                              {avisosCrm.porChat[conv.id] > 0 && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black text-white animate-pulse" title="El agente te pasó este chat: contéstale tú">
+                                  <AlertTriangle className="h-3 w-3" /> Contesta tú
+                                </span>
+                              )}
                               {conv.quote_items_count > 0 && (
                                 <span className="truncate text-[11px] text-slate-500">{conv.quote_items_count} item(s)</span>
                               )}

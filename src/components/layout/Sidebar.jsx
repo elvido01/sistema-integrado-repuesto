@@ -60,6 +60,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import NotificationBell from '@/components/layout/NotificationBell';
 import AiCeoBell from '@/components/layout/AiCeoBell';
 import AvisosCrm from '@/components/layout/AvisosCrm';
+import { useAvisosCrm, contarAvisos, NOMBRE_RED } from '@/lib/avisosCrm';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useWhatsAppNotifications } from '@/contexts/WhatsAppNotificationContext';
 import { useSuscripcion } from '@/contexts/SuscripcionContext';
@@ -331,6 +332,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const [mejorar, setMejorar] = useState(null);
   const { theme, toggleTheme } = useTheme();
   const { totalUnread } = useWhatsAppNotifications();
+  // (16/12/2026) Avisos del agente sin ver: también en «Sales Hub», diciendo de qué red.
+  const avisosCrm = contarAvisos(useAvisosCrm(user?.id));
   const [expandedGroup, setExpandedGroup] = useState(null);
   const [adminAlertCount, setAdminAlertCount] = useState(0);
 
@@ -663,6 +666,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                               }`} />
                             )}
                             <span className="truncate flex-1">{tituloPorTipo(subItem, empresa?.tipo_negocio)}</span>
+                            {subItem.id === 'whatsapp-crm' && avisosCrm.total > 0 && (
+                              <span
+                                title={'Avisos del agente: ' + Object.entries(avisosCrm.porRed).map(([r, c]) => (NOMBRE_RED[r] || r) + ' ' + c).join(', ')}
+                                className={`min-w-5 h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center animate-pulse ${isSubActive ? 'bg-white text-red-600' : 'bg-red-500 text-white'}`}
+                              >
+                                {avisosCrm.total > 99 ? '99+' : avisosCrm.total}
+                              </span>
+                            )}
                             {subUnread > 0 && (
                               <span className={`min-w-5 h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center ${
                                 isSubActive ? 'bg-white text-emerald-600' : 'bg-emerald-500 text-white'

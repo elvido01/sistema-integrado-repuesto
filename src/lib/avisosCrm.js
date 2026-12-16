@@ -1,0 +1,112 @@
+// ============================================================
+// avisosCrm — avisos del agente del CRM sin ver, compartidos (16/12/2026)
+// ------------------------------------------------------------
+// Un solo lugar carga los avisos (notificaciones crm_agente / crm_caliente sin
+// ver) con la RED de cada chat, y los reparte a quien los muestre: el círculo
+// junto a CRM, «Sales Hub» en el menú, las pestañas del Sales Hub y la lista
+// de chats. Pedido del dueño: el aviso tiene que decir DÓNDE está.
+// ============================================================
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/customSupabaseClient';
+import { TIPOS_AVISO_CRM } from '@/services/notificationsService';
+
+let avisos = [];
+let usuario = null;
+let usos = 0;
+let canal = null;
+let reloj = null;
+const oyentes = new Set();
+const oyentesNuevo = new Set();
+
+const publicar = (lista) => { avisos = lista; oyentes.forEach((f) => f(avisos)); };
+
+// La red de cada chat (sales_conversations.platform).
+async function conRed(lista) {
+  const ids = [...new Set(lista.map((a) => a.conversation_id).filter(Boolean))];
+  if (!ids.length) return lista;
+  const { data, error } = await supabase.from('sales_conversations').select('id, platform').in('id', ids);
+  if (error) { console.error('[avisosCrm] red', error.message); return lista; }
+  const red = Object.fromEntries((data || []).map((c) => [c.id, c.platform || 'whatsapp']));
+  return lista.map((a) => ({ ...a, red: red[a.conversation_id] || null }));
+}
+
+export async function recargarAvisosCrm() {
+  if (!usuario) return;
+  const yo = usuario;
+  const { data, error } = await supabase.from('notificaciones')
+    .select('id, tipo, titulo, mensaje, conversation_id, created_at')
+    .eq('user_id', yo).in('tipo', TIPOS_AVISO_CRM).is('visto_at', null)
+    .order('created_at', { ascending: false }).limit(100);
+  if (error) { console.error('[avisosCrm]', error.message); return; }
+  const lista = await conRed(data || []);
+  if (usuario === yo) publicar(lista);
+}
+
+function arrancar(userId) {
+  usuario = userId;
+  recargarAvisosCrm();
+  canal = supabase.channel(`avisos-crm-${userId}`)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notificaciones', filter: `user_id=eq.${userId}` }, async ({ new: n }) => {
+      if (!TIPOS_AVISO_CRM.includes(n?.tipo)) return;
+      const [conR] = await conRed([n]);
+      publicar([conR, ...avisos.filter((a) => a.id !== n.id)].slice(0, 100));
+      oyentesNuevo.forEach((f) => f(conR));
+    })
+    .subscribe();
+  // Otra pestaña pudo darlos por vistos: se recuenta cada 2 min.
+  reloj = setInterval(recargarAvisosCrm, 120000);
+}
+
+function parar() {
+  if (canal) canal.unsubscribe();
+  if (reloj) clearInterval(reloj);
+  canal = null; reloj = null; usuario = null;
+  publicar([]);
+}
+
+/** Avisos sin ver del usuario (cada uno con .red). Mantiene viva la carga mientras alguien lo use. */
+export function useAvisosCrm(userId, alLlegar) {
+  const [lista, setLista] = useState(avisos);
+  useEffect(() => {
+    if (!userId) return undefined;
+    if (usuario && usuario !== userId) parar();
+    if (!usuario) arrancar(userId);
+    usos += 1;
+    oyentes.add(setLista);
+    setLista(avisos);
+    return () => {
+      oyentes.delete(setLista);
+      usos -= 1;
+      if (usos <= 0) { usos = 0; parar(); }
+    };
+  }, [userId]);
+  useEffect(() => {
+    if (!alLlegar) return undefined;
+    oyentesNuevo.add(alLlegar);
+    return () => oyentesNuevo.delete(alLlegar);
+  }, [alLlegar]);
+  return lista;
+}
+
+/** Da por vistos esos avisos. Devuelve cuántos marcó la base. */
+export async function marcarAvisosVistos(ids) {
+  if (!ids?.length) return 0;
+  const { data, error } = await supabase.from('notificaciones')
+    .update({ visto_at: new Date().toISOString() }).in('id', ids).select('id');
+  if (error) throw new Error(error.message);
+  const hechos = new Set((data || []).map((d) => d.id));
+  publicar(avisos.filter((a) => !hechos.has(a.id)));
+  return hechos.size;
+}
+
+/** Cuántos avisos hay por red, por chat y en total. */
+export function contarAvisos(lista) {
+  const porRed = {}; const porChat = {};
+  for (const a of lista) {
+    if (a.red) porRed[a.red] = (porRed[a.red] || 0) + 1;
+    if (a.conversation_id) porChat[a.conversation_id] = (porChat[a.conversation_id] || 0) + 1;
+  }
+  return { total: lista.length, porRed, porChat };
+}
+
+export const NOMBRE_RED = { whatsapp: 'WhatsApp', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Messenger' };
