@@ -243,8 +243,11 @@ async function handleCommentEvent(supabase: any, objectType: string, platform: '
 
 async function despertarAgente(supabase: any, tenantId: string, conversacionId: string, messageId: string) {
   try {
-    const { data: cfg } = await supabase.from('config_empresa').select('crm_agente_modo').eq('tenant_id', tenantId).maybeSingle();
+    const { data: cfg, error } = await supabase.from('config_empresa').select('crm_agente_modo, crm_agente_comentarios').eq('tenant_id', tenantId).maybeSingle();
+    if (error) throw new Error(error.message);
     if (!['auto_limitado', 'auto'].includes(cfg?.crm_agente_modo)) return;
+    // (16/12/2026) Apagado hasta quitar la respuesta automática de Business Suite (sql/crm_agente_comentarios_interruptor.sql).
+    if (cfg?.crm_agente_comentarios !== true) return;
     const llave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/crm-agente`, {
       method: 'POST',
