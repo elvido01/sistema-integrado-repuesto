@@ -163,7 +163,9 @@ async function atender(conversationId: string, messageId: string) {
     // "🎤 texto" antes de despertar al agente): se atiende como texto.
     const audioTranscrito = p.tipo_mensaje === 'audio' && esTranscripcion(p.pregunta);
     // Audio sin transcribir, video o archivo: el agente no lo ve ni lo oye.
-    if (p.tipo_mensaje && !['text', 'image'].includes(p.tipo_mensaje) && !audioTranscrito) {
+    // (16/12/2026) Un comentario de Facebook/Instagram es texto: se contesta por
+    // privado (ver más abajo) y en público solo un aviso corto.
+    if (p.tipo_mensaje && !['text', 'image', 'comment'].includes(p.tipo_mensaje) && !audioTranscrito) {
       await cerrar({ decision: 'escalo', intencion: 'foto_o_audio', motivo: `mandó un ${p.tipo_mensaje}: lo tiene que ver una persona` });
       await avisar(admin, conversationId, p.cliente, `mandó un ${p.tipo_mensaje} que el agente no puede ver ni oír`);
       if (p.tipo_mensaje !== 'sticker') await avisarCerrado(admin, conversationId, p);
@@ -249,11 +251,21 @@ async function atender(conversationId: string, messageId: string) {
     }
 
     const { data: conv } = await admin.from('sales_conversations').select('platform').eq('id', conversationId).single();
+    // (16/12/2026) Comentario: la respuesta va por PRIVADO usando el comentario
+    // (respuesta privada de Meta: una vez por comentario, hasta 7 días). Decisión
+    // del dueño: el precio no queda a la vista; en público solo un aviso corto.
+    let comentarioId: string | null = null;
+    if (p.tipo_mensaje === 'comment') {
+      const { data: com } = await admin.from('sales_messages').select('external_message_id').eq('id', messageId).maybeSingle();
+      comentarioId = String(com?.external_message_id || '').trim() || null;
+      if (!comentarioId) throw new Error('comentario sin id: no se sabe a qué responder');
+    }
     const { data: msg, error: em } = await admin.from('sales_messages').insert({
       tenant_id: p.tenant_id, conversation_id: conversationId, platform: conv.platform,
       sender_type: 'agent', message_type: 'text', message_text: sug.sugerencia, status: 'queued',
       external_message_id: `agente:${accionId}`,
-      raw_data: { autor: 'agente', accion_id: accionId, intencion: dec.intencion },
+      raw_data: { autor: 'agente', accion_id: accionId, intencion: dec.intencion,
+        ...(comentarioId ? { privado_por_comentario: comentarioId, origen: 'comentario' } : {}) },
     }).select('id').single();
     if (em) throw new Error(`mensaje: ${em.message}`);
 
@@ -269,6 +281,7 @@ async function atender(conversationId: string, messageId: string) {
       return;
     }
     await cerrar({ ...base, decision: 'respondio', motivo: dec.motivo, enviado_message_id: msg.id });
+    if (comentarioId) await avisoPublico(admin, p, conversationId, conv.platform, comentarioId, msg.id, accionId, tokenHermes);
     if (dec.avisarCompra) {
       await admin.rpc('crm_agente_avisar', {
         p_conversation_id: conversationId, p_titulo: `🛍️ Quiere comprar: ${p.cliente || 'un cliente'}`,
@@ -283,10 +296,41 @@ async function atender(conversationId: string, messageId: string) {
   }
 }
 
+// ── Comentario: aviso corto en público ───────────────────────
+// (16/12/2026) Solo si la respuesta salió por PRIVADO. Si Meta ya no dejaba la
+// privada (la gastó la respuesta automática de Business Suite o pasaron 7 días),
+// meta-send-queued la publicó debajo del comentario y el aviso sobra.
+// Un fallo aquí no deshace lo ya enviado: queda en el log.
+const AVISO_COMENTARIO = '¡Hola! Te escribimos por privado 📩';
+async function avisoPublico(admin: any, p: any, conversationId: string, platform: string, comentarioId: string,
+  privadoId: string, accionId: string, token: string) {
+  try {
+    const { data: privado, error: ep } = await admin.from('sales_messages').select('raw_data').eq('id', privadoId).maybeSingle();
+    if (ep) throw new Error(ep.message);
+    if (privado?.raw_data?.tipo === 'respuesta_a_comentario') return; // ya salió en público
+    const { data: msg, error: em } = await admin.from('sales_messages').insert({
+      tenant_id: p.tenant_id, conversation_id: conversationId, platform,
+      sender_type: 'agent', message_type: 'comment', message_text: AVISO_COMENTARIO, status: 'queued',
+      external_message_id: `agente-aviso:${accionId}`,
+      raw_data: { autor: 'agente', accion_id: accionId, tipo: 'aviso_privado', responder_a: comentarioId },
+    }).select('id').single();
+    if (em) throw new Error(em.message);
+    const r = await fetch(`${URL_BASE}/functions/v1/meta-send-queued`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, apikey: ANON },
+      body: JSON.stringify({ message_id: msg.id }),
+    });
+    const j = await r.json().catch(() => null);
+    if (!j?.ok) console.error('[crm-agente] aviso público del comentario no salió', r.status, j?.error || j?.message?.error);
+  } catch (e) { console.error('[crm-agente] aviso público del comentario', e?.message || e); }
+}
+
 // ── Cerrados: que el cliente sepa cuándo se le contesta ──────
 // (01/12/2026) Solo si el agente no pudo contestar, la tienda está cerrada y no
 // se le avisó en 12 h (crm_agente_fuera_de_horario). Nunca tumba nada.
 async function avisarCerrado(admin: any, conversationId: string, p: any, token?: string) {
+  // Un comentario no abre conversación privada: el aviso no saldría.
+  if (p?.tipo_mensaje === 'comment') return;
   try {
     const { data: texto, error } = await admin.rpc('crm_agente_fuera_de_horario', { p_conversation_id: conversationId });
     if (error || !texto) return;

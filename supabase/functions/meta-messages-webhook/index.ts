@@ -211,7 +211,7 @@ async function handleCommentEvent(supabase: any, objectType: string, platform: '
   // El id del comentario es la clave de idempotencia: Meta reenvía el mismo
   // evento si no recibe 200 a tiempo, y sin esto el comentario aparecería
   // duplicado en la bandeja.
-  const { error: msgError } = await supabase
+  const { data: nuevos, error: msgError } = await supabase
     .from('sales_messages')
     .upsert({
       tenant_id: account.tenant_id,
@@ -226,7 +226,8 @@ async function handleCommentEvent(supabase: any, objectType: string, platform: '
       // comentario, que son lo que hará falta para responder cuando llegue
       // el permiso. Sin ellos habría que volver a pedírselo a Meta.
       raw_data: value,
-    }, { onConflict: 'tenant_id,platform,external_message_id' });
+      // (16/12/2026) Un reenvío de Meta no trae fila: así el agente no lo atiende dos veces.
+    }, { onConflict: 'tenant_id,platform,external_message_id', ignoreDuplicates: true }).select('id');
 
   if (msgError) {
     await markEvent(supabase, logId, { status: 'error', error_message: msgError.message });
@@ -234,6 +235,27 @@ async function handleCommentEvent(supabase: any, objectType: string, platform: '
   }
 
   await markEvent(supabase, logId, { status: 'processed' });
+  // (16/12/2026) El agente del CRM también atiende comentarios (contesta por
+  // privado). Los frenos (canal, modo, persona atendiendo, topes) los decide
+  // crm_agente_puede; aquí solo se le avisa del comentario NUEVO.
+  if (nuevos?.length) await despertarAgente(supabase, account.tenant_id, conversation.id, nuevos[0].id);
+}
+
+async function despertarAgente(supabase: any, tenantId: string, conversacionId: string, messageId: string) {
+  try {
+    const { data: cfg } = await supabase.from('config_empresa').select('crm_agente_modo').eq('tenant_id', tenantId).maybeSingle();
+    if (!['auto_limitado', 'auto'].includes(cfg?.crm_agente_modo)) return;
+    const llave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/crm-agente`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${llave}`, apikey: llave },
+      body: JSON.stringify({ conversation_id: conversacionId, message_id: messageId }),
+    });
+    if (!r.ok) console.warn('[meta-webhook] crm-agente', r.status);
+  } catch (e) {
+    // El comentario ya quedó guardado: un fallo del agente no lo pierde.
+    console.warn('[meta-webhook] crm-agente', e?.message || e);
+  }
 }
 
 async function handleMessagingEvent(supabase: any, objectType: string, platform: 'instagram' | 'facebook', entryId: string, event: any) {
