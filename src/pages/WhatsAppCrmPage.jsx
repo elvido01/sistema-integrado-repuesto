@@ -367,6 +367,9 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
   // (16/12/2026) Avisos del agente sin ver: en las pestañas (por red) y en cada chat.
   const listaAvisosCrm = useAvisosCrm(user?.id);
   const avisosCrm = useMemo(() => contarAvisos(listaAvisosCrm), [listaAvisosCrm]);
+  // El aviso guarda el id de sales_conversations; algunas filas de la lista lo traen aparte.
+  const avisoDe = (c) => (avisosCrm.porChat[c.id] || avisosCrm.porChat[c.sales_conversation_id] || 0);
+  const esDelChat = (a, c) => a.conversation_id === c.id || a.conversation_id === c.sales_conversation_id;
   const { toast } = useToast();
   const { openPanel } = usePanels();
   const { setPedidoParaFacturar } = useFacturacion();
@@ -933,7 +936,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
       if (inboxTab === 'followups') return needsFollowup(c);
       if (inboxTab === 'quotes') return Boolean(c.cotizacion_id || c.quote_items_count > 0);
       if (inboxTab === 'unread') return Number(unreadByConversation[c.id] || c.unread_count || 0) > 0;
-      if (inboxTab === 'avisos') return Boolean(avisosCrm.porChat[c.id]);
+      if (inboxTab === 'avisos') return avisoDe(c) > 0;
       if (['whatsapp', 'instagram', 'facebook', 'tiktok'].includes(inboxTab)) return platform === inboxTab;
       return true;
     });
@@ -947,13 +950,34 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
     );
     return [...filtered].sort((a, b) => {
       // Primero los que tienen aviso del agente: ahí hay que contestar.
-      const avisoDiff = Number(Boolean(avisosCrm.porChat[b.id])) - Number(Boolean(avisosCrm.porChat[a.id]));
+      const avisoDiff = Number(avisoDe(b) > 0) - Number(avisoDe(a) > 0);
       if (avisoDiff) return avisoDiff;
       const unreadDiff = Number(unreadByConversation[b.id] || 0) - Number(unreadByConversation[a.id] || 0);
       if (unreadDiff) return unreadDiff;
       return new Date(b.last_message_at || 0) - new Date(a.last_message_at || 0);
     });
   }, [conversations, inboxTab, search, unreadByConversation, avisosCrm]);
+
+  // Avisos cuyo chat no está entre los cargados (o sin chat): se listan aparte en «Contesta tú».
+  const avisosFuera = useMemo(
+    () => listaAvisosCrm.filter(a => !conversations.some(c => esDelChat(a, c))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [listaAvisosCrm, conversations]
+  );
+
+  // Lo que cuentan las pestañas de red: solo chats que se ven en la lista (si no, el número
+  // no lleva a ningún chat). «Contesta tú» cuenta todos, también los de chats viejos.
+  const avisosVisibles = useMemo(() => {
+    const porRed = {}; let total = 0;
+    for (const c of conversations) {
+      if (!avisoDe(c)) continue;
+      total += 1;
+      const red = c.platform || 'whatsapp';
+      porRed[red] = (porRed[red] || 0) + 1;
+    }
+    return { total, porRed };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversations, avisosCrm]);
 
   const followupCount = useMemo(
     () => conversations.filter(c => needsFollowup(c)).length,
@@ -2251,7 +2275,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                     : tab.value === 'unread'
                       ? totalUnread
                       : null;
-                  const avisosTab = tab.value === 'all' || tab.value === 'avisos' ? avisosCrm.total : (avisosCrm.porRed[tab.value] || 0);
+                  const avisosTab = tab.value === 'avisos' ? avisosCrm.total : tab.value === 'all' ? avisosVisibles.total : (avisosVisibles.porRed[tab.value] || 0);
                   return (
                     <button
                       key={tab.value}
@@ -2275,6 +2299,26 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+              {inboxTab === 'avisos' && avisosFuera.length > 0 && (
+                <div className="border-b bg-red-50/60 px-3 py-2">
+                  <p className="mb-1 text-[11px] font-bold text-red-700">Avisos de chats que no están en la lista (más viejos):</p>
+                  {avisosFuera.map(a => (
+                    <div key={a.id} className="flex items-center gap-2 py-1 text-xs">
+                      <span className="min-w-0 flex-1 truncate" title={a.mensaje}>{a.titulo}</span>
+                      {a.conversation_id && (
+                        <button type="button" className="shrink-0 font-bold text-blue-700 hover:underline"
+                          onClick={() => { openPanel('whatsapp-crm', { conversationId: a.conversation_id, t: Date.now() }); marcarAvisosVistos([a.id]).catch(e => console.error('[avisosCrm] marcar', e.message)); }}>
+                          Abrir
+                        </button>
+                      )}
+                      <button type="button" className="shrink-0 text-slate-500 hover:underline"
+                        onClick={() => marcarAvisosVistos([a.id]).catch(e => console.error('[avisosCrm] marcar', e.message))}>
+                        Visto
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
               {loading ? (
                 <div className="p-3 space-y-3">
                   {Array.from({ length: 7 }).map((_, index) => (
@@ -2302,7 +2346,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                         markConversationRead(conv.id);
                         // Abrirlo a mano = el aviso del agente ya se vio (el chat que se
                         // abre solo al cargar no cuenta).
-                        const idsAviso = listaAvisosCrm.filter(a => a.conversation_id === conv.id).map(a => a.id);
+                        const idsAviso = listaAvisosCrm.filter(a => esDelChat(a, conv)).map(a => a.id);
                         if (idsAviso.length) marcarAvisosVistos(idsAviso).catch(e => console.error('[avisosCrm] marcar', e.message));
                       }}
                       className={`w-full min-w-0 text-left px-3 2xl:px-4 py-3 transition-colors hover:bg-[#f5f6f6] ${selected?.id === conv.id ? 'bg-[#f0f2f5]' : unreadCount ? 'bg-white' : 'bg-white'}`}
@@ -2340,7 +2384,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                               <Badge className={`border text-[10px] ${conversationStatusStyles[conv.status] || conversationStatusStyles.abierta}`}>
                                 {conversationStatusLabels[conv.status] || conv.status}
                               </Badge>
-                              {avisosCrm.porChat[conv.id] > 0 && (
+                              {avisoDe(conv) > 0 && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black text-white animate-pulse" title="El agente te pasó este chat: contéstale tú">
                                   <AlertTriangle className="h-3 w-3" /> Contesta tú
                                 </span>

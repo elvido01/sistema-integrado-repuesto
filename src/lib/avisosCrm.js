@@ -101,12 +101,14 @@ export async function marcarAvisosVistos(ids) {
 
 /** Cuántos avisos hay por red, por chat y en total. */
 export function contarAvisos(lista) {
-  const porRed = {}; const porChat = {};
+  const porRed = {}; const porChat = {}; let conChat = 0;
   for (const a of lista) {
+    if (a.conversation_id) conChat += 1;
     if (a.red) porRed[a.red] = (porRed[a.red] || 0) + 1;
     if (a.conversation_id) porChat[a.conversation_id] = (porChat[a.conversation_id] || 0) + 1;
   }
-  return { total: lista.length, porRed, porChat };
+  // total: todos (el círculo de CRM); conChat: los que tienen chat (pestañas del Sales Hub).
+  return { total: lista.length, conChat, porRed, porChat };
 }
 
 export const NOMBRE_RED = { whatsapp: 'WhatsApp', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Messenger' };
