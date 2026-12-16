@@ -1,0 +1,137 @@
+{
+ "etapa": "2.8.1 / 2.8.2",
+ "generado": "2026-12-16T02:09:57.397Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 inventados)",
+ "grupos": [
+  "F"
+ ],
+ "total": 15,
+ "aprobadas": 15,
+ "resultados": [
+  {
+   "grupo": "F",
+   "id": 1,
+   "nombre": "Buscar no modifica facturas, inventario, clientes ni devoluciones",
+   "ok": true,
+   "ms": 197,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 2,
+   "nombre": "Seleccionar no modifica nada financiero",
+   "ok": true,
+   "ms": 235,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 3,
+   "nombre": "Vincular no modifica la factura (cliente, NCF, ITBIS, total, precio, costo, forma de pago)",
+   "ok": true,
+   "ms": 215,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 4,
+   "nombre": "Vincular dos veces no modifica nada",
+   "ok": true,
+   "ms": 197,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 5,
+   "nombre": "Registrar un fallo no modifica nada",
+   "ok": true,
+   "ms": 196,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 6,
+   "nombre": "Anular el vínculo no modifica la factura",
+   "ok": true,
+   "ms": 248,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 7,
+   "nombre": "Reclasificar como equivalente no modifica nada",
+   "ok": true,
+   "ms": 216,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 8,
+   "nombre": "Cancelar la selección no modifica nada",
+   "ok": true,
+   "ms": 181,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 9,
+   "nombre": "Evaluar y detectar (programador) no modifica nada financiero",
+   "ok": true,
+   "ms": 393,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 10,
+   "nombre": "Reactivar tras anular no modifica nada",
+   "ok": true,
+   "ms": 268,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 11,
+   "nombre": "Vincular NUNCA crea facturas ni líneas (conteos iguales)",
+   "ok": true,
+   "ms": 183,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 12,
+   "nombre": "El precio del chat es informativo: la RPC de vínculo no recibe precio y el total queda igual",
+   "ok": true,
+   "ms": 181,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 13,
+   "nombre": "Las funciones de caja no escriben en tablas financieras (revisión del código instalado)",
+   "ok": true,
+   "ms": 16,
+   "detalle": {
+    "funciones_revisadas": 14
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 14,
+   "nombre": "Bandera apagada: ninguna RPC de caja cambia nada (rechaza antes)",
+   "ok": true,
+   "ms": 169,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 15,
+   "nombre": "Configurar la bandera por SQL no toca otras columnas de la empresa",
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  }
+ ]
+}

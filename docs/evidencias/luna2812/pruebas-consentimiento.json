@@ -1,0 +1,746 @@
+{
+ "etapa": "2.8.1 / 2.8.2",
+ "generado": "2026-12-16T02:09:57.397Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 inventados)",
+ "grupos": [
+  "K"
+ ],
+ "total": 74,
+ "aprobadas": 74,
+ "resultados": [
+  {
+   "grupo": "K",
+   "id": 1,
+   "nombre": "«No quiero que me escriban más» → no_contacto (hallazgo Codex)",
+   "ok": true,
+   "ms": 10,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 2,
+   "nombre": "«No me puedes escribir» → no_contacto (hallazgo Codex)",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 3,
+   "nombre": "«Prefiero no recibir mensajes» → no_contacto (hallazgo Codex)",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 4,
+   "nombre": "«Llámame, por WhatsApp no» → canal_prohibido (hallazgo Codex)",
+   "ok": true,
+   "ms": 8,
+   "detalle": {
+    "clase": "canal_prohibido"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 5,
+   "nombre": "«No quiero que vuelvan a contactarme» → no_contacto (hallazgo Codex)",
+   "ok": true,
+   "ms": 4,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 6,
+   "nombre": "«No me avises más» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 7,
+   "nombre": "«No deseo recibir mensajes» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 8,
+   "nombre": "«No vuelvas a escribirme» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 9,
+   "nombre": "«Por favor no me contacten» → no_contacto",
+   "ok": true,
+   "ms": 4,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 10,
+   "nombre": "«Ya compré, no me escribas» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 11,
+   "nombre": "«Puedes llamar pero no escribir» → canal_prohibido",
+   "ok": true,
+   "ms": 3,
+   "detalle": {
+    "clase": "canal_prohibido"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 12,
+   "nombre": "«Por WhatsApp no» → canal_prohibido",
+   "ok": true,
+   "ms": 1,
+   "detalle": {
+    "clase": "canal_prohibido"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 13,
+   "nombre": "«Solo por llamada» → canal_prohibido",
+   "ok": true,
+   "ms": 1,
+   "detalle": {
+    "clase": "canal_prohibido"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 14,
+   "nombre": "«No quiero promociones» → negativo",
+   "ok": true,
+   "ms": 7,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 15,
+   "nombre": "«No quiero que me molesten» → no_contacto",
+   "ok": true,
+   "ms": 1,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 16,
+   "nombre": "«Mejor yo te escribo» → negativo",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 17,
+   "nombre": "«Yo te aviso» → negativo",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 18,
+   "nombre": "«No hace falta que me escribas» → negativo",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 19,
+   "nombre": "«No, gracias por avisarme» → negativo",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 20,
+   "nombre": "«Me puedes escribir, pero hoy no» → temporal",
+   "ok": true,
+   "ms": 7,
+   "detalle": {
+    "clase": "temporal"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 21,
+   "nombre": "«Escríbeme mañana después de las tres» → temporal",
+   "ok": true,
+   "ms": 7,
+   "detalle": {
+    "clase": "temporal"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 22,
+   "nombre": "«No quiero que me contacten otra vez» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 23,
+   "nombre": "«No quiero mensajes de ustedes» → no_contacto",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 24,
+   "nombre": "«NO ME ESCRIBAN MAS!!!» → no_contacto",
+   "ok": true,
+   "ms": 5,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 25,
+   "nombre": "«no me escrivan mas porfa» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 26,
+   "nombre": "«🎤 no me sigan escribiendo por favor» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 27,
+   "nombre": "«nunca más me escriban 🙏» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 28,
+   "nombre": "«bórrenme el número» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 29,
+   "nombre": "«STOP» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 30,
+   "nombre": "«déjame tranquilo mi hermano» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 31,
+   "nombre": "«x wasap no, llamame» → canal_prohibido",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "canal_prohibido"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 32,
+   "nombre": "«solo llámame al celular» → canal_prohibido",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "clase": "canal_prohibido"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 33,
+   "nombre": "«Retiro el permiso que te di» → revocacion",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "revocacion"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 34,
+   "nombre": "«Olvida lo que te dije» → revocacion",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "revocacion"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 35,
+   "nombre": "«Cancela la autorización» → revocacion",
+   "ok": true,
+   "ms": 5,
+   "detalle": {
+    "clase": "revocacion"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 36,
+   "nombre": "«cambié de idea» → revocacion",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "revocacion"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 37,
+   "nombre": "«no gracias» → negativo",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 38,
+   "nombre": "«le aviso mañana» → negativo",
+   "ok": true,
+   "ms": 1,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 39,
+   "nombre": "«no me interesa» → negativo",
+   "ok": true,
+   "ms": 1,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 40,
+   "nombre": "«ya lo resolví» → negativo",
+   "ok": true,
+   "ms": 4,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 41,
+   "nombre": "«avísame la semana que viene» → temporal",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "temporal"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 42,
+   "nombre": "«escribeme mas tarde» → temporal",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "temporal"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 43,
+   "nombre": "«Sí, escríbeme» → explicito",
+   "ok": true,
+   "ms": 4,
+   "detalle": {
+    "clase": "explicito"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 44,
+   "nombre": "«claro, me puedes escribir» → explicito",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "explicito"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 45,
+   "nombre": "«dale, me avisas» → explicito",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "explicito"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 46,
+   "nombre": "«no me molesta que me escribas» → explicito",
+   "ok": true,
+   "ms": 4,
+   "detalle": {
+    "clase": "explicito"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 47,
+   "nombre": "«no tengo problema en que me escriban» → explicito",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "explicito"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 48,
+   "nombre": "«Llámame» → explicito_llamada",
+   "ok": true,
+   "ms": 30,
+   "detalle": {
+    "clase": "explicito_llamada"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 49,
+   "nombre": "«me puedes llamar» → explicito_llamada",
+   "ok": true,
+   "ms": 20,
+   "detalle": {
+    "clase": "explicito_llamada"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 50,
+   "nombre": "«sí» → afirmativo",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "afirmativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 51,
+   "nombre": "«Ok 👍» → afirmativo",
+   "ok": true,
+   "ms": 25,
+   "detalle": {
+    "clase": "afirmativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 52,
+   "nombre": "«dale» → afirmativo",
+   "ok": true,
+   "ms": 26,
+   "detalle": {
+    "clase": "afirmativo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 53,
+   "nombre": "«gracias, lo voy a pensar» → ambiguo",
+   "ok": true,
+   "ms": 18,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 54,
+   "nombre": "«¿y tienen el filtro?» → ambiguo",
+   "ok": true,
+   "ms": 1,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 55,
+   "nombre": "«no es que no quiera que me escribas» → ambiguo",
+   "ok": true,
+   "ms": 15,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 56,
+   "nombre": "«Sí escríbeme... mejor no, no me escribas» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 57,
+   "nombre": "«escríbeme pero por WhatsApp no» → canal_prohibido",
+   "ok": true,
+   "ms": 7,
+   "detalle": {
+    "clase": "canal_prohibido"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 58,
+   "nombre": "E2E: negativa posterior anula un consentimiento anterior → sin reserva y sin transmisión",
+   "ok": true,
+   "ms": 229,
+   "detalle": {
+    "estado": "excluido",
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 59,
+   "nombre": "E2E: cliente revoca DESPUÉS de una aprobación humana → aprobación invalidada, cero envíos",
+   "ok": true,
+   "ms": 225,
+   "detalle": {
+    "aprobacion": "revocada",
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 60,
+   "nombre": "E2E: cliente revoca DESPUÉS de reservar → la reserva se cancela antes de transmitir",
+   "ok": true,
+   "ms": 239,
+   "detalle": {
+    "preparar": "pidio_no_contacto"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 61,
+   "nombre": "E2E: la revocación detectada por el programador cancela la reserva todavía no transmitida",
+   "ok": true,
+   "ms": 179,
+   "detalle": {
+    "reservas": 1,
+    "oportunidades": 1,
+    "consentimientos": 1
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 62,
+   "nombre": "E2E: permite llamadas pero prohíbe WhatsApp → excluido por canal; consentimiento de WhatsApp revocado",
+   "ok": true,
+   "ms": 152,
+   "detalle": {
+    "motivo": "prohibio_whatsapp"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 63,
+   "nombre": "Permiso para LLAMAR no vale para WhatsApp → sin consentimiento",
+   "ok": true,
+   "ms": 116,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 64,
+   "nombre": "Permiso para PROMOCIONES no vale para el seguimiento de una cotización",
+   "ok": true,
+   "ms": 146,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 65,
+   "nombre": "«Sí» suelto a la pregunta de permiso → solo sugerencia; nunca se registra ni habilita",
+   "ok": true,
+   "ms": 212,
+   "detalle": {
+    "consentimiento": "sugerido"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 66,
+   "nombre": "Permiso explícito en el chat con captura automática APAGADA → sugerido; cero consentimientos registrados",
+   "ok": true,
+   "ms": 125,
+   "detalle": {
+    "clase_respuesta": "explicito",
+    "sol": true,
+    "resp": true
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 67,
+   "nombre": "Solicitud de permiso SIMULADA: se anota el texto fijo, no se envía nada",
+   "ok": true,
+   "ms": 183,
+   "detalle": {
+    "texto": "Si gusta, puedo escribirle más adelante para saber si pudo resolver con la pieza. ¿Le parece bien?",
+    "modo": "simulacion"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 68,
+   "nombre": "Restricción temporal («escríbeme mañana») → revisión humana, no apta",
+   "ok": true,
+   "ms": 150,
+   "detalle": {
+    "motivo": "restriccion_temporal"
+   }
+  },
+  {
+   "grupo": "K",
+   "id": 69,
+   "nombre": "Negativa en OTRO chat del mismo teléfono también bloquea",
+   "ok": true,
+   "ms": 153,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 70,
+   "nombre": "Revocación idempotente: el programador dos veces → una sola evidencia",
+   "ok": true,
+   "ms": 151,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 71,
+   "nombre": "Una negativa de OTRA empresa no afecta a esta",
+   "ok": true,
+   "ms": 164,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 72,
+   "nombre": "Consentimiento registrado DESPUÉS de una negativa vieja sí vale (una persona lo confirmó)",
+   "ok": true,
+   "ms": 117,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 73,
+   "nombre": "Exclusión desde el administrador cancela reservas no transmitidas",
+   "ok": true,
+   "ms": 171,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 74,
+   "nombre": "Consentimiento manual con canal «llamada» se registra pero NO habilita WhatsApp",
+   "ok": true,
+   "ms": 144,
+   "detalle": null
+  }
+ ]
+}

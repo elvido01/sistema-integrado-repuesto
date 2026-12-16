@@ -5,6 +5,8 @@
 // 2.7.7: carteles de modo, aprobación humana con vencimiento, consentimiento
 // con alcance, ventas de contado vinculadas a mano, filtros y vista en tarjetas
 // (sirve igual en computadora y en teléfono).
+// 2.8.1/2.8.2: biblioteca cerrada de plantillas (P1–P4), revocaciones,
+// clase de cotización, código corto y vínculos de caja (detrás de bandera).
 import React, { useState } from 'react'
 import { supabase } from '@/lib/customSupabaseClient'
 
@@ -29,11 +31,22 @@ const MOTIVOS = {
   duplicado_cotizacion: 'Ya se le dio seguimiento', duplicado_cliente: 'Seguimiento reciente al cliente', limite_diario: 'Límite del día',
   pausa: 'En pausa', pospuesto: 'Pospuesto', antes_de_espera: 'Aún no toca', dia_no_permitido: 'Día no permitido', fuera_horario: 'Fuera de horario',
   modo_desactivado: 'Seguimiento desactivado', supervisor: 'Mensaje rechazado por el supervisor',
+  // 2.8.1 / 2.8.2
+  prohibio_whatsapp: 'Pidió que no le escriban por WhatsApp', negativa_cliente: 'Dijo que no (posterior)',
+  restriccion_temporal: 'Permiso con fecha/hora: revisar', no_es_cotizacion: 'No era una cotización',
+  cotizacion_probable: 'Posible cotización: revisar', plantilla_no_autorizada: 'Texto fuera de la biblioteca',
+  vinculo_caja_pendiente: 'Venta en caja en curso', vinculo_factura_anulada: 'Factura vinculada anulada: revisar',
+  vinculo_con_devolucion: 'Factura vinculada con devolución: revisar', compra_parcial_revision: 'Compró una parte: revisar',
+  compra_diferente_revision: 'Compró otra pieza: revisar', compra_pendiente_confirmacion: 'Compra por confirmar',
+  revision_vinculo_anulado: 'Vínculo anulado: revisar', revision_factura_anulada: 'Factura anulada: revisar',
 }
+const CLASE_COT = { cotizacion_confirmada: 'Cotización confirmada', cotizacion_probable: 'Cotización probable' }
+const PLANTILLAS = [['P1', 'P1 · general'], ['P2', 'P2 · con la pieza'], ['P3', 'P3 · consulta'], ['P4', 'P4 · información']]
 const CONSENTIMIENTO = { vigente: 'Vigente', sugerido: 'El cliente dijo que sí en el chat (registrar a mano)', revocado: 'Revocado', ninguno: 'Sin consentimiento' }
 const COTIZADOR = { luna: 'Luna', vendedor_telefono: 'Vendedor (teléfono)', vendedor_panel: 'Vendedor (panel)' }
 const EVENTOS = { apto: 'Apto', bloqueo: 'Bloqueo', cierre: 'Cierre', accion: 'Acción', reserva: 'Reserva', reserva_negada: 'Reserva negada',
-  cancelacion: 'Cancelado antes de enviar', transmision: 'Transmisión', resultado: 'Resultado', supervisor: 'Supervisor', invalidacion: 'Invalidación' }
+  cancelacion: 'Cancelado antes de enviar', transmision: 'Transmisión', resultado: 'Resultado', supervisor: 'Supervisor', invalidacion: 'Invalidación',
+  revocacion: 'El cliente revocó', caja: 'Caja' }
 const ABIERTOS = ['nuevo', 'evaluado', 'pendiente_aprobacion', 'aprobado', 'pospuesto']
 const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santo_Domingo' })
 const haceDias = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Santo_Domingo' })
@@ -80,6 +93,7 @@ export function LunaSeguimiento() {
   const [clientes, setClientes] = useState([])
   const [ventas, setVentas] = useState(null)
   const [permiso, setPermiso] = useState({ alcance: 'cotizacion', dias: 30 })
+  const [plantilla, setPlantilla] = useState('P2')
 
   const cargar = async (f = filtro) => {
     setOcupado(true)
@@ -130,7 +144,7 @@ export function LunaSeguimiento() {
   }
   const abrir = (o) => {
     setAbierta(abierta === o.id ? null : o.id)
-    setTexto(o.mensaje || ''); setClientes([]); setBuscar(''); setVentas(null)
+    setTexto(o.mensaje || ''); setClientes([]); setBuscar(''); setVentas(null); setPlantilla(o.producto ? 'P2' : 'P1')
   }
 
   const m = datos?.metricas
@@ -179,13 +193,23 @@ export function LunaSeguimiento() {
             </label>)}
           </div>
         </div>
-        <label className="flex flex-col text-xs mt-2">Mensaje general (vacío = el de fábrica: «{cfg.defecto_general}»)
+        <div className="mt-2 rounded border bg-slate-50 p-2 text-xs">
+          <div className="font-semibold">Biblioteca de plantillas{cfg.solo_plantillas_sistema !== false ? ' — durante el piloto solo se envían las del sistema' : ''}</div>
+          <ul className="pl-4 list-disc">
+            {(cfg.plantillas || []).map((p) => <li key={p.id + '-' + p.version}>
+              <b>{p.id}</b> v{p.version} · {p.origen === 'sistema' ? 'sistema' : 'propuesta de la empresa'} · {p.estado}
+              {p.aprobado_por ? ' · aprobó ' + p.aprobado_por + ' ' + fecha(p.aprobado_en) : ''}: «{p.texto}»
+            </li>)}
+          </ul>
+          <div className="mt-1">Vinculación con caja: <b>{cfg.caja_activa ? 'activa' : 'apagada'}</b> (solo la enciende el propietario en la base).</div>
+        </div>
+        <label className="flex flex-col text-xs mt-2">Proponer mensaje general (queda pendiente de aprobación; hoy se usa «{cfg.defecto_general}»)
           <textarea rows={2} className="rounded border p-1" value={cfg.plantilla_general || ''} onChange={(e) => setCfg({ ...cfg, plantilla_general: e.target.value })} />
         </label>
-        <label className="flex flex-col text-xs mt-2">Mensaje con la pieza, lleva {'{pieza}'} (vacío = «{cfg.defecto_producto}»)
+        <label className="flex flex-col text-xs mt-2">Proponer mensaje con la pieza, lleva {'{pieza}'} (hoy se usa «{cfg.defecto_producto}»)
           <textarea rows={2} className="rounded border p-1" value={cfg.plantilla_producto || ''} onChange={(e) => setCfg({ ...cfg, plantilla_producto: e.target.value })} />
         </label>
-        <p className="text-xs text-slate-500 mt-1">El supervisor rechaza números, precios, descuentos, financiamiento, existencia, entregas, compatibilidad, garantías, enlaces y contactos. Si la pieza genera dudas se usa el mensaje general. Cambiar el modo o las reglas anula las aprobaciones y las reservas pendientes.</p>
+        <p className="text-xs text-slate-500 mt-1">Solo salen textos idénticos a una plantilla aprobada, revisados después de poner la pieza. El supervisor además rechaza números, precios, descuentos, financiamiento, existencia, entregas, compatibilidad, garantías, enlaces y contactos. Si la pieza genera dudas se usa el mensaje general. Cambiar el modo o las reglas anula las aprobaciones y las reservas pendientes.</p>
         <div className="flex gap-2 flex-wrap mt-2">
           <button type="button" disabled={ocupado} className="rounded bg-blue-600 text-white px-3 py-1" onClick={guardar}>Guardar configuración</button>
           {cfg.pausa
@@ -217,6 +241,12 @@ export function LunaSeguimiento() {
           ['Aprobados por una persona', m.aprobados], ['Aprobaciones automáticas', m.aprobaciones_automaticas], ['Cancelados antes de enviar', m.cancelados_antes_de_transmitir],
           ['Enviados', m.enviados], ['Entregados', m.entregados], ['Respondieron', m.respondieron], ['Inciertos', m.inciertos], ['Errores', m.errores_envio],
           ['Duplicados evitados', m.duplicados_bloqueados], ['Mensajes corregidos por el supervisor', m.fallos_validacion], ['Compraron antes', m.compraron_antes],
+          ['Cotizaciones confirmadas', m.cotizaciones_confirmadas], ['Cotizaciones probables', m.cotizaciones_probables], ['Precios ambiguos', m.precios_ambiguos],
+          ['Descartadas', m.oportunidades_descartadas], ['Exclusiones por consentimiento', m.exclusiones_consentimiento], ['Revocaciones', m.revocaciones],
+          ['Pedidos de permiso (simulados)', m.solicitudes_permiso_simuladas], ['Compraron en mostrador', m.compraron_en_mostrador],
+          ['Ventas completas vinculadas', m.ventas_completas_vinculadas], ['Ventas parciales vinculadas', m.ventas_parciales_vinculadas],
+          ['Compraron otra pieza', m.ventas_productos_diferentes], ['Vínculos pendientes', m.vinculos_pendientes], ['Vínculos fallidos', m.vinculos_fallidos],
+          ['Vínculos anulados', m.vinculos_anulados], ['Seguimientos evitados por compra', m.seguimientos_evitados_por_compra], ['Monto relacionado', dinero(m.monto_relacionado)],
           ['Conversión', m.conversion_pct == null ? '—' : m.conversion_pct + ' %']].map(([t, n]) =>
           <div key={t} className="rounded border p-2"><div className="text-slate-500">{t}</div><div className="text-lg font-semibold">{n ?? 0}</div></div>)}
         <div className="rounded border p-2 col-span-2 sm:col-span-3 md:col-span-6">
@@ -224,6 +254,10 @@ export function LunaSeguimiento() {
           <b> potenciales</b> (otra compra del cliente): {v?.enviados_potenciales ?? 0} ({dinero(v?.enviados_monto_potencial)}) ·
           simulados que compraron solos (línea base): {v?.simulados_con_venta ?? 0} · ventas de contado vinculadas a mano: {v?.vinculadas_a_mano ?? 0}. Lo demás no se atribuye a Luna. Costo IA: 0.
         </div>
+        {m.atribucion && <div className="rounded border p-2 col-span-2 sm:col-span-3 md:col-span-6">
+          Atribución — relacionada con la cotización: <b>{m.atribucion.relacionada_cotizacion ?? 0}</b> · posiblemente influenciada: {m.atribucion.posiblemente_influenciada ?? 0} ·
+          recuperada por seguimiento real: {m.atribucion.recuperada_seguimiento_real ?? 0} · espontánea: {m.atribucion.espontanea ?? 0}. <span className="text-slate-500">{m.atribucion.nota}</span>
+        </div>}
         {m.bloqueos_por_motivo && Object.keys(m.bloqueos_por_motivo).length > 0 && <div className="col-span-2 sm:col-span-3 md:col-span-6 text-slate-600">
           Bloqueos: {Object.entries(m.bloqueos_por_motivo).map(([k, n]) => `${MOTIVOS[k] || k}: ${n}`).join(' · ')}
         </div>}
@@ -234,7 +268,8 @@ export function LunaSeguimiento() {
         {(datos.bandeja || []).map((o) => <div key={o.id} className="rounded-lg border p-2">
           <div className="grid grid-cols-2 md:grid-cols-6 gap-x-3 gap-y-1 text-xs">
             <div className="col-span-2 md:col-span-1"><b>{o.cliente}</b>{o.cliente_vinculado ? '' : ' (sin vincular)'}<div className="text-slate-500">{o.telefono || 'sin teléfono'}</div></div>
-            <div><span className="text-slate-500">Pieza</span><div>{o.producto || '—'}</div></div>
+            <div><span className="text-slate-500">Pieza</span><div>{o.producto || '—'}</div>
+              <div className="text-slate-500 font-mono">{o.codigo}{o.clase_cotizacion ? ' · ' + (CLASE_COT[o.clase_cotizacion] || o.clase_cotizacion) : ''}</div></div>
             <div><span className="text-slate-500">Cotizó</span><div>{COTIZADOR[o.cotizador] || (o.origen === 'ficha' ? 'Ficha del CRM' : '—')} · {fecha(o.momento_precio)} ({o.horas} h)</div></div>
             <div><span className="text-slate-500">Ventana</span><div className={o.minutos_ventana > 0 && o.minutos_ventana <= 180 ? 'text-amber-700' : ''}>{ventana(o.minutos_ventana)}</div></div>
             <div><span className="text-slate-500">Consentimiento</span><div>{CONSENTIMIENTO[o.consentimiento] || '—'}</div></div>
@@ -243,6 +278,9 @@ export function LunaSeguimiento() {
           <div className="mt-1 text-xs flex flex-wrap gap-x-3 items-center">
             <span><span className="text-slate-500">Mensaje:</span> {o.mensaje}{o.editado ? ' (editado)' : ''}{o.plantilla === 'general' && o.producto ? ' (general: la pieza no se nombra)' : ''}</span>
             <span className="text-slate-500">Estado: {o.estado}{o.simulado_en ? ' · simulado ' + fecha(o.simulado_en) : ''}{o.envio ? ' · envío ' + o.envio : ''}{o.compra ? ' · compra: ' + o.compra : ''}</span>
+            {o.plantilla_id && <span className="text-slate-500">Plantilla {o.plantilla_id}</span>}
+            {o.revision_humana && <span className="text-amber-700">Revisión: {MOTIVOS['revision_' + o.revision_humana] || o.revision_humana}</span>}
+            {(o.caja || []).length > 0 && <span className="text-emerald-700">Caja: {o.caja.map((k) => k.estado + (k.clase ? ' (' + k.clase + ')' : '') + (k.numero ? ' ' + k.numero : '')).join(', ')}</span>}
             {o.aprobacion && <span className="text-violet-700">Aprobación {o.aprobacion.tipo === 'humana' ? 'de una persona' : 'automática'}, vence {fecha(o.aprobacion.vence)}</span>}
             <button type="button" className="underline ml-auto" onClick={() => abrir(o)}>{abierta === o.id ? 'Cerrar' : 'Detalle y acciones'}</button>
           </div>
@@ -280,11 +318,18 @@ export function LunaSeguimiento() {
                   if (window.confirm('¿Excluir este número de todos los seguimientos?')) accion(o, 'excluir', { motivo: 'Excluido desde la bandeja de Luna' })
                 }}>Excluir</button>
               </div>
-              <div className="flex gap-2 items-start flex-wrap">
-                <textarea rows={2} className="rounded border p-1 flex-1 min-w-[14rem]" value={texto} onChange={(e) => setTexto(e.target.value)} />
-                <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => accion(o, 'editar', { mensaje: texto })}>Guardar mensaje</button>
+              <div className="flex gap-2 items-center flex-wrap">
+                <span>Cambiar mensaje (solo plantillas aprobadas):</span>
+                <select className="rounded border p-0.5" value={plantilla} onChange={(e) => setPlantilla(e.target.value)}>
+                  {PLANTILLAS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+                </select>
+                {['P2', 'P4'].includes(plantilla) && <input className="rounded border p-0.5 w-40" placeholder="Pieza (ej.: cadena 428)" value={texto} onChange={(e) => setTexto(e.target.value)} />}
+                <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => accion(o, 'editar', { plantilla, pieza: ['P2', 'P4'].includes(plantilla) ? texto : undefined })}>Usar plantilla</button>
               </div>
             </> : <p className="text-slate-500">Ya no está abierta ({o.estado}).</p>}
+            {o.revision_humana && <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => {
+              const n = window.prompt('¿Por qué se reactiva? (queda en el historial)'); if (n) accion(o, 'reactivar', { nota: n })
+            }}>Revisado: reactivar</button>}
 
             <div className="flex gap-2 items-center flex-wrap border-t pt-2">
               <span className="font-semibold">Consentimiento:</span>
@@ -296,7 +341,7 @@ export function LunaSeguimiento() {
               <label>vale <input type="number" min={1} max={180} className="rounded border p-0.5 w-16" value={permiso.dias} onChange={(e) => setPermiso({ ...permiso, dias: e.target.value })} /> días</label>
               <button type="button" disabled={ocupado || !o.telefono} className="rounded border px-2 py-0.5" onClick={() => {
                 const f = window.prompt('¿Cómo autorizó el cliente que le escribieran? (ej.: «respondió "sí, escríbeme" en el chat»)')
-                if (f) accion(o, 'consentimiento', { fuente: f, alcance: permiso.alcance, vigencia_dias: +permiso.dias || 30 })
+                if (f) accion(o, 'consentimiento', { fuente: f, alcance: permiso.alcance, vigencia_dias: +permiso.dias || 30, canal: 'whatsapp', proposito: 'seguimiento_cotizacion' })
               }}>Registrar</button>
               {o.consentimiento === 'vigente' && <button type="button" disabled={ocupado} className="rounded border border-red-300 text-red-700 px-2 py-0.5" onClick={() => {
                 if (window.confirm('¿Revocar el consentimiento de este número?')) accion(o, 'revocar_consentimiento', { motivo: 'Revocado desde la bandeja' })

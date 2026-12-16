@@ -284,8 +284,10 @@ await prueba('A', 10, 'Pausa de emergencia con reserva: se cancela; al reanudar 
 await prueba('A', 11, 'Editar el mensaje revoca la aprobación; la nueva aprobación respalda el texto nuevo', async () => {
   const { o } = await lista('aprobacion');
   await accion(o.id, 'aprobar');
-  const nuevo = '¡Saludos! ¿Pudo resolver con lo que buscaba? Si todavía lo necesita, aquí seguimos a la orden.';
-  await accion(o.id, 'editar', { mensaje: nuevo });
+  // 2.8.1-B: solo plantillas de la biblioteca; se edita eligiendo P3 (ajuste documentado en el informe 2.8.1/2.8.2).
+  const nuevo = b.con2812 ? '¡Hola! Queríamos saber si pudo resolver con su consulta. Estamos a su disposición para ayudarle.'
+    : '¡Saludos! ¿Pudo resolver con lo que buscaba? Si todavía lo necesita, aquí seguimos a la orden.';
+  await accion(o.id, 'editar', b.con2812 ? { plantilla: 'P3' } : { mensaje: nuevo });
   const ap1 = await aprobaciones(o.id);
   assert.ok(ap1[0].revocada_en); assert.equal(ap1[0].revocada_motivo, 'mensaje_editado');
   assert.equal((await b.opp(o.ficha)).estado, 'pendiente_aprobacion');
@@ -528,13 +530,14 @@ await prueba('B', ++nB, `Pieza dudosa → plantilla general segura (${PIEZAS_INS
   return { piezas: PIEZAS_INSEGURAS.length };
 }, { sinReset: true });
 await prueba('B', ++nB, 'Las frases de Codex se rechazan como plantilla de la empresa y como edición', async () => {
+  const rx = b.con2812 ? /supervisor|plantillas aprobadas/ : /supervisor/;
   await rechaza(() => config({ plantilla_general: PROHIBIDOS[0][0] }), /supervisor/);
   await rechaza(() => config({ plantilla_general: PROHIBIDOS[1][0] }), /supervisor/);
   const c = await b.caso();
   await b.evaluar();
   const o = await b.opp(c.ficha);
-  await rechaza(() => accion(o.id, 'editar', { mensaje: PROHIBIDOS[0][0] }), /supervisor/);
-  await rechaza(() => accion(o.id, 'editar', { mensaje: PROHIBIDOS[1][0] }), /supervisor/);
+  await rechaza(() => accion(o.id, 'editar', { mensaje: PROHIBIDOS[0][0] }), rx);
+  await rechaza(() => accion(o.id, 'editar', { mensaje: PROHIBIDOS[1][0] }), rx);
   return { rechazos: 4 };
 });
 await prueba('B', ++nB, 'Oportunidad con pieza dudosa: se usa la general, queda registrado y sigue siendo apta', async () => {
@@ -553,7 +556,8 @@ await prueba('B', ++nB, 'Plantilla de producto válida con pieza segura: mensaje
   const c = await b.caso({ producto: 'cadena 428' });
   await b.evaluar();
   const o = await b.opp(c.ficha);
-  assert.equal(o.mensaje, 'Saludos, ¿pudo resolver con cadena 428? Si todavía la necesita, a la orden.');
+  assert.equal(o.mensaje, b.con2812 ? '¡Saludos! ¿Pudo resolver con cadena 428? Si todavía la necesita, con gusto le ayudamos.'
+    : 'Saludos, ¿pudo resolver con cadena 428? Si todavía la necesita, a la orden.');
   assert.equal((await sup(o.mensaje, 'cadena 428')).ok, true);
   return { mensaje_ok: true };
 });
@@ -711,11 +715,11 @@ await prueba('C', ++nC, 'Oportunidad desde el mensaje: a las 20 h queda apta en 
 // D. Consentimiento (2.7.7-C)
 // ═════════════════════════════════════════════════════════════════════════
 const RESPUESTAS = [
-  ['Sí, escríbeme mañana', 'explicito'], ['Claro, avísame', 'explicito'],
+  ['Sí, escríbeme mañana', b.con2812 ? 'temporal' : 'explicito'], ['Claro, avísame', 'explicito'],
   ['Está bien, me puedes contactar', 'explicito'], ['dale, me avisas', 'explicito'],
-  ['si me puede escribir el lunes', 'explicito'], ['Avísenme cuando puedan', 'explicito'],
-  ['Ok', 'ambiguo'], ['Gracias', 'ambiguo'], ['Está bien', 'ambiguo'], ['Déjame ver', 'ambiguo'],
-  ['Después hablamos', 'ambiguo'], ['👍', 'ambiguo'], ['Sí', 'ambiguo'], ['ok te aviso', 'ambiguo'],
+  ['si me puede escribir el lunes', b.con2812 ? 'temporal' : 'explicito'], ['Avísenme cuando puedan', 'explicito'],
+  ['Ok', b.con2812 ? 'afirmativo' : 'ambiguo'], ['Gracias', 'ambiguo'], ['Está bien', b.con2812 ? 'afirmativo' : 'ambiguo'], ['Déjame ver', 'ambiguo'],
+  ['Después hablamos', 'ambiguo'], ['👍', 'ambiguo'], ['Sí', b.con2812 ? 'afirmativo' : 'ambiguo'], ['ok te aviso', b.con2812 ? 'negativo' : 'ambiguo'],
   ['¿Cuánto cuesta?', 'ambiguo'], ['Déjenme saber', 'ambiguo'],
   ['No me escriban más', 'no_contacto'], ['no quiero mensajes', 'no_contacto'], ['STOP', 'no_contacto'],
   ['Déjeme tranquilo por favor', 'no_contacto'], ['borren mi número', 'no_contacto'],
@@ -734,7 +738,7 @@ const SOLICITUD = 'Si gusta, ¿puedo escribirle más adelante para saber si pudo
 await prueba('D', ++nD, 'Permiso explícito en el chat → solo SUGERIDO; no se registra ningún consentimiento', async () => {
   const c = await b.caso({ consentimiento: false });
   await msg(A, c.chat, 'agent', SOLICITUD, T - 19 * H);
-  await msg(A, c.chat, 'user', 'Sí, escríbeme mañana', T - 18 * H);
+  await msg(A, c.chat, 'user', b.con2812 ? 'Sí, escríbeme' : 'Sí, escríbeme mañana', T - 18 * H);
   await b.evaluar();
   const o = await b.opp(c.ficha);
   assert.equal(o.consentimiento, 'sugerido'); assert.equal(o.motivo, 'sin_consentimiento');
@@ -918,7 +922,8 @@ await prueba('E', 4, 'Vincular compra parcial (cotización formal de 2 piezas, c
   const o = await b.opp(c.ficha);
   await accion(o.id, 'vincular_venta', { factura_id: fac.id });
   const o2 = await b.opp(c.ficha);
-  assert.equal(o2.compra_estado, 'compra_parcial'); assert.equal(o2.estado, 'comprado');
+  if (b.con2812) { assert.equal(o2.compra_estado, 'compra_parcial_revision'); assert.notEqual(o2.estado, 'comprado'); }
+  else { assert.equal(o2.compra_estado, 'compra_parcial'); assert.equal(o2.estado, 'comprado'); }
   const v = await fila('select clase from luna_privada.vinculos_venta_27');
   assert.equal(v.clase, 'parcial');
 });
@@ -927,7 +932,7 @@ await prueba('E', 5, 'Vincular una venta de OTRA pieza → clase distinta (compr
   const { o, fac, c } = await casoContado({ prodVenta: otro });
   await accion(o.id, 'vincular_venta', { factura_id: fac.id });
   assert.equal((await fila('select clase from luna_privada.vinculos_venta_27')).clase, 'distinta');
-  assert.equal((await b.opp(c.ficha)).compra_estado, 'compro_otro');
+  assert.equal((await b.opp(c.ficha)).compra_estado, b.con2812 ? 'compra_diferente_revision' : 'compro_otro');
 });
 await prueba('E', 6, 'Deshacer el vínculo: la oportunidad se reabre y el vínculo queda anulado (trazable)', async () => {
   const { o, fac, c } = await casoContado();
@@ -1072,7 +1077,7 @@ for (const [nombre, cambio, motivo] of ESCENARIOS) {
 await prueba('F', ++nF, 'Editar el mensaje durante la reserva no está permitido (ya no está abierta)', async () => {
   const { o } = await lista('automatico');
   const prov = proveedorFalso();
-  await lote(prov, { trasReservar: () => rechaza(() => accion(o.id, 'editar', { mensaje: PERMITIDOS[2][0] }), /Ya no está abierta/) });
+  await lote(prov, { trasReservar: () => rechaza(() => accion(o.id, 'editar', b.con2812 ? { plantilla: 'P3' } : { mensaje: PERMITIDOS[2][0] }), /Ya no está abierta/) });
   assert.equal(prov.envios, 1);
 });
 await prueba('F', ++nF, 'Después de «transmitiendo» un cambio ya no cancela: se envía una vez (intervalo residual documentado)', async () => {

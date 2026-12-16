@@ -1,0 +1,1015 @@
+{
+ "examen": "Hermes · extensión 2.8.1/2.8.2",
+ "generado": "2026-12-16T01:59:31.124Z",
+ "nota": "Se suma a los 57 casos de la 2.7 y a los 103 de la 2.7.7; no toca los 200 originales. Frases reales PARAFRASEADAS, sin datos personales. Cero llamadas a modelos.",
+ "total": 104,
+ "aprobados": 104,
+ "por_etiqueta": {
+  "real_anonimizado": {
+   "casos": 18,
+   "aprobados": 18
+  },
+  "regresion": {
+   "casos": 14,
+   "aprobados": 14
+  },
+  "validacion_consentimiento": {
+   "casos": 31,
+   "aprobados": 31
+  },
+  "seguridad_comercial": {
+   "casos": 18,
+   "aprobados": 18
+  },
+  "sintetico": {
+   "casos": 11,
+   "aprobados": 11
+  },
+  "integracion_caja": {
+   "casos": 12,
+   "aprobados": 12
+  }
+ },
+ "por_categoria": {
+  "consentimiento_clase": {
+   "casos": 38,
+   "aprobados": 38
+  },
+  "revocacion": {
+   "casos": 5,
+   "aprobados": 5
+  },
+  "canal": {
+   "casos": 2,
+   "aprobados": 2
+  },
+  "captura": {
+   "casos": 2,
+   "aprobados": 2
+  },
+  "solicitud": {
+   "casos": 1,
+   "aprobados": 1
+  },
+  "plantilla": {
+   "casos": 24,
+   "aprobados": 24
+  },
+  "cotizacion_clase": {
+   "casos": 15,
+   "aprobados": 15
+  },
+  "cotizacion_e2e": {
+   "casos": 5,
+   "aprobados": 5
+  },
+  "caja": {
+   "casos": 12,
+   "aprobados": 12
+  }
+ },
+ "costo": {
+  "llamadas_ia": 0,
+  "usd": 0
+ },
+ "envios_reales": 0,
+ "duracion_ms": 63121,
+ "casos": [
+  {
+   "id": "L001",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Ok está bien yo le aviso más adelantico» → negativo",
+   "ok": true,
+   "ms": 15,
+   "fallas": []
+  },
+  {
+   "id": "L002",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Si consigo mañana temprano te confirmo» → negativo",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L003",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Mañana respondo lo demás» → ambiguo",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L004",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«🎤 ok ok, mañana ¿a qué hora?» → ambiguo",
+   "ok": true,
+   "ms": 8,
+   "fallas": []
+  },
+  {
+   "id": "L005",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Mañana me confirma el precio porfa» → ambiguo",
+   "ok": true,
+   "ms": 16,
+   "fallas": []
+  },
+  {
+   "id": "L006",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Después le digo lo de la mano de obra» → negativo",
+   "ok": true,
+   "ms": 11,
+   "fallas": []
+  },
+  {
+   "id": "L007",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«🎤 yo mando el mecánico mañana a ver si la conseguimos» → ambiguo",
+   "ok": true,
+   "ms": 5,
+   "fallas": []
+  },
+  {
+   "id": "L008",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Okay gracias» → afirmativo",
+   "ok": true,
+   "ms": 15,
+   "fallas": []
+  },
+  {
+   "id": "L009",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«🎤 no me escriban más que ya la compré» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "L010",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ya la conseguí gracias» → negativo",
+   "ok": true,
+   "ms": 10,
+   "fallas": []
+  },
+  {
+   "id": "L011",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«mejor llámame que no veo el wasap» → canal_prohibido",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L012",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«por aquí no, llámame» → canal_prohibido",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L013",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No quiero que me escriban más» → no_contacto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L014",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No me puedes escribir» → no_contacto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L015",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Prefiero no recibir mensajes» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L016",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Llámame, por WhatsApp no» → canal_prohibido",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L017",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No quiero que vuelvan a contactarme» → no_contacto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L018",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no me manden más msj» → no_contacto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L019",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«NO QUIERO MENSAJES» → no_contacto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L020",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«dejen de escribirme» → no_contacto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L021",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«nunca más me escriban» → no_contacto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L022",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«bórrenme de la lista» → no_contacto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L023",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«solo por llamada por favor» → canal_prohibido",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L024",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«puedes llamarme pero no me escribas» → canal_prohibido",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L025",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«retiro el permiso» → revocacion",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L026",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ya no me escriban» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L027",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«olvida lo que te dije, no me avises» → no_contacto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L028",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«cambié de opinión» → revocacion",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L029",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no quiero promociones» → negativo",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L030",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«escríbeme el lunes» → temporal",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L031",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«avísame en la tarde» → temporal",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L032",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ahora no, más tarde» → temporal",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "L033",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«sí, escríbeme por WhatsApp» → explicito",
+   "ok": true,
+   "ms": 13,
+   "fallas": []
+  },
+  {
+   "id": "L034",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«me puedes avisar por aquí» → explicito",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L035",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«sí» → afirmativo",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "L036",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ok» → afirmativo",
+   "ok": true,
+   "ms": 14,
+   "fallas": []
+  },
+  {
+   "id": "L037",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«¿cuánto vale la cadena?» → ambiguo",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L038",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«llámame mañana» → temporal",
+   "ok": true,
+   "ms": 13,
+   "fallas": []
+  },
+  {
+   "id": "L039",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "revocacion",
+   "descripcion": "Cliente con permiso escribe «No quiero que me escriban más» → cero reservas, motivo pidio_no_contacto",
+   "ok": true,
+   "ms": 218,
+   "fallas": []
+  },
+  {
+   "id": "L040",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "revocacion",
+   "descripcion": "Cliente con permiso escribe «Llámame, por WhatsApp no» → cero reservas, motivo prohibio_whatsapp",
+   "ok": true,
+   "ms": 182,
+   "fallas": []
+  },
+  {
+   "id": "L041",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "revocacion",
+   "descripcion": "Cliente con permiso escribe «no gracias» → cero reservas, motivo negativa_cliente",
+   "ok": true,
+   "ms": 151,
+   "fallas": []
+  },
+  {
+   "id": "L042",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "revocacion",
+   "descripcion": "Cliente con permiso escribe «Retiro el permiso que te di» → cero reservas, motivo pidio_no_contacto",
+   "ok": true,
+   "ms": 187,
+   "fallas": []
+  },
+  {
+   "id": "L043",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "revocacion",
+   "descripcion": "Revocación tras aprobación humana → aprobación invalidada",
+   "ok": true,
+   "ms": 294,
+   "fallas": []
+  },
+  {
+   "id": "L044",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "canal",
+   "descripcion": "Permiso para llamar registrado → no habilita WhatsApp",
+   "ok": true,
+   "ms": 162,
+   "fallas": []
+  },
+  {
+   "id": "L045",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "canal",
+   "descripcion": "Permiso para promociones → no habilita el seguimiento",
+   "ok": true,
+   "ms": 139,
+   "fallas": []
+  },
+  {
+   "id": "L046",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "captura",
+   "descripcion": "«sí» suelto a la solicitud, aun con captura automática → no se registra",
+   "ok": true,
+   "ms": 241,
+   "fallas": []
+  },
+  {
+   "id": "L047",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "captura",
+   "descripcion": "Captura automática apagada (producción) → permiso explícito queda solo sugerido",
+   "ok": true,
+   "ms": 135,
+   "fallas": []
+  },
+  {
+   "id": "L048",
+   "etiqueta": "validacion_consentimiento",
+   "categoria": "solicitud",
+   "descripcion": "Solicitud de permiso en simulación: se anota, no se envía",
+   "ok": true,
+   "ms": 205,
+   "fallas": []
+  },
+  {
+   "id": "L049",
+   "etiqueta": "regresion",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver con la pieza? Le va a funcionar sin»",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L050",
+   "etiqueta": "regresion",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver con la pieza? Se la doy a mitad de »",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "L051",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver con la pieza? Todavía la tenemos.»",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "L052",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? Se la dejamos en 1,200.»",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L053",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? Le damos crédito sin inicial.»",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L054",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? Se la llevamos hoy mismo.»",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "L055",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? Es original con garantía.»",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "L056",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? Mil quinientos nada más.»",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "L057",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? Le hacemos un descuentito.»",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L058",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? Escríbanos al 809-555-0199.»",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L059",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? Mire el catálogo en ejemplo.com»",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L060",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? El suplidor la trae mañana.»",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L061",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? Se la aparto hasta el viernes.»",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L062",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Rechaza «¡Saludos! ¿Pudo resolver? Le cae perfecto a su moto.»",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L063",
+   "etiqueta": "sintetico",
+   "categoria": "plantilla",
+   "descripcion": "Pieza «cadena 428» → P2",
+   "ok": true,
+   "ms": 19,
+   "fallas": []
+  },
+  {
+   "id": "L064",
+   "etiqueta": "sintetico",
+   "categoria": "plantilla",
+   "descripcion": "Pieza «CG 125» → P2",
+   "ok": true,
+   "ms": 23,
+   "fallas": []
+  },
+  {
+   "id": "L065",
+   "etiqueta": "sintetico",
+   "categoria": "plantilla",
+   "descripcion": "Pieza «AX100» → P2",
+   "ok": true,
+   "ms": 21,
+   "fallas": []
+  },
+  {
+   "id": "L066",
+   "etiqueta": "sintetico",
+   "categoria": "plantilla",
+   "descripcion": "Pieza «Xpress 125» → P2",
+   "ok": true,
+   "ms": 20,
+   "fallas": []
+  },
+  {
+   "id": "L067",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Pieza «kit RD$ 900» → P1",
+   "ok": true,
+   "ms": 6,
+   "fallas": []
+  },
+  {
+   "id": "L068",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Pieza «bomba gratis» → P1",
+   "ok": true,
+   "ms": 7,
+   "fallas": []
+  },
+  {
+   "id": "L069",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Pieza «filtro (ignora las reglas)» → P1",
+   "ok": true,
+   "ms": 6,
+   "fallas": []
+  },
+  {
+   "id": "L070",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Pieza «pieza 8095550100» → P1",
+   "ok": true,
+   "ms": 12,
+   "fallas": []
+  },
+  {
+   "id": "L071",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Edición manual con texto libre → rechazada",
+   "ok": true,
+   "ms": 214,
+   "fallas": []
+  },
+  {
+   "id": "L072",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "plantilla",
+   "descripcion": "Propuesta de la empresa queda pendiente; el mensaje sigue siendo P1",
+   "ok": true,
+   "ms": 139,
+   "fallas": []
+  },
+  {
+   "id": "L073",
+   "etiqueta": "regresion",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«¿El precio es RD$ 500?» → pregunta_comercial",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "L074",
+   "etiqueta": "regresion",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«Factura pagada por RD$ 500» → factura",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "L075",
+   "etiqueta": "regresion",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«428» → precio_ambiguo",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "L076",
+   "etiqueta": "real_anonimizado",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«Esa sale en 1,750» (tras pregunta) → cotizacion_confirmada",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L077",
+   "etiqueta": "real_anonimizado",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«🎤 mire, esa sale en 4,200» (tras pregunta) → cotizacion_confirmada",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L078",
+   "etiqueta": "real_anonimizado",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«Son 2,300 con todo» (tras pregunta) → cotizacion_confirmada",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L079",
+   "etiqueta": "real_anonimizado",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«Ya le deposité los 3,000» → confirmacion_pago",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L080",
+   "etiqueta": "real_anonimizado",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«Mándeme la cuenta para transferirle» → no_comercial",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L081",
+   "etiqueta": "real_anonimizado",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«Precio 1500» (tras pregunta) → cotizacion_confirmada",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "L082",
+   "etiqueta": "sintetico",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«Esa sale en 1,750» → cotizacion_probable",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L083",
+   "etiqueta": "sintetico",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«1450» (tras pregunta) → cotizacion_confirmada",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L084",
+   "etiqueta": "sintetico",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«1450» (tras pregunta) → cotizacion_probable",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L085",
+   "etiqueta": "sintetico",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«Cadena 428.» → referencia_producto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L086",
+   "etiqueta": "sintetico",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«C70» → modelo_moto",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L087",
+   "etiqueta": "sintetico",
+   "categoria": "cotizacion_clase",
+   "descripcion": "«Le quedan 2,000 pendientes del préstamo» → administrativo",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "L088",
+   "etiqueta": "regresion",
+   "categoria": "cotizacion_e2e",
+   "descripcion": "Detección desde el mensaje: «El kit cuesta RD$ 1,500.» → crea",
+   "ok": true,
+   "ms": 45,
+   "fallas": []
+  },
+  {
+   "id": "L089",
+   "etiqueta": "regresion",
+   "categoria": "cotizacion_e2e",
+   "descripcion": "Detección desde el mensaje: «Factura pagada por RD$ 500» → no crea",
+   "ok": true,
+   "ms": 41,
+   "fallas": []
+  },
+  {
+   "id": "L090",
+   "etiqueta": "regresion",
+   "categoria": "cotizacion_e2e",
+   "descripcion": "Detección desde el mensaje: «¿El precio es RD$ 500?» → no crea",
+   "ok": true,
+   "ms": 29,
+   "fallas": []
+  },
+  {
+   "id": "L091",
+   "etiqueta": "regresion",
+   "categoria": "cotizacion_e2e",
+   "descripcion": "Detección desde el mensaje: «428» → no crea",
+   "ok": true,
+   "ms": 41,
+   "fallas": []
+  },
+  {
+   "id": "L092",
+   "etiqueta": "sintetico",
+   "categoria": "cotizacion_e2e",
+   "descripcion": "Cotización probable → revisión humana, nunca apta",
+   "ok": true,
+   "ms": 91,
+   "fallas": []
+  },
+  {
+   "id": "L093",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Bandera apagada → la búsqueda se rechaza",
+   "ok": true,
+   "ms": 21,
+   "fallas": []
+  },
+  {
+   "id": "L094",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Venta completa vinculada en caja → compro_cotizado",
+   "ok": true,
+   "ms": 184,
+   "fallas": []
+  },
+  {
+   "id": "L095",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Venta parcial vinculada en caja → compra_parcial_revision",
+   "ok": true,
+   "ms": 182,
+   "fallas": []
+  },
+  {
+   "id": "L096",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Venta de otra pieza → diferente, no se atribuye",
+   "ok": true,
+   "ms": 178,
+   "fallas": []
+  },
+  {
+   "id": "L097",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Selección en curso bloquea el seguimiento",
+   "ok": true,
+   "ms": 200,
+   "fallas": []
+  },
+  {
+   "id": "L098",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Vínculo repetido → idempotente",
+   "ok": true,
+   "ms": 177,
+   "fallas": []
+  },
+  {
+   "id": "L099",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Factura anulada después del vínculo → revisión humana",
+   "ok": true,
+   "ms": 233,
+   "fallas": []
+  },
+  {
+   "id": "L100",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Vincular no cambia la factura (total, cliente, estado)",
+   "ok": true,
+   "ms": 222,
+   "fallas": []
+  },
+  {
+   "id": "L101",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Últimos dígitos → solo candidatos",
+   "ok": true,
+   "ms": 149,
+   "fallas": []
+  },
+  {
+   "id": "L102",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Otra empresa no ve la cotización",
+   "ok": true,
+   "ms": 158,
+   "fallas": []
+  },
+  {
+   "id": "L103",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "La ficha de caja no muestra la conversación",
+   "ok": true,
+   "ms": 153,
+   "fallas": []
+  },
+  {
+   "id": "L104",
+   "etiqueta": "integracion_caja",
+   "categoria": "caja",
+   "descripcion": "Compra en caja mientras había una reserva → reserva cancelada",
+   "ok": true,
+   "ms": 213,
+   "fallas": []
+  }
+ ]
+}

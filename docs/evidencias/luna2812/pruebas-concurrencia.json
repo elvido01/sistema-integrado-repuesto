@@ -1,0 +1,219 @@
+{
+ "etapa": "2.8.1 / 2.8.2",
+ "generado": "2026-12-16T02:09:57.397Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 inventados)",
+ "grupos": [
+  "X"
+ ],
+ "total": 20,
+ "aprobadas": 20,
+ "conteo_categorias": {
+  "rechazo_correcto": 33,
+  "error_tecnico": 0,
+  "peticion_fallida": 0,
+  "reserva_concedida": 33,
+  "reserva_negada": 313,
+  "cancelado_antes_de_transmitir": 23,
+  "intento_transmision": 4,
+  "envio_simulado_confirmado": 3,
+  "incierto": 1,
+  "rechazado_proveedor": 0,
+  "vinculo_creado": 2,
+  "vinculo_repetido": 100,
+  "vinculo_fallido_registrado": 1
+ },
+ "resultados": [
+  {
+   "grupo": "X",
+   "id": 1,
+   "nombre": "100 reservas concurrentes de la misma oportunidad → exactamente 1",
+   "ok": true,
+   "ms": 4814,
+   "detalle": {
+    "concedidas": 1,
+    "negadas": 99,
+    "errores_tecnicos": 0
+   }
+  },
+  {
+   "grupo": "X",
+   "id": 2,
+   "nombre": "100 intentos de vinculación repetida (misma selección y factura) → un vínculo, cero fallos técnicos",
+   "ok": true,
+   "ms": 1088,
+   "detalle": {
+    "creados": 1,
+    "repetidos": 99
+   }
+  },
+  {
+   "grupo": "X",
+   "id": 3,
+   "nombre": "100 lotes concurrentes con 3 aptos → 3 envíos simulados, ninguno duplicado",
+   "ok": true,
+   "ms": 2553,
+   "detalle": {
+    "envios": 3
+   }
+  },
+  {
+   "grupo": "X",
+   "id": 4,
+   "nombre": "Dos ejecuciones simultáneas del programador → una trabaja, la otra dice «ocupado»; sin duplicados",
+   "ok": true,
+   "ms": 329,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 5,
+   "nombre": "Dos cajeros seleccionan la misma oportunidad a la vez → uno gana, el otro recibe aviso claro",
+   "ok": true,
+   "ms": 168,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 6,
+   "nombre": "El mismo cajero selecciona dos veces → misma selección (idempotente)",
+   "ok": true,
+   "ms": 181,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 7,
+   "nombre": "Reinicio real de PostgreSQL entre guardar la factura y vincular → el reintento funciona, nada duplicado",
+   "ok": true,
+   "ms": 7120,
+   "detalle": {
+    "conexiones_perdidas_contadas": 100
+   }
+  },
+  {
+   "grupo": "X",
+   "id": 8,
+   "nombre": "Revocación concurrente con reservas: nada se transmite después de la negativa",
+   "ok": true,
+   "ms": 338,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 9,
+   "nombre": "Dos programadores a la vez sobre la misma negativa → una sola evidencia",
+   "ok": true,
+   "ms": 168,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 10,
+   "nombre": "100 búsquedas concurrentes en caja → todas responden, sin errores",
+   "ok": true,
+   "ms": 5677,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 11,
+   "nombre": "Vincular y anular a la vez → estado final coherente (o vinculado o anulado, con trazas)",
+   "ok": true,
+   "ms": 752,
+   "detalle": {
+    "estado": "anulada",
+    "resultados": [
+     "fulfilled",
+     "fulfilled"
+    ]
+   }
+  },
+  {
+   "grupo": "X",
+   "id": 12,
+   "nombre": "Seleccionar mientras hay una reserva → la reserva se cancela (venta en curso)",
+   "ok": true,
+   "ms": 390,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 13,
+   "nombre": "Seleccionar y vincular en paralelo (10 pares) sobre 10 cotizaciones → 10 vínculos exactos",
+   "ok": true,
+   "ms": 2059,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 14,
+   "nombre": "Recuperación: reserva colgada (10 min) se libera y no se transmite",
+   "ok": true,
+   "ms": 213,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 15,
+   "nombre": "Fallo registrado + reintento concurrente ×20 → un vínculo",
+   "ok": true,
+   "ms": 277,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 16,
+   "nombre": "Proveedor caído al transmitir → incierto, se concilia leyendo, nunca se reenvía",
+   "ok": true,
+   "ms": 340,
+   "detalle": {
+    "estado": "incierto"
+   }
+  },
+  {
+   "grupo": "X",
+   "id": 17,
+   "nombre": "Revocación entre reservar y preparar, 20 oportunidades en paralelo → 0 transmisiones",
+   "ok": true,
+   "ms": 4708,
+   "detalle": {
+    "reservas": 20,
+    "transmitidas": 0
+   }
+  },
+  {
+   "grupo": "X",
+   "id": 18,
+   "nombre": "Pausa durante 50 lotes concurrentes → cero transmisiones después de pausar",
+   "ok": true,
+   "ms": 1696,
+   "detalle": {
+    "oportunidad": true
+   }
+  },
+  {
+   "grupo": "X",
+   "id": 19,
+   "nombre": "Cambio de configuración invalida aprobaciones y reservas en curso (sigue igual que 2.7.7)",
+   "ok": true,
+   "ms": 314,
+   "detalle": null
+  },
+  {
+   "grupo": "X",
+   "id": 20,
+   "nombre": "Errores del pool por el reinicio: contados (no ocultos)",
+   "ok": true,
+   "ms": 0,
+   "detalle": {
+    "errores_pool": 100,
+    "detalle": [
+     "ECONNRESET"
+    ]
+   }
+  }
+ ]
+}

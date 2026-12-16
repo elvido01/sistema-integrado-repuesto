@@ -1,0 +1,147 @@
+{
+  "generado": "2026-12-16T02:12:10.026Z",
+  "metodo": "API de administración, BEGIN READ ONLY … ROLLBACK; secretos: solo nombres; destinatario: solo huella",
+  "checks": {
+    "modo_simulacion": true,
+    "envio_real_autorizado_false": true,
+    "consentimiento_auto_false": true,
+    "horas_espera_18": true,
+    "secreto_LUNA_27_ENVIO_REAL_ausente": true,
+    "ninguna_empresa_fuera_de_simulacion": true,
+    "caja_apagada_en_todas": true,
+    "disparador_de_la_bandera": true,
+    "solo_plantillas_sistema": true,
+    "cuatro_plantillas_sistema": true,
+    "cero_envios": true,
+    "auditoria_mismo_horario": true,
+    "auditoria_mismo_destinatario": true,
+    "auditoria_genera_sin_error": true,
+    "agente_normal_intacto": true,
+    "anon_no_ejecuta_caja": true
+  },
+  "veredicto": "SIMULACIÓN: llaves apagadas, caja apagada, cero envíos, auditoría y agente normal sin cambios",
+  "config_morla": {
+    "modo": "simulacion",
+    "envio_real_autorizado": false,
+    "consentimiento_auto": false,
+    "horas_espera": 18,
+    "solo_plantillas_sistema": true,
+    "limite_diario": 20,
+    "version": 1,
+    "deteccion_desde": "2026-12-15T23:42:30.41892+00:00",
+    "revocacion_desde": "2026-12-09T02:12:03.062552+00:00"
+  },
+  "empresas_fuera_de_simulacion": 0,
+  "empresas_con_caja_activa": 0,
+  "disparador_bandera": 1,
+  "plantillas_sistema": [
+    {
+      "id": "P1",
+      "estado": "aprobada",
+      "version": 1
+    },
+    {
+      "id": "P2",
+      "estado": "aprobada",
+      "version": 1
+    },
+    {
+      "id": "P3",
+      "estado": "aprobada",
+      "version": 1
+    },
+    {
+      "id": "P4",
+      "estado": "aprobada",
+      "version": 1
+    }
+  ],
+  "plantillas_empresa_aprobadas": 0,
+  "intentos_por_estado": {},
+  "mensajes_de_seguimiento_en_chats": 0,
+  "consentimientos": 0,
+  "revocaciones_detectadas": 0,
+  "solicitudes_permiso": {},
+  "vinculos_caja": 0,
+  "oportunidades_por_estado": {
+    "vencido": 9,
+    "descartado": 3
+  },
+  "oportunidades_por_clase": {
+    "sin_clase": 12
+  },
+  "programadores": {
+    "luna-27-enviar": {
+      "activo": true,
+      "cmd_md5": "e9ef66ab5c3c7c4d8cfc405a8accd0b8",
+      "horario": "*/5 13-22 * * *"
+    },
+    "luna-27-evaluar": {
+      "activo": true,
+      "cmd_md5": "bbfcba94694c51cc29c0ce3349b3f547",
+      "horario": "*/15 12-23 * * *"
+    },
+    "luna-277-detectar": {
+      "activo": true,
+      "cmd_md5": "cc8c3d6482913f377b0e6d03449169e1",
+      "horario": "*/5 * * * *"
+    },
+    "luna-morla-auditoria-diaria": {
+      "activo": true,
+      "cmd_md5": "8efb8b096f45068a17306404f3aa4d4f",
+      "horario": "59 11 * * *"
+    }
+  },
+  "ultimas_corridas": [
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T02:10:00.1256+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T02:05:00.227354+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T02:00:00.384688+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T01:55:00.145375+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T01:50:00.331936+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T01:45:00.537845+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T01:40:00.297053+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T01:35:00.339029+00:00"
+    }
+  ],
+  "modo_agente_normal": "luna",
+  "ultimo_modelo_agente": "gpt-6-luna",
+  "funciones_28": 19,
+  "luna28_ejecutables_por_anon": [],
+  "migracion_registrada": true,
+  "destinatario_sin_cambios": true,
+  "auditoria_diaria_en_solo_lectura": {
+    "largo": 1443,
+    "muestra_error": false
+  }
+}

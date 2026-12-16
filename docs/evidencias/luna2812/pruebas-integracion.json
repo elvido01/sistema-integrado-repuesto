@@ -1,0 +1,68 @@
+{
+ "generado": "2026-12-16T02:11:36.960Z",
+ "motor": "PostgreSQL 17 embebido (aislado, temporal) + proveedor de mensajería falso",
+ "nota": "Las 249 pruebas previas (2.7 + 2.7.7) corren ahora con la 2.8.1/2.8.2 instalada. Ajustes por cambios que pide la especificación: ver el informe §27.",
+ "baterias": {
+  "probar-seguimiento-luna (2.7)": {
+   "total": 39,
+   "aprobadas": 39
+  },
+  "probar-luna277 (2.7.7)": {
+   "total": 210,
+   "aprobadas": 210
+  },
+  "probar-luna2812 (2.8.1/2.8.2)": {
+   "total": 252,
+   "aprobadas": 252,
+   "por_grupo": {
+    "K": {
+     "total": 74,
+     "aprobadas": 74
+    },
+    "S": {
+     "total": 50,
+     "aprobadas": 50
+    },
+    "Q": {
+     "total": 42,
+     "aprobadas": 42
+    },
+    "C": {
+     "total": 31,
+     "aprobadas": 31
+    },
+    "P": {
+     "total": 20,
+     "aprobadas": 20
+    },
+    "X": {
+     "total": 20,
+     "aprobadas": 20
+    },
+    "F": {
+     "total": 15,
+     "aprobadas": 15
+    }
+   }
+  }
+ },
+ "total": 501,
+ "aprobadas": 501,
+ "conteo_categorias_2812": {
+  "rechazo_correcto": 33,
+  "error_tecnico": 0,
+  "peticion_fallida": 0,
+  "reserva_concedida": 33,
+  "reserva_negada": 313,
+  "cancelado_antes_de_transmitir": 23,
+  "intento_transmision": 4,
+  "envio_simulado_confirmado": 3,
+  "incierto": 1,
+  "rechazado_proveedor": 0,
+  "vinculo_creado": 2,
+  "vinculo_repetido": 100,
+  "vinculo_fallido_registrado": 1
+ },
+ "envios_reales": 0,
+ "llamadas_ia": 0
+}

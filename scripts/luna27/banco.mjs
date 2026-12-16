@@ -67,13 +67,17 @@ create table solicitudes_clientes(id uuid default gen_random_uuid(), tenant_id u
 create table crm_seguimiento(id uuid primary key default gen_random_uuid(), tenant_id uuid, conversation_id uuid,
   cliente_id uuid, cliente_nombre text, telefono text, producto_id uuid, estado text, prioridad text, proxima_accion text,
   factura_id uuid, solicitud_id uuid, creado_por text, creado_en timestamptz, actualizado_en timestamptz);
-create table productos(id uuid primary key default gen_random_uuid(), tenant_id uuid, descripcion text);
+create table productos(id uuid primary key default gen_random_uuid(), tenant_id uuid, descripcion text, codigo text);
 create function get_stock_actual(producto_uuid uuid) returns numeric language sql stable as
   $$ select coalesce((select n from public.t_stock where producto = producto_uuid), 5) $$;
 create table facturas(id uuid primary key default gen_random_uuid(), tenant_id uuid, cliente_id uuid, fecha timestamptz,
   total numeric default 1000, estado text default 'PAGADA', vendedor_id uuid, created_at timestamptz default now(),
   numero text, canal_origen text);
-create table facturas_detalle(id uuid default gen_random_uuid(), factura_id uuid, tenant_id uuid, producto_id uuid);
+create table facturas_detalle(id uuid default gen_random_uuid(), factura_id uuid, tenant_id uuid, producto_id uuid,
+  cantidad numeric default 1, precio numeric default 1000, importe numeric default 1000, codigo text, descripcion text);
+create table devoluciones(id uuid primary key default gen_random_uuid(), tenant_id uuid, factura_id uuid, total_devolucion numeric,
+  created_at timestamptz default now());
+create table devoluciones_detalle(id uuid default gen_random_uuid(), devolucion_id uuid, tenant_id uuid, producto_id uuid, cantidad numeric);
 create table pedidos(id uuid default gen_random_uuid(), tenant_id uuid, cliente_id uuid, estado text,
   created_at timestamptz default now(), updated_at timestamptz default now());
 create table cotizaciones(id uuid primary key default gen_random_uuid(), tenant_id uuid, cliente_id uuid, estado text,
@@ -110,7 +114,7 @@ insert into crm_ia_config values ('${A}','luna'), ('${B}','luna');
 insert into zernio_cuentas values ('cuenta-a','${A}','whatsapp',true), ('cuenta-b','${B}','whatsapp',true);
 `;
 
-export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false } = {}) {
+export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false } = {}) {
   const root = resolve('node_modules/bench/pg27');
   const dir = mkdtempSync(root + '/test-');
   const port = 49000 + Math.floor(Math.random() * 10000);
@@ -144,10 +148,13 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   const cron = readFileSync('sql/luna_seguimiento_27_cron.sql', 'utf8');
   // 2.7.7 se instala encima de la 2.7, igual que en producción.
   const m277 = sin277 ? null : readFileSync('sql/luna_seguimiento_277.sql', 'utf8');
+  // 2.8.1/2.8.2 encima de la 2.7.7, igual que en producción.
+  const m2812 = sin277 || sin2812 ? null : readFileSync('sql/luna_seguimiento_2812.sql', 'utf8');
   const instalar = async () => {
     await q(migracion);
     await q(cron);
     if (m277) await q(m277);
+    if (m2812) await q(m2812);
     // El reloj de la base pasa a ser el de la prueba.
     await q(`create or replace function luna_privada.ahora() returns timestamptz language sql volatile
              set search_path = '' as $$ select ahora from public.t_reloj $$`);
@@ -156,7 +163,7 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   await q('insert into t_reloj values ($1)', [iso(T)]);
 
   const banco = {
-    q, pool, instalar, con277: !!m277, erroresPool,
+    q, pool, instalar, con277: !!m277, con2812: !!m2812, erroresPool,
     /** Reinicio real de PostgreSQL (prueba de caída temporal de la base). */
     reiniciar: () => run('pg_ctl', '-m', 'fast', '-w', 'restart'),
     async cerrar() {
@@ -172,6 +179,13 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
                crm_agente_acciones, crm_no_seguir, crm_whatsapp_contacts, solicitudes_clientes, zernio_conversacion_tel,
                productos, t_stock, t_excluidas, vendedores, net.llamadas`);
       if (m277) await q('truncate luna_privada.aprobaciones_27, luna_privada.vinculos_venta_27');
+      if (m2812) {
+        await q(`truncate luna_privada.vinculos_caja_28, luna_privada.revocaciones_28, luna_privada.solicitudes_consentimiento_28,
+                 devoluciones, devoluciones_detalle`);
+        await q("delete from luna_privada.plantillas_28 where origen = 'empresa'");
+        await q('update config_empresa set feat_luna_vinculacion_caja = false');
+        await q('update luna_privada.config_27 set revocacion_desde = null, solo_plantillas_sistema = true');
+      }
       await q(`delete from luna_privada.config_27 where empresa <> '${A}'`);
       await q(`update luna_privada.config_27 set modo = 'simulacion', horas_espera = 18, hora_inicio = 9, hora_fin = 18,
                dias = '{1,2,3,4,5,6}', dias_entre_cliente = 7, limite_diario = 20, plantilla_general = null,

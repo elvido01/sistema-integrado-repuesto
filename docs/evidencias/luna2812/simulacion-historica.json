@@ -1,0 +1,118 @@
+{
+  "generado": "2026-12-16T01:55:08.650Z",
+  "fuente": "producción en solo lectura (BEGIN READ ONLY … ROLLBACK); clasificación en PostgreSQL aislado y temporal con las funciones reales de cada etapa",
+  "ms_lectura": 1596,
+  "datos_personales_en_el_archivo": "ninguno (solo conteos)",
+  "nota": "Simulación: nadie fue contactado. Ninguna cifra es una venta atribuida a Luna. 2.8.2 aparece solo como universo potencial.",
+  "metodo": {
+    "filtro_comun": "mensaje saliente enviado, no automático ni de seguimiento, WhatsApp, sin grupo ni chat excluido, con mensaje previo del cliente",
+    "v27": "solo cotizaciones que además tuvieron ficha automática del CRM (≤ 2 días)",
+    "v277": "luna_privada.es_cotizacion_277 (2.7.7, publicada)",
+    "v281": "luna_privada.clase_cotizacion_281 con los 3 últimos mensajes del cliente en 24 h y la búsqueda de piezas de Luna",
+    "consentimiento": "clasificar_consentimiento_277 de cada etapa sobre todos los mensajes de clientes"
+  },
+  "ventanas": {
+    "A": {
+      "ventana": "A (fija, la del informe 2.7.7)",
+      "desde": "2026-11-15T22:19:44.494702Z",
+      "hasta": "2026-12-15T22:19:44.494702Z",
+      "mensajes_salientes_con_numeros": 143,
+      "v27_cotizaciones_con_ficha": 16,
+      "v277_cotizaciones_detectadas": 78,
+      "v281": {
+        "clases": {
+          "cotizacion_probable": 26,
+          "referencia_producto": 49,
+          "cotizacion_confirmada": 53,
+          "pregunta_comercial": 5,
+          "no_comercial": 4,
+          "factura": 5,
+          "precio_ambiguo": 1
+        },
+        "oportunidades_elegibles_confirmadas": 53,
+        "a_revision_probables": 26,
+        "detectadas_por_ambas": 75,
+        "detectadas_por_277_que_281_descarta": {
+          "factura": 2,
+          "referencia_producto": 1
+        },
+        "nuevas_en_281_que_277_no_veia": 4
+      },
+      "consentimiento": {
+        "mensajes_de_clientes": 1058,
+        "v277": {
+          "ambiguo": 1037,
+          "explicito": 20,
+          "no_contacto": 1
+        },
+        "v281": {
+          "ambiguo": 970,
+          "afirmativo": 62,
+          "explicito": 18,
+          "no_contacto": 1,
+          "negativo": 3,
+          "explicito_llamada": 2,
+          "temporal": 2
+        },
+        "bloqueos_v277": 1,
+        "bloqueos_v281": 4
+      },
+      "v282_potencial": {
+        "facturas": 285,
+        "facturas_de_contado": 6,
+        "nota": "Universo donde la vinculación en caja podría ayudar. NO son vínculos: la integración está apagada y nadie vinculó nada. No se infiere quién compró."
+      }
+    },
+    "B": {
+      "ventana": "B (últimos 30 días)",
+      "desde": "2026-11-16T01:54:09.073Z",
+      "hasta": "2026-12-16T01:54:09.074Z",
+      "mensajes_salientes_con_numeros": 144,
+      "v27_cotizaciones_con_ficha": 16,
+      "v277_cotizaciones_detectadas": 79,
+      "v281": {
+        "clases": {
+          "cotizacion_probable": 26,
+          "referencia_producto": 49,
+          "cotizacion_confirmada": 54,
+          "pregunta_comercial": 5,
+          "no_comercial": 4,
+          "factura": 5,
+          "precio_ambiguo": 1
+        },
+        "oportunidades_elegibles_confirmadas": 54,
+        "a_revision_probables": 26,
+        "detectadas_por_ambas": 76,
+        "detectadas_por_277_que_281_descarta": {
+          "factura": 2,
+          "referencia_producto": 1
+        },
+        "nuevas_en_281_que_277_no_veia": 4
+      },
+      "consentimiento": {
+        "mensajes_de_clientes": 1066,
+        "v277": {
+          "ambiguo": 1045,
+          "explicito": 20,
+          "no_contacto": 1
+        },
+        "v281": {
+          "ambiguo": 978,
+          "afirmativo": 62,
+          "explicito": 18,
+          "no_contacto": 1,
+          "negativo": 3,
+          "explicito_llamada": 2,
+          "temporal": 2
+        },
+        "bloqueos_v277": 1,
+        "bloqueos_v281": 4
+      },
+      "v282_potencial": {
+        "facturas": 285,
+        "facturas_de_contado": 6,
+        "nota": "Universo donde la vinculación en caja podría ayudar. NO son vínculos: la integración está apagada y nadie vinculó nada. No se infiere quién compró."
+      }
+    }
+  }
+}

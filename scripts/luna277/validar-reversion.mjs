@@ -13,7 +13,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { iniciarBanco, A, ADMIN_A, T, H } from '../luna27/banco.mjs';
 
-const b = await iniciarBanco();
+// Desde la 2.8.1/2.8.2 este ensayo corre sobre una instalación 2.7.7 pura: con
+// la 2.8 instalada, primero va luna_seguimiento_2812_revertir.sql
+// (ensayado en scripts/luna2812/validar-reversion.mjs).
+const b = await iniciarBanco({ sin2812: true });
 const pasos = [];
 const paso = async (nombre, fn) => {
   const t0 = Date.now();

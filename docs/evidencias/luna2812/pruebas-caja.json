@@ -1,0 +1,455 @@
+{
+ "etapa": "2.8.1 / 2.8.2",
+ "generado": "2026-12-16T02:09:57.397Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 inventados)",
+ "grupos": [
+  "C",
+  "P"
+ ],
+ "total": 51,
+ "aprobadas": 51,
+ "nota": "C = integración con caja; P = permisos y aislamiento",
+ "resultados": [
+  {
+   "grupo": "C",
+   "id": 1,
+   "nombre": "Bandera apagada (por defecto) → estado inactivo y toda RPC de caja rechazada",
+   "ok": true,
+   "ms": 142,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 2,
+   "nombre": "Buscar por teléfono «809-555-0100» encuentra la cotización (teléfono oculto, sin conversación)",
+   "ok": true,
+   "ms": 161,
+   "detalle": {
+    "precio_cotizado": "RD$ 1,450",
+    "codigo": "79127A"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 3,
+   "nombre": "Buscar por teléfono «+1 (809) 555-0100» encuentra la cotización (teléfono oculto, sin conversación)",
+   "ok": true,
+   "ms": 150,
+   "detalle": {
+    "precio_cotizado": "RD$ 1,450",
+    "codigo": "75D6D4"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 4,
+   "nombre": "Buscar por teléfono «18095550100» encuentra la cotización (teléfono oculto, sin conversación)",
+   "ok": true,
+   "ms": 142,
+   "detalle": {
+    "precio_cotizado": "RD$ 1,450",
+    "codigo": "AE32B6"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 5,
+   "nombre": "Buscar por teléfono «001 809 555 0100» encuentra la cotización (teléfono oculto, sin conversación)",
+   "ok": true,
+   "ms": 150,
+   "detalle": {
+    "precio_cotizado": "RD$ 1,450",
+    "codigo": "81055B"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 6,
+   "nombre": "Últimos 4 dígitos → solo candidatos (nada se vincula solo)",
+   "ok": true,
+   "ms": 135,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 7,
+   "nombre": "Código corto de la cotización",
+   "ok": true,
+   "ms": 133,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 8,
+   "nombre": "Número de solicitud del cliente → su cotización",
+   "ok": true,
+   "ms": 140,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 9,
+   "nombre": "Cliente registrado",
+   "ok": true,
+   "ms": 151,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 10,
+   "nombre": "Lista de cotizaciones pendientes",
+   "ok": true,
+   "ms": 149,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 11,
+   "nombre": "Teléfono compartido por dos personas → lista para elegir; ninguna se vincula sola",
+   "ok": true,
+   "ms": 217,
+   "detalle": {
+    "candidatos": 2,
+    "segundo": true
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 12,
+   "nombre": "Seleccionar bloquea el seguimiento mientras la venta está en curso",
+   "ok": true,
+   "ms": 185,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 13,
+   "nombre": "«Continuar sin vincular» libera el bloqueo",
+   "ok": true,
+   "ms": 186,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 14,
+   "nombre": "Compra COMPLETA vinculada después de guardar la factura → cierra como comprado",
+   "ok": true,
+   "ms": 167,
+   "detalle": {
+    "ok": true,
+    "clase": "completa",
+    "repetido": false,
+    "seleccion": "6fe66d7b-07d8-4174-bae4-b7b21966b0e4",
+    "pendientes": 0
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 15,
+   "nombre": "Compra PARCIAL → piezas pendientes anotadas; revisión humana (no se vuelve a ofrecer lo comprado)",
+   "ok": true,
+   "ms": 169,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 16,
+   "nombre": "Producto DIFERENTE → relación anotada, no se atribuye; queda en revisión",
+   "ok": true,
+   "ms": 220,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 17,
+   "nombre": "Cotización sin pieza conocida → pendiente de confirmación (revisión)",
+   "ok": true,
+   "ms": 178,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 18,
+   "nombre": "Equivalente revisado por una persona (administrador) → cierra como comprado",
+   "ok": true,
+   "ms": 180,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 19,
+   "nombre": "Vincular dos veces la misma factura → idempotente (un vínculo)",
+   "ok": true,
+   "ms": 220,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 20,
+   "nombre": "Vincular la selección a OTRA factura distinta → rechazado",
+   "ok": true,
+   "ms": 193,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 21,
+   "nombre": "Factura anterior a la selección → rechazada (eso va por el administrador)",
+   "ok": true,
+   "ms": 157,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 22,
+   "nombre": "Factura anulada al vincular → rechazada",
+   "ok": true,
+   "ms": 136,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 23,
+   "nombre": "La factura se ANULA después del vínculo → revisión humana; el seguimiento no se reactiva solo",
+   "ok": true,
+   "ms": 203,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 24,
+   "nombre": "Devolución parcial de la factura vinculada → revisión humana",
+   "ok": true,
+   "ms": 224,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 25,
+   "nombre": "Anular el vínculo (administrador) → trazado y en revisión; reactivar exige nota",
+   "ok": true,
+   "ms": 244,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 26,
+   "nombre": "Selección vencida (2 h) → expirada; vincular la rechaza; deja de bloquear",
+   "ok": true,
+   "ms": 191,
+   "detalle": {
+    "estado": "expirada"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 27,
+   "nombre": "Falla el vínculo después de guardar → incidente registrado, seguimiento bloqueado, reintento solo del vínculo",
+   "ok": true,
+   "ms": 207,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 28,
+   "nombre": "Selección vencida: no pasa a «fallo» y una factura posterior al vencimiento no se vincula (revisión de código)",
+   "ok": true,
+   "ms": 257,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 29,
+   "nombre": "Cliente compra MIENTRAS Luna prepara el mensaje → la reserva se cancela, cero transmisiones",
+   "ok": true,
+   "ms": 195,
+   "detalle": {
+    "preparar": "estado_cancelado"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 30,
+   "nombre": "Métricas y auditoría diaria muestran la caja sin atribuir de más",
+   "ok": true,
+   "ms": 211,
+   "detalle": {
+    "metricas": {
+     "compraron_en_mostrador": 1,
+     "monto": 1000
+    }
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 31,
+   "nombre": "Panel del administrador: código corto, clase de cotización y vínculos de caja por oportunidad",
+   "ok": true,
+   "ms": 179,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 1,
+   "nombre": "Un vendedor no usa la RPC administrativa luna27_accion",
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 2,
+   "nombre": "Un vendedor no usa la RPC administrativa luna27_config_guardar",
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 3,
+   "nombre": "Un vendedor no usa la RPC administrativa luna27_pausa",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 4,
+   "nombre": "Un vendedor no usa la RPC administrativa luna27_panel",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 5,
+   "nombre": "Un vendedor no usa la RPC administrativa luna28_plantilla_aprobar",
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 6,
+   "nombre": "Un vendedor no usa la RPC administrativa luna28_caja_anular",
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 7,
+   "nombre": "Un cajero de la empresa SÍ usa las RPC de caja (no las administrativas)",
+   "ok": true,
+   "ms": 149,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 8,
+   "nombre": "Otra empresa no ve las cotizaciones de esta (búsqueda vacía)",
+   "ok": true,
+   "ms": 144,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 9,
+   "nombre": "Otra empresa no selecciona una cotización de esta",
+   "ok": true,
+   "ms": 142,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 10,
+   "nombre": "El cajero cambia de empresa → no puede vincular la selección de la anterior",
+   "ok": true,
+   "ms": 155,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 11,
+   "nombre": "Factura de OTRA empresa → no se vincula",
+   "ok": true,
+   "ms": 154,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 12,
+   "nombre": "Registrar fallo con factura de otra empresa → rechazado",
+   "ok": true,
+   "ms": 149,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 13,
+   "nombre": "Buscar por cliente de otra empresa → rechazado",
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 14,
+   "nombre": "Bandera encendida en A y apagada en B → B no usa la caja",
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 15,
+   "nombre": "Un usuario de la app NO puede encender la bandera (aunque tuviera permiso sobre la tabla)",
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 16,
+   "nombre": "Las tablas de Luna no se leen directo desde la app",
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 17,
+   "nombre": "anon no ejecuta funciones de caja",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 18,
+   "nombre": "Sin empresa activa → estado de caja inactivo",
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 19,
+   "nombre": "Cancelar la selección de otra empresa → rechazado",
+   "ok": true,
+   "ms": 147,
+   "detalle": null
+  },
+  {
+   "grupo": "P",
+   "id": 20,
+   "nombre": "La llave del programador no sirve desde la app: luna27_preparar no es ejecutable por usuarios",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  }
+ ]
+}

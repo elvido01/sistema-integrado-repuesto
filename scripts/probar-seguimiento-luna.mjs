@@ -445,7 +445,12 @@ try {
     }
     const bueno = '¡Saludos! ¿Pudo resolver lo de la pieza? Estamos a la orden.';
     const cfg = await b.comoUsuario(ADMIN_A, `select public.luna27_config_guardar(jsonb_build_object('plantilla_general', $1::text, 'horas_espera', 2, 'hora_fin', 23, 'limite_diario', 999, 'dias_entre_cliente', 1)) r`, [bueno]);
-    assert.equal(cfg.plantilla_general, bueno);
+    // 2.8.1 (requisito del propietario): una plantilla escrita por la empresa queda como PROPUESTA
+    // pendiente; el envío automático usa solo la biblioteca cerrada del sistema (P1).
+    if (b.con2812) {
+      assert.equal(cfg.plantilla_general, '¡Saludos! 😊 ¿Pudo resolver con la pieza que le cotizamos? Si todavía la necesita, estamos a la orden para ayudarle.');
+      assert.equal((await b.q('select estado from luna_privada.plantillas_28 where texto = $1', [bueno])).rows[0]?.estado, 'pendiente');
+    } else assert.equal(cfg.plantilla_general, bueno);
     assert.equal(cfg.horas_espera, 18); assert.equal(cfg.hora_fin, 18); assert.equal(cfg.limite_diario, 50); assert.equal(cfg.dias_entre_cliente, 7);
     return { rechazadas: malos.length, efectiva: { horas_espera: cfg.horas_espera, hora_fin: cfg.hora_fin, limite: cfg.limite_diario } };
   });
@@ -468,12 +473,14 @@ try {
     const prov = proveedorFalso();
     await lote(prov); assert.equal(prov.envios, 0);
     await b.comoUsuario(ADMIN_A, `select public.luna27_accion($1,'aprobar','{}') r`, [o.id]);
-    await b.comoUsuario(ADMIN_A, `select public.luna27_accion($1,'editar',$2) r`, [o.id, JSON.stringify({ mensaje: '¡Saludos! ¿Pudo resolver con la pieza? Seguimos a la orden.' })]);
+    // 2.8.1: editar = elegir otra plantilla APROBADA (el texto libre se rechaza; se prueba en probar-luna2812).
+    const editado = b.con2812 ? '¡Hola! Queríamos saber si pudo resolver con su consulta. Estamos a su disposición para ayudarle.' : '¡Saludos! ¿Pudo resolver con la pieza? Seguimos a la orden.';
+    await b.comoUsuario(ADMIN_A, `select public.luna27_accion($1,'editar',$2) r`, [o.id, JSON.stringify(b.con2812 ? { plantilla: 'P3' } : { mensaje: editado })]);
     assert.equal((await b.opp(c.ficha)).estado, 'pendiente_aprobacion');
     await lote(prov); assert.equal(prov.envios, 0);
     await b.comoUsuario(ADMIN_A, `select public.luna27_accion($1,'aprobar','{}') r`, [o.id]);
     await lote(prov); assert.equal(prov.envios, 1);
-    assert.equal(prov.enviados[0].texto, '¡Saludos! ¿Pudo resolver con la pieza? Seguimos a la orden.');
+    assert.equal(prov.enviados[0].texto, editado);
     return { envios: prov.envios };
   });
 
@@ -534,6 +541,7 @@ try {
     await b.q(readFileSync('sql/luna_seguimiento_27_auditoria.sql', 'utf8'));
     assert.notEqual(await md5(), original);
     // Con la 2.7.7 instalada, primero se retira la 2.7.7 (procedimiento documentado).
+    if (b.con2812) await b.q(readFileSync('sql/luna_seguimiento_2812_revertir.sql', 'utf8'));
     if (b.con277) await b.q(readFileSync('sql/luna_seguimiento_277_revertir.sql', 'utf8'));
     await b.q(readFileSync('sql/luna_seguimiento_27_revertir.sql', 'utf8'));
     assert.equal(await md5(), original);

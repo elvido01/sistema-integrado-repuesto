@@ -377,7 +377,7 @@
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
     "src/pages/SolicitudesComprasPage.jsx": "c51f59242bbd6afb",
-    "src/pages/VentasPage.jsx": "d3d529bf6904d0a5",
+    "src/pages/VentasPage.jsx": "206b9521f5865692",
     "src/pages/gps/GpsFinancingPage.jsx": "aafaa511e2938686",
     "src/repositories/compras/ordenesCompraRepository.js": "49a433f44e6b6ec6",
     "src/repositories/inventario/productosRepository.js": "76ff7ca5354624bf",
@@ -536,19 +536,11 @@
     "sql/crm_importar_existencias_suplidor.sql": "3fc8532ef0b05b22",
     "src/components/whatsapp/ExistenciasSuplidor.jsx": "33404f09c8ecb16c",
     "src/lib/existenciasSuplidor.mjs": "d25a9a55d07ebfdc",
-    "sql/pago_teruel_t02_00115767.sql": "bdfb6e32a84d0225"
+    "sql/pago_teruel_t02_00115767.sql": "bdfb6e32a84d0225",
+    "src/components/ventas/VincularWhatsAppCaja.jsx": "056aef48a541b085",
+    "src/lib/lunaCaja.js": "eec0c9b490c8b58c"
   },
   "historial": [
-    {
-      "fecha": "2026-11-24",
-      "nota": "code-review high inventario sin movimiento + listas: arreglados aplicar en una transaccion del servidor (inv_verif_aplicar con FOR UPDATE, no ajusta dos veces), pieza en dos listas activas (candado por empresa), carga fallida no cierra la lista, permisos (crear/aplicar/cancelar admin o creador, enviar asignado), existencia actual en el celular; nits: totales reales, almacen principal, dia de fechas UTC, seleccionar todas, back de Android, aviso solo pendientes",
-      "archivos": [
-        "sql/inventario_verificaciones.sql",
-        "sql/inventario_verificaciones_ajustes.sql",
-        "src/components/inventario/SinMovimientoPanel.jsx",
-        "src/pages/InventarioInteligentePage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-24",
       "nota": "code-review high: 9 hallazgos (5 importantes) corregidos: precio especial ya no toca tenants (tabla motoflow_precios_cliente), sugerencia por plan, sin 'Pagado por' si no se cobra, total no se borra al guardar emisor, lista en app recalcula, motivo solo con descuento, mes local, cliente en blanco, texto compartido",
@@ -1043,6 +1035,15 @@
       "nota": "code-review high: pago_teruel_t02_00115767.sql 4 importantes + 4 menores; verificado en la base que el pago ya ejecutado no tuvo efecto dañino (fechas 15/12, saldos correctos, sin duplicado, dealer no aplica); script endurecido (nulos, cuenta USD, fecha fija, resultado del dealer, STRICT/PENDIENTE). Queda 1 centavo de redondeo detalle vs encabezado, documentado.",
       "archivos": [
         "sql/pago_teruel_t02_00115767.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-16",
+      "nota": "code-review high: 5 importantes + 4 menores en VentasPage/lunaCaja/VincularWhatsAppCaja; todos corregidos (soltar selección al abandonar/cambiar cliente/editar, vínculo antes de DGII/impresión, vencida no pasa a fallo + servidor exige factura del fallo y anterior al vencimiento, cola por empresa sin pisarse, almacenamiento seguro, método cliente, quitar sin soltar); 15/15 unitarias, 252/252 banco",
+      "archivos": [
+        "src/components/ventas/VincularWhatsAppCaja.jsx",
+        "src/lib/lunaCaja.js",
+        "src/pages/VentasPage.jsx"
       ]
     }
   ]

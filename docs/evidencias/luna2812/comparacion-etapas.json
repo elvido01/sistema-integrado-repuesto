@@ -1,0 +1,55 @@
+{
+  "generado": "2026-12-16T01:55:08.650Z",
+  "fuente": "producción en solo lectura (BEGIN READ ONLY … ROLLBACK); clasificación en PostgreSQL aislado y temporal con las funciones reales de cada etapa",
+  "ms_lectura": 1596,
+  "datos_personales_en_el_archivo": "ninguno (solo conteos)",
+  "nota": "Simulación: nadie fue contactado. Ninguna cifra es una venta atribuida a Luna. 2.8.2 aparece solo como universo potencial.",
+  "etapas": {
+    "A": {
+      "2.7": {
+        "cotizaciones_visibles": 16
+      },
+      "2.7.7": {
+        "cotizaciones_detectadas": 78,
+        "bloqueos_por_mensaje_del_cliente": 1
+      },
+      "2.8.1": {
+        "elegibles_confirmadas": 53,
+        "a_revision": 26,
+        "descartadas_que_277_contaba": {
+          "factura": 2,
+          "referencia_producto": 1
+        },
+        "bloqueos_por_mensaje_del_cliente": 4
+      },
+      "2.8.2_potencial": {
+        "facturas": 285,
+        "facturas_de_contado": 6,
+        "nota": "Universo donde la vinculación en caja podría ayudar. NO son vínculos: la integración está apagada y nadie vinculó nada. No se infiere quién compró."
+      }
+    },
+    "B": {
+      "2.7": {
+        "cotizaciones_visibles": 16
+      },
+      "2.7.7": {
+        "cotizaciones_detectadas": 79,
+        "bloqueos_por_mensaje_del_cliente": 1
+      },
+      "2.8.1": {
+        "elegibles_confirmadas": 54,
+        "a_revision": 26,
+        "descartadas_que_277_contaba": {
+          "factura": 2,
+          "referencia_producto": 1
+        },
+        "bloqueos_por_mensaje_del_cliente": 4
+      },
+      "2.8.2_potencial": {
+        "facturas": 285,
+        "facturas_de_contado": 6,
+        "nota": "Universo donde la vinculación en caja podría ayudar. NO son vínculos: la integración está apagada y nadie vinculó nada. No se infiere quién compró."
+      }
+    }
+  }
+}

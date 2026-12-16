@@ -173,7 +173,9 @@ RG(7, 'consentimiento', 'Esta etapa: «Sí, escríbeme mañana» ya no cierra la
   await b.mensaje(A, c.chat, 'agent', 'Si gusta, ¿puedo escribirle más adelante para saber si pudo resolver?', T - 19 * H, { raw: { autor: 'agente' } });
   await b.mensaje(A, c.chat, 'user', 'Sí, escríbeme mañana', T - 18 * H);
   return c;
-}, { contactar: false, motivo: 'sin_consentimiento', consentimiento: 'sugerido' });
+  // 2.8.1 (orden de prioridad del propietario): un permiso con horario es «restricción temporal»
+  // → revisión humana, no un permiso sugerido. Sigue sin cerrarse como «respondió».
+}, { contactar: false, motivo: 'restriccion_temporal', consentimiento: 'ninguno' });
 RG(8, 'supervisor', 'Esta etapa: el modelo «C70» se nombra (antes exigía 3 letras seguidas)', (b) => b.caso({ producto: 'carburador C70' }),
   { contactar: true, plantilla: 'producto' });
 RG(9, 'supervisor', 'Esta etapa: «cadena 1450» (número de 4 cifras suelto) → plantilla general', (b) => b.caso({ producto: 'cadena 1450' }),

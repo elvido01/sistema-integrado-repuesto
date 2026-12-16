@@ -35,6 +35,8 @@ import { useLayout } from '@/contexts/LayoutContext';
 import { useEsTelefono, leerVistaCompleta, guardarVistaCompleta } from '@/hooks/useEsTelefono';
 import { Smartphone } from 'lucide-react';
 import AbrirCajaModal, { consultarEstadoCaja } from '@/components/caja/AbrirCajaModal';
+import VincularWhatsAppCaja from '@/components/ventas/VincularWhatsAppCaja';
+import { vincularDespuesDeGuardar, cancelarSeleccion } from '@/lib/lunaCaja';
 
 const VentasPage = () => {
   const { toast } = useToast();
@@ -50,6 +52,9 @@ const VentasPage = () => {
   const [clienteCodigoInput, setClienteCodigoInput] = useState('');
   // Lo que el agente pidió cobrar, esperando a que la pantalla lo refleje.
   const [cobroPedido, setCobroPedido] = useState(null);
+  // Luna 2.8.2: cotización de WhatsApp anotada para vincular DESPUÉS de guardar
+  // (opcional; solo aparece si la empresa la tiene activa en la base).
+  const [cotizacionWA, setCotizacionWA] = useState(null);
 
   const {
     date, setDate,
@@ -736,6 +741,26 @@ const VentasPage = () => {
     }
   };
 
+  // Luna 2.8.2: la cotización de WhatsApp anotada se SUELTA (también en la base)
+  // si la venta se abandona (se vacían las líneas), pasa a otro cliente o se
+  // pone a editar otra factura: nunca debe caer en una venta que no es suya.
+  // Si se elige cliente después de anotarla, queda atada a ese cliente.
+  const lineasAntesRef = useRef(0);
+  useEffect(() => {
+    const n = items.length;
+    const antes = lineasAntesRef.current;
+    lineasAntesRef.current = n;
+    if (!cotizacionWA) return;
+    const cid = cliente?.id ?? null;
+    if (cid && !cotizacionWA.clienteId) { setCotizacionWA({ ...cotizacionWA, clienteId: cid }); return; }
+    const otroCliente = !!cotizacionWA.clienteId && cid !== cotizacionWA.clienteId;
+    if (editingFacturaId || otroCliente || (antes > 0 && n === 0)) {
+      const sel = cotizacionWA.seleccion;
+      setCotizacionWA(null);
+      cancelarSeleccion(supabase, sel).catch((e) => console.warn('[luna caja] no se pudo soltar la selección (vence sola en 2 h)', e?.message || e));
+    }
+  }, [items.length, cliente?.id, editingFacturaId, cotizacionWA]);
+
   const handleConfirmAndPrint = async () => {
     // Caja cerrada (modo con apertura): primero se abre. Editar una factura no la exige.
     // (20/11/2026) Con varias cajas también: sin tu caja abierta no se vende.
@@ -843,9 +868,26 @@ const VentasPage = () => {
       const ok = window.confirm(`${cliente?.nombre || 'El cliente'} está marcado CRÉDITO FISCAL, pero su RNC/cédula (${cliente?.rnc || 'vacío'}) no es válido: un RNC lleva 9 dígitos y una cédula 11.\n\nSi grabas así, la factura sale como CONSUMO (E32).\n\nAceptar = grabar como consumo.\nCancelar = corregir el RNC en la ficha del cliente y volver a escogerlo.`);
       if (!ok) return;
     }
+    // Solo ventas nuevas: una factura que se edita no se vincula aquí.
+    const vinculoWA = !editingFacturaId ? cotizacionWA : null;
     handleSave(async (facturaData, marca) => {
       if (facturaData) {
         let facturaParaImprimir = facturaData;
+
+        // Luna 2.8.2: con la factura YA guardada se anota el vínculo con la
+        // cotización de WhatsApp. Va ANTES de la DGII y de imprimir para que
+        // un fallo de impresora no lo salte. No toca la factura, no se espera
+        // y nunca lanza; si la red falla queda el incidente en la base y se
+        // reintenta SOLO el vínculo.
+        if (vinculoWA?.seleccion && facturaData.id) {
+          setCotizacionWA(null);
+          vincularDespuesDeGuardar(supabase, vinculoWA.seleccion, facturaData.id, { empresa: tenantId })
+            .then((r) => {
+              if (r.pendiente) toast({ title: 'Cotización de WhatsApp sin vincular', description: 'La factura quedó bien guardada. El vínculo se reintentará solo.', duration: 4000 });
+              else if (!r.ok) toast({ title: 'Cotización de WhatsApp no vinculada', description: `La factura quedó bien guardada. ${r.error}`, duration: 5000 });
+            })
+            .catch((e) => console.error('[luna caja] vínculo', e));
+        }
 
         // >>> EN PRUEBAS, EL MOSTRADOR NO ESPERA <<<
         // La emisión a la DGII se espera SOLO en producción, porque ahí el
@@ -1129,6 +1171,9 @@ const VentasPage = () => {
         movil={movil}
         onVistaCompleta={() => cambiarVista(true)}
       />
+      {!editingFacturaId && (
+        <VincularWhatsAppCaja seleccion={cotizacionWA} onSeleccion={setCotizacionWA} clienteId={cliente?.id} empresaId={tenantId} />
+      )}
       {esTelefono && !movil && (
         <button type="button" onClick={() => cambiarVista(false)}
           className="flex items-center justify-center gap-1 bg-emerald-600 py-1.5 text-xs font-black uppercase text-white">

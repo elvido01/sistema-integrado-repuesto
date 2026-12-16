@@ -1,0 +1,351 @@
+{
+ "etapa": "2.8.1 / 2.8.2",
+ "generado": "2026-12-16T02:09:57.397Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 inventados)",
+ "grupos": [
+  "Q"
+ ],
+ "total": 42,
+ "aprobadas": 42,
+ "resultados": [
+  {
+   "grupo": "Q",
+   "id": 1,
+   "nombre": "«¿El precio es RD$ 500?» → pregunta_comercial (hallazgo Codex)",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 2,
+   "nombre": "«Factura pagada por RD$ 500» → factura (hallazgo Codex)",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 3,
+   "nombre": "«428» → precio_ambiguo (hallazgo Codex)",
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 4,
+   "nombre": "«El kit de arrastre cuesta RD$ 1,500.» → cotizacion_confirmada",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 5,
+   "nombre": "«Le sale en 1850.» (tras «cuánto vale») → cotizacion_confirmada",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 6,
+   "nombre": "«Le sale en 1850.» → cotizacion_probable",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 7,
+   "nombre": "«1500.» → precio_ambiguo",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 8,
+   "nombre": "«1500.» (tras «cuánto vale») + búsqueda de piezas → cotizacion_confirmada",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 9,
+   "nombre": "«1500.» (tras «cuánto vale») → cotizacion_probable",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 10,
+   "nombre": "«Cadena 428.» → referencia_producto",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 11,
+   "nombre": "«CG 125.» → modelo_moto",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 12,
+   "nombre": "«Código 002683.» → codigo_interno",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 13,
+   "nombre": "«Ya pagó los 1500.» → confirmacion_pago",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 14,
+   "nombre": "«¿Cuánto cuesta la de 1500?» → pregunta_comercial",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 15,
+   "nombre": "«Le quedan 2500 de balance.» → administrativo",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 16,
+   "nombre": "«Le sale en RD$ 1,450. ¿Se la separo?» → cotizacion_confirmada",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 17,
+   "nombre": "«Esa está en 850 pesos» → cotizacion_confirmada",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 18,
+   "nombre": "«🎤 esa cadena está en 1,450 mi hermano» (tras «cuánto vale») → cotizacion_confirmada",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 19,
+   "nombre": "«RD$650 la unidad» → cotizacion_confirmada",
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 20,
+   "nombre": "«Hay para CG 150 y para AX100» → referencia_producto",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 21,
+   "nombre": "«150» → modelo_moto",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 22,
+   "nombre": "«AX100» → modelo_moto",
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 23,
+   "nombre": "«Escríbale por 849-555-0101 al mecánico» → administrativo",
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 24,
+   "nombre": "«Transferencia recibida de 2,300» → confirmacion_pago",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 25,
+   "nombre": "«Su cuota de 1,200 vence mañana» → administrativo",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 26,
+   "nombre": "«¿Pudo resolver con la pieza?» → seguimiento",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 27,
+   "nombre": "«Buenas tardes» → no_comercial",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 28,
+   "nombre": "«Buenas tardes, a la orden» → seguimiento",
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 29,
+   "nombre": "«Le mando el recibo de 3,000» → factura",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 30,
+   "nombre": "«428» (tras «cuánto vale») + búsqueda de piezas → cotizacion_confirmada",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 31,
+   "nombre": "«Son 600 la unidad» (tras «cuánto vale») → cotizacion_confirmada",
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 32,
+   "nombre": "Foto con precio en el texto → no comercial",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 33,
+   "nombre": "E2E detección desde el mensaje: «¿El precio es RD$ 500?» (pregunta) → NO crea oportunidad",
+   "ok": true,
+   "ms": 28,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 34,
+   "nombre": "E2E detección desde el mensaje: «Factura pagada por RD$ 500» (factura) → NO crea oportunidad",
+   "ok": true,
+   "ms": 40,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 35,
+   "nombre": "E2E detección desde el mensaje: «428» (428 sin contexto) → NO crea oportunidad",
+   "ok": true,
+   "ms": 49,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 36,
+   "nombre": "E2E detección desde el mensaje: «Ya pagó los 1500.» (pago) → NO crea oportunidad",
+   "ok": true,
+   "ms": 38,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 37,
+   "nombre": "E2E detección desde el mensaje: «Le quedan 2500 de balance.» (balance) → NO crea oportunidad",
+   "ok": true,
+   "ms": 35,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 38,
+   "nombre": "E2E «Le sale en 1850» tras la pregunta del cliente → confirmada y apta",
+   "ok": true,
+   "ms": 139,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 39,
+   "nombre": "E2E cotización PROBABLE (sin pregunta previa) → revisión humana, nunca apta",
+   "ok": true,
+   "ms": 89,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 40,
+   "nombre": "E2E ficha del CRM cuyo mensaje es «Factura pagada por RD$ 500» → no crea oportunidad",
+   "ok": true,
+   "ms": 52,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 41,
+   "nombre": "Oportunidad anterior a la 2.8.1 sin clase: se clasifica al evaluar y se descarta si no es cotización",
+   "ok": true,
+   "ms": 154,
+   "detalle": null
+  },
+  {
+   "grupo": "Q",
+   "id": 42,
+   "nombre": "Detección incremental: la segunda pasada no crea duplicados",
+   "ok": true,
+   "ms": 53,
+   "detalle": null
+  }
+ ]
+}

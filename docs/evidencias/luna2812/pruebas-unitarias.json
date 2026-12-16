@@ -1,0 +1,16 @@
+{
+ "generado": "2026-12-16T02:11:36.960Z",
+ "herramienta": "vitest (npx vitest run)",
+ "total": 1746,
+ "aprobadas": 1746,
+ "fallidas": 0,
+ "archivos": 141,
+ "nuevas_2812": [
+  {
+   "archivo": "tests/lunaCaja.test.js",
+   "pruebas": 15,
+   "aprobadas": 15
+  }
+ ],
+ "fallidas_detalle": []
+}

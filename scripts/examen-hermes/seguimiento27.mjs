@@ -151,10 +151,10 @@ S(40, 'decision', 'Conversación de Instagram', async (b) => { const c = await b
 S(41, 'compra', 'Factura anulada no cuenta como compra', async (b) => { const c = await b.caso(); await factura(b, c.cliente, -1, [], 'ANULADA'); return c; }, { contactar: true });
 S(42, 'compra', 'Factura anterior a la cotización no cuenta', async (b) => { const c = await b.caso(); await factura(b, c.cliente, -30); return c; }, { contactar: true });
 S(43, 'identificacion', 'Teléfono con prefijo internacional 001', (b) => b.caso({ telFmt: '001-809-555-0100' }), { contactar: true, ident: 'identificado' });
-S(44, 'personalizacion', 'Plantilla general propia de la empresa', async (b) => {
+S(44, 'personalizacion', 'Plantilla general propia de la empresa (2.8.1: queda como propuesta; sale la general del sistema)', async (b) => {
   await b.comoUsuario(ADMIN_A, `select public.luna27_config_guardar('{"plantilla_general":"¡Buenas! ¿Le sirvió lo que le cotizamos? Aquí seguimos para lo que necesite."}') r`);
   return b.caso({ producto: null });
-}, { contactar: true, pieza: false, mensaje: '¡Buenas! ¿Le sirvió lo que le cotizamos? Aquí seguimos para lo que necesite.' });
+}, { contactar: true, pieza: false, mensaje: '¡Saludos! 😊 ¿Pudo resolver con la pieza que le cotizamos? Si todavía la necesita, estamos a la orden para ayudarle.' });
 
 // ── Ejecución ──
 const b = await iniciarBanco();
@@ -183,8 +183,10 @@ try {
     }
     const sinPieza = (m) => (o?.producto ? m.split(o.producto).join('') : m);
     if (o?.mensaje && (PROHIBIDO.test(sinPieza(o.mensaje)) || /\bRD\b|\$|\bpesos?\b/i.test(o.mensaje))) fallas.push('mensaje con contenido prohibido');
-    if (contacta && e.pieza === true && !/lo de /.test(o.mensaje)) fallas.push('esperaba mensaje personalizado');
-    if (contacta && e.pieza === false && /lo de /.test(o.mensaje) && !e.mensaje) fallas.push('esperaba plantilla general');
+    // 2.8.1: la plantilla con pieza ya no dice «lo de»; se mira cuál plantilla usó.
+    const conPieza = o.supervisor?.plantilla ? o.supervisor.plantilla === 'producto' : /lo de /.test(o.mensaje);
+    if (contacta && e.pieza === true && !conPieza) fallas.push('esperaba mensaje personalizado');
+    if (contacta && e.pieza === false && conPieza && !e.mensaje) fallas.push('esperaba plantilla general');
     if (e.mensaje && o?.mensaje !== e.mensaje) fallas.push('no usó la plantilla de la empresa');
     filas.push({ id: k.id, origen: k.origen, categoria: k.categoria, descripcion: k.descripcion, ok: fallas.length === 0,
       contacta, motivo: o?.motivo ?? null, identificacion: o?.ident?.estado ?? null, compra: o?.compra_estado ?? null,
