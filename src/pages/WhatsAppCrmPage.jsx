@@ -15,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import NewManualConversationModal from '@/components/whatsapp/NewManualConversationModal';
-import { useAvisosCrm, contarAvisos, marcarAvisosVistos } from '@/lib/avisosCrm';
+import { useAvisosCrm, contarAvisos, marcarAvisosVistos, abrirAvisoCrm, nombreEmpresa } from '@/lib/avisosCrm';
 import EmbudoCrm from '@/components/whatsapp/EmbudoCrm';
 import LeccionesHermes from '@/components/whatsapp/LeccionesHermes';
 import { Label } from '@/components/ui/label';
@@ -539,8 +539,11 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
     if (loading) return;
     pedidoAtendidoRef.current = extraData;
     supabase.from('sales_conversations_view').select('*').eq('id', id).maybeSingle()
-      .then(({ data }) => {
-        if (!data) return;
+      .then(({ data, error }) => {
+        if (error || !data) {
+          toast({ variant: 'destructive', title: 'No se encontró ese chat', description: error?.message || 'No está en la empresa activa.' });
+          return;
+        }
         const conv = normalizeSalesConversation(data);
         setConversations((prev) => (prev.some((c) => c.id === conv.id) ? prev : [conv, ...prev]));
         setSelected(conv);
@@ -2304,10 +2307,22 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                   <p className="mb-1 text-[11px] font-bold text-red-700">Avisos de chats que no están en la lista (más viejos):</p>
                   {avisosFuera.map(a => (
                     <div key={a.id} className="flex items-center gap-2 py-1 text-xs">
-                      <span className="min-w-0 flex-1 truncate" title={a.mensaje}>{a.titulo}</span>
+                      <span className="min-w-0 flex-1 truncate" title={a.mensaje}>
+                        {a.tenant_id && tenantId && a.tenant_id !== tenantId && (
+                          <span className="mr-1 rounded bg-amber-100 px-1 py-0.5 text-[10px] font-bold text-amber-800">{nombreEmpresa(a.tenant_id)}</span>
+                        )}
+                        {a.titulo}
+                      </span>
                       {a.conversation_id && (
                         <button type="button" className="shrink-0 font-bold text-blue-700 hover:underline"
-                          onClick={() => { openPanel('whatsapp-crm', { conversationId: a.conversation_id, t: Date.now() }); marcarAvisosVistos([a.id]).catch(e => console.error('[avisosCrm] marcar', e.message)); }}>
+                          onClick={async () => {
+                            try {
+                              await marcarAvisosVistos([a.id]);
+                              await abrirAvisoCrm(a, { tenantId, openPanel });
+                            } catch (e) {
+                              toast({ variant: 'destructive', title: 'No se pudo abrir el aviso', description: e.message });
+                            }
+                          }}>
                           Abrir
                         </button>
                       )}

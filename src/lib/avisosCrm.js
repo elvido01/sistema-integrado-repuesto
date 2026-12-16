@@ -21,6 +21,15 @@ const oyentesNuevo = new Set();
 const publicar = (lista) => { avisos = lista; oyentes.forEach((f) => f(avisos)); };
 
 // La red de cada chat (sales_conversations.platform).
+// Nombre de cada empresa del usuario: el aviso dice de cuál es si no es la activa.
+let empresas = {};
+async function leerEmpresas() {
+  const { data, error } = await supabase.rpc('get_mis_empresas');
+  if (error) { console.error('[avisosCrm] empresas', error.message); return; }
+  empresas = Object.fromEntries((data || []).map((e) => [e.tenant_id, e.nombre]));
+}
+export const nombreEmpresa = (tenantId) => empresas[tenantId] || 'otra empresa';
+
 async function conRed(lista) {
   const ids = [...new Set(lista.map((a) => a.conversation_id).filter(Boolean))];
   if (!ids.length) return lista;
@@ -34,10 +43,11 @@ export async function recargarAvisosCrm() {
   if (!usuario) return;
   const yo = usuario;
   const { data, error } = await supabase.from('notificaciones')
-    .select('id, tipo, titulo, mensaje, conversation_id, created_at')
+    .select('id, tipo, titulo, mensaje, conversation_id, created_at, tenant_id')
     .eq('user_id', yo).in('tipo', TIPOS_AVISO_CRM).is('visto_at', null)
     .order('created_at', { ascending: false }).limit(100);
   if (error) { console.error('[avisosCrm]', error.message); return; }
+  await leerEmpresas();
   const lista = await conRed(data || []);
   if (usuario === yo) publicar(lista);
 }
@@ -112,3 +122,30 @@ export function contarAvisos(lista) {
 }
 
 export const NOMBRE_RED = { whatsapp: 'WhatsApp', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Messenger' };
+
+// (16/12/2026) El aviso puede ser de una empresa que no es la activa (el chat
+// WKL7 era de Morla y el usuario estaba en Morla Vieja): ahí el Sales Hub no
+// ve ese chat y «Abrir» no hacía nada. Se cambia a la empresa del aviso
+// (recarga, como el selector del menú) y al volver se abre el chat.
+const CHAT_PENDIENTE = 'mf:abrir-chat-crm';
+
+/** Abre el chat del aviso; si es de otra empresa, cambia a ella primero. Devuelve 'cambio' si recarga. */
+export async function abrirAvisoCrm(aviso, { tenantId, openPanel }) {
+  const id = aviso?.conversation_id || null;
+  if (id && aviso.tenant_id && tenantId && aviso.tenant_id !== tenantId) {
+    sessionStorage.setItem(CHAT_PENDIENTE, id);
+    const { error } = await supabase.rpc('cambiar_empresa_activa', { p_tenant: aviso.tenant_id });
+    if (error) { sessionStorage.removeItem(CHAT_PENDIENTE); throw new Error(error.message); }
+    window.location.reload();
+    return 'cambio';
+  }
+  openPanel('whatsapp-crm', id ? { conversationId: id, t: Date.now() } : null);
+  return 'abierto';
+}
+
+/** El chat que quedó por abrir al cambiar de empresa (se toma una sola vez). */
+export function tomarChatPendiente() {
+  const id = sessionStorage.getItem(CHAT_PENDIENTE);
+  if (id) sessionStorage.removeItem(CHAT_PENDIENTE);
+  return id;
+}

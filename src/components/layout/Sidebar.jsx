@@ -60,7 +60,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import NotificationBell from '@/components/layout/NotificationBell';
 import AiCeoBell from '@/components/layout/AiCeoBell';
 import AvisosCrm from '@/components/layout/AvisosCrm';
-import { useAvisosCrm, contarAvisos, NOMBRE_RED } from '@/lib/avisosCrm';
+import { useAvisosCrm, contarAvisos, NOMBRE_RED, tomarChatPendiente } from '@/lib/avisosCrm';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useWhatsAppNotifications } from '@/contexts/WhatsAppNotificationContext';
 import { useSuscripcion } from '@/contexts/SuscripcionContext';
@@ -334,6 +334,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const { totalUnread } = useWhatsAppNotifications();
   // (16/12/2026) Avisos del agente sin ver: también en «Sales Hub», diciendo de qué red.
   const avisosCrm = contarAvisos(useAvisosCrm(user?.id));
+  // Un aviso de otra empresa cambió de empresa (recarga): al volver se abre su chat.
+  useEffect(() => {
+    if (!user?.id || !tenantId) return;
+    const id = tomarChatPendiente();
+    if (id) openPanel('whatsapp-crm', { conversationId: id, t: Date.now() });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, tenantId]);
   const [expandedGroup, setExpandedGroup] = useState(null);
   const [adminAlertCount, setAdminAlertCount] = useState(0);
 

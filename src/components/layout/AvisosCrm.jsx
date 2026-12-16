@@ -13,7 +13,7 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { usePanels } from '@/contexts/PanelContext';
 import { useToast } from '@/components/ui/use-toast';
-import { useAvisosCrm, marcarAvisosVistos, contarAvisos, NOMBRE_RED } from '@/lib/avisosCrm';
+import { useAvisosCrm, marcarAvisosVistos, contarAvisos, NOMBRE_RED, abrirAvisoCrm, nombreEmpresa } from '@/lib/avisosCrm';
 
 const hace = (fecha) => {
   const min = Math.floor((Date.now() - new Date(fecha).getTime()) / 60000);
@@ -36,7 +36,7 @@ export const EtiquetaRed = ({ red }) => (red
   : null);
 
 export default function AvisosCrm({ compacto = false }) {
-  const { user } = useAuth();
+  const { user, tenantId } = useAuth();
   const { openPanel } = usePanels();
   const { toast } = useToast();
   const [abierto, setAbierto] = useState(false);
@@ -54,8 +54,10 @@ export default function AvisosCrm({ compacto = false }) {
 
   const abrir = async (aviso) => {
     setAbierto(false);
-    openPanel('whatsapp-crm', aviso.conversation_id ? { conversationId: aviso.conversation_id, t: Date.now() } : null);
     await marcar([aviso.id]);
+    try { await abrirAvisoCrm(aviso, { tenantId, openPanel }); } catch (e) {
+      toast({ title: 'No se pudo cambiar a la empresa del aviso', description: e.message, variant: 'destructive' });
+    }
   };
 
   if (!avisos.length) return null;
@@ -101,6 +103,9 @@ export default function AvisosCrm({ compacto = false }) {
                   <div className="flex items-start justify-between gap-3">
                     <p className="flex items-center gap-1.5 text-sm font-bold leading-tight text-gray-900">
                       <EtiquetaRed red={a.red} /> <span>{a.titulo}</span>
+                      {a.tenant_id && tenantId && a.tenant_id !== tenantId && (
+                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">{nombreEmpresa(a.tenant_id)}</span>
+                      )}
                     </p>
                     <span className="whitespace-nowrap text-[10px] font-bold text-gray-400">{hace(a.created_at)}</span>
                   </div>
