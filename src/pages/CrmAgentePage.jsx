@@ -26,7 +26,7 @@ import { LunaSeguimiento } from '@/components/whatsapp/LunaSeguimiento';
 // (28/11/2026) Solo superadmin: las redes conectadas por Zernio (función
 // zernio-admin, que usa la llave guardada en Supabase). Aquí se conecta el
 // WhatsApp de la tienda (coexistencia) y se liga cada cuenta a su empresa.
-const RED_NOMBRE = { whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Messenger', tiktok: 'TikTok' };
+const RED_NOMBRE = { whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Messenger', tiktok: 'TikTok', youtube: 'YouTube' };
 function RedesZernio({ tenantId }) {
   const { toast } = useToast();
   const [st, setSt] = useState(null);
@@ -45,10 +45,12 @@ function RedesZernio({ tenantId }) {
   const conectar = async (red = 'whatsapp') => {
     setTrabajando(`conectar_${red}`);
     try {
-      const r = await invocarConSesion('zernio-admin', { accion: red === 'tiktok' ? 'conectar_tiktok' : 'conectar_whatsapp' });
+      const r = await invocarConSesion('zernio-admin', { accion: `conectar_${red}` });
       if (!r?.ok) throw new Error(r?.error || 'Sin enlace');
       window.open(r.authUrl, '_blank', 'noopener');
-      toast(red === 'tiktok'
+      toast(red === 'youtube'
+        ? { title: 'Se abrió Google', description: 'Entra con la cuenta de Google dueña del canal de YouTube (si es cuenta de marca, escoge la de marca). Al terminar vuelve aquí, pulsa Actualizar y liga la cuenta: desde ahí los Shorts salen públicos.', duration: 12000 }
+        : red === 'tiktok'
         ? { title: 'Se abrió TikTok', description: 'Entra con la cuenta del negocio (tiene que ser cuenta de empresa/Business) y acepta TODOS los permisos, también los de mensajes. Al terminar vuelve aquí, pulsa Actualizar y liga la cuenta.', duration: 12000 }
         : { title: 'Se abrió Meta', description: 'Entra con la cuenta de Facebook del negocio, escoge el número y escanea el QR con WhatsApp Business. Al terminar vuelve aquí y pulsa Actualizar.', duration: 12000 });
     } catch (e) { toast({ variant: 'destructive', title: 'No se pudo abrir la conexión', description: e.message, duration: 10000 }); }
@@ -84,6 +86,7 @@ function RedesZernio({ tenantId }) {
           <Button variant="outline" size="sm" onClick={cargar} disabled={cargando}><RefreshCw className={`w-4 h-4 mr-1 ${cargando ? 'animate-spin' : ''}`} />Actualizar</Button>
           <Button size="sm" onClick={() => conectar('whatsapp')} disabled={!!trabajando}>{trabajando === 'conectar_whatsapp' ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Smartphone className="w-4 h-4 mr-1" />}Conectar WhatsApp</Button>
           <Button size="sm" variant="outline" onClick={() => conectar('tiktok')} disabled={!!trabajando}>{trabajando === 'conectar_tiktok' ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Link2 className="w-4 h-4 mr-1" />}Conectar TikTok</Button>
+          <Button size="sm" variant="outline" onClick={() => conectar('youtube')} disabled={!!trabajando}>{trabajando === 'conectar_youtube' ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Link2 className="w-4 h-4 mr-1" />}Conectar YouTube</Button>
         </div>
       </div>
       <p className="text-[11px] text-slate-500">El número sigue funcionando en la app WhatsApp Business del teléfono (coexistencia). TikTok: cuenta de empresa; solo se contesta a quien escribe primero, hasta 10 mensajes en 48 h. Al conectar una cuenta, lígala a la empresa en esta lista para que sus mensajes entren.</p>
@@ -102,7 +105,7 @@ function RedesZernio({ tenantId }) {
               <td>{c.nombre || '—'}{c.telefono ? <span className="text-slate-500"> · {c.telefono}</span> : null}{!c.activo ? <span className="text-red-600"> · desconectada</span> : null}</td>
               <td>{c.ligada ? c.ligada.empresa : <span className="text-amber-700">sin ligar</span>}</td>
               <td>{enWebhook.has(c.id) ? <span className="text-green-700">escucha</span> : <span className="text-slate-400">no</span>}</td>
-              <td className="text-right">{!c.ligada && ['whatsapp', 'instagram', 'facebook', 'tiktok'].includes(c.platform) && (
+              <td className="text-right">{!c.ligada && ['whatsapp', 'instagram', 'facebook', 'tiktok', 'youtube'].includes(c.platform) && (
                 <Button size="sm" variant="outline" className="h-7" disabled={!!trabajando} onClick={() => vincular(c)}>{trabajando === c.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Ligar a esta empresa'}</Button>
               )}</td>
             </tr>

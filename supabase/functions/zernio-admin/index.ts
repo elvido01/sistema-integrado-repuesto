@@ -15,6 +15,8 @@
 //                                         app WhatsApp Business del teléfono)
 //   { accion: 'conectar_tiktok', profileId? }  (29/11/2026)
 //                                       → enlace de TikTok (cuenta Business) para los DM
+//   { accion: 'conectar_youtube', profileId? }  (16/12/2026)
+//                                       → enlace de Google para el canal (publicar Shorts públicos)
 //   { accion: 'vincular', zernio_account_id, tenant_id }
 //                                       → liga la cuenta a la empresa
 //                                         (zernio_cuentas) y la añade al webhook
@@ -53,6 +55,7 @@ Deno.serve(async (req: Request) => {
     if (body.accion === 'estado') return json({ ok: true, ...(await estado(admin)) });
     if (body.accion === 'conectar_whatsapp') return json(await conectarWhatsapp(admin, body));
     if (body.accion === 'conectar_tiktok') return json(await conectarTiktok(admin, body));
+    if (body.accion === 'conectar_youtube') return json(await conectarYoutube(admin, body));
     if (body.accion === 'vincular') return json(await vincular(admin, body));
     if (body.accion === 'sincronizar_webhook') return json(await sincronizarWebhook(admin));
     return json({ ok: false, error: 'accion desconocida' }, 400);
@@ -137,6 +140,18 @@ async function conectarTiktok(admin: any, body: any) {
   return { ok: true, authUrl: url, profileId };
 }
 
+// (16/12/2026) YouTube: solo para PUBLICAR (Shorts públicos); no tiene mensajes.
+async function conectarYoutube(admin: any, body: any) {
+  const profileId = String(body.profileId || '') || await perfilLigado(admin);
+  if (!profileId) return { ok: false, error: 'No sé en qué perfil de Zernio conectarlo: pasa profileId' };
+  const q = new URLSearchParams({ profileId, redirect_url: 'https://motoflow.com.do/' });
+  const r = await zernio(`/connect/youtube?${q.toString()}`);
+  if (!r.ok) return { ok: false, error: `Zernio ${r.status}: ${JSON.stringify(r.body).slice(0, 300)}`, status: r.status };
+  const url = r.body?.authUrl || r.body?.url;
+  if (!url) return { ok: false, error: `Zernio no devolvió el enlace: ${JSON.stringify(r.body).slice(0, 300)}` };
+  return { ok: true, authUrl: url, profileId };
+}
+
 async function conectarWhatsapp(admin: any, body: any) {
   let profileId = String(body.profileId || '');
   if (!profileId) {
@@ -157,7 +172,8 @@ async function conectarWhatsapp(admin: any, body: any) {
 
 // El webhook escucha SOLO las cuentas ligadas y activas.
 async function sincronizarWebhook(admin: any) {
-  const { data: activas, error } = await admin.from('zernio_cuentas').select('zernio_account_id').eq('activo', true);
+  // YouTube no tiene mensajes: el webhook no lo escucha.
+  const { data: activas, error } = await admin.from('zernio_cuentas').select('zernio_account_id').eq('activo', true).neq('platform', 'youtube');
   if (error) return { ok: false, error: `zernio_cuentas: ${error.message}` };
   const ids = [...new Set((activas || []).map((a: any) => a.zernio_account_id))];
   const wh = await webhookActual();
@@ -174,7 +190,7 @@ async function vincular(admin: any, body: any) {
   const { lista } = await cuentasZernio();
   const c = lista.find((x: any) => x.id === id);
   if (!c) return { ok: false, error: 'Esa cuenta no está en Zernio' };
-  if (!['whatsapp', 'instagram', 'facebook', 'tiktok'].includes(c.platform)) return { ok: false, error: `Red ${c.platform} no soportada todavía` };
+  if (!['whatsapp', 'instagram', 'facebook', 'tiktok', 'youtube'].includes(c.platform)) return { ok: false, error: `Red ${c.platform} no soportada todavía` };
 
   // Nunca mover una cuenta de una empresa a otra desde aquí.
   const { data: previa, error: ep } = await admin.from('zernio_cuentas').select('tenant_id').eq('zernio_account_id', id).maybeSingle();

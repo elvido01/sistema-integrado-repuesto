@@ -1205,6 +1205,11 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
                         Enviado directo a TikTok: lo está procesando. El enlace aparece aquí en unos minutos.
                       </div>
                     )}
+                    {d.privacidad === 'zernio_procesando' && (
+                      <div className="mt-0.5 text-[10px] text-blue-800">
+                        Enviado por Zernio: {d.platform === 'youtube' ? 'YouTube' : 'TikTok'} lo está procesando. El enlace aparece aquí solo.
+                      </div>
+                    )}
                     {d.estado === 'EN TU TIKTOK' && (
                       <div className="mt-0.5 text-[10px] text-fuchsia-800">
                         Está como borrador en tu TikTok. Abre la app en el teléfono, toca la notificación
