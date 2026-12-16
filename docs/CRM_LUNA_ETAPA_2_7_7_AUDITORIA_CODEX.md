@@ -668,7 +668,17 @@ Solo con autorización expresa del dueño, y en este orden:
 
 ## 31. Commits
 
-<!-- COMMITS -->
+| Commit | Contenido |
+|---|---|
+| `5c7176e91` | Luna 2.7 (base auditada por Codex) |
+| `fc2001da1` | Informe 2.7 |
+| `137f3dd73` | **Luna 2.7.7**: código, SQL, pruebas, evidencias, informe y `dist/` |
+| (este) | Hashes en §31 |
+
+Producción:
+- migración `luna_seguimiento_277.sql` aplicada el 15/12/2026 23:42 UTC;
+- función `luna-seguimiento` desplegada;
+- web publicada en los proyectos `motoflow` y `repuestos-morla`.
 
 ## 32. Comandos reproducibles
 
