@@ -537,7 +537,7 @@ Después del ROLLBACK quedaban 0 funciones 2.8.
 
 1. Migración aplicada en Supabase.
 2. Web publicada en motoflow y repuestos-morla.
-3. `dist/` en el commit.
+3. `dist/` en el commit `b6ccec841` (rama `feat/mercancias-filtros`, subido).
 4. Verificación de producción (§24).
 
 El candado de archivos sensibles se aprobó después de `/code-review high` sobre VentasPage, `lunaCaja.js` y `VincularWhatsAppCaja.jsx`.
