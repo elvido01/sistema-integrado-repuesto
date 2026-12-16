@@ -1,0 +1,391 @@
+{
+ "etapa": "2.8.2.1",
+ "generado": "2026-12-16T04:18:52.464Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "A"
+ ],
+ "total": 34,
+ "aprobadas": 34,
+ "resultados": [
+  {
+   "grupo": "A",
+   "id": 1,
+   "nombre": "Hallazgo Codex: «No tienes permiso para escribirme» después de la aprobación humana → 0 envíos",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 2782,
+   "detalle": {
+    "estado": "excluido",
+    "motivo": "pidio_no_contacto",
+    "aprobacion": "mensaje_nuevo_cliente",
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 2,
+   "nombre": "Hallazgo Codex: «Evita escribirme de nuevo» después de la aprobación humana → 0 envíos",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 2399,
+   "detalle": {
+    "estado": "excluido",
+    "motivo": "pidio_no_contacto",
+    "aprobacion": "mensaje_nuevo_cliente",
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 3,
+   "nombre": "Hallazgo Codex: «Escríbeme por correo, no por aquí» después de la aprobación humana → 0 envíos",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 2149,
+   "detalle": {
+    "estado": "excluido",
+    "motivo": "prohibio_whatsapp",
+    "aprobacion": "mensaje_nuevo_cliente",
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 4,
+   "nombre": "Mensaje nuevo «Gracias» después de aprobar → aprobación suspendida, 0 envíos (sin depender del clasificador)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2138,
+   "detalle": {
+    "origen": "ingreso",
+    "tipo": "text"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 5,
+   "nombre": "Mensaje nuevo «Ok» después de aprobar → aprobación suspendida, 0 envíos (sin depender del clasificador)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1790,
+   "detalle": {
+    "origen": "ingreso",
+    "tipo": "text"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 6,
+   "nombre": "Mensaje nuevo «👍» después de aprobar → aprobación suspendida, 0 envíos (sin depender del clasificador)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1817,
+   "detalle": {
+    "origen": "ingreso",
+    "tipo": "text"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 7,
+   "nombre": "Mensaje nuevo una imagen después de aprobar → aprobación suspendida, 0 envíos (sin depender del clasificador)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1595,
+   "detalle": {
+    "origen": "ingreso",
+    "tipo": "image"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 8,
+   "nombre": "Mensaje nuevo una nota de voz después de aprobar → aprobación suspendida, 0 envíos (sin depender del clasificador)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1451,
+   "detalle": {
+    "origen": "ingreso",
+    "tipo": "audio"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 9,
+   "nombre": "Mensaje nuevo un documento después de aprobar → aprobación suspendida, 0 envíos (sin depender del clasificador)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1457,
+   "detalle": {
+    "origen": "ingreso",
+    "tipo": "document"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 10,
+   "nombre": "Mensaje nuevo una ubicación después de aprobar → aprobación suspendida, 0 envíos (sin depender del clasificador)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1636,
+   "detalle": {
+    "origen": "ingreso",
+    "tipo": "location"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 11,
+   "nombre": "Mensaje nuevo un sticker después de aprobar → aprobación suspendida, 0 envíos (sin depender del clasificador)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1491,
+   "detalle": {
+    "origen": "ingreso",
+    "tipo": "sticker"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 12,
+   "nombre": "Detección AL INGRESAR: la aprobación se suspende sin esperar al programador",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1612,
+   "detalle": {
+    "estado": "pendiente_aprobacion"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 13,
+   "nombre": "Programador ocupado al ingresar → se registra «diferida» y la RESERVA lo detecta",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1674,
+   "detalle": {
+    "origen": "reserva"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 14,
+   "nombre": "Mensaje después de RESERVAR (programador ocupado) → la ÚLTIMA verificación cancela, 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2355,
+   "detalle": {
+    "motivo": "mensaje_nuevo_cliente"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 15,
+   "nombre": "Webhook DUPLICADO (mismo id del proveedor) → NO suspende; el envío aprobado sigue",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2365,
+   "detalle": {
+    "envios": 1
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 16,
+   "nombre": "Confirmación de LECTURA / entrega de un mensaje del agente → NO suspende",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2308,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 17,
+   "nombre": "Mensaje del AGENTE o del VENDEDOR no cambia la huella de entrada del cliente",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1219,
+   "detalle": {
+    "nota": "el vendedor que escribe cierra la oportunidad por «actividad posterior» (regla 2.7), no por suspensión"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 18,
+   "nombre": "Evento TÉCNICO del proveedor (tipo system/status) → NO suspende",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1160,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 19,
+   "nombre": "EDICIÓN de un mensaje del cliente → se trata como interacción nueva: suspende",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1182,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 20,
+   "nombre": "Mensaje que llega TARDE con fecha original ANTERIOR a la aprobación → suspende igual",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1165,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 21,
+   "nombre": "Varias oportunidades abiertas en la MISMA conversación → todas las aprobaciones se suspenden",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 642,
+   "detalle": {
+    "aprobadas_antes": 2,
+    "vivas_despues": 0
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 22,
+   "nombre": "Otra conversación del MISMO teléfono y empresa → la respuesta reciente también suspende",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1097,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 23,
+   "nombre": "Aislamiento: el mismo teléfono escribe en OTRA empresa → la aprobación de esta NO se toca",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1437,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 24,
+   "nombre": "Autorización explícita DESPUÉS de aprobar → nueva evaluación; la aprobación vieja NO se reutiliza",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 5058,
+   "detalle": {
+    "aprobacion_vieja": "no_reutilizada",
+    "envios": 1
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 25,
+   "nombre": "Modo AUTOMÁTICO: tras suspender, la aprobación automática NO se regenera en el mismo ciclo",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2956,
+   "detalle": {
+    "estado": "pendiente_aprobacion"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 26,
+   "nombre": "Aprobar con la tarjeta VIEJA (el cliente escribió después de abrirla) → rechazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1846,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 27,
+   "nombre": "La aprobación GUARDA la evidencia de entrada (mensaje, fechas, conversación, cliente, empresa, versión)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1381,
+   "detalle": {
+    "conteo": 1
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 28,
+   "nombre": "La suspensión GUARDA qué mensaje la produjo, cuándo y qué se canceló",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1280,
+   "detalle": {
+    "motivo": "mensaje_nuevo_cliente",
+    "origen": "ingreso"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 29,
+   "nombre": "El cliente RETOMA la conversación comercial → seguimiento de abandono cancelado (no responde fuera de contexto)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1787,
+   "detalle": {
+    "estado": "descartado",
+    "motivo": "negociando"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 30,
+   "nombre": "Mensaje entre el control final y el proveedor (milisegundos) → intervalo residual DOCUMENTADO: sale 1, nunca 2",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1523,
+   "detalle": {
+    "residual": "documentado",
+    "envios": 1
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 31,
+   "nombre": "Lo transmitido NO se cancela ni se reenvía: queda para conciliar",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1569,
+   "detalle": {
+    "control": "mensaje_nuevo_cliente"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 32,
+   "nombre": "Control final NO disponible → no se transmite y el intento se cierra «no transmitido» (no incierto)",
+   "etiqueta": "regresion_revision",
+   "ok": true,
+   "ms": 1140,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 33,
+   "nombre": "Bandeja recién cargada: la huella es la ACTUAL (aunque el programador no haya vuelto a evaluar)",
+   "etiqueta": "regresion_revision",
+   "ok": true,
+   "ms": 1485,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 34,
+   "nombre": "Simulación (producción hoy): nunca hay aprobaciones que suspender ni envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1155,
+   "detalle": null
+  }
+ ]
+}

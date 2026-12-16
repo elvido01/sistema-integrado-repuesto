@@ -39,14 +39,28 @@ const MOTIVOS = {
   vinculo_con_devolucion: 'Factura vinculada con devolución: revisar', compra_parcial_revision: 'Compró una parte: revisar',
   compra_diferente_revision: 'Compró otra pieza: revisar', compra_pendiente_confirmacion: 'Compra por confirmar',
   revision_vinculo_anulado: 'Vínculo anulado: revisar', revision_factura_anulada: 'Factura anulada: revisar',
+  // 2.8.2.1
+  aprobacion_suspendida: 'Aprobación suspendida: el cliente volvió a escribir', mensaje_nuevo_cliente: 'Mensaje nuevo del cliente',
+  aprobacion_sin_evidencia: 'Aprobación sin evidencia del último mensaje', mensaje_nuevo_antes_de_aprobar: 'El cliente escribió antes de aprobar',
+  diferida_programador_ocupado: 'Mensaje nuevo (se comprobó al reservar)', prefiere_otro_canal: 'Pidió otro canal: WhatsApp suspendido',
+  permiso_condicionado: 'Permiso solo para un aviso específico: revisar', consentimiento_contradictorio: 'Respuesta contradictoria: revisar',
+  rechazo_promociones: 'No quiere promociones', revision_devolucion: 'Devolución en la compra: revisar',
+  revision_cantidad_cambio: 'Cambió la compra vinculada: revisar', ultimo_control_mensaje_nuevo_cliente: 'Control final: el cliente escribió',
+  ultimo_control_envio_no_permitido: 'Control final: envío no permitido', ultimo_control_vinculo_caja: 'Control final: venta en caja',
 }
+const SUSPENSION = 'El cliente volvió a escribir después de la aprobación. El seguimiento se suspendió para evitar un mensaje fuera de contexto y requiere una nueva aprobación.'
+const CANAL = { whatsapp: 'WhatsApp', llamada: 'Llamada', correo: 'Correo', instagram: 'Instagram', messenger: 'Messenger', promociones: 'Promociones' }
+const COMPRA_CANT = { completa: 'Compra completa', completa_adicional: 'Compra completa (con adicional)', parcial: 'Compra parcial',
+  diferente: 'Compró otra pieza', desconocida: 'Cantidad desconocida: revisar', unidad_distinta: 'Unidad distinta: revisar',
+  devolucion: 'Con devolución: revisar', anulada: 'Vínculo con factura anulada: revisar', equivalente_revisada: 'Equivalente confirmada' }
+const num = (v) => (v == null ? '¿?' : Number(v).toLocaleString('es-DO'))
 const CLASE_COT = { cotizacion_confirmada: 'Cotización confirmada', cotizacion_probable: 'Cotización probable' }
 const PLANTILLAS = [['P1', 'P1 · general'], ['P2', 'P2 · con la pieza'], ['P3', 'P3 · consulta'], ['P4', 'P4 · información']]
 const CONSENTIMIENTO = { vigente: 'Vigente', sugerido: 'El cliente dijo que sí en el chat (registrar a mano)', revocado: 'Revocado', ninguno: 'Sin consentimiento' }
 const COTIZADOR = { luna: 'Luna', vendedor_telefono: 'Vendedor (teléfono)', vendedor_panel: 'Vendedor (panel)' }
 const EVENTOS = { apto: 'Apto', bloqueo: 'Bloqueo', cierre: 'Cierre', accion: 'Acción', reserva: 'Reserva', reserva_negada: 'Reserva negada',
   cancelacion: 'Cancelado antes de enviar', transmision: 'Transmisión', resultado: 'Resultado', supervisor: 'Supervisor', invalidacion: 'Invalidación',
-  revocacion: 'El cliente revocó', caja: 'Caja' }
+  revocacion: 'El cliente revocó', caja: 'Caja', suspension: 'Aprobación suspendida', revision: 'A revisión humana' }
 const ABIERTOS = ['nuevo', 'evaluado', 'pendiente_aprobacion', 'aprobado', 'pospuesto']
 const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santo_Domingo' })
 const haceDias = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Santo_Domingo' })
@@ -247,6 +261,9 @@ export function LunaSeguimiento() {
           ['Ventas completas vinculadas', m.ventas_completas_vinculadas], ['Ventas parciales vinculadas', m.ventas_parciales_vinculadas],
           ['Compraron otra pieza', m.ventas_productos_diferentes], ['Vínculos pendientes', m.vinculos_pendientes], ['Vínculos fallidos', m.vinculos_fallidos],
           ['Vínculos anulados', m.vinculos_anulados], ['Seguimientos evitados por compra', m.seguimientos_evitados_por_compra], ['Monto relacionado', dinero(m.monto_relacionado)],
+          ['Aprobaciones suspendidas (mensaje nuevo)', m.aprobaciones_suspendidas], ['Requieren nueva aprobación', m.requieren_nueva_aprobacion],
+          ['Restricciones de canal', m.restricciones_canal], ['Compras parciales (cantidad)', m.compras_parciales_cantidad],
+          ['Cantidad desconocida (revisar)', m.compras_cantidad_desconocida],
           ['Conversión', m.conversion_pct == null ? '—' : m.conversion_pct + ' %']].map(([t, n]) =>
           <div key={t} className="rounded border p-2"><div className="text-slate-500">{t}</div><div className="text-lg font-semibold">{n ?? 0}</div></div>)}
         <div className="rounded border p-2 col-span-2 sm:col-span-3 md:col-span-6">
@@ -280,6 +297,10 @@ export function LunaSeguimiento() {
             <span className="text-slate-500">Estado: {o.estado}{o.simulado_en ? ' · simulado ' + fecha(o.simulado_en) : ''}{o.envio ? ' · envío ' + o.envio : ''}{o.compra ? ' · compra: ' + o.compra : ''}</span>
             {o.plantilla_id && <span className="text-slate-500">Plantilla {o.plantilla_id}</span>}
             {o.revision_humana && <span className="text-amber-700">Revisión: {MOTIVOS['revision_' + o.revision_humana] || o.revision_humana}</span>}
+            {o.suspendida && <span className="text-amber-800 bg-amber-50 rounded px-1" data-prueba="suspension">{SUSPENSION}{o.suspendida.tipo_mensaje && o.suspendida.tipo_mensaje !== 'text' ? ' (envió ' + o.suspendida.tipo_mensaje + ')' : ''}</span>}
+            {o.canales && Object.keys(o.canales).length > 0 && <span className="text-slate-600" data-prueba="canales">Canales: {Object.entries(o.canales).map(([k, v]) => (CANAL[k] || k) + ' ' + v).join(' · ')}</span>}
+            {o.cantidades && o.cantidades.estado !== 'sin_vinculo' && <span className="text-emerald-800" data-prueba="cantidades">{COMPRA_CANT[o.cantidades.estado] || o.cantidades.estado}
+              {(o.cantidades.lineas || []).map((l) => ' · ' + (l.descripcion || 'pieza') + ': cotizado ' + num(l.cotizada) + ', comprado ' + num(l.neta) + (l.pendiente != null && Number(l.pendiente) > 0 ? ', pendiente ' + num(l.pendiente) : '')).join('')}</span>}
             {(o.caja || []).length > 0 && <span className="text-emerald-700">Caja: {o.caja.map((k) => k.estado + (k.clase ? ' (' + k.clase + ')' : '') + (k.numero ? ' ' + k.numero : '')).join(', ')}</span>}
             {o.aprobacion && <span className="text-violet-700">Aprobación {o.aprobacion.tipo === 'humana' ? 'de una persona' : 'automática'}, vence {fecha(o.aprobacion.vence)}</span>}
             <button type="button" className="underline ml-auto" onClick={() => abrir(o)}>{abierta === o.id ? 'Cerrar' : 'Detalle y acciones'}</button>
@@ -305,7 +326,7 @@ export function LunaSeguimiento() {
             {ABIERTOS.includes(o.estado) ? <>
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={ocupado || !['aprobacion', 'automatico'].includes(cfg?.modo) || o.decision !== 'apto'} className="rounded bg-green-600 text-white px-2 py-0.5 disabled:opacity-40"
-                  title={!['aprobacion', 'automatico'].includes(cfg?.modo) ? 'Solo en aprobación manual o automático' : ''} onClick={() => accion(o, 'aprobar')}>Aprobar</button>
+                  title={!['aprobacion', 'automatico'].includes(cfg?.modo) ? 'Solo en aprobación manual o automático' : ''} onClick={() => accion(o, 'aprobar', { entrada: o.entrada || null })}>Aprobar</button>
                 {o.aprobacion && <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => accion(o, 'revocar_aprobacion')}>Quitar aprobación</button>}
                 <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => accion(o, 'rechazar', { nota: window.prompt('Nota (opcional):') || undefined })}>Rechazar</button>
                 <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => {

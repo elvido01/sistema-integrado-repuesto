@@ -2,6 +2,8 @@
 // Solo aparece si la base dice que está activa para la empresa. No cambia
 // nada de la venta: ni precio, ni cliente, ni totales. Solo anota qué
 // cotización corresponde; el vínculo se hace DESPUÉS de guardar la factura.
+// 2.8.2.1: muestra cantidades cotizadas/compradas/pendientes y respeta los
+// permisos que da la base (que además los vuelve a validar en cada RPC).
 import React, { useEffect, useState } from 'react';
 import { MessageCircle, Search, X, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -9,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
-import { cajaActiva, buscarCotizaciones, seleccionarCotizacion, cancelarSeleccion, reintentarPendientes } from '@/lib/lunaCaja';
+import { estadoCaja, buscarCotizaciones, seleccionarCotizacion, cancelarSeleccion, reintentarPendientes } from '@/lib/lunaCaja';
 
 const METODOS = [
   { id: 'telefono', etiqueta: 'Teléfono', ayuda: '809-555-0000' },
@@ -19,11 +21,19 @@ const METODOS = [
   { id: 'pendientes', etiqueta: 'Pendientes', ayuda: 'Cotizaciones de los últimos 30 días' },
 ];
 
+const COMPRA = { parcial: 'Compra parcial: faltan piezas', desconocida: 'Cantidad cotizada desconocida', unidad_distinta: 'Unidad distinta: revisar',
+  devolucion: 'Con devolución', anulada: 'Factura anulada', diferente: 'Compró otra pieza' };
+const cantidad = (v) => (v == null ? '¿?' : Number(v).toLocaleString('es-DO'));
+const lineaCantidad = (p) => `${p.descripcion || 'Pieza'}: cotizado ${cantidad(p.cotizada)}${p.unidad ? ' ' + p.unidad : ''}`
+  + (Number(p.comprada) > 0 ? ` · comprado ${cantidad(p.comprada)}` : '')
+  + (p.pendiente != null && Number(p.pendiente) > 0 ? ` · pendiente ${cantidad(p.pendiente)}` : '');
+
 const fecha = (v) => (v ? new Date(v).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short' }) : '');
 
-export default function VincularWhatsAppCaja({ seleccion, onSeleccion, clienteId, empresaId }) {
+export default function VincularWhatsAppCaja({ seleccion, onSeleccion, clienteId, empresaId, usuarioId }) {
   const { toast } = useToast();
   const [activa, setActiva] = useState(false);
+  const [permisos, setPermisos] = useState({});
   const [abierto, setAbierto] = useState(false);
   const [metodo, setMetodo] = useState('telefono');
   const [texto, setTexto] = useState('');
@@ -32,16 +42,17 @@ export default function VincularWhatsAppCaja({ seleccion, onSeleccion, clienteId
 
   useEffect(() => {
     let vivo = true;
-    cajaActiva(supabase).then((a) => {
+    estadoCaja(supabase).then(({ activa: a, permisos: p }) => {
       if (!vivo) return;
       setActiva(a);
+      setPermisos(p || {});
       // Vínculos que fallaron en una venta anterior: se reintenta SOLO el vínculo.
-      if (a && empresaId) reintentarPendientes(supabase, { empresa: empresaId })
+      if (a && empresaId) reintentarPendientes(supabase, { empresa: empresaId, usuario: usuarioId })
         .then((r) => { if (r.hechos) console.info('[luna caja] vínculos pendientes completados:', r.hechos); })
         .catch((e) => console.warn('[luna caja] reintento', e?.message || e));
     });
     return () => { vivo = false; };
-  }, [empresaId]);
+  }, [empresaId, usuarioId]);
 
   // Sin cliente en la venta, la búsqueda «por cliente» no existe: vuelve a teléfono.
   useEffect(() => { if (metodo === 'cliente' && !clienteId) setMetodo('telefono'); }, [metodo, clienteId]);
@@ -125,7 +136,7 @@ export default function VincularWhatsAppCaja({ seleccion, onSeleccion, clienteId
                 <p className="bg-amber-50 px-3 py-1 text-xs text-amber-800">Son candidatos: confirme con el cliente antes de elegir.</p>
               )}
               {resultado.resultados?.length ? resultado.resultados.map((r) => (
-                <button key={r.oportunidad} type="button" disabled={r.seleccionada} onClick={() => elegir(r)}
+                <button key={r.oportunidad} type="button" disabled={r.seleccionada || permisos.seleccionar === false} onClick={() => elegir(r)}
                   className="block w-full border-b px-3 py-2 text-left text-sm hover:bg-slate-50 disabled:opacity-50">
                   <div className="flex justify-between gap-2">
                     <span className="font-medium">{r.nombre || 'Cliente sin nombre'} · {r.telefono}</span>
@@ -133,11 +144,16 @@ export default function VincularWhatsAppCaja({ seleccion, onSeleccion, clienteId
                   </div>
                   <div className="text-xs text-slate-600">
                     {fecha(r.fecha)} · {r.producto || (r.productos || []).map((p) => p.descripcion).join(', ') || 'Pieza sin identificar'}
-                    {(r.productos || []).length ? ` · Código ${(r.productos || []).map((p) => p.codigo).filter(Boolean).join(', ')}` : ''}
                   </div>
+                  {(r.productos || []).length > 0 && (
+                    <ul className="text-xs text-slate-700" data-prueba="cantidades">
+                      {r.productos.map((p) => <li key={p.id}>{lineaCantidad(p)}</li>)}
+                    </ul>
+                  )}
+                  {COMPRA[r.compra] && <div className="text-xs text-amber-700">{COMPRA[r.compra]}</div>}
                   <div className="text-xs text-slate-500">
                     {r.precio_cotizado ? `Precio en el chat (informativo): ${r.precio_cotizado} · ` : ''}
-                    Cotizó: {r.cotizador === 'luna' ? 'Luna' : r.cotizador} · {r.seleccionada ? 'En uso por otra caja' : r.estado}
+                    Cotizó: {r.cotizador === 'luna' ? 'Luna' : r.cotizador}{r.seleccionada ? ' · En uso por otra caja' : ''}
                   </div>
                 </button>
               )) : <p className="px-3 py-2 text-sm text-slate-500">No hay cotizaciones con ese dato.</p>}

@@ -113,9 +113,14 @@ const huellaFinanciera = async () => (await fila(`select md5(
 async function cotizada(o = {}) {
   const prods = o.prods ?? [await producto(A, 'Kit de arrastre CG', 'KA-01')];
   const c = await b.caso({ productoId: prods[0], tel: o.tel ?? '8095550100', cliente: o.cliente ?? 'telefono', ...(o.extra ?? {}) });
-  if (prods.length > 1) {
+  // 2.8.2.1-F: sin cantidad cotizada no se asume una unidad; estas pruebas
+  // (compra del producto cotizado) declaran la cantidad: 1 de cada pieza.
+  if (prods.length > 1 || b.con2821) {
     const cot = (await fila(`insert into cotizaciones(tenant_id, estado) values ($1, 'Abierta') returning id`, [A])).id;
-    for (const p of prods) await q('insert into cotizaciones_detalle(cotizacion_id, tenant_id, producto_id) values ($1, $2, $3)', [cot, A, p]);
+    for (const p of prods) {
+      await q('insert into cotizaciones_detalle(cotizacion_id, tenant_id, producto_id, cantidad) values ($1, $2, $3, $4)',
+        [cot, A, p, b.con2821 ? 1 : null]);
+    }
     await q('update sales_conversations set cotizacion_id = $1 where id = $2', [cot, c.chat]);
   }
   await b.evaluar();
@@ -126,7 +131,14 @@ async function cotizada(o = {}) {
 const resultados = [];
 const inicio = Date.now();
 async function prueba(grupo, id, nombre, fn, { sinReset = false } = {}) {
-  if (!sinReset) { await b.reset(); await b.usarPrecioDeProduccion(); }
+  if (!sinReset) {
+    await b.reset(); await b.usarPrecioDeProduccion();
+    // 2.8.2.1-E: operar en caja exige el módulo «ventas» con Ver y Editar.
+    if (b.con2821) {
+      await q("insert into user_module_permissions(user_id, module_key, can_view, can_edit) values ($1, 'ventas', true, true), ($2, 'ventas', true, true)",
+        [CAJERO_A, VENDEDOR_A]);
+    }
+  }
   const t0 = Date.now();
   try {
     const detalle = await fn();
@@ -154,7 +166,7 @@ const FRASES = [
   ['No me avises más', 'no_contacto'], ['No deseo recibir mensajes', 'no_contacto'], ['No vuelvas a escribirme', 'no_contacto'],
   ['Por favor no me contacten', 'no_contacto'], ['Ya compré, no me escribas', 'no_contacto'],
   ['Puedes llamar pero no escribir', 'canal_prohibido'], ['Por WhatsApp no', 'canal_prohibido'], ['Solo por llamada', 'canal_prohibido'],
-  ['No quiero promociones', 'negativo'], ['No quiero que me molesten', 'no_contacto'], ['Mejor yo te escribo', 'negativo'],
+  ['No quiero promociones', b.con2821 ? 'no_promociones' : 'negativo'] /* 2.8.2.1: clase propia (no es exclusión total) */, ['No quiero que me molesten', 'no_contacto'], ['Mejor yo te escribo', 'negativo'],
   ['Yo te aviso', 'negativo'], ['No hace falta que me escribas', 'negativo'], ['No, gracias por avisarme', 'negativo'],
   ['Me puedes escribir, pero hoy no', 'temporal'], ['Escríbeme mañana después de las tres', 'temporal'],
   ['No quiero que me contacten otra vez', 'no_contacto'], ['No quiero mensajes de ustedes', 'no_contacto'],
@@ -215,7 +227,8 @@ await prueba('K', ++k, 'E2E: cliente revoca DESPUÉS de una aprobación humana �
   await b.mensaje(A, c.chat, 'user', 'Retiro el permiso que te di', T - MIN);
   await detectar();
   const a = await fila('select revocada_en, revocada_motivo from luna_privada.aprobaciones_27 where oportunidad = $1 order by creado desc limit 1', [o.id]);
-  assert.ok(a.revocada_en); assert.match(a.revocada_motivo, /cliente_revocacion/);
+  // 2.8.2.1-A: el mensaje nuevo suspende la aprobación al ingresar (antes que el clasificador).
+  assert.ok(a.revocada_en); assert.match(a.revocada_motivo, b.con2821 ? /cliente_revocacion|mensaje_nuevo_cliente/ : /cliente_revocacion/);
   const prov = proveedorFalso(); await lote(prov);
   assert.equal(prov.envios, 0);
   const ev = await fila(`select count(*)::int n from luna_privada.revocaciones_28 where clase = 'revocacion'`);
@@ -228,7 +241,8 @@ await prueba('K', ++k, 'E2E: cliente revoca DESPUÉS de reservar → la reserva 
   assert.ok(r?.intento);
   await b.mensaje(A, c.chat, 'user', 'Por favor no me contacten', T - MIN);
   const p = await preparar(r.intento);
-  assert.equal(p.ok, false); assert.equal(p.motivo, 'pidio_no_contacto');
+  // 2.8.2.1-A: la reserva ya se canceló al ingresar el mensaje (antes de preparar).
+  assert.equal(p.ok, false); assert.equal(p.motivo, b.con2821 ? 'estado_cancelado' : 'pidio_no_contacto');
   const i = await fila('select estado from luna_privada.intentos_27 where id = $1', [r.intento]);
   assert.equal(i.estado, 'cancelado');
   return { preparar: p.motivo };
@@ -239,9 +253,11 @@ await prueba('K', ++k, 'E2E: la revocación detectada por el programador cancela
   await b.mensaje(A, c.chat, 'user', 'no me escrivan mas', T - MIN);
   await detectar();
   const i = await fila('select estado, cancelado_motivo from luna_privada.intentos_27 where id = $1', [r.intento]);
-  assert.equal(i.estado, 'cancelado'); assert.equal(i.cancelado_motivo, 'cliente_no_contacto');
+  // 2.8.2.1-A: la reserva se cancela al INGRESAR el mensaje (suspensión); la
+  // revocación posterior ya no encuentra reserva viva, pero sí revoca el consentimiento.
+  assert.equal(i.estado, 'cancelado'); assert.equal(i.cancelado_motivo, b.con2821 ? 'mensaje_nuevo_cliente' : 'cliente_no_contacto');
   const rv = await fila('select reservas, oportunidades, consentimientos from luna_privada.revocaciones_28');
-  assert.equal(rv.reservas, 1); assert.equal(rv.consentimientos, 1);
+  assert.equal(rv.reservas, b.con2821 ? 0 : 1); assert.equal(rv.consentimientos, 1);
   return rv;
 });
 await prueba('K', ++k, 'E2E: permite llamadas pero prohíbe WhatsApp → excluido por canal; consentimiento de WhatsApp revocado', async () => {
@@ -666,7 +682,8 @@ await prueba('C', ++cn, 'Cotización sin pieza conocida → pendiente de confirm
   const c = await b.caso(); await b.evaluar(); const o = await b.opp(c.ficha);
   const s1 = await caja.seleccionar(o.id);
   const r = await caja.vincular(s1.seleccion, await factura(A, [await producto()]));
-  assert.equal(r.clase, 'pendiente_confirmacion');
+  // 2.8.2.1-F: la clase ahora dice POR QUÉ queda pendiente (no se sabe qué ni cuánto se cotizó).
+  assert.equal(r.clase, b.con2821 ? 'cantidad_desconocida' : 'pendiente_confirmacion');
   assert.equal((await b.opp(c.ficha)).motivo, 'compra_pendiente_confirmacion');
 });
 await prueba('C', ++cn, 'Equivalente revisado por una persona (administrador) → cierra como comprado', async () => {

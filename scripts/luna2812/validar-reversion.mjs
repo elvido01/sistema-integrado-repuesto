@@ -14,7 +14,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { iniciarBanco, A, ADMIN_A, T, H } from '../luna27/banco.mjs';
 
-const b = await iniciarBanco();
+// Ensayo de la reversión PROPIA de la 2.8.1/2.8.2 (sin la 2.8.2.1 encima).
+const b = await iniciarBanco({ sin2821: true });
 const pasos = [];
 const paso = async (nombre, fn) => {
   const t0 = Date.now();

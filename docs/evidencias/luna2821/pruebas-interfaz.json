@@ -1,0 +1,108 @@
+{
+ "etapa": "2.8.2.1",
+ "generado": "2026-12-16T04:07:06.983Z",
+ "herramienta": "Chrome sin pantalla por protocolo DevTools + Vite (componentes reales, Supabase falso, datos ficticios)",
+ "nota": "Playwright no está instalado en el proyecto; se usó el equivalente disponible. Sin red, sin usuarios ni sesiones reales.",
+ "total": 10,
+ "aprobadas": 10,
+ "excepciones_js": [],
+ "resultados": [
+  {
+   "id": "H01",
+   "nombre": "Caja: sin permiso o bandera apagada → el botón de WhatsApp NO aparece y la venta sigue",
+   "ok": true,
+   "ms": 33306,
+   "detalle": null
+  },
+  {
+   "id": "H02",
+   "nombre": "Caja activa: aparece «Vincular cotización de WhatsApp» (opcional)",
+   "ok": true,
+   "ms": 1377,
+   "detalle": {
+    "captura": "capturas/caja-boton-escritorio.png"
+   }
+  },
+  {
+   "id": "H03",
+   "nombre": "Caja: la búsqueda muestra cantidades cotizadas, compradas y pendientes",
+   "ok": true,
+   "ms": 2443,
+   "detalle": {
+    "texto": "Cadena 428: cotizado 4 unidad · comprado 1 · pendiente 3\nCatalina 41T: cotizado 1 unidad · pendiente 1",
+    "captura": "capturas/caja-cantidades-escritorio.png"
+   }
+  },
+  {
+   "id": "H04",
+   "nombre": "Caja: sin permiso de seleccionar → resultado DESHABILITADO (la base además lo niega)",
+   "ok": true,
+   "ms": 869,
+   "detalle": null
+  },
+  {
+   "id": "H05",
+   "nombre": "Caja: un error de Luna NO interrumpe la venta (aviso y la pantalla sigue)",
+   "ok": true,
+   "ms": 946,
+   "detalle": null
+  },
+  {
+   "id": "H06",
+   "nombre": "Administrador: tarjeta con aprobación SUSPENDIDA explica el motivo en lenguaje claro",
+   "ok": true,
+   "ms": 1002,
+   "detalle": {
+    "texto": "El cliente volvió a escribir después de la aprobación. El seguimiento se suspendió para evitar un mensaje fuera de contexto y requiere una nueva aprobación. (envió audio)",
+    "captura": "capturas/panel-suspendida-escritorio.png"
+   }
+  },
+  {
+   "id": "H07",
+   "nombre": "Administrador: muestra la restricción por canal (WhatsApp bloqueado, correo preferido)",
+   "ok": true,
+   "ms": 854,
+   "detalle": null
+  },
+  {
+   "id": "H08",
+   "nombre": "Administrador: compra parcial con cantidades y pendientes",
+   "ok": true,
+   "ms": 957,
+   "detalle": {
+    "texto": "Compra parcial · Cadena 428: cotizado 4, comprado 1, pendiente 3 · Catalina 41T: cotizado 1, comprado 0, pendiente 1"
+   }
+  },
+  {
+   "id": "H09",
+   "nombre": "Administrador: «Aprobar» envía la huella de lo que la persona VIO (para detectar mensajes posteriores)",
+   "ok": true,
+   "ms": 8429,
+   "detalle": {
+    "p_datos": {
+     "entrada": "huella-vista-123"
+    }
+   }
+  },
+  {
+   "id": "H10",
+   "nombre": "Teléfono (375 px): caja y administrador sin desbordarse a lo ancho",
+   "ok": true,
+   "ms": 2007,
+   "detalle": {
+    "caja": {
+     "ancho": 375,
+     "ventana": 375
+    },
+    "panel": {
+     "ancho": 375,
+     "ventana": 375
+    },
+    "capturas": [
+     "capturas/caja-cantidades-movil.png",
+     "capturas/panel-suspendida-movil.png"
+    ]
+   }
+  }
+ ]
+}

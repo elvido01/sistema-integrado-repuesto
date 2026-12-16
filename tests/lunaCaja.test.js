@@ -1,6 +1,6 @@
 // Luna 2.8.2: el vínculo de caja nunca rompe ni repite la venta.
 import { describe, it, expect, vi } from 'vitest';
-import { cajaActiva, vincularDespuesDeGuardar, reintentarPendientes, vinculosPendientes } from '@/lib/lunaCaja';
+import { cajaActiva, estadoCaja, vincularDespuesDeGuardar, reintentarPendientes, vinculosPendientes } from '@/lib/lunaCaja';
 
 const almacen = () => {
   const m = new Map();
@@ -37,7 +37,7 @@ describe('lunaCaja', () => {
   });
   it('vínculo correcto: una sola llamada, solo a vincular (nunca toca la factura)', async () => {
     const s = cliente({ luna28_caja_vincular: { data: { clase: 'completa', repetido: false }, error: null } });
-    expect(await vincularDespuesDeGuardar(s, 'sel', 'fac', opts(almacen()))).toEqual({ ok: true, clase: 'completa', repetido: false });
+    expect(await vincularDespuesDeGuardar(s, 'sel', 'fac', opts(almacen()))).toMatchObject({ ok: true, clase: 'completa', repetido: false }); // 2.8.2.1: + cantidades
     expect(s.llamadas).toEqual(['luna28_caja_vincular']);
   });
   it('falla de red: NO lanza, registra el incidente y deja el reintento', async () => {
@@ -117,5 +117,34 @@ describe('lunaCaja', () => {
     const a = almacen();
     await encolar(a); await encolar(a);
     expect(vinculosPendientes(opts(a))).toBe(1);
+  });
+
+  // 2.8.2.1
+  it('estado: devuelve los permisos que da la base (solo para mostrar u ocultar botones)', async () => {
+    const s = cliente({ luna28_caja_estado: { data: { activa: true, permisos: { seleccionar: true, anular: false } }, error: null } });
+    expect(await estadoCaja(s)).toEqual({ activa: true, permisos: { seleccionar: true, anular: false }, motivo: null });
+  });
+  it('estado con error → inactiva y sin permisos (la venta sigue normal)', async () => {
+    expect(await estadoCaja(cliente({ luna28_caja_estado: { data: null, error: { message: 'red' } } }))).toEqual({ activa: false, permisos: {} });
+  });
+  it('compra parcial: devuelve la cantidad pendiente para avisar al cajero', async () => {
+    const s = cliente({ luna28_caja_vincular: { data: { clase: 'parcial', repetido: false, cantidad_pendiente: 3 }, error: null } });
+    expect(await vincularDespuesDeGuardar(s, 'sel', 'fac', opts(almacen()))).toMatchObject({ ok: true, clase: 'parcial', cantidadPendiente: 3 });
+  });
+  it('sin permiso (42501) → definitivo: no se reintenta ni se encola', async () => {
+    const a = almacen();
+    const s = cliente({ luna28_caja_vincular: { data: null, error: { message: 'Sin permiso de ventas', code: '42501' } } });
+    const r = await vincularDespuesDeGuardar(s, 'sel', 'fac', opts(a));
+    expect(r).toMatchObject({ ok: false, definitivo: true });
+    expect(vinculosPendientes({ empresa: 'E1', almacen: a })).toBe(0);
+  });
+  it('la cola es por usuario: otro cajero en la misma PC no reintenta ni descarta el vínculo ajeno', async () => {
+    const a = almacen();
+    await vincularDespuesDeGuardar(cliente({ luna28_caja_vincular: RED }), 'sel', 'fac', { empresa: 'E1', usuario: 'U1', almacen: a });
+    expect(vinculosPendientes({ empresa: 'E1', usuario: 'U1', almacen: a })).toBe(1);
+    const otro = cliente({ luna28_caja_vincular: { data: null, error: { message: 'Solo quien hizo la selección', code: '42501' } } });
+    expect((await reintentarPendientes(otro, { empresa: 'E1', usuario: 'U2', almacen: a })).hechos).toBe(0);
+    expect(otro.rpc).not.toHaveBeenCalled();
+    expect(vinculosPendientes({ empresa: 'E1', usuario: 'U1', almacen: a })).toBe(1);
   });
 });

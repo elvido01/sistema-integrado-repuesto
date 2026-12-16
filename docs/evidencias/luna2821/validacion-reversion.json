@@ -1,0 +1,75 @@
+{
+ "etapa": "2.8.2.1",
+ "generado": "2026-12-16T04:20:34.306Z",
+ "entorno": "PostgreSQL 17 aislado (banco de pruebas)",
+ "procedimiento": [
+  "sql/luna_seguimiento_2821_revertir.sql",
+  "sql/luna_seguimiento_2812.sql",
+  "publicar la Edge Function luna-seguimiento del commit 82c8c0cf8 (sin ella la función nueva no transmite: seguro)"
+ ],
+ "total": 7,
+ "aprobados": 7,
+ "pasos": [
+  {
+   "nombre": "Datos de 2.8.2.1 en uso (todas las formas nuevas)",
+   "ok": true,
+   "ms": 5287,
+   "detalle": {
+    "suspensiones": 1,
+    "preferencias": 2,
+    "consentimiento_correo": 1,
+    "clase_caja": "cantidad_desconocida",
+    "funciones_2821": 17,
+    "disparadores_2821": 3
+   }
+  },
+  {
+   "nombre": "Reversión: 2821_revertir + volver a correr 2812",
+   "ok": true,
+   "ms": 106,
+   "detalle": null
+  },
+  {
+   "nombre": "Quedó la 2.8.1/2.8.2: sin funciones ni disparadores 2.8.2.1; bandera apagada",
+   "ok": true,
+   "ms": 15,
+   "detalle": {
+    "funciones_2821": 0,
+    "disparadores_2821": 0
+   }
+  },
+  {
+   "nombre": "Evidencia conservada (suspensiones, preferencias) y consentimiento por correo RESPALDADO",
+   "ok": true,
+   "ms": 10,
+   "detalle": {
+    "suspensiones": 1,
+    "preferencias": 2,
+    "respaldo_correo": 1
+   }
+  },
+  {
+   "nombre": "Facturas intactas",
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "nombre": "La 2.8.1/2.8.2 funciona: evaluación, reserva y preparación",
+   "ok": true,
+   "ms": 511,
+   "detalle": {
+    "reserva": true,
+    "preparar": true
+   }
+  },
+  {
+   "nombre": "Reinstalar la 2.8.2.1 encima dos veces (idempotente) y la suspensión vuelve a funcionar",
+   "ok": true,
+   "ms": 2692,
+   "detalle": {
+    "funciones_2821": 17
+   }
+  }
+ ]
+}

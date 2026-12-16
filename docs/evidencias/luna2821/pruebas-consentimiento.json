@@ -1,0 +1,467 @@
+{
+ "etapa": "2.8.2.1",
+ "generado": "2026-12-16T04:18:52.464Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "B"
+ ],
+ "total": 42,
+ "aprobadas": 42,
+ "resultados": [
+  {
+   "grupo": "B",
+   "id": 1,
+   "nombre": "«No tienes permiso para escribirme.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 18,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 2,
+   "nombre": "«Evita escribirme de nuevo.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 9,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 3,
+   "nombre": "«Escríbeme por correo, no por aquí.» → canal_prohibido (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 119,
+   "detalle": {
+    "clase": "canal_prohibido"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 4,
+   "nombre": "«No quiero que me llames ni que me escribas.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 14,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 5,
+   "nombre": "«No te autorizo a escribirme.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 13,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 6,
+   "nombre": "«Nunca te di permiso para contactarme.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 8,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 7,
+   "nombre": "«Te prohíbo escribirme.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 7,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 8,
+   "nombre": "«Abstente de enviarme mensajes.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 8,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 9,
+   "nombre": "«Deja de mandarme cosas.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 10,
+   "nombre": "«No deseo recibir información.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 7,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 11,
+   "nombre": "«No me interesa recibir mensajes.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 7,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 12,
+   "nombre": "«No vuelvas a escribirme.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 5,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 13,
+   "nombre": "«No sigas con eso.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 169,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 14,
+   "nombre": "«No quiero saber nada más.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 15,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 15,
+   "nombre": "«No me estés escribiendo.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 5,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 16,
+   "nombre": "«No me escribas de nuevo.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 9,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 17,
+   "nombre": "«Ya resolví, gracias.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 187,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 18,
+   "nombre": "«Ya lo compré.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 158,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 19,
+   "nombre": "«Ya conseguí la pieza.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 227,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 20,
+   "nombre": "«Yo te aviso.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 181,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 21,
+   "nombre": "«Déjame tranquilo.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 14,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 22,
+   "nombre": "«No me molestes.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 23,
+   "nombre": "«Bórrame de tu lista.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 24,
+   "nombre": "«Quita mi número.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 25,
+   "nombre": "«No tengo interés.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 155,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 26,
+   "nombre": "«Gracias, pero paso.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 180,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 27,
+   "nombre": "«No estoy interesado.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 198,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 28,
+   "nombre": "«No voy a comprar.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 174,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 29,
+   "nombre": "«Ya no necesito eso.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 179,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 30,
+   "nombre": "«No hace falta que me avises.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 197,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 31,
+   "nombre": "«No hace falta que me escribas.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 175,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 32,
+   "nombre": "«No quiero recibir promociones.» → no_promociones (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 182,
+   "detalle": {
+    "clase": "no_promociones"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 33,
+   "nombre": "«Por favor no me contacten.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 11,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 34,
+   "nombre": "«Prefiero que no me manden nada.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 35,
+   "nombre": "«No vuelvan a llamar ni escribir.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 8,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 36,
+   "nombre": "Faltas, abreviaturas y sin puntuación («nunk m escriban», «no m escrivas ma», «kiero q me dejen tranquilo») → exclusión",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 15,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 37,
+   "nombre": "Contradictorio («escríbeme, bueno no sé») y «sí pero mejor no» → nunca consentimiento",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 75,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 38,
+   "nombre": "Exclusión GENERAL afecta TODAS las oportunidades aplicables de la empresa (otros chats del mismo teléfono)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1398,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 39,
+   "nombre": "Negativa sobre UNA pieza («ya lo compré») no es exclusión permanente: el permiso GENERAL sigue",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 654,
+   "detalle": {
+    "estado": "descartado"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 40,
+   "nombre": "«No quiero recibir promociones» revoca solo el permiso de PROMOCIONES; descarta esta oportunidad",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 578,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 41,
+   "nombre": "Respuesta AMBIGUA («Gracias») → bloquea el seguimiento automático",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 715,
+   "detalle": {
+    "motivo": "negociando"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 42,
+   "nombre": "La revocación tiene efecto inmediato con evidencia (revocaciones_28)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 642,
+   "detalle": null
+  }
+ ]
+}

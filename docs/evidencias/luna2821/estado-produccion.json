@@ -1,0 +1,160 @@
+{
+  "generado": "2026-12-16T04:35:13.082Z",
+  "metodo": "API de administración, BEGIN READ ONLY … ROLLBACK; secretos: solo nombres; destinatario: solo huella",
+  "checks": {
+    "modo_simulacion": true,
+    "envio_real_autorizado_false": true,
+    "consentimiento_auto_false": true,
+    "horas_espera_18": true,
+    "secreto_LUNA_27_ENVIO_REAL_ausente": true,
+    "ninguna_empresa_fuera_de_simulacion": true,
+    "caja_apagada_en_todas": true,
+    "disparador_de_la_bandera": true,
+    "solo_plantillas_sistema": true,
+    "cuatro_plantillas_sistema": true,
+    "cero_envios": true,
+    "auditoria_mismo_horario": true,
+    "auditoria_mismo_destinatario": true,
+    "auditoria_genera_sin_error": true,
+    "agente_normal_intacto": true,
+    "anon_no_ejecuta_caja": true,
+    "migracion_2821_registrada": true,
+    "disparadores_2821_instalados": true,
+    "envio_solo_para_el_servidor": true,
+    "sin_aprobaciones_vivas": true,
+    "sin_errores_tecnicos_de_luna_24h": true
+  },
+  "veredicto": "SIMULACIÓN 2.8.2.1: llaves apagadas, caja apagada, cero envíos, auditoría y agente normal sin cambios",
+  "config_morla": {
+    "modo": "simulacion",
+    "envio_real_autorizado": false,
+    "consentimiento_auto": false,
+    "horas_espera": 18,
+    "solo_plantillas_sistema": true,
+    "limite_diario": 20,
+    "version": 1,
+    "deteccion_desde": "2026-12-15T23:42:30.41892+00:00",
+    "revocacion_desde": "2026-12-16T04:35:00.3236+00:00"
+  },
+  "empresas_fuera_de_simulacion": 0,
+  "empresas_con_caja_activa": 0,
+  "disparador_bandera": 1,
+  "plantillas_sistema": [
+    {
+      "id": "P1",
+      "estado": "aprobada",
+      "version": 1
+    },
+    {
+      "id": "P2",
+      "estado": "aprobada",
+      "version": 1
+    },
+    {
+      "id": "P3",
+      "estado": "aprobada",
+      "version": 1
+    },
+    {
+      "id": "P4",
+      "estado": "aprobada",
+      "version": 1
+    }
+  ],
+  "plantillas_empresa_aprobadas": 0,
+  "intentos_por_estado": {},
+  "mensajes_de_seguimiento_en_chats": 0,
+  "consentimientos": 0,
+  "revocaciones_detectadas": 1,
+  "solicitudes_permiso": {},
+  "vinculos_caja": 0,
+  "oportunidades_por_estado": {
+    "vencido": 9,
+    "descartado": 3
+  },
+  "oportunidades_por_clase": {
+    "sin_clase": 12
+  },
+  "programadores": {
+    "luna-27-enviar": {
+      "activo": true,
+      "cmd_md5": "e9ef66ab5c3c7c4d8cfc405a8accd0b8",
+      "horario": "*/5 13-22 * * *"
+    },
+    "luna-27-evaluar": {
+      "activo": true,
+      "cmd_md5": "bbfcba94694c51cc29c0ce3349b3f547",
+      "horario": "*/15 12-23 * * *"
+    },
+    "luna-277-detectar": {
+      "activo": true,
+      "cmd_md5": "cc8c3d6482913f377b0e6d03449169e1",
+      "horario": "*/5 * * * *"
+    },
+    "luna-morla-auditoria-diaria": {
+      "activo": true,
+      "cmd_md5": "8efb8b096f45068a17306404f3aa4d4f",
+      "horario": "59 11 * * *"
+    }
+  },
+  "ultimas_corridas": [
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T04:35:00.169313+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T04:30:00.318042+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T04:25:00.26926+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T04:20:00.239028+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T04:15:00.412663+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T04:10:00.323768+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T04:05:00.461129+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T04:00:00.325048+00:00"
+    }
+  ],
+  "modo_agente_normal": "luna",
+  "ultimo_modelo_agente": "gpt-6-luna",
+  "funciones_28": 19,
+  "luna28_ejecutables_por_anon": [],
+  "migracion_registrada": true,
+  "migracion_2821_registrada": true,
+  "disparadores_2821": 3,
+  "funciones_2821": 17,
+  "envio_ejecutable_por_usuarios": [],
+  "aprobaciones_vivas": 0,
+  "suspensiones": 0,
+  "preferencias_canal": 0,
+  "errores_tecnicos_24h": 0,
+  "destinatario_sin_cambios": true,
+  "auditoria_diaria_en_solo_lectura": {
+    "largo": 1627,
+    "muestra_error": false
+  }
+}

@@ -6,7 +6,7 @@
 //   npm install --prefix node_modules/bench/pg27 --ignore-scripts --no-save \
 //     @embedded-postgres/windows-x64@17.12.0-beta.19 pg@8
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdtempSync, unlinkSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, unlinkSync, rmSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import pg from '../../node_modules/bench/pg27/node_modules/pg/lib/index.js';
@@ -24,6 +24,8 @@ export const iso = (ms) => new Date(ms).toISOString();
 const ESQUEMA = `
 create role anon; create role authenticated; create role service_role;
 create schema auth;
+-- 2.8.2.1: usuarios de Auth (bloqueado / eliminado = sin acceso).
+create table auth.users(id uuid primary key, banned_until timestamptz, deleted_at timestamptz);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claims', true)::jsonb->>'sub','')::uuid $$;
 create schema cron; create table cron.llamadas(nombre text, horario text, comando text);
@@ -43,8 +45,10 @@ create table t_excluidas(chat uuid primary key);
 create table tenants(id uuid primary key, nombre text);
 create table profiles(id uuid primary key, tenant_id uuid, role text);
 create table usuarios_empresas(id uuid default gen_random_uuid(), user_id uuid, tenant_id uuid, rol text);
+-- Empresa activa: la del perfil, o la elegida con el selector (claim «tenant» de la prueba).
 create function get_user_tenant() returns uuid language sql stable security definer as
-  $$ select tenant_id from public.profiles where id = auth.uid() $$;
+  $$ select coalesce(nullif(current_setting('request.jwt.claims', true)::jsonb->>'tenant', '')::uuid,
+                   (select tenant_id from public.profiles where id = auth.uid())) $$;
 create table config_empresa(tenant_id uuid primary key, feat_seguimiento_auto boolean, crm_agente_modo text, nombre text);
 create schema vault; create table vault.decrypted_secrets(name text, decrypted_secret text);
 create table correos_pendientes(id bigserial primary key, empresa_id uuid, para text, tipo text, asunto text, html text);
@@ -67,7 +71,10 @@ create table solicitudes_clientes(id uuid default gen_random_uuid(), tenant_id u
 create table crm_seguimiento(id uuid primary key default gen_random_uuid(), tenant_id uuid, conversation_id uuid,
   cliente_id uuid, cliente_nombre text, telefono text, producto_id uuid, estado text, prioridad text, proxima_accion text,
   factura_id uuid, solicitud_id uuid, creado_por text, creado_en timestamptz, actualizado_en timestamptz);
-create table productos(id uuid primary key default gen_random_uuid(), tenant_id uuid, descripcion text, codigo text);
+create table productos(id uuid primary key default gen_random_uuid(), tenant_id uuid, descripcion text, codigo text, medida text);
+-- 2.8.2.1: permisos por módulo (misma forma que producción).
+create table user_module_permissions(id bigserial primary key, user_id uuid, module_key text,
+  can_view boolean default true, can_edit boolean default false);
 create function get_stock_actual(producto_uuid uuid) returns numeric language sql stable as
   $$ select coalesce((select n from public.t_stock where producto = producto_uuid), 5) $$;
 create table facturas(id uuid primary key default gen_random_uuid(), tenant_id uuid, cliente_id uuid, fecha timestamptz,
@@ -82,7 +89,8 @@ create table pedidos(id uuid default gen_random_uuid(), tenant_id uuid, cliente_
   created_at timestamptz default now(), updated_at timestamptz default now());
 create table cotizaciones(id uuid primary key default gen_random_uuid(), tenant_id uuid, cliente_id uuid, estado text,
   created_at timestamptz default now());
-create table cotizaciones_detalle(id uuid default gen_random_uuid(), cotizacion_id uuid, tenant_id uuid, producto_id uuid);
+create table cotizaciones_detalle(id uuid default gen_random_uuid(), cotizacion_id uuid, tenant_id uuid, producto_id uuid,
+  cantidad numeric, unidad text);
 create table crm_agente_acciones(id uuid default gen_random_uuid(), tenant_id uuid, conversation_id uuid, decision text,
   intencion text, motivo text, pregunta text, modelo text,
   enviado_message_id uuid, herramientas jsonb, created_at timestamptz default now());
@@ -114,7 +122,7 @@ insert into crm_ia_config values ('${A}','luna'), ('${B}','luna');
 insert into zernio_cuentas values ('cuenta-a','${A}','whatsapp',true), ('cuenta-b','${B}','whatsapp',true);
 `;
 
-export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false } = {}) {
+export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false } = {}) {
   const root = resolve('node_modules/bench/pg27');
   const dir = mkdtempSync(root + '/test-');
   const port = 49000 + Math.floor(Math.random() * 10000);
@@ -150,11 +158,15 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   const m277 = sin277 ? null : readFileSync('sql/luna_seguimiento_277.sql', 'utf8');
   // 2.8.1/2.8.2 encima de la 2.7.7, igual que en producción.
   const m2812 = sin277 || sin2812 ? null : readFileSync('sql/luna_seguimiento_2812.sql', 'utf8');
+  // 2.8.2.1 encima de la 2.8.1/2.8.2 (si el archivo existe), igual que en producción.
+  const m2821 = !m2812 || sin2821 || !existsSync('sql/luna_seguimiento_2821.sql') ? null
+    : readFileSync('sql/luna_seguimiento_2821.sql', 'utf8');
   const instalar = async () => {
     await q(migracion);
     await q(cron);
     if (m277) await q(m277);
     if (m2812) await q(m2812);
+    if (m2821) await q(m2821);
     // El reloj de la base pasa a ser el de la prueba.
     await q(`create or replace function luna_privada.ahora() returns timestamptz language sql volatile
              set search_path = '' as $$ select ahora from public.t_reloj $$`);
@@ -163,7 +175,7 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   await q('insert into t_reloj values ($1)', [iso(T)]);
 
   const banco = {
-    q, pool, instalar, con277: !!m277, con2812: !!m2812, erroresPool,
+    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, erroresPool,
     /** Reinicio real de PostgreSQL (prueba de caída temporal de la base). */
     reiniciar: () => run('pg_ctl', '-m', 'fast', '-w', 'restart'),
     async cerrar() {
@@ -186,6 +198,9 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
         await q('update config_empresa set feat_luna_vinculacion_caja = false');
         await q('update luna_privada.config_27 set revocacion_desde = null, solo_plantillas_sistema = true');
       }
+      if (m2821) await q('truncate luna_privada.suspensiones_2821, luna_privada.preferencias_canal_2821');
+      await q('truncate user_module_permissions');
+      await q('delete from auth.users');
       await q(`delete from luna_privada.config_27 where empresa <> '${A}'`);
       await q(`update luna_privada.config_27 set modo = 'simulacion', horas_espera = 18, hora_inicio = 9, hora_fin = 18,
                dias = '{1,2,3,4,5,6}', dias_entre_cliente = 7, limite_diario = 20, plantilla_general = null,
@@ -296,11 +311,13 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
       return (await q(sql, [llave, ...nombres.map((k) => (args[k] !== null && typeof args[k] === 'object') ? JSON.stringify(args[k]) : args[k])])).rows[0].r;
     },
     /** Llama una función como un usuario autenticado de la app. */
-    async comoUsuario(usuario, sql, args = []) {
+    async comoUsuario(usuario, sql, args = [], { tenant } = {}) {
       const c = await pool.connect();
       try {
+        // Todo usuario de prueba existe en Auth (activo) salvo que la prueba lo bloquee.
+        if (usuario) await c.query('insert into auth.users(id) values ($1) on conflict do nothing', [usuario]);
         await c.query('begin');
-        await c.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: usuario, role: 'authenticated' })]);
+        await c.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: usuario, role: 'authenticated', ...(tenant ? { tenant } : {}) })]);
         await c.query('set local role authenticated');
         const r = await c.query(sql, args);
         await c.query('commit');

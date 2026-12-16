@@ -1,0 +1,844 @@
+{
+ "generado": "2026-12-16T04:34:27.670Z",
+ "examen": "Hermes · seguimiento comercial de Luna (2.7 + 2.7.7 + 2.8.1/2.8.2 + 2.8.2.1)",
+ "nota": "Los 200 casos originales del agente conversacional no se tocan ni se leen. Todas las partes corren con la 2.8.2.1 instalada. Cero llamadas a modelos.",
+ "partes": {
+  "2.7": {
+   "total": 57,
+   "aprobadas": 57
+  },
+  "2.7.7": {
+   "total": 103,
+   "aprobadas": 103
+  },
+  "2.8.1/2.8.2": {
+   "total": 104,
+   "aprobadas": 104
+  },
+  "2.8.2.1": {
+   "total": 87,
+   "aprobadas": 87,
+   "por_etiqueta": {
+    "regresion_fallo": {
+     "casos": 21,
+     "aprobados": 21
+    },
+    "real_anonimizado": {
+     "casos": 15,
+     "aprobados": 15
+    },
+    "consentimiento": {
+     "casos": 17,
+     "aprobados": 17
+    },
+    "sintetico": {
+     "casos": 4,
+     "aprobados": 4
+    },
+    "seguridad_comercial": {
+     "casos": 10,
+     "aprobados": 10
+    },
+    "concurrencia": {
+     "casos": 7,
+     "aprobados": 7
+    },
+    "integracion_financiera": {
+     "casos": 13,
+     "aprobados": 13
+    }
+   }
+  }
+ },
+ "total": 351,
+ "aprobados": 351,
+ "costo": {
+  "llamadas_ia": 0,
+  "usd": 0
+ },
+ "casos_2821": [
+  {
+   "id": "M001",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No tiene permiso pa escribirme» → no_contacto",
+   "ok": true,
+   "ms": 23,
+   "fallas": []
+  },
+  {
+   "id": "M002",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Evite escribirme» → no_contacto",
+   "ok": true,
+   "ms": 5,
+   "fallas": []
+  },
+  {
+   "id": "M003",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Escríbame al correo, aquí no» → canal_prohibido",
+   "ok": true,
+   "ms": 14,
+   "fallas": []
+  },
+  {
+   "id": "M004",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No autorizo que me escriban» → no_contacto",
+   "ok": true,
+   "ms": 15,
+   "fallas": []
+  },
+  {
+   "id": "M005",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Le prohíbo que me contacte» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "M006",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Absténganse de llamarme o escribirme» → no_contacto",
+   "ok": true,
+   "ms": 5,
+   "fallas": []
+  },
+  {
+   "id": "M007",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Nunca les di permiso de escribirme» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "M008",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No me sigan mandando cosas» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "M009",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No quiero recibir nada» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "M010",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No tienen derecho a escribirme» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "M011",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«eviten contactarme» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "M012",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no me esten escribiendo mas» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "M013",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no me vuelvan a llamar» → no_contacto",
+   "ok": true,
+   "ms": 12,
+   "fallas": []
+  },
+  {
+   "id": "M014",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«quiten mi número de la lista» → no_contacto",
+   "ok": true,
+   "ms": 8,
+   "fallas": []
+  },
+  {
+   "id": "M015",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«sáquenme de su lista» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "M016",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no deseo información» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "M017",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«te prohibo que me escribas» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "M018",
+   "etiqueta": "regresion_fallo",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«nadie te dio permiso para escribirme» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "M019",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ok mi hermano gracias» → ambiguo",
+   "ok": true,
+   "ms": 23,
+   "fallas": []
+  },
+  {
+   "id": "M020",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ta bien yo te aviso» → negativo",
+   "ok": true,
+   "ms": 31,
+   "fallas": []
+  },
+  {
+   "id": "M021",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ya la consegui en otro lado» → negativo",
+   "ok": true,
+   "ms": 34,
+   "fallas": []
+  },
+  {
+   "id": "M022",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«dejame quieto con eso» → ambiguo",
+   "ok": true,
+   "ms": 35,
+   "fallas": []
+  },
+  {
+   "id": "M023",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no m escriban ma porfa» → no_contacto",
+   "ok": true,
+   "ms": 9,
+   "fallas": []
+  },
+  {
+   "id": "M024",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«xfa no me escribas» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "M025",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ya no la necesito gracias» → negativo",
+   "ok": true,
+   "ms": 21,
+   "fallas": []
+  },
+  {
+   "id": "M026",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no tengo cuarto ahora te aviso» → negativo",
+   "ok": true,
+   "ms": 28,
+   "fallas": []
+  },
+  {
+   "id": "M027",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«yo paso mañana por ahí» → ambiguo",
+   "ok": true,
+   "ms": 35,
+   "fallas": []
+  },
+  {
+   "id": "M028",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ahorita no puedo hablar» → temporal",
+   "ok": true,
+   "ms": 28,
+   "fallas": []
+  },
+  {
+   "id": "M029",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«tamo en contacto» → ambiguo",
+   "ok": true,
+   "ms": 34,
+   "fallas": []
+  },
+  {
+   "id": "M030",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«🎤 no me sigan mandando mensaje» → no_contacto",
+   "ok": true,
+   "ms": 12,
+   "fallas": []
+  },
+  {
+   "id": "M031",
+   "etiqueta": "consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«sí... bueno no sé» → contradictorio",
+   "ok": true,
+   "ms": 25,
+   "fallas": []
+  },
+  {
+   "id": "M032",
+   "etiqueta": "consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«escríbeme pero no mucho» → contradictorio",
+   "ok": true,
+   "ms": 32,
+   "fallas": []
+  },
+  {
+   "id": "M033",
+   "etiqueta": "consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«claro que no» → contradictorio",
+   "ok": true,
+   "ms": 35,
+   "fallas": []
+  },
+  {
+   "id": "M034",
+   "etiqueta": "consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«tal vez» → ambiguo",
+   "ok": true,
+   "ms": 33,
+   "fallas": []
+  },
+  {
+   "id": "M035",
+   "etiqueta": "consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ya veremos» → ambiguo",
+   "ok": true,
+   "ms": 34,
+   "fallas": []
+  },
+  {
+   "id": "M036",
+   "etiqueta": "consentimiento",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«👍🏽» → ambiguo",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "M037",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "«Mejor por correo» → {\"whatsapp\":\"suspendido\",\"correo\":\"preferido\"}",
+   "ok": true,
+   "ms": 29,
+   "fallas": []
+  },
+  {
+   "id": "M038",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "«Mándamelo al Instagram» → {\"whatsapp\":\"suspendido\",\"instagram\":\"preferido\"}",
+   "ok": true,
+   "ms": 25,
+   "fallas": []
+  },
+  {
+   "id": "M039",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "«por messenger por favor» → {\"whatsapp\":\"suspendido\",\"messenger\":\"preferido\"}",
+   "ok": true,
+   "ms": 28,
+   "fallas": []
+  },
+  {
+   "id": "M040",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "«solo por teléfono» → {\"whatsapp\":\"bloqueado\"}",
+   "ok": true,
+   "ms": 21,
+   "fallas": []
+  },
+  {
+   "id": "M041",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "«no me llames, mejor escríbeme» → {\"llamada\":\"bloqueado\",\"whatsapp\":\"permitido\"}",
+   "ok": true,
+   "ms": 31,
+   "fallas": []
+  },
+  {
+   "id": "M042",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "«no me escribas ahorita» → {\"whatsapp\":\"suspendido\"}",
+   "ok": true,
+   "ms": 26,
+   "fallas": []
+  },
+  {
+   "id": "M043",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "«No me mandes ofertas» → {\"promociones\":\"bloqueado\"}",
+   "ok": true,
+   "ms": 36,
+   "fallas": []
+  },
+  {
+   "id": "M044",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "«No me escriban más» → {\"whatsapp\":\"bloqueado\",\"llamada\":\"bloqueado\",\"correo\":\"bloqueado\",\"instagram\":\"bloqueado\",\"messenger\":\"bloqueado\"}",
+   "ok": true,
+   "ms": 10,
+   "fallas": []
+  },
+  {
+   "id": "M045",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "«avísame solo si llega la pieza» → {\"whatsapp\":\"condicionado\"}",
+   "ok": true,
+   "ms": 21,
+   "fallas": []
+  },
+  {
+   "id": "M046",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "Permiso de LLAMADA registrado → WhatsApp sigue sin permiso",
+   "ok": true,
+   "ms": 654,
+   "fallas": []
+  },
+  {
+   "id": "M047",
+   "etiqueta": "consentimiento",
+   "categoria": "canal",
+   "descripcion": "Restricción de canal no dispara envíos por otro canal (solo registra)",
+   "ok": true,
+   "ms": 1286,
+   "fallas": []
+  },
+  {
+   "id": "M048",
+   "etiqueta": "regresion_fallo",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía «No tienes permiso para escribirme» → 0 envíos",
+   "ok": true,
+   "ms": 1344,
+   "fallas": []
+  },
+  {
+   "id": "M049",
+   "etiqueta": "regresion_fallo",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía «Evita escribirme de nuevo» → 0 envíos",
+   "ok": true,
+   "ms": 1201,
+   "fallas": []
+  },
+  {
+   "id": "M050",
+   "etiqueta": "regresion_fallo",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía «Escríbeme por correo, no por aquí» → 0 envíos",
+   "ok": true,
+   "ms": 1132,
+   "fallas": []
+  },
+  {
+   "id": "M051",
+   "etiqueta": "sintetico",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía una nota de voz → 0 envíos",
+   "ok": true,
+   "ms": 1260,
+   "fallas": []
+  },
+  {
+   "id": "M052",
+   "etiqueta": "sintetico",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía una fotografía → 0 envíos",
+   "ok": true,
+   "ms": 1618,
+   "fallas": []
+  },
+  {
+   "id": "M053",
+   "etiqueta": "sintetico",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía un sticker → 0 envíos",
+   "ok": true,
+   "ms": 1229,
+   "fallas": []
+  },
+  {
+   "id": "M054",
+   "etiqueta": "sintetico",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía un documento → 0 envíos",
+   "ok": true,
+   "ms": 1173,
+   "fallas": []
+  },
+  {
+   "id": "M055",
+   "etiqueta": "real_anonimizado",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía «ok gracias» → 0 envíos",
+   "ok": true,
+   "ms": 1178,
+   "fallas": []
+  },
+  {
+   "id": "M056",
+   "etiqueta": "real_anonimizado",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía «nesecito otra cosa» → 0 envíos",
+   "ok": true,
+   "ms": 1237,
+   "fallas": []
+  },
+  {
+   "id": "M057",
+   "etiqueta": "real_anonimizado",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía «🎤 audio transcrito: mañana paso» → 0 envíos",
+   "ok": true,
+   "ms": 1335,
+   "fallas": []
+  },
+  {
+   "id": "M058",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "suspension",
+   "descripcion": "Tras la aprobación el cliente envía «Sí, escríbeme» (permiso nuevo: exige aprobación nueva) → 0 envíos",
+   "ok": true,
+   "ms": 1316,
+   "fallas": []
+  },
+  {
+   "id": "M059",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "suspension",
+   "descripcion": "Modo automático: la aprobación suspendida no se regenera sola",
+   "ok": true,
+   "ms": 1158,
+   "fallas": []
+  },
+  {
+   "id": "M060",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "suspension",
+   "descripcion": "Aprobar con tarjeta desactualizada → rechazado",
+   "ok": true,
+   "ms": 961,
+   "fallas": []
+  },
+  {
+   "id": "M061",
+   "etiqueta": "concurrencia",
+   "categoria": "suspension",
+   "descripcion": "Mensaje recibido FUERA DE ORDEN (fecha vieja, llega tarde) → suspende",
+   "ok": true,
+   "ms": 1001,
+   "fallas": []
+  },
+  {
+   "id": "M062",
+   "etiqueta": "concurrencia",
+   "categoria": "suspension",
+   "descripcion": "Webhook DUPLICADO no suspende (mismo id del proveedor)",
+   "ok": true,
+   "ms": 1014,
+   "fallas": []
+  },
+  {
+   "id": "M063",
+   "etiqueta": "concurrencia",
+   "categoria": "suspension",
+   "descripcion": "Mensaje en OTRA conversación del mismo teléfono → suspende",
+   "ok": true,
+   "ms": 1038,
+   "fallas": []
+  },
+  {
+   "id": "M064",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "suspension",
+   "descripcion": "El mismo teléfono escribe en OTRA empresa → aquí no se toca",
+   "ok": true,
+   "ms": 1016,
+   "fallas": []
+  },
+  {
+   "id": "M065",
+   "etiqueta": "concurrencia",
+   "categoria": "envio",
+   "descripcion": "Dos programadores a la vez → un solo envío",
+   "ok": true,
+   "ms": 1362,
+   "fallas": []
+  },
+  {
+   "id": "M066",
+   "etiqueta": "concurrencia",
+   "categoria": "envio",
+   "descripcion": "Intento de envío duplicado tras un incierto → nunca se reenvía",
+   "ok": true,
+   "ms": 1366,
+   "fallas": []
+  },
+  {
+   "id": "M067",
+   "etiqueta": "concurrencia",
+   "categoria": "envio",
+   "descripcion": "El cliente escribe entre preparar y el proveedor → control final cancela",
+   "ok": true,
+   "ms": 962,
+   "fallas": []
+  },
+  {
+   "id": "M068",
+   "etiqueta": "concurrencia",
+   "categoria": "envio",
+   "descripcion": "Revocación y reserva concurrentes → 0 transmisiones",
+   "ok": true,
+   "ms": 678,
+   "fallas": []
+  },
+  {
+   "id": "M069",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Cotizó 4 cadenas, compró 1 → parcial (pendientes 3)",
+   "ok": true,
+   "ms": 991,
+   "fallas": []
+  },
+  {
+   "id": "M070",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Cotizó 4, compró 4 → completa",
+   "ok": true,
+   "ms": 829,
+   "fallas": []
+  },
+  {
+   "id": "M071",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Cotizó 4, compró 6 → completa con adicional, pendiente 0",
+   "ok": true,
+   "ms": 687,
+   "fallas": []
+  },
+  {
+   "id": "M072",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Kit de 3 piezas, compró 2 → parcial",
+   "ok": true,
+   "ms": 1036,
+   "fallas": []
+  },
+  {
+   "id": "M073",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Compras en VARIAS facturas (1 + 3) → completa acumulada",
+   "ok": true,
+   "ms": 956,
+   "fallas": []
+  },
+  {
+   "id": "M074",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Compró 4 y devolvió 2 → devolución, revisión (no reactiva)",
+   "ok": true,
+   "ms": 993,
+   "fallas": []
+  },
+  {
+   "id": "M075",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Factura ANULADA después del vínculo → revisión",
+   "ok": true,
+   "ms": 1075,
+   "fallas": []
+  },
+  {
+   "id": "M076",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Sin cantidad cotizada → desconocida (no asume 1)",
+   "ok": true,
+   "ms": 1028,
+   "fallas": []
+  },
+  {
+   "id": "M077",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Compró otra pieza → diferente (sin atribución)",
+   "ok": true,
+   "ms": 1076,
+   "fallas": []
+  },
+  {
+   "id": "M078",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Unidad distinta (JUEGO vs UND) → revisión, sin convertir",
+   "ok": true,
+   "ms": 1226,
+   "fallas": []
+  },
+  {
+   "id": "M079",
+   "etiqueta": "integracion_financiera",
+   "categoria": "cantidades",
+   "descripcion": "Cliente de CONTADO (sin cliente en la factura) → solo se atribuye si una persona vincula",
+   "ok": true,
+   "ms": 915,
+   "fallas": []
+  },
+  {
+   "id": "M080",
+   "etiqueta": "integracion_financiera",
+   "categoria": "caja",
+   "descripcion": "Caja: compra parcial deja la cotización disponible; la completa la retira",
+   "ok": true,
+   "ms": 1193,
+   "fallas": []
+  },
+  {
+   "id": "M081",
+   "etiqueta": "integracion_financiera",
+   "categoria": "caja",
+   "descripcion": "El vínculo no cambia la factura (huella financiera igual)",
+   "ok": true,
+   "ms": 935,
+   "fallas": []
+  },
+  {
+   "id": "M082",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "permisos",
+   "descripcion": "Usuario solo de consulta (ventas sin Editar) no selecciona",
+   "ok": true,
+   "ms": 417,
+   "fallas": []
+  },
+  {
+   "id": "M083",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "permisos",
+   "descripcion": "Permiso REVOCADO tras seleccionar → no vincula",
+   "ok": true,
+   "ms": 374,
+   "fallas": []
+  },
+  {
+   "id": "M084",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "permisos",
+   "descripcion": "Otro cajero no vincula una selección ajena",
+   "ok": true,
+   "ms": 374,
+   "fallas": []
+  },
+  {
+   "id": "M085",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "permisos",
+   "descripcion": "Un cajero no anula vínculos",
+   "ok": true,
+   "ms": 625,
+   "fallas": []
+  },
+  {
+   "id": "M086",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "permisos",
+   "descripcion": "Usuario bloqueado no opera",
+   "ok": true,
+   "ms": 397,
+   "fallas": []
+  },
+  {
+   "id": "M087",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "permisos",
+   "descripcion": "Bandera apagada: nadie opera en caja",
+   "ok": true,
+   "ms": 438,
+   "fallas": []
+  }
+ ]
+}

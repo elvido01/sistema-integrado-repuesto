@@ -1,0 +1,182 @@
+{
+  "generado": "2026-12-16T04:25:24.257Z",
+  "fuente": "producción en solo lectura (BEGIN READ ONLY … ROLLBACK); clasificación en PostgreSQL aislados y temporales con las funciones reales de cada etapa",
+  "ms_lectura": 2348,
+  "datos_personales_en_el_archivo": "ninguno (solo conteos)",
+  "separacion": {
+    "datos_reales": "lo que existe hoy en la base (conteos)",
+    "resultados_simulacion": "lo que cada etapa HABRÍA decidido con esos mismos mensajes; nadie fue contactado",
+    "proyecciones": "ninguna cifra de ingreso; no se atribuye ninguna venta a Luna",
+    "no_verificable": "quién compró al contado sin vínculo; si una venta vino de la cotización sin que una persona lo confirme"
+  },
+  "metodo": {
+    "filtro_comun": "mensaje saliente enviado, no automático ni de seguimiento, WhatsApp, sin grupo ni chat excluido, con mensaje previo del cliente",
+    "cotizaciones": "2.7.7 es_cotizacion_277; 2.8.1/2.8.2 y 2.8.2.1 clase_cotizacion_281 con los 3 últimos mensajes del cliente en 24 h y la búsqueda de piezas",
+    "suspension": "aprobación hipotética a las 18 h de la cotización; mensajes del cliente entre esa hora y las 24 h",
+    "incorrectos_evitados": "casos en que la 2.8.1 habría seguido (todo lo escrito parecía permiso) y la 2.8.2.1 suspende"
+  },
+  "datos_reales_globales": {
+    "vinculos_venta": 0,
+    "vinculos_caja": 0,
+    "consentimientos_vivos": 0,
+    "aprobaciones": 0,
+    "envios_reales": 0,
+    "nota": "vínculos de venta/caja, consentimientos y aprobaciones REALES en producción (hoy en simulación)"
+  },
+  "ventanas": {
+    "A": {
+      "ventana": "A (fija)",
+      "desde": "2026-11-15T22:19:44.494702Z",
+      "hasta": "2026-12-15T22:19:44.494702Z",
+      "datos_reales": {
+        "mensajes_salientes_con_numeros": 143,
+        "mensajes_de_clientes": 1106
+      },
+      "resultados_simulacion": {
+        "2.7.7": {
+          "cotizaciones_confirmadas": 78,
+          "cotizaciones_probables_revision": 0,
+          "oportunidades_elegibles": 78,
+          "sin_respuesta_hasta_la_espera": 15,
+          "clientes_identificados": 3,
+          "clientes_sin_consentimiento": 78,
+          "negativas_detectadas": 0,
+          "exclusiones_y_revocaciones": 1,
+          "restricciones_de_canal": 0,
+          "mensajes_que_bloquean_el_seguimiento": 1,
+          "permisos_explicitos_detectados": 20,
+          "clases_consentimiento": {
+            "ambiguo": 1085,
+            "explicito": 20,
+            "no_contacto": 1
+          }
+        },
+        "2.8.1/2.8.2": {
+          "cotizaciones_confirmadas": 53,
+          "cotizaciones_probables_revision": 26,
+          "oportunidades_elegibles": 53,
+          "sin_respuesta_hasta_la_espera": 8,
+          "clientes_identificados": 2,
+          "clientes_sin_consentimiento": 53,
+          "negativas_detectadas": 3,
+          "exclusiones_y_revocaciones": 1,
+          "restricciones_de_canal": 0,
+          "mensajes_que_bloquean_el_seguimiento": 4,
+          "permisos_explicitos_detectados": 18,
+          "clases_consentimiento": {
+            "ambiguo": 1018,
+            "afirmativo": 62,
+            "explicito": 18,
+            "no_contacto": 1,
+            "negativo": 3,
+            "explicito_llamada": 2,
+            "temporal": 2
+          }
+        },
+        "2.8.2.1": {
+          "cotizaciones_confirmadas": 53,
+          "cotizaciones_probables_revision": 26,
+          "oportunidades_elegibles": 53,
+          "sin_respuesta_hasta_la_espera": 8,
+          "clientes_identificados": 2,
+          "clientes_sin_consentimiento": 53,
+          "negativas_detectadas": 3,
+          "exclusiones_y_revocaciones": 1,
+          "restricciones_de_canal": 0,
+          "mensajes_que_bloquean_el_seguimiento": 12,
+          "permisos_explicitos_detectados": 16,
+          "aprobaciones_que_se_habrian_suspendido": 0,
+          "mensajes_posteriores_que_habrian_impedido_enviar": 0,
+          "seguimientos_potencialmente_incorrectos_evitados_vs_281": 0,
+          "clases_consentimiento": {
+            "ambiguo": 1012,
+            "contradictorio": 8,
+            "afirmativo": 62,
+            "explicito": 16,
+            "no_contacto": 1,
+            "negativo": 3,
+            "explicito_llamada": 2,
+            "temporal": 2
+          }
+        }
+      }
+    },
+    "B": {
+      "ventana": "B (últimos 30 días)",
+      "desde": "2026-11-16T04:23:59.100Z",
+      "hasta": "2026-12-16T04:23:59.100Z",
+      "datos_reales": {
+        "mensajes_salientes_con_numeros": 144,
+        "mensajes_de_clientes": 1114
+      },
+      "resultados_simulacion": {
+        "2.7.7": {
+          "cotizaciones_confirmadas": 79,
+          "cotizaciones_probables_revision": 0,
+          "oportunidades_elegibles": 79,
+          "sin_respuesta_hasta_la_espera": 15,
+          "clientes_identificados": 3,
+          "clientes_sin_consentimiento": 79,
+          "negativas_detectadas": 0,
+          "exclusiones_y_revocaciones": 1,
+          "restricciones_de_canal": 0,
+          "mensajes_que_bloquean_el_seguimiento": 1,
+          "permisos_explicitos_detectados": 20,
+          "clases_consentimiento": {
+            "ambiguo": 1093,
+            "explicito": 20,
+            "no_contacto": 1
+          }
+        },
+        "2.8.1/2.8.2": {
+          "cotizaciones_confirmadas": 54,
+          "cotizaciones_probables_revision": 26,
+          "oportunidades_elegibles": 54,
+          "sin_respuesta_hasta_la_espera": 8,
+          "clientes_identificados": 2,
+          "clientes_sin_consentimiento": 54,
+          "negativas_detectadas": 3,
+          "exclusiones_y_revocaciones": 1,
+          "restricciones_de_canal": 0,
+          "mensajes_que_bloquean_el_seguimiento": 4,
+          "permisos_explicitos_detectados": 18,
+          "clases_consentimiento": {
+            "ambiguo": 1026,
+            "afirmativo": 62,
+            "explicito": 18,
+            "no_contacto": 1,
+            "negativo": 3,
+            "explicito_llamada": 2,
+            "temporal": 2
+          }
+        },
+        "2.8.2.1": {
+          "cotizaciones_confirmadas": 54,
+          "cotizaciones_probables_revision": 26,
+          "oportunidades_elegibles": 54,
+          "sin_respuesta_hasta_la_espera": 8,
+          "clientes_identificados": 2,
+          "clientes_sin_consentimiento": 54,
+          "negativas_detectadas": 3,
+          "exclusiones_y_revocaciones": 1,
+          "restricciones_de_canal": 0,
+          "mensajes_que_bloquean_el_seguimiento": 12,
+          "permisos_explicitos_detectados": 16,
+          "aprobaciones_que_se_habrian_suspendido": 0,
+          "mensajes_posteriores_que_habrian_impedido_enviar": 0,
+          "seguimientos_potencialmente_incorrectos_evitados_vs_281": 0,
+          "clases_consentimiento": {
+            "ambiguo": 1020,
+            "contradictorio": 8,
+            "afirmativo": 62,
+            "explicito": 16,
+            "no_contacto": 1,
+            "negativo": 3,
+            "explicito_llamada": 2,
+            "temporal": 2
+          }
+        }
+      }
+    }
+  }
+}

@@ -99,6 +99,29 @@ export async function ejecutarLote(deps) {
     const prep = await deps.rpc('luna27_preparar', { p_intento: reserva.intento });
     if (!prep?.ok) { sumar('cancelado'); continue; }
     if (deps.trasPreparar) await deps.trasPreparar(prep);      // barrera de pruebas
+    // 2.8.2.1: control final INMEDIATAMENTE antes del proveedor. Si el cliente
+    // escribió después de preparar (o hay un vínculo de caja), no se transmite:
+    // como todavía no se llamó al proveedor, la base cierra el intento sin
+    // envío. Si la base no responde, tampoco se transmite (queda para la
+    // conciliación, que solo lee el historial: nunca reenvía).
+    let control = null;
+    try {
+      control = await deps.rpc('luna2821_ultimo_control', { p_intento: reserva.intento });
+    } catch {
+      control = null;
+    }
+    if (!control?.ok) {
+      if (control) { sumar('cancelado_ultimo_control'); continue; }
+      // Sin control no se transmitió: si la base responde, el intento se cierra
+      // como «no transmitido» (no queda incierto ni cuenta para los límites).
+      sumar('control_no_disponible');
+      try {
+        await deps.rpc('luna2821_no_transmitido', { p_intento: reserva.intento, p_motivo: 'control_no_disponible' });
+      } catch {
+        sumar('sin_anotar');
+      }
+      break;
+    }
     let resp = null;
     try {
       resp = await conLimite(deps.enviar({

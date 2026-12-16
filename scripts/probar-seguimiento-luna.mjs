@@ -541,6 +541,7 @@ try {
     await b.q(readFileSync('sql/luna_seguimiento_27_auditoria.sql', 'utf8'));
     assert.notEqual(await md5(), original);
     // Con la 2.7.7 instalada, primero se retira la 2.7.7 (procedimiento documentado).
+    if (b.con2821) await b.q(readFileSync('sql/luna_seguimiento_2821_revertir.sql', 'utf8'));
     if (b.con2812) await b.q(readFileSync('sql/luna_seguimiento_2812_revertir.sql', 'utf8'));
     if (b.con277) await b.q(readFileSync('sql/luna_seguimiento_277_revertir.sql', 'utf8'));
     await b.q(readFileSync('sql/luna_seguimiento_27_revertir.sql', 'utf8'));

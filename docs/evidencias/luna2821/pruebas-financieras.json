@@ -1,0 +1,197 @@
+{
+ "etapa": "2.8.2.1",
+ "generado": "2026-12-16T04:18:52.464Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "G"
+ ],
+ "total": 20,
+ "aprobadas": 20,
+ "resultados": [
+  {
+   "grupo": "G",
+   "id": 1,
+   "nombre": "Fallo al vincular DESPUÉS de guardar la factura → solo se registra el incidente",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 345,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 2,
+   "nombre": "Fallo de conexión (la RPC no llega) y reintento → un solo vínculo",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 509,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 3,
+   "nombre": "Error de impresión: el vínculo va antes y no depende de imprimir",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 495,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 4,
+   "nombre": "Error en la emisión fiscal: el vínculo no toca NCF/e-CF",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 513,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 5,
+   "nombre": "Reintento del vínculo con la misma factura → idempotente",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 528,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 6,
+   "nombre": "Dos clics consecutivos (vincular ×2 en paralelo) → un vínculo",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 675,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 7,
+   "nombre": "Dos cajeros a la vez sobre la misma cotización → uno selecciona, el otro recibe aviso",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 392,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 8,
+   "nombre": "Cierre del navegador con la selección hecha → vence sola (2 h), nada cambia",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 369,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 9,
+   "nombre": "Cambio de usuario: otro cajero no puede vincular la selección ajena",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 308,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 10,
+   "nombre": "Cambio de empresa: la selección no se vincula desde otra empresa",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 407,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 11,
+   "nombre": "Factura EDITADA después del vínculo: el vínculo solo LEE el detalle nuevo (no lo cambia)",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 753,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 12,
+   "nombre": "Factura ANULADA: el vínculo la rechaza y nada cambia",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 310,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 13,
+   "nombre": "Devolución PARCIAL posterior: el vínculo solo lee (revisión humana)",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 724,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 14,
+   "nombre": "Devolución TOTAL posterior: el vínculo solo lee (revisión humana)",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 726,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 15,
+   "nombre": "Anular y corregir el vínculo no toca la factura",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 685,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 16,
+   "nombre": "Buscar, seleccionar y cancelar no tocan nada financiero",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 323,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 17,
+   "nombre": "Suspender aprobaciones y evaluar no tocan nada financiero",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 816,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 18,
+   "nombre": "Vincular NUNCA crea facturas ni líneas (conteos iguales)",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 494,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 19,
+   "nombre": "Ninguna función 2.8.2.1 escribe en tablas financieras (revisión del código instalado)",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 11,
+   "detalle": {
+    "funciones_revisadas": 38
+   }
+  },
+  {
+   "grupo": "G",
+   "id": 20,
+   "nombre": "Bandera apagada: ninguna RPC de caja cambia nada (rechaza antes)",
+   "etiqueta": "integracion_financiera",
+   "ok": true,
+   "ms": 327,
+   "detalle": null
+  }
+ ]
+}

@@ -1,0 +1,280 @@
+{
+ "etapa": "2.8.2.1",
+ "generado": "2026-12-16T04:18:52.464Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "C"
+ ],
+ "total": 25,
+ "aprobadas": 25,
+ "resultados": [
+  {
+   "grupo": "C",
+   "id": 1,
+   "nombre": "«Llámame, pero no me escribas.» → {\"whatsapp\":\"bloqueado\",\"llamada\":\"permitido\"}",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 10,
+   "detalle": {
+    "clase": "canal_prohibido",
+    "llamada": "permitido",
+    "whatsapp": "bloqueado"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 2,
+   "nombre": "«Escríbeme por correo, no por aquí.» → {\"whatsapp\":\"bloqueado\",\"correo\":\"preferido\"}",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 18,
+   "detalle": {
+    "clase": "canal_prohibido",
+    "correo": "preferido",
+    "whatsapp": "bloqueado"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 3,
+   "nombre": "«Por Instagram mejor.» → {\"whatsapp\":\"suspendido\",\"instagram\":\"preferido\"}",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 26,
+   "detalle": {
+    "clase": "otro_canal",
+    "whatsapp": "suspendido",
+    "instagram": "preferido"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 4,
+   "nombre": "«Solo llamadas.» → {\"whatsapp\":\"bloqueado\",\"llamada\":\"permitido\"}",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 22,
+   "detalle": {
+    "clase": "canal_prohibido",
+    "llamada": "permitido",
+    "whatsapp": "bloqueado"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 5,
+   "nombre": "«Envíamelo por email.» → {\"whatsapp\":\"suspendido\",\"correo\":\"preferido\"}",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 26,
+   "detalle": {
+    "clase": "otro_canal",
+    "correo": "preferido",
+    "whatsapp": "suspendido"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 6,
+   "nombre": "«Por WhatsApp no.» → {\"whatsapp\":\"bloqueado\"}",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 19,
+   "detalle": {
+    "clase": "canal_prohibido",
+    "whatsapp": "bloqueado"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 7,
+   "nombre": "«No me llames, escríbeme por WhatsApp.» → {\"llamada\":\"bloqueado\",\"whatsapp\":\"permitido\"}",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 33,
+   "detalle": {
+    "clase": "explicito",
+    "llamada": "bloqueado",
+    "whatsapp": "permitido"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 8,
+   "nombre": "«No me mandes promociones, solo avísame cuando llegue la pieza.» → {\"whatsapp\":\"condicionado\",\"promociones\":\"bloqueado\"}",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 29,
+   "detalle": {
+    "clase": "condicionado",
+    "whatsapp": "condicionado",
+    "condicion": "solo el evento indicado (p. ej. llegada del producto)",
+    "promociones": "bloqueado"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 9,
+   "nombre": "«Escríbeme mañana después de las tres.» → {\"whatsapp\":\"suspendido\"}",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 33,
+   "detalle": {
+    "clase": "temporal",
+    "whatsapp": "suspendido",
+    "no_antes_de": "2026-12-17T15:00:00-04:00"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 10,
+   "nombre": "«No me escribas hoy.» → {\"whatsapp\":\"suspendido\"}",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 26,
+   "detalle": {
+    "clase": "temporal",
+    "whatsapp": "suspendido",
+    "no_antes_de": "2026-12-17T00:00:00-04:00"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 11,
+   "nombre": "«Escríbeme mañana después de las tres» → ventana desde mañana 3:00 p. m. (hora dominicana)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 28,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 12,
+   "nombre": "«No me escribas hoy» → suspendido hasta mañana; NO se asume autorización futura",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 152,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 13,
+   "nombre": "E2E «Llámame, pero no me escribas» → WhatsApp bloqueado, oportunidad excluida, 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 638,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 14,
+   "nombre": "E2E «Por Instagram mejor» antes de la cotización → WhatsApp suspendido (prefiere otro canal); preferencia registrada",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 773,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 15,
+   "nombre": "«Envíamelo por email» NO crea ni sugiere permiso de WhatsApp",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 690,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 16,
+   "nombre": "Consentimiento registrado para «llamada» NO autoriza WhatsApp",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 472,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 17,
+   "nombre": "Consentimiento registrado para «correo» NO autoriza WhatsApp",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 486,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 18,
+   "nombre": "Consentimiento registrado para «instagram» NO autoriza WhatsApp",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 466,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 19,
+   "nombre": "Consentimiento registrado para «messenger» NO autoriza WhatsApp",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 505,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 20,
+   "nombre": "Registrar consentimiento por un canal desconocido → rechazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 843,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 21,
+   "nombre": "La preferencia de otro canal SOLO se registra: no se envía nada por ningún canal",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 808,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 22,
+   "nombre": "«No me llames, escríbeme por WhatsApp» → llamada bloqueada; WhatsApp solo SUGERIDO (consentimiento automático apagado)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2456,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 23,
+   "nombre": "«Solo por correo» → WhatsApp BLOQUEADO (no solo suspendido); se registra el correo como preferido",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 23,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 24,
+   "nombre": "Una restricción de canal en OTRA conversación del mismo teléfono también bloquea esta cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 810,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 25,
+   "nombre": "Preferencias aisladas por empresa (el mismo teléfono en B no ve las de A)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 177,
+   "detalle": null
+  }
+ ]
+}

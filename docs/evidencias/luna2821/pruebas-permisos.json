@@ -1,0 +1,294 @@
+{
+ "etapa": "2.8.2.1",
+ "generado": "2026-12-16T04:18:52.464Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "E"
+ ],
+ "total": 31,
+ "aprobadas": 31,
+ "resultados": [
+  {
+   "grupo": "E",
+   "id": 1,
+   "nombre": "Administrador de la empresa: busca y selecciona",
+   "etiqueta": "permisos",
+   "ok": true,
+   "ms": 493,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 2,
+   "nombre": "Cajero con «ventas» Ver y Editar: busca y selecciona",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 545,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 3,
+   "nombre": "Usuario solo de CONSULTA («ventas» sin Editar) → negado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 450,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 4,
+   "nombre": "Usuario SIN módulo de ventas → negado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 464,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 5,
+   "nombre": "Cancelar SU PROPIA selección → permitido",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 613,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 6,
+   "nombre": "Cancelar la selección de OTRO cajero → negado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 495,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 7,
+   "nombre": "Supervisor autorizado cancela la selección ajena → permitido y trazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 500,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 8,
+   "nombre": "Vincular la selección de OTRO cajero → negado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 640,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 9,
+   "nombre": "Repetir un vínculo YA HECHO desde la sesión de otro cajero → «repetido», sin error de permiso",
+   "etiqueta": "regresion_revision",
+   "ok": true,
+   "ms": 1127,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 10,
+   "nombre": "Supervisor vincula la selección ajena → permitido",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 854,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 11,
+   "nombre": "Reintentar (registrar fallo) la selección ajena → negado; el responsable sí",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 440,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 12,
+   "nombre": "Anular un vínculo como cajero → negado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 671,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 13,
+   "nombre": "Anular como supervisor SIN permiso «luna-vinculos» → negado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 563,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 14,
+   "nombre": "Anular como supervisor CON «luna-vinculos» → permitido",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 800,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 15,
+   "nombre": "Anular como administrador → permitido",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1518,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 16,
+   "nombre": "Corregir (equivalente revisado) como supervisor → permitido; como cajero → negado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1370,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 17,
+   "nombre": "Usuario BLOQUEADO en Auth → negado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 554,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 18,
+   "nombre": "Usuario ELIMINADO en Auth → negado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 473,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 19,
+   "nombre": "Sesión VENCIDA (sin usuario) → negado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 615,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 20,
+   "nombre": "Permiso RETIRADO después de seleccionar → no vincula; la selección queda y un supervisor la resuelve",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 735,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 21,
+   "nombre": "Cambio de EMPRESA durante la operación → no vincula la selección de la anterior",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 830,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 22,
+   "nombre": "Usuario con permiso en una empresa y SIN pertenencia en otra → negado allí",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 539,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 23,
+   "nombre": "Usuario de OTRA empresa no ve ni selecciona cotizaciones de esta",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 757,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 24,
+   "nombre": "Bandera apagada → ni el administrador opera en caja",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 597,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 25,
+   "nombre": "Llamada directa a la RPC como «anon» → sin permiso de ejecución",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 588,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 26,
+   "nombre": "Estado de caja: matriz de permisos del cajero (sin acciones de supervisor)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 503,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 27,
+   "nombre": "Estado de caja para usuario sin permiso → inactiva con motivo (sin romper la venta)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 533,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 28,
+   "nombre": "Buscador MÍNIMO: sin conversación, teléfono oculto, nombre abreviado si solo hay últimos dígitos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 444,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 29,
+   "nombre": "Aislamiento en el buscador: el mismo teléfono en B nunca aparece en A",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 423,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 30,
+   "nombre": "Vendedor vinculado por usuarios_empresas (rol «vendedor») con ventas → opera en esa empresa",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 456,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 31,
+   "nombre": "Rol por empresa: admin en su perfil pero «vendedor» sin ventas en la empresa vinculada → no anula",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 924,
+   "detalle": null
+  }
+ ]
+}

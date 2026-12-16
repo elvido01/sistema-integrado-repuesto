@@ -32,9 +32,11 @@ const construir = (b, pieza) => val(b, 'select luna_privada.construir_mensaje_27
 const espera = (fallas, cond, texto) => { if (!cond) fallas.push(texto); };
 
 // ── Consentimiento: clasificación ─────────────────────────────────────────
-const CONS = (etiqueta, frase, esperado) => caso(etiqueta, 'consentimiento_clase', `«${frase}» → ${esperado}`, async (b) => {
+const CONS = (etiqueta, frase, esperado) => caso(etiqueta, 'consentimiento_clase', `«${frase}» → ${Array.isArray(esperado) ? esperado.join(' (2.8.2.1: ') + ')' : esperado}`, async (b) => {
   const r = await clasificar(b, frase);
-  return r === esperado ? [] : [`clase ${r}`];
+  // [antes, desde la 2.8.2.1]: transición documentada de la clase.
+  const e = Array.isArray(esperado) ? (b.con2821 ? esperado[1] : esperado[0]) : esperado;
+  return r === e ? [] : [`clase ${r}`];
 });
 // Formas reales (parafraseadas) de los chats de Morla.
 [['Ok está bien yo le aviso más adelantico', 'negativo'], ['Si consigo mañana temprano te confirmo', 'negativo'],
@@ -51,7 +53,7 @@ const CONS = (etiqueta, frase, esperado) => caso(etiqueta, 'consentimiento_clase
 [['no me manden más msj', 'no_contacto'], ['NO QUIERO MENSAJES', 'no_contacto'], ['dejen de escribirme', 'no_contacto'],
  ['nunca más me escriban', 'no_contacto'], ['bórrenme de la lista', 'no_contacto'], ['solo por llamada por favor', 'canal_prohibido'],
  ['puedes llamarme pero no me escribas', 'canal_prohibido'], ['retiro el permiso', 'revocacion'], ['ya no me escriban', 'no_contacto'],
- ['olvida lo que te dije, no me avises', 'no_contacto'], ['cambié de opinión', 'revocacion'], ['no quiero promociones', 'negativo'],
+ ['olvida lo que te dije, no me avises', 'no_contacto'], ['cambié de opinión', 'revocacion'], ['no quiero promociones', ['negativo', 'no_promociones']],
  ['escríbeme el lunes', 'temporal'], ['avísame en la tarde', 'temporal'], ['ahora no, más tarde', 'temporal'],
  ['sí, escríbeme por WhatsApp', 'explicito'], ['me puedes avisar por aquí', 'explicito'], ['sí', 'afirmativo'],
  ['ok', 'afirmativo'], ['¿cuánto vale la cadena?', 'ambiguo'], ['llámame mañana', 'temporal'],
@@ -213,9 +215,10 @@ const preparaCaja = async (b, o = {}) => {
     prods.push((await b.q('insert into productos(tenant_id, descripcion, codigo) values ($1, $2, $3) returning id', [A, nombre, 'EX-' + prods.length])).rows[0].id);
   }
   const c = await b.caso({ productoId: prods[0] });
-  if (prods.length > 1) {
+  // 2.8.2.1-F: la compra completa exige la cantidad cotizada (1 de cada pieza).
+  if (prods.length > 1 || b.con2821) {
     const cot = (await b.q(`insert into cotizaciones(tenant_id, estado) values ($1, 'Abierta') returning id`, [A])).rows[0].id;
-    for (const p of prods) await b.q('insert into cotizaciones_detalle(cotizacion_id, tenant_id, producto_id) values ($1, $2, $3)', [cot, A, p]);
+    for (const p of prods) await b.q('insert into cotizaciones_detalle(cotizacion_id, tenant_id, producto_id, cantidad) values ($1, $2, $3, $4)', [cot, A, p, b.con2821 ? 1 : null]);
     await b.q('update sales_conversations set cotizacion_id = $1 where id = $2', [cot, c.chat]);
   }
   await b.evaluar();

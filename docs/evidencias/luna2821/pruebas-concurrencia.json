@@ -1,0 +1,218 @@
+{
+ "etapa": "2.8.2.1",
+ "generado": "2026-12-16T04:18:52.464Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "D"
+ ],
+ "total": 20,
+ "aprobadas": 20,
+ "conteo_categorias": {
+  "rechazo_correcto": 29,
+  "error_tecnico": 0,
+  "peticion_fallida": 0,
+  "reserva_concedida": 23,
+  "reserva_negada": 6,
+  "cancelado_antes_de_transmitir": 10,
+  "cancelado_ultimo_control": 4,
+  "intento_transmision": 7,
+  "envio_simulado_confirmado": 6,
+  "incierto": 1,
+  "suspensiones": 34
+ },
+ "nota": "Barreras controladas: transacciones abiertas en conexiones separadas y ganchos trasReservar/trasPreparar del lote.",
+ "resultados": [
+  {
+   "grupo": "D",
+   "id": 1,
+   "nombre": "1. El cliente escribe ANTES de aprobar → no se puede aprobar con la tarjeta vieja",
+   "etiqueta": "concurrencia",
+   "ok": true,
+   "ms": 1138,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 2,
+   "nombre": "2. Escribe INMEDIATAMENTE después de aprobar → suspendida al ingresar",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1182,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 3,
+   "nombre": "3. Escribe DURANTE la reserva (transacción abierta) → la preparación cancela",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1539,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 4,
+   "nombre": "4. Escribe DESPUÉS de reservar → reserva cancelada al ingresar",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 852,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 5,
+   "nombre": "5. Escribe DURANTE la preparación (transacción abierta) → el control final cancela, 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1290,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 6,
+   "nombre": "6. Escribe DESPUÉS de preparar y ANTES del proveedor → el control final cancela, 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1192,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 7,
+   "nombre": "7. Revoca el consentimiento DURANTE la reserva → no se transmite",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2256,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 8,
+   "nombre": "8. Un vendedor empieza a atender durante la reserva → cancelada",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2493,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 9,
+   "nombre": "9. Se registra una compra durante la reserva → cancelada",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1262,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 10,
+   "nombre": "10. Se selecciona en caja durante la preparación → el control final cancela",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1251,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 11,
+   "nombre": "11. Se cambia a modo simulación durante la reserva → cancelada (nueva versión de configuración)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 939,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 12,
+   "nombre": "12. Pausa de emergencia durante la reserva → cancelada",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 852,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 13,
+   "nombre": "13. Cambia el número del cliente durante la reserva → cancelada",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1478,
+   "detalle": {
+    "motivo": "compra_no_verificable"
+   }
+  },
+  {
+   "grupo": "D",
+   "id": 14,
+   "nombre": "14. Cambia el producto cotizado durante la reserva → cancelada",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1373,
+   "detalle": {
+    "motivo": "plantilla_no_autorizada"
+   }
+  },
+  {
+   "grupo": "D",
+   "id": 15,
+   "nombre": "15. El cliente EDITA un mensaje durante la reserva → cancelada",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1165,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 16,
+   "nombre": "16. Actualización TARDÍA del proveedor (estado de entrega repetido) → sin duplicado ni suspensión",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1758,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 17,
+   "nombre": "17. Dos administradores aprueban a la vez → una sola aprobación viva",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1278,
+   "detalle": {
+    "aprobaciones_ok": 1,
+    "rechazos_de_negocio": 1
+   }
+  },
+  {
+   "grupo": "D",
+   "id": 18,
+   "nombre": "18. Dos programadores a la vez → un solo envío",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1587,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 19,
+   "nombre": "19. Reinicio de PostgreSQL después de reservar → se prepara una vez, sin duplicado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 14101,
+   "detalle": {
+    "errores_pool": 1
+   }
+  },
+  {
+   "grupo": "D",
+   "id": 20,
+   "nombre": "20. Se pierde la conexión con el proveedor → incierto, conservado, NUNCA reenviado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1478,
+   "detalle": null
+  }
+ ]
+}

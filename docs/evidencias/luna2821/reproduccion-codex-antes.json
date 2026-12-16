@@ -1,0 +1,142 @@
+{
+  "etapa": "antes",
+  "instalado": {
+    "e2812": true,
+    "e2821": false
+  },
+  "escenarios": [
+    {
+      "grupo": "aprobacion_y_negativa",
+      "texto": "No quiero que me escriban más",
+      "antes_de_aprobar": "pendiente_aprobacion",
+      "clase": "no_contacto",
+      "estado": "excluido",
+      "motivo": "pidio_no_contacto",
+      "envios_simulados": 0,
+      "correcto": true
+    },
+    {
+      "grupo": "aprobacion_y_negativa",
+      "texto": "No tienes permiso para escribirme",
+      "antes_de_aprobar": "pendiente_aprobacion",
+      "clase": "explicito",
+      "estado": "aprobado",
+      "motivo": "apto",
+      "envios_simulados": 1,
+      "correcto": false
+    },
+    {
+      "grupo": "aprobacion_y_negativa",
+      "texto": "Evita escribirme de nuevo",
+      "antes_de_aprobar": "pendiente_aprobacion",
+      "clase": "explicito",
+      "estado": "aprobado",
+      "motivo": "apto",
+      "envios_simulados": 1,
+      "correcto": false
+    },
+    {
+      "grupo": "aprobacion_y_negativa",
+      "texto": "Escríbeme por correo, no por aquí",
+      "antes_de_aprobar": "pendiente_aprobacion",
+      "clase": "explicito",
+      "estado": "aprobado",
+      "motivo": "apto",
+      "envios_simulados": 1,
+      "correcto": false
+    },
+    {
+      "grupo": "canal",
+      "texto": "Llámame, pero no me escribas.",
+      "clase": "canal_prohibido",
+      "autoriza_whatsapp": false
+    },
+    {
+      "grupo": "canal",
+      "texto": "Escríbeme por correo, no por aquí.",
+      "clase": "explicito",
+      "autoriza_whatsapp": true
+    },
+    {
+      "grupo": "canal",
+      "texto": "Por Instagram mejor.",
+      "clase": "ambiguo",
+      "autoriza_whatsapp": false
+    },
+    {
+      "grupo": "canal",
+      "texto": "Solo llamadas.",
+      "clase": "canal_prohibido",
+      "autoriza_whatsapp": false
+    },
+    {
+      "grupo": "canal",
+      "texto": "Envíamelo por email.",
+      "clase": "ambiguo",
+      "autoriza_whatsapp": false
+    },
+    {
+      "grupo": "canal",
+      "texto": "Por WhatsApp no.",
+      "clase": "canal_prohibido",
+      "autoriza_whatsapp": false
+    },
+    {
+      "grupo": "canal",
+      "texto": "No me llames, escríbeme por WhatsApp.",
+      "clase": "negativo",
+      "autoriza_whatsapp": false
+    },
+    {
+      "grupo": "canal",
+      "texto": "No me mandes promociones, solo avísame cuando llegue la pieza.",
+      "clase": "no_contacto",
+      "autoriza_whatsapp": false
+    },
+    {
+      "grupo": "canal",
+      "texto": "Escríbeme mañana después de las tres.",
+      "clase": "temporal",
+      "autoriza_whatsapp": false
+    },
+    {
+      "grupo": "canal",
+      "texto": "No me escribas hoy.",
+      "clase": "no_contacto",
+      "autoriza_whatsapp": false
+    },
+    {
+      "grupo": "canal",
+      "texto": "No tienes permiso para escribirme.",
+      "clase": "explicito",
+      "autoriza_whatsapp": true
+    },
+    {
+      "grupo": "canal",
+      "texto": "Evita escribirme de nuevo.",
+      "clase": "explicito",
+      "autoriza_whatsapp": true
+    },
+    {
+      "grupo": "permisos_caja",
+      "usuario": "empresa A, sin módulo de ventas",
+      "buscar": "permitido",
+      "seleccionar": "permitido",
+      "correcto": false
+    },
+    {
+      "grupo": "cantidades",
+      "cotizado": 4,
+      "comprado": 1,
+      "clase_vinculo": "confirmada",
+      "estado": "comprado",
+      "compra_estado": "compro_cotizado",
+      "correcto": false
+    }
+  ],
+  "resumen": {
+    "total": 6,
+    "correctos": 1,
+    "incorrectos": 5
+  }
+}

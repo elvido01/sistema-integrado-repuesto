@@ -1,0 +1,108 @@
+{
+ "generado": "2026-12-16T04:34:27.670Z",
+ "motor": "PostgreSQL 17 embebido (aislado, temporal) + proveedor de mensajería falso; interfaz con Chrome sin pantalla",
+ "nota": "Las baterías previas (2.7, 2.7.7, 2.8.1/2.8.2) corren ahora con la 2.8.2.1 instalada. Las transiciones que pide la especificación están documentadas en el informe §22.",
+ "baterias": {
+  "probar-seguimiento-luna (2.7)": {
+   "total": 39,
+   "aprobadas": 39
+  },
+  "probar-luna277 (2.7.7)": {
+   "total": 210,
+   "aprobadas": 210
+  },
+  "probar-luna2812 (2.8.1/2.8.2)": {
+   "total": 252,
+   "aprobadas": 252,
+   "por_grupo": {
+    "K": {
+     "total": 74,
+     "aprobadas": 74
+    },
+    "S": {
+     "total": 50,
+     "aprobadas": 50
+    },
+    "Q": {
+     "total": 42,
+     "aprobadas": 42
+    },
+    "C": {
+     "total": 31,
+     "aprobadas": 31
+    },
+    "P": {
+     "total": 20,
+     "aprobadas": 20
+    },
+    "X": {
+     "total": 20,
+     "aprobadas": 20
+    },
+    "F": {
+     "total": 15,
+     "aprobadas": 15
+    }
+   }
+  },
+  "probar-luna2821 (2.8.2.1)": {
+   "total": 203,
+   "aprobadas": 203,
+   "por_grupo": {
+    "A": {
+     "total": 34,
+     "aprobadas": 34
+    },
+    "B": {
+     "total": 42,
+     "aprobadas": 42
+    },
+    "C": {
+     "total": 25,
+     "aprobadas": 25
+    },
+    "D": {
+     "total": 20,
+     "aprobadas": 20
+    },
+    "E": {
+     "total": 31,
+     "aprobadas": 31
+    },
+    "F": {
+     "total": 31,
+     "aprobadas": 31
+    },
+    "G": {
+     "total": 20,
+     "aprobadas": 20
+    }
+   }
+  },
+  "probar-interfaz (2.8.2.1)": {
+   "total": 10,
+   "aprobadas": 10
+  },
+  "estres (2.8.2.1)": {
+   "total": 15,
+   "aprobadas": 15
+  }
+ },
+ "total": 729,
+ "aprobadas": 729,
+ "conteo_categorias_2821": {
+  "rechazo_correcto": 29,
+  "error_tecnico": 0,
+  "peticion_fallida": 0,
+  "reserva_concedida": 23,
+  "reserva_negada": 6,
+  "cancelado_antes_de_transmitir": 10,
+  "cancelado_ultimo_control": 4,
+  "intento_transmision": 7,
+  "envio_simulado_confirmado": 6,
+  "incierto": 1,
+  "suspensiones": 34
+ },
+ "envios_reales": 0,
+ "llamadas_ia": 0
+}

@@ -1,0 +1,107 @@
+{
+  "generado": "2026-12-16T04:25:24.257Z",
+  "fuente": "producción en solo lectura (BEGIN READ ONLY … ROLLBACK); clasificación en PostgreSQL aislados y temporales con las funciones reales de cada etapa",
+  "ms_lectura": 2348,
+  "datos_personales_en_el_archivo": "ninguno (solo conteos)",
+  "separacion": {
+    "datos_reales": "lo que existe hoy en la base (conteos)",
+    "resultados_simulacion": "lo que cada etapa HABRÍA decidido con esos mismos mensajes; nadie fue contactado",
+    "proyecciones": "ninguna cifra de ingreso; no se atribuye ninguna venta a Luna",
+    "no_verificable": "quién compró al contado sin vínculo; si una venta vino de la cotización sin que una persona lo confirme"
+  },
+  "etapas": {
+    "A": {
+      "2.7.7": {
+        "cotizaciones_confirmadas": 78,
+        "cotizaciones_probables_revision": 0,
+        "oportunidades_elegibles": 78,
+        "sin_respuesta_hasta_la_espera": 15,
+        "clientes_identificados": 3,
+        "clientes_sin_consentimiento": 78,
+        "negativas_detectadas": 0,
+        "exclusiones_y_revocaciones": 1,
+        "restricciones_de_canal": 0,
+        "mensajes_que_bloquean_el_seguimiento": 1,
+        "permisos_explicitos_detectados": 20
+      },
+      "2.8.1/2.8.2": {
+        "cotizaciones_confirmadas": 53,
+        "cotizaciones_probables_revision": 26,
+        "oportunidades_elegibles": 53,
+        "sin_respuesta_hasta_la_espera": 8,
+        "clientes_identificados": 2,
+        "clientes_sin_consentimiento": 53,
+        "negativas_detectadas": 3,
+        "exclusiones_y_revocaciones": 1,
+        "restricciones_de_canal": 0,
+        "mensajes_que_bloquean_el_seguimiento": 4,
+        "permisos_explicitos_detectados": 18
+      },
+      "2.8.2.1": {
+        "cotizaciones_confirmadas": 53,
+        "cotizaciones_probables_revision": 26,
+        "oportunidades_elegibles": 53,
+        "sin_respuesta_hasta_la_espera": 8,
+        "clientes_identificados": 2,
+        "clientes_sin_consentimiento": 53,
+        "negativas_detectadas": 3,
+        "exclusiones_y_revocaciones": 1,
+        "restricciones_de_canal": 0,
+        "mensajes_que_bloquean_el_seguimiento": 12,
+        "permisos_explicitos_detectados": 16,
+        "aprobaciones_que_se_habrian_suspendido": 0,
+        "mensajes_posteriores_que_habrian_impedido_enviar": 0,
+        "seguimientos_potencialmente_incorrectos_evitados_vs_281": 0
+      }
+    },
+    "B": {
+      "2.7.7": {
+        "cotizaciones_confirmadas": 79,
+        "cotizaciones_probables_revision": 0,
+        "oportunidades_elegibles": 79,
+        "sin_respuesta_hasta_la_espera": 15,
+        "clientes_identificados": 3,
+        "clientes_sin_consentimiento": 79,
+        "negativas_detectadas": 0,
+        "exclusiones_y_revocaciones": 1,
+        "restricciones_de_canal": 0,
+        "mensajes_que_bloquean_el_seguimiento": 1,
+        "permisos_explicitos_detectados": 20
+      },
+      "2.8.1/2.8.2": {
+        "cotizaciones_confirmadas": 54,
+        "cotizaciones_probables_revision": 26,
+        "oportunidades_elegibles": 54,
+        "sin_respuesta_hasta_la_espera": 8,
+        "clientes_identificados": 2,
+        "clientes_sin_consentimiento": 54,
+        "negativas_detectadas": 3,
+        "exclusiones_y_revocaciones": 1,
+        "restricciones_de_canal": 0,
+        "mensajes_que_bloquean_el_seguimiento": 4,
+        "permisos_explicitos_detectados": 18
+      },
+      "2.8.2.1": {
+        "cotizaciones_confirmadas": 54,
+        "cotizaciones_probables_revision": 26,
+        "oportunidades_elegibles": 54,
+        "sin_respuesta_hasta_la_espera": 8,
+        "clientes_identificados": 2,
+        "clientes_sin_consentimiento": 54,
+        "negativas_detectadas": 3,
+        "exclusiones_y_revocaciones": 1,
+        "restricciones_de_canal": 0,
+        "mensajes_que_bloquean_el_seguimiento": 12,
+        "permisos_explicitos_detectados": 16,
+        "aprobaciones_que_se_habrian_suspendido": 0,
+        "mensajes_posteriores_que_habrian_impedido_enviar": 0,
+        "seguimientos_potencialmente_incorrectos_evitados_vs_281": 0
+      }
+    }
+  },
+  "compras": {
+    "ventas_relacionadas_verificables": 0,
+    "compras_parciales_verificables": 0,
+    "nota": "Sin vínculos reales (la caja está apagada y nadie vinculó a mano): no hay compras parciales verificables. No se infiere quién compró al contado."
+  }
+}

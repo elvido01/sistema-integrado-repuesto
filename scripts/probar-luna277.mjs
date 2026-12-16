@@ -909,7 +909,13 @@ await prueba('E', 3, 'Vincular (confirmada) → comprado; bloquea el seguimiento
   const { o, fac, c } = await casoContado();
   await accion(o.id, 'vincular_venta', { factura_id: fac.id, nota: 'el cliente lo confirmó' });
   const o2 = await b.opp(c.ficha);
-  assert.equal(o2.estado, 'comprado'); assert.equal(o2.compra.fuente, 'vinculo_venta'); assert.equal(o2.compra_estado, 'compro_cotizado');
+  if (b.con2821) {
+    // 2.8.2.1-F (caso 7): sin cantidad cotizada no se asume una unidad: revisión, no «comprado».
+    assert.equal(o2.compra.fuente, 'vinculo_venta'); assert.equal(o2.compra_estado, 'compra_pendiente_confirmacion');
+    assert.notEqual(o2.estado, 'comprado'); assert.notEqual(o2.decision, 'apto');
+  } else {
+    assert.equal(o2.estado, 'comprado'); assert.equal(o2.compra.fuente, 'vinculo_venta'); assert.equal(o2.compra_estado, 'compro_cotizado');
+  }
   return { estado: o2.estado };
 });
 await prueba('E', 4, 'Vincular compra parcial (cotización formal de 2 piezas, compró 1) → compra_parcial', async () => {
@@ -1057,7 +1063,9 @@ async function cancelaTrasReservar(nombre, cambio, motivo) {
 }
 const ESCENARIOS = [
   ['el vendedor escribe', (c) => msg(A, c.chat, 'agent', 'Buenas, ¿la va a querer?', T), /actividad_posterior/],
-  ['el cliente responde', (c) => msg(A, c.chat, 'user', 'y en qué color la tiene?', T), /negociando|contacto_posterior|actividad/],
+  ['el cliente responde', (c) => msg(A, c.chat, 'user', 'y en qué color la tiene?', T),
+    // 2.8.2.1-A: el mensaje nuevo suspende la aprobación al ingresar.
+    b.con2821 ? /negociando|contacto_posterior|actividad|mensaje_nuevo_cliente/ : /negociando|contacto_posterior|actividad/],
   ['el cliente compra (factura)', async (c) => {
     const f = (await fila(`insert into facturas(tenant_id, cliente_id, fecha) values ($1, $2, $3) returning id`, [A, c.cliente, iso(T)])).id;
     await q('insert into facturas_detalle(factura_id, tenant_id) values ($1, $2)', [f, A]);
@@ -1084,6 +1092,13 @@ await prueba('F', ++nF, 'Después de «transmitiendo» un cambio ya no cancela: 
   const { c, o } = await lista('automatico');
   const prov = proveedorFalso();
   await lote(prov, { trasPreparar: () => msg(A, c.chat, 'user', 'hola?', T) });
+  if (b.con2821) {
+    // 2.8.2.1: el control final antes del proveedor detecta el mensaje y NO transmite
+    // (el intervalo residual se reduce al tiempo entre ese control y la llamada HTTP).
+    assert.equal(prov.envios, 0);
+    assert.equal((await intentosDe(o.id))[0].cancelado_motivo, 'ultimo_control_mensaje_nuevo_cliente');
+    return;
+  }
   assert.equal(prov.envios, 1);
   assert.equal((await intentosDe(o.id))[0].estado, 'enviado');
 });
@@ -1092,6 +1107,12 @@ await prueba('F', ++nF, 'Pausa después de transmitir: el intento NO se cancela 
   const prov = proveedorFalso('colgado');
   await lote(prov, { trasPreparar: () => pausa(true, 'tarde') });
   const [it] = await intentosDe(o.id);
+  if (b.con2821) {
+    // 2.8.2.1: la pausa llega antes de la llamada HTTP → el control final no transmite.
+    assert.equal(it.estado, 'cancelado'); assert.equal(it.cancelado_motivo, 'ultimo_control_envio_no_permitido');
+    assert.equal(prov.envios, 0);
+    return;
+  }
   assert.equal(it.estado, 'incierto');
   await pausa(false);
   await b.evaluar();

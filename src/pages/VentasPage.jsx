@@ -881,9 +881,10 @@ const VentasPage = () => {
         // reintenta SOLO el vínculo.
         if (vinculoWA?.seleccion && facturaData.id) {
           setCotizacionWA(null);
-          vincularDespuesDeGuardar(supabase, vinculoWA.seleccion, facturaData.id, { empresa: tenantId })
+          vincularDespuesDeGuardar(supabase, vinculoWA.seleccion, facturaData.id, { empresa: tenantId, usuario: user?.id })
             .then((r) => {
               if (r.pendiente) toast({ title: 'Cotización de WhatsApp sin vincular', description: 'La factura quedó bien guardada. El vínculo se reintentará solo.', duration: 4000 });
+              else if (r.ok && r.clase === 'parcial' && r.cantidadPendiente != null) toast({ title: 'Compra parcial de la cotización', description: `Quedan ${Number(r.cantidadPendiente).toLocaleString('es-DO')} unidad(es) pendientes de lo cotizado. La factura no cambia.`, duration: 4000 });
               else if (!r.ok) toast({ title: 'Cotización de WhatsApp no vinculada', description: `La factura quedó bien guardada. ${r.error}`, duration: 5000 });
             })
             .catch((e) => console.error('[luna caja] vínculo', e));
@@ -1172,7 +1173,7 @@ const VentasPage = () => {
         onVistaCompleta={() => cambiarVista(true)}
       />
       {!editingFacturaId && (
-        <VincularWhatsAppCaja seleccion={cotizacionWA} onSeleccion={setCotizacionWA} clienteId={cliente?.id} empresaId={tenantId} />
+        <VincularWhatsAppCaja seleccion={cotizacionWA} onSeleccion={setCotizacionWA} clienteId={cliente?.id} empresaId={tenantId} usuarioId={user?.id} />
       )}
       {esTelefono && !movil && (
         <button type="button" onClick={() => cambiarVista(false)}

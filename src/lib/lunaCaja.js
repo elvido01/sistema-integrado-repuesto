@@ -16,7 +16,10 @@ const PREFIJO = 'luna28_vinculos_pendientes';
 const DEFINITIVOS = new Set(['P0001', '42501', '22P02', '23505', '23503', '23514', 'PGRST202']);
 export const esDefinitivo = (e) => DEFINITIVOS.has(String(e?.code || ''));
 
+// 2.8.2.1: la cola es de la empresa Y del usuario: en una PC compartida otro
+// cajero no reintenta (ni descarta) el vínculo pendiente de otra persona.
 const clave = (empresa) => `${PREFIJO}:${empresa || 'sin_empresa'}`;
+const dueno = (empresa, usuario) => (usuario ? `${empresa || 'sin_empresa'}:${usuario}` : empresa);
 const almacenPorDefecto = () => (typeof window !== 'undefined' ? window.localStorage : null);
 
 function leerCola(almacen, empresa) {
@@ -42,9 +45,17 @@ const editarCola = (almacen, empresa, fn) => guardarCola(almacen, empresa, fn(le
 
 /** ¿Está activa la vinculación para la empresa del usuario? (el servidor decide) */
 export async function cajaActiva(supabase) {
+  return (await estadoCaja(supabase)).activa;
+}
+
+/**
+ * 2.8.2.1: estado + permisos del usuario en ESTA empresa (los valida la base;
+ * aquí solo sirven para ocultar o deshabilitar botones). Un error = inactiva.
+ */
+export async function estadoCaja(supabase) {
   const { data, error } = await supabase.rpc('luna28_caja_estado');
-  if (error) { console.warn('[luna caja] estado', error.message); return false; }
-  return data?.activa === true;
+  if (error) { console.warn('[luna caja] estado', error.message); return { activa: false, permisos: {} }; }
+  return { activa: data?.activa === true, permisos: data?.permisos || {}, motivo: data?.motivo || null };
 }
 
 export async function buscarCotizaciones(supabase, criterio) {
@@ -70,12 +81,16 @@ export async function cancelarSeleccion(supabase, seleccion) {
  *   { ok: false, definitivo: true, error }    el servidor lo rechazó (no se reintenta)
  *   { ok: false, pendiente: true, error }     falla pasajera: incidente + reintento
  */
-export async function vincularDespuesDeGuardar(supabase, seleccion, facturaId, { empresa, almacen = almacenPorDefecto() } = {}) {
+export async function vincularDespuesDeGuardar(supabase, seleccion, facturaId, { empresa: emp, usuario, almacen = almacenPorDefecto() } = {}) {
+  const empresa = dueno(emp, usuario);
   if (!seleccion || !facturaId) return { ok: false, error: 'faltan datos', definitivo: true };
   let error = null;
   try {
     const r = await supabase.rpc('luna28_caja_vincular', { p_seleccion: seleccion, p_factura: facturaId });
-    if (!r.error) return { ok: true, clase: r.data?.clase, repetido: !!r.data?.repetido };
+    if (!r.error) {
+      return { ok: true, clase: r.data?.clase, repetido: !!r.data?.repetido,
+        cantidadPendiente: r.data?.cantidad_pendiente ?? null, cantidades: r.data?.cantidades ?? null };
+    }
     error = r.error;
   } catch (e) {
     error = e; // red caída: fetch lanzó
@@ -97,7 +112,8 @@ export async function vincularDespuesDeGuardar(supabase, seleccion, facturaId, {
 }
 
 /** Reintenta SOLO los vínculos pendientes de ESTA empresa (nunca la factura). */
-export async function reintentarPendientes(supabase, { empresa, almacen = almacenPorDefecto() } = {}) {
+export async function reintentarPendientes(supabase, { empresa: emp, usuario, almacen = almacenPorDefecto() } = {}) {
+  const empresa = dueno(emp, usuario);
   const cola = leerCola(almacen, empresa);
   let hechos = 0;
   for (const x of cola) {
@@ -117,13 +133,16 @@ export async function reintentarPendientes(supabase, { empresa, almacen = almace
   return { hechos, pendientes: leerCola(almacen, empresa).length };
 }
 
-export const vinculosPendientes = ({ empresa, almacen = almacenPorDefecto() } = {}) => leerCola(almacen, empresa).length;
+export const vinculosPendientes = ({ empresa, usuario, almacen = almacenPorDefecto() } = {}) => leerCola(almacen, dueno(empresa, usuario)).length;
 
 export const CLASES_VINCULO = {
   completa: 'Compró lo cotizado',
   parcial: 'Compró una parte',
   diferente: 'Compró otra pieza',
   equivalente_revisada: 'Equivalente (revisado)',
+  completa_adicional: 'Compró lo cotizado y algo más',
+  cantidad_desconocida: 'Compró la pieza; cantidad cotizada desconocida (revisar)',
+  unidad_distinta: 'Unidad distinta a la cotizada (revisar)',
   pendiente_confirmacion: 'Pendiente de confirmar',
   ambigua: 'Ambigua',
   incorrecta: 'Incorrecta',

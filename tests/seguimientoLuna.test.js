@@ -65,6 +65,9 @@ function baseFalsa(pendientes = ['o1'], conciliar = []) {
         preparados.add(a.p_intento);
         return { ok: true, intento: a.p_intento, texto: '¡Saludos!', conversacion: 'zc', cuenta: 'ca' };
       }
+      // 2.8.2.1: control final antes del proveedor (aquí siempre conforme).
+      if (nombre === 'luna2821_ultimo_control') return { ok: true };
+      if (nombre === 'luna2821_no_transmitido') { resultados.push({ no_transmitido: a.p_intento }); return true; }
       if (nombre === 'luna27_resultado') { resultados.push(a); return true; }
       throw new Error('rpc desconocida');
     },
@@ -132,5 +135,45 @@ describe('ejecutarLote', () => {
       enviar: async () => { envios++; return { ok: true, status: 200, body: { data: { messageId: 'w' } } }; } });
     expect(envios).toBe(1);
     expect(r.conteo).toEqual({ sin_anotar: 1 });
+  });
+});
+
+// 2.8.2.1: control final inmediatamente antes del proveedor.
+describe('ejecutarLote — control final (2.8.2.1)', () => {
+  const conControl = (respuesta) => {
+    const db = baseFalsa(['o1', 'o2']);
+    const rpc = db.rpc;
+    return { ...db, rpc: async (n, a) => {
+      if (n === 'luna2821_ultimo_control') {
+        if (respuesta instanceof Error) throw respuesta;
+        return typeof respuesta === 'function' ? respuesta(a) : respuesta;
+      }
+      return rpc(n, a);
+    } };
+  };
+  const enviarOk = (cuenta) => async () => { cuenta.n++; return { ok: true, status: 200, body: { data: { messageId: 'w' } } }; };
+
+  it('el cliente escribió después de preparar → no se llama al proveedor y sigue con el siguiente', async () => {
+    const db = conControl((a) => (a.p_intento === 'i-o1' ? { ok: false, motivo: 'mensaje_nuevo_cliente' } : { ok: true }));
+    const cuenta = { n: 0 };
+    const r = await ejecutarLote({ ...db, envioReal: true, ms: 50, enviar: enviarOk(cuenta) });
+    expect(cuenta.n).toBe(1);
+    expect(r.conteo).toEqual({ cancelado_ultimo_control: 1, enviado: 1 });
+    expect(db.resultados.map((x) => x.p_intento)).toEqual(['i-o2']);
+  });
+  it('la base no responde al control → no se transmite y el lote se detiene (sin reenvíos)', async () => {
+    const db = conControl(new Error('ECONNRESET'));
+    const cuenta = { n: 0 };
+    const r = await ejecutarLote({ ...db, envioReal: true, ms: 50, enviar: enviarOk(cuenta) });
+    expect(cuenta.n).toBe(0);
+    expect(r.conteo).toEqual({ control_no_disponible: 1 });
+    // Se cierra como «no transmitido» (no queda incierto ni se reenvía).
+    expect(db.resultados).toEqual([{ no_transmitido: 'i-o1' }]);
+  });
+  it('respuesta vacía del control → tampoco se transmite', async () => {
+    const db = conControl(null);
+    const cuenta = { n: 0 };
+    await ejecutarLote({ ...db, envioReal: true, ms: 50, enviar: enviarOk(cuenta) });
+    expect(cuenta.n).toBe(0);
   });
 });

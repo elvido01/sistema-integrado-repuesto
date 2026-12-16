@@ -73,6 +73,7 @@ export const MODULES = [
     { key: 'colegio-sitio', label: 'Colegio - Página web: textos, requisitos, portada (dirección; plan Educa Total)' },
     { key: 'colegio-config', label: 'Colegio - Configuración (años, cursos, tarifas, conceptos)' },
     { key: 'ventas', label: 'Ventas' },
+    { key: 'luna-vinculos', label: 'Luna: anular o corregir vínculos de caja (supervisor, con Editar)' },
     { key: 'recibo-ingreso', label: 'Recibo de Ingreso' },
     { key: 'compras', label: 'Compras' },
     { key: 'pedidos', label: 'Pedidos' },

@@ -377,7 +377,7 @@
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
     "src/pages/SolicitudesComprasPage.jsx": "c51f59242bbd6afb",
-    "src/pages/VentasPage.jsx": "206b9521f5865692",
+    "src/pages/VentasPage.jsx": "434e73b77199ec32",
     "src/pages/gps/GpsFinancingPage.jsx": "aafaa511e2938686",
     "src/repositories/compras/ordenesCompraRepository.js": "49a433f44e6b6ec6",
     "src/repositories/inventario/productosRepository.js": "76ff7ca5354624bf",
@@ -537,21 +537,10 @@
     "src/components/whatsapp/ExistenciasSuplidor.jsx": "33404f09c8ecb16c",
     "src/lib/existenciasSuplidor.mjs": "d25a9a55d07ebfdc",
     "sql/pago_teruel_t02_00115767.sql": "bdfb6e32a84d0225",
-    "src/components/ventas/VincularWhatsAppCaja.jsx": "056aef48a541b085",
-    "src/lib/lunaCaja.js": "eec0c9b490c8b58c"
+    "src/components/ventas/VincularWhatsAppCaja.jsx": "db67238e078c68dc",
+    "src/lib/lunaCaja.js": "7537851840d5ae02"
   },
   "historial": [
-    {
-      "fecha": "2026-11-24",
-      "nota": "code-review high: 9 hallazgos (5 importantes) corregidos: precio especial ya no toca tenants (tabla motoflow_precios_cliente), sugerencia por plan, sin 'Pagado por' si no se cobra, total no se borra al guardar emisor, lista en app recalcula, motivo solo con descuento, mes local, cliente en blanco, texto compartido",
-      "archivos": [
-        "sql/motoflow_facturas.sql",
-        "sql/motoflow_facturas_ajustes.sql",
-        "src/components/admin/AdminFacturasMotoflow.jsx",
-        "src/components/admin/FacturarMembresiaDialog.jsx",
-        "src/lib/facturaMotoflow.js"
-      ]
-    },
     {
       "fecha": "2026-11-24",
       "nota": "code-review high: 10 hallazgos. Arreglados: solo empresa con compra_por_hermana (Morla), filtros de empresa en get_demanda_grupo y optimizar_orden_compra (+_exigir_acceso_empresa y p.tenant_id), ordenes de la gemela descontadas, joins por unnest (209 ms), COALESCE estado, grants del helper. Pendiente decision del dueño: presupuesto sigue por empresa. Probado en ensayo (ventas suman, atacante bloqueado).",
@@ -1040,6 +1029,15 @@
     {
       "fecha": "2026-12-16",
       "nota": "code-review high: 5 importantes + 4 menores en VentasPage/lunaCaja/VincularWhatsAppCaja; todos corregidos (soltar selección al abandonar/cambiar cliente/editar, vínculo antes de DGII/impresión, vencida no pasa a fallo + servidor exige factura del fallo y anterior al vencimiento, cola por empresa sin pisarse, almacenamiento seguro, método cliente, quitar sin soltar); 15/15 unitarias, 252/252 banco",
+      "archivos": [
+        "src/components/ventas/VincularWhatsAppCaja.jsx",
+        "src/lib/lunaCaja.js",
+        "src/pages/VentasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-16",
+      "nota": "code-review high 2.8.2.1: 5 importantes (unidad vs medida, cola por usuario, control no disponible, reapertura masiva, huella vieja en bandeja) y 4 menores; todos corregidos con pruebas (2821 203/203, 2812 252/252, 277 210/210, 27 39/39, examen 351/351, vitest 1754/1754)",
       "archivos": [
         "src/components/ventas/VincularWhatsAppCaja.jsx",
         "src/lib/lunaCaja.js",

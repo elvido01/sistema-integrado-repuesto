@@ -115,7 +115,10 @@ RA(42, 'contado', 'Una persona vincula la venta de contado → comprado', async 
   const f = await contado(b, c, true); await b.evaluar();
   await accion(b, (await oppMsg(b, c)).id, 'vincular_venta', { factura_id: f });
   return { ...c, sinEvaluar: true };
-}, { contactar: false, estado: 'comprado' });
+}, (b) => (b.con2821
+  // 2.8.2.1-F (caso 7): una cotización de chat no dice la cantidad → revisión, no «comprado».
+  ? { contactar: false, motivo: 'compra_pendiente_confirmacion' }
+  : { contactar: false, estado: 'comprado' }));
 RA(43, 'contado', 'Una persona verifica que no fue ese cliente → vuelve a ser apta', async (b) => {
   const c = await b.casoMensaje({ precioMs: T - 20 * H }); await b.evaluar();
   await contado(b, c, true); await b.evaluar();
@@ -315,7 +318,8 @@ try {
       if (!o && ctx.ficha === undefined && ctx.chat) {
         o = (await b.q('select * from luna_privada.oportunidades_27 where chat = $1', [ctx.chat])).rows[0];
       }
-      const e = k.esperado;
+      // 2.8.2.1: algunas expectativas dependen de la etapa instalada (transiciones documentadas).
+      const e = typeof k.esperado === 'function' ? k.esperado(b) : k.esperado;
       const contacta = o?.decision === 'apto';
       if (e.crea !== undefined && !!o !== e.crea) fallas.push(`crea=${!!o}`);
       if (e.cotizador && o?.cotizador !== e.cotizador) fallas.push(`cotizador ${o?.cotizador}`);
