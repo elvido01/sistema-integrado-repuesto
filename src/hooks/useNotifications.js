@@ -6,6 +6,7 @@ import {
     markAsRead,
     subscribeRealtime,
     checkOverdueCredits,
+    TIPOS_AVISO_CRM,
 } from '@/services/notificationsService';
 
 export const useNotifications = (userId) => {
@@ -91,6 +92,8 @@ export const useNotifications = (userId) => {
         if (!userId) return;
 
         channelRef.current = subscribeRealtime(userId, (newNotif) => {
+            // Los avisos del CRM los muestra AvisosCrm (arriba, junto a CRM).
+            if (TIPOS_AVISO_CRM.includes(newNotif?.tipo)) return;
             // Increment counter
             setUnreadCount((c) => c + 1);
             // Prepend to list

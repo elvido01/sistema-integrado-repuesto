@@ -59,6 +59,7 @@ import Logo from '@/components/common/Logo';
 import { useTheme } from '@/contexts/ThemeContext';
 import NotificationBell from '@/components/layout/NotificationBell';
 import AiCeoBell from '@/components/layout/AiCeoBell';
+import AvisosCrm from '@/components/layout/AvisosCrm';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useWhatsAppNotifications } from '@/contexts/WhatsAppNotificationContext';
 import { useSuscripcion } from '@/contexts/SuscripcionContext';
@@ -579,6 +580,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                       : 'bg-slate-100 text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-500'
                 }`}>
                   <Icon className="w-[18px] h-[18px]" />
+                  {/* (16/12/2026) Avisos del agente del CRM: círculo rojo, aparte de la campanita. */}
+                  {!sidebarOpen && item.title === 'CRM' && <AvisosCrm compacto />}
                   {!sidebarOpen && groupUnread > 0 && (
                     <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-[9px] font-black flex items-center justify-center bg-emerald-500 text-white">
                       {groupUnread > 9 ? '9+' : groupUnread}
@@ -588,6 +591,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                 {sidebarOpen && (
                   <>
                     <span className="flex-1 text-left truncate">{item.title}</span>
+                    {item.title === 'CRM' && <AvisosCrm />}
                     {groupUnread > 0 && (
                       <span className="min-w-5 h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center bg-emerald-500 text-white shadow-sm shadow-emerald-200">
                         {groupUnread > 99 ? '99+' : groupUnread}

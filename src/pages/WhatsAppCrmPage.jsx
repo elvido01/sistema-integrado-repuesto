@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { MessageCircle, Search, Send, Bot, UserRound, Loader2, FileText, RefreshCw, Power, PowerOff, CheckCircle2, QrCode, Smartphone, X, Wifi, WifiOff, PlusCircle, Trash2, Share2, Image as ImageIcon, PackagePlus, Mic, Square, Volume2, VolumeX, ChevronUp, ChevronDown, Clock3, CreditCard, Ban, ShoppingCart, AlertTriangle, CalendarClock, CheckCheck, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, SlidersHorizontal, MoreVertical, Edit3, Instagram, Facebook, Inbox, UserPlus, Handshake, MapPin, Sparkles, Flame, GraduationCap } from 'lucide-react';
+import { MessageCircle, Search, Send, Bot, UserRound, Loader2, FileText, RefreshCw, Power, PowerOff, CheckCircle2, QrCode, Smartphone, X, Wifi, WifiOff, PlusCircle, Trash2, Share2, Image as ImageIcon, PackagePlus, Mic, Square, Volume2, VolumeX, ChevronUp, ChevronDown, Clock3, Check, CreditCard, Ban, ShoppingCart, AlertTriangle, CalendarClock, CheckCheck, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, SlidersHorizontal, MoreVertical, Edit3, Instagram, Facebook, Inbox, UserPlus, Handshake, MapPin, Sparkles, Flame, GraduationCap } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { invocarConSesion } from '@/lib/edgeInvoke';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -346,6 +346,17 @@ const esWhatsAppOficial = (conversation) => conversation?.platform === 'whatsapp
 // URL del servicio del canal manual (WhatsApp Web / Baileys).
 // En local apunta al servidor que corre en tu PC; en produccion al VPS.
 const WA_WEB_URL = import.meta.env.VITE_WHATSAPP_WEB_URL || 'http://localhost:3899';
+
+// (16/12/2026) Estado del envío como WhatsApp Web: reloj (en cola), ✓ (salió),
+// ✓✓ (entregado), ✓✓ azul (leído); si no salió, se dice con letras.
+const EstadoEnvio = ({ status }) => {
+  if (status === 'failed') return <span className="ml-0.5 font-bold text-red-600">No salió</span>;
+  if (status === 'queued' || status === 'pending') return <Clock3 className="ml-0.5 h-3 w-3" aria-label="en cola" />;
+  if (status === 'read') return <CheckCheck className="ml-0.5 h-3.5 w-3.5 text-sky-500" aria-label="leído" />;
+  if (status === 'delivered') return <CheckCheck className="ml-0.5 h-3.5 w-3.5" aria-label="entregado" />;
+  if (status === 'sent') return <Check className="ml-0.5 h-3.5 w-3.5" aria-label="enviado" />;
+  return status ? <span className="ml-0.5 opacity-75">{status}</span> : null;
+};
 
 const WhatsAppCrmPage = ({ extraData } = {}) => {
   const { empresa, tenantId, user } = useAuth();
@@ -2457,7 +2468,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                           <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
                         </div>
                       ) : (
-                        <div className="relative min-w-0 space-y-3">
+                        <div className="relative min-w-0 space-y-1">
                           {messages.map((message, index) => {
                             const mine = message.role === 'assistant' || message.role === 'agent';
                             const messageSource = message.metadata?.source;
@@ -2472,6 +2483,10 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                             const quoteSnapshot = message.metadata?.quote_snapshot;
                             const isQuoteMessage = message.metadata?.message_kind === 'quote_image' && quoteMessageId;
                             const showDate = shouldShowDateSeparator(messages, index);
+                            // (16/12/2026) Como WhatsApp Web: sin la etiqueta USER/AGENT; solo se
+                            // nombra el origen cuando dice algo (Bot, CRM, Celular).
+                            const showSource = ['Bot', 'CRM', 'Celular'].includes(sourceLabel);
+                            const hora = format(new Date(message.created_at), 'h:mm a', { locale: es }).replace('AM', 'a. m.').replace('PM', 'p. m.');
                             return (
                               <React.Fragment key={message.id}>
                                 {showDate && (
@@ -2482,15 +2497,16 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                                   </div>
                                 )}
                                 <div className={`flex animate-in fade-in slide-in-from-bottom-1 duration-200 ${mine ? 'justify-end' : 'justify-start'}`}>
-                                  <div className={`max-w-[86%] sm:max-w-[78%] 2xl:max-w-[70%] min-w-0 rounded-lg px-3 py-2 shadow-sm break-words [overflow-wrap:anywhere] ${mine ? 'bg-[#d9fdd3] text-slate-900 rounded-tr-sm' : 'bg-white text-slate-900 rounded-tl-sm'}`}>
-                                  <div className="flex min-w-0 items-start justify-between gap-2 mb-1">
-                                    <div className="flex min-w-0 flex-wrap items-center gap-1 opacity-80">
-                                      {message.role === 'assistant'
+                                  <div className={`max-w-[86%] sm:max-w-[72%] 2xl:max-w-[65%] min-w-0 rounded-lg px-2 py-1 shadow-sm break-words [overflow-wrap:anywhere] ${mine ? 'bg-[#d9fdd3] text-slate-900 rounded-tr-sm' : 'bg-white text-slate-900 rounded-tl-sm'}`}>
+                                  {(showSource || isQuoteMessage) && (
+                                  <div className="flex min-w-0 items-start justify-between gap-2">
+                                    <div className="flex min-w-0 flex-wrap items-center gap-1 opacity-70">
+                                      {showSource && (message.role === 'assistant'
                                         ? <Bot className="h-3 w-3" />
                                         : messageSource === 'mobile_or_whatsapp'
                                           ? <Smartphone className="h-3 w-3" />
-                                          : <UserRound className="h-3 w-3" />}
-                                      <span className="text-[10px] uppercase font-bold">{sourceLabel}</span>
+                                          : <UserRound className="h-3 w-3" />)}
+                                      {showSource && <span className="text-[10px] font-bold">{sourceLabel}</span>}
                                     </div>
                                     {isQuoteMessage && (
                                       <DropdownMenu>
@@ -2521,6 +2537,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                                       </DropdownMenu>
                                     )}
                                   </div>
+                                  )}
                                   {message.metadata?.media_url && (
                                     <div className="mb-1">
                                       {(message.metadata.media_type === 'image' || message.metadata.media_type === 'sticker') ? (
@@ -2546,10 +2563,13 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                                       )}
                                     </div>
                                   )}
-                                  <p className="text-sm whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{message.content}</p>
-                                  <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-slate-500">
-                                    <span>{format(new Date(message.created_at), 'h:mm a', { locale: es }).replace('AM', 'a. m.').replace('PM', 'p. m.')}</span>
-                                    {mine && <span className="opacity-75">{message.status}</span>}
+                                  {/* La hora va en la misma línea del texto cuando cabe (como WhatsApp Web). */}
+                                  <div className="flex min-w-0 flex-wrap items-end justify-end gap-x-2">
+                                    <p className="min-w-0 flex-1 basis-auto text-sm leading-snug whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{message.content}</p>
+                                    <span className="ml-auto flex shrink-0 items-center gap-0.5 translate-y-0.5 text-[10px] leading-none text-slate-500">
+                                      {hora}
+                                      {mine && <EstadoEnvio status={message.status} />}
+                                    </span>
                                   </div>
                                   </div>
                                 </div>

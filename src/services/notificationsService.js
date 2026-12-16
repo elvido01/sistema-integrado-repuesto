@@ -1,5 +1,10 @@
 import { supabase } from '@/lib/customSupabaseClient';
 
+// (16/12/2026) Los avisos del agente del CRM (contesta tú, cliente esperando) van
+// arriba, en el círculo rojo junto a CRM (AvisosCrm), no en la campanita del sistema.
+export const TIPOS_AVISO_CRM = ['crm_agente', 'crm_caliente'];
+const SIN_CRM = `(${TIPOS_AVISO_CRM.join(',')})`;
+
 /**
  * Count unread notifications for a user.
  */
@@ -8,6 +13,7 @@ export async function fetchUnreadCount(userId) {
         .from('notificaciones')
         .select('id', { count: 'exact', head: true })
         .eq('user_id', userId)
+        .not('tipo', 'in', SIN_CRM)
         .is('visto_at', null);
 
     if (error) throw error;
@@ -22,6 +28,7 @@ export async function fetchRecent(userId, limit = 10) {
         .from('notificaciones')
         .select('*')
         .eq('user_id', userId)
+        .not('tipo', 'in', SIN_CRM)
         .order('created_at', { ascending: false })
         .limit(limit);
 
