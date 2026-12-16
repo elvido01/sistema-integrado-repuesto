@@ -106,7 +106,8 @@ async function estado(admin: any) {
   if (ligadasR.error) throw new Error(`zernio_cuentas: ${ligadasR.error.message}`);
   const mapa = new Map((ligadasR.data || []).map((l: any) => [l.zernio_account_id, l]));
   const enWebhook = new Set(wh?.accountIds || []);
-  const faltan = (ligadasR.data || []).filter((l: any) => l.activo && !enWebhook.has(l.zernio_account_id)).map((l: any) => l.zernio_account_id);
+  // YouTube no tiene mensajes: el webhook no lo escucha y no "falta".
+  const faltan = (ligadasR.data || []).filter((l: any) => l.activo && l.platform !== 'youtube' && !enWebhook.has(l.zernio_account_id)).map((l: any) => l.zernio_account_id);
   return {
     cuentas: lista.map((c: any) => {
       const l: any = mapa.get(c.id);

@@ -25,9 +25,19 @@ describe('cuerpo para Zernio', () => {
     expect(c.platforms).toEqual([{ platform: 'tiktok', accountId: 'A' }]);
     expect(c.tiktokSettings.privacy_level).toBe('PUBLIC_TO_EVERYONE');
     expect(c.tiktokSettings.allow_comment).toBe(false);
-    expect(c.tiktokSettings.allow_duet).toBe(true);
+    expect(c.tiktokSettings.allow_duet).toBe(false);
+    expect(c.tiktokSettings.commercialContentType).toBe('none');
     expect(c.tiktokSettings.content_preview_confirmed).toBe(true);
     expect(c.tiktokSettings.express_consent_given).toBe(true);
+  });
+  it('TikTok sin interruptores (Hermes): comentarios, dúo y stitch abiertos', () => {
+    const t = cuerpoZernio({ platform: 'tiktok', accountId: 'A', video: 'v', texto: 'x' }).tiktokSettings;
+    expect([t.allow_comment, t.allow_duet, t.allow_stitch]).toEqual([true, true, true]);
+  });
+  it('TikTok contenido comercial lleva su etiqueta', () => {
+    const t = cuerpoZernio({ platform: 'tiktok', accountId: 'A', video: 'v', texto: 'x', opciones: { comercial: true, contenido_de_marca: true, tu_marca: true } }).tiktokSettings;
+    expect(t.commercialContentType).toBe('brand_content');
+    expect(t.isBrandOrganicPost).toBe(true);
   });
   it('YouTube: público, título de la primera línea (máx. 100)', () => {
     const c = cuerpoZernio({ platform: 'youtube', accountId: 'Y', video: 'v', texto: `\n${'A'.repeat(150)}\nresto` });

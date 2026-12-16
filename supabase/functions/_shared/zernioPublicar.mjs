@@ -35,15 +35,23 @@ export function cuerpoZernio({ platform, accountId, video, texto, opciones = nul
     publishNow: true,
   };
   if (platform === 'tiktok') {
-    const o = opciones || {};
+    // Con los interruptores de la pantalla, se respetan tal cual (como
+    // tiktok.mjs). Sin ellos (promoción de Hermes, sin pantalla), lo normal de
+    // una tienda: comentarios, dúo y stitch abiertos.
+    const o = opciones || { comentarios: true, duo: true, stitch: true };
     // Cuenta conectada por la app Business de TikTok: el video directo tiene
     // que ser público (cualquier otro nivel lo rechaza).
     cuerpo.content = cuerpo.content.slice(0, 2200);
+    // Contenido comercial: la etiqueta que TikTok exige (como tiktok.mjs).
+    const deMarca = !!(o.comercial && o.contenido_de_marca);
+    const propia = !!(o.comercial && o.tu_marca);
     cuerpo.tiktokSettings = {
       privacy_level: 'PUBLIC_TO_EVERYONE',
-      allow_comment: o.comentarios !== false,
-      allow_duet: o.duo !== false,
-      allow_stitch: o.stitch !== false,
+      allow_comment: !!o.comentarios,
+      allow_duet: !!o.duo,
+      allow_stitch: !!o.stitch,
+      commercialContentType: deMarca ? 'brand_content' : (propia ? 'brand_organic' : 'none'),
+      isBrandOrganicPost: propia,
       content_preview_confirmed: true,
       express_consent_given: true,
       video_cover_timestamp_ms: 400,
@@ -100,7 +108,7 @@ export async function estadoZernio({ fetchFn, apiKey, postId, platform }) {
  *                       (el publicador lo vigila y llena id y enlace)
  */
 export async function publicarPorZernio({
-  fetchFn, apiKey, platform, accountId, media, texto, idempotencia, esperar = pausa, vueltas = 8,
+  fetchFn, apiKey, platform, accountId, media, texto, idempotencia, esperar = pausa, vueltas = 0,
 }) {
   if (!apiKey) return { ok: false, paso: 'zernio', error: 'ZERNIO_API_KEY no configurada.' };
   if (!media?.video) return { ok: false, paso: 'zernio', error: 'Falta el video.' };
@@ -112,7 +120,8 @@ export async function publicarPorZernio({
   }
 
   // publishNow publica dentro de la llamada; TikTok/YouTube pueden seguir
-  // procesando un rato. Se mira hasta ~40 s; si no, lo sigue el vigilante.
+  // procesando un rato: eso lo sigue el vigilante del publicador (vueltas = 0
+  // para no alargar la ronda; las pruebas lo usan).
   for (let i = 0; i < vueltas && !['published', 'failed', 'cancelled'].includes(v.estado); i += 1) {
     await esperar(5000);
     const e = await estadoZernio({ fetchFn, apiKey, postId: v.postId, platform });

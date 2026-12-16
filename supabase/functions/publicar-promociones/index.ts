@@ -183,6 +183,8 @@ async function vigilarBandejaTikTok(sb: any) {
     .or(`privacidad.in.(tiktok_enviado,public),and(privacidad.eq.inbox,published_at.gte."${hace7}")`)
     .not('external_post_id', 'is', null)
     .is('external_url', null)
+    // (16/12/2026) Los de Zernio los vigila vigilarZernio, no la API propia.
+    .is('provider_job_id', null)
     .gte('published_at', hace30)
     .order('published_at', { ascending: false })
     .limit(20);
@@ -347,22 +349,36 @@ async function vigilarZernio(sb: any) {
     .limit(10);
   if (error) { console.error('[zernio] vigilante', error.message); return 0; }
   for (const t of lista || []) {
+    // Tres días: ya no se pregunta más, diga lo que diga Zernio (el video está
+    // en la red o Zernio ya no lo tiene). Sale del turno de los demás.
+    const viejo = Date.now() - Date.parse(t.published_at || '') > 3 * 864e5;
     const e = await estadoZernio({ fetchFn: fetch, apiKey, postId: t.provider_job_id, platform: t.platform });
-    if (!e.ok) { console.error('[zernio] no se pudo mirar', t.provider_job_id, e.error); continue; }
-    let cambio: Record<string, unknown> = {};
-    if (e.estado === 'failed' || e.estado === 'cancelled') {
-      cambio = { status: 'failed', privacidad: null, error_message: `[zernio] ${e.error || e.estado}` };
-    } else {
-      if (!t.external_post_id && e.platformPostId) cambio.external_post_id = e.platformPostId;
-      if (!t.external_url && e.url) { cambio.external_url = e.url; cambio.privacidad = 'public'; }
-      // Tres días sin enlace: ya no se pregunta más (el video está en la red).
-      else if (e.estado === 'published' && Date.now() - Date.parse(t.published_at) > 3 * 864e5) cambio.privacidad = 'public';
+    if (!e.ok) console.error('[zernio] no se pudo mirar', t.provider_job_id, e.error);
+    if (e.ok && (e.estado === 'failed' || e.estado === 'cancelled')) {
+      // Por el TRABAJO: si solo se tocara el destino, la sincronía lo devolvería a publicado.
+      const { error: eF } = await sb.rpc('promo_zernio_resultado', {
+        p_target_id: t.id, p_estado: 'failed', p_error: `[zernio] ${e.error || e.estado}`,
+      });
+      if (eF) console.error('[zernio] no se anotó el fallo', t.provider_job_id, eF.message);
+      continue;
     }
-    if (!Object.keys(cambio).length) continue;
-    const { error: eU } = await sb.from('hermes_publication_targets').update(cambio).eq('id', t.id).select('id');
-    if (eU) { console.error('[zernio] no se anotó', t.provider_job_id, eU.message); continue; }
-    const id = (cambio.external_post_id || t.external_post_id) as string;
-    if (t.platform === 'tiktok' && cambio.external_url && id) await registrarPostTikTok(sb, t, id, String(cambio.external_url));
+    const nuevoId = e.ok && !t.external_post_id ? e.platformPostId : null;
+    const nuevaUrl = e.ok && !t.external_url ? e.url : null;
+    if (nuevoId || nuevaUrl) {
+      // También por el trabajo: así YouTube entra a social_posts y se mide.
+      const { error: eP } = await sb.rpc('promo_zernio_resultado', {
+        p_target_id: t.id, p_estado: 'published', p_post_id: nuevoId, p_url: nuevaUrl,
+      });
+      if (eP) { console.error('[zernio] no se anotó', t.provider_job_id, eP.message); continue; }
+      const id = nuevoId || t.external_post_id;
+      if (t.platform === 'tiktok' && nuevaUrl && id) await registrarPostTikTok(sb, t, id, nuevaUrl);
+    }
+    const conUrl = !!(t.external_url || nuevaUrl);
+    if (conUrl || viejo) {
+      const { error: eU } = await sb.from('hermes_publication_targets')
+        .update({ privacidad: conUrl ? 'public' : 'zernio_sin_enlace' }).eq('id', t.id).select('id');
+      if (eU) console.error('[zernio] no se anotó la privacidad', t.provider_job_id, eU.message);
+    }
   }
   return (lista || []).length;
 }
@@ -424,10 +440,13 @@ Deno.serve(async () => {
   for (const job of trabajos) {
     const plataforma = job.channels?.[0];
     let zernioCuenta = null;
+    let zernioError = null;
     try { zernioCuenta = plataforma ? await zernioDe(sb, job.tenant_id, plataforma) : null; } catch (e) {
-      console.error('[publicador]', e?.message || e);
+      // Sin saber si va por Zernio NO se cae a la app propia (TikTok iría a la
+      // bandeja y YouTube privado sin que nadie sepa por qué): falla y se reintenta.
+      zernioError = e?.message || String(e);
     }
-    const cuenta = plataforma && !zernioCuenta ? await cuentaDe(sb, job.tenant_id, plataforma) : null;
+    const cuenta = plataforma && !zernioCuenta && !zernioError ? await cuentaDe(sb, job.tenant_id, plataforma) : null;
     const cfg = job.channel_config || {};
     // (04/10/2026) El codigo de descuento de la promocion va al final del
     // texto (T101, I101...): es lo que dice en caja de que red vino la venta.
@@ -451,19 +470,24 @@ Deno.serve(async () => {
       const video = cfg.video || (job.media_type === 'video' ? job.media_url : null);
 
       let r;
-      if (zernioCuenta) {
+      if (zernioError) {
+        r = { ok: false, paso: 'zernio', error: zernioError };
+      } else if (zernioCuenta) {
         if (destino.external_post_id || destino.external_url) {
           r = { ok: true, ya_estaba: true, external_post_id: destino.external_post_id, external_url: destino.external_url };
         } else if (destino.bloqueo_motivo) {
           r = { ok: false, sin_autorizar: true, error: destino.bloqueo_motivo };
         } else {
-          // La misma llave en la misma hora: si esta ronda se repite, Zernio
-          // devuelve el post que ya hizo en vez de publicarlo otra vez.
-          const hora = Math.floor(Date.now() / 36e5);
-          r = await publicarPorZernio({
+          // La llave: el destino + el post de Zernio que falló antes (si hubo).
+          // Si la ronda se corta después de publicar y se vuelve a tomar, es la
+          // MISMA llave y Zernio devuelve el post que ya hizo (no publica dos
+          // veces); tras un fallo reintentado, la llave es otra y sí publica.
+          const { data: previo, error: eP } = await sb.from('hermes_publication_targets')
+            .select('provider_job_id').eq('id', destino.id).maybeSingle();
+          if (eP) { r = { ok: false, paso: 'zernio', error: `destino: ${eP.message}` }; } else r = await publicarPorZernio({
             fetchFn: fetch, apiKey: Deno.env.get('ZERNIO_API_KEY'), platform: destino.platform,
             accountId: zernioCuenta, media: { video, tiktok: cfg.tiktok || null }, texto,
-            idempotencia: `${job.id}:${destino.platform}:${destino.placement}:${hora}`,
+            idempotencia: `${destino.id}:${previo?.provider_job_id || 'primero'}`,
           });
         }
       } else if (cuenta?.error) {
@@ -488,6 +512,8 @@ Deno.serve(async () => {
         error: r.ok ? null : `${r.paso ? `[${r.paso}] ` : ''}${r.error || 'sin detalle'}`,
         published_at: r.ok ? new Date().toISOString() : null,
         token_vencido: !!r.token_vencido,
+        // (16/12/2026) El post de Zernio: la sincronía lo copia a provider_job_id.
+        ...(r.provider_job_id ? { zernio_post_id: r.provider_job_id } : {}),
       };
       const rep = await reportar(sb, job.id, resultado);
       // (20/10/2026) Primer comentario de la cuenta (channel_config.primer_comentario):
@@ -500,12 +526,9 @@ Deno.serve(async () => {
       }
       // YouTube sube privado hasta la auditoría de Google: se anota, para que
       // la pantalla diga PRIVADO y lleve al dueño a YouTube Studio.
-      if (r.ok && (r.privacidad || r.provider_job_id)) {
-        const anotar: Record<string, unknown> = {};
-        if (r.privacidad) anotar.privacidad = r.privacidad;
-        if (r.provider_job_id) anotar.provider_job_id = r.provider_job_id;
+      if (r.ok && r.privacidad) {
         const { error: ePriv } = await sb.from('hermes_publication_targets')
-          .update(anotar)
+          .update({ privacidad: r.privacidad })
           .eq('job_id', job.id).eq('platform', destino.platform).eq('placement', destino.placement)
           .select('id');
         if (ePriv) console.error('[publicador] no se anotó la privacidad:', ePriv.message);

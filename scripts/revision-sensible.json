@@ -538,16 +538,10 @@
     "src/lib/existenciasSuplidor.mjs": "d25a9a55d07ebfdc",
     "sql/pago_teruel_t02_00115767.sql": "bdfb6e32a84d0225",
     "src/components/ventas/VincularWhatsAppCaja.jsx": "db67238e078c68dc",
-    "src/lib/lunaCaja.js": "7537851840d5ae02"
+    "src/lib/lunaCaja.js": "7537851840d5ae02",
+    "sql/zernio_cuentas_youtube.sql": "8d2c48d7f8d232b9"
   },
   "historial": [
-    {
-      "fecha": "2026-11-24",
-      "nota": "code-review high: 10 hallazgos. Arreglados: solo empresa con compra_por_hermana (Morla), filtros de empresa en get_demanda_grupo y optimizar_orden_compra (+_exigir_acceso_empresa y p.tenant_id), ordenes de la gemela descontadas, joins por unnest (209 ms), COALESCE estado, grants del helper. Pendiente decision del dueño: presupuesto sigue por empresa. Probado en ensayo (ventas suman, atacante bloqueado).",
-      "archivos": [
-        "sql/compras_cuentan_ventas_de_la_hermana.sql"
-      ]
-    },
     {
       "fecha": "2026-11-24",
       "nota": "code-review high presupuesto: 10 hallazgos. Arreglados: ANULADA en mayusculas (tambien en las 5 funciones de compras), empresas calculadas una vez, no contar doble si las dos tienen compra_por_hermana, ventas_incluyen_hermana en el JSON, search_path en v2, notas. Aclarado al dueño: Morla tiene presupuesto manual, el disponible no cambia. Pendiente menor: ventana en UTC (pre-existente).",
@@ -1042,6 +1036,13 @@
         "src/components/ventas/VincularWhatsAppCaja.jsx",
         "src/lib/lunaCaja.js",
         "src/pages/VentasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-16",
+      "nota": "code-review high: 7 importantes + 1 menor corregidos (fallo por el trabajo con promo_zernio_resultado, llave sin hora, interruptores y etiqueta comercial de TikTok, webhook sin YouTube, vigilante con límite y fuera de la bandeja, sin caer a la app propia, YouTube a social_posts, filtros de mensajes); prueba con reversa OK; 1764/1764",
+      "archivos": [
+        "sql/zernio_cuentas_youtube.sql"
       ]
     }
   ]
