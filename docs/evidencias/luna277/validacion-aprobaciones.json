@@ -1,0 +1,268 @@
+{
+  "generado": "2026-12-15T23:36:03.379Z",
+  "entorno": "PostgreSQL 17 aislado y temporal; proveedor de mensajería falso; sin datos reales",
+  "pruebas": [
+    {
+      "grupo": "A",
+      "id": 1,
+      "nombre": "Hallazgo de Codex reproducido en la 2.7 (sin corrección): la reserva pasa sin aprobación humana",
+      "ok": true,
+      "ms": 1099,
+      "detalle": {
+        "version": "2.7",
+        "antes": {
+          "estado": "aprobado",
+          "decidido_por": null
+        },
+        "despues": {
+          "estado": "aprobado",
+          "decidido_por": null
+        },
+        "reserva": "concedida",
+        "conclusion": "fallo reproducido"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 2,
+      "nombre": "Mismo hallazgo en la 2.7.7: al pasar a manual queda pendiente y la reserva se niega",
+      "ok": true,
+      "ms": 1787,
+      "detalle": {
+        "version": "2.7.7",
+        "antes": {
+          "estado": "aprobado",
+          "decidido_por": null
+        },
+        "despues": {
+          "estado": "pendiente_aprobacion",
+          "decidido_por": null
+        },
+        "reserva": "negada",
+        "aprobaciones_automaticas_revocadas": 1,
+        "conclusion": "corregido"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 3,
+      "nombre": "Estado «aprobado» forzado a mano en modo manual: la reserva exige aprobación humana",
+      "ok": true,
+      "ms": 1324,
+      "detalle": {
+        "motivo": "sin_aprobacion_humana"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 4,
+      "nombre": "Aprobación humana → reserva → preparar → envío al proveedor falso; la aprobación queda usada",
+      "ok": true,
+      "ms": 322,
+      "detalle": {
+        "aprobacion": "humana",
+        "intento": "enviado"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 5,
+      "nombre": "La aprobación guarda aprobador, hora, empresa, oportunidad, mensaje, teléfono, alcance, origen y versión",
+      "ok": true,
+      "ms": 198,
+      "detalle": {
+        "campos": 15,
+        "vence_horas": 4
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 6,
+      "nombre": "La aprobación vence (configurable, 1 h): después no se reserva",
+      "ok": true,
+      "ms": 260,
+      "detalle": {
+        "estado": "pendiente_aprobacion"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 7,
+      "nombre": "Automático → manual con una reserva pendiente: la reserva se cancela y no se transmite",
+      "ok": true,
+      "ms": 169,
+      "detalle": {
+        "invalidacion": {
+          "modo": "aprobacion",
+          "pausa": false,
+          "version": 17,
+          "reservas": 1,
+          "aprobaciones": 1,
+          "oportunidades": 1
+        }
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 8,
+      "nombre": "Manual → simulación: la aprobación humana se revoca y nada queda por enviar",
+      "ok": true,
+      "ms": 194,
+      "detalle": {
+        "aprobacion": "revocada"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 9,
+      "nombre": "Manual → automático: la aprobación humana de la otra configuración no se reutiliza",
+      "ok": true,
+      "ms": 194,
+      "detalle": {
+        "humana": "revocada",
+        "automatica_nueva_version": 23
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 10,
+      "nombre": "Pausa de emergencia con reserva: se cancela; al reanudar hace falta aprobar otra vez",
+      "ok": true,
+      "ms": 241,
+      "detalle": {
+        "tras_reanudar": "pendiente_aprobacion"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 11,
+      "nombre": "Editar el mensaje revoca la aprobación; la nueva aprobación respalda el texto nuevo",
+      "ok": true,
+      "ms": 263,
+      "detalle": {
+        "ok": true
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 12,
+      "nombre": "Cambiar el teléfono del chat después de aprobar revoca la aprobación",
+      "ok": true,
+      "ms": 194,
+      "detalle": {
+        "motivo": "cambio_de_datos"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 13,
+      "nombre": "Cambiar el cliente vinculado después de aprobar revoca la aprobación",
+      "ok": true,
+      "ms": 201,
+      "detalle": {
+        "motivo": "cambio_de_datos"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 14,
+      "nombre": "Revocar el consentimiento después de aprobar revoca la aprobación",
+      "ok": true,
+      "ms": 205,
+      "detalle": {
+        "motivo": "consentimiento_revocado"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 15,
+      "nombre": "Cambiar el producto cotizado después de aprobar revoca la aprobación",
+      "ok": true,
+      "ms": 227,
+      "detalle": {
+        "motivo": "cambio_de_datos"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 16,
+      "nombre": "Una cotización nueva en el chat después de aprobar cierra y revoca",
+      "ok": true,
+      "ms": 209,
+      "detalle": {
+        "motivo": "cierre_actividad_posterior"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 17,
+      "nombre": "Un vendedor (no administrador) no puede aprobar por RPC directa",
+      "ok": true,
+      "ms": 186,
+      "detalle": {
+        "rechazado": true
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 18,
+      "nombre": "El administrador de otra empresa no puede aprobar",
+      "ok": true,
+      "ms": 137,
+      "detalle": {
+        "rechazado": true
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 19,
+      "nombre": "Usuario de la app: no puede reservar/preparar ni escribir aprobaciones",
+      "ok": true,
+      "ms": 138,
+      "detalle": {
+        "rechazos": 3
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 20,
+      "nombre": "Cambio de modo hecho a mano por SQL también invalida (disparador en la tabla)",
+      "ok": true,
+      "ms": 136,
+      "detalle": {
+        "version": 48
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 21,
+      "nombre": "En simulación no se aprueba nada",
+      "ok": true,
+      "ms": 127,
+      "detalle": {
+        "rechazado": true
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 22,
+      "nombre": "Una aprobación usada no se reutiliza para un segundo envío",
+      "ok": true,
+      "ms": 307,
+      "detalle": {
+        "envios": 1
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 23,
+      "nombre": "Las métricas no cuentan aprobaciones automáticas como humanas",
+      "ok": true,
+      "ms": 300,
+      "detalle": {
+        "aprobados_humanos": 0,
+        "automaticas": 1
+      }
+    }
+  ]
+}

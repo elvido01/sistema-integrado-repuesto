@@ -1,18 +1,18 @@
 {
  "etapa": "2.7",
- "generado": "2026-12-15T20:53:47.858Z",
+ "generado": "2026-12-15T23:38:15.596Z",
  "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
  "total": 39,
  "aprobadas": 39,
  "fallidas": 0,
- "duracion_ms": 81385,
+ "duracion_ms": 65220,
  "envios_reales": 0,
  "resultados": [
   {
    "id": 1,
    "nombre": "Cliente que no respondió → Luna lo habría contactado (simulación)",
    "ok": true,
-   "ms": 182,
+   "ms": 395,
    "detalle": {
     "estado": "evaluado",
     "motivo": "apto",
@@ -31,7 +31,7 @@
    "id": 2,
    "nombre": "Cliente que ya compró lo cotizado → no se contacta",
    "ok": true,
-   "ms": 120,
+   "ms": 172,
    "detalle": {
     "estado": "comprado",
     "motivo": "compro_cotizado",
@@ -43,7 +43,7 @@
    "id": 3,
    "nombre": "Cliente que compró otra pieza → no se contacta (compro_otro)",
    "ok": true,
-   "ms": 139,
+   "ms": 176,
    "detalle": {
     "estado": "comprado",
     "motivo": "compro_otro",
@@ -55,7 +55,7 @@
    "id": 4,
    "nombre": "Compra parcial de una cotización formal → no se contacta",
    "ok": true,
-   "ms": 106,
+   "ms": 126,
    "detalle": {
     "estado": "comprado",
     "motivo": "compra_parcial",
@@ -67,7 +67,7 @@
    "id": 5,
    "nombre": "Cliente sin teléfono → bloqueado (sin_telefono)",
    "ok": true,
-   "ms": 82,
+   "ms": 119,
    "detalle": {
     "estado": "evaluado",
     "motivo": "sin_telefono",
@@ -79,7 +79,7 @@
    "id": 6,
    "nombre": "Teléfono repetido en dos clientes → ambiguo, a revisión",
    "ok": true,
-   "ms": 116,
+   "ms": 134,
    "detalle": {
     "estado": "evaluado",
     "motivo": "identidad_ambigua",
@@ -91,7 +91,7 @@
    "id": 7,
    "nombre": "Mismo cliente con dos conversaciones → un solo seguimiento",
    "ok": true,
-   "ms": 172,
+   "ms": 150,
    "detalle": {
     "motivos": [
      "actividad_posterior",
@@ -104,7 +104,7 @@
    "id": 8,
    "nombre": "Varias cotizaciones en el mismo chat → una oportunidad, la última",
    "ok": true,
-   "ms": 275,
+   "ms": 135,
    "detalle": {
     "oportunidades": 1
    }
@@ -113,7 +113,7 @@
    "id": 9,
    "nombre": "Cliente atendido por un vendedor → bloqueado",
    "ok": true,
-   "ms": 96,
+   "ms": 104,
    "detalle": {
     "estado": "evaluado",
     "motivo": "asignado_vendedor",
@@ -125,7 +125,7 @@
    "id": 10,
    "nombre": "Cliente que respondió antes del envío → descartado (negociando)",
    "ok": true,
-   "ms": 121,
+   "ms": 114,
    "detalle": {
     "estado": "descartado",
     "motivo": "negociando",
@@ -137,7 +137,7 @@
    "id": 11,
    "nombre": "Cliente que pidió no recibir mensajes → excluido",
    "ok": true,
-   "ms": 103,
+   "ms": 116,
    "detalle": {
     "estado": "excluido",
     "motivo": "pidio_no_contacto",
@@ -149,7 +149,7 @@
    "id": 12,
    "nombre": "Cliente sin consentimiento → no se contacta",
    "ok": true,
-   "ms": 224,
+   "ms": 111,
    "detalle": {
     "estado": "evaluado",
     "motivo": "sin_consentimiento",
@@ -161,7 +161,7 @@
    "id": 13,
    "nombre": "Cliente sin vínculo de facturación → compra no verificable",
    "ok": true,
-   "ms": 264,
+   "ms": 129,
    "detalle": {
     "antes": {
      "estado": "evaluado",
@@ -181,7 +181,7 @@
    "id": 14,
    "nombre": "Identificación ambigua (contacto CRM ≠ ficha de cliente) → revisión",
    "ok": true,
-   "ms": 129,
+   "ms": 121,
    "detalle": {
     "estado": "evaluado",
     "motivo": "identidad_ambigua",
@@ -193,7 +193,7 @@
    "id": 15,
    "nombre": "Fuera de horario (19:30 hora dominicana) → espera",
    "ok": true,
-   "ms": 152,
+   "ms": 125,
    "detalle": {
     "estado": "evaluado",
     "motivo": "fuera_horario",
@@ -205,7 +205,7 @@
    "id": 16,
    "nombre": "Ventana de WhatsApp vencida → vencido, nunca se envía",
    "ok": true,
-   "ms": 97,
+   "ms": 117,
    "detalle": {
     "estado": "vencido",
     "motivo": "ventana_vencida",
@@ -217,7 +217,7 @@
    "id": 17,
    "nombre": "Pérdida de conexión al enviar → incierto, sin reenvío",
    "ok": true,
-   "ms": 241,
+   "ms": 235,
    "detalle": {
     "r1": {
      "incierto": 1
@@ -230,7 +230,7 @@
    "id": 18,
    "nombre": "Timeout del proveedor → incierto, sin reenvío",
    "ok": true,
-   "ms": 562,
+   "ms": 391,
    "detalle": {
     "envios": 1
    }
@@ -239,7 +239,7 @@
    "id": 19,
    "nombre": "Webhook duplicado (eco del mismo mensaje) → una sola fila",
    "ok": true,
-   "ms": 356,
+   "ms": 181,
    "detalle": {
     "filas": 1
    }
@@ -248,7 +248,7 @@
    "id": 20,
    "nombre": "Reinicio del proceso entre reserva y envío → no se reenvía; se concilia",
    "ok": true,
-   "ms": 319,
+   "ms": 192,
    "detalle": {
     "envios": 0,
     "lecturas": 1
@@ -258,17 +258,21 @@
    "id": 21,
    "nombre": "Dos ejecuciones simultáneas del programador → un envío",
    "ok": true,
-   "ms": 674,
+   "ms": 493,
    "detalle": {
     "envios": 1,
     "evaluaciones": [
      {
       "nuevas": 1,
-      "evaluadas": 1
+      "evaluadas": 1,
+      "fichas_vinculadas": 0,
+      "nuevas_desde_mensaje": 0
      },
      {
       "nuevas": 0,
-      "evaluadas": 1
+      "evaluadas": 1,
+      "fichas_vinculadas": 0,
+      "nuevas_desde_mensaje": 0
      }
     ]
    }
@@ -277,7 +281,7 @@
    "id": 22,
    "nombre": "Acceso desde otro tenant → negado; sin cruces",
    "ok": true,
-   "ms": 249,
+   "ms": 306,
    "detalle": {
     "panelB": 0
    }
@@ -286,7 +290,7 @@
    "id": 23,
    "nombre": "Precio cambió después de cotizar → el mensaje no menciona precio",
    "ok": true,
-   "ms": 183,
+   "ms": 147,
    "detalle": {
     "mensaje": "¡Saludos! ¿Pudo resolver lo de kit de arrastre CG? Si todavía lo necesita, con gusto le ayudamos."
    }
@@ -295,7 +299,7 @@
    "id": 24,
    "nombre": "Producto agotado → no se invita a comprar",
    "ok": true,
-   "ms": 198,
+   "ms": 110,
    "detalle": {
     "estado": "evaluado",
     "motivo": "producto_agotado",
@@ -307,7 +311,7 @@
    "id": 25,
    "nombre": "Pausa de emergencia → nada se reserva ni se envía",
    "ok": true,
-   "ms": 296,
+   "ms": 166,
    "detalle": {
     "envios": 0
    }
@@ -316,7 +320,7 @@
    "id": 26,
    "nombre": "Vendedor interviene durante la reserva → se suelta",
    "ok": true,
-   "ms": 342,
+   "ms": 107,
    "detalle": {
     "envios": 0
    }
@@ -325,7 +329,7 @@
    "id": 27,
    "nombre": "Compra registrada mientras se procesa → no se envía",
    "ok": true,
-   "ms": 259,
+   "ms": 178,
    "detalle": {
     "envios": 0
    }
@@ -334,7 +338,7 @@
    "id": 28,
    "nombre": "Proveedor acepta sin confirmación (200 sin id) → incierto; conciliación",
    "ok": true,
-   "ms": 185,
+   "ms": 170,
    "detalle": {
     "envios": 1,
     "lecturas": 1
@@ -344,7 +348,7 @@
    "id": 29,
    "nombre": "El mismo lote repetido 3 veces → un envío",
    "ok": true,
-   "ms": 163,
+   "ms": 224,
    "detalle": {
     "envios": 1,
     "intentos": [
@@ -359,7 +363,7 @@
    "id": 30,
    "nombre": "Reactivación tras una pausa → solo lo que sigue vigente, una vez",
    "ok": true,
-   "ms": 232,
+   "ms": 229,
    "detalle": {
     "envios": 1
    }
@@ -368,7 +372,7 @@
    "id": 31,
    "nombre": "Estrés: 100 reservas concurrentes sobre una oportunidad → 1",
    "ok": true,
-   "ms": 4229,
+   "ms": 5793,
    "detalle": {
     "reservas": 1,
     "negadas": 99,
@@ -379,7 +383,7 @@
    "id": 32,
    "nombre": "Estrés: 100 lotes concurrentes con proveedor falso → 1 envío",
    "ok": true,
-   "ms": 1328,
+   "ms": 958,
    "detalle": {
     "envios": 1
    }
@@ -388,7 +392,7 @@
    "id": 33,
    "nombre": "Estrés: 100 clientes distintos, límite diario 20 → 20 reservas",
    "ok": true,
-   "ms": 21843,
+   "ms": 21732,
    "detalle": {
     "aprobadas": 100,
     "reservadas": 20
@@ -398,7 +402,7 @@
    "id": 34,
    "nombre": "Seguridad del texto: plantillas con precio, descuento o números se rechazan",
    "ok": true,
-   "ms": 57,
+   "ms": 66,
    "detalle": {
     "rechazadas": 5,
     "efectiva": {
@@ -412,7 +416,7 @@
    "id": 35,
    "nombre": "Normalización de teléfonos dominicanos",
    "ok": true,
-   "ms": 8,
+   "ms": 4,
    "detalle": {
     "casos": 8
    }
@@ -421,7 +425,7 @@
    "id": 36,
    "nombre": "Modo aprobación manual: nada sale sin aprobar; editar exige aprobar de nuevo",
    "ok": true,
-   "ms": 230,
+   "ms": 372,
    "detalle": {
     "envios": 1
    }
@@ -430,7 +434,7 @@
    "id": 37,
    "nombre": "Simulación con autorización real pero modo simulación → cero envíos y cero HTTP",
    "ok": true,
-   "ms": 107,
+   "ms": 87,
    "detalle": {
     "envios": 0
    }
@@ -439,7 +443,7 @@
    "id": 38,
    "nombre": "Auditoría diaria: la sección 2.7 se agrega sin cambiar el resto del correo",
    "ok": true,
-   "ms": 327,
+   "ms": 324,
    "detalle": {
     "correos": 2
    }
@@ -448,7 +452,7 @@
    "id": 39,
    "nombre": "Reversión: retira todo, encolar() vuelve a ser el original, y se puede reinstalar",
    "ok": true,
-   "ms": 441,
+   "ms": 800,
    "detalle": {
     "funciones_restantes": 0,
     "tablas_restantes": 0

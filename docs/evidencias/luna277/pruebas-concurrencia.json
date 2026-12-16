@@ -1,0 +1,311 @@
+{
+  "generado": "2026-12-15T23:36:03.379Z",
+  "entorno": "PostgreSQL 17 aislado y temporal; proveedor de mensajería falso; sin datos reales",
+  "pruebas": [
+    {
+      "grupo": "F",
+      "id": 1,
+      "nombre": "Tras reservar, el vendedor escribe → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 182,
+      "detalle": {
+        "escenario": "el vendedor escribe",
+        "motivo": "actividad_posterior",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 2,
+      "nombre": "Tras reservar, el cliente responde → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 167,
+      "detalle": {
+        "escenario": "el cliente responde",
+        "motivo": "negociando",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 3,
+      "nombre": "Tras reservar, el cliente compra (factura) → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 132,
+      "detalle": {
+        "escenario": "el cliente compra (factura)",
+        "motivo": "compro_otro",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 4,
+      "nombre": "Tras reservar, pausa de emergencia → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 221,
+      "detalle": {
+        "escenario": "pausa de emergencia",
+        "motivo": "cambio_configuracion",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 5,
+      "nombre": "Tras reservar, se revoca el consentimiento → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 220,
+      "detalle": {
+        "escenario": "se revoca el consentimiento",
+        "motivo": "aprobacion_revocada",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 6,
+      "nombre": "Tras reservar, se cambia a aprobación manual → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 135,
+      "detalle": {
+        "escenario": "se cambia a aprobación manual",
+        "motivo": "cambio_configuracion",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 7,
+      "nombre": "Tras reservar, se cambia a simulación → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 139,
+      "detalle": {
+        "escenario": "se cambia a simulación",
+        "motivo": "cambio_configuracion",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 8,
+      "nombre": "Tras reservar, se cambia la plantilla del mensaje → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 127,
+      "detalle": {
+        "escenario": "se cambia la plantilla del mensaje",
+        "motivo": "cambio_configuracion",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 9,
+      "nombre": "Tras reservar, se edita el teléfono → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 282,
+      "detalle": {
+        "escenario": "se edita el teléfono",
+        "motivo": "compra_no_verificable",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 10,
+      "nombre": "Tras reservar, vence la ventana → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 156,
+      "detalle": {
+        "escenario": "vence la ventana",
+        "motivo": "ventana_vencida",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 11,
+      "nombre": "Editar el mensaje durante la reserva no está permitido (ya no está abierta)",
+      "ok": true,
+      "ms": 171,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 12,
+      "nombre": "Después de «transmitiendo» un cambio ya no cancela: se envía una vez (intervalo residual documentado)",
+      "ok": true,
+      "ms": 191,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 13,
+      "nombre": "Pausa después de transmitir: el intento NO se cancela (pudo haber salido)",
+      "ok": true,
+      "ms": 399,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 14,
+      "nombre": "Proveedor colgado: incierto, se detiene el lote, nunca se reenvía",
+      "ok": true,
+      "ms": 472,
+      "detalle": {
+        "envios_primer_lote": 1,
+        "sigue_incierto": 1
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 15,
+      "nombre": "Aceptado sin id: incierto; la conciliación lo encuentra en el historial; un solo envío",
+      "ok": true,
+      "ms": 231,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 16,
+      "nombre": "Respuesta tardía del proveedor: incierto y luego conciliado; un solo envío",
+      "ok": true,
+      "ms": 903,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 17,
+      "nombre": "Rechazo definitivo del proveedor: fallido, sin reintento",
+      "ok": true,
+      "ms": 141,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 18,
+      "nombre": "El proceso muere tras reservar: a los 10 min la reserva se libera y nada salió",
+      "ok": true,
+      "ms": 265,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 19,
+      "nombre": "Caída temporal de la base al anotar el resultado: queda «transmitiendo», se concilia, sin reenvío",
+      "ok": true,
+      "ms": 153,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 20,
+      "nombre": "Reinicio REAL de PostgreSQL entre la reserva y la preparación",
+      "ok": true,
+      "ms": 8906,
+      "detalle": {
+        "conexiones_cortadas_contadas": 1
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 21,
+      "nombre": "Webhook/resultado repetido: un solo mensaje registrado",
+      "ok": true,
+      "ms": 220,
+      "detalle": null
+    },
+    {
+      "grupo": "S",
+      "id": 1,
+      "nombre": "100 reservas simultáneas de la misma oportunidad → 1",
+      "ok": true,
+      "ms": 5195,
+      "detalle": {
+        "concedidas": 1
+      }
+    },
+    {
+      "grupo": "S",
+      "id": 2,
+      "nombre": "100 clientes aptos + 100 lotes simultáneos: tope diario respetado, sin duplicados",
+      "ok": true,
+      "ms": 13499,
+      "detalle": {
+        "enviados": 22,
+        "ms": 8897
+      }
+    },
+    {
+      "grupo": "S",
+      "id": 3,
+      "nombre": "Mismo cliente en tres chats con la misma pieza → un solo envío",
+      "ok": true,
+      "ms": 317,
+      "detalle": null
+    },
+    {
+      "grupo": "S",
+      "id": 4,
+      "nombre": "Activar/desactivar a la vez que se envía: toda transmisión tiene aprobación válida de su configuración",
+      "ok": true,
+      "ms": 2882,
+      "detalle": {
+        "transmisiones": 0
+      }
+    },
+    {
+      "grupo": "S",
+      "id": 5,
+      "nombre": "Revocación concurrente: nada se transmite después de revocar",
+      "ok": true,
+      "ms": 4001,
+      "detalle": null
+    },
+    {
+      "grupo": "S",
+      "id": 6,
+      "nombre": "100 lotes simultáneos sin nada apto: cero errores, cero llamadas",
+      "ok": true,
+      "ms": 2547,
+      "detalle": null
+    },
+    {
+      "grupo": "S",
+      "id": 7,
+      "nombre": "Tope diario de 20 con 40 aptos y 40 lotes: máximo 20",
+      "ok": true,
+      "ms": 11109,
+      "detalle": null
+    }
+  ],
+  "resumen": [
+    {
+      "prueba": "100 reservas misma oportunidad",
+      "concedidas": 1
+    },
+    {
+      "prueba": "100 lotes / 100 clientes",
+      "enviados": 22,
+      "tope": 50,
+      "ms": 8897
+    },
+    {
+      "prueba": "un cliente, tres chats",
+      "envios": 1
+    },
+    {
+      "prueba": "cambios de modo concurrentes",
+      "transmisiones": 0,
+      "transmisiones_sin_aprobacion_valida": 0
+    },
+    {
+      "prueba": "revocación concurrente",
+      "transmisiones_despues_de_revocar": 0
+    },
+    {
+      "prueba": "tope diario 20",
+      "envios": 20
+    }
+  ]
+}

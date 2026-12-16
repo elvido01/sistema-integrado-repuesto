@@ -1,0 +1,112 @@
+{
+  "generado": "2026-12-16T00:02:38.191Z",
+  "corrida_completa": false,
+  "volumenes_pedidos": [
+    100,
+    500,
+    1000,
+    5000
+  ],
+  "entorno_medido": "PostgreSQL 17 local aislado (Windows, banco de pruebas), 30 días de historia; NO es la base de producción",
+  "medido": [
+    {
+      "conversaciones_por_dia": 100,
+      "dias": 30,
+      "mensajes_en_tabla": 28400,
+      "oportunidades_abiertas": 200,
+      "carga_ms": 1354,
+      "deteccion_ms": {
+        "primera": 59,
+        "incremental": 42,
+        "nuevas": 200
+      },
+      "evaluacion_ms": {
+        "primera": 11379,
+        "siguiente": 4201,
+        "por_oportunidad": 21
+      },
+      "indice_deteccion": "luna277_sm_agente",
+      "plan_deteccion_ms": 0.269,
+      "panel_ms": 1831
+    },
+    {
+      "conversaciones_por_dia": 500,
+      "dias": 30,
+      "mensajes_en_tabla": 142000,
+      "oportunidades_abiertas": 732,
+      "carga_ms": 9477,
+      "deteccion_ms": {
+        "primera": 300,
+        "incremental": 224,
+        "nuevas": 732
+      },
+      "evaluacion_ms": {
+        "primera": 148531,
+        "siguiente": 23060,
+        "por_oportunidad": 31.5
+      },
+      "indice_deteccion": "luna277_sm_agente",
+      "plan_deteccion_ms": 1.208,
+      "panel_ms": 8256
+    },
+    {
+      "conversaciones_por_dia": 1000,
+      "dias": 30,
+      "mensajes_en_tabla": 284000,
+      "oportunidades_abiertas": 1465,
+      "carga_ms": 10777,
+      "deteccion_ms": {
+        "primera": 47089,
+        "incremental": 114536,
+        "nuevas": 1465
+      },
+      "evaluacion_ms": {
+        "primera": 748690,
+        "siguiente": 112070,
+        "por_oportunidad": 76.5
+      },
+      "indice_deteccion": "luna277_sm_agente",
+      "plan_deteccion_ms": 2.117,
+      "panel_ms": 14650
+    }
+  ],
+  "proyectado": {
+    "nota": "ESTIMACIÓN lineal a partir de lo medido a 1.000/día, no una medición. Como el costo NO es lineal por encima de 500/día, esta proyección es optimista para varias empresas grandes. Producción tiene otro hardware.",
+    "varias_empresas": [
+      {
+        "empresas": 1,
+        "conversaciones_por_dia_cada_una": 1000,
+        "evaluacion_ms_por_ciclo_estimada": 112070,
+        "deteccion_ms_por_ciclo_estimada": 114536
+      },
+      {
+        "empresas": 5,
+        "conversaciones_por_dia_cada_una": 1000,
+        "evaluacion_ms_por_ciclo_estimada": 560350,
+        "deteccion_ms_por_ciclo_estimada": 572680
+      },
+      {
+        "empresas": 20,
+        "conversaciones_por_dia_cada_una": 1000,
+        "evaluacion_ms_por_ciclo_estimada": 2241400,
+        "deteccion_ms_por_ciclo_estimada": 2290720
+      }
+    ],
+    "cinco_mil_por_dia_una_empresa": null
+  },
+  "costo": {
+    "llamadas_ia": 0,
+    "dependencias_nuevas": 0,
+    "nota": "Todo es SQL; la detección usa el índice parcial luna277_sm_agente y una ventana de 48 h."
+  },
+  "no_medido": {
+    "conversaciones_por_dia": 5000,
+    "motivo": "Detenida a mano: a 1.000/día la detección incremental ya tardó 114,5 s (a 500/día, 0,22 s) y la primera evaluación 749 s; a 5.000/día la corrida habría tardado horas. No se publica ninguna cifra de 5.000."
+  },
+  "hallazgo": "Entre 500 y 1.000 conversaciones/día el costo deja de ser lineal: detección incremental 0,22 s → 114,5 s, evaluación siguiente 31,5 → 76,5 ms por oportunidad. Hay que optimizar antes de usar la 2.7.7 en una empresa de ese tamaño.",
+  "volumen_real_morla": {
+    "conversaciones_por_dia": 5.7,
+    "mensajes_por_dia": 65,
+    "fuente": "producción, solo lectura, últimos 30 días al 15/12/2026"
+  }
+}

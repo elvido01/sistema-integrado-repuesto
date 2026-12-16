@@ -7,6 +7,11 @@
 // - Un timeout, un 409, un 5xx o un 200 sin id = INCIERTO. Lo incierto no se
 //   reintenta nunca: solo se concilia leyendo el historial del proveedor.
 // - Sin la llave de envío real (secreto + base), no se llama al proveedor.
+// - 2.7.7: entre la reserva y la llamada al proveedor hay una verificación
+//   final en la base (luna27_preparar). Si algo cambió (vendedor, compra,
+//   pausa, modo, aprobación, consentimiento, ventana…), la reserva se cancela
+//   y NO se transmite. Si pasa, queda «transmitiendo»: desde ahí ya no se
+//   cancela; lo que no se confirme queda incierto y solo se concilia.
 
 export const MAX_POR_LOTE = 5;
 export const TIMEOUT_MS = 15000;
@@ -80,15 +85,24 @@ export async function ejecutarLote(deps) {
   }
 
   // 2) Enviar lo aprobado, de uno en uno. Un incierto detiene el lote.
+  // Tope de intentos de reserva por lote: si el límite diario o un bloqueo
+  // niega las reservas, el lote no recorre toda la lista (trabajo inútil).
   let enviados = 0;
+  let probados = 0;
   for (const oportunidad of pendientes) {
     if (enviados >= (deps.max ?? MAX_POR_LOTE)) break;
+    if (probados++ >= (deps.max ?? MAX_POR_LOTE) * 4) { sumar('tope_intentos'); break; }
     const reserva = await deps.rpc('luna27_reservar', { p_oportunidad: oportunidad });
     if (!reserva?.intento) { sumar('no_reservado'); continue; }
+    if (deps.trasReservar) await deps.trasReservar(reserva);   // barrera de pruebas
+    // Si la base no responde aquí, no se transmite: la reserva vence sola.
+    const prep = await deps.rpc('luna27_preparar', { p_intento: reserva.intento });
+    if (!prep?.ok) { sumar('cancelado'); continue; }
+    if (deps.trasPreparar) await deps.trasPreparar(prep);      // barrera de pruebas
     let resp = null;
     try {
       resp = await conLimite(deps.enviar({
-        conversacion: reserva.conversacion, cuenta: reserva.cuenta, texto: reserva.texto, clave: reserva.intento,
+        conversacion: prep.conversacion, cuenta: prep.cuenta, texto: prep.texto, clave: prep.intento,
       }), deps.ms);
     } catch {
       resp = null; // timeout o red: no sabemos si salió
@@ -100,7 +114,7 @@ export async function ejecutarLote(deps) {
         p_detalle: { motivo: r.motivo ?? null },
       });
     } catch {
-      // Si ni siquiera se pudo anotar, el intento queda "reservado" y la
+      // Si ni siquiera se pudo anotar, el intento queda «transmitiendo» y la
       // conciliación lo revisará: tampoco se reenvía.
       sumar('sin_anotar');
       break;

@@ -255,11 +255,16 @@ try {
     const c = await b.caso();
     await b.evaluar();
     const o = await b.opp(c.ficha);
-    const reserva = await b.rpcServicio('luna27_reservar', { p_oportunidad: o.id }); // y el proceso "muere"
+    const reserva = await b.rpcServicio('luna27_reservar', { p_oportunidad: o.id });
     assert.ok(reserva?.intento);
+    // 2.7.7: el proveedor solo se llama después de luna27_preparar. El proceso
+    // "muere" justo después de preparar, durante la transmisión: el mensaje
+    // pudo salir y por eso jamás se reenvía; solo se concilia.
+    const prep = await b.rpcServicio('luna27_preparar', { p_intento: reserva.intento });
+    assert.equal(prep?.ok, true);
     const prov = proveedorFalso();
     await lote(prov);
-    assert.equal(prov.envios, 0); // reservado ≠ aprobado: no hay segundo envío
+    assert.equal(prov.envios, 0); // transmitiendo ≠ aprobado: no hay segundo envío
     // A los 2 minutos se concilia: el proveedor sí lo tenía.
     prov.historialExtra.push({ conversacion: reserva.conversacion, texto: reserva.texto, id: 'wamid.recuperado', createdAt: iso(T) });
     await b.reloj(T + 3 * 60000);
@@ -528,6 +533,8 @@ try {
     const original = await md5();
     await b.q(readFileSync('sql/luna_seguimiento_27_auditoria.sql', 'utf8'));
     assert.notEqual(await md5(), original);
+    // Con la 2.7.7 instalada, primero se retira la 2.7.7 (procedimiento documentado).
+    if (b.con277) await b.q(readFileSync('sql/luna_seguimiento_277_revertir.sql', 'utf8'));
     await b.q(readFileSync('sql/luna_seguimiento_27_revertir.sql', 'utf8'));
     assert.equal(await md5(), original);
     const quedan = (await b.q(`select count(*)::int n from pg_proc where proname like 'luna27_%'`)).rows[0].n;

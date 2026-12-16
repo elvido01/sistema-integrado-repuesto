@@ -1,0 +1,90 @@
+{
+  "generado": "2026-12-15T23:41:19.646Z",
+  "entorno": "PostgreSQL 17 aislado y temporal (banco); nunca en producción",
+  "procedimiento": [
+    "sql/luna_seguimiento_277_revertir.sql",
+    "sql/luna_seguimiento_27.sql",
+    "sql/luna_seguimiento_27_cron.sql",
+    "sql/luna_seguimiento_27_auditoria.sql (en producción; el banco no tiene el correo)",
+    "volver a publicar la función luna-seguimiento del commit 5c7176e91"
+  ],
+  "ok": true,
+  "pasos": [
+    {
+      "nombre": "Datos de 2.7.7 en uso (todas las formas nuevas)",
+      "ok": true,
+      "ms": 1007,
+      "detalle": {
+        "sin_ficha": 2,
+        "aprobaciones": 1,
+        "transmitiendo": 1,
+        "cancelados": 1,
+        "consentimientos_pieza": 1
+      }
+    },
+    {
+      "nombre": "Reversión: 277_revertir + 2.7 + cron (procedimiento documentado)",
+      "ok": true,
+      "ms": 125,
+      "detalle": null
+    },
+    {
+      "nombre": "Quedó la 2.7: sin funciones ni tablas nuevas, panel de 4 argumentos, ficha obligatoria",
+      "ok": true,
+      "ms": 48,
+      "detalle": {
+        "estados_intentos": [
+          {
+            "estado": "enviado",
+            "n": 1
+          },
+          {
+            "estado": "incierto",
+            "n": 1
+          }
+        ],
+        "oportunidades": 3,
+        "cron": [
+          "luna-27-enviar",
+          "luna-27-evaluar"
+        ]
+      }
+    },
+    {
+      "nombre": "Lo transmitido no se pierde al revertir (queda incierto, se concilia)",
+      "ok": true,
+      "ms": 1,
+      "detalle": null
+    },
+    {
+      "nombre": "Oportunidad sin ficha YA enviada: se conserva con su intento (bloquea el duplicado)",
+      "ok": true,
+      "ms": 45,
+      "detalle": {
+        "estado_oportunidad": "descartado"
+      }
+    },
+    {
+      "nombre": "Consentimientos con vencimiento o por pieza quedan revocados (no se vuelven permanentes)",
+      "ok": true,
+      "ms": 2,
+      "detalle": null
+    },
+    {
+      "nombre": "La 2.7 funciona después de revertir (evalúa en simulación)",
+      "ok": true,
+      "ms": 53,
+      "detalle": {
+        "decision": "apto"
+      }
+    },
+    {
+      "nombre": "Reinstalar la 2.7.7 encima (dos veces seguidas: idempotente)",
+      "ok": true,
+      "ms": 273,
+      "detalle": {
+        "funciones_277": 24
+      }
+    }
+  ]
+}

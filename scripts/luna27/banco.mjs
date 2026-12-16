@@ -71,7 +71,8 @@ create table productos(id uuid primary key default gen_random_uuid(), tenant_id 
 create function get_stock_actual(producto_uuid uuid) returns numeric language sql stable as
   $$ select coalesce((select n from public.t_stock where producto = producto_uuid), 5) $$;
 create table facturas(id uuid primary key default gen_random_uuid(), tenant_id uuid, cliente_id uuid, fecha timestamptz,
-  total numeric default 1000, estado text default 'PAGADA', vendedor_id uuid, created_at timestamptz default now());
+  total numeric default 1000, estado text default 'PAGADA', vendedor_id uuid, created_at timestamptz default now(),
+  numero text, canal_origen text);
 create table facturas_detalle(id uuid default gen_random_uuid(), factura_id uuid, tenant_id uuid, producto_id uuid);
 create table pedidos(id uuid default gen_random_uuid(), tenant_id uuid, cliente_id uuid, estado text,
   created_at timestamptz default now(), updated_at timestamptz default now());
@@ -92,6 +93,14 @@ create function registrar_migracion(p text) returns text language sql as $$ sele
 grant usage on schema public to authenticated, anon, service_role;
 `;
 
+// Copia exacta de public.crm_texto_es_precio de producción (lectura del 15/12/2026).
+const PRECIO_PRODUCCION = `create or replace function public.crm_texto_es_precio(p_texto text) returns boolean
+  language sql immutable as $f$ SELECT COALESCE(p_texto, '') ~* (
+       'rd\\$|\\$\\s*\\d|cotizaci'
+    || '|(^|[^0-9])\\d{1,3},\\d{3}([^0-9]|$)'
+    || '|(^|\\s)(a|en|por|los|son|vale|cuesta|precio|sale)\\s+\\d{3,6}([^0-9]|$)'
+    || '|^\\s*\\d{3,6}([.,]\\d+)?\\s*$') $f$`;
+
 const DATOS_BASE = `
 insert into tenants values ('${A}','EMPRESA PILOTO'), ('${B}','OTRA EMPRESA');
 insert into profiles values ('${ADMIN_A}','${A}','admin'), ('${ADMIN_B}','${B}','admin'), ('${VENDEDOR_A}','${A}','vendedor');
@@ -101,7 +110,7 @@ insert into crm_ia_config values ('${A}','luna'), ('${B}','luna');
 insert into zernio_cuentas values ('cuenta-a','${A}','whatsapp',true), ('cuenta-b','${B}','whatsapp',true);
 `;
 
-export async function iniciarBanco({ silencioso = true, sinInstalar = false } = {}) {
+export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false } = {}) {
   const root = resolve('node_modules/bench/pg27');
   const dir = mkdtempSync(root + '/test-');
   const port = 49000 + Math.floor(Math.random() * 10000);
@@ -113,16 +122,32 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false } = 
   try { run('initdb', '-U', 'postgres', '-A', 'scram-sha-256', '--pwfile=' + dir + '/pw', '-E', 'UTF8', '--locale=C'); }
   finally { unlinkSync(dir + '/pw'); }
   run('pg_ctl', '-l', dir + '/log', '-o', `-h 127.0.0.1 -p ${port} -F -c max_connections=150`, '-w', 'start');
+  // Si el proceso termina sin cerrar el banco (fallo no previsto), se detiene
+  // igual: no quedan PostgreSQL huérfanos. Un fallo al detener se informa.
+  let cerrado = false;
+  process.on('exit', () => {
+    if (cerrado) return;
+    try { run('pg_ctl', '-m', 'immediate', '-w', 'stop'); rmSync(dir, { recursive: true, force: true }); }
+    catch (e) { console.error('No se pudo detener el banco de pruebas:', dir, e.message); }
+  });
+  // Un corte por señal (timeout, Ctrl+C) también pasa por 'exit'.
+  for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, () => process.exit(130));
   const pool = new pg.Pool({ host: '127.0.0.1', port, user: 'postgres', database: 'postgres', password, max: 120 });
+  // Conexiones que mueren con un reinicio de la base: se CUENTAN (no se ocultan).
+  const erroresPool = [];
+  pool.on('error', (e) => { erroresPool.push(String(e.code || e.message)); });
   const q = (sql, args) => pool.query(sql, args);
   await q(ESQUEMA);
   await q(DATOS_BASE);
 
   const migracion = readFileSync('sql/luna_seguimiento_27.sql', 'utf8');
   const cron = readFileSync('sql/luna_seguimiento_27_cron.sql', 'utf8');
+  // 2.7.7 se instala encima de la 2.7, igual que en producción.
+  const m277 = sin277 ? null : readFileSync('sql/luna_seguimiento_277.sql', 'utf8');
   const instalar = async () => {
     await q(migracion);
     await q(cron);
+    if (m277) await q(m277);
     // El reloj de la base pasa a ser el de la prueba.
     await q(`create or replace function luna_privada.ahora() returns timestamptz language sql volatile
              set search_path = '' as $$ select ahora from public.t_reloj $$`);
@@ -131,8 +156,11 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false } = 
   await q('insert into t_reloj values ($1)', [iso(T)]);
 
   const banco = {
-    q, pool, instalar,
+    q, pool, instalar, con277: !!m277, erroresPool,
+    /** Reinicio real de PostgreSQL (prueba de caída temporal de la base). */
+    reiniciar: () => run('pg_ctl', '-m', 'fast', '-w', 'restart'),
     async cerrar() {
+      cerrado = true;
       await pool.end();
       try { run('pg_ctl', '-m', 'fast', '-w', 'stop'); } finally { rmSync(dir, { recursive: true, force: true }); }
     },
@@ -143,10 +171,15 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false } = 
                crm_seguimiento, clientes, facturas, facturas_detalle, pedidos, cotizaciones, cotizaciones_detalle,
                crm_agente_acciones, crm_no_seguir, crm_whatsapp_contacts, solicitudes_clientes, zernio_conversacion_tel,
                productos, t_stock, t_excluidas, vendedores, net.llamadas`);
+      if (m277) await q('truncate luna_privada.aprobaciones_27, luna_privada.vinculos_venta_27');
       await q(`delete from luna_privada.config_27 where empresa <> '${A}'`);
       await q(`update luna_privada.config_27 set modo = 'simulacion', horas_espera = 18, hora_inicio = 9, hora_fin = 18,
                dias = '{1,2,3,4,5,6}', dias_entre_cliente = 7, limite_diario = 20, plantilla_general = null,
                plantilla_producto = null, pausa = false, pausa_motivo = null, envio_real_autorizado = false`);
+      // 2.7.7: detección desde el mensaje APAGADA por defecto (las suites de la
+      // 2.7 prueban el camino de la ficha tal cual); la suite 2.7.7 la enciende.
+      if (m277) await q(`update luna_privada.config_27 set deteccion_desde = null, aprobacion_horas = 4,
+               margen_ventana_min = 60, consentimiento_auto = false, propuesta_consentimiento = null`);
       await banco.reloj(T);
       // Historial de ventas "con cliente": así la ausencia de factura es
       // verificable (menos de 20 % a cliente de contado) salvo que la prueba
@@ -196,6 +229,48 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false } = 
                  values ($1,$2,'general','El cliente pidió que le escribieran (prueba)')`, [empresa, telNorm]);
       }
       return { chat, ficha, precioMsg, cliente, tel: telNorm, n, empresa };
+    },
+    /** 2.7.7: la regla de «mensaje con precio» de producción (copiada el 15/12/2026). */
+    usarPrecioDeProduccion: () => q(PRECIO_PRODUCCION),
+    /** Mensaje en un chat (sender 'user' | 'agent'). */
+    async mensaje(empresa, chat, sender, texto, ms, extra = {}) {
+      return (await q(`insert into sales_messages(tenant_id, conversation_id, sender_type, status, message_text, message_type, raw_data, created_at)
+         values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+        [empresa, chat, sender, extra.status ?? (sender === 'user' ? 'received' : 'sent'), texto, extra.tipo ?? 'text',
+         extra.raw === undefined || extra.raw === null ? null : JSON.stringify(extra.raw), iso(ms)])).rows[0].id;
+    },
+    /**
+     * 2.7.7: cotización que se detecta desde el MENSAJE (sin ficha del CRM).
+     * o: { empresa, tel, precioMs, ultimoClienteMs, texto, sender, status, tipo, raw, producto,
+     *      plataforma, grupo, sinPregunta, sinCliente, consentimiento, pregunta }
+     */
+    async casoMensaje(o = {}) {
+      const empresa = o.empresa ?? A;
+      const tel = o.tel ?? '8095550100';
+      const precio = o.precioMs ?? T - 2 * H;
+      const n = randomUUID().slice(0, 8);
+      const cliente = o.sinCliente ? null
+        : (await q(`insert into clientes(tenant_id, nombre, telefono) values ($1, 'Cliente ' || $2, $3) returning id`, [empresa, n, tel])).rows[0].id;
+      const meta = { source: 'zernio', zernio_conversation_id: 'zc-' + n, zernio_account_id: empresa === A ? 'cuenta-a' : 'cuenta-b' };
+      if (o.grupo) meta.grupo = true;
+      const chat = (await q(`insert into sales_conversations(tenant_id, platform, customer_name, customer_phone, metadata)
+           values ($1, $2, 'Cliente chat', $3, $4) returning id`, [empresa, o.plataforma ?? 'whatsapp', tel, JSON.stringify(meta)])).rows[0].id;
+      if (!o.sinPregunta) {
+        await banco.mensaje(empresa, chat, 'user', o.pregunta ?? 'buenas, cuánto vale la cadena', o.ultimoClienteMs ?? precio - 600000);
+      }
+      const precioMsg = await banco.mensaje(empresa, chat, o.sender ?? 'agent', o.texto ?? 'Le sale en RD$ 1,450. ¿Se la separo?', precio,
+        { status: o.status, tipo: o.tipo, raw: o.raw === undefined ? { autor: 'agente' } : o.raw });
+      if (o.producto !== null) {
+        await q(`insert into crm_agente_acciones(tenant_id, conversation_id, decision, enviado_message_id, herramientas, created_at)
+                 values ($1, $2, 'respondio', $3, $4, $5)`, [empresa, chat, precioMsg,
+          JSON.stringify([{ herramienta: 'buscar_piezas', argumentos: { texto: o.producto ?? 'cadena 428' }, resultados: 2 }]), iso(precio)]);
+      }
+      const telNorm = (await q('select luna_privada.tel_rd($1) t', [tel])).rows[0].t;
+      if ((o.consentimiento ?? true) && telNorm) {
+        await q(`insert into luna_privada.consentimientos_27(empresa, telefono, alcance, fuente)
+                 values ($1, $2, 'general', 'Autorización de prueba (banco aislado)')`, [empresa, telNorm]);
+      }
+      return { chat, precioMsg, cliente, tel: telNorm, empresa };
     },
     evaluar: async () => (await q('select luna_privada.evaluar_27() r')).rows[0].r,
     opp: async (ficha) => (await q('select * from luna_privada.oportunidades_27 where ficha = $1', [ficha])).rows[0],

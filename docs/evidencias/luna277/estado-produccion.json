@@ -1,0 +1,116 @@
+{
+  "generado": "2026-12-16T00:09:19.765Z",
+  "metodo": "API de administración, BEGIN READ ONLY … ROLLBACK; secretos: solo nombres",
+  "llaves": {
+    "config_modo": "simulacion",
+    "config_envio_real_autorizado": false,
+    "secreto_LUNA_27_ENVIO_REAL_presente": false
+  },
+  "config_morla": {
+    "modo": "simulacion",
+    "envio_real_autorizado": false,
+    "horas_espera": 18,
+    "limite_diario": 20,
+    "version": 1
+  },
+  "empresas_fuera_de_simulacion": 0,
+  "intentos_por_estado": {},
+  "mensajes_de_seguimiento_en_chats": 0,
+  "consentimientos": 0,
+  "aprobaciones": 0,
+  "vinculos_venta": 0,
+  "oportunidades_por_estado": {
+    "vencido": 9,
+    "descartado": 3
+  },
+  "oportunidades_sin_ficha": 0,
+  "programadores": {
+    "luna-27-enviar": {
+      "activo": true,
+      "horario": "*/5 13-22 * * *"
+    },
+    "luna-27-evaluar": {
+      "activo": true,
+      "horario": "*/15 12-23 * * *"
+    },
+    "luna-277-detectar": {
+      "activo": true,
+      "horario": "*/5 * * * *"
+    },
+    "luna-morla-auditoria-diaria": {
+      "activo": true,
+      "horario": "59 11 * * *"
+    }
+  },
+  "ultimas_corridas": [
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T00:05:00.229338+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-16T00:00:00.776797+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-15T23:55:00.187173+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-15T23:50:00.399612+00:00"
+    },
+    {
+      "job": "luna-27-evaluar",
+      "estado": "succeeded",
+      "inicio": "2026-12-15T23:45:00.598845+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-15T23:45:00.590287+00:00"
+    },
+    {
+      "job": "luna-27-evaluar",
+      "estado": "succeeded",
+      "inicio": "2026-12-15T23:30:00.703203+00:00"
+    },
+    {
+      "job": "luna-27-evaluar",
+      "estado": "succeeded",
+      "inicio": "2026-12-15T23:15:00.55375+00:00"
+    },
+    {
+      "job": "luna-27-evaluar",
+      "estado": "succeeded",
+      "inicio": "2026-12-15T23:00:00.920109+00:00"
+    },
+    {
+      "job": "luna-27-enviar",
+      "estado": "succeeded",
+      "inicio": "2026-12-15T22:55:00.234584+00:00"
+    },
+    {
+      "job": "luna-27-enviar",
+      "estado": "succeeded",
+      "inicio": "2026-12-15T22:50:00.539779+00:00"
+    },
+    {
+      "job": "luna-27-enviar",
+      "estado": "succeeded",
+      "inicio": "2026-12-15T22:45:00.5941+00:00"
+    }
+  ],
+  "modo_agente_normal": "luna",
+  "funciones_277": 22,
+  "panel_args": "p_desde date, p_hasta date, p_vendedor uuid, p_estado text, p_filtros jsonb",
+  "auditoria_diaria_en_solo_lectura": {
+    "genera_html": true,
+    "largo": 957,
+    "muestra_error": false
+  },
+  "veredicto": "SIMULACIÓN: tres llaves apagadas, cero envíos reales, agente normal intacto"
+}

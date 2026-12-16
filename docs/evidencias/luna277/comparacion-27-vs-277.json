@@ -1,0 +1,108 @@
+{
+  "generado": "2026-12-15T22:19:51.411Z",
+  "nota": "Datos REALES de Repuestos Morla (lectura). Simulación: nadie fue contactado. «Por tiempo» = sin respuesta, sin actividad, sin compra verificada, ventana abierta y teléfono; NO incluye consentimiento. «Con consentimiento real» usa solo consentimientos registrados (hoy: ninguno). Los «volvieron/compraron» son lo que pasó SIN seguimiento, no un efecto de Luna.",
+  "v27": {
+    "fuente": "solo cotizaciones con ficha automática del CRM; espera 18 h",
+    "cotizaciones_visibles": 11,
+    "deteccion_minutos_mediana": 1126,
+    "produccion_real": {
+      "intentos": 0,
+      "oportunidades": {
+        "vencido/ventana_vencida": 9,
+        "descartado/actividad_posterior": 2,
+        "descartado/sin_mensaje_cliente": 1
+      },
+      "consentimientos": 0,
+      "mensajes_seguimiento": 0
+    }
+  },
+  "v277": {
+    "fuente": "toda cotización saliente confirmada (Luna o vendedor), detectada en ≤ 5 min; espera vigente 18 h (sin cambios)",
+    "cotizaciones_visibles": 78,
+    "solo_visibles_en_277": 67,
+    "deteccion_minutos_maximo": 5,
+    "con_espera_18h": {
+      "espera_horas": 18,
+      "cotizaciones": 78,
+      "contactables_por_tiempo": 7,
+      "con_consentimiento_real": 0,
+      "ventana_vencida": 5,
+      "cliente_respondio_antes": 63,
+      "compra_verificada_antes": 0,
+      "margen_ventana_promedio_min": 174
+    }
+  },
+  "esperas": [
+    {
+      "espera_horas": 2,
+      "cotizaciones": 78,
+      "contactables_por_tiempo": 11,
+      "con_consentimiento_real": 0,
+      "ventana_vencida": 3,
+      "cliente_respondio_antes": 60,
+      "compra_verificada_antes": 0,
+      "margen_ventana_promedio_min": 1025
+    },
+    {
+      "espera_horas": 4,
+      "cotizaciones": 78,
+      "contactables_por_tiempo": 10,
+      "con_consentimiento_real": 0,
+      "ventana_vencida": 3,
+      "cliente_respondio_antes": 61,
+      "compra_verificada_antes": 0,
+      "margen_ventana_promedio_min": 754
+    },
+    {
+      "espera_horas": 6,
+      "cotizaciones": 78,
+      "contactables_por_tiempo": 10,
+      "con_consentimiento_real": 0,
+      "ventana_vencida": 2,
+      "cliente_respondio_antes": 62,
+      "compra_verificada_antes": 0,
+      "margen_ventana_promedio_min": 694
+    },
+    {
+      "espera_horas": 8,
+      "cotizaciones": 78,
+      "contactables_por_tiempo": 9,
+      "con_consentimiento_real": 0,
+      "ventana_vencida": 3,
+      "cliente_respondio_antes": 62,
+      "compra_verificada_antes": 0,
+      "margen_ventana_promedio_min": 411
+    },
+    {
+      "espera_horas": 12,
+      "cotizaciones": 78,
+      "contactables_por_tiempo": 7,
+      "con_consentimiento_real": 0,
+      "ventana_vencida": 5,
+      "cliente_respondio_antes": 62,
+      "compra_verificada_antes": 0,
+      "margen_ventana_promedio_min": 273
+    },
+    {
+      "espera_horas": 16,
+      "cotizaciones": 78,
+      "contactables_por_tiempo": 7,
+      "con_consentimiento_real": 0,
+      "ventana_vencida": 5,
+      "cliente_respondio_antes": 63,
+      "compra_verificada_antes": 0,
+      "margen_ventana_promedio_min": 198
+    },
+    {
+      "espera_horas": 18,
+      "cotizaciones": 78,
+      "contactables_por_tiempo": 7,
+      "con_consentimiento_real": 0,
+      "ventana_vencida": 5,
+      "cliente_respondio_antes": 63,
+      "compra_verificada_antes": 0,
+      "margen_ventana_promedio_min": 174
+    }
+  ],
+  "recomendacion_espera": "Ver docs/CRM_LUNA_ETAPA_2_7_7_AUDITORIA_CODEX.md §22. La espera de producción NO se cambia sin autorización del dueño."
+}

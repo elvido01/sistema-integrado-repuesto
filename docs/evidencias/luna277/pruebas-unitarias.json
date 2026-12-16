@@ -1,0 +1,165 @@
+{
+  "archivo": "tests/seguimientoLuna.test.js",
+  "herramienta": "vitest",
+  "fecha": "2026-12-15T23:32:54.409Z",
+  "total": 31,
+  "pasaron": 31,
+  "fallaron": 0,
+  "casos": [
+    {
+      "prueba": "clasificarEnvio confirmado solo con éxito y id del proveedor",
+      "estado": "passed",
+      "ms": 5
+    },
+    {
+      "prueba": "clasificarEnvio sin respuesta → incierto",
+      "estado": "passed",
+      "ms": 1
+    },
+    {
+      "prueba": "clasificarEnvio 200 sin id → incierto",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 200 con id vacío → incierto",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 200 success:false → incierto",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 409 clave en proceso → incierto",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 429 → incierto",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 500 → incierto",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 502 → incierto",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 400 → rechazado (no salió)",
+      "estado": "passed",
+      "ms": 2
+    },
+    {
+      "prueba": "clasificarEnvio 401 → rechazado (no salió)",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 402 → rechazado (no salió)",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 403 → rechazado (no salió)",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 404 → rechazado (no salió)",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "clasificarEnvio 422 → rechazado (no salió)",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "buscarEnHistorial encuentra el mensaje saliente con el mismo texto",
+      "estado": "passed",
+      "ms": 1
+    },
+    {
+      "prueba": "buscarEnHistorial ignora espacios extra",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "buscarEnHistorial no confunde un entrante",
+      "estado": "passed",
+      "ms": 1
+    },
+    {
+      "prueba": "buscarEnHistorial no confunde un otro texto",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "buscarEnHistorial no confunde un anterior a la reserva",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "buscarEnHistorial no confunde un sin id",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "buscarEnHistorial entradas inválidas",
+      "estado": "passed",
+      "ms": 0
+    },
+    {
+      "prueba": "conLimite vence",
+      "estado": "passed",
+      "ms": 14
+    },
+    {
+      "prueba": "conLimite deja pasar lo que llega a tiempo",
+      "estado": "passed",
+      "ms": 2
+    },
+    {
+      "prueba": "ejecutarLote simulación: no reserva ni llama al proveedor",
+      "estado": "passed",
+      "ms": 5
+    },
+    {
+      "prueba": "ejecutarLote envía con la reserva como clave de idempotencia y anota el id",
+      "estado": "passed",
+      "ms": 1
+    },
+    {
+      "prueba": "ejecutarLote timeout: incierto, detiene el lote y no reintenta",
+      "estado": "passed",
+      "ms": 16
+    },
+    {
+      "prueba": "ejecutarLote 40 lotes simultáneos sobre la misma oportunidad: un solo envío",
+      "estado": "passed",
+      "ms": 1
+    },
+    {
+      "prueba": "ejecutarLote no envía más de 5 por lote",
+      "estado": "passed",
+      "ms": 3
+    },
+    {
+      "prueba": "ejecutarLote conciliación solo lee el historial y jamás reenvía",
+      "estado": "passed",
+      "ms": 1
+    },
+    {
+      "prueba": "ejecutarLote si no se puede anotar el resultado, se detiene (queda transmitiendo, sin reenvío)",
+      "estado": "passed",
+      "ms": 1
+    }
+  ]
+}

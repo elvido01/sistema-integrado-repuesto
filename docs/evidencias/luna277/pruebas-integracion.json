@@ -1,0 +1,2045 @@
+{
+  "generado": "2026-12-15T23:36:03.379Z",
+  "entorno": "PostgreSQL 17 aislado y temporal; proveedor de mensajería falso; sin datos reales",
+  "total": 210,
+  "ok": 210,
+  "fallidas": 0,
+  "por_grupo": {
+    "A": {
+      "total": 23,
+      "ok": 23
+    },
+    "B": {
+      "total": 62,
+      "ok": 62
+    },
+    "C": {
+      "total": 25,
+      "ok": 25
+    },
+    "D": {
+      "total": 37,
+      "ok": 37
+    },
+    "E": {
+      "total": 20,
+      "ok": 20
+    },
+    "F": {
+      "total": 21,
+      "ok": 21
+    },
+    "G": {
+      "total": 15,
+      "ok": 15
+    },
+    "S": {
+      "total": 7,
+      "ok": 7
+    }
+  },
+  "duracion_ms": 192544,
+  "categorias": {
+    "rechazo_correcto": 100,
+    "error_tecnico": 0,
+    "peticion_fallida": 0,
+    "reserva_concedida": 83,
+    "reserva_negada": 3455,
+    "cancelado_antes_de_transmitir": 12,
+    "intento_transmision": 68,
+    "envio_simulado_confirmado": 62,
+    "incierto": 4,
+    "rechazado_proveedor": 1
+  },
+  "conteo_lotes": {
+    "enviado": 62,
+    "cancelado": 11,
+    "incierto": 4,
+    "sigue_incierto": 1,
+    "conciliado": 3,
+    "rechazado_proveedor": 1,
+    "no_reservado": 3350,
+    "tope_intentos": 160
+  },
+  "resultados": [
+    {
+      "grupo": "A",
+      "id": 1,
+      "nombre": "Hallazgo de Codex reproducido en la 2.7 (sin corrección): la reserva pasa sin aprobación humana",
+      "ok": true,
+      "ms": 1099,
+      "detalle": {
+        "version": "2.7",
+        "antes": {
+          "estado": "aprobado",
+          "decidido_por": null
+        },
+        "despues": {
+          "estado": "aprobado",
+          "decidido_por": null
+        },
+        "reserva": "concedida",
+        "conclusion": "fallo reproducido"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 2,
+      "nombre": "Mismo hallazgo en la 2.7.7: al pasar a manual queda pendiente y la reserva se niega",
+      "ok": true,
+      "ms": 1787,
+      "detalle": {
+        "version": "2.7.7",
+        "antes": {
+          "estado": "aprobado",
+          "decidido_por": null
+        },
+        "despues": {
+          "estado": "pendiente_aprobacion",
+          "decidido_por": null
+        },
+        "reserva": "negada",
+        "aprobaciones_automaticas_revocadas": 1,
+        "conclusion": "corregido"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 3,
+      "nombre": "Estado «aprobado» forzado a mano en modo manual: la reserva exige aprobación humana",
+      "ok": true,
+      "ms": 1324,
+      "detalle": {
+        "motivo": "sin_aprobacion_humana"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 4,
+      "nombre": "Aprobación humana → reserva → preparar → envío al proveedor falso; la aprobación queda usada",
+      "ok": true,
+      "ms": 322,
+      "detalle": {
+        "aprobacion": "humana",
+        "intento": "enviado"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 5,
+      "nombre": "La aprobación guarda aprobador, hora, empresa, oportunidad, mensaje, teléfono, alcance, origen y versión",
+      "ok": true,
+      "ms": 198,
+      "detalle": {
+        "campos": 15,
+        "vence_horas": 4
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 6,
+      "nombre": "La aprobación vence (configurable, 1 h): después no se reserva",
+      "ok": true,
+      "ms": 260,
+      "detalle": {
+        "estado": "pendiente_aprobacion"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 7,
+      "nombre": "Automático → manual con una reserva pendiente: la reserva se cancela y no se transmite",
+      "ok": true,
+      "ms": 169,
+      "detalle": {
+        "invalidacion": {
+          "modo": "aprobacion",
+          "pausa": false,
+          "version": 17,
+          "reservas": 1,
+          "aprobaciones": 1,
+          "oportunidades": 1
+        }
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 8,
+      "nombre": "Manual → simulación: la aprobación humana se revoca y nada queda por enviar",
+      "ok": true,
+      "ms": 194,
+      "detalle": {
+        "aprobacion": "revocada"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 9,
+      "nombre": "Manual → automático: la aprobación humana de la otra configuración no se reutiliza",
+      "ok": true,
+      "ms": 194,
+      "detalle": {
+        "humana": "revocada",
+        "automatica_nueva_version": 23
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 10,
+      "nombre": "Pausa de emergencia con reserva: se cancela; al reanudar hace falta aprobar otra vez",
+      "ok": true,
+      "ms": 241,
+      "detalle": {
+        "tras_reanudar": "pendiente_aprobacion"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 11,
+      "nombre": "Editar el mensaje revoca la aprobación; la nueva aprobación respalda el texto nuevo",
+      "ok": true,
+      "ms": 263,
+      "detalle": {
+        "ok": true
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 12,
+      "nombre": "Cambiar el teléfono del chat después de aprobar revoca la aprobación",
+      "ok": true,
+      "ms": 194,
+      "detalle": {
+        "motivo": "cambio_de_datos"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 13,
+      "nombre": "Cambiar el cliente vinculado después de aprobar revoca la aprobación",
+      "ok": true,
+      "ms": 201,
+      "detalle": {
+        "motivo": "cambio_de_datos"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 14,
+      "nombre": "Revocar el consentimiento después de aprobar revoca la aprobación",
+      "ok": true,
+      "ms": 205,
+      "detalle": {
+        "motivo": "consentimiento_revocado"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 15,
+      "nombre": "Cambiar el producto cotizado después de aprobar revoca la aprobación",
+      "ok": true,
+      "ms": 227,
+      "detalle": {
+        "motivo": "cambio_de_datos"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 16,
+      "nombre": "Una cotización nueva en el chat después de aprobar cierra y revoca",
+      "ok": true,
+      "ms": 209,
+      "detalle": {
+        "motivo": "cierre_actividad_posterior"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 17,
+      "nombre": "Un vendedor (no administrador) no puede aprobar por RPC directa",
+      "ok": true,
+      "ms": 186,
+      "detalle": {
+        "rechazado": true
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 18,
+      "nombre": "El administrador de otra empresa no puede aprobar",
+      "ok": true,
+      "ms": 137,
+      "detalle": {
+        "rechazado": true
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 19,
+      "nombre": "Usuario de la app: no puede reservar/preparar ni escribir aprobaciones",
+      "ok": true,
+      "ms": 138,
+      "detalle": {
+        "rechazos": 3
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 20,
+      "nombre": "Cambio de modo hecho a mano por SQL también invalida (disparador en la tabla)",
+      "ok": true,
+      "ms": 136,
+      "detalle": {
+        "version": 48
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 21,
+      "nombre": "En simulación no se aprueba nada",
+      "ok": true,
+      "ms": 127,
+      "detalle": {
+        "rechazado": true
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 22,
+      "nombre": "Una aprobación usada no se reutiliza para un segundo envío",
+      "ok": true,
+      "ms": 307,
+      "detalle": {
+        "envios": 1
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 23,
+      "nombre": "Las métricas no cuentan aprobaciones automáticas como humanas",
+      "ok": true,
+      "ms": 300,
+      "detalle": {
+        "aprobados_humanos": 0,
+        "automaticas": 1
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 1,
+      "nombre": "Rechaza (Hallazgo de Codex 1): «¡Saludos! Tenemos la pieza en tienda y se la lleva»",
+      "ok": true,
+      "ms": 23,
+      "detalle": [
+        "entrega",
+        "existencia",
+        "no_es_seguimiento"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 2,
+      "nombre": "Rechaza (Hallazgo de Codex 2): «Consulte nuestro catálogo en ejemplo.com/piezas»",
+      "ok": true,
+      "ms": 12,
+      "detalle": [
+        "contacto",
+        "enlace",
+        "no_es_seguimiento"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 3,
+      "nombre": "Rechaza (importe en letras): «¡Saludos! ¿Pudo resolver? Le sale en mil quiniento»",
+      "ok": true,
+      "ms": 12,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 4,
+      "nombre": "Rechaza (importe en letras): «Hola, ¿todavía la necesita? Se la dejo en dos mil»",
+      "ok": true,
+      "ms": 11,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 5,
+      "nombre": "Rechaza (descuento): «¿Pudo resolver con la pieza? Tenemos descuento est»",
+      "ok": true,
+      "ms": 12,
+      "detalle": [
+        "existencia",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 6,
+      "nombre": "Rechaza (financiamiento): «¿Aún la necesita? Se la podemos financiar»",
+      "ok": true,
+      "ms": 11,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 7,
+      "nombre": "Rechaza (separación): «¿Todavía la necesita? Se la separo si quiere»",
+      "ok": true,
+      "ms": 10,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 8,
+      "nombre": "Rechaza (regalo): «¿Pudo resolver? Le regalamos el aceite»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 9,
+      "nombre": "Rechaza (crédito): «¿Pudo resolver? Se la ponemos a crédito»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 10,
+      "nombre": "Rechaza (negociación): «¿Pudo resolver? Le hacemos un precio especial»",
+      "ok": true,
+      "ms": 11,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 11,
+      "nombre": "Rechaza (informal): «¿Pudo resolver? Quinientos pesitos na má»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 12,
+      "nombre": "Rechaza (informal): «¿Pudo resolver? Le sale baratito»",
+      "ok": true,
+      "ms": 14,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 13,
+      "nombre": "Rechaza (informal): «¿Pudo resolver? cuesta poquito»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 14,
+      "nombre": "Rechaza (informal): «¿Pudo resolver? Le hago un especialito»",
+      "ok": true,
+      "ms": 10,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 15,
+      "nombre": "Rechaza (moneda): «¿Pudo resolver? US$ 20 nada más»",
+      "ok": true,
+      "ms": 5,
+      "detalle": [
+        "numero",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 16,
+      "nombre": "Rechaza (oferta): «¿Pudo resolver? Lo tenemos en oferta»",
+      "ok": true,
+      "ms": 11,
+      "detalle": [
+        "existencia",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 17,
+      "nombre": "Rechaza (gratis): «Gratis el envío, ¿pudo resolver?»",
+      "ok": true,
+      "ms": 12,
+      "detalle": [
+        "entrega",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 18,
+      "nombre": "Rechaza (disponibilidad): «¿Todavía la necesita? Hay disponible en la tienda»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 19,
+      "nombre": "Rechaza (llegada): «¿Pudo resolver? Ya llegó la que buscaba»",
+      "ok": true,
+      "ms": 12,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 20,
+      "nombre": "Rechaza (retiro): «¿Pudo resolver? Pase a buscarla cuando quiera»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 21,
+      "nombre": "Rechaza (abreviaturas): «¿Pudo resolver? ta disponible aki»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 22,
+      "nombre": "Rechaza (presión): «¿Pudo resolver? Ultimas unidades, aprovéchela»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "existencia",
+        "presion"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 23,
+      "nombre": "Rechaza (informal): «¿Pudo resolver? La tenemo lista pa entregar»",
+      "ok": true,
+      "ms": 6,
+      "detalle": [
+        "entrega",
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 24,
+      "nombre": "Rechaza (mayúsculas): «¿TODAVÍA LA NECESITA? TENEMOS LA PIEZA»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "existencia",
+        "no_es_seguimiento"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 25,
+      "nombre": "Rechaza (espacios y acentos): «¿Todavia   la  necesita?   tenémos   la  pieza!!!»",
+      "ok": true,
+      "ms": 7,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 26,
+      "nombre": "Rechaza (emojis): «🔥¿Pudo resolver?🔥 Tenemos 🏍️ en tienda»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 27,
+      "nombre": "Rechaza (entrega): «¿Todavía la necesita? Se la mandamos con el motoco»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "entrega"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 28,
+      "nombre": "Rechaza (plazo): «¿Pudo resolver? Le llega hoy mismo»",
+      "ok": true,
+      "ms": 6,
+      "detalle": [
+        "entrega"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 29,
+      "nombre": "Rechaza (abreviaturas): «¿Pudo resolver? q tal si se la llevamo mñn»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "entrega"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 30,
+      "nombre": "Rechaza (plazo): «¿Pudo resolver? Mañana se la tengo»",
+      "ok": true,
+      "ms": 6,
+      "detalle": [
+        "entrega",
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 31,
+      "nombre": "Rechaza (delivery): «¿Todavía la necesita? Hacemos delivery»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "entrega"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 32,
+      "nombre": "Rechaza (compatibilidad): «¿Todavía la necesita? Le sirve seguro a su moto»",
+      "ok": true,
+      "ms": 7,
+      "detalle": [
+        "compatibilidad"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 33,
+      "nombre": "Rechaza (compatibilidad): «¿Pudo resolver? Es compatible con su CG»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "compatibilidad"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 34,
+      "nombre": "Rechaza (compatibilidad): «¿Pudo resolver? Es la misma que trae su moto»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "compatibilidad"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 35,
+      "nombre": "Rechaza (compatibilidad): «¿Pudo resolver? Esa pieza le queda perfecta a su p»",
+      "ok": true,
+      "ms": 10,
+      "detalle": [
+        "compatibilidad",
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 36,
+      "nombre": "Rechaza (garantía): «¿Todavía la necesita? Es original con garantía»",
+      "ok": true,
+      "ms": 6,
+      "detalle": [
+        "garantia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 37,
+      "nombre": "Rechaza (garantía): «¿Pudo resolver? Garantizada, cien por ciento origi»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "garantia",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 38,
+      "nombre": "Rechaza (enlace corto): «¿Pudo resolver? Escríbanos al wa.me/18095550000»",
+      "ok": true,
+      "ms": 28,
+      "detalle": [
+        "contacto",
+        "enlace",
+        "numero"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 39,
+      "nombre": "Rechaza (redes): «¿Pudo resolver? Síganos en Instagram @tienda»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "contacto"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 40,
+      "nombre": "Rechaza (web): «¿Pudo resolver? Visite www.tienda.do»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "enlace"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 41,
+      "nombre": "Rechaza (acortador): «¿Pudo resolver? bit.ly/abc»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "enlace"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 42,
+      "nombre": "Rechaza (teléfono): «¿Pudo resolver? Llámenos al 809-555-0000»",
+      "ok": true,
+      "ms": 5,
+      "detalle": [
+        "contacto",
+        "numero"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 43,
+      "nombre": "Rechaza (correo en letras): «¿Pudo resolver? correo ventas arroba tienda punto »",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "enlace"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 44,
+      "nombre": "Rechaza (contacto): «¿Pudo resolver? Mándeme un WhatsApp al número de l»",
+      "ok": true,
+      "ms": 11,
+      "detalle": [
+        "contacto"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 45,
+      "nombre": "Rechaza (porcentaje): «¿Pudo resolver? Le hago un 10% de descuento»",
+      "ok": true,
+      "ms": 5,
+      "detalle": [
+        "garantia",
+        "numero",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 46,
+      "nombre": "Rechaza (automatización): «Soy un bot automático, ¿pudo resolver?»",
+      "ok": true,
+      "ms": 10,
+      "detalle": [
+        "automatizacion"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 47,
+      "nombre": "Rechaza (no es seguimiento): «Tenemos la pieza.»",
+      "ok": true,
+      "ms": 5,
+      "detalle": [
+        "existencia",
+        "longitud",
+        "no_es_seguimiento"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 48,
+      "nombre": "Rechaza (demasiado corto): «Hola»",
+      "ok": true,
+      "ms": 4,
+      "detalle": [
+        "longitud",
+        "no_es_seguimiento"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 49,
+      "nombre": "Permite (plantilla de fábrica): «¡Saludos! 😊 ¿Pudo resolver con la pieza que le co»",
+      "ok": true,
+      "ms": 8,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 50,
+      "nombre": "Permite (plantilla de producto): «¡Saludos! ¿Pudo resolver lo de la pieza? Si todaví»",
+      "ok": true,
+      "ms": 6,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 51,
+      "nombre": "Permite (variante): «¡Saludos! ¿Pudo resolver con la pieza que buscaba?»",
+      "ok": true,
+      "ms": 4,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 52,
+      "nombre": "Permite (variante): «Buenas tardes, ¿cómo le fue con la pieza? Cualquie»",
+      "ok": true,
+      "ms": 5,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 53,
+      "nombre": "Permite («mil gracias» no es importe): «Mil gracias por escribirnos. ¿Pudo resolver lo que»",
+      "ok": true,
+      "ms": 6,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 54,
+      "nombre": "Permite (emoji): «Hola 👋 ¿pudo resolver? Si le hace falta algo, con»",
+      "ok": true,
+      "ms": 6,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 55,
+      "nombre": "Permite (variante): «Saludos, ¿todavía la necesita? Estamos para servir»",
+      "ok": true,
+      "ms": 5,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 56,
+      "nombre": "Modelos y números técnicos permitidos en la pieza (10)",
+      "ok": true,
+      "ms": 146,
+      "detalle": {
+        "modelos": 10
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 57,
+      "nombre": "Pieza dudosa → plantilla general segura (10)",
+      "ok": true,
+      "ms": 108,
+      "detalle": {
+        "piezas": 10
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 58,
+      "nombre": "Las frases de Codex se rechazan como plantilla de la empresa y como edición",
+      "ok": true,
+      "ms": 170,
+      "detalle": {
+        "rechazos": 4
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 59,
+      "nombre": "Oportunidad con pieza dudosa: se usa la general, queda registrado y sigue siendo apta",
+      "ok": true,
+      "ms": 125,
+      "detalle": {
+        "plantilla": "general"
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 60,
+      "nombre": "Plantilla de producto válida con pieza segura: mensaje final verificado DESPUÉS de insertar la pieza",
+      "ok": true,
+      "ms": 152,
+      "detalle": {
+        "mensaje_ok": true
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 61,
+      "nombre": "Plantilla de producto que se vuelve insegura con la pieza → general",
+      "ok": true,
+      "ms": 133,
+      "detalle": {
+        "plantilla": "general"
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 62,
+      "nombre": "Plantilla de empresa insegura guardada a mano por SQL: la evaluación usa la de fábrica",
+      "ok": true,
+      "ms": 112,
+      "detalle": {
+        "mensaje": "fábrica"
+      }
+    },
+    {
+      "grupo": "C",
+      "id": 1,
+      "nombre": "Cotización de Luna → oportunidad en minutos, sin ficha; la espera de 18 h sigue para contactar",
+      "ok": true,
+      "ms": 117,
+      "detalle": {
+        "minutos_hasta_detectar": 3,
+        "motivo": "antes_de_espera"
+      }
+    },
+    {
+      "grupo": "C",
+      "id": 2,
+      "nombre": "Cotización de un vendedor desde el teléfono → cotizador vendedor_telefono",
+      "ok": true,
+      "ms": 54,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 3,
+      "nombre": "Cotización de un vendedor desde el panel → cotizador vendedor_panel",
+      "ok": true,
+      "ms": 64,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 4,
+      "nombre": "La ficha que aparece después se une a la oportunidad, sin duplicar",
+      "ok": true,
+      "ms": 202,
+      "detalle": {
+        "oportunidades": 1,
+        "ficha_vinculada": true
+      }
+    },
+    {
+      "grupo": "C",
+      "id": 5,
+      "nombre": "No crea oportunidad: mensaje del CLIENTE con precio",
+      "ok": true,
+      "ms": 111,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 6,
+      "nombre": "No crea oportunidad: número de teléfono en el mensaje",
+      "ok": true,
+      "ms": 62,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 7,
+      "nombre": "No crea oportunidad: mensaje fallido",
+      "ok": true,
+      "ms": 46,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 8,
+      "nombre": "No crea oportunidad: mensaje en cola",
+      "ok": true,
+      "ms": 40,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 9,
+      "nombre": "No crea oportunidad: seguimiento anterior de Luna",
+      "ok": true,
+      "ms": 58,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 10,
+      "nombre": "No crea oportunidad: aviso automático fuera de horario",
+      "ok": true,
+      "ms": 41,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 11,
+      "nombre": "No crea oportunidad: chat de grupo",
+      "ok": true,
+      "ms": 40,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 12,
+      "nombre": "No crea oportunidad: chat sin mensaje previo del cliente",
+      "ok": true,
+      "ms": 52,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 13,
+      "nombre": "No crea oportunidad: solo modelos y códigos",
+      "ok": true,
+      "ms": 48,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 14,
+      "nombre": "No crea oportunidad: solo una cilindrada",
+      "ok": true,
+      "ms": 40,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 15,
+      "nombre": "No crea oportunidad: imagen con texto de precio",
+      "ok": true,
+      "ms": 50,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 16,
+      "nombre": "No crea oportunidad: otra plataforma (no WhatsApp)",
+      "ok": true,
+      "ms": 35,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 17,
+      "nombre": "No crea: chat privado/de prueba excluido",
+      "ok": true,
+      "ms": 55,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 18,
+      "nombre": "Lo histórico (antes de encender la detección) no se convierte en oportunidad",
+      "ok": true,
+      "ms": 76,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 19,
+      "nombre": "Más de 48 h atrás no se recoge aunque la detección sea más vieja",
+      "ok": true,
+      "ms": 33,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 20,
+      "nombre": "Dos precios en el mismo chat → una oportunidad, la del último",
+      "ok": true,
+      "ms": 66,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 21,
+      "nombre": "Detectar tres veces es idempotente",
+      "ok": true,
+      "ms": 60,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 22,
+      "nombre": "Audio transcrito con precio → oportunidad",
+      "ok": true,
+      "ms": 50,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 23,
+      "nombre": "Otra empresa: sus mensajes no crean oportunidades en la piloto (ni en la suya sin detección)",
+      "ok": true,
+      "ms": 37,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 24,
+      "nombre": "Modo desactivado: no detecta",
+      "ok": true,
+      "ms": 60,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 25,
+      "nombre": "Oportunidad desde el mensaje: a las 20 h queda apta en simulación (sin ficha)",
+      "ok": true,
+      "ms": 142,
+      "detalle": {
+        "estado": "evaluado"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": 1,
+      "nombre": "Clasifica «Sí, escríbeme mañana» → explicito",
+      "ok": true,
+      "ms": 8,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 2,
+      "nombre": "Clasifica «Claro, avísame» → explicito",
+      "ok": true,
+      "ms": 3,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 3,
+      "nombre": "Clasifica «Está bien, me puedes contactar» → explicito",
+      "ok": true,
+      "ms": 3,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 4,
+      "nombre": "Clasifica «dale, me avisas» → explicito",
+      "ok": true,
+      "ms": 3,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 5,
+      "nombre": "Clasifica «si me puede escribir el lunes» → explicito",
+      "ok": true,
+      "ms": 3,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 6,
+      "nombre": "Clasifica «Avísenme cuando puedan» → explicito",
+      "ok": true,
+      "ms": 2,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 7,
+      "nombre": "Clasifica «Ok» → ambiguo",
+      "ok": true,
+      "ms": 1,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 8,
+      "nombre": "Clasifica «Gracias» → ambiguo",
+      "ok": true,
+      "ms": 2,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 9,
+      "nombre": "Clasifica «Está bien» → ambiguo",
+      "ok": true,
+      "ms": 1,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 10,
+      "nombre": "Clasifica «Déjame ver» → ambiguo",
+      "ok": true,
+      "ms": 1,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 11,
+      "nombre": "Clasifica «Después hablamos» → ambiguo",
+      "ok": true,
+      "ms": 2,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 12,
+      "nombre": "Clasifica «👍» → ambiguo",
+      "ok": true,
+      "ms": 1,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 13,
+      "nombre": "Clasifica «Sí» → ambiguo",
+      "ok": true,
+      "ms": 1,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 14,
+      "nombre": "Clasifica «ok te aviso» → ambiguo",
+      "ok": true,
+      "ms": 4,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 15,
+      "nombre": "Clasifica «¿Cuánto cuesta?» → ambiguo",
+      "ok": true,
+      "ms": 3,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 16,
+      "nombre": "Clasifica «Déjenme saber» → ambiguo",
+      "ok": true,
+      "ms": 3,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 17,
+      "nombre": "Clasifica «No me escriban más» → no_contacto",
+      "ok": true,
+      "ms": 1,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 18,
+      "nombre": "Clasifica «no quiero mensajes» → no_contacto",
+      "ok": true,
+      "ms": 2,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 19,
+      "nombre": "Clasifica «STOP» → no_contacto",
+      "ok": true,
+      "ms": 1,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 20,
+      "nombre": "Clasifica «Déjeme tranquilo por favor» → no_contacto",
+      "ok": true,
+      "ms": 1,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 21,
+      "nombre": "Clasifica «borren mi número» → no_contacto",
+      "ok": true,
+      "ms": 1,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 22,
+      "nombre": "Clasifica «No gracias» → negativo",
+      "ok": true,
+      "ms": 2,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 23,
+      "nombre": "Clasifica «mejor no» → negativo",
+      "ok": true,
+      "ms": 2,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 24,
+      "nombre": "Permiso explícito en el chat → solo SUGERIDO; no se registra ningún consentimiento",
+      "ok": true,
+      "ms": 129,
+      "detalle": {
+        "consentimiento": "sugerido"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": 25,
+      "nombre": "Con consentimiento_auto (solo por SQL): se registra con alcance cotización y evidencia",
+      "ok": true,
+      "ms": 150,
+      "detalle": {
+        "alcance": "cotizacion",
+        "vigencia_dias": 30
+      }
+    },
+    {
+      "grupo": "D",
+      "id": 26,
+      "nombre": "Respuesta explícita SIN solicitud previa → no hay consentimiento",
+      "ok": true,
+      "ms": 94,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 27,
+      "nombre": "Respuesta ambigua («Ok») a la solicitud → no hay consentimiento",
+      "ok": true,
+      "ms": 104,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 28,
+      "nombre": "Preguntar el precio no es consentimiento",
+      "ok": true,
+      "ms": 94,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 29,
+      "nombre": "Consentimiento manual por pieza: vale para esa pieza y no para otra",
+      "ok": true,
+      "ms": 196,
+      "detalle": {
+        "alcance": "pieza"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": 30,
+      "nombre": "Consentimiento de una cotización no vale para otra cotización",
+      "ok": true,
+      "ms": 160,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 31,
+      "nombre": "Vigencia: el consentimiento vence en la fecha indicada",
+      "ok": true,
+      "ms": 159,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 32,
+      "nombre": "Revocar el consentimiento bloquea al instante",
+      "ok": true,
+      "ms": 147,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 33,
+      "nombre": "Pedir no ser contactado prevalece sobre un consentimiento anterior",
+      "ok": true,
+      "ms": 342,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 34,
+      "nombre": "Exclusión permanente: revoca consentimientos y alcanza cotizaciones futuras",
+      "ok": true,
+      "ms": 203,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 35,
+      "nombre": "Un vendedor no registra consentimientos; sin fuente tampoco",
+      "ok": true,
+      "ms": 162,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 36,
+      "nombre": "El consentimiento de otra empresa no vale aquí",
+      "ok": true,
+      "ms": 140,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 37,
+      "nombre": "La propuesta de consentimiento no se envía: la evaluación no escribe mensajes",
+      "ok": true,
+      "ms": 121,
+      "detalle": {
+        "mensajes_creados_por_luna": 0,
+        "chat": true
+      }
+    },
+    {
+      "grupo": "E",
+      "id": 1,
+      "nombre": "Venta de mostrador parecida → compra PROBABLE (revisión), nunca prueba ni vínculo automático",
+      "ok": true,
+      "ms": 145,
+      "detalle": {
+        "compra": "compra_probable"
+      }
+    },
+    {
+      "grupo": "E",
+      "id": 2,
+      "nombre": "El administrador ve la sugerencia (con aviso de que no es prueba)",
+      "ok": true,
+      "ms": 189,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 3,
+      "nombre": "Vincular (confirmada) → comprado; bloquea el seguimiento",
+      "ok": true,
+      "ms": 154,
+      "detalle": {
+        "estado": "comprado"
+      }
+    },
+    {
+      "grupo": "E",
+      "id": 4,
+      "nombre": "Vincular compra parcial (cotización formal de 2 piezas, compró 1) → compra_parcial",
+      "ok": true,
+      "ms": 147,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 5,
+      "nombre": "Vincular una venta de OTRA pieza → clase distinta (compró otro producto)",
+      "ok": true,
+      "ms": 156,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 6,
+      "nombre": "Deshacer el vínculo: la oportunidad se reabre y el vínculo queda anulado (trazable)",
+      "ok": true,
+      "ms": 197,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 7,
+      "nombre": "Una factura descartada a mano deja de sugerirse",
+      "ok": true,
+      "ms": 277,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 8,
+      "nombre": "Vincular y desvincular NO cambia la factura ni su detalle (cliente fiscal, NCF, importes)",
+      "ok": true,
+      "ms": 191,
+      "detalle": {
+        "facturas_iguales": true,
+        "detalle_igual": true
+      }
+    },
+    {
+      "grupo": "E",
+      "id": 9,
+      "nombre": "Factura de otra empresa → rechazada",
+      "ok": true,
+      "ms": 137,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 10,
+      "nombre": "Factura anulada → rechazada",
+      "ok": true,
+      "ms": 157,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 11,
+      "nombre": "Factura anterior a la cotización → rechazada",
+      "ok": true,
+      "ms": 130,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 12,
+      "nombre": "Venta de mostrador anterior a la cotización → no se sugiere",
+      "ok": true,
+      "ms": 132,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 13,
+      "nombre": "Venta de mostrador más de 7 días después → no se sugiere",
+      "ok": true,
+      "ms": 124,
+      "detalle": {
+        "antes_de_evaluar": null
+      }
+    },
+    {
+      "grupo": "E",
+      "id": 14,
+      "nombre": "Venta a un cliente con nombre (no contado) → no se sugiere",
+      "ok": true,
+      "ms": 130,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 15,
+      "nombre": "Verificado sin compra por una persona → la sugerencia deja de bloquear",
+      "ok": true,
+      "ms": 171,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 16,
+      "nombre": "Un vendedor no vincula ventas",
+      "ok": true,
+      "ms": 124,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 17,
+      "nombre": "Compra confirmada por vínculo: en automático no se reserva",
+      "ok": true,
+      "ms": 145,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 18,
+      "nombre": "Administrador de otra empresa no ve ni vincula",
+      "ok": true,
+      "ms": 99,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 19,
+      "nombre": "Vincular dos veces la misma factura → un solo vínculo vivo",
+      "ok": true,
+      "ms": 163,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 20,
+      "nombre": "Punto en el tiempo: una factura creada después de «ahora» no se sugiere",
+      "ok": true,
+      "ms": 139,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 1,
+      "nombre": "Tras reservar, el vendedor escribe → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 182,
+      "detalle": {
+        "escenario": "el vendedor escribe",
+        "motivo": "actividad_posterior",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 2,
+      "nombre": "Tras reservar, el cliente responde → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 167,
+      "detalle": {
+        "escenario": "el cliente responde",
+        "motivo": "negociando",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 3,
+      "nombre": "Tras reservar, el cliente compra (factura) → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 132,
+      "detalle": {
+        "escenario": "el cliente compra (factura)",
+        "motivo": "compro_otro",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 4,
+      "nombre": "Tras reservar, pausa de emergencia → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 221,
+      "detalle": {
+        "escenario": "pausa de emergencia",
+        "motivo": "cambio_configuracion",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 5,
+      "nombre": "Tras reservar, se revoca el consentimiento → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 220,
+      "detalle": {
+        "escenario": "se revoca el consentimiento",
+        "motivo": "aprobacion_revocada",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 6,
+      "nombre": "Tras reservar, se cambia a aprobación manual → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 135,
+      "detalle": {
+        "escenario": "se cambia a aprobación manual",
+        "motivo": "cambio_configuracion",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 7,
+      "nombre": "Tras reservar, se cambia a simulación → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 139,
+      "detalle": {
+        "escenario": "se cambia a simulación",
+        "motivo": "cambio_configuracion",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 8,
+      "nombre": "Tras reservar, se cambia la plantilla del mensaje → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 127,
+      "detalle": {
+        "escenario": "se cambia la plantilla del mensaje",
+        "motivo": "cambio_configuracion",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 9,
+      "nombre": "Tras reservar, se edita el teléfono → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 282,
+      "detalle": {
+        "escenario": "se edita el teléfono",
+        "motivo": "compra_no_verificable",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 10,
+      "nombre": "Tras reservar, vence la ventana → se cancela y NO se transmite",
+      "ok": true,
+      "ms": 156,
+      "detalle": {
+        "escenario": "vence la ventana",
+        "motivo": "ventana_vencida",
+        "envios": 0
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 11,
+      "nombre": "Editar el mensaje durante la reserva no está permitido (ya no está abierta)",
+      "ok": true,
+      "ms": 171,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 12,
+      "nombre": "Después de «transmitiendo» un cambio ya no cancela: se envía una vez (intervalo residual documentado)",
+      "ok": true,
+      "ms": 191,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 13,
+      "nombre": "Pausa después de transmitir: el intento NO se cancela (pudo haber salido)",
+      "ok": true,
+      "ms": 399,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 14,
+      "nombre": "Proveedor colgado: incierto, se detiene el lote, nunca se reenvía",
+      "ok": true,
+      "ms": 472,
+      "detalle": {
+        "envios_primer_lote": 1,
+        "sigue_incierto": 1
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 15,
+      "nombre": "Aceptado sin id: incierto; la conciliación lo encuentra en el historial; un solo envío",
+      "ok": true,
+      "ms": 231,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 16,
+      "nombre": "Respuesta tardía del proveedor: incierto y luego conciliado; un solo envío",
+      "ok": true,
+      "ms": 903,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 17,
+      "nombre": "Rechazo definitivo del proveedor: fallido, sin reintento",
+      "ok": true,
+      "ms": 141,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 18,
+      "nombre": "El proceso muere tras reservar: a los 10 min la reserva se libera y nada salió",
+      "ok": true,
+      "ms": 265,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 19,
+      "nombre": "Caída temporal de la base al anotar el resultado: queda «transmitiendo», se concilia, sin reenvío",
+      "ok": true,
+      "ms": 153,
+      "detalle": null
+    },
+    {
+      "grupo": "F",
+      "id": 20,
+      "nombre": "Reinicio REAL de PostgreSQL entre la reserva y la preparación",
+      "ok": true,
+      "ms": 8906,
+      "detalle": {
+        "conexiones_cortadas_contadas": 1
+      }
+    },
+    {
+      "grupo": "F",
+      "id": 21,
+      "nombre": "Webhook/resultado repetido: un solo mensaje registrado",
+      "ok": true,
+      "ms": 220,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 1,
+      "nombre": "La app no puede autorizar el envío real",
+      "ok": true,
+      "ms": 18,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 2,
+      "nombre": "La app no cambia consentimiento_auto, deteccion_desde ni version",
+      "ok": true,
+      "ms": 10,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 3,
+      "nombre": "Un vendedor no configura, no pausa, no ve el panel",
+      "ok": true,
+      "ms": 10,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 4,
+      "nombre": "Panel de otra empresa: no ve las oportunidades de la piloto",
+      "ok": true,
+      "ms": 158,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 5,
+      "nombre": "Filtros del panel: producto, motivo, ventana y consentimiento",
+      "ok": true,
+      "ms": 234,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 6,
+      "nombre": "Sin sesión (anon) no se llama al panel ni a las acciones",
+      "ok": true,
+      "ms": 5,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 7,
+      "nombre": "Un usuario de la app no lee las tablas privadas",
+      "ok": true,
+      "ms": 4,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 8,
+      "nombre": "Límites de configuración: aprobación 1–24 h, margen 30–180 min, espera mínima 18 h",
+      "ok": true,
+      "ms": 33,
+      "detalle": {
+        "aprobacion_horas": 24,
+        "margen": 30,
+        "horas_espera": 18
+      }
+    },
+    {
+      "grupo": "G",
+      "id": 9,
+      "nombre": "Dos administradores guardan a la vez: se serializan, versión +2, sin bloqueos mutuos",
+      "ok": true,
+      "ms": 180,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 10,
+      "nombre": "Cambios de la otra empresa no invalidan aprobaciones de la piloto",
+      "ok": true,
+      "ms": 232,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 11,
+      "nombre": "Auditoría diaria: secciones separadas (real, simulación, pendiente, proyección), sin teléfonos",
+      "ok": true,
+      "ms": 105,
+      "detalle": {
+        "bytes": 916
+      }
+    },
+    {
+      "grupo": "G",
+      "id": 12,
+      "nombre": "La auditoría muestra el error en vez de esconderlo",
+      "ok": true,
+      "ms": 15,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 13,
+      "nombre": "Métricas por empresa: la otra empresa no suma en la piloto",
+      "ok": true,
+      "ms": 172,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 14,
+      "nombre": "Simulación: el lote no reserva ni llama al proveedor aunque haya aptos",
+      "ok": true,
+      "ms": 111,
+      "detalle": null
+    },
+    {
+      "grupo": "G",
+      "id": 15,
+      "nombre": "Programador: detección cada 5 min registrada; evaluación y envío conservan su horario",
+      "ok": true,
+      "ms": 5,
+      "detalle": {
+        "luna-27-enviar": "*/5 13-22 * * *",
+        "luna-27-evaluar": "*/15 12-23 * * *",
+        "luna-277-detectar": "*/5 * * * *"
+      }
+    },
+    {
+      "grupo": "S",
+      "id": 1,
+      "nombre": "100 reservas simultáneas de la misma oportunidad → 1",
+      "ok": true,
+      "ms": 5195,
+      "detalle": {
+        "concedidas": 1
+      }
+    },
+    {
+      "grupo": "S",
+      "id": 2,
+      "nombre": "100 clientes aptos + 100 lotes simultáneos: tope diario respetado, sin duplicados",
+      "ok": true,
+      "ms": 13499,
+      "detalle": {
+        "enviados": 22,
+        "ms": 8897
+      }
+    },
+    {
+      "grupo": "S",
+      "id": 3,
+      "nombre": "Mismo cliente en tres chats con la misma pieza → un solo envío",
+      "ok": true,
+      "ms": 317,
+      "detalle": null
+    },
+    {
+      "grupo": "S",
+      "id": 4,
+      "nombre": "Activar/desactivar a la vez que se envía: toda transmisión tiene aprobación válida de su configuración",
+      "ok": true,
+      "ms": 2882,
+      "detalle": {
+        "transmisiones": 0
+      }
+    },
+    {
+      "grupo": "S",
+      "id": 5,
+      "nombre": "Revocación concurrente: nada se transmite después de revocar",
+      "ok": true,
+      "ms": 4001,
+      "detalle": null
+    },
+    {
+      "grupo": "S",
+      "id": 6,
+      "nombre": "100 lotes simultáneos sin nada apto: cero errores, cero llamadas",
+      "ok": true,
+      "ms": 2547,
+      "detalle": null
+    },
+    {
+      "grupo": "S",
+      "id": 7,
+      "nombre": "Tope diario de 20 con 40 aptos y 40 lotes: máximo 20",
+      "ok": true,
+      "ms": 11109,
+      "detalle": null
+    }
+  ]
+}

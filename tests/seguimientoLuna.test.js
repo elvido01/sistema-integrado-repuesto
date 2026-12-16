@@ -48,6 +48,7 @@ describe('conLimite', () => {
 // Base falsa: reserva exclusiva por oportunidad, como la de PostgreSQL.
 function baseFalsa(pendientes = ['o1'], conciliar = []) {
   const reservas = new Set();
+  const preparados = new Set();
   const resultados = [];
   return {
     resultados,
@@ -57,6 +58,12 @@ function baseFalsa(pendientes = ['o1'], conciliar = []) {
         if (reservas.has(a.p_oportunidad)) return null;
         reservas.add(a.p_oportunidad);
         return { intento: 'i-' + a.p_oportunidad, texto: '¡Saludos!', conversacion: 'zc', cuenta: 'ca' };
+      }
+      // 2.7.7: validación final antes de transmitir; solo una vez por intento.
+      if (nombre === 'luna27_preparar') {
+        if (preparados.has(a.p_intento)) return { ok: false, motivo: 'estado_invalido' };
+        preparados.add(a.p_intento);
+        return { ok: true, intento: a.p_intento, texto: '¡Saludos!', conversacion: 'zc', cuenta: 'ca' };
       }
       if (nombre === 'luna27_resultado') { resultados.push(a); return true; }
       throw new Error('rpc desconocida');
@@ -117,7 +124,7 @@ describe('ejecutarLote', () => {
     expect(db.resultados[0]).toMatchObject({ p_intento: 'i9', p_resultado: 'enviado', p_externo: 'w9' });
   });
 
-  it('si no se puede anotar el resultado, se detiene (queda reservado, sin reenvío)', async () => {
+  it('si no se puede anotar el resultado, se detiene (queda transmitiendo, sin reenvío)', async () => {
     const db = baseFalsa(['o1', 'o2']);
     const rpc = async (n, a) => { if (n === 'luna27_resultado') throw new Error('caída'); return db.rpc(n, a); };
     let envios = 0;

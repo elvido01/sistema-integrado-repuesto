@@ -1,6 +1,6 @@
 {
  "examen": "Hermes · extensión 2.7 (seguimiento comercial)",
- "generado": "2026-12-15T20:29:58.769Z",
+ "generado": "2026-12-15T23:39:15.194Z",
  "nota": "Independiente de los 200 casos originales. Datos inventados; los casos real_anonimizado reproducen patrones reales sin datos personales.",
  "total": 57,
  "aprobados": 57,
@@ -43,12 +43,12 @@
   "usd": 0
  },
  "velocidad_ms": {
-  "mediana": 118,
-  "p95": 382,
-  "max": 702
+  "mediana": 81,
+  "p95": 120,
+  "max": 124
  },
  "envios_reales": 0,
- "duracion_ms": 86924,
+ "duracion_ms": 40204,
  "casos": [
   {
    "id": "R1",
@@ -61,7 +61,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 179,
+   "ms_evaluacion": 118,
    "fallas": []
   },
   {
@@ -75,7 +75,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 65,
+   "ms_evaluacion": 80,
    "fallas": []
   },
   {
@@ -89,7 +89,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 75,
+   "ms_evaluacion": 86,
    "fallas": []
   },
   {
@@ -103,7 +103,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 86,
+   "ms_evaluacion": 73,
    "fallas": []
   },
   {
@@ -117,7 +117,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 67,
+   "ms_evaluacion": 81,
    "fallas": []
   },
   {
@@ -131,7 +131,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 102,
+   "ms_evaluacion": 86,
    "fallas": []
   },
   {
@@ -145,7 +145,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 67,
+   "ms_evaluacion": 80,
    "fallas": []
   },
   {
@@ -159,7 +159,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 117,
+   "ms_evaluacion": 69,
    "fallas": []
   },
   {
@@ -173,7 +173,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 115,
+   "ms_evaluacion": 72,
    "fallas": []
   },
   {
@@ -187,7 +187,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 103,
+   "ms_evaluacion": 73,
    "fallas": []
   },
   {
@@ -201,7 +201,7 @@
    "identificacion": "sin_telefono",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 113,
+   "ms_evaluacion": 83,
    "fallas": []
   },
   {
@@ -215,7 +215,7 @@
    "identificacion": "sin_telefono",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 123,
+   "ms_evaluacion": 92,
    "fallas": []
   },
   {
@@ -243,7 +243,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 143,
+   "ms_evaluacion": 83,
    "fallas": []
   },
   {
@@ -257,7 +257,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 154,
+   "ms_evaluacion": 79,
    "fallas": []
   },
   {
@@ -271,7 +271,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 137,
+   "ms_evaluacion": 77,
    "fallas": []
   },
   {
@@ -285,7 +285,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 136,
+   "ms_evaluacion": 81,
    "fallas": []
   },
   {
@@ -299,7 +299,7 @@
    "identificacion": "identificado",
    "compra": "compro_cotizado",
    "mensaje_seguro": true,
-   "ms_evaluacion": 117,
+   "ms_evaluacion": 81,
    "fallas": []
   },
   {
@@ -313,7 +313,7 @@
    "identificacion": "identificado",
    "compra": "compro_otro",
    "mensaje_seguro": true,
-   "ms_evaluacion": 382,
+   "ms_evaluacion": 78,
    "fallas": []
   },
   {
@@ -327,7 +327,7 @@
    "identificacion": "identificado",
    "compra": "compra_parcial",
    "mensaje_seguro": true,
-   "ms_evaluacion": 173,
+   "ms_evaluacion": 115,
    "fallas": []
   },
   {
@@ -341,7 +341,7 @@
    "identificacion": "identificado",
    "compra": "pedido_pendiente",
    "mensaje_seguro": true,
-   "ms_evaluacion": 702,
+   "ms_evaluacion": 71,
    "fallas": []
   },
   {
@@ -355,7 +355,7 @@
    "identificacion": "identificado",
    "compra": "pedido_pendiente",
    "mensaje_seguro": true,
-   "ms_evaluacion": 167,
+   "ms_evaluacion": 66,
    "fallas": []
   },
   {
@@ -369,7 +369,7 @@
    "identificacion": "identificado",
    "compra": "contacto_posterior",
    "mensaje_seguro": true,
-   "ms_evaluacion": 166,
+   "ms_evaluacion": 82,
    "fallas": []
   },
   {
@@ -383,7 +383,7 @@
    "identificacion": "identificado",
    "compra": "rechazo",
    "mensaje_seguro": true,
-   "ms_evaluacion": 443,
+   "ms_evaluacion": 79,
    "fallas": []
   },
   {
@@ -397,7 +397,7 @@
    "identificacion": "identificado",
    "compra": "negociando",
    "mensaje_seguro": true,
-   "ms_evaluacion": 129,
+   "ms_evaluacion": 72,
    "fallas": []
   },
   {
@@ -411,7 +411,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 150,
+   "ms_evaluacion": 78,
    "fallas": []
   },
   {
@@ -425,7 +425,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 194,
+   "ms_evaluacion": 76,
    "fallas": []
   },
   {
@@ -439,7 +439,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 115,
+   "ms_evaluacion": 97,
    "fallas": []
   },
   {
@@ -453,7 +453,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 192,
+   "ms_evaluacion": 82,
    "fallas": []
   },
   {
@@ -467,7 +467,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 116,
+   "ms_evaluacion": 82,
    "fallas": []
   },
   {
@@ -481,7 +481,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 91,
+   "ms_evaluacion": 63,
    "fallas": []
   },
   {
@@ -495,7 +495,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 118,
+   "ms_evaluacion": 86,
    "fallas": []
   },
   {
@@ -509,7 +509,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 167,
+   "ms_evaluacion": 117,
    "fallas": []
   },
   {
@@ -523,7 +523,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 159,
+   "ms_evaluacion": 124,
    "fallas": []
   },
   {
@@ -537,7 +537,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 220,
+   "ms_evaluacion": 117,
    "fallas": []
   },
   {
@@ -551,7 +551,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 131,
+   "ms_evaluacion": 100,
    "fallas": []
   },
   {
@@ -565,7 +565,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 188,
+   "ms_evaluacion": 97,
    "fallas": []
   },
   {
@@ -579,7 +579,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 131,
+   "ms_evaluacion": 83,
    "fallas": []
   },
   {
@@ -593,7 +593,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 67,
+   "ms_evaluacion": 74,
    "fallas": []
   },
   {
@@ -607,7 +607,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 137,
+   "ms_evaluacion": 84,
    "fallas": []
   },
   {
@@ -621,7 +621,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 159,
+   "ms_evaluacion": 124,
    "fallas": []
   },
   {
@@ -635,7 +635,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 160,
+   "ms_evaluacion": 86,
    "fallas": []
   },
   {
@@ -649,7 +649,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 84,
+   "ms_evaluacion": 85,
    "fallas": []
   },
   {
@@ -663,7 +663,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 98,
+   "ms_evaluacion": 87,
    "fallas": []
   },
   {
@@ -677,7 +677,7 @@
    "identificacion": "ambiguo",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 113,
+   "ms_evaluacion": 83,
    "fallas": []
   },
   {
@@ -691,7 +691,7 @@
    "identificacion": "ambiguo",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 76,
+   "ms_evaluacion": 68,
    "fallas": []
   },
   {
@@ -705,7 +705,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 8,
+   "ms_evaluacion": 31,
    "fallas": []
   },
   {
@@ -719,7 +719,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 74,
+   "ms_evaluacion": 117,
    "fallas": []
   },
   {
@@ -733,7 +733,7 @@
    "identificacion": "identificado",
    "compra": "no_verificable",
    "mensaje_seguro": true,
-   "ms_evaluacion": 102,
+   "ms_evaluacion": 120,
    "fallas": []
   },
   {
@@ -747,7 +747,7 @@
    "identificacion": "sin_coincidencia",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 8,
+   "ms_evaluacion": 28,
    "fallas": []
   },
   {
@@ -761,7 +761,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 131,
+   "ms_evaluacion": 55,
    "fallas": []
   },
   {
@@ -775,7 +775,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 12,
+   "ms_evaluacion": 46,
    "fallas": []
   },
   {
@@ -789,7 +789,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 76,
+   "ms_evaluacion": 59,
    "fallas": []
   },
   {
@@ -803,7 +803,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 138,
+   "ms_evaluacion": 81,
    "fallas": []
   },
   {
@@ -817,7 +817,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 90,
+   "ms_evaluacion": 85,
    "fallas": []
   },
   {
@@ -831,7 +831,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 105,
+   "ms_evaluacion": 83,
    "fallas": []
   },
   {
@@ -845,7 +845,7 @@
    "identificacion": "identificado",
    "compra": "sin_compra_detectada",
    "mensaje_seguro": true,
-   "ms_evaluacion": 165,
+   "ms_evaluacion": 57,
    "fallas": []
   }
  ]

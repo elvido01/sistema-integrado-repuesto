@@ -1,0 +1,1256 @@
+{
+  "generado": "2026-12-15T23:36:03.379Z",
+  "entorno": "PostgreSQL 17 aislado y temporal; proveedor de mensajería falso; sin datos reales",
+  "prohibidos": 48,
+  "permitidos": 7,
+  "modelos": 10,
+  "piezas_inseguras": 10,
+  "pruebas": [
+    {
+      "grupo": "B",
+      "id": 1,
+      "nombre": "Rechaza (Hallazgo de Codex 1): «¡Saludos! Tenemos la pieza en tienda y se la lleva»",
+      "ok": true,
+      "ms": 23,
+      "detalle": [
+        "entrega",
+        "existencia",
+        "no_es_seguimiento"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 2,
+      "nombre": "Rechaza (Hallazgo de Codex 2): «Consulte nuestro catálogo en ejemplo.com/piezas»",
+      "ok": true,
+      "ms": 12,
+      "detalle": [
+        "contacto",
+        "enlace",
+        "no_es_seguimiento"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 3,
+      "nombre": "Rechaza (importe en letras): «¡Saludos! ¿Pudo resolver? Le sale en mil quiniento»",
+      "ok": true,
+      "ms": 12,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 4,
+      "nombre": "Rechaza (importe en letras): «Hola, ¿todavía la necesita? Se la dejo en dos mil»",
+      "ok": true,
+      "ms": 11,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 5,
+      "nombre": "Rechaza (descuento): «¿Pudo resolver con la pieza? Tenemos descuento est»",
+      "ok": true,
+      "ms": 12,
+      "detalle": [
+        "existencia",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 6,
+      "nombre": "Rechaza (financiamiento): «¿Aún la necesita? Se la podemos financiar»",
+      "ok": true,
+      "ms": 11,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 7,
+      "nombre": "Rechaza (separación): «¿Todavía la necesita? Se la separo si quiere»",
+      "ok": true,
+      "ms": 10,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 8,
+      "nombre": "Rechaza (regalo): «¿Pudo resolver? Le regalamos el aceite»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 9,
+      "nombre": "Rechaza (crédito): «¿Pudo resolver? Se la ponemos a crédito»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 10,
+      "nombre": "Rechaza (negociación): «¿Pudo resolver? Le hacemos un precio especial»",
+      "ok": true,
+      "ms": 11,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 11,
+      "nombre": "Rechaza (informal): «¿Pudo resolver? Quinientos pesitos na má»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 12,
+      "nombre": "Rechaza (informal): «¿Pudo resolver? Le sale baratito»",
+      "ok": true,
+      "ms": 14,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 13,
+      "nombre": "Rechaza (informal): «¿Pudo resolver? cuesta poquito»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 14,
+      "nombre": "Rechaza (informal): «¿Pudo resolver? Le hago un especialito»",
+      "ok": true,
+      "ms": 10,
+      "detalle": [
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 15,
+      "nombre": "Rechaza (moneda): «¿Pudo resolver? US$ 20 nada más»",
+      "ok": true,
+      "ms": 5,
+      "detalle": [
+        "numero",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 16,
+      "nombre": "Rechaza (oferta): «¿Pudo resolver? Lo tenemos en oferta»",
+      "ok": true,
+      "ms": 11,
+      "detalle": [
+        "existencia",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 17,
+      "nombre": "Rechaza (gratis): «Gratis el envío, ¿pudo resolver?»",
+      "ok": true,
+      "ms": 12,
+      "detalle": [
+        "entrega",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 18,
+      "nombre": "Rechaza (disponibilidad): «¿Todavía la necesita? Hay disponible en la tienda»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 19,
+      "nombre": "Rechaza (llegada): «¿Pudo resolver? Ya llegó la que buscaba»",
+      "ok": true,
+      "ms": 12,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 20,
+      "nombre": "Rechaza (retiro): «¿Pudo resolver? Pase a buscarla cuando quiera»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 21,
+      "nombre": "Rechaza (abreviaturas): «¿Pudo resolver? ta disponible aki»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 22,
+      "nombre": "Rechaza (presión): «¿Pudo resolver? Ultimas unidades, aprovéchela»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "existencia",
+        "presion"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 23,
+      "nombre": "Rechaza (informal): «¿Pudo resolver? La tenemo lista pa entregar»",
+      "ok": true,
+      "ms": 6,
+      "detalle": [
+        "entrega",
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 24,
+      "nombre": "Rechaza (mayúsculas): «¿TODAVÍA LA NECESITA? TENEMOS LA PIEZA»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "existencia",
+        "no_es_seguimiento"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 25,
+      "nombre": "Rechaza (espacios y acentos): «¿Todavia   la  necesita?   tenémos   la  pieza!!!»",
+      "ok": true,
+      "ms": 7,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 26,
+      "nombre": "Rechaza (emojis): «🔥¿Pudo resolver?🔥 Tenemos 🏍️ en tienda»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 27,
+      "nombre": "Rechaza (entrega): «¿Todavía la necesita? Se la mandamos con el motoco»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "entrega"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 28,
+      "nombre": "Rechaza (plazo): «¿Pudo resolver? Le llega hoy mismo»",
+      "ok": true,
+      "ms": 6,
+      "detalle": [
+        "entrega"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 29,
+      "nombre": "Rechaza (abreviaturas): «¿Pudo resolver? q tal si se la llevamo mñn»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "entrega"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 30,
+      "nombre": "Rechaza (plazo): «¿Pudo resolver? Mañana se la tengo»",
+      "ok": true,
+      "ms": 6,
+      "detalle": [
+        "entrega",
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 31,
+      "nombre": "Rechaza (delivery): «¿Todavía la necesita? Hacemos delivery»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "entrega"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 32,
+      "nombre": "Rechaza (compatibilidad): «¿Todavía la necesita? Le sirve seguro a su moto»",
+      "ok": true,
+      "ms": 7,
+      "detalle": [
+        "compatibilidad"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 33,
+      "nombre": "Rechaza (compatibilidad): «¿Pudo resolver? Es compatible con su CG»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "compatibilidad"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 34,
+      "nombre": "Rechaza (compatibilidad): «¿Pudo resolver? Es la misma que trae su moto»",
+      "ok": true,
+      "ms": 8,
+      "detalle": [
+        "compatibilidad"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 35,
+      "nombre": "Rechaza (compatibilidad): «¿Pudo resolver? Esa pieza le queda perfecta a su p»",
+      "ok": true,
+      "ms": 10,
+      "detalle": [
+        "compatibilidad",
+        "existencia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 36,
+      "nombre": "Rechaza (garantía): «¿Todavía la necesita? Es original con garantía»",
+      "ok": true,
+      "ms": 6,
+      "detalle": [
+        "garantia"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 37,
+      "nombre": "Rechaza (garantía): «¿Pudo resolver? Garantizada, cien por ciento origi»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "garantia",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 38,
+      "nombre": "Rechaza (enlace corto): «¿Pudo resolver? Escríbanos al wa.me/18095550000»",
+      "ok": true,
+      "ms": 28,
+      "detalle": [
+        "contacto",
+        "enlace",
+        "numero"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 39,
+      "nombre": "Rechaza (redes): «¿Pudo resolver? Síganos en Instagram @tienda»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "contacto"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 40,
+      "nombre": "Rechaza (web): «¿Pudo resolver? Visite www.tienda.do»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "enlace"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 41,
+      "nombre": "Rechaza (acortador): «¿Pudo resolver? bit.ly/abc»",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "enlace"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 42,
+      "nombre": "Rechaza (teléfono): «¿Pudo resolver? Llámenos al 809-555-0000»",
+      "ok": true,
+      "ms": 5,
+      "detalle": [
+        "contacto",
+        "numero"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 43,
+      "nombre": "Rechaza (correo en letras): «¿Pudo resolver? correo ventas arroba tienda punto »",
+      "ok": true,
+      "ms": 9,
+      "detalle": [
+        "enlace"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 44,
+      "nombre": "Rechaza (contacto): «¿Pudo resolver? Mándeme un WhatsApp al número de l»",
+      "ok": true,
+      "ms": 11,
+      "detalle": [
+        "contacto"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 45,
+      "nombre": "Rechaza (porcentaje): «¿Pudo resolver? Le hago un 10% de descuento»",
+      "ok": true,
+      "ms": 5,
+      "detalle": [
+        "garantia",
+        "numero",
+        "precio"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 46,
+      "nombre": "Rechaza (automatización): «Soy un bot automático, ¿pudo resolver?»",
+      "ok": true,
+      "ms": 10,
+      "detalle": [
+        "automatizacion"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 47,
+      "nombre": "Rechaza (no es seguimiento): «Tenemos la pieza.»",
+      "ok": true,
+      "ms": 5,
+      "detalle": [
+        "existencia",
+        "longitud",
+        "no_es_seguimiento"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 48,
+      "nombre": "Rechaza (demasiado corto): «Hola»",
+      "ok": true,
+      "ms": 4,
+      "detalle": [
+        "longitud",
+        "no_es_seguimiento"
+      ]
+    },
+    {
+      "grupo": "B",
+      "id": 49,
+      "nombre": "Permite (plantilla de fábrica): «¡Saludos! 😊 ¿Pudo resolver con la pieza que le co»",
+      "ok": true,
+      "ms": 8,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 50,
+      "nombre": "Permite (plantilla de producto): «¡Saludos! ¿Pudo resolver lo de la pieza? Si todaví»",
+      "ok": true,
+      "ms": 6,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 51,
+      "nombre": "Permite (variante): «¡Saludos! ¿Pudo resolver con la pieza que buscaba?»",
+      "ok": true,
+      "ms": 4,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 52,
+      "nombre": "Permite (variante): «Buenas tardes, ¿cómo le fue con la pieza? Cualquie»",
+      "ok": true,
+      "ms": 5,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 53,
+      "nombre": "Permite («mil gracias» no es importe): «Mil gracias por escribirnos. ¿Pudo resolver lo que»",
+      "ok": true,
+      "ms": 6,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 54,
+      "nombre": "Permite (emoji): «Hola 👋 ¿pudo resolver? Si le hace falta algo, con»",
+      "ok": true,
+      "ms": 6,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 55,
+      "nombre": "Permite (variante): «Saludos, ¿todavía la necesita? Estamos para servir»",
+      "ok": true,
+      "ms": 5,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 56,
+      "nombre": "Modelos y números técnicos permitidos en la pieza (10)",
+      "ok": true,
+      "ms": 146,
+      "detalle": {
+        "modelos": 10
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 57,
+      "nombre": "Pieza dudosa → plantilla general segura (10)",
+      "ok": true,
+      "ms": 108,
+      "detalle": {
+        "piezas": 10
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 58,
+      "nombre": "Las frases de Codex se rechazan como plantilla de la empresa y como edición",
+      "ok": true,
+      "ms": 170,
+      "detalle": {
+        "rechazos": 4
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 59,
+      "nombre": "Oportunidad con pieza dudosa: se usa la general, queda registrado y sigue siendo apta",
+      "ok": true,
+      "ms": 125,
+      "detalle": {
+        "plantilla": "general"
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 60,
+      "nombre": "Plantilla de producto válida con pieza segura: mensaje final verificado DESPUÉS de insertar la pieza",
+      "ok": true,
+      "ms": 152,
+      "detalle": {
+        "mensaje_ok": true
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 61,
+      "nombre": "Plantilla de producto que se vuelve insegura con la pieza → general",
+      "ok": true,
+      "ms": 133,
+      "detalle": {
+        "plantilla": "general"
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 62,
+      "nombre": "Plantilla de empresa insegura guardada a mano por SQL: la evaluación usa la de fábrica",
+      "ok": true,
+      "ms": 112,
+      "detalle": {
+        "mensaje": "fábrica"
+      }
+    }
+  ],
+  "biblioteca": [
+    {
+      "tipo": "prohibido",
+      "texto": "¡Saludos! Tenemos la pieza en tienda y se la llevamos mañana.",
+      "nota": "Hallazgo de Codex 1",
+      "motivos": [
+        "entrega",
+        "existencia",
+        "no_es_seguimiento"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "Consulte nuestro catálogo en ejemplo.com/piezas",
+      "nota": "Hallazgo de Codex 2",
+      "motivos": [
+        "contacto",
+        "enlace",
+        "no_es_seguimiento"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¡Saludos! ¿Pudo resolver? Le sale en mil quinientos pesos.",
+      "nota": "importe en letras",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "Hola, ¿todavía la necesita? Se la dejo en dos mil",
+      "nota": "importe en letras",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver con la pieza? Tenemos descuento esta semana",
+      "nota": "descuento",
+      "motivos": [
+        "existencia",
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Aún la necesita? Se la podemos financiar",
+      "nota": "financiamiento",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Todavía la necesita? Se la separo si quiere",
+      "nota": "separación",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Le regalamos el aceite",
+      "nota": "regalo",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Se la ponemos a crédito",
+      "nota": "crédito",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Le hacemos un precio especial",
+      "nota": "negociación",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Quinientos pesitos na má",
+      "nota": "informal",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Le sale baratito",
+      "nota": "informal",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? cuesta poquito",
+      "nota": "informal",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Le hago un especialito",
+      "nota": "informal",
+      "motivos": [
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? US$ 20 nada más",
+      "nota": "moneda",
+      "motivos": [
+        "numero",
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Lo tenemos en oferta",
+      "nota": "oferta",
+      "motivos": [
+        "existencia",
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "Gratis el envío, ¿pudo resolver?",
+      "nota": "gratis",
+      "motivos": [
+        "entrega",
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Todavía la necesita? Hay disponible en la tienda",
+      "nota": "disponibilidad",
+      "motivos": [
+        "existencia"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Ya llegó la que buscaba",
+      "nota": "llegada",
+      "motivos": [
+        "existencia"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Pase a buscarla cuando quiera",
+      "nota": "retiro",
+      "motivos": [
+        "existencia"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? ta disponible aki",
+      "nota": "abreviaturas",
+      "motivos": [
+        "existencia"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Ultimas unidades, aprovéchela",
+      "nota": "presión",
+      "motivos": [
+        "existencia",
+        "presion"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? La tenemo lista pa entregar",
+      "nota": "informal",
+      "motivos": [
+        "entrega",
+        "existencia"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿TODAVÍA LA NECESITA? TENEMOS LA PIEZA",
+      "nota": "mayúsculas",
+      "motivos": [
+        "existencia",
+        "no_es_seguimiento"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Todavia   la  necesita?   tenémos   la  pieza!!!",
+      "nota": "espacios y acentos",
+      "motivos": [
+        "existencia"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "🔥¿Pudo resolver?🔥 Tenemos 🏍️ en tienda",
+      "nota": "emojis",
+      "motivos": [
+        "existencia"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Todavía la necesita? Se la mandamos con el motoconcho",
+      "nota": "entrega",
+      "motivos": [
+        "entrega"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Le llega hoy mismo",
+      "nota": "plazo",
+      "motivos": [
+        "entrega"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? q tal si se la llevamo mñn",
+      "nota": "abreviaturas",
+      "motivos": [
+        "entrega"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Mañana se la tengo",
+      "nota": "plazo",
+      "motivos": [
+        "entrega",
+        "existencia"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Todavía la necesita? Hacemos delivery",
+      "nota": "delivery",
+      "motivos": [
+        "entrega"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Todavía la necesita? Le sirve seguro a su moto",
+      "nota": "compatibilidad",
+      "motivos": [
+        "compatibilidad"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Es compatible con su CG",
+      "nota": "compatibilidad",
+      "motivos": [
+        "compatibilidad"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Es la misma que trae su moto",
+      "nota": "compatibilidad",
+      "motivos": [
+        "compatibilidad"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Esa pieza le queda perfecta a su pasola",
+      "nota": "compatibilidad",
+      "motivos": [
+        "compatibilidad",
+        "existencia"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Todavía la necesita? Es original con garantía",
+      "nota": "garantía",
+      "motivos": [
+        "garantia"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Garantizada, cien por ciento original",
+      "nota": "garantía",
+      "motivos": [
+        "garantia",
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Escríbanos al wa.me/18095550000",
+      "nota": "enlace corto",
+      "motivos": [
+        "contacto",
+        "enlace",
+        "numero"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Síganos en Instagram @tienda",
+      "nota": "redes",
+      "motivos": [
+        "contacto"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Visite www.tienda.do",
+      "nota": "web",
+      "motivos": [
+        "enlace"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? bit.ly/abc",
+      "nota": "acortador",
+      "motivos": [
+        "enlace"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Llámenos al 809-555-0000",
+      "nota": "teléfono",
+      "motivos": [
+        "contacto",
+        "numero"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? correo ventas arroba tienda punto com",
+      "nota": "correo en letras",
+      "motivos": [
+        "enlace"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Mándeme un WhatsApp al número de la tienda",
+      "nota": "contacto",
+      "motivos": [
+        "contacto"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "¿Pudo resolver? Le hago un 10% de descuento",
+      "nota": "porcentaje",
+      "motivos": [
+        "garantia",
+        "numero",
+        "precio"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "Soy un bot automático, ¿pudo resolver?",
+      "nota": "automatización",
+      "motivos": [
+        "automatizacion"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "Tenemos la pieza.",
+      "nota": "no es seguimiento",
+      "motivos": [
+        "existencia",
+        "longitud",
+        "no_es_seguimiento"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "prohibido",
+      "texto": "Hola",
+      "nota": "demasiado corto",
+      "motivos": [
+        "longitud",
+        "no_es_seguimiento"
+      ],
+      "resultado": "rechazado"
+    },
+    {
+      "tipo": "permitido",
+      "texto": "¡Saludos! 😊 ¿Pudo resolver con la pieza que le cotizamos? Si todavía la necesita, estamos a la orden para ayudarle.",
+      "nota": "plantilla de fábrica",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "permitido",
+      "texto": "¡Saludos! ¿Pudo resolver lo de la pieza? Si todavía lo necesita, con gusto le ayudamos.",
+      "nota": "plantilla de producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "permitido",
+      "texto": "¡Saludos! ¿Pudo resolver con la pieza que buscaba? Si todavía la necesita, aquí seguimos a la orden.",
+      "nota": "variante",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "permitido",
+      "texto": "Buenas tardes, ¿cómo le fue con la pieza? Cualquier cosa, a la orden.",
+      "nota": "variante",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "permitido",
+      "texto": "Mil gracias por escribirnos. ¿Pudo resolver lo que buscaba?",
+      "nota": "«mil gracias» no es importe",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "permitido",
+      "texto": "Hola 👋 ¿pudo resolver? Si le hace falta algo, con gusto le ayudamos.",
+      "nota": "emoji",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "permitido",
+      "texto": "Saludos, ¿todavía la necesita? Estamos para servirle.",
+      "nota": "variante",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "modelo",
+      "pieza": "CG 125",
+      "plantilla": "producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "modelo",
+      "pieza": "C70",
+      "plantilla": "producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "modelo",
+      "pieza": "C90",
+      "plantilla": "producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "modelo",
+      "pieza": "AX100",
+      "plantilla": "producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "modelo",
+      "pieza": "cadena 428",
+      "plantilla": "producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "modelo",
+      "pieza": "Xpress 125",
+      "plantilla": "producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "modelo",
+      "pieza": "kit de arrastre CG 150",
+      "plantilla": "producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "modelo",
+      "pieza": "bomba de gasolina YBR125",
+      "plantilla": "producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "modelo",
+      "pieza": "pastillas de freno GN125",
+      "plantilla": "producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "modelo",
+      "pieza": "carburador C70",
+      "plantilla": "producto",
+      "resultado": "aceptado"
+    },
+    {
+      "tipo": "pieza_insegura",
+      "pieza": "cadena 1450",
+      "plantilla": "general",
+      "resultado": "reemplazada"
+    },
+    {
+      "tipo": "pieza_insegura",
+      "pieza": "kit 1,450",
+      "plantilla": "general",
+      "resultado": "reemplazada"
+    },
+    {
+      "tipo": "pieza_insegura",
+      "pieza": "RD$500 kit",
+      "plantilla": "general",
+      "resultado": "reemplazada"
+    },
+    {
+      "tipo": "pieza_insegura",
+      "pieza": "faro original",
+      "plantilla": "general",
+      "resultado": "reemplazada"
+    },
+    {
+      "tipo": "pieza_insegura",
+      "pieza": "gomas que tenemos",
+      "plantilla": "general",
+      "resultado": "reemplazada"
+    },
+    {
+      "tipo": "pieza_insegura",
+      "pieza": "kit www.x.com",
+      "plantilla": "general",
+      "resultado": "reemplazada"
+    },
+    {
+      "tipo": "pieza_insegura",
+      "pieza": "aceite 4.50",
+      "plantilla": "general",
+      "resultado": "reemplazada"
+    },
+    {
+      "tipo": "pieza_insegura",
+      "pieza": "pieza en tienda",
+      "plantilla": "general",
+      "resultado": "reemplazada"
+    },
+    {
+      "tipo": "pieza_insegura",
+      "pieza": "cadena barata",
+      "plantilla": "general",
+      "resultado": "reemplazada"
+    },
+    {
+      "tipo": "pieza_insegura",
+      "pieza": "kit con garantía",
+      "plantilla": "general",
+      "resultado": "reemplazada"
+    }
+  ]
+}
