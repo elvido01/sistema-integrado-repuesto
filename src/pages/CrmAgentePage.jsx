@@ -115,7 +115,7 @@ function RedesZernio({ tenantId }) {
               <td className="py-1.5">{RED_NOMBRE[c.platform] || c.platform}</td>
               <td>{c.nombre || '—'}{c.telefono ? <span className="text-slate-500"> · {c.telefono}</span> : null}{!c.activo ? <span className="text-red-600"> · desconectada</span> : null}</td>
               <td>{c.ligada ? c.ligada.empresa : <span className="text-amber-700">sin ligar</span>}</td>
-              <td>{enWebhook.has(c.id) ? <span className="text-green-700">escucha</span> : <span className="text-slate-400">no</span>}</td>
+              <td>{c.platform === 'youtube' ? <span className="text-slate-400" title="YouTube no tiene mensajes: por Zernio solo se publica">no aplica (solo publica)</span> : enWebhook.has(c.id) ? <span className="text-green-700">escucha</span> : <span className="text-slate-400">no</span>}</td>
               <td className="text-right">{!c.ligada && ['whatsapp', 'instagram', 'facebook', 'tiktok', 'youtube'].includes(c.platform) && (
                 <Button size="sm" variant="outline" className="h-7" disabled={!!trabajando} onClick={() => vincular(c)}>{trabajando === c.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Ligar a esta empresa'}</Button>
               )}
