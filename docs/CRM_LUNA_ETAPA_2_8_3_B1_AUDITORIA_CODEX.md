@@ -717,7 +717,9 @@ Suites anteriores con la B.1 instalada (el banco la instala como en producción)
 
 ## 45. Hashes de commits
 
-Ver el pie (se completa en el commit siguiente).
+- `a8fea7b2d`: código, SQL, pruebas, evidencia y web publicada (rama `feat/mercancias-filtros`).
+- Commit siguiente: solo este hash en el informe.
+- Base revisada: `9fc446714` (2.8.2.1), `ba1f9f7ec` y `d60565f9f` (2.8.3-A/B).
 
 ## 46. Comandos reproducibles
 
