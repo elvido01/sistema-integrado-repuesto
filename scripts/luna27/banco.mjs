@@ -43,7 +43,7 @@ create table t_stock(producto uuid primary key, n numeric);
 create table t_excluidas(chat uuid primary key);
 
 create table tenants(id uuid primary key, nombre text);
-create table profiles(id uuid primary key, tenant_id uuid, role text);
+create table profiles(id uuid primary key, tenant_id uuid, role text, full_name text);
 create table usuarios_empresas(id uuid default gen_random_uuid(), user_id uuid, tenant_id uuid, rol text);
 -- Empresa activa: la del perfil, o la elegida con el selector (claim «tenant» de la prueba).
 create function get_user_tenant() returns uuid language sql stable security definer as
@@ -79,7 +79,7 @@ create function get_stock_actual(producto_uuid uuid) returns numeric language sq
   $$ select coalesce((select n from public.t_stock where producto = producto_uuid), 5) $$;
 create table facturas(id uuid primary key default gen_random_uuid(), tenant_id uuid, cliente_id uuid, fecha timestamptz,
   total numeric default 1000, estado text default 'PAGADA', vendedor_id uuid, created_at timestamptz default now(),
-  numero text, canal_origen text);
+  numero text, canal_origen text, usuario_id uuid);
 create table facturas_detalle(id uuid default gen_random_uuid(), factura_id uuid, tenant_id uuid, producto_id uuid,
   cantidad numeric default 1, precio numeric default 1000, importe numeric default 1000, codigo text, descripcion text);
 create table devoluciones(id uuid primary key default gen_random_uuid(), tenant_id uuid, factura_id uuid, total_devolucion numeric,
@@ -122,7 +122,7 @@ insert into crm_ia_config values ('${A}','luna'), ('${B}','luna');
 insert into zernio_cuentas values ('cuenta-a','${A}','whatsapp',true), ('cuenta-b','${B}','whatsapp',true);
 `;
 
-export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false } = {}) {
+export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false } = {}) {
   const root = resolve('node_modules/bench/pg27');
   const dir = mkdtempSync(root + '/test-');
   const port = 49000 + Math.floor(Math.random() * 10000);
@@ -161,21 +161,51 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   // 2.8.2.1 encima de la 2.8.1/2.8.2 (si el archivo existe), igual que en producción.
   const m2821 = !m2812 || sin2821 || !existsSync('sql/luna_seguimiento_2821.sql') ? null
     : readFileSync('sql/luna_seguimiento_2821.sql', 'utf8');
+  // 2.8.3-A/B encima de la 2.8.2.1 (si el archivo existe), igual que en producción.
+  const m283 = !m2821 || sin283 || !existsSync('sql/luna_seguimiento_283.sql') ? null
+    : readFileSync('sql/luna_seguimiento_283.sql', 'utf8');
+  // Suites ANTERIORES con la 2.8.3 instalada: el piloto de caja queda activo
+  // en la empresa A y todo usuario de A con ventas (y los administradores de
+  // prueba) participa. Andamiaje SOLO del banco (fuera de las funciones de
+  // producción); la suite 2.8.3 lo apaga y prueba el control real.
+  const compat283 = !!m283 && process.env.LUNA283_COMPAT !== '0';
   const instalar = async () => {
     await q(migracion);
     await q(cron);
     if (m277) await q(m277);
     if (m2812) await q(m2812);
     if (m2821) await q(m2821);
+    if (m283) await q(m283);
     // El reloj de la base pasa a ser el de la prueba.
     await q(`create or replace function luna_privada.ahora() returns timestamptz language sql volatile
              set search_path = '' as $$ select ahora from public.t_reloj $$`);
   };
   if (!sinInstalar) await instalar();
+  if (m283) {
+    // Andamiaje del modo compatible: quien recibe ventas en la empresa A pasa a
+    // participar (solo mientras banco.compat283 esté encendido).
+    await q(`create table if not exists public.t_compat283(on_ boolean not null);
+      insert into public.t_compat283 values (${compat283});
+      create or replace function public.t_compat283_permiso() returns trigger language plpgsql as $c$
+      begin
+        if (select on_ from public.t_compat283 limit 1) and new.module_key = 'ventas' and new.can_edit then
+          insert into luna_privada.piloto_participantes_283(empresa, usuario, incorporado_en, incorporado_por)
+          select p.tenant_id, new.user_id, now(), new.user_id from public.profiles p
+           where p.id = new.user_id and p.tenant_id = '${A}'
+             and not exists (select 1 from luna_privada.piloto_participantes_283 x where x.usuario = new.user_id and x.estado = 'activo')
+          union select ue.tenant_id, new.user_id, now(), new.user_id from public.usuarios_empresas ue
+           where ue.user_id = new.user_id and ue.tenant_id = '${A}'
+             and not exists (select 1 from luna_privada.piloto_participantes_283 x where x.usuario = new.user_id and x.estado = 'activo');
+        end if;
+        return null;
+      end $c$;
+      drop trigger if exists t_compat283 on public.user_module_permissions;
+      create trigger t_compat283 after insert on public.user_module_permissions for each row execute function public.t_compat283_permiso();`);
+  }
   await q('insert into t_reloj values ($1)', [iso(T)]);
 
   const banco = {
-    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, erroresPool,
+    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, con283: !!m283, erroresPool,
     /** Reinicio real de PostgreSQL (prueba de caída temporal de la base). */
     reiniciar: () => run('pg_ctl', '-m', 'fast', '-w', 'restart'),
     async cerrar() {
@@ -183,6 +213,8 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
       await pool.end();
       try { run('pg_ctl', '-m', 'fast', '-w', 'stop'); } finally { rmSync(dir, { recursive: true, force: true }); }
     },
+    compat283,
+    async modoCompat283(v) { banco.compat283 = v; if (m283) await q('update public.t_compat283 set on_ = $1', [v]); },
     reloj: (ms) => q('update t_reloj set ahora = $1', [iso(ms)]),
     async reset() {
       await q(`truncate luna_privada.oportunidades_27, luna_privada.intentos_27, luna_privada.eventos_27,
@@ -199,6 +231,15 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
         await q('update luna_privada.config_27 set revocacion_desde = null, solo_plantillas_sistema = true');
       }
       if (m2821) await q('truncate luna_privada.suspensiones_2821, luna_privada.preferencias_canal_2821');
+      if (m283) {
+        await q('truncate luna_privada.piloto_caja_283, luna_privada.piloto_participantes_283, luna_privada.piloto_historial_283');
+        if (banco.compat283) {
+          await q(`insert into luna_privada.piloto_caja_283(empresa, estado, dias, inicio, fin) values
+                   ('${A}', 'activo', 60, $1::timestamptz - interval '30 days', $1::timestamptz + interval '30 days')`, [iso(T)]);
+          await q(`insert into luna_privada.piloto_participantes_283(empresa, usuario, incorporado_en, incorporado_por)
+                   values ('${A}', '${ADMIN_A}', now(), '${ADMIN_A}'), ('${A}', '${VENDEDOR_A}', now(), '${ADMIN_A}')`);
+        }
+      }
       await q('truncate user_module_permissions');
       await q('delete from auth.users');
       await q(`delete from luna_privada.config_27 where empresa <> '${A}'`);

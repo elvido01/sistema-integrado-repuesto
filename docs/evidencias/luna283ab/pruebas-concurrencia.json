@@ -1,0 +1,288 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T18:39:40.794Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "H"
+ ],
+ "total": 25,
+ "aprobadas": 25,
+ "conteo_categorias": {
+  "rechazo_correcto": 111,
+  "error_tecnico": 0,
+  "peticion_fallida": 0,
+  "reserva_concedida": 19,
+  "reserva_negada": 102,
+  "cancelado_antes_de_transmitir": 9,
+  "cancelado_ultimo_control": 7,
+  "intento_transmision": 1,
+  "envio_simulado_confirmado": 0,
+  "incierto": 1,
+  "suspensiones": 0
+ },
+ "resultados": [
+  {
+   "grupo": "H",
+   "id": 1,
+   "nombre": "100 búsquedas simultáneas del participante → todas responden y quedan 100 eventos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 21323,
+   "detalle": {
+    "ok": 100
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 2,
+   "nombre": "100 selecciones simultáneas de UNA oportunidad (mismo cajero) → 1 selección",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 13106,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 3,
+   "nombre": "Dos cajeros a la vez sobre la misma oportunidad → uno gana, el otro rechazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1766,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 4,
+   "nombre": "100 vinculaciones repetidas de la misma factura → 1 vínculo",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 7790,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 5,
+   "nombre": "100 intentos de aprobar con respuesta posterior → 0 aprobaciones",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 10163,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 6,
+   "nombre": "100 reservas concurrentes de una oportunidad aprobada → 1 intento",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 5040,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 7,
+   "nombre": "100 eventos repetidos del proveedor (mismo id) → 1 mensaje, la aprobación sigue",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2889,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 8,
+   "nombre": "100 mensajes de clientes DIFERENTES a la vez → cada cotización se suspende sola, sin errores técnicos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 103081,
+   "detalle": {
+    "aptos": 0,
+    "total": 20
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 9,
+   "nombre": "Mensaje del cliente DURANTE la reserva (programador ocupado) → la última verificación cancela",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 3217,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 10,
+   "nombre": "Compra en caja y seguimiento a la vez → la compra gana, 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2635,
+   "detalle": {
+    "chat": true
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 11,
+   "nombre": "Revocar al participante mientras busca en paralelo → las búsquedas posteriores fallan, sin errores ocultos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1603,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 12,
+   "nombre": "Pausa del piloto en paralelo a 20 selecciones → ninguna selección después de la pausa",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 11532,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 13,
+   "nombre": "Aprobar mientras llega un mensaje del cliente → o no aprueba, o la aprobación se suspende; 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1629,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 14,
+   "nombre": "Dos administradores registran consentimiento verificable a la vez → un solo registro útil, sin aprobación",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 3113,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 15,
+   "nombre": "Caída y reinicio REAL de PostgreSQL entre búsqueda y vínculo → la selección persiste, se vincula después",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 5561,
+   "detalle": {
+    "errores_pool": 1
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 16,
+   "nombre": "Timeout del proveedor durante un envío permitido → incierto, sin reenvío automático",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2200,
+   "detalle": {
+    "id": "93d4ceef-630b-477f-b7ea-7e71d66436a3"
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 17,
+   "nombre": "«Reinicio del servidor» (sesión nueva) con un vínculo pendiente en cola → se reintenta solo el vínculo",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1132,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 18,
+   "nombre": "Carrera mensaje/aprobación #1 con barrera aleatoria → 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2787,
+   "detalle": {
+    "envios": 0,
+    "suspendida": true
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 19,
+   "nombre": "Carrera mensaje/aprobación #2 con barrera aleatoria → 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2666,
+   "detalle": {
+    "envios": 0,
+    "suspendida": true
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 20,
+   "nombre": "Carrera mensaje/aprobación #3 con barrera aleatoria → 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2969,
+   "detalle": {
+    "envios": 0,
+    "suspendida": false
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 21,
+   "nombre": "Carrera mensaje/aprobación #4 con barrera aleatoria → 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2709,
+   "detalle": {
+    "envios": 0,
+    "suspendida": false
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 22,
+   "nombre": "Carrera mensaje/aprobación #5 con barrera aleatoria → 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2670,
+   "detalle": {
+    "envios": 0,
+    "suspendida": true
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 23,
+   "nombre": "Carrera mensaje/aprobación #6 con barrera aleatoria → 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2853,
+   "detalle": {
+    "envios": 0,
+    "suspendida": true
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 24,
+   "nombre": "Carrera mensaje/aprobación #7 con barrera aleatoria → 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 3023,
+   "detalle": {
+    "envios": 0,
+    "suspendida": true
+   }
+  },
+  {
+   "grupo": "H",
+   "id": 25,
+   "nombre": "Carrera mensaje/aprobación #8 con barrera aleatoria → 0 envíos",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 3066,
+   "detalle": {
+    "envios": 0,
+    "suspendida": true
+   }
+  }
+ ]
+}

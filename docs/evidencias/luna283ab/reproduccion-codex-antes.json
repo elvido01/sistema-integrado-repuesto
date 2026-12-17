@@ -1,0 +1,80 @@
+{
+ "etapa": "antes",
+ "instalado": {
+  "e2821": true,
+  "e283": false
+ },
+ "escenarios": [
+  {
+   "momento": "antes_de_aprobar",
+   "texto": "Me niego a que vuelvan a escribirme.",
+   "clase": "explicito",
+   "aprobacion": "aprobada",
+   "estado": "aprobado",
+   "motivo": "apto",
+   "decision_antes_del_lote": "apto",
+   "envios_simulados": 1,
+   "correcto": false
+  },
+  {
+   "momento": "antes_de_aprobar",
+   "texto": "No estoy de acuerdo con que vuelvan a contactarme.",
+   "clase": "explicito",
+   "aprobacion": "aprobada",
+   "estado": "aprobado",
+   "motivo": "apto",
+   "decision_antes_del_lote": "apto",
+   "envios_simulados": 1,
+   "correcto": false
+  },
+  {
+   "momento": "antes_de_aprobar",
+   "texto": "Olvídate de escribirme.",
+   "clase": "explicito",
+   "aprobacion": "aprobada",
+   "estado": "aprobado",
+   "motivo": "apto",
+   "decision_antes_del_lote": "apto",
+   "envios_simulados": 1,
+   "correcto": false
+  },
+  {
+   "momento": "despues_de_aprobar",
+   "texto": "Me niego a que vuelvan a escribirme.",
+   "clase": "explicito",
+   "aprobacion": "aprobada",
+   "estado": "pendiente_aprobacion",
+   "motivo": "apto",
+   "decision_antes_del_lote": "apto",
+   "envios_simulados": 0,
+   "correcto": true
+  },
+  {
+   "momento": "despues_de_aprobar",
+   "texto": "No estoy de acuerdo con que vuelvan a contactarme.",
+   "clase": "explicito",
+   "aprobacion": "aprobada",
+   "estado": "pendiente_aprobacion",
+   "motivo": "apto",
+   "decision_antes_del_lote": "apto",
+   "envios_simulados": 0,
+   "correcto": true
+  },
+  {
+   "momento": "despues_de_aprobar",
+   "texto": "Olvídate de escribirme.",
+   "clase": "explicito",
+   "aprobacion": "aprobada",
+   "estado": "pendiente_aprobacion",
+   "motivo": "apto",
+   "decision_antes_del_lote": "apto",
+   "envios_simulados": 0,
+   "correcto": true
+  }
+ ],
+ "generado": "2026-12-17T17:24:04.023Z",
+ "total": 6,
+ "correctos": 3,
+ "envios_reales": 0,
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso"
+}

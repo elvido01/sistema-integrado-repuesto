@@ -377,7 +377,7 @@
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
     "src/pages/SolicitudesComprasPage.jsx": "c51f59242bbd6afb",
-    "src/pages/VentasPage.jsx": "434e73b77199ec32",
+    "src/pages/VentasPage.jsx": "9250884a57b4d544",
     "src/pages/gps/GpsFinancingPage.jsx": "aafaa511e2938686",
     "src/repositories/compras/ordenesCompraRepository.js": "49a433f44e6b6ec6",
     "src/repositories/inventario/productosRepository.js": "76ff7ca5354624bf",
@@ -537,19 +537,12 @@
     "src/components/whatsapp/ExistenciasSuplidor.jsx": "33404f09c8ecb16c",
     "src/lib/existenciasSuplidor.mjs": "d25a9a55d07ebfdc",
     "sql/pago_teruel_t02_00115767.sql": "bdfb6e32a84d0225",
-    "src/components/ventas/VincularWhatsAppCaja.jsx": "db67238e078c68dc",
-    "src/lib/lunaCaja.js": "7537851840d5ae02",
-    "sql/zernio_cuentas_youtube.sql": "8d2c48d7f8d232b9"
+    "src/components/ventas/VincularWhatsAppCaja.jsx": "a67565f92067b25c",
+    "src/lib/lunaCaja.js": "29ba3d9bfae1f396",
+    "sql/zernio_cuentas_youtube.sql": "8d2c48d7f8d232b9",
+    "src/components/whatsapp/LunaPilotoCaja.jsx": "5f93b4716407867a"
   },
   "historial": [
-    {
-      "fecha": "2026-11-24",
-      "nota": "code-review high presupuesto: 10 hallazgos. Arreglados: ANULADA en mayusculas (tambien en las 5 funciones de compras), empresas calculadas una vez, no contar doble si las dos tienen compra_por_hermana, ventas_incluyen_hermana en el JSON, search_path en v2, notas. Aclarado al dueño: Morla tiene presupuesto manual, el disponible no cambia. Pendiente menor: ventana en UTC (pre-existente).",
-      "archivos": [
-        "sql/compras_cuentan_ventas_de_la_hermana.sql",
-        "sql/presupuesto_compras_cuenta_la_hermana.sql"
-      ]
-    },
     {
       "fecha": "2026-11-24",
       "nota": "code-review high colegio cuentas bancarias: 9 hallazgos. Arreglados: solo cuentas DOP (form y selector de la Caja), bloqueo por advisory lock en el limite, plan desde suscripciones, solo direccion edita, texto 'creala en Configuracion del Colegio', Actualizar recarga la pestaña, spinner sin tenant. Pre-existente sin tocar: el RPC de cobro no mira activo.",
@@ -1043,6 +1036,16 @@
       "nota": "code-review high: 7 importantes + 1 menor corregidos (fallo por el trabajo con promo_zernio_resultado, llave sin hora, interruptores y etiqueta comercial de TikTok, webhook sin YouTube, vigilante con límite y fuera de la bandeja, sin caer a la app propia, YouTube a social_posts, filtros de mensajes); prueba con reversa OK; 1764/1764",
       "archivos": [
         "sql/zernio_cuentas_youtube.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-17",
+      "nota": "code-review high: 10 hallazgos (orden de Cambiar, códigos numéricos de 6 dígitos, reintento atado al piloto, botones en tarjetas cerradas, falsos positivos del clasificador, admin sin ventas, tope de prórroga 60, etc.) corregidos con pruebas; 251/251 + 16/16 UI",
+      "archivos": [
+        "src/components/ventas/VincularWhatsAppCaja.jsx",
+        "src/components/whatsapp/LunaPilotoCaja.jsx",
+        "src/lib/lunaCaja.js",
+        "src/pages/VentasPage.jsx"
       ]
     }
   ]

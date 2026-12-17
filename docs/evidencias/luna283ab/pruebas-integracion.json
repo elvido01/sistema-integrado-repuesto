@@ -1,0 +1,63 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T18:39:40.794Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 251,
+ "aprobadas": 251,
+ "fallidas": 0,
+ "grupos": {
+  "A": {
+   "total": 32,
+   "aprobadas": 32
+  },
+  "B": {
+   "total": 25,
+   "aprobadas": 25
+  },
+  "C": {
+   "total": 30,
+   "aprobadas": 30
+  },
+  "D": {
+   "total": 21,
+   "aprobadas": 21
+  },
+  "E": {
+   "total": 40,
+   "aprobadas": 40
+  },
+  "F": {
+   "total": 43,
+   "aprobadas": 43
+  },
+  "G": {
+   "total": 20,
+   "aprobadas": 20
+  },
+  "H": {
+   "total": 25,
+   "aprobadas": 25
+  },
+  "I": {
+   "total": 15,
+   "aprobadas": 15
+  }
+ },
+ "conteo_categorias": {
+  "rechazo_correcto": 111,
+  "error_tecnico": 0,
+  "peticion_fallida": 0,
+  "reserva_concedida": 19,
+  "reserva_negada": 102,
+  "cancelado_antes_de_transmitir": 9,
+  "cancelado_ultimo_control": 7,
+  "intento_transmision": 1,
+  "envio_simulado_confirmado": 0,
+  "incierto": 1,
+  "suspensiones": 0
+ },
+ "duracion_s": 843
+}

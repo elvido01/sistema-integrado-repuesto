@@ -1,0 +1,80 @@
+{
+ "etapa": "despues",
+ "instalado": {
+  "e2821": true,
+  "e283": true
+ },
+ "escenarios": [
+  {
+   "momento": "antes_de_aprobar",
+   "texto": "Me niego a que vuelvan a escribirme.",
+   "clase": "no_contacto",
+   "aprobacion": "rechazada: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "decision_antes_del_lote": "bloqueado",
+   "envios_simulados": 0,
+   "correcto": true
+  },
+  {
+   "momento": "antes_de_aprobar",
+   "texto": "No estoy de acuerdo con que vuelvan a contactarme.",
+   "clase": "no_contacto",
+   "aprobacion": "rechazada: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "decision_antes_del_lote": "bloqueado",
+   "envios_simulados": 0,
+   "correcto": true
+  },
+  {
+   "momento": "antes_de_aprobar",
+   "texto": "Olvídate de escribirme.",
+   "clase": "no_contacto",
+   "aprobacion": "rechazada: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "decision_antes_del_lote": "bloqueado",
+   "envios_simulados": 0,
+   "correcto": true
+  },
+  {
+   "momento": "despues_de_aprobar",
+   "texto": "Me niego a que vuelvan a escribirme.",
+   "clase": "no_contacto",
+   "aprobacion": "aprobada",
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "decision_antes_del_lote": "bloqueado",
+   "envios_simulados": 0,
+   "correcto": true
+  },
+  {
+   "momento": "despues_de_aprobar",
+   "texto": "No estoy de acuerdo con que vuelvan a contactarme.",
+   "clase": "no_contacto",
+   "aprobacion": "aprobada",
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "decision_antes_del_lote": "bloqueado",
+   "envios_simulados": 0,
+   "correcto": true
+  },
+  {
+   "momento": "despues_de_aprobar",
+   "texto": "Olvídate de escribirme.",
+   "clase": "no_contacto",
+   "aprobacion": "aprobada",
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "decision_antes_del_lote": "bloqueado",
+   "envios_simulados": 0,
+   "correcto": true
+  }
+ ],
+ "generado": "2026-12-17T17:24:43.860Z",
+ "total": 6,
+ "correctos": 6,
+ "envios_reales": 0,
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso"
+}

@@ -1,0 +1,310 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T18:39:40.794Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "A"
+ ],
+ "total": 32,
+ "aprobadas": 32,
+ "resultados": [
+  {
+   "grupo": "A",
+   "id": 1,
+   "nombre": "Bandera apagada: nadie busca aunque el piloto esté activo",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 98,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 2,
+   "nombre": "Bandera encendida SIN piloto configurado: nadie busca",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 20,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 3,
+   "nombre": "Piloto configurado pero NO activado: el participante no busca",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 61,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 4,
+   "nombre": "Piloto activo + participante con ventas Ver+Editar → busca",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 174,
+   "detalle": {
+    "resultados": 0
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 5,
+   "nombre": "Cajero con ventas que NO participa → no busca ni selecciona",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 878,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 6,
+   "nombre": "Participante SIN permiso de ventas (ventas retirada después) → no busca",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 58,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 7,
+   "nombre": "Participante con ventas SOLO consulta (sin Editar) → no busca",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 67,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 8,
+   "nombre": "Participante RETIRADO → deja de buscar al instante",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 95,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 9,
+   "nombre": "Piloto PAUSADO → el participante no busca",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 98,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 10,
+   "nombre": "Piloto VENCIDO (pasaron 7 días) → nadie inicia selecciones",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 62,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 11,
+   "nombre": "Usuario de OTRA empresa → sin acceso (y nunca ve cotizaciones de A)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 116,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 12,
+   "nombre": "Usuario BLOQUEADO en Auth → sin acceso aunque sea participante",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 36,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 13,
+   "nombre": "Usuario ELIMINADO en Auth → sin acceso",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 53,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 14,
+   "nombre": "Sin sesión (sin usuario) → rechazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 60,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 15,
+   "nombre": "Administrador que NO participa: administra el piloto pero NO busca en caja",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 147,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 16,
+   "nombre": "Cajero (no administrador) NO puede administrar el piloto",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 69,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 17,
+   "nombre": "Agregar un usuario de OTRA empresa → rechazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 56,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 18,
+   "nombre": "Agregar un usuario SIN ventas → rechazado (el piloto no concede permisos)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 48,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 19,
+   "nombre": "Agregar un usuario DESACTIVADO → rechazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 78,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 20,
+   "nombre": "Agregar dos veces al mismo participante → rechazado, un solo registro activo",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 54,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 21,
+   "nombre": "Retirar exige motivo",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 55,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 22,
+   "nombre": "Historial: cada cambio queda con actor, usuario, motivo y hora",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 77,
+   "detalle": {
+    "acciones": 6
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 23,
+   "nombre": "luna28_caja_estado: activa SOLO para el participante (el resto ve la función oculta)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 54,
+   "detalle": {
+    "participante": true,
+    "otro": false
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 24,
+   "nombre": "Supervisor NO participante puede cancelar la selección de un participante (supervisión)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 880,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 25,
+   "nombre": "Participante retirado DESPUÉS de seleccionar: puede completar SU vínculo (venta ya hecha)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1363,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 26,
+   "nombre": "Participante que PIERDE ventas después de seleccionar → ya no completa el vínculo",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 918,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 27,
+   "nombre": "Otra empresa: su bandera sigue apagada y no tiene piloto",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 53,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 28,
+   "nombre": "Administrador de OTRA empresa no ve ni cambia el piloto de A",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 150,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 29,
+   "nombre": "El piloto no concede permisos: user_module_permissions idéntica antes y después",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 80,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 30,
+   "nombre": "Usuario multiempresa (rol en usuarios_empresas) participa solo en la empresa donde fue agregado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 133,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 31,
+   "nombre": "Administrador PARTICIPANTE sin ventas Ver+Editar → no busca (participar exige ventas explícita)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 52,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 32,
+   "nombre": "Prórrogas: el total no pasa de 60 días (mensaje claro, no error técnico)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 61,
+   "detalle": null
+  }
+ ]
+}

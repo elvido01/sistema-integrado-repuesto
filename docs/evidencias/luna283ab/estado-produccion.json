@@ -1,0 +1,188 @@
+{
+  "generado": "2026-12-17T18:46:19.319Z",
+  "metodo": "API de administración, BEGIN READ ONLY … ROLLBACK; secretos: solo nombres; destinatario: solo huella",
+  "momento": "despues",
+  "checks": {
+    "modo_simulacion": true,
+    "envio_real_autorizado_false": true,
+    "consentimiento_auto_false": true,
+    "horas_espera_18": true,
+    "secreto_LUNA_27_ENVIO_REAL_ausente": true,
+    "ninguna_empresa_fuera_de_simulacion": true,
+    "caja_segun_momento": true,
+    "piloto_solo_en_morla": true,
+    "sin_participantes_fuera_de_morla": true,
+    "migracion_283": true,
+    "disparador_respuesta_posterior": true,
+    "anon_no_ejecuta_283": true,
+    "disparador_de_la_bandera": true,
+    "solo_plantillas_sistema": true,
+    "cuatro_plantillas_sistema": true,
+    "cero_envios": true,
+    "auditoria_mismo_horario": true,
+    "auditoria_mismo_destinatario": true,
+    "auditoria_genera_sin_error": true,
+    "agente_normal_intacto": true,
+    "anon_no_ejecuta_caja": true,
+    "migracion_2821_registrada": true,
+    "disparadores_2821_instalados": true,
+    "envio_solo_para_el_servidor": true,
+    "sin_aprobaciones_vivas": true,
+    "sin_errores_tecnicos_de_luna_24h": true
+  },
+  "veredicto": "SEGUIMIENTO EN SIMULACIÓN (llaves apagadas, cero envíos); CAJA solo en Morla con piloto restringido; auditoría y agente normal sin cambios",
+  "config_morla": {
+    "modo": "simulacion",
+    "envio_real_autorizado": false,
+    "consentimiento_auto": false,
+    "horas_espera": 18,
+    "solo_plantillas_sistema": true,
+    "limite_diario": 20,
+    "version": 1,
+    "deteccion_desde": "2026-12-15T23:42:30.41892+00:00",
+    "revocacion_desde": "2026-12-17T18:45:11.151115+00:00"
+  },
+  "empresas_fuera_de_simulacion": 0,
+  "empresas_con_caja_activa": 1,
+  "empresas_caja": [
+    "00000000-0000-0000-0000-000000000001"
+  ],
+  "migracion_283_registrada": true,
+  "disparador_283": 1,
+  "funciones_283": 13,
+  "volatilidad_busqueda": "v",
+  "luna283_ejecutables_por_anon": [],
+  "pilotos": [
+    {
+      "fin": null,
+      "dias": 7,
+      "estado": "configurado",
+      "inicio": null,
+      "empresa": "00000000-0000-0000-0000-000000000001"
+    }
+  ],
+  "participantes_activos": 0,
+  "participantes_fuera_de_morla": 0,
+  "disparador_bandera": 1,
+  "plantillas_sistema": [
+    {
+      "id": "P1",
+      "estado": "aprobada",
+      "version": 1
+    },
+    {
+      "id": "P2",
+      "estado": "aprobada",
+      "version": 1
+    },
+    {
+      "id": "P3",
+      "estado": "aprobada",
+      "version": 1
+    },
+    {
+      "id": "P4",
+      "estado": "aprobada",
+      "version": 1
+    }
+  ],
+  "plantillas_empresa_aprobadas": 0,
+  "intentos_por_estado": {},
+  "mensajes_de_seguimiento_en_chats": 0,
+  "consentimientos": 0,
+  "revocaciones_detectadas": 2,
+  "solicitudes_permiso": {},
+  "vinculos_caja": 0,
+  "oportunidades_por_estado": {
+    "vencido": 12,
+    "evaluado": 2,
+    "descartado": 7
+  },
+  "oportunidades_por_clase": {
+    "sin_clase": 12,
+    "cotizacion_probable": 3,
+    "cotizacion_confirmada": 6
+  },
+  "programadores": {
+    "luna-27-enviar": {
+      "activo": true,
+      "cmd_md5": "e9ef66ab5c3c7c4d8cfc405a8accd0b8",
+      "horario": "*/5 13-22 * * *"
+    },
+    "luna-27-evaluar": {
+      "activo": true,
+      "cmd_md5": "bbfcba94694c51cc29c0ce3349b3f547",
+      "horario": "*/15 12-23 * * *"
+    },
+    "luna-277-detectar": {
+      "activo": true,
+      "cmd_md5": "cc8c3d6482913f377b0e6d03449169e1",
+      "horario": "*/5 * * * *"
+    },
+    "luna-morla-auditoria-diaria": {
+      "activo": true,
+      "cmd_md5": "8efb8b096f45068a17306404f3aa4d4f",
+      "horario": "59 11 * * *"
+    }
+  },
+  "ultimas_corridas": [
+    {
+      "job": "luna-27-enviar",
+      "estado": "succeeded",
+      "inicio": "2026-12-17T18:45:00.833519+00:00"
+    },
+    {
+      "job": "luna-27-evaluar",
+      "estado": "succeeded",
+      "inicio": "2026-12-17T18:45:00.816602+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-17T18:45:00.564633+00:00"
+    },
+    {
+      "job": "luna-27-enviar",
+      "estado": "succeeded",
+      "inicio": "2026-12-17T18:40:00.858885+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-17T18:40:00.792053+00:00"
+    },
+    {
+      "job": "luna-27-enviar",
+      "estado": "succeeded",
+      "inicio": "2026-12-17T18:35:00.391368+00:00"
+    },
+    {
+      "job": "luna-277-detectar",
+      "estado": "succeeded",
+      "inicio": "2026-12-17T18:35:00.347251+00:00"
+    },
+    {
+      "job": "luna-27-evaluar",
+      "estado": "succeeded",
+      "inicio": "2026-12-17T18:30:00.946362+00:00"
+    }
+  ],
+  "modo_agente_normal": "luna",
+  "ultimo_modelo_agente": "gpt-6-luna",
+  "funciones_28": 19,
+  "luna28_ejecutables_por_anon": [],
+  "migracion_registrada": true,
+  "migracion_2821_registrada": true,
+  "disparadores_2821": 3,
+  "funciones_2821": 18,
+  "envio_ejecutable_por_usuarios": [],
+  "aprobaciones_vivas": 0,
+  "suspensiones": 0,
+  "preferencias_canal": 7,
+  "errores_tecnicos_24h": 0,
+  "destinatario_sin_cambios": true,
+  "auditoria_diaria_en_solo_lectura": {
+    "largo": 1921,
+    "muestra_error": false
+  }
+}

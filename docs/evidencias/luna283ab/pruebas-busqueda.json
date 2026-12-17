@@ -1,0 +1,279 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T18:39:40.794Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "B"
+ ],
+ "total": 25,
+ "aprobadas": 25,
+ "resultados": [
+  {
+   "grupo": "B",
+   "id": 1,
+   "nombre": "Teléfono «809-555-0100» encuentra la cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1231,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 2,
+   "nombre": "Teléfono «(809) 555-0100» encuentra la cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1557,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 3,
+   "nombre": "Teléfono «+1 809 555 0100» encuentra la cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1339,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 4,
+   "nombre": "Teléfono «1-809-555-0100» encuentra la cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1302,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 5,
+   "nombre": "Teléfono «001 809 555 0100» encuentra la cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1469,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 6,
+   "nombre": "Teléfono «809 555 0100» encuentra la cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1228,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 7,
+   "nombre": "Teléfono «829.555.0177» encuentra la cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1505,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 8,
+   "nombre": "Teléfono «+1 (849) 555-0188» encuentra la cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1026,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 9,
+   "nombre": "Últimos 4 dígitos → solo CANDIDATOS (requiere elección explícita)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 886,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 10,
+   "nombre": "Últimos dígitos: dos clientes terminan igual → aparecen los dos, nada se vincula solo",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2071,
+   "detalle": {
+    "c1": "8095550100",
+    "c2": "8295550100"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 11,
+   "nombre": "Más de 7 dígitos que no forman un teléfono válido → se pide el dato correcto",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1120,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 12,
+   "nombre": "Código corto de la cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1127,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 13,
+   "nombre": "Identificador de solicitud del cliente",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1110,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 14,
+   "nombre": "Cliente registrado de la venta",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 793,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 15,
+   "nombre": "Cliente de OTRA empresa → rechazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 763,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 16,
+   "nombre": "Filtro por código del producto acota los resultados",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 990,
+   "detalle": {
+    "ficha": "726c6148-326a-4850-b9a3-a77c0894a4e0"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 17,
+   "nombre": "Teléfono oculto y SIN conversación en el resultado (solo datos comerciales)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 933,
+   "detalle": {
+    "campos": [
+     "codigo",
+     "compra",
+     "cotizador",
+     "fecha",
+     "nombre",
+     "oportunidad",
+     "precio_cotizado",
+     "precio_nota",
+     "producto",
+     "productos",
+     "seleccionada",
+     "telefono"
+    ]
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 18,
+   "nombre": "Por últimos dígitos el nombre sale ABREVIADO (no se revela de más)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 936,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 19,
+   "nombre": "Coincidencia de NOMBRE no es búsqueda: sin teléfono/código/cliente se pide el dato",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 961,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 20,
+   "nombre": "Cotización de hace más de 30 días no aparece",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 825,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 21,
+   "nombre": "Cada búsqueda queda registrada con resultados y tiempo (métricas)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 968,
+   "detalle": [
+    {
+     "ms": 23.1,
+     "metodo": "telefono",
+     "ms_cliente": 120,
+     "resultados": 1
+    },
+    {
+     "ms": 1.1,
+     "metodo": "telefono",
+     "ms_cliente": null,
+     "resultados": 0
+    }
+   ]
+  },
+  {
+   "grupo": "B",
+   "id": 22,
+   "nombre": "Búsqueda inválida no se registra como búsqueda (se rechaza antes)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1277,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 23,
+   "nombre": "Compra COMPLETA ya vinculada → la cotización deja de aparecer; la PARCIAL sigue",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 3002,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 24,
+   "nombre": "Precio histórico del chat es INFORMATIVO: la búsqueda no toca precios",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1234,
+   "detalle": {
+    "precio_chat": "RD$ 1,450",
+    "cambio_por_busqueda": "solo la factura de la preparación"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 25,
+   "nombre": "Teléfono COMPARTIDO por dos chats/personas → aparecen sus cotizaciones como candidatos, se elige explícitamente",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2811,
+   "detalle": {
+    "candidatos": 2,
+    "fichas": 2
+   }
+  }
+ ]
+}

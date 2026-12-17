@@ -1,84 +1,87 @@
-// Luna 2.8.2 — «Vincular cotización de WhatsApp» (OPCIONAL).
-// Solo aparece si la base dice que está activa para la empresa. No cambia
-// nada de la venta: ni precio, ni cliente, ni totales. Solo anota qué
-// cotización corresponde; el vínculo se hace DESPUÉS de guardar la factura.
-// 2.8.2.1: muestra cantidades cotizadas/compradas/pendientes y respeta los
-// permisos que da la base (que además los vuelve a validar en cada RPC).
-import React, { useEffect, useState } from 'react';
-import { MessageCircle, Search, X, Loader2 } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+// Luna 2.8.2 / 2.8.3-A — «Cotización de WhatsApp» en caja (OPCIONAL).
+// Solo aparece si la base dice que está activa para ESTE usuario: bandera de
+// la empresa + piloto vigente + participante del piloto + ventas Ver/Editar
+// (la base lo vuelve a validar en cada RPC). No cambia nada de la venta: ni
+// precio, ni cliente, ni totales. Solo anota qué cotización corresponde; el
+// vínculo se hace DESPUÉS de guardar la factura (VentasPage).
+// 2.8.3-A: panel en la misma pantalla (sin ventana emergente), teclado
+// (Enter busca, Esc cierra, Ctrl+1..9 elige), y después de elegir muestra
+// Cotizado / En esta venta / Pendiente con Cambiar y Quitar.
+import React, { useEffect, useRef, useState } from 'react';
+import { MessageCircle, Search, X, Loader2, RefreshCw, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
-import { estadoCaja, buscarCotizaciones, seleccionarCotizacion, cancelarSeleccion, reintentarPendientes } from '@/lib/lunaCaja';
+import { estadoCaja, buscarCotizaciones, seleccionarCotizacion, cancelarSeleccion, reintentarPendientes, criterioDeTexto, resumenCantidades } from '@/lib/lunaCaja';
 
-const METODOS = [
-  { id: 'telefono', etiqueta: 'Teléfono', ayuda: '809-555-0000' },
-  { id: 'ultimos', etiqueta: 'Últimos dígitos', ayuda: '4 a 7 dígitos (solo candidatos)' },
-  { id: 'codigo', etiqueta: 'Código', ayuda: 'Código corto de 6 caracteres' },
-  { id: 'solicitud', etiqueta: 'Solicitud', ayuda: 'Número de solicitud' },
-  { id: 'pendientes', etiqueta: 'Pendientes', ayuda: 'Cotizaciones de los últimos 30 días' },
-];
-
-const COMPRA = { parcial: 'Compra parcial: faltan piezas', desconocida: 'Cantidad cotizada desconocida', unidad_distinta: 'Unidad distinta: revisar',
+const COMPRA = { parcial: 'Compra parcial anterior: faltan piezas', desconocida: 'Cantidad cotizada desconocida', unidad_distinta: 'Unidad distinta: revisar',
   devolucion: 'Con devolución', anulada: 'Factura anulada', diferente: 'Compró otra pieza' };
+const COTIZADOR = { luna: 'Luna', vendedor_panel: 'Vendedor (panel)', vendedor_telefono: 'Vendedor (teléfono)' };
 const cantidad = (v) => (v == null ? '¿?' : Number(v).toLocaleString('es-DO'));
-const lineaCantidad = (p) => `${p.descripcion || 'Pieza'}: cotizado ${cantidad(p.cotizada)}${p.unidad ? ' ' + p.unidad : ''}`
-  + (Number(p.comprada) > 0 ? ` · comprado ${cantidad(p.comprada)}` : '')
-  + (p.pendiente != null && Number(p.pendiente) > 0 ? ` · pendiente ${cantidad(p.pendiente)}` : '');
-
 const fecha = (v) => (v ? new Date(v).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short' }) : '');
 
-export default function VincularWhatsAppCaja({ seleccion, onSeleccion, clienteId, empresaId, usuarioId }) {
+export default function VincularWhatsAppCaja({ seleccion, onSeleccion, clienteId, empresaId, usuarioId, items = [] }) {
   const { toast } = useToast();
-  const [activa, setActiva] = useState(false);
-  const [permisos, setPermisos] = useState({});
+  const [estado, setEstado] = useState({ activa: false, permisos: {} });
   const [abierto, setAbierto] = useState(false);
-  const [metodo, setMetodo] = useState('telefono');
   const [texto, setTexto] = useState('');
   const [buscando, setBuscando] = useState(false);
+  const [eligiendo, setEligiendo] = useState(null);
   const [resultado, setResultado] = useState(null);
+  const entrada = useRef(null);
 
   useEffect(() => {
     let vivo = true;
-    estadoCaja(supabase).then(({ activa: a, permisos: p }) => {
+    estadoCaja(supabase).then((e) => {
       if (!vivo) return;
-      setActiva(a);
-      setPermisos(p || {});
+      setEstado(e);
       // Vínculos que fallaron en una venta anterior: se reintenta SOLO el vínculo.
-      if (a && empresaId) reintentarPendientes(supabase, { empresa: empresaId, usuario: usuarioId })
+      // Depende del permiso de VINCULAR (ventas), no del piloto: lo pendiente se
+      // completa aunque el piloto se pause, termine o retiren al cajero.
+      if (e.permisos?.vincular && empresaId) reintentarPendientes(supabase, { empresa: empresaId, usuario: usuarioId })
         .then((r) => { if (r.hechos) console.info('[luna caja] vínculos pendientes completados:', r.hechos); })
-        .catch((e) => console.warn('[luna caja] reintento', e?.message || e));
+        .catch((err) => console.warn('[luna caja] reintento', err?.message || err));
     });
     return () => { vivo = false; };
   }, [empresaId, usuarioId]);
 
-  // Sin cliente en la venta, la búsqueda «por cliente» no existe: vuelve a teléfono.
-  useEffect(() => { if (metodo === 'cliente' && !clienteId) setMetodo('telefono'); }, [metodo, clienteId]);
+  useEffect(() => { if (abierto) setTimeout(() => entrada.current?.focus(), 0); }, [abierto]);
 
-  if (!activa) return null;
+  if (!estado.activa) return null;
 
-  const buscar = async () => {
-    const criterio = metodo === 'pendientes' ? { pendientes: true }
-      : metodo === 'cliente' ? { cliente_id: clienteId } : { [metodo]: texto };
+  const buscar = async (criterio = null) => {
+    const c = criterio || criterioDeTexto(texto);
+    if (!c) { toast({ title: 'Escriba el teléfono, los últimos 4 dígitos o el código', duration: 2500 }); return; }
     setBuscando(true);
     try {
-      setResultado(await buscarCotizaciones(supabase, criterio));
+      let r = await buscarCotizaciones(supabase, c);
+      // Un código corto puede ser solo números (6 cifras): si como «últimos
+      // dígitos» no aparece nada, se prueba como código.
+      if (c.ultimos && /^\d{6}$/.test(c.ultimos) && !r?.resultados?.length) r = await buscarCotizaciones(supabase, { codigo: c.ultimos });
+      setResultado(r);
     } catch (e) {
       toast({ variant: 'destructive', title: 'No se pudo buscar', description: e.message });
     } finally { setBuscando(false); }
   };
 
   const elegir = async (r) => {
+    if (eligiendo) return;
+    setEligiendo(r.oportunidad);
     try {
-      const s = await seleccionarCotizacion(supabase, r.oportunidad, resultado?.metodo || metodo, 'ventas');
-      onSeleccion({ seleccion: s.seleccion, codigo: r.codigo, producto: r.producto, nombre: r.nombre, clienteId: clienteId || null });
-      setAbierto(false);
-      toast({ title: 'Cotización anotada', description: 'Se vinculará cuando se guarde la factura. El precio de la venta no cambia.' });
+      // «Cambiar»: PRIMERO se aparta la nueva; solo si eso sale bien se suelta
+      // la anterior. Si la nueva falla, la venta conserva la que tenía.
+      const s = await seleccionarCotizacion(supabase, r.oportunidad, resultado?.metodo || 'telefono', 'ventas');
+      if (seleccion?.seleccion && seleccion.seleccion !== s.seleccion) {
+        await cancelarSeleccion(supabase, seleccion.seleccion)
+          .catch((e) => console.warn('[luna caja] no se soltó la selección anterior (vence sola en 2 h)', e?.message || e));
+      }
+      onSeleccion({ seleccion: s.seleccion, oportunidad: r.oportunidad, codigo: r.codigo, producto: r.producto, nombre: r.nombre,
+        clienteId: clienteId || null, productos: r.productos || [], cotizador: r.cotizador, fecha: r.fecha });
+      setAbierto(false); setResultado(null); setTexto('');
     } catch (e) {
       toast({ variant: 'destructive', title: 'No se pudo seleccionar', description: e.message });
-    }
+    } finally { setEligiendo(null); }
   };
 
   const quitar = async () => {
@@ -92,75 +95,97 @@ export default function VincularWhatsAppCaja({ seleccion, onSeleccion, clienteId
     }
   };
 
+  const teclas = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setAbierto(false); return; }
+    if (e.key === 'Enter' && e.target === entrada.current) { e.preventDefault(); e.stopPropagation(); buscar(); return; }
+    // Ctrl + 1..9 elige el resultado (el teléfono escrito lleva números).
+    if (e.ctrlKey && /^[1-9]$/.test(e.key) && resultado?.resultados?.[Number(e.key) - 1]) {
+      e.preventDefault(); e.stopPropagation(); elegir(resultado.resultados[Number(e.key) - 1]);
+    }
+  };
+
+  const resumen = seleccion ? resumenCantidades(seleccion.productos, items) : [];
+
   return (
-    <div className="flex items-center gap-2 px-3 py-1 text-xs">
+    <div className="px-3 py-1 text-xs" data-prueba="cotizacion-whatsapp">
       {seleccion ? (
-        <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-1 text-emerald-800 border border-emerald-200">
-          <MessageCircle className="h-3.5 w-3.5" />
-          WhatsApp {seleccion.codigo}{seleccion.producto ? ` · ${seleccion.producto}` : ''}
-          <button type="button" onClick={quitar} title="Continuar sin vincular" className="ml-1 hover:text-red-600">
-            <X className="h-3.5 w-3.5" />
+        <div className="flex flex-wrap items-center gap-2 rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-emerald-900">
+          <Check className="h-3.5 w-3.5" />
+          <span className="font-semibold">Cotización de WhatsApp seleccionada</span>
+          <span className="font-mono">{seleccion.codigo}</span>
+          {resumen.length ? resumen.map((p) => (
+            <span key={p.id} className="rounded bg-white/70 px-1.5" data-prueba="resumen-cantidades">
+              {p.descripcion}: cotizado {cantidad(p.cotizada)} · en esta venta {cantidad(p.enVenta)} · pendiente {cantidad(p.pendienteTras)}
+            </span>
+          )) : <span>{seleccion.producto || 'Pieza sin identificar'}</span>}
+          <button type="button" className="underline" onClick={() => { setAbierto(true); setResultado(null); }}>Cambiar</button>
+          <button type="button" className="inline-flex items-center gap-0.5 underline hover:text-red-700" onClick={quitar}>
+            <X className="h-3 w-3" /> Quitar
           </button>
-        </span>
-      ) : (
+        </div>
+      ) : !abierto && (
         <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => { setResultado(null); setAbierto(true); }}>
-          <MessageCircle className="mr-1 h-3.5 w-3.5" /> Vincular cotización de WhatsApp
+          <MessageCircle className="mr-1 h-3.5 w-3.5" /> ¿Cotización de WhatsApp?
         </Button>
       )}
 
-      <Dialog open={abierto} onOpenChange={setAbierto}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Vincular cotización de WhatsApp</DialogTitle>
-            <DialogDescription>
-              Opcional. No cambia la factura: el precio del chat es solo informativo y se cobra el precio actual.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-wrap gap-1">
-            {[...METODOS, ...(clienteId ? [{ id: 'cliente', etiqueta: 'Cliente de la venta', ayuda: '' }] : [])].map((m) => (
-              <Button key={m.id} type="button" size="sm" variant={metodo === m.id ? 'default' : 'outline'} className="h-7 text-xs"
-                onClick={() => { setMetodo(m.id); setResultado(null); }}>{m.etiqueta}</Button>
-            ))}
+      {abierto && (
+        <div className="mt-1 rounded border bg-white p-2 shadow-sm" onKeyDown={teclas} data-prueba="panel-cotizacion">
+          <div className="mb-1 flex items-center justify-between">
+            <span className="font-semibold text-slate-700">💬 Cotización de WhatsApp <span className="font-normal text-slate-400">(opcional · no cambia la factura)</span></span>
+            <button type="button" title="Cerrar (Esc)" aria-label="Cerrar" onClick={() => setAbierto(false)}><X className="h-4 w-4 text-slate-500" /></button>
           </div>
-          {!['pendientes', 'cliente'].includes(metodo) && (
-            <Input autoFocus value={texto} onChange={(e) => setTexto(e.target.value)}
-              placeholder={METODOS.find((m) => m.id === metodo)?.ayuda}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); buscar(); } }} />
-          )}
-          <Button type="button" onClick={buscar} disabled={buscando} className="w-fit">
-            {buscando ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Search className="mr-1 h-4 w-4" />} Buscar
-          </Button>
+          <div className="flex flex-wrap gap-1">
+            <Input ref={entrada} value={texto} onChange={(e) => setTexto(e.target.value)} className="h-8 min-w-[12rem] flex-1 text-sm"
+              placeholder="Teléfono (809…), últimos 4 dígitos o código" aria-label="Teléfono o referencia de la cotización" />
+            <Button type="button" size="sm" className="h-8" onClick={() => buscar()} disabled={buscando}>
+              {buscando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Buscar
+            </Button>
+            {clienteId && (
+              <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => buscar({ cliente_id: clienteId })}>Del cliente</Button>
+            )}
+            <Button type="button" size="sm" variant="ghost" className="h-8" title="Cotizaciones abiertas de los últimos 30 días" aria-label="Ver cotizaciones abiertas"
+              onClick={() => buscar({ pendientes: true })}>
+              <RefreshCw className="h-3.5 w-3.5" />
+            </Button>
+          </div>
           {resultado && (
-            <div className="max-h-80 overflow-y-auto border rounded">
+            <div className="mt-1 max-h-72 overflow-y-auto rounded border" data-prueba="resultados">
               {resultado.solo_candidatos && (
-                <p className="bg-amber-50 px-3 py-1 text-xs text-amber-800">Son candidatos: confirme con el cliente antes de elegir.</p>
+                <p className="bg-amber-50 px-2 py-1 text-amber-800">Son candidatos: confirme con el cliente antes de elegir.</p>
               )}
-              {resultado.resultados?.length ? resultado.resultados.map((r) => (
-                <button key={r.oportunidad} type="button" disabled={r.seleccionada || permisos.seleccionar === false} onClick={() => elegir(r)}
-                  className="block w-full border-b px-3 py-2 text-left text-sm hover:bg-slate-50 disabled:opacity-50">
+              {resultado.resultados?.length ? resultado.resultados.map((r, i) => (
+                <div key={r.oportunidad} className="border-b px-2 py-1.5 last:border-b-0">
                   <div className="flex justify-between gap-2">
-                    <span className="font-medium">{r.nombre || 'Cliente sin nombre'} · {r.telefono}</span>
-                    <span className="font-mono text-xs text-slate-500">{r.codigo}</span>
+                    <span className="font-medium">{i < 9 ? <span className="mr-1 text-slate-400">{i + 1}.</span> : null}{r.nombre || 'Cliente sin nombre'} · {r.telefono}</span>
+                    <span className="font-mono text-slate-500">{r.codigo}</span>
                   </div>
-                  <div className="text-xs text-slate-600">
-                    {fecha(r.fecha)} · {r.producto || (r.productos || []).map((p) => p.descripcion).join(', ') || 'Pieza sin identificar'}
+                  <div className="text-slate-600">
+                    {(r.productos || []).length
+                      ? r.productos.map((p) => `${p.descripcion || 'Pieza'} · cotizado ${cantidad(p.cotizada)}${Number(p.comprada) > 0 ? ` · pendiente ${cantidad(p.pendiente)}` : ''}`).join(' | ')
+                      : (r.producto || 'Pieza sin identificar')}
                   </div>
-                  {(r.productos || []).length > 0 && (
-                    <ul className="text-xs text-slate-700" data-prueba="cantidades">
-                      {r.productos.map((p) => <li key={p.id}>{lineaCantidad(p)}</li>)}
-                    </ul>
-                  )}
-                  {COMPRA[r.compra] && <div className="text-xs text-amber-700">{COMPRA[r.compra]}</div>}
-                  <div className="text-xs text-slate-500">
-                    {r.precio_cotizado ? `Precio en el chat (informativo): ${r.precio_cotizado} · ` : ''}
-                    Cotizó: {r.cotizador === 'luna' ? 'Luna' : r.cotizador}{r.seleccionada ? ' · En uso por otra caja' : ''}
+                  <div className="text-slate-500">
+                    {fecha(r.fecha)} · {COTIZADOR[r.cotizador] || r.cotizador || 'Luna'}
+                    {r.precio_cotizado ? ` · precio en el chat ${r.precio_cotizado} (informativo)` : ''}
+                    {COMPRA[r.compra] ? <span className="text-amber-700"> · {COMPRA[r.compra]}</span> : null}
                   </div>
-                </button>
-              )) : <p className="px-3 py-2 text-sm text-slate-500">No hay cotizaciones con ese dato.</p>}
+                  <div className="mt-1">
+                    <Button type="button" size="sm" className="h-6 text-xs" disabled={r.seleccionada || !estado.permisos?.seleccionar || !!eligiendo}
+                      onClick={() => elegir(r)}>
+                      {eligiendo === r.oportunidad ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : null}
+                      {r.oportunidad === seleccion?.oportunidad ? 'Ya seleccionada aquí' : r.seleccionada ? 'En uso por otra caja' : 'Vincular a esta venta'}
+                    </Button>
+                  </div>
+                </div>
+              )) : <p className="px-2 py-2 text-slate-500">No hay cotizaciones con ese dato. Puede facturar normalmente.</p>}
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+          <div className="mt-1 text-right">
+            <button type="button" className="text-slate-500 underline" onClick={() => setAbierto(false)}>Continuar sin vincular</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

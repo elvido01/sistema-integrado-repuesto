@@ -7,8 +7,10 @@
 // (sirve igual en computadora y en teléfono).
 // 2.8.1/2.8.2: biblioteca cerrada de plantillas (P1–P4), revocaciones,
 // clase de cotización, código corto y vínculos de caja (detrás de bandera).
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { supabase } from '@/lib/customSupabaseClient'
+import { PanelContext } from '@/contexts/panelCore'
+import { LunaPilotoCaja } from '@/components/whatsapp/LunaPilotoCaja'
 
 const MODOS = {
   desactivado: 'Desactivado',
@@ -47,7 +49,17 @@ const MOTIVOS = {
   rechazo_promociones: 'No quiere promociones', revision_devolucion: 'Devolución en la compra: revisar',
   revision_cantidad_cambio: 'Cambió la compra vinculada: revisar', ultimo_control_mensaje_nuevo_cliente: 'Control final: el cliente escribió',
   ultimo_control_envio_no_permitido: 'Control final: envío no permitido', ultimo_control_vinculo_caja: 'Control final: venta en caja',
+  // 2.8.3-B
+  respuesta_posterior: 'El cliente respondió después de la cotización', resuelto_tras_respuesta: 'Resuelto tras la respuesta del cliente',
 }
+// 2.8.3-B: cualquier respuesta posterior a la cotización suspende el seguimiento por abandono.
+const RESPUESTA = 'Seguimiento suspendido. El cliente respondió después de la cotización. Revise la conversación antes de continuar.'
+const MOTIVOS_RESPUESTA = ['respuesta_posterior', 'contacto_posterior', 'negociando', 'rechazo']
+const TIPO_RESPUESTA = { exclusion_permanente: 'Pidió no ser contactado', revocacion: 'Revocó / niega haber dado permiso', prohibicion_canal: 'No quiere WhatsApp',
+  negativa_comercial: 'Dijo que no', producto_adquirido: 'Ya lo compró', continua_por_su_cuenta: 'Él avisará', conversacion_activa: 'Sigue conversando',
+  respuesta_ambigua: 'Respuesta ambigua', restriccion_temporal: 'Con fecha u hora', consentimiento_aparente: 'Parece permiso (verificar con evidencia)',
+  fotografia: 'Envió una foto', audio: 'Envió un audio', audio_sin_transcripcion: 'Audio sin transcribir', documento: 'Envió un documento',
+  sticker: 'Sticker', emoji: 'Solo un emoji', video: 'Video', vacio: 'Mensaje vacío', otro_contenido: 'Otro contenido' }
 const SUSPENSION = 'El cliente volvió a escribir después de la aprobación. El seguimiento se suspendió para evitar un mensaje fuera de contexto y requiere una nueva aprobación.'
 const CANAL = { whatsapp: 'WhatsApp', llamada: 'Llamada', correo: 'Correo', instagram: 'Instagram', messenger: 'Messenger', promociones: 'Promociones' }
 const COMPRA_CANT = { completa: 'Compra completa', completa_adicional: 'Compra completa (con adicional)', parcial: 'Compra parcial',
@@ -96,6 +108,8 @@ function CartelModo({ cfg }) {
 }
 
 export function LunaSeguimiento() {
+  // Sin proveedor (banco de pruebas) no hay navegación: el botón no aparece.
+  const openPanel = useContext(PanelContext)?.openPanel
   const [datos, setDatos] = useState(null)
   const [cfg, setCfg] = useState(null)
   const [filtro, setFiltro] = useState({ desde: haceDias(30), hasta: hoy(), vendedor: '', estado: '', producto: '', motivo: '', ventana: '', consentimiento: '' })
@@ -146,6 +160,8 @@ export function LunaSeguimiento() {
     if (p && motivo === null) return
     correr(() => supabase.rpc('luna27_pausa', { p_pausa: p, p_motivo: motivo }), p ? 'Seguimiento en pausa.' : 'Seguimiento reanudado.')
   }
+  const respuestaAccion = (o, a, extra = {}) => correr(
+    () => supabase.rpc('luna283_respuesta', { p_oportunidad: o.id, p_accion: a, p: extra }), 'Listo.')
   const accion = (o, a, extra = {}) => correr(
     () => supabase.rpc('luna27_accion', { p_oportunidad: o.id, p_accion: a, p_datos: extra }), 'Listo.')
   const buscarClientes = async () => {
@@ -185,6 +201,7 @@ export function LunaSeguimiento() {
       <p className="text-slate-600">Luna detecta cada cotización enviada (por ella o por un vendedor) y propone un mensaje corto de seguimiento. Solo escribe dentro de la ventana de 24 horas de WhatsApp, con permiso del cliente, una vez por cotización, sin precios, existencia, entregas ni descuentos. Lo dudoso queda para que una persona decida.</p>
 
       {datos && !cfg && <p className="text-amber-700">Esta empresa todavía no tiene configuración de seguimiento.</p>}
+      <LunaPilotoCaja />
       {cfg && <details className="rounded-lg border p-2">
         <summary className="cursor-pointer text-xs font-semibold">Configuración</summary>
         <div className="flex flex-wrap gap-3 items-end mt-2">
@@ -297,6 +314,14 @@ export function LunaSeguimiento() {
             <span className="text-slate-500">Estado: {o.estado}{o.simulado_en ? ' · simulado ' + fecha(o.simulado_en) : ''}{o.envio ? ' · envío ' + o.envio : ''}{o.compra ? ' · compra: ' + o.compra : ''}</span>
             {o.plantilla_id && <span className="text-slate-500">Plantilla {o.plantilla_id}</span>}
             {o.revision_humana && <span className="text-amber-700">Revisión: {MOTIVOS['revision_' + o.revision_humana] || o.revision_humana}</span>}
+            {(MOTIVOS_RESPUESTA.includes(o.motivo) || o.respuesta_posterior?.hay) && !o.respuesta_posterior?.base && <span className="w-full rounded bg-amber-50 px-1 text-amber-900" data-prueba="respuesta-posterior">
+              <b>{RESPUESTA}</b> Cotización: {fecha(o.momento_precio)} · Última interacción del cliente: {fecha(o.respuesta_posterior?.ultimo_momento || o.ultimo_cliente)}
+              {o.respuesta_posterior?.tipo ? ' · Tipo: ' + (TIPO_RESPUESTA[o.respuesta_posterior.tipo] || o.respuesta_posterior.tipo) : ''} · Motivo: {MOTIVOS[o.motivo] || o.motivo}
+              {' · Consentimiento: ' + (CONSENTIMIENTO[o.consentimiento] || 'sin consentimiento').split(' (')[0]}
+              {o.canales && Object.keys(o.canales).length ? ' · Canal: ' + Object.entries(o.canales).map(([k, v]) => (CANAL[k] || k) + ' ' + v).join(', ') : ''}
+              {o.respuesta_posterior?.otro_chat ? ' · respondió desde otro chat del mismo teléfono' : ''}{o.respuesta_posterior?.fuera_de_orden ? ' · llegó fuera de orden' : ''}
+            </span>}
+            {o.consentimiento_verificado && <span className="text-emerald-800" data-prueba="consentimiento-verificado">Consentimiento verificado {fecha(o.consentimiento_verificado.registrado)} (vence {fecha(o.consentimiento_verificado.vence)}): «{o.consentimiento_verificado.evidencia?.respuesta}» a «{o.consentimiento_verificado.evidencia?.solicitud}»</span>}
             {o.suspendida && <span className="text-amber-800 bg-amber-50 rounded px-1" data-prueba="suspension">{SUSPENSION}{o.suspendida.tipo_mensaje && o.suspendida.tipo_mensaje !== 'text' ? ' (envió ' + o.suspendida.tipo_mensaje + ')' : ''}</span>}
             {o.canales && Object.keys(o.canales).length > 0 && <span className="text-slate-600" data-prueba="canales">Canales: {Object.entries(o.canales).map(([k, v]) => (CANAL[k] || k) + ' ' + v).join(' · ')}</span>}
             {o.cantidades && o.cantidades.estado !== 'sin_vinculo' && <span className="text-emerald-800" data-prueba="cantidades">{COMPRA_CANT[o.cantidades.estado] || o.cantidades.estado}
@@ -323,6 +348,22 @@ export function LunaSeguimiento() {
               </div>
             </div>
 
+            {(MOTIVOS_RESPUESTA.includes(o.motivo) || o.respuesta_posterior?.hay) && o.motivo !== 'resuelto_tras_respuesta' && <div className="flex flex-wrap items-center gap-2 rounded border border-amber-300 bg-amber-50 p-1">
+              <span className="font-semibold">El cliente respondió:</span>
+              {o.chat && openPanel && <button type="button" className="rounded border px-2 py-0.5" onClick={() => openPanel('whatsapp-crm', { conversationId: o.chat, t: Date.now() })}>Revisar conversación</button>}
+              {ABIERTOS.includes(o.estado) ? <>
+                <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => accion(o, 'derivar')}>Derivar a vendedor</button>
+                <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => { const n = window.prompt('Nota (opcional):'); if (n !== null) respuestaAccion(o, 'resuelto', { nota: n || undefined }) }}>Marcar como resuelto</button>
+                <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => accion(o, 'comprado')}>Marcar como comprado</button>
+              </> : <span className="text-slate-600">Ya cerrada ({o.estado}): solo se puede revisar, excluir o registrar un consentimiento con evidencia.</span>}
+              <button type="button" disabled={ocupado || !o.telefono} className="rounded border border-red-300 px-2 py-0.5 text-red-700" onClick={() => {
+                if (window.confirm('¿Registrar exclusión de este número?')) accion(o, 'excluir', { motivo: 'Exclusión registrada tras la respuesta del cliente' })
+              }}>Registrar exclusión</button>
+              <button type="button" disabled={ocupado || !o.solicitud_permiso || !o.respuesta_posterior?.ultimo_msg} className="rounded border px-2 py-0.5 disabled:opacity-40"
+                title={!o.solicitud_permiso ? 'No hay una solicitud de permiso identificable en el chat' : 'Solo si el cliente respondió que sí a la solicitud de permiso (se verifica en la base)'}
+                onClick={() => { const n = window.prompt('Revisó el chat: ¿qué respondió exactamente el cliente a la solicitud de permiso?'); if (n) respuestaAccion(o, 'consentimiento_verificable', { solicitud: o.solicitud_permiso, respuesta: o.respuesta_posterior.ultimo_msg, nota: n }) }}>
+                Registrar consentimiento verificable</button>
+            </div>}
             {ABIERTOS.includes(o.estado) ? <>
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={ocupado || !['aprobacion', 'automatico'].includes(cfg?.modo) || o.decision !== 'apto'} className="rounded bg-green-600 text-white px-2 py-0.5 disabled:opacity-40"

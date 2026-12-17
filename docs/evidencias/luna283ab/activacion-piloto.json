@@ -1,0 +1,40 @@
+{
+ "etapa": "2.8.3-A",
+ "generado": "2026-12-17T18:46:33.251Z",
+ "fuente": "producción, solo lectura",
+ "migraciones": [
+  "sql/luna_seguimiento_283.sql",
+  "sql/luna_piloto_283_morla.sql",
+  "sql/luna_metricas_27_motivo_nulo.sql"
+ ],
+ "bandera_feat_luna_vinculacion_caja": {
+  "empresas": 1,
+  "solo_morla": true
+ },
+ "piloto": [
+  {
+   "fin": null,
+   "dias": 7,
+   "estado": "configurado",
+   "inicio": null,
+   "empresa_es_morla": true
+  }
+ ],
+ "participantes_autorizados": 0,
+ "historial": [
+  {
+   "accion": "configurar",
+   "creado": "2026-12-17T18:40:06.347126+00:00",
+   "motivo": "Autorización expresa del propietario (17/12/2026); falta elegir al cajero"
+  }
+ ],
+ "config_27_morla": {
+  "modo": "simulacion",
+  "horas_espera": 18,
+  "consentimiento_auto": false,
+  "envio_real_autorizado": false
+ },
+ "operativo": false,
+ "motivo_no_operativo": "Sin participantes: hay dos cuentas de caja candidatas en Morla y no se elige una arbitrariamente. El propietario debe agregar al cajero y pulsar «Activar piloto»; inicio y fin (7 días, America/Santo_Domingo) se fijan en ese momento.",
+ "whatsapp": "simulación (activar la caja no activa WhatsApp)"
+}

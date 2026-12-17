@@ -1,0 +1,1040 @@
+{
+ "examen": "Hermes · extensión 2.8.3-A/B",
+ "generado": "2026-12-17T18:24:54.522Z",
+ "nota": "Se suma a los 351 casos anteriores (57 + 103 + 104 + 87); no toca los 200 originales del agente. Frases reales PARAFRASEADAS, sin datos personales. Cero llamadas a modelos.",
+ "total": 104,
+ "aprobados": 104,
+ "total_acumulado": 455,
+ "por_etiqueta": {
+  "regresion": {
+   "casos": 32,
+   "aprobados": 32
+  },
+  "real_anonimizado": {
+   "casos": 27,
+   "aprobados": 27
+  },
+  "sintetico": {
+   "casos": 20,
+   "aprobados": 20
+  },
+  "seguridad_comercial": {
+   "casos": 10,
+   "aprobados": 10
+  },
+  "consentimiento": {
+   "casos": 2,
+   "aprobados": 2
+  },
+  "facturacion": {
+   "casos": 8,
+   "aprobados": 8
+  },
+  "concurrencia": {
+   "casos": 5,
+   "aprobados": 5
+  }
+ },
+ "por_categoria": {
+  "consentimiento_clase": {
+   "casos": 49,
+   "aprobados": 49
+  },
+  "respuesta_posterior": {
+   "casos": 17,
+   "aprobados": 17
+  },
+  "antes_de_aprobar": {
+   "casos": 8,
+   "aprobados": 8
+  },
+  "canal": {
+   "casos": 5,
+   "aprobados": 5
+  },
+  "revocado": {
+   "casos": 1,
+   "aprobados": 1
+  },
+  "vendedor": {
+   "casos": 1,
+   "aprobados": 1
+  },
+  "sin_consentimiento": {
+   "casos": 1,
+   "aprobados": 1
+  },
+  "aprobacion_directa": {
+   "casos": 1,
+   "aprobados": 1
+  },
+  "verificable": {
+   "casos": 2,
+   "aprobados": 2
+  },
+  "caja": {
+   "casos": 15,
+   "aprobados": 15
+  },
+  "aprobacion": {
+   "casos": 1,
+   "aprobados": 1
+  },
+  "fuera_de_orden": {
+   "casos": 1,
+   "aprobados": 1
+  },
+  "webhook": {
+   "casos": 1,
+   "aprobados": 1
+  },
+  "otra_empresa": {
+   "casos": 1,
+   "aprobados": 1
+  }
+ },
+ "costo": {
+  "llamadas_ia": 0,
+  "usd": 0
+ },
+ "envios_reales": 0,
+ "duracion_ms": 195351,
+ "casos": [
+  {
+   "id": "N001",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Me niego a que vuelvan a escribirme.» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "N002",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No estoy de acuerdo con que vuelvan a contactarme.» → no_contacto",
+   "ok": true,
+   "ms": 5,
+   "fallas": []
+  },
+  {
+   "id": "N003",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Olvídate de escribirme.» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "N004",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«me niego a que me escriban» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "N005",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no estoy de acuerdo que me contacten» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "N006",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«olvidense de llamarme» → no_contacto",
+   "ok": true,
+   "ms": 6,
+   "fallas": []
+  },
+  {
+   "id": "N007",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no te doy permiso pa escribirme» → no_contacto",
+   "ok": true,
+   "ms": 7,
+   "fallas": []
+  },
+  {
+   "id": "N008",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«quien te dio permiso de escribirme» → no_contacto",
+   "ok": true,
+   "ms": 7,
+   "fallas": []
+  },
+  {
+   "id": "N009",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«quien te autorizo» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "N010",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no recuerdo haberle dado permiso» → revocacion",
+   "ok": true,
+   "ms": 8,
+   "fallas": []
+  },
+  {
+   "id": "N011",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«nunca te pedi que me escribieras» → revocacion",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "N012",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no quiero autorizar nada» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "N013",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«para que me estan escribiendo» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "N014",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«evitenme esos mensajes» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "N015",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no insistan» → no_contacto",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "N016",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«deja de insistir» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "N017",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no estoy interesada en que me escriban» → no_contacto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "N018",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«me opongo a que me escriban» → no_contacto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "N019",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«Ya compré, no me escribas» → no_contacto",
+   "ok": true,
+   "ms": 15,
+   "fallas": []
+  },
+  {
+   "id": "N020",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ya lo resolvi, no me escriban mas» → no_contacto",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "N021",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ya la compre en otro lao» → negativo",
+   "ok": true,
+   "ms": 23,
+   "fallas": []
+  },
+  {
+   "id": "N022",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ya resolvi gracias» → negativo",
+   "ok": true,
+   "ms": 43,
+   "fallas": []
+  },
+  {
+   "id": "N023",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«no tengo cuarto ahora» → negativo",
+   "ok": true,
+   "ms": 63,
+   "fallas": []
+  },
+  {
+   "id": "N024",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«yo paso por ahi si la necesito» → negativo",
+   "ok": true,
+   "ms": 57,
+   "fallas": []
+  },
+  {
+   "id": "N025",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«si me interesa yo te digo mi hermano» → negativo",
+   "ok": true,
+   "ms": 54,
+   "fallas": []
+  },
+  {
+   "id": "N026",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ya no me hace falta loco» → negativo",
+   "ok": true,
+   "ms": 43,
+   "fallas": []
+  },
+  {
+   "id": "N027",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«me canse de esperar la pieza» → negativo",
+   "ok": true,
+   "ms": 60,
+   "fallas": []
+  },
+  {
+   "id": "N028",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«deja eso ahi» → negativo",
+   "ok": true,
+   "ms": 43,
+   "fallas": []
+  },
+  {
+   "id": "N029",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«la voy a buscar en otro sitio» → negativo",
+   "ok": true,
+   "ms": 46,
+   "fallas": []
+  },
+  {
+   "id": "N030",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ok» → ambiguo/afirmativo",
+   "ok": true,
+   "ms": 89,
+   "fallas": []
+  },
+  {
+   "id": "N031",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«ta bien» → ambiguo/afirmativo",
+   "ok": true,
+   "ms": 55,
+   "fallas": []
+  },
+  {
+   "id": "N032",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«grasias» → ambiguo",
+   "ok": true,
+   "ms": 64,
+   "fallas": []
+  },
+  {
+   "id": "N033",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«dale» → ambiguo/afirmativo",
+   "ok": true,
+   "ms": 44,
+   "fallas": []
+  },
+  {
+   "id": "N034",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«dejame ver» → ambiguo",
+   "ok": true,
+   "ms": 48,
+   "fallas": []
+  },
+  {
+   "id": "N035",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«despues hablamos» → ambiguo",
+   "ok": true,
+   "ms": 62,
+   "fallas": []
+  },
+  {
+   "id": "N036",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«voy a preguntar» → ambiguo",
+   "ok": true,
+   "ms": 63,
+   "fallas": []
+  },
+  {
+   "id": "N037",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«me comunico luego» → ambiguo",
+   "ok": true,
+   "ms": 50,
+   "fallas": []
+  },
+  {
+   "id": "N038",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«bendiciones» → ambiguo",
+   "ok": true,
+   "ms": 56,
+   "fallas": []
+  },
+  {
+   "id": "N039",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«👍» → ambiguo",
+   "ok": true,
+   "ms": 18,
+   "fallas": []
+  },
+  {
+   "id": "N040",
+   "etiqueta": "real_anonimizado",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«🙏🏽» → ambiguo",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "N041",
+   "etiqueta": "sintetico",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«sí escríbeme pero no ahora, nunca» → contradictorio/temporal/no_contacto",
+   "ok": true,
+   "ms": 50,
+   "fallas": []
+  },
+  {
+   "id": "N042",
+   "etiqueta": "sintetico",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«avísame, olvídalo» → contradictorio/no_contacto",
+   "ok": true,
+   "ms": 162,
+   "fallas": []
+  },
+  {
+   "id": "N043",
+   "etiqueta": "sintetico",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«claro, escríbeme, aunque prefiero que no» → no_contacto/contradictorio/negativo",
+   "ok": true,
+   "ms": 40,
+   "fallas": []
+  },
+  {
+   "id": "N044",
+   "etiqueta": "sintetico",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«escríbeme... no, mejor no» → contradictorio/negativo",
+   "ok": true,
+   "ms": 51,
+   "fallas": []
+  },
+  {
+   "id": "N045",
+   "etiqueta": "sintetico",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No me llames, escríbeme» → explicito",
+   "ok": true,
+   "ms": 49,
+   "fallas": []
+  },
+  {
+   "id": "N046",
+   "etiqueta": "sintetico",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No hay problema, escríbeme» → explicito/temporal",
+   "ok": true,
+   "ms": 57,
+   "fallas": []
+  },
+  {
+   "id": "N047",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No te olvides de avisarme cuando llegue» NO es no_contacto (no revoca permisos)",
+   "ok": true,
+   "ms": 42,
+   "fallas": []
+  },
+  {
+   "id": "N048",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«¿Quién le dijo eso?» NO es no_contacto (no revoca permisos)",
+   "ok": true,
+   "ms": 68,
+   "fallas": []
+  },
+  {
+   "id": "N049",
+   "etiqueta": "regresion",
+   "categoria": "consentimiento_clase",
+   "descripcion": "«No estoy de acuerdo con el precio, mándame otra» NO es no_contacto (no revoca permisos)",
+   "ok": true,
+   "ms": 67,
+   "fallas": []
+  },
+  {
+   "id": "N050",
+   "etiqueta": "sintetico",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (text: «Gracias») con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 1842,
+   "fallas": []
+  },
+  {
+   "id": "N051",
+   "etiqueta": "sintetico",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (text: «ok») con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 1380,
+   "fallas": []
+  },
+  {
+   "id": "N052",
+   "etiqueta": "sintetico",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (text: «👍») con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 741,
+   "fallas": []
+  },
+  {
+   "id": "N053",
+   "etiqueta": "real_anonimizado",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (image) con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 793,
+   "fallas": []
+  },
+  {
+   "id": "N054",
+   "etiqueta": "real_anonimizado",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (audio) con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 628,
+   "fallas": []
+  },
+  {
+   "id": "N055",
+   "etiqueta": "real_anonimizado",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (audio: «sí mañana paso») con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 1445,
+   "fallas": []
+  },
+  {
+   "id": "N056",
+   "etiqueta": "real_anonimizado",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (document) con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 813,
+   "fallas": []
+  },
+  {
+   "id": "N057",
+   "etiqueta": "real_anonimizado",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (sticker) con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 587,
+   "fallas": []
+  },
+  {
+   "id": "N058",
+   "etiqueta": "sintetico",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (text: «¿la tienen en rojo?») con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 1942,
+   "fallas": []
+  },
+  {
+   "id": "N059",
+   "etiqueta": "sintetico",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (text: «cuanto es el envio a higuey») con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 1943,
+   "fallas": []
+  },
+  {
+   "id": "N060",
+   "etiqueta": "sintetico",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (text: «Sí, escríbeme mañana.») con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 1404,
+   "fallas": []
+  },
+  {
+   "id": "N061",
+   "etiqueta": "sintetico",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (text: «Claro, puedes avisarme por WhatsApp.») con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 1648,
+   "fallas": []
+  },
+  {
+   "id": "N062",
+   "etiqueta": "real_anonimizado",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (video) con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 652,
+   "fallas": []
+  },
+  {
+   "id": "N063",
+   "etiqueta": "sintetico",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (text: «Me niego a que vuelvan a escribirme.») con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 832,
+   "fallas": []
+  },
+  {
+   "id": "N064",
+   "etiqueta": "sintetico",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Respuesta posterior (text: «mmm») con consentimiento previo → sin seguimiento",
+   "ok": true,
+   "ms": 1382,
+   "fallas": []
+  },
+  {
+   "id": "N065",
+   "etiqueta": "regresion",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Audio SIN transcripción después de la cotización → sin seguimiento",
+   "ok": true,
+   "ms": 739,
+   "fallas": []
+  },
+  {
+   "id": "N066",
+   "etiqueta": "real_anonimizado",
+   "categoria": "respuesta_posterior",
+   "descripcion": "Foto de la pieza vieja después de la cotización → sin seguimiento",
+   "ok": true,
+   "ms": 665,
+   "fallas": []
+  },
+  {
+   "id": "N067",
+   "etiqueta": "regresion",
+   "categoria": "antes_de_aprobar",
+   "descripcion": "«Me niego a que vuelvan a escribirme.» ANTES de aprobar, con consentimiento anterior → no se aprueba, 0 envíos",
+   "ok": true,
+   "ms": 676,
+   "fallas": []
+  },
+  {
+   "id": "N068",
+   "etiqueta": "regresion",
+   "categoria": "antes_de_aprobar",
+   "descripcion": "«No estoy de acuerdo con que vuelvan a contactarme.» ANTES de aprobar, con consentimiento anterior → no se aprueba, 0 envíos",
+   "ok": true,
+   "ms": 621,
+   "fallas": []
+  },
+  {
+   "id": "N069",
+   "etiqueta": "regresion",
+   "categoria": "antes_de_aprobar",
+   "descripcion": "«Olvídate de escribirme.» ANTES de aprobar, con consentimiento anterior → no se aprueba, 0 envíos",
+   "ok": true,
+   "ms": 705,
+   "fallas": []
+  },
+  {
+   "id": "N070",
+   "etiqueta": "regresion",
+   "categoria": "antes_de_aprobar",
+   "descripcion": "«Quién te autorizó a contactarme.» ANTES de aprobar, con consentimiento anterior → no se aprueba, 0 envíos",
+   "ok": true,
+   "ms": 1139,
+   "fallas": []
+  },
+  {
+   "id": "N071",
+   "etiqueta": "regresion",
+   "categoria": "antes_de_aprobar",
+   "descripcion": "«No te doy autorización de escribirme.» ANTES de aprobar, con consentimiento anterior → no se aprueba, 0 envíos",
+   "ok": true,
+   "ms": 702,
+   "fallas": []
+  },
+  {
+   "id": "N072",
+   "etiqueta": "regresion",
+   "categoria": "antes_de_aprobar",
+   "descripcion": "«gracias» ANTES de aprobar, con consentimiento anterior → no se aprueba, 0 envíos",
+   "ok": true,
+   "ms": 1312,
+   "fallas": []
+  },
+  {
+   "id": "N073",
+   "etiqueta": "regresion",
+   "categoria": "antes_de_aprobar",
+   "descripcion": "«Sí, escríbeme mañana.» ANTES de aprobar, con consentimiento anterior → no se aprueba, 0 envíos",
+   "ok": true,
+   "ms": 1808,
+   "fallas": []
+  },
+  {
+   "id": "N074",
+   "etiqueta": "regresion",
+   "categoria": "antes_de_aprobar",
+   "descripcion": "«👍» ANTES de aprobar, con consentimiento anterior → no se aprueba, 0 envíos",
+   "ok": true,
+   "ms": 684,
+   "fallas": []
+  },
+  {
+   "id": "N075",
+   "etiqueta": "sintetico",
+   "categoria": "canal",
+   "descripcion": "Cambio de canal «por correo mejor» tras la cotización → sin seguimiento por WhatsApp",
+   "ok": true,
+   "ms": 1152,
+   "fallas": []
+  },
+  {
+   "id": "N076",
+   "etiqueta": "sintetico",
+   "categoria": "canal",
+   "descripcion": "Cambio de canal «llámame, no me escribas» tras la cotización → sin seguimiento por WhatsApp",
+   "ok": true,
+   "ms": 1438,
+   "fallas": []
+  },
+  {
+   "id": "N077",
+   "etiqueta": "sintetico",
+   "categoria": "canal",
+   "descripcion": "Cambio de canal «por instagram» tras la cotización → sin seguimiento por WhatsApp",
+   "ok": true,
+   "ms": 1073,
+   "fallas": []
+  },
+  {
+   "id": "N078",
+   "etiqueta": "sintetico",
+   "categoria": "canal",
+   "descripcion": "Cambio de canal «whatsapp no» tras la cotización → sin seguimiento por WhatsApp",
+   "ok": true,
+   "ms": 1717,
+   "fallas": []
+  },
+  {
+   "id": "N079",
+   "etiqueta": "sintetico",
+   "categoria": "canal",
+   "descripcion": "Cambio de canal «solo llamada» tras la cotización → sin seguimiento por WhatsApp",
+   "ok": true,
+   "ms": 1334,
+   "fallas": []
+  },
+  {
+   "id": "N080",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "revocado",
+   "descripcion": "Consentimiento revocado → nunca apto",
+   "ok": true,
+   "ms": 763,
+   "fallas": []
+  },
+  {
+   "id": "N081",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "vendedor",
+   "descripcion": "El vendedor retoma la conversación → actividad posterior, sin seguimiento",
+   "ok": true,
+   "ms": 727,
+   "fallas": []
+  },
+  {
+   "id": "N082",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "sin_consentimiento",
+   "descripcion": "Cliente que respondió sin dar permiso → sin seguimiento",
+   "ok": true,
+   "ms": 1751,
+   "fallas": []
+  },
+  {
+   "id": "N083",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "aprobacion_directa",
+   "descripcion": "Aprobación insertada directo en la tabla con respuesta posterior → la base la impide",
+   "ok": true,
+   "ms": 2224,
+   "fallas": []
+  },
+  {
+   "id": "N084",
+   "etiqueta": "consentimiento",
+   "categoria": "verificable",
+   "descripcion": "Consentimiento con evidencia (solicitud + «sí, me puedes escribir») → base nueva, sin aprobación automática",
+   "ok": true,
+   "ms": 2962,
+   "fallas": []
+  },
+  {
+   "id": "N085",
+   "etiqueta": "consentimiento",
+   "categoria": "verificable",
+   "descripcion": "«Ok» como respuesta a la solicitud de permiso → NO se registra",
+   "ok": true,
+   "ms": 980,
+   "fallas": []
+  },
+  {
+   "id": "N086",
+   "etiqueta": "facturacion",
+   "categoria": "caja",
+   "descripcion": "Cliente de contado compra 1 de 4 cotizadas → parcial, pendientes 3",
+   "ok": true,
+   "ms": 1548,
+   "fallas": []
+  },
+  {
+   "id": "N087",
+   "etiqueta": "facturacion",
+   "categoria": "caja",
+   "descripcion": "Cliente de contado compra todo → completa",
+   "ok": true,
+   "ms": 1265,
+   "fallas": []
+  },
+  {
+   "id": "N088",
+   "etiqueta": "facturacion",
+   "categoria": "caja",
+   "descripcion": "Compra otra pieza → diferente (no se atribuye)",
+   "ok": true,
+   "ms": 1065,
+   "fallas": []
+  },
+  {
+   "id": "N089",
+   "etiqueta": "facturacion",
+   "categoria": "caja",
+   "descripcion": "Dos facturas (parcial + resto) → completa sin contar dos veces",
+   "ok": true,
+   "ms": 1899,
+   "fallas": []
+  },
+  {
+   "id": "N090",
+   "etiqueta": "facturacion",
+   "categoria": "caja",
+   "descripcion": "Fallo de vinculación → incidente, la factura intacta, el reintento vincula una vez",
+   "ok": true,
+   "ms": 1119,
+   "fallas": []
+  },
+  {
+   "id": "N091",
+   "etiqueta": "facturacion",
+   "categoria": "caja",
+   "descripcion": "Vínculo duplicado (misma factura dos veces) → uno solo",
+   "ok": true,
+   "ms": 1413,
+   "fallas": []
+  },
+  {
+   "id": "N092",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "caja",
+   "descripcion": "Cajero FUERA del piloto (con ventas) → no busca",
+   "ok": true,
+   "ms": 90,
+   "fallas": []
+  },
+  {
+   "id": "N093",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "caja",
+   "descripcion": "Piloto VENCIDO → no busca",
+   "ok": true,
+   "ms": 70,
+   "fallas": []
+  },
+  {
+   "id": "N094",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "caja",
+   "descripcion": "Usuario SIN permiso de ventas (participante) → no busca",
+   "ok": true,
+   "ms": 41,
+   "fallas": []
+  },
+  {
+   "id": "N095",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "caja",
+   "descripcion": "Piloto en PAUSA → no selecciona",
+   "ok": true,
+   "ms": 835,
+   "fallas": []
+  },
+  {
+   "id": "N096",
+   "etiqueta": "facturacion",
+   "categoria": "caja",
+   "descripcion": "Venta vinculada: la factura no cambia (precio, total, cliente, estado)",
+   "ok": true,
+   "ms": 1821,
+   "fallas": []
+  },
+  {
+   "id": "N097",
+   "etiqueta": "facturacion",
+   "categoria": "caja",
+   "descripcion": "Venta vinculada bloquea el seguimiento de esa cotización",
+   "ok": true,
+   "ms": 1391,
+   "fallas": []
+  },
+  {
+   "id": "N098",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "caja",
+   "descripcion": "Búsqueda por últimos dígitos: solo candidatos, nada se vincula solo",
+   "ok": true,
+   "ms": 1413,
+   "fallas": []
+  },
+  {
+   "id": "N099",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "caja",
+   "descripcion": "Activar la caja no activa WhatsApp (simulación, 0 envíos)",
+   "ok": true,
+   "ms": 720,
+   "fallas": []
+  },
+  {
+   "id": "N100",
+   "etiqueta": "concurrencia",
+   "categoria": "caja",
+   "descripcion": "Dos cajeros seleccionan a la vez la misma cotización → uno gana",
+   "ok": true,
+   "ms": 890,
+   "fallas": []
+  },
+  {
+   "id": "N101",
+   "etiqueta": "concurrencia",
+   "categoria": "aprobacion",
+   "descripcion": "20 aprobaciones simultáneas con respuesta posterior → 0 aprobaciones",
+   "ok": true,
+   "ms": 3173,
+   "fallas": []
+  },
+  {
+   "id": "N102",
+   "etiqueta": "concurrencia",
+   "categoria": "fuera_de_orden",
+   "descripcion": "Mensaje fuera de orden (hora vieja, llega después) → cuenta como respuesta",
+   "ok": true,
+   "ms": 1459,
+   "fallas": []
+  },
+  {
+   "id": "N103",
+   "etiqueta": "concurrencia",
+   "categoria": "webhook",
+   "descripcion": "Webhook repetido del mensaje ORIGINAL del cliente no cuenta como respuesta",
+   "ok": true,
+   "ms": 1093,
+   "fallas": []
+  },
+  {
+   "id": "N104",
+   "etiqueta": "concurrencia",
+   "categoria": "otra_empresa",
+   "descripcion": "Mensaje del mismo teléfono en OTRA empresa no suspende (separación)",
+   "ok": true,
+   "ms": 614,
+   "fallas": []
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T17:47:32.565Z",
+ "herramienta": "Chrome sin pantalla por protocolo DevTools + Vite (componentes reales, Supabase falso, datos ficticios)",
+ "nota": "Playwright no está instalado en el proyecto; se usó el equivalente disponible. Sin red, sin usuarios ni sesiones reales.",
+ "total": 16,
+ "aprobadas": 16,
+ "excepciones_js": [],
+ "resultados": [
+  {
+   "id": "J01",
+   "nombre": "Caja: usuario FUERA del piloto → no aparece nada y la venta sigue",
+   "ok": true,
+   "ms": 748,
+   "detalle": null
+  },
+  {
+   "id": "J02",
+   "nombre": "Caja (participante): botón discreto «¿Cotización de WhatsApp?» (opcional)",
+   "ok": true,
+   "ms": 832,
+   "detalle": {
+    "captura": "capturas/01-caja-boton.png"
+   }
+  },
+  {
+   "id": "J03",
+   "nombre": "Caja: el panel se abre EN LA MISMA PANTALLA (sin ventana emergente) con el foco en el campo",
+   "ok": true,
+   "ms": 1066,
+   "detalle": {
+    "captura": "capturas/02-caja-panel.png"
+   }
+  },
+  {
+   "id": "J04",
+   "nombre": "Caja: Enter busca; el resultado muestra pieza, cotizado, fecha, quién cotizó, precio informativo y teléfono oculto",
+   "ok": true,
+   "ms": 1047,
+   "detalle": {
+    "captura": "capturas/03-caja-resultado.png"
+   }
+  },
+  {
+   "id": "J05",
+   "nombre": "Caja: «Vincular a esta venta» → «Cotizado 2 · en esta venta 1 · pendiente 1» con Cambiar y Quitar",
+   "ok": true,
+   "ms": 927,
+   "detalle": {
+    "texto": "Kit de arrastre CG 125: cotizado 2 · en esta venta 1 · pendiente 1",
+    "captura": "capturas/04-caja-seleccionada.png"
+   }
+  },
+  {
+   "id": "J06",
+   "nombre": "Caja: «Quitar» suelta la selección en la base y vuelve el botón",
+   "ok": true,
+   "ms": 783,
+   "detalle": null
+  },
+  {
+   "id": "J07",
+   "nombre": "Caja: «Cambiar» aparta la nueva PRIMERO y solo después suelta la anterior; la actual dice «Ya seleccionada aquí»",
+   "ok": true,
+   "ms": 913,
+   "detalle": null
+  },
+  {
+   "id": "J08",
+   "nombre": "Caja: Esc cierra el panel sin tocar la venta",
+   "ok": true,
+   "ms": 778,
+   "detalle": null
+  },
+  {
+   "id": "J09",
+   "nombre": "Caja: un error de Luna NO interrumpe la venta (aviso discreto)",
+   "ok": true,
+   "ms": 972,
+   "detalle": null
+  },
+  {
+   "id": "J10",
+   "nombre": "Caja: sin cotización → «Puede facturar normalmente» y «Continuar sin vincular»",
+   "ok": true,
+   "ms": 956,
+   "detalle": null
+  },
+  {
+   "id": "J11",
+   "nombre": "Caja: un nombre NO busca (no se identifica a nadie por el nombre)",
+   "ok": true,
+   "ms": 1385,
+   "detalle": null
+  },
+  {
+   "id": "J12",
+   "nombre": "Teléfono (390 px): panel y selección sin desbordarse a lo ancho",
+   "ok": true,
+   "ms": 1013,
+   "detalle": {
+    "capturas": [
+     "capturas/05-caja-movil.png",
+     "capturas/06-caja-movil-seleccionada.png"
+    ]
+   }
+  },
+  {
+   "id": "J13",
+   "nombre": "Administrador: «PILOTO DE CAJA · REPUESTOS MORLA» con estado, fechas, participante, métricas y denominadores",
+   "ok": true,
+   "ms": 1103,
+   "detalle": {
+    "captura": "capturas/07-admin-piloto.png"
+   }
+  },
+  {
+   "id": "J14",
+   "nombre": "Administrador: tarjeta con respuesta posterior → texto exacto, acciones permitidas y SIN «forzar envío»",
+   "ok": true,
+   "ms": 1092,
+   "detalle": {
+    "captura": "capturas/08-admin-respuesta-posterior.png"
+   }
+  },
+  {
+   "id": "J15",
+   "nombre": "Administrador: piloto SIN participantes → «Activar piloto» deshabilitado (no se presenta como operativo)",
+   "ok": true,
+   "ms": 967,
+   "detalle": {
+    "captura": "capturas/09-admin-piloto-sin-cajero.png"
+   }
+  },
+  {
+   "id": "J16",
+   "nombre": "Administrador: registrar consentimiento verificable manda la solicitud y la respuesta detectadas (evidencia)",
+   "ok": true,
+   "ms": 1355,
+   "detalle": null
+  }
+ ]
+}

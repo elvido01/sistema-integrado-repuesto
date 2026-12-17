@@ -1,0 +1,201 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T18:39:40.794Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "G"
+ ],
+ "total": 20,
+ "aprobadas": 20,
+ "resultados": [
+  {
+   "grupo": "G",
+   "id": 1,
+   "nombre": "«No me escribas por WhatsApp, llámame» → canal_prohibido",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 33,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 2,
+   "nombre": "«Por aquí no, mejor llámame» → canal_prohibido",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 34,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 3,
+   "nombre": "«Escríbeme por correo, no por aquí» → canal_prohibido",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 28,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 4,
+   "nombre": "«Solo por llamada» → canal_prohibido",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 29,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 5,
+   "nombre": "«Mejor por Instagram» → otro_canal",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 36,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 6,
+   "nombre": "«Por Messenger por favor» → otro_canal",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 33,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 7,
+   "nombre": "«Whatsapp no» → canal_prohibido",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 33,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 8,
+   "nombre": "«No me mandes promociones» → no_promociones",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 39,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 9,
+   "nombre": "«No me llames, escríbeme» → explicito",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 54,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 10,
+   "nombre": "«Evítame esos mensajes» → no_contacto",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 12,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 11,
+   "nombre": "Después de la cotización «No me escribas por WhatsApp, llámame» → 0 envíos aunque una persona intente aprobar",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 876,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 12,
+   "nombre": "Después de la cotización «Por aquí no, mejor llámame» → 0 envíos aunque una persona intente aprobar",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 799,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 13,
+   "nombre": "Después de la cotización «Escríbeme por correo, no por aquí» → 0 envíos aunque una persona intente aprobar",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 680,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 14,
+   "nombre": "Después de la cotización «Solo por llamada» → 0 envíos aunque una persona intente aprobar",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 758,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 15,
+   "nombre": "Después de la cotización «Mejor por Instagram» → 0 envíos aunque una persona intente aprobar",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 1815,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 16,
+   "nombre": "Después de la cotización «Por Messenger por favor» → 0 envíos aunque una persona intente aprobar",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 1717,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 17,
+   "nombre": "Después de la cotización «Whatsapp no» → 0 envíos aunque una persona intente aprobar",
+   "etiqueta": "canal",
+   "ok": true,
+   "ms": 844,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 18,
+   "nombre": "Restricción de canal anterior a la cotización sigue mandando (exclusión WhatsApp)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 467,
+   "detalle": {
+    "motivo": "prohibio_whatsapp"
+   }
+  },
+  {
+   "grupo": "G",
+   "id": 19,
+   "nombre": "Preferencia de canal se guarda por canal (no se confunde con permiso de WhatsApp)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 29,
+   "detalle": {
+    "clase": "canal_prohibido",
+    "correo": "preferido",
+    "whatsapp": "bloqueado"
+   }
+  },
+  {
+   "grupo": "G",
+   "id": 20,
+   "nombre": "Negación de llamadas no prohíbe WhatsApp, pero igual suspende el seguimiento por ser respuesta posterior",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1576,
+   "detalle": null
+  }
+ ]
+}

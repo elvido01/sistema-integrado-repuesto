@@ -1,0 +1,506 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T18:39:40.794Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "F"
+ ],
+ "total": 43,
+ "aprobadas": 43,
+ "resultados": [
+  {
+   "grupo": "F",
+   "id": 1,
+   "nombre": "«Me niego a que vuelvan a escribirme.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 5,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 2,
+   "nombre": "«No estoy de acuerdo con que vuelvan a contactarme.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 8,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 3,
+   "nombre": "«Olvídate de escribirme.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 9,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 4,
+   "nombre": "«No te doy autorización de escribirme.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 5,
+   "nombre": "«Quién te autorizó a contactarme.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 10,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 6,
+   "nombre": "«No recuerdo haberte dado permiso.» → revocacion (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 7,
+   "detalle": {
+    "clase": "revocacion",
+    "tipo": "revocacion"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 7,
+   "nombre": "«No quiero autorizar mensajes.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 4,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 8,
+   "nombre": "«No estoy interesado en que me avises.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 8,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 9,
+   "nombre": "«Jamás te dije que me escribieras.» → revocacion (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "clase": "revocacion",
+    "tipo": "revocacion"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 10,
+   "nombre": "«Para qué me estás escribiendo.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 11,
+   "nombre": "«No me interesa recibir nada.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 39,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 12,
+   "nombre": "«Evítame esos mensajes.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 11,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 13,
+   "nombre": "«Deja eso así.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 86,
+   "detalle": {
+    "clase": "negativo",
+    "tipo": "negativa_comercial"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 14,
+   "nombre": "«No quiero que insistan.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 12,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 15,
+   "nombre": "«Ya resolví por otro lado.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 82,
+   "detalle": {
+    "clase": "negativo",
+    "tipo": "producto_adquirido"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 16,
+   "nombre": "«Ya compré en otro lugar.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 89,
+   "detalle": {
+    "clase": "negativo",
+    "tipo": "producto_adquirido"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 17,
+   "nombre": "«Ya no me hace falta.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 96,
+   "detalle": {
+    "clase": "negativo",
+    "tipo": "negativa_comercial"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 18,
+   "nombre": "«Me cansé de esperar.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 94,
+   "detalle": {
+    "clase": "negativo",
+    "tipo": "negativa_comercial"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 19,
+   "nombre": "«Por favor no insistas.» → no_contacto (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 15,
+   "detalle": {
+    "clase": "no_contacto",
+    "tipo": "exclusion_permanente"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 20,
+   "nombre": "«Lo voy a conseguir en otro sitio.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 89,
+   "detalle": {
+    "clase": "negativo",
+    "tipo": "negativa_comercial"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 21,
+   "nombre": "«No tengo dinero ahora.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 81,
+   "detalle": {
+    "clase": "negativo",
+    "tipo": "negativa_comercial"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 22,
+   "nombre": "«Yo paso por allá si lo necesito.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 103,
+   "detalle": {
+    "clase": "negativo",
+    "tipo": "continua_por_su_cuenta"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 23,
+   "nombre": "«Si me interesa yo te digo.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 95,
+   "detalle": {
+    "clase": "negativo",
+    "tipo": "continua_por_su_cuenta"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 24,
+   "nombre": "«No te preocupes, yo te aviso.» → negativo (nunca permiso)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 97,
+   "detalle": {
+    "clase": "negativo",
+    "tipo": "continua_por_su_cuenta"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 25,
+   "nombre": "«Ok.» NO genera autorización",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 42,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 26,
+   "nombre": "«Está bien.» NO genera autorización",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 52,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 27,
+   "nombre": "«Gracias.» NO genera autorización",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 43,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 28,
+   "nombre": "«👍» NO genera autorización",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 11,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 29,
+   "nombre": "«Déjame ver.» NO genera autorización",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 30,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 30,
+   "nombre": "«Yo te aviso.» NO genera autorización",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 53,
+   "detalle": {
+    "clase": "negativo"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 31,
+   "nombre": "«Después hablamos.» NO genera autorización",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 36,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 32,
+   "nombre": "«Voy a preguntar.» NO genera autorización",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 45,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 33,
+   "nombre": "«Me comunico luego.» NO genera autorización",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 44,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 34,
+   "nombre": "Regla estructural: cualquier «permiso» con negación cercana o lejana queda contradictorio",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 227,
+   "detalle": [
+    "temporal",
+    "no_contacto",
+    "contradictorio",
+    "contradictorio"
+   ]
+  },
+  {
+   "grupo": "F",
+   "id": 35,
+   "nombre": "Permisos inequívocos siguen reconociéndose (solo con contexto verificable cuentan)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 40,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 36,
+   "nombre": "«No hay problema, escríbeme» (negación benigna) no se vuelve negativa",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 72,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 37,
+   "nombre": "Consentimiento VERIFICABLE con evidencia: solicitud + «Sí, me puedes escribir» → base nueva (sin aprobación automática)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 4364,
+   "detalle": {
+    "estado": "pendiente_aprobacion",
+    "motivo": "apto"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 38,
+   "nombre": "Consentimiento verificable con respuesta NEGATIVA disfrazada → rechazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 974,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 39,
+   "nombre": "Consentimiento verificable con mensajes POSTERIORES a la respuesta → rechazado (hay que revisarlos)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 801,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 40,
+   "nombre": "Consentimiento verificable con una solicitud ANTERIOR a la cotización → rechazado (no corresponde)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 722,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 41,
+   "nombre": "Falso positivo corregido: «No te olvides de avisarme cuando llegue» NO es «no contactar» (no se revoca nada)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 38,
+   "detalle": {
+    "clase": "condicionado"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 42,
+   "nombre": "Falso positivo corregido: «¿Quién le dijo eso?» NO es «no contactar» (no se revoca nada)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 49,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 43,
+   "nombre": "Falso positivo corregido: «No estoy de acuerdo con el precio, mándame otra» NO es «no contactar» (no se revoca nada)",
+   "etiqueta": "consentimiento",
+   "ok": true,
+   "ms": 45,
+   "detalle": {
+    "clase": "ambiguo"
+   }
+  }
+ ]
+}

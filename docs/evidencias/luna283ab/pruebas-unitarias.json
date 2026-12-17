@@ -1,0 +1,379 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T18:06:01.434Z",
+ "herramienta": "vitest",
+ "total": 74,
+ "aprobadas": 74,
+ "resultados": [
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja bandera apagada → inactiva (lo decide el servidor)",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja error al consultar el estado → inactiva (la venta sigue normal)",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja sin selección no llama nada",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja vínculo correcto: una sola llamada, solo a vincular (nunca toca la factura)",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja falla de red: NO lanza, registra el incidente y deja el reintento",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja rechazo del servidor (selección vencida): NO registra fallo ni encola",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja fetch lanza y el registro también falla: igual no lanza",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja almacenamiento lleno o bloqueado: no lanza",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja cola con JSON válido pero no lista: se ignora sin romper",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja reintento: solo llama a vincular y vacía la cola al lograrlo",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja reintento con rechazo definitivo → sale de la cola",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja reintento con error de red → sigue en la cola",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja la cola es por empresa: otra empresa no la toca ni la descarta",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja un fallo encolado DURANTE el reintento no se pierde",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja el mismo vínculo fallido dos veces no se duplica en la cola",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja estado: devuelve los permisos que da la base (solo para mostrar u ocultar botones)",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja estado con error → inactiva y sin permisos (la venta sigue normal)",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja compra parcial: devuelve la cantidad pendiente para avisar al cajero",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja sin permiso (42501) → definitivo: no se reintenta ni se encola",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja.test.js",
+   "prueba": "lunaCaja la cola es por usuario: otro cajero en la misma PC no reintenta ni descarta el vínculo ajeno",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) «8095550100» es teléfono",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) «809-555-0100» es teléfono",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) «(809) 555-0100» es teléfono",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) «+1 809 555 0100» es teléfono",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) «1-809-555-0100» es teléfono",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) «001 809 555 0100» es teléfono",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) «829.555.0177» es teléfono",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) «+1 (849) 555-0188» es teléfono",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) «18095550100» es teléfono",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) «0018095550100» es teléfono",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) 4 a 7 dígitos son últimos dígitos (solo candidatos)",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) código corto con letras",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) un nombre NUNCA es criterio",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) vacío o muy corto no busca",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "criterioDeTexto (formatos dominicanos) un número de otro país no se toma como teléfono dominicano",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "resumenCantidades cotizado 2, en esta venta 1 → pendiente 1",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "resumenCantidades suma varias líneas de la misma pieza y no baja de 0",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "resumenCantidades otra pieza en la venta no cuenta",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "resumenCantidades cantidad cotizada desconocida queda desconocida",
+   "ok": true
+  },
+  {
+   "archivo": "lunaCaja283.test.js",
+   "prueba": "resumenCantidades compra parcial anterior: usa lo que faltaba antes de esta venta",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio confirmado solo con éxito y id del proveedor",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio sin respuesta → incierto",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 200 sin id → incierto",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 200 con id vacío → incierto",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 200 success:false → incierto",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 409 clave en proceso → incierto",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 429 → incierto",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 500 → incierto",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 502 → incierto",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 400 → rechazado (no salió)",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 401 → rechazado (no salió)",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 402 → rechazado (no salió)",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 403 → rechazado (no salió)",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 404 → rechazado (no salió)",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "clasificarEnvio 422 → rechazado (no salió)",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "buscarEnHistorial encuentra el mensaje saliente con el mismo texto",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "buscarEnHistorial ignora espacios extra",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "buscarEnHistorial no confunde un entrante",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "buscarEnHistorial no confunde un otro texto",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "buscarEnHistorial no confunde un anterior a la reserva",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "buscarEnHistorial no confunde un sin id",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "buscarEnHistorial entradas inválidas",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "conLimite vence",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "conLimite deja pasar lo que llega a tiempo",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "ejecutarLote simulación: no reserva ni llama al proveedor",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "ejecutarLote envía con la reserva como clave de idempotencia y anota el id",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "ejecutarLote timeout: incierto, detiene el lote y no reintenta",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "ejecutarLote 40 lotes simultáneos sobre la misma oportunidad: un solo envío",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "ejecutarLote no envía más de 5 por lote",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "ejecutarLote conciliación solo lee el historial y jamás reenvía",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "ejecutarLote si no se puede anotar el resultado, se detiene (queda transmitiendo, sin reenvío)",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "ejecutarLote — control final (2.8.2.1) el cliente escribió después de preparar → no se llama al proveedor y sigue con el siguiente",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "ejecutarLote — control final (2.8.2.1) la base no responde al control → no se transmite y el lote se detiene (sin reenvíos)",
+   "ok": true
+  },
+  {
+   "archivo": "seguimientoLuna.test.js",
+   "prueba": "ejecutarLote — control final (2.8.2.1) respuesta vacía del control → tampoco se transmite",
+   "ok": true
+  }
+ ]
+}

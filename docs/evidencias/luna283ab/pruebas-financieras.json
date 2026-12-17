@@ -1,0 +1,445 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T18:39:40.794Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "C",
+  "I"
+ ],
+ "total": 45,
+ "aprobadas": 45,
+ "resultados": [
+  {
+   "grupo": "C",
+   "id": 1,
+   "nombre": "4 cotizadas, 1 comprada → PARCIAL, pendientes 3",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1706,
+   "detalle": {
+    "clase": "parcial",
+    "pendiente": 3
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 2,
+   "nombre": "4 cotizadas, 4 compradas → COMPLETA",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 4198,
+   "detalle": {
+    "clase": "completa",
+    "pendiente": 0
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 3,
+   "nombre": "4 cotizadas, 6 compradas → COMPLETA con cantidad adicional",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 3154,
+   "detalle": {
+    "clase": "completa_adicional",
+    "pendiente": 0
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 4,
+   "nombre": "2 cotizadas, 1 comprada → PARCIAL, pendiente 1 (ejemplo del cajero)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2184,
+   "detalle": {
+    "clase": "parcial",
+    "pendiente": 1
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 5,
+   "nombre": "Cotización SIN cantidad verificable → cantidad desconocida (no asume 1)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2221,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 6,
+   "nombre": "Compra de OTRA pieza → «diferente», no se atribuye a la cotización",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2025,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 7,
+   "nombre": "Compra parcial y luego otra factura con el resto → COMPLETA, sin contar dos veces",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2837,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 8,
+   "nombre": "Vincular la MISMA factura dos veces (reintento) → un solo vínculo, idempotente",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2522,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 9,
+   "nombre": "Doble clic: vincular ×5 en paralelo → un vínculo",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 3274,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 10,
+   "nombre": "Fallo de red al vincular → incidente registrado, la factura intacta, reintento después vincula",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2952,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 11,
+   "nombre": "Factura ANULADA → el vínculo se rechaza y nada cambia",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1276,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 12,
+   "nombre": "Factura de OTRA empresa → rechazada",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1152,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 13,
+   "nombre": "Factura ANTERIOR a la selección (no es la venta de ahora) → rechazada",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1140,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 14,
+   "nombre": "Selección VENCIDA (más de 2 h) → no vincula",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1095,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 15,
+   "nombre": "Vincular NUNCA crea facturas, líneas, stock ni clientes",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1664,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 16,
+   "nombre": "El vínculo no cambia precio, cantidad, total, estado, cliente ni número de la factura",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2519,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 17,
+   "nombre": "Monto vinculado = solo las piezas COTIZADAS de la factura (no el total)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1664,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 18,
+   "nombre": "Tras vincular: reservas no transmitidas canceladas y aprobaciones revocadas",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 4358,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 19,
+   "nombre": "Venta de contado (cliente genérico) vinculada: la factura conserva su cliente",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1725,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 20,
+   "nombre": "Anular el vínculo NO toca la factura y deja la oportunidad en revisión humana (sin seguimiento automático)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2190,
+   "detalle": {
+    "factura": "intacta"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 21,
+   "nombre": "Devolución PARCIAL después del vínculo: solo se lee (revisión), la factura y la devolución intactas",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2935,
+   "detalle": {
+    "estado": "devolucion"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 22,
+   "nombre": "Una factura no se vincula a DOS cotizaciones con las mismas líneas por error de doble selección",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1930,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 23,
+   "nombre": "Cancelar la selección antes de facturar: nada queda vinculado ni cambia",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1034,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 24,
+   "nombre": "Dos cajeros seleccionan la MISMA cotización → el segundo es rechazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 869,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 25,
+   "nombre": "Seleccionar dos veces lo mismo (mismo cajero) → repetida, se cuenta como duplicado evitado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1511,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 26,
+   "nombre": "Vincular con una selección de OTRA empresa → rechazado",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1598,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 27,
+   "nombre": "Compra en caja bloquea el seguimiento de esa cotización (no se simula ni se envía)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 2680,
+   "detalle": {
+    "estado": "comprado",
+    "motivo": "compro_cotizado",
+    "simulado_en": "2026-12-16T15:00:00.000Z"
+   }
+  },
+  {
+   "grupo": "C",
+   "id": 28,
+   "nombre": "Vínculo NO reactiva seguimientos tras anular (la oportunidad queda en revisión)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 4437,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 29,
+   "nombre": "Fallo de vinculación sin factura (la venta no se guardó) → incidente; seleccionar otra vez no duplica",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1494,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 30,
+   "nombre": "Venta normal SIN cotización (el cajero no busca nada): no se crea vínculo, selección ni evento",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 397,
+   "detalle": {
+    "factura_guardada": true
+   }
+  },
+  {
+   "grupo": "I",
+   "id": 1,
+   "nombre": "«buscar 20 veces» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 1093,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 2,
+   "nombre": "«seleccionar y cancelar» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 734,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 3,
+   "nombre": "«vincular una venta parcial» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 1140,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 4,
+   "nombre": "«anular un vínculo» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 1611,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 5,
+   "nombre": "«evaluar con respuesta posterior» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 1258,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 6,
+   "nombre": "«registrar consentimiento verificable» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 1800,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 7,
+   "nombre": "«marcar resuelto tras respuesta» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 607,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 8,
+   "nombre": "«pausar, reanudar y prorrogar» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 75,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 9,
+   "nombre": "«agregar y retirar participantes» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 49,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 10,
+   "nombre": "«consultar el estado y las métricas» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 99,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 11,
+   "nombre": "«generar el correo diario» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 224,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 12,
+   "nombre": "«fallo de vínculo registrado» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 605,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 13,
+   "nombre": "«finalizar el piloto» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 60,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 14,
+   "nombre": "«detectar y evaluar (programadores)» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "etiqueta": "regresion_financiera",
+   "ok": true,
+   "ms": 869,
+   "detalle": null
+  },
+  {
+   "grupo": "I",
+   "id": 15,
+   "nombre": "Revisión del código instalado: ninguna función 2.8.3 escribe en tablas financieras",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 24,
+   "detalle": {
+    "funciones": 23
+   }
+  }
+ ]
+}

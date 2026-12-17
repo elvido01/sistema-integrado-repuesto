@@ -1,0 +1,84 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T18:25:52.730Z",
+ "motor": "PostgreSQL 17 embebido (aislado)",
+ "total": 10,
+ "aprobadas": 10,
+ "pasos": [
+  {
+   "nombre": "Instalación completa 2.7 → 2.8.2.1 → 2.8.3",
+   "ok": true,
+   "ms": 14,
+   "detalle": {
+    "funciones_283": 14,
+    "disparador": 1
+   }
+  },
+  {
+   "nombre": "Datos de todas las formas nuevas (piloto, participante, búsqueda, vínculo, respuesta, consentimiento verificado)",
+   "ok": true,
+   "ms": 5616,
+   "detalle": {
+    "vinculos": 1,
+    "verificados": 1
+   }
+  },
+  {
+   "nombre": "Candado: la reversión sin el paso 1 se detiene sin cambiar nada",
+   "ok": true,
+   "ms": 233,
+   "detalle": {
+    "mensaje": "Primero vuelva a correr sql/luna_seguimiento_2821.sql (paso 1 de la reversión)"
+   }
+  },
+  {
+   "nombre": "Procedimiento: 2821.sql y luego 283_revertir.sql",
+   "ok": true,
+   "ms": 264,
+   "detalle": null
+  },
+  {
+   "nombre": "Quedó la 2.8.2.1: sin funciones ni disparador 2.8.3, búsqueda STABLE otra vez",
+   "ok": true,
+   "ms": 20,
+   "detalle": {
+    "volatilidad_busqueda": "s"
+   }
+  },
+  {
+   "nombre": "Bandera de caja apagada en TODAS las empresas; piloto cerrado con historial",
+   "ok": true,
+   "ms": 15,
+   "detalle": null
+  },
+  {
+   "nombre": "Consentimiento verificado respaldado y retirado; datos del piloto y vínculos conservados",
+   "ok": true,
+   "ms": 36,
+   "detalle": null
+  },
+  {
+   "nombre": "Facturas intactas",
+   "ok": true,
+   "ms": 8,
+   "detalle": null
+  },
+  {
+   "nombre": "La 2.8.2.1 funciona: el clasificador vuelve al de antes (evidencia de que se revirtió)",
+   "ok": true,
+   "ms": 65,
+   "detalle": {
+    "clase": "explicito",
+    "nota": "con la 2.8.2.1 esta frase era «explicito» (el hallazgo de Codex)"
+   }
+  },
+  {
+   "nombre": "Reinstalar la 2.8.3 dos veces (idempotente) y la corrección vuelve",
+   "ok": true,
+   "ms": 150,
+   "detalle": {
+    "clase": "no_contacto"
+   }
+  }
+ ]
+}

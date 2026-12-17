@@ -1,0 +1,459 @@
+{
+ "etapa": "2.8.3-A/B",
+ "generado": "2026-12-17T18:39:40.794Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "llamadas_ia": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "grupos": [
+  "E"
+ ],
+ "total": 40,
+ "aprobadas": 40,
+ "resultados": [
+  {
+   "grupo": "E",
+   "id": 1,
+   "nombre": "ANTES de aprobar: texto «Gracias» → seguimiento suspendido, no se puede aprobar, 0 envíos",
+   "etiqueta": "respuesta_posterior",
+   "ok": true,
+   "ms": 2989,
+   "detalle": {
+    "motivo": "negociando",
+    "tipo": "respuesta_ambigua"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 2,
+   "nombre": "ANTES de aprobar: texto con faltas «grasias ok» → seguimiento suspendido, no se puede aprobar, 0 envíos",
+   "etiqueta": "respuesta_posterior",
+   "ok": true,
+   "ms": 3192,
+   "detalle": {
+    "motivo": "negociando",
+    "tipo": "respuesta_ambigua"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 3,
+   "nombre": "ANTES de aprobar: solo un emoji 👍 → seguimiento suspendido, no se puede aprobar, 0 envíos",
+   "etiqueta": "respuesta_posterior",
+   "ok": true,
+   "ms": 1932,
+   "detalle": {
+    "motivo": "negociando",
+    "tipo": "emoji"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 4,
+   "nombre": "ANTES de aprobar: una fotografía → seguimiento suspendido, no se puede aprobar, 0 envíos",
+   "etiqueta": "respuesta_posterior",
+   "ok": true,
+   "ms": 2933,
+   "detalle": {
+    "motivo": "respuesta_posterior",
+    "tipo": "fotografia"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 5,
+   "nombre": "ANTES de aprobar: un audio con transcripción → seguimiento suspendido, no se puede aprobar, 0 envíos",
+   "etiqueta": "respuesta_posterior",
+   "ok": true,
+   "ms": 1989,
+   "detalle": {
+    "motivo": "contacto_posterior",
+    "tipo": "audio"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 6,
+   "nombre": "ANTES de aprobar: un audio SIN transcripción → seguimiento suspendido, no se puede aprobar, 0 envíos",
+   "etiqueta": "respuesta_posterior",
+   "ok": true,
+   "ms": 2024,
+   "detalle": {
+    "motivo": "respuesta_posterior",
+    "tipo": "audio_sin_transcripcion"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 7,
+   "nombre": "ANTES de aprobar: un documento → seguimiento suspendido, no se puede aprobar, 0 envíos",
+   "etiqueta": "respuesta_posterior",
+   "ok": true,
+   "ms": 3827,
+   "detalle": {
+    "motivo": "respuesta_posterior",
+    "tipo": "documento"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 8,
+   "nombre": "ANTES de aprobar: un sticker → seguimiento suspendido, no se puede aprobar, 0 envíos",
+   "etiqueta": "respuesta_posterior",
+   "ok": true,
+   "ms": 3415,
+   "detalle": {
+    "motivo": "respuesta_posterior",
+    "tipo": "sticker"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 9,
+   "nombre": "ANTES de aprobar: una pregunta nueva → seguimiento suspendido, no se puede aprobar, 0 envíos",
+   "etiqueta": "respuesta_posterior",
+   "ok": true,
+   "ms": 1910,
+   "detalle": {
+    "motivo": "negociando",
+    "tipo": "conversacion_activa"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 10,
+   "nombre": "ANTES de aprobar: respuesta desconocida «mmm» → seguimiento suspendido, no se puede aprobar, 0 envíos",
+   "etiqueta": "respuesta_posterior",
+   "ok": true,
+   "ms": 1877,
+   "detalle": {
+    "motivo": "negociando",
+    "tipo": "respuesta_ambigua"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 11,
+   "nombre": "Codex «Me niego a que vuelvan a escribirme.» antes de la aprobación → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 694,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 12,
+   "nombre": "Codex «Me niego a que vuelvan a escribirme.» después de la aprobación → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 3313,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 13,
+   "nombre": "Codex «Me niego a que vuelvan a escribirme.» antes de la reserva → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 1358,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 14,
+   "nombre": "Codex «Me niego a que vuelvan a escribirme.» después de la reserva → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 2380,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 15,
+   "nombre": "Codex «Me niego a que vuelvan a escribirme.» durante la preparación (antes de transmitir) → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 2133,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 16,
+   "nombre": "Codex «Me niego a que vuelvan a escribirme.» con consentimiento anterior vigente (simulación) → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 566,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 17,
+   "nombre": "Codex «Me niego a que vuelvan a escribirme.» con aprobación automática anterior → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 707,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 18,
+   "nombre": "Codex «Me niego a que vuelvan a escribirme.» recibido fuera de orden (hora del proveedor ANTERIOR a la cotización) → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 1145,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 19,
+   "nombre": "Codex «No estoy de acuerdo con que vuelvan a contactarme.» antes de la aprobación → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 647,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 20,
+   "nombre": "Codex «No estoy de acuerdo con que vuelvan a contactarme.» después de la aprobación → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 1449,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 21,
+   "nombre": "Codex «No estoy de acuerdo con que vuelvan a contactarme.» antes de la reserva → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 1290,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 22,
+   "nombre": "Codex «No estoy de acuerdo con que vuelvan a contactarme.» después de la reserva → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 2360,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 23,
+   "nombre": "Codex «No estoy de acuerdo con que vuelvan a contactarme.» durante la preparación (antes de transmitir) → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 2183,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 24,
+   "nombre": "Codex «No estoy de acuerdo con que vuelvan a contactarme.» con consentimiento anterior vigente (simulación) → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 591,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 25,
+   "nombre": "Codex «No estoy de acuerdo con que vuelvan a contactarme.» con aprobación automática anterior → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 770,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 26,
+   "nombre": "Codex «No estoy de acuerdo con que vuelvan a contactarme.» recibido fuera de orden (hora del proveedor ANTERIOR a la cotización) → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 1113,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 27,
+   "nombre": "Codex «Olvídate de escribirme.» antes de la aprobación → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 680,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 28,
+   "nombre": "Codex «Olvídate de escribirme.» después de la aprobación → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 1337,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 29,
+   "nombre": "Codex «Olvídate de escribirme.» antes de la reserva → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 1322,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 30,
+   "nombre": "Codex «Olvídate de escribirme.» después de la reserva → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 2327,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 31,
+   "nombre": "Codex «Olvídate de escribirme.» durante la preparación (antes de transmitir) → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 2271,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 32,
+   "nombre": "Codex «Olvídate de escribirme.» con consentimiento anterior vigente (simulación) → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 590,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 33,
+   "nombre": "Codex «Olvídate de escribirme.» con aprobación automática anterior → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 773,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 34,
+   "nombre": "Codex «Olvídate de escribirme.» recibido fuera de orden (hora del proveedor ANTERIOR a la cotización) → 0 transmisiones, 0 aprobaciones reutilizadas",
+   "etiqueta": "regresion_codex",
+   "ok": true,
+   "ms": 1202,
+   "detalle": {
+    "envios": 0
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 35,
+   "nombre": "Confirmación de lectura/entrega, webhook repetido y evento interno NO cuentan como respuesta",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1122,
+   "detalle": {
+    "motivo": "apto",
+    "id": "d7e02364-6146-41f2-a59b-6d8353ad0208"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 36,
+   "nombre": "Mensaje del VENDEDOR o del propio agente no es respuesta del cliente (pero el vendedor bloquea por su lado)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1143,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 37,
+   "nombre": "Respuesta desde OTRA conversación del mismo teléfono → suspende",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1217,
+   "detalle": {
+    "estado": "descartado",
+    "motivo": "negativa_cliente"
+   }
+  },
+  {
+   "grupo": "E",
+   "id": 38,
+   "nombre": "Respuesta del MISMO teléfono en OTRA empresa → no cuenta (separación por empresa)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 1282,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 39,
+   "nombre": "Insertar una aprobación DIRECTO en la tabla con respuesta posterior → la base lo impide",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 874,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 40,
+   "nombre": "Sin respuesta posterior el flujo normal sigue igual (apto en simulación)",
+   "etiqueta": null,
+   "ok": true,
+   "ms": 604,
+   "detalle": null
+  }
+ ]
+}

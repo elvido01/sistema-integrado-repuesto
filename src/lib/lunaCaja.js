@@ -64,6 +64,39 @@ export async function buscarCotizaciones(supabase, criterio) {
   return data;
 }
 
+/**
+ * 2.8.3-A: un solo campo para el cajero. Decide qué es lo escrito:
+ *   teléfono dominicano completo (809/829/849, +1, 1, 001, espacios, guiones,
+ *   paréntesis) → teléfono · 4 a 7 dígitos → últimos dígitos (solo
+ *   candidatos) · letras/números de 4+ (código corto) → código.
+ * El nombre NUNCA es criterio. Null = no se puede buscar con eso.
+ */
+export function criterioDeTexto(texto) {
+  const t = String(texto || '').trim();
+  if (!t) return null;
+  const d = t.replace(/\D/g, '');
+  const soloTelefono = /^[\d\s().+-]+$/.test(t);
+  if (soloTelefono && /^(00)?1?(809|829|849)\d{7}$/.test(d)) return { telefono: t };
+  if (soloTelefono && d.length >= 4 && d.length <= 7) return { ultimos: d };
+  if (/^[0-9a-f]{4,}$/i.test(t.replace(/\s/g, ''))) return { codigo: t.replace(/\s/g, '') };
+  return null;
+}
+
+/**
+ * Cotizado / en esta venta / pendiente por pieza (solo para mostrar; el
+ * cálculo que cuenta lo hace la base al vincular). `pendiente` de la base es
+ * lo que faltaba ANTES de esta venta.
+ */
+export function resumenCantidades(productos = [], items = []) {
+  return (productos || []).map((p) => {
+    const enVenta = (items || []).filter((x) => x?.producto_id && x.producto_id === p.id)
+      .reduce((s, x) => s + (Number(x.cantidad) || 0), 0);
+    const base = p.pendiente != null ? Number(p.pendiente) : (p.cotizada != null ? Number(p.cotizada) : null);
+    return { id: p.id, descripcion: p.descripcion || 'Pieza', cotizada: p.cotizada ?? null, enVenta,
+      pendienteTras: base == null ? null : Math.max(base - enVenta, 0) };
+  });
+}
+
 export async function seleccionarCotizacion(supabase, oportunidad, metodo, caja = null) {
   const { data, error } = await supabase.rpc('luna28_caja_seleccionar', { p_oportunidad: oportunidad, p_metodo: metodo, p_caja: caja });
   if (error) throw error;
