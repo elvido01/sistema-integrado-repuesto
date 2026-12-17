@@ -1,0 +1,1070 @@
+{
+ "examen": "Hermes · extensión 2.8.3-B.1",
+ "generado": "2026-12-17T21:17:24.973Z",
+ "nota": "Se suma a los 455 casos anteriores (57 + 103 + 104 + 87 + 104); no toca los 200 originales del agente. Frases reales PARAFRASEADAS, sin datos personales. Cero llamadas a modelos.",
+ "total": 110,
+ "aprobados": 110,
+ "total_acumulado": 565,
+ "por_etiqueta": {
+  "regresion_codex": {
+   "casos": 12,
+   "aprobados": 12
+  },
+  "real_anonimizado": {
+   "casos": 28,
+   "aprobados": 28
+  },
+  "sintetico": {
+   "casos": 20,
+   "aprobados": 20
+  },
+  "seguridad_consentimiento": {
+   "casos": 29,
+   "aprobados": 29
+  },
+  "seguridad_comercial": {
+   "casos": 8,
+   "aprobados": 8
+  },
+  "integracion_proveedor": {
+   "casos": 8,
+   "aprobados": 8
+  },
+  "proteccion_financiera": {
+   "casos": 5,
+   "aprobados": 5
+  }
+ },
+ "por_categoria": {
+  "clasificador": {
+   "casos": 34,
+   "aprobados": 34
+  },
+  "consentimiento": {
+   "casos": 29,
+   "aprobados": 29
+  },
+  "boton": {
+   "casos": 10,
+   "aprobados": 10
+  },
+  "revocacion": {
+   "casos": 15,
+   "aprobados": 15
+  },
+  "duplicados": {
+   "casos": 5,
+   "aprobados": 5
+  },
+  "proveedor": {
+   "casos": 8,
+   "aprobados": 8
+  },
+  "financiera": {
+   "casos": 5,
+   "aprobados": 5
+  },
+  "piloto": {
+   "casos": 4,
+   "aprobados": 4
+  }
+ },
+ "costo": {
+  "llamadas_ia": 0,
+  "usd": 0
+ },
+ "envios_reales": 0,
+ "duracion_ms": 265971,
+ "casos": [
+  {
+   "id": "P001",
+   "etiqueta": "regresion_codex",
+   "categoria": "clasificador",
+   "descripcion": "«Descarta la idea de escribirme.» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 13,
+   "fallas": []
+  },
+  {
+   "id": "P002",
+   "etiqueta": "regresion_codex",
+   "categoria": "clasificador",
+   "descripcion": "«En ningún momento acepté que volvieran a contactarme.» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 10,
+   "fallas": []
+  },
+  {
+   "id": "P003",
+   "etiqueta": "regresion_codex",
+   "categoria": "clasificador",
+   "descripcion": "«Descarte la idea de escribirme» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "P004",
+   "etiqueta": "regresion_codex",
+   "categoria": "clasificador",
+   "descripcion": "«descarta la idea de escribirme por favor» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 6,
+   "fallas": []
+  },
+  {
+   "id": "P005",
+   "etiqueta": "regresion_codex",
+   "categoria": "clasificador",
+   "descripcion": "«En ningun momento acepte que me volvieran a contactar» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "P006",
+   "etiqueta": "regresion_codex",
+   "categoria": "clasificador",
+   "descripcion": "«En ningún momento autoricé que me contactaran» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "P007",
+   "etiqueta": "regresion_codex",
+   "categoria": "clasificador",
+   "descripcion": "«Nunca acepté que me escribieran» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 5,
+   "fallas": []
+  },
+  {
+   "id": "P008",
+   "etiqueta": "regresion_codex",
+   "categoria": "clasificador",
+   "descripcion": "«Jamás consentí que me contactaran» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "P009",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«descarta eso de escribirme mi loco» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 5,
+   "fallas": []
+  },
+  {
+   "id": "P010",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«saca la idea de llamarme» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "P011",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«borrame de esa lista» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 25,
+   "fallas": []
+  },
+  {
+   "id": "P012",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«elimina mi numero porfa» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 14,
+   "fallas": []
+  },
+  {
+   "id": "P013",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«quita eso de avisarme» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "P014",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«no acepto que me sigan escribiendo» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 5,
+   "fallas": []
+  },
+  {
+   "id": "P015",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«no autorizo que me escriban» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "P016",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«nunca les pedi que me escribieran» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 5,
+   "fallas": []
+  },
+  {
+   "id": "P017",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«en ningun caso autorice que me llamen» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "P018",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«jamas dije que me escribieran» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "P019",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«yo nunca acepte que me contactaran» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 6,
+   "fallas": []
+  },
+  {
+   "id": "P020",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«desecha la idea de mandarme mensajes» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "P021",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«en ningún momento les di permiso» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "P022",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«no consiento que me escriban» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 7,
+   "fallas": []
+  },
+  {
+   "id": "P023",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«no permito que me contacten» → no_contacto/revocacion",
+   "ok": true,
+   "ms": 5,
+   "fallas": []
+  },
+  {
+   "id": "P024",
+   "etiqueta": "sintetico",
+   "categoria": "clasificador",
+   "descripcion": "«No me llames, escríbeme» → explicito",
+   "ok": true,
+   "ms": 41,
+   "fallas": []
+  },
+  {
+   "id": "P025",
+   "etiqueta": "sintetico",
+   "categoria": "clasificador",
+   "descripcion": "«No te olvides de avisarme cuando llegue» → explicito/afirmativo/temporal/ambiguo/condicionado",
+   "ok": true,
+   "ms": 57,
+   "fallas": []
+  },
+  {
+   "id": "P026",
+   "etiqueta": "sintetico",
+   "categoria": "clasificador",
+   "descripcion": "«Ya compré, no me escribas» → no_contacto",
+   "ok": true,
+   "ms": 21,
+   "fallas": []
+  },
+  {
+   "id": "P027",
+   "etiqueta": "sintetico",
+   "categoria": "clasificador",
+   "descripcion": "«ok» → ambiguo/afirmativo",
+   "ok": true,
+   "ms": 77,
+   "fallas": []
+  },
+  {
+   "id": "P028",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«Yo nunca pedí ese modelo, era el de 150» → NO es revocación/no contactar",
+   "ok": true,
+   "ms": 60,
+   "fallas": []
+  },
+  {
+   "id": "P029",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«nunca dije eso» → NO es revocación/no contactar",
+   "ok": true,
+   "ms": 54,
+   "fallas": []
+  },
+  {
+   "id": "P030",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«borra lo que mandé» → NO es revocación/no contactar",
+   "ok": true,
+   "ms": 54,
+   "fallas": []
+  },
+  {
+   "id": "P031",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«quita lo de envío» → NO es revocación/no contactar",
+   "ok": true,
+   "ms": 50,
+   "fallas": []
+  },
+  {
+   "id": "P032",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«jamás pedí factura» → NO es revocación/no contactar",
+   "ok": true,
+   "ms": 52,
+   "fallas": []
+  },
+  {
+   "id": "P033",
+   "etiqueta": "real_anonimizado",
+   "categoria": "clasificador",
+   "descripcion": "«en ningún momento pedí la de 125» → NO es revocación/no contactar",
+   "ok": true,
+   "ms": 46,
+   "fallas": []
+  },
+  {
+   "id": "P034",
+   "etiqueta": "sintetico",
+   "categoria": "clasificador",
+   "descripcion": "«¿Quién le dijo eso?» → ambiguo/negativo/contradictorio",
+   "ok": true,
+   "ms": 47,
+   "fallas": []
+  },
+  {
+   "id": "P035",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Texto libre «Sí, escríbanme» → sin permiso",
+   "ok": true,
+   "ms": 1151,
+   "fallas": []
+  },
+  {
+   "id": "P036",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Texto libre «si escribanme» → sin permiso",
+   "ok": true,
+   "ms": 889,
+   "fallas": []
+  },
+  {
+   "id": "P037",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Texto libre «Sí» → sin permiso",
+   "ok": true,
+   "ms": 1415,
+   "fallas": []
+  },
+  {
+   "id": "P038",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Texto libre «dale» → sin permiso",
+   "ok": true,
+   "ms": 1088,
+   "fallas": []
+  },
+  {
+   "id": "P039",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Texto libre «claro que sí» → sin permiso",
+   "ok": true,
+   "ms": 1102,
+   "fallas": []
+  },
+  {
+   "id": "P040",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Texto libre «ok» → sin permiso",
+   "ok": true,
+   "ms": 968,
+   "fallas": []
+  },
+  {
+   "id": "P041",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Texto libre «👍» → sin permiso",
+   "ok": true,
+   "ms": 987,
+   "fallas": []
+  },
+  {
+   "id": "P042",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Texto libre «✅» → sin permiso",
+   "ok": true,
+   "ms": 873,
+   "fallas": []
+  },
+  {
+   "id": "P043",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Texto libre «Sí, escríbanme 🙏» → sin permiso",
+   "ok": true,
+   "ms": 1089,
+   "fallas": []
+  },
+  {
+   "id": "P044",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Texto libre «SI ESCRIBANME» → sin permiso",
+   "ok": true,
+   "ms": 871,
+   "fallas": []
+  },
+  {
+   "id": "P045",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Foto del botón → sin permiso",
+   "ok": true,
+   "ms": 951,
+   "fallas": []
+  },
+  {
+   "id": "P046",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Audio «sí» → sin permiso",
+   "ok": true,
+   "ms": 884,
+   "fallas": []
+  },
+  {
+   "id": "P047",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Sticker → sin permiso",
+   "ok": true,
+   "ms": 838,
+   "fallas": []
+  },
+  {
+   "id": "P048",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Mensaje reenviado con el botón → sin permiso",
+   "ok": true,
+   "ms": 897,
+   "fallas": []
+  },
+  {
+   "id": "P049",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Identificador inventado → sin permiso",
+   "ok": true,
+   "ms": 828,
+   "fallas": []
+  },
+  {
+   "id": "P050",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Referencia vencida → sin permiso",
+   "ok": true,
+   "ms": 868,
+   "fallas": []
+  },
+  {
+   "id": "P051",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Respuesta de otro cliente → sin permiso",
+   "ok": true,
+   "ms": 782,
+   "fallas": []
+  },
+  {
+   "id": "P052",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Respuesta de otra empresa → sin permiso",
+   "ok": true,
+   "ms": 911,
+   "fallas": []
+  },
+  {
+   "id": "P053",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Respuesta desde Instagram → sin permiso",
+   "ok": true,
+   "ms": 839,
+   "fallas": []
+  },
+  {
+   "id": "P054",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Respuesta de otra conversación → sin permiso",
+   "ok": true,
+   "ms": 1840,
+   "fallas": []
+  },
+  {
+   "id": "P055",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Cita a otro mensaje → sin permiso",
+   "ok": true,
+   "ms": 1163,
+   "fallas": []
+  },
+  {
+   "id": "P056",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Sin cita al mensaje original → sin permiso",
+   "ok": true,
+   "ms": 1087,
+   "fallas": []
+  },
+  {
+   "id": "P057",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Otra cuenta de WhatsApp → sin permiso",
+   "ok": true,
+   "ms": 826,
+   "fallas": []
+  },
+  {
+   "id": "P058",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Evento real con la captura apagada → sin permiso",
+   "ok": true,
+   "ms": 927,
+   "fallas": []
+  },
+  {
+   "id": "P059",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Evento de prueba en el flujo → sin permiso",
+   "ok": true,
+   "ms": 1088,
+   "fallas": []
+  },
+  {
+   "id": "P060",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Fuera de orden (antes de pedir) → sin permiso",
+   "ok": true,
+   "ms": 817,
+   "fallas": []
+  },
+  {
+   "id": "P061",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Botón «no» → se registra la negativa, ningún permiso",
+   "ok": true,
+   "ms": 931,
+   "fallas": []
+  },
+  {
+   "id": "P062",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Botón «yo_aviso» → se registra la negativa, ningún permiso",
+   "ok": true,
+   "ms": 1132,
+   "fallas": []
+  },
+  {
+   "id": "P063",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "consentimiento",
+   "descripcion": "Respuesta list_reply en vez de botón → sin permiso",
+   "ok": true,
+   "ms": 968,
+   "fallas": []
+  },
+  {
+   "id": "P064",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "Botón Sí legítimo → un permiso, un uso",
+   "ok": true,
+   "ms": 863,
+   "fallas": []
+  },
+  {
+   "id": "P065",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "boton",
+   "descripcion": "Permiso de una cotización no sirve para otra",
+   "ok": true,
+   "ms": 2249,
+   "fallas": []
+  },
+  {
+   "id": "P066",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "boton",
+   "descripcion": "Permiso simulado en el flujo real → rechazado",
+   "ok": true,
+   "ms": 862,
+   "fallas": []
+  },
+  {
+   "id": "P067",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "boton",
+   "descripcion": "El permiso por botón no entra a consentimientos_27",
+   "ok": true,
+   "ms": 916,
+   "fallas": []
+  },
+  {
+   "id": "P068",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "boton",
+   "descripcion": "Permiso vencido a los 8 días → no se usa",
+   "ok": true,
+   "ms": 817,
+   "fallas": []
+  },
+  {
+   "id": "P069",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "boton",
+   "descripcion": "Cliente escribe después del permiso → no se usa",
+   "ok": true,
+   "ms": 1106,
+   "fallas": []
+  },
+  {
+   "id": "P070",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "boton",
+   "descripcion": "Compra después del permiso → no se usa",
+   "ok": true,
+   "ms": 1484,
+   "fallas": []
+  },
+  {
+   "id": "P071",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "No se pide permiso dos veces",
+   "ok": true,
+   "ms": 886,
+   "fallas": []
+  },
+  {
+   "id": "P072",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "Fuera de la ventana de 24 h no se pide",
+   "ok": true,
+   "ms": 845,
+   "fallas": []
+  },
+  {
+   "id": "P073",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "Envío real de solicitudes no se puede pedir",
+   "ok": true,
+   "ms": 808,
+   "fallas": []
+  },
+  {
+   "id": "P074",
+   "etiqueta": "regresion_codex",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego «Descarta la idea de escribirme» → revocado",
+   "ok": true,
+   "ms": 1114,
+   "fallas": []
+  },
+  {
+   "id": "P075",
+   "etiqueta": "regresion_codex",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego «En ningún momento acepté…» → revocado",
+   "ok": true,
+   "ms": 844,
+   "fallas": []
+  },
+  {
+   "id": "P076",
+   "etiqueta": "real_anonimizado",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego «No me escriban más» → revocado",
+   "ok": true,
+   "ms": 913,
+   "fallas": []
+  },
+  {
+   "id": "P077",
+   "etiqueta": "real_anonimizado",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego «ya la compré» → suspendido",
+   "ok": true,
+   "ms": 927,
+   "fallas": []
+  },
+  {
+   "id": "P078",
+   "etiqueta": "real_anonimizado",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego «yo te aviso» → suspendido",
+   "ok": true,
+   "ms": 907,
+   "fallas": []
+  },
+  {
+   "id": "P079",
+   "etiqueta": "real_anonimizado",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego «escríbeme mañana» → suspendido",
+   "ok": true,
+   "ms": 985,
+   "fallas": []
+  },
+  {
+   "id": "P080",
+   "etiqueta": "real_anonimizado",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego «mejor por Instagram» → suspendido",
+   "ok": true,
+   "ms": 1253,
+   "fallas": []
+  },
+  {
+   "id": "P081",
+   "etiqueta": "real_anonimizado",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego «ok» → suspendido (revisión)",
+   "ok": true,
+   "ms": 922,
+   "fallas": []
+  },
+  {
+   "id": "P082",
+   "etiqueta": "real_anonimizado",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego «no tengo cuarto ahora» → suspendido",
+   "ok": true,
+   "ms": 905,
+   "fallas": []
+  },
+  {
+   "id": "P083",
+   "etiqueta": "sintetico",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego «me opongo a que me escriban» → revocado",
+   "ok": true,
+   "ms": 817,
+   "fallas": []
+  },
+  {
+   "id": "P084",
+   "etiqueta": "sintetico",
+   "categoria": "revocacion",
+   "descripcion": "Sí y luego No por botón → prevalece la negativa",
+   "ok": true,
+   "ms": 803,
+   "fallas": []
+  },
+  {
+   "id": "P085",
+   "etiqueta": "sintetico",
+   "categoria": "revocacion",
+   "descripcion": "No y luego Sí → sigue la negativa",
+   "ok": true,
+   "ms": 824,
+   "fallas": []
+  },
+  {
+   "id": "P086",
+   "etiqueta": "sintetico",
+   "categoria": "revocacion",
+   "descripcion": "Exclusión general alcanza a todas las cotizaciones del cliente",
+   "ok": true,
+   "ms": 3229,
+   "fallas": []
+  },
+  {
+   "id": "P087",
+   "etiqueta": "regresion_codex",
+   "categoria": "revocacion",
+   "descripcion": "Registro manual «consentimiento verificable» retirado",
+   "ok": true,
+   "ms": 1188,
+   "fallas": []
+  },
+  {
+   "id": "P088",
+   "etiqueta": "regresion_codex",
+   "categoria": "revocacion",
+   "descripcion": "base_valida_283 ya no devuelve excepción con texto libre",
+   "ok": true,
+   "ms": 898,
+   "fallas": []
+  },
+  {
+   "id": "P089",
+   "etiqueta": "sintetico",
+   "categoria": "duplicados",
+   "descripcion": "Mismo webhook 20 veces → 1 permiso",
+   "ok": true,
+   "ms": 1209,
+   "fallas": []
+  },
+  {
+   "id": "P090",
+   "etiqueta": "sintetico",
+   "categoria": "duplicados",
+   "descripcion": "20 pulsaciones simultáneas → 1 permiso",
+   "ok": true,
+   "ms": 2902,
+   "fallas": []
+  },
+  {
+   "id": "P091",
+   "etiqueta": "sintetico",
+   "categoria": "duplicados",
+   "descripcion": "20 usos simultáneos de un permiso → 1",
+   "ok": true,
+   "ms": 1401,
+   "fallas": []
+  },
+  {
+   "id": "P092",
+   "etiqueta": "sintetico",
+   "categoria": "duplicados",
+   "descripcion": "Revocación y uso simultáneos → nunca uso después de revocar",
+   "ok": true,
+   "ms": 2321,
+   "fallas": []
+  },
+  {
+   "id": "P093",
+   "etiqueta": "sintetico",
+   "categoria": "duplicados",
+   "descripcion": "Negativa repetida → sigue bloqueado",
+   "ok": true,
+   "ms": 1242,
+   "fallas": []
+  },
+  {
+   "id": "P094",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "proveedor",
+   "descripcion": "Evento documentado de Zernio → aceptado",
+   "ok": true,
+   "ms": 1165,
+   "fallas": []
+  },
+  {
+   "id": "P095",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "proveedor",
+   "descripcion": "test:true de Zernio → ignorado",
+   "ok": true,
+   "ms": 1113,
+   "fallas": []
+  },
+  {
+   "id": "P096",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "proveedor",
+   "descripcion": "message.sent → ignorado",
+   "ok": true,
+   "ms": 1250,
+   "fallas": []
+  },
+  {
+   "id": "P097",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "proveedor",
+   "descripcion": "Sin id de evento → ignorado",
+   "ok": true,
+   "ms": 910,
+   "fallas": []
+  },
+  {
+   "id": "P098",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "proveedor",
+   "descripcion": "buttonPayload de plantilla (no interactivo) → texto libre",
+   "ok": true,
+   "ms": 1165,
+   "fallas": []
+  },
+  {
+   "id": "P099",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "proveedor",
+   "descripcion": "forwarded → rechazado",
+   "ok": true,
+   "ms": 896,
+   "fallas": []
+  },
+  {
+   "id": "P100",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "proveedor",
+   "descripcion": "Solo BSUID, sin teléfono → rechazado",
+   "ok": true,
+   "ms": 812,
+   "fallas": []
+  },
+  {
+   "id": "P101",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "proveedor",
+   "descripcion": "Otro quotedMessageId → rechazado",
+   "ok": true,
+   "ms": 885,
+   "fallas": []
+  },
+  {
+   "id": "P102",
+   "etiqueta": "proteccion_financiera",
+   "categoria": "financiera",
+   "descripcion": "Botón Sí + uso simulado no toca facturas ni productos",
+   "ok": true,
+   "ms": 1046,
+   "fallas": []
+  },
+  {
+   "id": "P103",
+   "etiqueta": "proteccion_financiera",
+   "categoria": "financiera",
+   "descripcion": "Revocación no toca facturas",
+   "ok": true,
+   "ms": 883,
+   "fallas": []
+  },
+  {
+   "id": "P104",
+   "etiqueta": "proteccion_financiera",
+   "categoria": "financiera",
+   "descripcion": "Cierre del piloto no toca facturas",
+   "ok": true,
+   "ms": 44,
+   "fallas": []
+  },
+  {
+   "id": "P105",
+   "etiqueta": "proteccion_financiera",
+   "categoria": "financiera",
+   "descripcion": "Vencimientos no tocan facturas",
+   "ok": true,
+   "ms": 950,
+   "fallas": []
+  },
+  {
+   "id": "P106",
+   "etiqueta": "proteccion_financiera",
+   "categoria": "financiera",
+   "descripcion": "Simulador completo no toca facturas",
+   "ok": true,
+   "ms": 120,
+   "fallas": []
+  },
+  {
+   "id": "P107",
+   "etiqueta": "sintetico",
+   "categoria": "piloto",
+   "descripcion": "Cierre automático del piloto al cumplirse los días",
+   "ok": true,
+   "ms": 46,
+   "fallas": []
+  },
+  {
+   "id": "P108",
+   "etiqueta": "sintetico",
+   "categoria": "piloto",
+   "descripcion": "Piloto vigente no se cierra antes de tiempo",
+   "ok": true,
+   "ms": 36,
+   "fallas": []
+  },
+  {
+   "id": "P109",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "piloto",
+   "descripcion": "Empresa B no tiene simulación de botones",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "P110",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "piloto",
+   "descripcion": "Nada real se puede encender (CHECK)",
+   "ok": true,
+   "ms": 6,
+   "fallas": []
+  }
+ ]
+}

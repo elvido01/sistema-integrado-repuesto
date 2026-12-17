@@ -2,6 +2,10 @@
 
 **Repuestos Morla · prueba de 7 días**
 
+**Fechas de la prueba:** del **jueves 17 de diciembre de 2026 a las 3:24 p. m.** al **jueves 24 de diciembre de 2026 a las 3:24 p. m.** (hora de Santo Domingo).
+
+**Quién participa:** solo la cuenta **caja1**.
+
 ## Para qué sirve
 
 Muchos clientes preguntan el precio por WhatsApp y después vienen a comprar a la tienda.
@@ -29,6 +33,13 @@ En la pantalla de **Ventas**, debajo de los datos del cliente, sale el botón **
 ![Botón en la pantalla de ventas](evidencias/luna283ab/capturas/01-caja-boton.png)
 
 Solo lo ven los cajeros que participan en la prueba. Si usted no lo ve, no está en la prueba o la prueba está en pausa. Puede facturar normalmente.
+
+## Cuando llegue un cliente
+
+1. Atiéndalo y factúrelo **como siempre**.
+2. Antes de cobrar, pregúntele con naturalidad: **«¿Usted nos escribió por WhatsApp para preguntar el precio?»**
+3. Si dice que **sí**, búsquelo (abajo se explica cómo).
+4. Si dice que **no**, o no se acuerda, siga facturando. No hace falta hacer nada más.
 
 ## Cómo buscar la cotización
 
@@ -104,6 +115,14 @@ No insista. Pulse **«Continuar sin vincular»** (o no abra la búsqueda) y fact
 - **Esc**: cerrar el recuadro.
 - **Ctrl + 1, 2, 3…**: elegir el resultado número 1, 2, 3…
 
+## Si el servicio falla
+
+Si sale un mensaje de error, no carga o tarda mucho:
+
+- **Siga facturando normalmente.** La venta nunca depende de esto.
+- Pulse **«Continuar sin vincular»** o cierre el recuadro con **Esc**.
+- Si había una selección hecha, el sistema la guarda como pendiente y la vuelve a intentar sola; **no** facture dos veces.
+
 ## A quién avisar un problema
 
 Avise al **encargado o al dueño de la tienda**. Indique:
@@ -114,3 +133,20 @@ Avise al **encargado o al dueño de la tienda**. Indique:
 Ellos pueden revisar el vínculo, pausar la prueba o corregir una selección equivocada.
 
 Las fotos de este manual usan datos inventados.
+
+---
+
+## Guía corta para enviar por WhatsApp al cajero
+
+> **Prueba de 7 días: cotizaciones de WhatsApp en caja (caja1)**
+> Del 17/12 3:24 p. m. al 24/12 3:24 p. m.
+>
+> 1. Factura como siempre.
+> 2. Pregunta: «¿Nos escribió por WhatsApp para el precio?»
+> 3. Si dice que sí: botón **¿Cotización de WhatsApp?** → escribe el teléfono → **Enter**.
+> 4. Elige la cotización con **Vincular a esta venta**.
+> 5. Si no aparece o falla: **Continuar sin vincular** y sigue facturando.
+> 6. Si te equivocas: **Quitar** o **Cambiar**.
+> 7. Si compra solo una parte, no pasa nada: el sistema lo anota.
+>
+> Nada de esto cambia el precio, el cliente, el comprobante ni el total. Cualquier problema, avísale al encargado con la hora y el número de factura.

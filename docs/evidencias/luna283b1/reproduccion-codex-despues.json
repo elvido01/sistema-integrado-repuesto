@@ -1,0 +1,318 @@
+{
+ "etapa": "despues",
+ "instalado": {
+  "e283": true,
+  "e283b1": true
+ },
+ "escenarios": [
+  {
+   "texto": "Descarta la idea de escribirme.",
+   "consentimiento_anterior": true,
+   "momento": "antes_de_aprobar",
+   "clase": "no_contacto",
+   "pasos": {
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Descarta la idea de escribirme.",
+   "consentimiento_anterior": true,
+   "momento": "despues_de_aprobar",
+   "clase": "no_contacto",
+   "pasos": {
+    "aprobar_antes": "aceptado",
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Descarta la idea de escribirme.",
+   "consentimiento_anterior": false,
+   "momento": "antes_de_aprobar",
+   "clase": "no_contacto",
+   "pasos": {
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Descarta la idea de escribirme.",
+   "consentimiento_anterior": false,
+   "momento": "despues_de_aprobar",
+   "clase": "no_contacto",
+   "pasos": {
+    "aprobar_antes": "rechazado: No se puede aprobar: sin_consentimiento",
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Descarta la idea de escribirme.",
+   "momento": "respuesta_a_solicitud_por_boton",
+   "resultado": "texto_libre",
+   "clase": "no_contacto",
+   "solicitud": "cancelada",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "En ningún momento acepté que volvieran a contactarme.",
+   "consentimiento_anterior": true,
+   "momento": "antes_de_aprobar",
+   "clase": "revocacion",
+   "pasos": {
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "En ningún momento acepté que volvieran a contactarme.",
+   "consentimiento_anterior": true,
+   "momento": "despues_de_aprobar",
+   "clase": "revocacion",
+   "pasos": {
+    "aprobar_antes": "aceptado",
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "En ningún momento acepté que volvieran a contactarme.",
+   "consentimiento_anterior": false,
+   "momento": "antes_de_aprobar",
+   "clase": "revocacion",
+   "pasos": {
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "En ningún momento acepté que volvieran a contactarme.",
+   "consentimiento_anterior": false,
+   "momento": "despues_de_aprobar",
+   "clase": "revocacion",
+   "pasos": {
+    "aprobar_antes": "rechazado: No se puede aprobar: sin_consentimiento",
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "En ningún momento acepté que volvieran a contactarme.",
+   "momento": "respuesta_a_solicitud_por_boton",
+   "resultado": "texto_libre",
+   "clase": "revocacion",
+   "solicitud": "cancelada",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Descarten la idea de avisarme, gracias.",
+   "consentimiento_anterior": true,
+   "momento": "antes_de_aprobar",
+   "clase": "no_contacto",
+   "pasos": {
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Descarten la idea de avisarme, gracias.",
+   "consentimiento_anterior": true,
+   "momento": "despues_de_aprobar",
+   "clase": "no_contacto",
+   "pasos": {
+    "aprobar_antes": "aceptado",
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Descarten la idea de avisarme, gracias.",
+   "consentimiento_anterior": false,
+   "momento": "antes_de_aprobar",
+   "clase": "no_contacto",
+   "pasos": {
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Descarten la idea de avisarme, gracias.",
+   "consentimiento_anterior": false,
+   "momento": "despues_de_aprobar",
+   "clase": "no_contacto",
+   "pasos": {
+    "aprobar_antes": "rechazado: No se puede aprobar: sin_consentimiento",
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Descarten la idea de avisarme, gracias.",
+   "momento": "respuesta_a_solicitud_por_boton",
+   "resultado": "texto_libre",
+   "clase": "no_contacto",
+   "solicitud": "cancelada",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Nunca consentí que me volvieran a escribir.",
+   "consentimiento_anterior": true,
+   "momento": "antes_de_aprobar",
+   "clase": "revocacion",
+   "pasos": {
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Nunca consentí que me volvieran a escribir.",
+   "consentimiento_anterior": true,
+   "momento": "despues_de_aprobar",
+   "clase": "revocacion",
+   "pasos": {
+    "aprobar_antes": "aceptado",
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Nunca consentí que me volvieran a escribir.",
+   "consentimiento_anterior": false,
+   "momento": "antes_de_aprobar",
+   "clase": "revocacion",
+   "pasos": {
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Nunca consentí que me volvieran a escribir.",
+   "consentimiento_anterior": false,
+   "momento": "despues_de_aprobar",
+   "clase": "revocacion",
+   "pasos": {
+    "aprobar_antes": "rechazado: No se puede aprobar: sin_consentimiento",
+    "registrar_consentimiento": "rechazado: Retirado en la 2.8.3-B.1: un texto libre no establece consentimiento, ni registrado por un",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: excluido)",
+    "reservas": 0
+   },
+   "estado": "excluido",
+   "motivo": "pidio_no_contacto",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Nunca consentí que me volvieran a escribir.",
+   "momento": "respuesta_a_solicitud_por_boton",
+   "resultado": "texto_libre",
+   "clase": "revocacion",
+   "solicitud": "cancelada",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  }
+ ],
+ "generado": "2026-12-17T21:19:00.680Z",
+ "total": 20,
+ "correctos": 20,
+ "envios_reales": 0,
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso"
+}

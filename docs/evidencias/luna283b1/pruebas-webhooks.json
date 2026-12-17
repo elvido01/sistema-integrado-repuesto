@@ -1,0 +1,193 @@
+{
+ "etapa": "2.8.3-B.1",
+ "generado": "2026-12-17T21:12:16.223Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 20,
+ "aprobadas": 20,
+ "pruebas": [
+  {
+   "grupo": "G",
+   "id": 1,
+   "nombre": "Pulsación con la forma documentada de Zernio → aceptada",
+   "critica": null,
+   "ok": true,
+   "ms": 1072,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 2,
+   "nombre": "Firma HMAC correcta → válida",
+   "critica": null,
+   "ok": true,
+   "ms": 9,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 3,
+   "nombre": "Firma alterada / ausente / otro secreto → inválida",
+   "critica": null,
+   "ok": true,
+   "ms": 6,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 4,
+   "nombre": "Evento de prueba de Zernio («test») → ignorado",
+   "critica": null,
+   "ok": true,
+   "ms": 882,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 5,
+   "nombre": "message.sent (saliente) → ignorado",
+   "critica": null,
+   "ok": true,
+   "ms": 999,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 6,
+   "nombre": "Otra plataforma (instagram) → ignorado",
+   "critica": null,
+   "ok": true,
+   "ms": 863,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 7,
+   "nombre": "Sin id de evento → ignorado (no se puede deduplicar)",
+   "critica": null,
+   "ok": true,
+   "ms": 946,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 8,
+   "nombre": "Texto sin metadata interactiva → texto libre (sin permiso)",
+   "critica": null,
+   "ok": true,
+   "ms": 911,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 9,
+   "nombre": "Plantilla con botón (buttonPayload, no interactivo) → NO es consentimiento",
+   "critica": null,
+   "ok": true,
+   "ms": 916,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 10,
+   "nombre": "Reenviado (metadata.forwarded) → rechazado",
+   "critica": null,
+   "ok": true,
+   "ms": 854,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 11,
+   "nombre": "Solo BSUID sin teléfono → rechazado (destinatario no verificable)",
+   "critica": null,
+   "ok": true,
+   "ms": 843,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 12,
+   "nombre": "quotedMessageId de otro mensaje → rechazado",
+   "critica": null,
+   "ok": true,
+   "ms": 780,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 13,
+   "nombre": "Modo REAL con la captura apagada → rechazado «captura_real_desactivada»",
+   "critica": null,
+   "ok": true,
+   "ms": 1059,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 14,
+   "nombre": "Modo REAL: la empresa sale de la cuenta conectada, no del cuerpo",
+   "critica": null,
+   "ok": true,
+   "ms": 732,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 15,
+   "nombre": "Mismo id de evento en simulación y en real no se pisan (dedupe por modo)",
+   "critica": null,
+   "ok": true,
+   "ms": 825,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 16,
+   "nombre": "En espera (standby: otra app maneja el hilo) → se marca",
+   "critica": null,
+   "ok": true,
+   "ms": 1107,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 17,
+   "nombre": "El webhook de producción NO se modificó (captura real apagada)",
+   "critica": null,
+   "ok": true,
+   "ms": 18,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 18,
+   "nombre": "tel_rd conserva EXECUTE para los roles del webhook (incidente 16/12)",
+   "critica": null,
+   "ok": true,
+   "ms": 35,
+   "detalle": null
+  },
+  {
+   "grupo": "G",
+   "id": 19,
+   "nombre": "Reinstalar la B.1 no cambia los permisos de tel_rd (incidente 16/12)",
+   "critica": null,
+   "ok": true,
+   "ms": 96,
+   "detalle": {
+    "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+   }
+  },
+  {
+   "grupo": "G",
+   "id": 20,
+   "nombre": "Cuerpo hacia Zernio: el payload de cada botón es la referencia opaca (nunca datos personales)",
+   "critica": null,
+   "ok": true,
+   "ms": 792,
+   "detalle": null
+  }
+ ]
+}

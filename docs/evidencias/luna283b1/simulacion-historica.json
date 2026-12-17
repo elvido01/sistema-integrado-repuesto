@@ -1,0 +1,79 @@
+{
+  "generado": "2026-12-17T20:31:08.544Z",
+  "fuente": "producción en solo lectura (BEGIN READ ONLY … ROLLBACK); clasificación con las funciones reales de la 2.8.3-B.1 en PostgreSQL aislado y temporal",
+  "ms_lectura": 1880,
+  "datos_personales_en_el_archivo": "ninguno (solo conteos)",
+  "metodo": {
+    "confirmadas": "mensaje saliente enviado, normal, WhatsApp sin grupo ni chat excluido, con mensaje previo del cliente, clase cotizacion_confirmada",
+    "propuesta": "confirmada + teléfono del chat (no exige ficha de cliente, igual que el motor) + último mensaje del cliente hace menos de 24 h al cotizar + sin exclusión/revocación escrita antes + sin otra solicitud pendiente al mismo chat (vigencia 24 h)",
+    "duplicadas": "cotizaciones del mismo chat mientras otra solicitud seguiría pendiente: no se pide otra vez",
+    "compra_verificable": "vínculos reales de venta o de caja en producción",
+    "pulsaciones": "no se inventan: en producción no se envía ninguna solicitud (simulación) → 0"
+  },
+  "datos_reales_globales": {
+    "vinculos_venta": 0,
+    "vinculos_caja": 0,
+    "consentimientos_vivos": 0,
+    "aprobaciones": 0,
+    "envios_reales": 0,
+    "nota": "vínculos, consentimientos y aprobaciones REALES en producción (hoy en simulación)"
+  },
+  "ventanas": {
+    "A": {
+      "ventana": "A (fija)",
+      "desde": "2026-11-15T22:19:44.494702Z",
+      "hasta": "2026-12-15T22:19:44.494702Z",
+      "datos_reales": {
+        "cotizaciones_detectadas": 143,
+        "mensajes_de_clientes": 1106
+      },
+      "resultados_simulacion": {
+        "cotizaciones_confirmadas": 53,
+        "solicitudes_de_permiso_que_luna_habria_propuesto": 38,
+        "clientes_que_ya_habian_respondido_en_24h": 45,
+        "clientes_que_habrian_quedado_excluidos": 0,
+        "clientes_con_compra_verificable": 0,
+        "clientes_sin_identificacion": 51,
+        "oportunidades_dentro_de_la_ventana_24h": 53,
+        "oportunidades_fuera_de_la_ventana_24h": 0,
+        "solicitudes_duplicadas_evitadas": 15,
+        "pulsaciones_reales": 0,
+        "seguimientos_realmente_autorizados": 0
+      },
+      "escenarios_hipoteticos": {
+        "nota": "SIMULACIÓN MATEMÁTICA, no resultado comercial ni predicción: permisos = solicitudes propuestas × tasa de aceptación supuesta. Cada permiso autoriza UN seguimiento; no implica venta.",
+        "aceptacion_10": 4,
+        "aceptacion_25": 10,
+        "aceptacion_50": 19
+      }
+    },
+    "B": {
+      "ventana": "B (últimos 30 días)",
+      "desde": "2026-11-17T20:28:41.197Z",
+      "hasta": "2026-12-17T20:28:41.198Z",
+      "datos_reales": {
+        "cotizaciones_detectadas": 164,
+        "mensajes_de_clientes": 1304
+      },
+      "resultados_simulacion": {
+        "cotizaciones_confirmadas": 59,
+        "solicitudes_de_permiso_que_luna_habria_propuesto": 44,
+        "clientes_que_ya_habian_respondido_en_24h": 49,
+        "clientes_que_habrian_quedado_excluidos": 0,
+        "clientes_con_compra_verificable": 0,
+        "clientes_sin_identificacion": 57,
+        "oportunidades_dentro_de_la_ventana_24h": 59,
+        "oportunidades_fuera_de_la_ventana_24h": 0,
+        "solicitudes_duplicadas_evitadas": 15,
+        "pulsaciones_reales": 0,
+        "seguimientos_realmente_autorizados": 0
+      },
+      "escenarios_hipoteticos": {
+        "nota": "SIMULACIÓN MATEMÁTICA, no resultado comercial ni predicción: permisos = solicitudes propuestas × tasa de aceptación supuesta. Cada permiso autoriza UN seguimiento; no implica venta.",
+        "aceptacion_10": 4,
+        "aceptacion_25": 11,
+        "aceptacion_50": 22
+      }
+    }
+  }
+}

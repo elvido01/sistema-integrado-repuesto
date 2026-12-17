@@ -1,0 +1,146 @@
+{
+ "etapa": "2.8.3-B.1",
+ "generado": "2026-12-17T21:12:16.223Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 15,
+ "aprobadas": 15,
+ "pruebas": [
+  {
+   "grupo": "J",
+   "id": 1,
+   "nombre": "«activar el piloto con caja1» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 69,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 2,
+   "nombre": "«crear solicitudes» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 839,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 3,
+   "nombre": "«pulsar Sí / No / Yo les aviso» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 906,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 4,
+   "nombre": "«revocar por texto» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 966,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 5,
+   "nombre": "«consumir (transmisión simulada)» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 956,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 6,
+   "nombre": "«vencer» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 877,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 7,
+   "nombre": "«cerrar el piloto» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 75,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 8,
+   "nombre": "«usar el simulador completo» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 113,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 9,
+   "nombre": "«registrar negativa / revocación / observación» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 1289,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 10,
+   "nombre": "«generar el correo diario» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 316,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 11,
+   "nombre": "«consultar el estado de consentimiento» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 57,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 12,
+   "nombre": "«procesar 100 eventos» no cambia facturas, líneas, stock, clientes, devoluciones ni productos",
+   "critica": null,
+   "ok": true,
+   "ms": 11338,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 13,
+   "nombre": "Ninguna transmisión real: 0 llamadas de red en todo el banco",
+   "critica": null,
+   "ok": true,
+   "ms": 4,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 14,
+   "nombre": "La configuración de producción sigue en simulación",
+   "critica": null,
+   "ok": true,
+   "ms": 7,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 15,
+   "nombre": "Ningún intento de envío del seguimiento comercial en toda la suite",
+   "critica": null,
+   "ok": true,
+   "ms": 26,
+   "detalle": null
+  }
+ ]
+}

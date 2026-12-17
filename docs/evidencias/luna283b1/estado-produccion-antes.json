@@ -1,0 +1,138 @@
+{
+  "generado": "2026-12-17T20:32:41.937Z",
+  "metodo": "API de administración, BEGIN READ ONLY … ROLLBACK; secretos: solo nombres; destinatario: solo huella",
+  "momento": "antes",
+  "checks": {
+    "modo_simulacion": true,
+    "envio_real_autorizado_false": true,
+    "consentimiento_auto_false": true,
+    "horas_espera_18": true,
+    "secreto_LUNA_27_ENVIO_REAL_ausente": true,
+    "ninguna_empresa_fuera_de_simulacion": true,
+    "caja_solo_en_morla": true,
+    "piloto_activo": true,
+    "siete_dias": true,
+    "un_participante": true,
+    "participante_es_caja1": true,
+    "caja1_con_ventas_y_activa": true,
+    "caja2_no_participa": true,
+    "sin_piloto_en_otras_empresas": true,
+    "programador_de_cierre": true,
+    "migracion_b1": true,
+    "simulacion_botones_solo_morla": true,
+    "envio_real_solicitudes_apagado": true,
+    "captura_real_apagada": true,
+    "cero_solicitudes_reales": true,
+    "cero_consentimientos_reales_b1": true,
+    "cero_consentimientos_verificados_283": true,
+    "internas_no_ejecutables_por_usuarios": true,
+    "tel_rd_sigue_ejecutable": true,
+    "cero_envios": true,
+    "auditoria_mismo_horario": true,
+    "auditoria_mismo_destinatario": true,
+    "auditoria_genera_sin_error": true,
+    "auditoria_incluye_b1": true,
+    "agente_normal_intacto": true,
+    "sin_aprobaciones_vivas": true,
+    "sin_errores_tecnicos_de_luna_24h": true
+  },
+  "veredicto": "OK: WhatsApp en simulación, nada real encendido; caja solo en Morla con caja1; auditoría sin cambios",
+  "config_morla": {
+    "modo": "simulacion",
+    "envio_real_autorizado": false,
+    "consentimiento_auto": false,
+    "horas_espera": 18
+  },
+  "empresas_fuera_de_simulacion": 0,
+  "empresas_caja": [
+    "00000000-0000-0000-0000-000000000001"
+  ],
+  "piloto": {
+    "estado": "activo",
+    "dias": 7,
+    "inicio": "2026-12-17T19:24:42.417415+00:00",
+    "fin": "2026-12-24T19:24:42.417415+00:00",
+    "inicio_local": "2026-12-17T15:24:42.417415",
+    "fin_local": "2026-12-24T15:24:42.417415",
+    "j": {
+      "dia": 1,
+      "fin": "2026-12-24T19:24:42.417415+00:00",
+      "dias": 7,
+      "estado": "activo",
+      "existe": true,
+      "inicio": "2026-12-17T19:24:42.417415+00:00",
+      "vigente": true,
+      "participantes": 1,
+      "dias_restantes": 7,
+      "estado_guardado": "activo"
+    }
+  },
+  "pilotos_fuera_de_morla": 0,
+  "participantes": [
+    {
+      "nombre": "caja1",
+      "usuario": "6ddee59f…",
+      "id_interno": "fa9b6201…",
+      "cuenta_activa": true,
+      "incorporado_en": "2026-12-17T19:24:42.417415+00:00",
+      "ventas_ver_editar": true
+    }
+  ],
+  "caja2_participa": 0,
+  "actividad_caja": {
+    "busquedas": 0,
+    "selecciones": 0,
+    "primera_busqueda": null,
+    "primera_seleccion": null
+  },
+  "vinculos": {
+    "vinculadas": 0,
+    "primera_vinculada": null,
+    "fallos": 0
+  },
+  "programador_cierre": false,
+  "migracion_b1": false,
+  "migracion_activacion": true,
+  "banderas_b1": null,
+  "solicitudes_reales": 0,
+  "consentimientos_reales_b1": 0,
+  "consentimientos_b1_no_prueba": 0,
+  "internas_ejecutables": [],
+  "b1_por_anon": [],
+  "tel_rd_ejecutable": true,
+  "consentimientos_27": 0,
+  "consentimientos_verificados_283": 0,
+  "intentos_por_estado": {},
+  "mensajes_de_seguimiento_en_chats": 0,
+  "programadores": {
+    "luna-27-enviar": {
+      "activo": true,
+      "cmd_md5": "e9ef66ab5c3c7c4d8cfc405a8accd0b8",
+      "horario": "*/5 13-22 * * *"
+    },
+    "luna-27-evaluar": {
+      "activo": true,
+      "cmd_md5": "bbfcba94694c51cc29c0ce3349b3f547",
+      "horario": "*/15 12-23 * * *"
+    },
+    "luna-277-detectar": {
+      "activo": true,
+      "cmd_md5": "cc8c3d6482913f377b0e6d03449169e1",
+      "horario": "*/5 * * * *"
+    },
+    "luna-morla-auditoria-diaria": {
+      "activo": true,
+      "cmd_md5": "8efb8b096f45068a17306404f3aa4d4f",
+      "horario": "59 11 * * *"
+    }
+  },
+  "modo_agente_normal": "luna",
+  "aprobaciones_vivas": 0,
+  "errores_tecnicos_24h": 0,
+  "destinatario_sin_cambios": true,
+  "auditoria_diaria_en_solo_lectura": {
+    "largo": 2284,
+    "con_error": false,
+    "con_b1": false
+  }
+}

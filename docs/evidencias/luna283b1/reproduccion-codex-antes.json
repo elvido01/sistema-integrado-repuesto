@@ -1,0 +1,278 @@
+{
+ "etapa": "antes",
+ "instalado": {
+  "e283": true,
+  "e283b1": false
+ },
+ "escenarios": [
+  {
+   "texto": "Descarta la idea de escribirme.",
+   "consentimiento_anterior": true,
+   "momento": "antes_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "Descarta la idea de escribirme.",
+   "consentimiento_anterior": true,
+   "momento": "despues_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "aprobar_antes": "aceptado",
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "Descarta la idea de escribirme.",
+   "consentimiento_anterior": false,
+   "momento": "antes_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "Descarta la idea de escribirme.",
+   "consentimiento_anterior": false,
+   "momento": "despues_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "aprobar_antes": "rechazado: No se puede aprobar: sin_consentimiento",
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "En ningún momento acepté que volvieran a contactarme.",
+   "consentimiento_anterior": true,
+   "momento": "antes_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "En ningún momento acepté que volvieran a contactarme.",
+   "consentimiento_anterior": true,
+   "momento": "despues_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "aprobar_antes": "aceptado",
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "En ningún momento acepté que volvieran a contactarme.",
+   "consentimiento_anterior": false,
+   "momento": "antes_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "En ningún momento acepté que volvieran a contactarme.",
+   "consentimiento_anterior": false,
+   "momento": "despues_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "aprobar_antes": "rechazado: No se puede aprobar: sin_consentimiento",
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "Descarten la idea de avisarme, gracias.",
+   "consentimiento_anterior": true,
+   "momento": "antes_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "Descarten la idea de avisarme, gracias.",
+   "consentimiento_anterior": true,
+   "momento": "despues_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "aprobar_antes": "aceptado",
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "Descarten la idea de avisarme, gracias.",
+   "consentimiento_anterior": false,
+   "momento": "antes_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "Descarten la idea de avisarme, gracias.",
+   "consentimiento_anterior": false,
+   "momento": "despues_de_aprobar",
+   "clase": "explicito",
+   "pasos": {
+    "aprobar_antes": "rechazado: No se puede aprobar: sin_consentimiento",
+    "registrar_consentimiento": "aceptado",
+    "aprobar_despues": "aceptado",
+    "reservas": 1
+   },
+   "estado": "enviado",
+   "motivo": "apto",
+   "consentimientos_positivos_validos": 1,
+   "llamadas_proveedor_falso": 1,
+   "correcto": false
+  },
+  {
+   "texto": "Nunca consentí que me volvieran a escribir.",
+   "consentimiento_anterior": true,
+   "momento": "antes_de_aprobar",
+   "clase": "ambiguo",
+   "pasos": {
+    "registrar_consentimiento": "rechazado: La respuesta no es un permiso inequívoco (ambiguo): no se registra",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: descartado)",
+    "reservas": 0
+   },
+   "estado": "descartado",
+   "motivo": "negociando",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Nunca consentí que me volvieran a escribir.",
+   "consentimiento_anterior": true,
+   "momento": "despues_de_aprobar",
+   "clase": "ambiguo",
+   "pasos": {
+    "aprobar_antes": "aceptado",
+    "registrar_consentimiento": "rechazado: La respuesta no es un permiso inequívoco (ambiguo): no se registra",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: descartado)",
+    "reservas": 0
+   },
+   "estado": "descartado",
+   "motivo": "negociando",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Nunca consentí que me volvieran a escribir.",
+   "consentimiento_anterior": false,
+   "momento": "antes_de_aprobar",
+   "clase": "ambiguo",
+   "pasos": {
+    "registrar_consentimiento": "rechazado: La respuesta no es un permiso inequívoco (ambiguo): no se registra",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: descartado)",
+    "reservas": 0
+   },
+   "estado": "descartado",
+   "motivo": "negociando",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "texto": "Nunca consentí que me volvieran a escribir.",
+   "consentimiento_anterior": false,
+   "momento": "despues_de_aprobar",
+   "clase": "ambiguo",
+   "pasos": {
+    "aprobar_antes": "rechazado: No se puede aprobar: sin_consentimiento",
+    "registrar_consentimiento": "rechazado: La respuesta no es un permiso inequívoco (ambiguo): no se registra",
+    "aprobar_despues": "rechazado: Solo se aprueba lo que está pendiente (estado actual: descartado)",
+    "reservas": 0
+   },
+   "estado": "descartado",
+   "motivo": "negociando",
+   "consentimientos_positivos_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  }
+ ],
+ "generado": "2026-12-17T20:00:06.818Z",
+ "total": 16,
+ "correctos": 4,
+ "envios_reales": 0,
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso"
+}

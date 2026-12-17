@@ -1,0 +1,285 @@
+{
+ "etapa": "2.8.3-B.1",
+ "generado": "2026-12-17T21:12:16.223Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 30,
+ "aprobadas": 30,
+ "pruebas": [
+  {
+   "grupo": "B",
+   "id": 1,
+   "nombre": "Botón positivo legítimo → permiso vigente para UN seguimiento de esa cotización",
+   "critica": 1,
+   "ok": true,
+   "ms": 1183,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 2,
+   "nombre": "Botón negativo legítimo → rechazado, sin permiso",
+   "critica": 2,
+   "ok": true,
+   "ms": 1166,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 3,
+   "nombre": "«Yo les aviso» → la iniciativa queda en el cliente; sin permiso",
+   "critica": 3,
+   "ok": true,
+   "ms": 1004,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 4,
+   "nombre": "Pulsación doble (dos eventos distintos, misma opción) → un solo permiso",
+   "critica": 4,
+   "ok": true,
+   "ms": 1188,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 5,
+   "nombre": "Repetición del webhook (mismo id de evento) → se procesa una vez",
+   "critica": 5,
+   "ok": true,
+   "ms": 1512,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 6,
+   "nombre": "Botón vencido (después de la vigencia de la solicitud) → rechazado",
+   "critica": 6,
+   "ok": true,
+   "ms": 1150,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 7,
+   "nombre": "Solicitud inexistente (referencia que nunca se emitió) → rechazado",
+   "critica": 7,
+   "ok": true,
+   "ms": 1250,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 8,
+   "nombre": "Identificador incorrecto (un carácter cambiado) → rechazado",
+   "critica": 8,
+   "ok": true,
+   "ms": 1266,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 9,
+   "nombre": "Texto libre idéntico al botón positivo «Sí, escríbanme» → NO crea permiso",
+   "critica": 14,
+   "ok": true,
+   "ms": 1396,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 10,
+   "nombre": "Texto libre idéntico al botón negativo «No, gracias» → no crea permiso; no revoca otra cosa",
+   "critica": 15,
+   "ok": true,
+   "ms": 1282,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 11,
+   "nombre": "Captura de pantalla del botón (imagen) → no es consentimiento",
+   "critica": 16,
+   "ok": true,
+   "ms": 1347,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 12,
+   "nombre": "Audio con respuesta afirmativa («🎤 sí, escríbanme») → no es consentimiento",
+   "critica": 17,
+   "ok": true,
+   "ms": 1613,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 13,
+   "nombre": "Emoji afirmativo 👍 → no es consentimiento",
+   "critica": 18,
+   "ok": true,
+   "ms": 1434,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 14,
+   "nombre": "Permiso consumido una vez → el segundo uso se rechaza",
+   "critica": 30,
+   "ok": true,
+   "ms": 1591,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 15,
+   "nombre": "Permiso SIMULADO usado en un flujo real → rechazado (0 llamadas)",
+   "critica": 31,
+   "ok": true,
+   "ms": 1226,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 16,
+   "nombre": "Administrador «registra consentimiento» sin evento del proveedor → retirado",
+   "critica": 32,
+   "ok": true,
+   "ms": 1392,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 17,
+   "nombre": "Solicitud fuera de la ventana de 24 h → no se pide permiso",
+   "critica": 33,
+   "ok": true,
+   "ms": 1434,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 18,
+   "nombre": "Sí y luego «mañana» (restricción temporal) → permiso suspendido",
+   "critica": 34,
+   "ok": true,
+   "ms": 2061,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 19,
+   "nombre": "Sí y luego «por Instagram mejor» (restricción de canal) → suspendido",
+   "critica": 35,
+   "ok": true,
+   "ms": 3494,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 20,
+   "nombre": "Tres botones con títulos ≤ 20 y referencias ≤ 256, distintas y opacas",
+   "critica": null,
+   "ok": true,
+   "ms": 1884,
+   "detalle": [
+    "Sí, escríbanme",
+    "No, gracias",
+    "Yo les aviso"
+   ]
+  },
+  {
+   "grupo": "B",
+   "id": 21,
+   "nombre": "La referencia NO contiene teléfono, empresa ni oportunidad; solo su hash se guarda",
+   "critica": null,
+   "ok": true,
+   "ms": 1551,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 22,
+   "nombre": "Cuerpo de envío para Zernio (buttons/postback/payload) válido; >3 botones o título largo se rechazan",
+   "critica": null,
+   "ok": true,
+   "ms": 1913,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 23,
+   "nombre": "Sí después de No en la misma solicitud → prevalece la negativa",
+   "critica": null,
+   "ok": true,
+   "ms": 2427,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 24,
+   "nombre": "No después de Sí (solicitud vigente) → prevalece la negativa",
+   "critica": null,
+   "ok": true,
+   "ms": 1424,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 25,
+   "nombre": "Yo les aviso después de Sí → suspende el seguimiento",
+   "critica": null,
+   "ok": true,
+   "ms": 2618,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 26,
+   "nombre": "Sin respuesta → no hay consentimiento y la solicitud vence",
+   "critica": null,
+   "ok": true,
+   "ms": 1301,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 27,
+   "nombre": "No se pide permiso dos veces para la misma cotización",
+   "critica": null,
+   "ok": true,
+   "ms": 1860,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 28,
+   "nombre": "Modo real de solicitud → «Envío real de solicitudes de permiso DESACTIVADO»",
+   "critica": null,
+   "ok": true,
+   "ms": 1509,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 29,
+   "nombre": "Ningún botón es enviado al proveedor real (0 llamadas de red)",
+   "critica": null,
+   "ok": true,
+   "ms": 4878,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 30,
+   "nombre": "Pulsar Sí no reactiva la cotización en el flujo comercial (sigue igual)",
+   "critica": null,
+   "ok": true,
+   "ms": 2463,
+   "detalle": null
+  }
+ ]
+}

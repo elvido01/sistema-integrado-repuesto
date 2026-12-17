@@ -11,6 +11,7 @@ import React, { useContext, useState } from 'react'
 import { supabase } from '@/lib/customSupabaseClient'
 import { PanelContext } from '@/contexts/panelCore'
 import { LunaPilotoCaja } from '@/components/whatsapp/LunaPilotoCaja'
+import { LunaConsentimientoB1 } from '@/components/whatsapp/LunaConsentimientoB1'
 
 const MODOS = {
   desactivado: 'Desactivado',
@@ -202,6 +203,7 @@ export function LunaSeguimiento() {
 
       {datos && !cfg && <p className="text-amber-700">Esta empresa todavía no tiene configuración de seguimiento.</p>}
       <LunaPilotoCaja />
+      <LunaConsentimientoB1 />
       {cfg && <details className="rounded-lg border p-2">
         <summary className="cursor-pointer text-xs font-semibold">Configuración</summary>
         <div className="flex flex-wrap gap-3 items-end mt-2">
@@ -355,14 +357,15 @@ export function LunaSeguimiento() {
                 <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => accion(o, 'derivar')}>Derivar a vendedor</button>
                 <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => { const n = window.prompt('Nota (opcional):'); if (n !== null) respuestaAccion(o, 'resuelto', { nota: n || undefined }) }}>Marcar como resuelto</button>
                 <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => accion(o, 'comprado')}>Marcar como comprado</button>
-              </> : <span className="text-slate-600">Ya cerrada ({o.estado}): solo se puede revisar, excluir o registrar un consentimiento con evidencia.</span>}
+              </> : <span className="text-slate-600">Ya cerrada ({o.estado}): solo se puede revisar, anotar, registrar una negativa o revocación, o excluir.</span>}
               <button type="button" disabled={ocupado || !o.telefono} className="rounded border border-red-300 px-2 py-0.5 text-red-700" onClick={() => {
                 if (window.confirm('¿Registrar exclusión de este número?')) accion(o, 'excluir', { motivo: 'Exclusión registrada tras la respuesta del cliente' })
               }}>Registrar exclusión</button>
-              <button type="button" disabled={ocupado || !o.solicitud_permiso || !o.respuesta_posterior?.ultimo_msg} className="rounded border px-2 py-0.5 disabled:opacity-40"
-                title={!o.solicitud_permiso ? 'No hay una solicitud de permiso identificable en el chat' : 'Solo si el cliente respondió que sí a la solicitud de permiso (se verifica en la base)'}
-                onClick={() => { const n = window.prompt('Revisó el chat: ¿qué respondió exactamente el cliente a la solicitud de permiso?'); if (n) respuestaAccion(o, 'consentimiento_verificable', { solicitud: o.solicitud_permiso, respuesta: o.respuesta_posterior.ultimo_msg, nota: n }) }}>
-                Registrar consentimiento verificable</button>
+              {/* 2.8.3-B.1: una persona ya NO convierte un texto en permiso; solo registra lo que ve. */}
+              <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => { const n = window.prompt('Observación:'); if (n) respuestaAccion(o, 'observacion', { nota: n }) }}>Observación</button>
+              <button type="button" disabled={ocupado} className="rounded border border-red-300 px-2 py-0.5 text-red-700" onClick={() => { const n = window.prompt('¿Qué dijo el cliente? (negativa a esta cotización)'); if (n) respuestaAccion(o, 'negativa', { nota: n }) }}>Registrar negativa</button>
+              <button type="button" disabled={ocupado} className="rounded border border-red-300 px-2 py-0.5 text-red-700" onClick={() => { const n = window.prompt('¿Qué dijo el cliente? (revoca todo contacto de seguimiento)'); if (n) respuestaAccion(o, 'revocacion', { nota: n }) }}>Registrar revocación</button>
+              <button type="button" disabled={ocupado} className="rounded border px-2 py-0.5" onClick={() => respuestaAccion(o, 'reevaluar')}>Pedir nueva evaluación</button>
             </div>}
             {ABIERTOS.includes(o.estado) ? <>
               <div className="flex flex-wrap gap-2">

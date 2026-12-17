@@ -1,0 +1,308 @@
+{
+ "etapa": "2.8.3-B.1",
+ "generado": "2026-12-17T21:12:16.223Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 33,
+ "aprobadas": 33,
+ "pruebas": [
+  {
+   "grupo": "D",
+   "id": 1,
+   "nombre": "Alcance: un uso, esa oportunidad, ese canal; lo que NO autoriza queda escrito",
+   "critica": null,
+   "ok": true,
+   "ms": 1555,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 2,
+   "nombre": "Vigencia de 7 días desde la pulsación",
+   "critica": null,
+   "ok": true,
+   "ms": 1512,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 3,
+   "nombre": "Usar el permiso para OTRA oportunidad → rechazado",
+   "critica": null,
+   "ok": true,
+   "ms": 3409,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 4,
+   "nombre": "Permiso vencido → no se usa y queda «vencido»",
+   "critica": null,
+   "ok": true,
+   "ms": 1372,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 5,
+   "nombre": "El programador vence permisos y solicitudes",
+   "critica": null,
+   "ok": true,
+   "ms": 3108,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 6,
+   "nombre": "El permiso por botón NUNCA entra en consentimientos_27 (el flujo real no lo ve)",
+   "critica": null,
+   "ok": true,
+   "ms": 940,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 7,
+   "nombre": "Respuesta del cliente DESPUÉS del permiso → no se usa (regla 2.8.3-B)",
+   "critica": null,
+   "ok": true,
+   "ms": 1216,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 8,
+   "nombre": "Compra confirmada después del permiso → seguimiento cerrado",
+   "critica": 20,
+   "ok": true,
+   "ms": 885,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 9,
+   "nombre": "No se propone pedir permiso cuando: sin_cotizacion_valida",
+   "critica": null,
+   "ok": true,
+   "ms": 872,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 10,
+   "nombre": "No se propone pedir permiso cuando: oportunidad_cerrada",
+   "critica": null,
+   "ok": true,
+   "ms": 927,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 11,
+   "nombre": "No se propone pedir permiso cuando: ya_compro",
+   "critica": null,
+   "ok": true,
+   "ms": 880,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 12,
+   "nombre": "No se propone pedir permiso cuando: rechazo_del_cliente",
+   "critica": null,
+   "ok": true,
+   "ms": 936,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 13,
+   "nombre": "No se propone pedir permiso cuando: no_contactar",
+   "critica": null,
+   "ok": true,
+   "ms": 818,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 14,
+   "nombre": "No se propone pedir permiso cuando: revocacion",
+   "critica": null,
+   "ok": true,
+   "ms": 863,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 15,
+   "nombre": "No se propone pedir permiso cuando: restriccion_canal",
+   "critica": null,
+   "ok": true,
+   "ms": 1000,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 16,
+   "nombre": "No se propone pedir permiso cuando: funcion_no_autorizada",
+   "critica": null,
+   "ok": true,
+   "ms": 965,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 17,
+   "nombre": "Permiso vigente aplicable → no se vuelve a pedir",
+   "critica": null,
+   "ok": true,
+   "ms": 920,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 18,
+   "nombre": "No se pide permiso repetidamente: con una solicitud pendiente al cliente, su otra cotización espera",
+   "critica": null,
+   "ok": true,
+   "ms": 3775,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 19,
+   "nombre": "Solicitud pendiente → no se pide otra",
+   "critica": null,
+   "ok": true,
+   "ms": 930,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 20,
+   "nombre": "Cliente pulsa No y luego pide OTRO producto: el permiso anterior no se reutiliza",
+   "critica": null,
+   "ok": true,
+   "ms": 6122,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 21,
+   "nombre": "Un permiso de una cotización no sirve para otra del mismo cliente",
+   "critica": null,
+   "ok": true,
+   "ms": 4346,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 22,
+   "nombre": "Separación: simulados ≠ reales ≠ pruebas del simulador (contadores separados)",
+   "critica": null,
+   "ok": true,
+   "ms": 1403,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 23,
+   "nombre": "Cambiar el modo de Luna NO convierte permisos simulados en reales",
+   "critica": null,
+   "ok": true,
+   "ms": 837,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 24,
+   "nombre": "No se puede encender el envío real de solicitudes (CHECK de la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 25,
+   "nombre": "No se puede encender la captura real (CHECK de la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 26,
+   "nombre": "El texto de la solicitud y su versión quedan en la evidencia",
+   "critica": null,
+   "ok": true,
+   "ms": 879,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 27,
+   "nombre": "Un permiso no extiende la ventana de WhatsApp (la propuesta sigue exigiendo 24 h)",
+   "critica": null,
+   "ok": true,
+   "ms": 2123,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 28,
+   "nombre": "Consumir registra fecha; queda «consumido» (no vuelve a vigente)",
+   "critica": null,
+   "ok": true,
+   "ms": 811,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 29,
+   "nombre": "Reinicio de la base tras registrar el permiso: sigue igual (persistente)",
+   "critica": 26,
+   "ok": true,
+   "ms": 7296,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 30,
+   "nombre": "Solicitud con producto identificado en el alcance",
+   "critica": null,
+   "ok": true,
+   "ms": 1563,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 31,
+   "nombre": "El administrador ve cuántas cotizaciones abiertas propondría (sin enviar nada)",
+   "critica": null,
+   "ok": true,
+   "ms": 2317,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 41,
+   "nombre": "Una negativa COMERCIAL vieja (revocaciones_28 clase negativo) no bloquea pedir permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 894,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 42,
+   "nombre": "Preferencia de canal: manda la MÁS RECIENTE (suspendido y luego permitido → no bloquea)",
+   "critica": null,
+   "ok": true,
+   "ms": 789,
+   "detalle": null
+  }
+ ]
+}

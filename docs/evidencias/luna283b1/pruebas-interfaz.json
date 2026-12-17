@@ -1,0 +1,126 @@
+{
+ "etapa": "2.8.3-B.1",
+ "generado": "2026-12-17T21:20:45.534Z",
+ "herramienta": "Chrome sin pantalla por protocolo DevTools + Vite (componentes reales, Supabase falso, datos ficticios)",
+ "nota": "Playwright no está instalado en el proyecto; se usó el equivalente disponible. Sin red, sin usuarios ni sesiones reales.",
+ "total": 15,
+ "aprobadas": 15,
+ "excepciones_js": [],
+ "resultados": [
+  {
+   "id": "I01",
+   "nombre": "Aviso permanente «SIMULACIÓN — No se enviarán mensajes a clientes.»",
+   "ok": true,
+   "ms": 1519,
+   "detalle": {
+    "captura": "capturas/10-consentimiento-escritorio.png"
+   }
+  },
+  {
+   "id": "I02",
+   "nombre": "Banderas: envío real de solicitudes y captura real DESACTIVADOS; seguimientos reales DESACTIVADOS",
+   "ok": true,
+   "ms": 1080,
+   "detalle": null
+  },
+  {
+   "id": "I03",
+   "nombre": "No existe ningún botón para activar envíos reales, forzar o ignorar el consentimiento",
+   "ok": true,
+   "ms": 864,
+   "detalle": null
+  },
+  {
+   "id": "I04",
+   "nombre": "Contadores con su nombre (propuestas, simuladas, reales, positivos, negativos, revocados, duplicados…)",
+   "ok": true,
+   "ms": 820,
+   "detalle": null
+  },
+  {
+   "id": "I05",
+   "nombre": "Vista previa de WhatsApp con el texto y los tres botones",
+   "ok": true,
+   "ms": 1118,
+   "detalle": {
+    "captura": "capturas/11-vista-whatsapp-botones.png"
+   }
+  },
+  {
+   "id": "I06",
+   "nombre": "Pulsar «Sí, escríbanme» (simulado) → Aceptado",
+   "ok": true,
+   "ms": 855,
+   "detalle": null
+  },
+  {
+   "id": "I07",
+   "nombre": "Webhook duplicado → «Duplicado (ya procesado)»",
+   "ok": true,
+   "ms": 935,
+   "detalle": null
+  },
+  {
+   "id": "I08",
+   "nombre": "Respuesta libre «Sí, escríbanme» → «Texto libre: no crea permiso»",
+   "ok": true,
+   "ms": 1210,
+   "detalle": {
+    "captura": "capturas/12-texto-libre-no-es-permiso.png"
+   }
+  },
+  {
+   "id": "I09",
+   "nombre": "Fuera de orden y otra conversación → rechazados con motivo en palabras",
+   "ok": true,
+   "ms": 903,
+   "detalle": null
+  },
+  {
+   "id": "I10",
+   "nombre": "Pulsar No y luego Sí → prevalece la negativa",
+   "ok": true,
+   "ms": 986,
+   "detalle": null
+  },
+  {
+   "id": "I11",
+   "nombre": "Revocación, compra e «Intentar seguimiento» se muestran en palabras",
+   "ok": true,
+   "ms": 873,
+   "detalle": null
+  },
+  {
+   "id": "I12",
+   "nombre": "«Limpiar simulación» vuelve al inicio",
+   "ok": true,
+   "ms": 814,
+   "detalle": null
+  },
+  {
+   "id": "I13",
+   "nombre": "Móvil (390 px): sin desbordes horizontales y botones visibles",
+   "ok": true,
+   "ms": 1059,
+   "detalle": {
+    "captura": "capturas/13-consentimiento-movil.png"
+   }
+  },
+  {
+   "id": "I14",
+   "nombre": "Registro manual: ya no existe «Registrar consentimiento verificable»; sí observación, negativa, revocación y reevaluar",
+   "ok": true,
+   "ms": 1703,
+   "detalle": {
+    "captura": "capturas/14-registro-manual.png"
+   }
+  },
+  {
+   "id": "I15",
+   "nombre": "La pantalla solo habla con la base (luna283b1_*): ninguna llamada a Zernio ni a la red",
+   "ok": true,
+   "ms": 1423,
+   "detalle": null
+  }
+ ]
+}

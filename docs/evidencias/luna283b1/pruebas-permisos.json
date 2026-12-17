@@ -1,0 +1,470 @@
+{
+ "etapa": "2.8.3-B.1",
+ "generado": "2026-12-17T21:12:16.223Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 51,
+ "aprobadas": 51,
+ "pruebas": [
+  {
+   "grupo": "C",
+   "id": 1,
+   "nombre": "Respuesta de otro cliente (otro teléfono) → rechazada",
+   "critica": 9,
+   "ok": true,
+   "ms": 1751,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 2,
+   "nombre": "Respuesta atribuida a otra empresa → rechazada",
+   "critica": 10,
+   "ok": true,
+   "ms": 2072,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 3,
+   "nombre": "Respuesta desde otro canal → rechazada",
+   "critica": 11,
+   "ok": true,
+   "ms": 1363,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 4,
+   "nombre": "Respuesta desde otra conversación → rechazada",
+   "critica": 12,
+   "ok": true,
+   "ms": 1564,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 5,
+   "nombre": "Respuesta que cita OTRO mensaje (otra cotización) → rechazada",
+   "critica": 13,
+   "ok": true,
+   "ms": 958,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 6,
+   "nombre": "Sin referencia al mensaje original → rechazada",
+   "critica": null,
+   "ok": true,
+   "ms": 1604,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 7,
+   "nombre": "Cambio de cuenta de WhatsApp → rechazada",
+   "critica": 29,
+   "ok": true,
+   "ms": 1196,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 8,
+   "nombre": "Cambio de teléfono (mismos últimos dígitos) → rechazada",
+   "critica": 28,
+   "ok": true,
+   "ms": 1535,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 9,
+   "nombre": "Mensaje reenviado → rechazado",
+   "critica": null,
+   "ok": true,
+   "ms": 1003,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 10,
+   "nombre": "Respuesta anterior a la solicitud (fuera de orden) → rechazada",
+   "critica": 25,
+   "ok": true,
+   "ms": 1676,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 11,
+   "nombre": "Evento en modo real → captura real desactivada",
+   "critica": null,
+   "ok": true,
+   "ms": 970,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 12,
+   "nombre": "Evento de prueba sobre una solicitud del flujo → rechazado",
+   "critica": null,
+   "ok": true,
+   "ms": 1016,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 13,
+   "nombre": "Sin teléfono (solo BSUID) → rechazada",
+   "critica": null,
+   "ok": true,
+   "ms": 1507,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 14,
+   "nombre": "Mismo teléfono con formato «+1 809 555 0100» → aceptado (normalizado)",
+   "critica": null,
+   "ok": true,
+   "ms": 882,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 15,
+   "nombre": "Referencia de otra solicitud del MISMO cliente en otra cotización → sirve SOLO para la suya",
+   "critica": null,
+   "ok": true,
+   "ms": 4455,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 16,
+   "nombre": "Referencia válida + todo correcto → acepta y guarda evidencia completa",
+   "critica": null,
+   "ok": true,
+   "ms": 1349,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 17,
+   "nombre": "Referencia vacía → no se acepta",
+   "critica": null,
+   "ok": true,
+   "ms": 1228,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 18,
+   "nombre": "Referencia solo prefijo → no se acepta",
+   "critica": null,
+   "ok": true,
+   "ms": 1221,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 19,
+   "nombre": "Referencia en mayúsculas → no se acepta",
+   "critica": null,
+   "ok": true,
+   "ms": 2797,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 20,
+   "nombre": "Referencia con espacios → no se acepta",
+   "critica": null,
+   "ok": true,
+   "ms": 1652,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 21,
+   "nombre": "Referencia truncada → no se acepta",
+   "critica": null,
+   "ok": true,
+   "ms": 1464,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 22,
+   "nombre": "Referencia con sufijo → no se acepta",
+   "critica": null,
+   "ok": true,
+   "ms": 2697,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 23,
+   "nombre": "Evento sin id del proveedor → error explícito (no se procesa en silencio)",
+   "critica": null,
+   "ok": true,
+   "ms": 1231,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 24,
+   "nombre": "Evento sin modo válido → error explícito",
+   "critica": null,
+   "ok": true,
+   "ms": 1398,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 25,
+   "nombre": "interactive_type distinto de button_reply (list_reply) → se trata como texto",
+   "critica": null,
+   "ok": true,
+   "ms": 1803,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 26,
+   "nombre": "Solicitud cancelada por una revocación → el botón ya no sirve",
+   "critica": null,
+   "ok": true,
+   "ms": 1553,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 27,
+   "nombre": "Destinatario en la lista de no contactar → el Sí no crea permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 1498,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 28,
+   "nombre": "Restricción de canal registrada → el Sí no crea permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 1595,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 29,
+   "nombre": "Oportunidad cerrada (descartada) antes de pulsar → el Sí no crea permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 1834,
+   "detalle": null
+  },
+  {
+   "grupo": "C",
+   "id": 30,
+   "nombre": "Cambio de empresa del chat: otra empresa con la MISMA referencia → rechazada",
+   "critica": 27,
+   "ok": true,
+   "ms": 1459,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 43,
+   "nombre": "Una revocación hecha en el SIMULADOR no bloquea clientes reales y «Limpiar» la borra",
+   "critica": null,
+   "ok": true,
+   "ms": 115,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 1,
+   "nombre": "La empresa B no tiene la simulación de botones",
+   "critica": null,
+   "ok": true,
+   "ms": 84,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 2,
+   "nombre": "Crear solicitud de A con la oportunidad de B → rechazado",
+   "critica": null,
+   "ok": true,
+   "ms": 106,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 3,
+   "nombre": "El administrador de B no ve el estado de A",
+   "critica": null,
+   "ok": true,
+   "ms": 981,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 4,
+   "nombre": "El administrador de B no puede usar solicitudes de prueba de A",
+   "critica": null,
+   "ok": true,
+   "ms": 26,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 5,
+   "nombre": "El simulador no toca solicitudes REALES (no de prueba)",
+   "critica": null,
+   "ok": true,
+   "ms": 769,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 6,
+   "nombre": "Un vendedor (no administrador) no usa el simulador",
+   "critica": null,
+   "ok": true,
+   "ms": 9,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 7,
+   "nombre": "Un vendedor no ve el estado de consentimiento",
+   "critica": null,
+   "ok": true,
+   "ms": 8,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 8,
+   "nombre": "authenticated NO ejecuta luna_privada.b1_procesar_evento(jsonb)",
+   "critica": null,
+   "ok": true,
+   "ms": 6,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 9,
+   "nombre": "authenticated NO ejecuta luna_privada.b1_crear_solicitud(jsonb)",
+   "critica": null,
+   "ok": true,
+   "ms": 7,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 10,
+   "nombre": "authenticated NO ejecuta luna_privada.b1_consumir(uuid, uuid, text)",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 11,
+   "nombre": "authenticated NO ejecuta luna_privada.b1_vencer()",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 12,
+   "nombre": "authenticated NO ejecuta luna_privada.cierre_piloto_283()",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 13,
+   "nombre": "anon NO ejecuta luna283b1_estado ni luna283b1_simulador",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 14,
+   "nombre": "Un permiso de A no se usa en una oportunidad de B",
+   "critica": null,
+   "ok": true,
+   "ms": 1332,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 15,
+   "nombre": "La referencia de A presentada como evento de B → otra_empresa",
+   "critica": null,
+   "ok": true,
+   "ms": 899,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 16,
+   "nombre": "El participante de B no busca en A ni el piloto de A le sirve",
+   "critica": null,
+   "ok": true,
+   "ms": 49,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 17,
+   "nombre": "La simulación de botones solo está encendida en A (Morla)",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 18,
+   "nombre": "Limpiar el simulador de A no borra datos de B ni datos que no son de prueba",
+   "critica": null,
+   "ok": true,
+   "ms": 808,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 19,
+   "nombre": "Nada de la B.1 se puede leer directo desde la API (tablas privadas)",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "H",
+   "id": 20,
+   "nombre": "El administrador de B no crea solicitudes de prueba (su empresa no tiene la simulación)",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  }
+ ]
+}

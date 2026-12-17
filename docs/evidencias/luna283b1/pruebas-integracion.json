@@ -1,0 +1,242 @@
+{
+ "etapa": "2.8.3-B.1",
+ "generado": "2026-12-17T21:12:16.223Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 234,
+ "aprobadas": 234,
+ "fallidas": 0,
+ "grupos": {
+  "A": {
+   "total": 20,
+   "aprobadas": 20
+  },
+  "B": {
+   "total": 30,
+   "aprobadas": 30
+  },
+  "C": {
+   "total": 30,
+   "aprobadas": 30
+  },
+  "D": {
+   "total": 33,
+   "aprobadas": 33
+  },
+  "E": {
+   "total": 40,
+   "aprobadas": 40
+  },
+  "H": {
+   "total": 21,
+   "aprobadas": 21
+  },
+  "F": {
+   "total": 25,
+   "aprobadas": 25
+  },
+  "G": {
+   "total": 20,
+   "aprobadas": 20
+  },
+  "J": {
+   "total": 15,
+   "aprobadas": 15
+  }
+ },
+ "criticas_35": [
+  {
+   "n": 1,
+   "ok": true,
+   "prueba": "B1"
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "prueba": "B2"
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "prueba": "B3"
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "prueba": "B4"
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "prueba": "B5"
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "prueba": "B6"
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "prueba": "B7"
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "prueba": "B8"
+  },
+  {
+   "n": 9,
+   "ok": true,
+   "prueba": "C1"
+  },
+  {
+   "n": 10,
+   "ok": true,
+   "prueba": "C2"
+  },
+  {
+   "n": 11,
+   "ok": true,
+   "prueba": "C3"
+  },
+  {
+   "n": 12,
+   "ok": true,
+   "prueba": "C4"
+  },
+  {
+   "n": 13,
+   "ok": true,
+   "prueba": "C5"
+  },
+  {
+   "n": 14,
+   "ok": true,
+   "prueba": "B9"
+  },
+  {
+   "n": 15,
+   "ok": true,
+   "prueba": "B10"
+  },
+  {
+   "n": 16,
+   "ok": true,
+   "prueba": "B11"
+  },
+  {
+   "n": 17,
+   "ok": true,
+   "prueba": "B12"
+  },
+  {
+   "n": 18,
+   "ok": true,
+   "prueba": "B13"
+  },
+  {
+   "n": 19,
+   "ok": true,
+   "prueba": "E15"
+  },
+  {
+   "n": 20,
+   "ok": true,
+   "prueba": "D8"
+  },
+  {
+   "n": 21,
+   "ok": true,
+   "prueba": "F8"
+  },
+  {
+   "n": 22,
+   "ok": true,
+   "prueba": "F9"
+  },
+  {
+   "n": 23,
+   "ok": true,
+   "prueba": "F10"
+  },
+  {
+   "n": 24,
+   "ok": true,
+   "prueba": "F7"
+  },
+  {
+   "n": 25,
+   "ok": true,
+   "prueba": "C10"
+  },
+  {
+   "n": 26,
+   "ok": true,
+   "prueba": "D29"
+  },
+  {
+   "n": 27,
+   "ok": true,
+   "prueba": "C30"
+  },
+  {
+   "n": 28,
+   "ok": true,
+   "prueba": "C8"
+  },
+  {
+   "n": 29,
+   "ok": true,
+   "prueba": "C7"
+  },
+  {
+   "n": 30,
+   "ok": true,
+   "prueba": "B14"
+  },
+  {
+   "n": 31,
+   "ok": true,
+   "prueba": "B15"
+  },
+  {
+   "n": 32,
+   "ok": true,
+   "prueba": "B16"
+  },
+  {
+   "n": 33,
+   "ok": true,
+   "prueba": "B17"
+  },
+  {
+   "n": 34,
+   "ok": true,
+   "prueba": "B18"
+  },
+  {
+   "n": 35,
+   "ok": true,
+   "prueba": "B19"
+  }
+ ],
+ "conteo": {
+  "operaciones": 759,
+  "rechazo_correcto": 215,
+  "duplicados_evitados": 354,
+  "consentimientos_creados": 269,
+  "consentimientos_revocados": 1,
+  "consentimientos_consumidos": 105,
+  "reservas": 219,
+  "cancelaciones": 114,
+  "transmisiones": 105,
+  "llamadas_proveedor_falso": 105,
+  "error_tecnico": 0,
+  "peticion_fallida": 0,
+  "envio_real": 0
+ },
+ "errores_conexion_reinicio": 2,
+ "duracion_s": 811
+}

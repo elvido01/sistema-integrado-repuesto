@@ -540,19 +540,10 @@
     "src/components/ventas/VincularWhatsAppCaja.jsx": "a67565f92067b25c",
     "src/lib/lunaCaja.js": "29ba3d9bfae1f396",
     "sql/zernio_cuentas_youtube.sql": "8d2c48d7f8d232b9",
-    "src/components/whatsapp/LunaPilotoCaja.jsx": "5f93b4716407867a"
+    "src/components/whatsapp/LunaPilotoCaja.jsx": "5f93b4716407867a",
+    "sql/luna_piloto_283_caja1_activar.sql": "5d6e54ef5b9e8408"
   },
   "historial": [
-    {
-      "fecha": "2026-11-24",
-      "nota": "code-review high colegio cuentas bancarias: 9 hallazgos. Arreglados: solo cuentas DOP (form y selector de la Caja), bloqueo por advisory lock en el limite, plan desde suscripciones, solo direccion edita, texto 'creala en Configuracion del Colegio', Actualizar recarga la pestaña, spinner sin tenant. Pre-existente sin tocar: el RPC de cobro no mira activo.",
-      "archivos": [
-        "sql/colegio_cuentas_bancarias.sql",
-        "src/components/bancos/CuentaBancariaSelect.jsx",
-        "src/components/colegio/CuentasBancariasColegio.jsx",
-        "src/pages/colegio/CajaColegioPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-24",
       "nota": "code-review high impresion tickets: 7 hallazgos. Arreglados: aire proporcional (+4%) contra 2da pagina, espera al load del iframe (tope 15s) para no perder el logo, print neutralizado dentro del iframe (sin doble impresion), regex anclada a @page, errores de medida no impiden imprimir, cierre por printHtmlSmart (agente), escape de textos de usuario en el cierre (XSS pre-existente). Probado en Chrome: 100x73mm, 1 pagina, 1 impresion.",
@@ -1046,6 +1037,13 @@
         "src/components/whatsapp/LunaPilotoCaja.jsx",
         "src/lib/lunaCaja.js",
         "src/pages/VentasPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-17",
+      "nota": "code-review high: 10 hallazgos (revocación manual duradera, No no borra revocación, No tardío prevalece, negativa sobre reservada, clasificador estricto, exclusiones comerciales viejas, negativa escrita cancela solicitud, rastro del simulador; adaptador y suites documentados) corregidos con pruebas; suite B.1 234/234",
+      "archivos": [
+        "sql/luna_piloto_283_caja1_activar.sql"
       ]
     }
   ]

@@ -16,7 +16,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { iniciarBanco, A, ADMIN_A, T, H, iso } from '../luna27/banco.mjs';
 
 process.env.LUNA283_COMPAT = '0';
-const b = await iniciarBanco();
+// La 2.8.3-B.1 se revierte ANTES (sql/luna_consentimiento_283b1_revertir.sql): aquí se ensaya la 2.8.3 sola.
+const b = await iniciarBanco({ sin283b1: true });
 const pasos = [];
 const paso = async (nombre, fn) => {
   const t0 = Date.now();

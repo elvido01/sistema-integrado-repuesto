@@ -1,0 +1,371 @@
+{
+ "etapa": "2.8.3-B.1",
+ "generado": "2026-12-17T21:12:16.223Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 40,
+ "aprobadas": 40,
+ "pruebas": [
+  {
+   "grupo": "E",
+   "id": 1,
+   "nombre": "Codex «Descarta la idea de escribirme.» → nunca permiso (clase no_contacto/revocacion)",
+   "critica": null,
+   "ok": true,
+   "ms": 13,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 2,
+   "nombre": "Codex «En ningún momento acepté que volvieran a contactarme.» → nunca permiso (clase no_contacto/revocacion)",
+   "critica": null,
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 3,
+   "nombre": "Variación nueva «Descarte la idea de contactarme» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 4,
+   "nombre": "Variación nueva «Saca eso de avisarme» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 6,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 5,
+   "nombre": "Variación nueva «Bórrame de la lista» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 48,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 6,
+   "nombre": "Variación nueva «Elimina mi número» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 19,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 7,
+   "nombre": "Variación nueva «No acepto que me escriban» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 11,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 8,
+   "nombre": "Variación nueva «No autorizo que me contacten» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 6,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 9,
+   "nombre": "Variación nueva «Nunca consentí que me escribieran» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 4,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 10,
+   "nombre": "Variación nueva «En ningún caso autoricé que me llamen» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 7,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 11,
+   "nombre": "Variación nueva «Jamás les pedí que me escribieran» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 12,
+   "nombre": "Variación nueva «Yo nunca acepté eso de que me escriban» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 13,
+   "nombre": "Variación nueva «Quita la idea de mandarme mensajes» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 7,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 14,
+   "nombre": "Variación nueva «En ningún momento les di permiso» → no_contacto o revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 9,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 15,
+   "nombre": "Sí y luego «No me escriban más» → revocación inmediata",
+   "critica": 19,
+   "ok": true,
+   "ms": 772,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 16,
+   "nombre": "Sí y luego «Ya compré» → suspendido por compra reportada",
+   "critica": null,
+   "ok": true,
+   "ms": 989,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 17,
+   "nombre": "Sí y luego «Yo te aviso» (texto) → suspendido",
+   "critica": null,
+   "ok": true,
+   "ms": 833,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 18,
+   "nombre": "No y luego «Ok» → no se reactiva nada",
+   "critica": null,
+   "ok": true,
+   "ms": 909,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 19,
+   "nombre": "Revocación por texto ANTES de pulsar Sí → el Sí ya no sirve",
+   "critica": null,
+   "ok": true,
+   "ms": 886,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 20,
+   "nombre": "Exclusión general → mantiene el bloqueo en TODAS las oportunidades del cliente",
+   "critica": null,
+   "ok": true,
+   "ms": 3060,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 21,
+   "nombre": "Un botón Sí antiguo no reactiva una exclusión posterior",
+   "critica": null,
+   "ok": true,
+   "ms": 915,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 22,
+   "nombre": "Respuesta ambigua después del Sí → suspendido para revisión",
+   "critica": null,
+   "ok": true,
+   "ms": 883,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 23,
+   "nombre": "Registro manual: «negativa» cierra la oportunidad y revoca, sin crear permisos",
+   "critica": null,
+   "ok": true,
+   "ms": 882,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 24,
+   "nombre": "Registro manual: «revocación» revoca TODO lo del teléfono",
+   "critica": null,
+   "ok": true,
+   "ms": 2932,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 25,
+   "nombre": "Registro manual: «observación» y «reevaluar» no crean permisos",
+   "critica": null,
+   "ok": true,
+   "ms": 1968,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 26,
+   "nombre": "«No me llames, escríbeme» sigue siendo permiso de escribir (no regresión)",
+   "critica": null,
+   "ok": true,
+   "ms": 67,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 27,
+   "nombre": "«No te olvides de avisarme» no es negativa (no regresión)",
+   "critica": null,
+   "ok": true,
+   "ms": 72,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 28,
+   "nombre": "«Ya compré, no me escribas» → no_contacto (gana la más restrictiva)",
+   "critica": null,
+   "ok": true,
+   "ms": 42,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 29,
+   "nombre": "Revocación escrita sin permiso previo deja rastro: un Sí posterior en otra cotización tampoco crea permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 3719,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 30,
+   "nombre": "«No me interesa que me escriban» y «no quiero que me escriban» → nunca permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 164,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 31,
+   "nombre": "«Registrar revocación» manual: lista de no contactar, cierra TODAS las cotizaciones del teléfono y bloquea pedir permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 4615,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 32,
+   "nombre": "Sí → revocación escrita → botón No: la revocación NO se borra y sigue bloqueando",
+   "critica": null,
+   "ok": true,
+   "ms": 950,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 33,
+   "nombre": "Sí y luego No pasadas las 24 h de la solicitud → prevalece la negativa",
+   "critica": null,
+   "ok": true,
+   "ms": 986,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 34,
+   "nombre": "Negativa manual sobre una cotización RESERVADA: se cierra y se cancela la reserva; con envío en curso se rechaza",
+   "critica": null,
+   "ok": true,
+   "ms": 1943,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 35,
+   "nombre": "Falso positivo evitado: «Yo nunca pedí ese modelo, era el de 150» NO es revocación ni no contactar",
+   "critica": null,
+   "ok": true,
+   "ms": 143,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 36,
+   "nombre": "Falso positivo evitado: «nunca dije eso» NO es revocación ni no contactar",
+   "critica": null,
+   "ok": true,
+   "ms": 122,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 37,
+   "nombre": "Falso positivo evitado: «borra lo que mandé» NO es revocación ni no contactar",
+   "critica": null,
+   "ok": true,
+   "ms": 117,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 38,
+   "nombre": "Falso positivo evitado: «quita lo de envío» NO es revocación ni no contactar",
+   "critica": null,
+   "ok": true,
+   "ms": 119,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 39,
+   "nombre": "Falso positivo evitado: «jamás pedí factura» NO es revocación ni no contactar",
+   "critica": null,
+   "ok": true,
+   "ms": 117,
+   "detalle": null
+  },
+  {
+   "grupo": "E",
+   "id": 40,
+   "nombre": "«ya lo compré en otro sitio» con la solicitud abierta → la solicitud se cancela; un Sí posterior no crea permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 1002,
+   "detalle": null
+  }
+ ]
+}

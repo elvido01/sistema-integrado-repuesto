@@ -1,0 +1,243 @@
+{
+ "etapa": "2.8.3-B.1",
+ "generado": "2026-12-17T21:12:16.223Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 25,
+ "aprobadas": 25,
+ "pruebas": [
+  {
+   "grupo": "F",
+   "id": 1,
+   "nombre": "100 pulsaciones simultáneas del MISMO botón (eventos distintos) → 1 permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 9643,
+   "detalle": {
+    "aceptados": 1,
+    "duplicados": 99
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 2,
+   "nombre": "100 entregas del MISMO webhook → 1 procesado, 99 repeticiones contadas",
+   "critica": null,
+   "ok": true,
+   "ms": 5531,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 3,
+   "nombre": "100 Sí y No concurrentes en la misma solicitud → nunca queda un Sí después de un No",
+   "critica": null,
+   "ok": true,
+   "ms": 5157,
+   "detalle": {
+    "final": "rechazado"
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 4,
+   "nombre": "100 solicitudes sobre la MISMA oportunidad → 1",
+   "critica": null,
+   "ok": true,
+   "ms": 4373,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 5,
+   "nombre": "100 oportunidades de clientes distintos → 100 permisos independientes",
+   "critica": null,
+   "ok": true,
+   "ms": 77502,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 6,
+   "nombre": "100 reservas con UN solo permiso → 1 transmisión al proveedor falso",
+   "critica": null,
+   "ok": true,
+   "ms": 4984,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 7,
+   "nombre": "Revocación y transmisión concurrentes → o se revoca antes o se transmitió una vez; nunca después",
+   "critica": 24,
+   "ok": true,
+   "ms": 1344,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 8,
+   "nombre": "Revocación ANTES de reservar → 0 transmisiones",
+   "critica": 21,
+   "ok": true,
+   "ms": 1054,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 9,
+   "nombre": "Revocación DESPUÉS de reservar (antes del último control) → no se transmite",
+   "critica": 22,
+   "ok": true,
+   "ms": 1312,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 10,
+   "nombre": "Revocación durante la preparación → el último control la ve",
+   "critica": 23,
+   "ok": true,
+   "ms": 977,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 11,
+   "nombre": "Compra y autorización concurrentes → si hay compra, no se usa",
+   "critica": null,
+   "ok": true,
+   "ms": 1229,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 12,
+   "nombre": "Dos administradores registrando decisiones a la vez → coherente, sin permisos nuevos",
+   "critica": null,
+   "ok": true,
+   "ms": 928,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 13,
+   "nombre": "Caída de la base en medio: el evento se reintenta y se procesa una sola vez",
+   "critica": null,
+   "ok": true,
+   "ms": 9599,
+   "detalle": {
+    "errores_de_conexion_contados": 2
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 14,
+   "nombre": "Pérdida de conexión antes de confirmar: nada queda a medias; el reintento procesa",
+   "critica": null,
+   "ok": true,
+   "ms": 932,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 15,
+   "nombre": "Timeout: el proveedor reintenta con el mismo id → duplicado, no otro permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 1024,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 16,
+   "nombre": "Eventos fuera de orden: un No viejo que llega después de un Sí nuevo → prevalece la negativa",
+   "critica": null,
+   "ok": true,
+   "ms": 876,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 17,
+   "nombre": "Negativa repetida conserva el bloqueo",
+   "critica": null,
+   "ok": true,
+   "ms": 895,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 18,
+   "nombre": "Una oportunidad cerrada no se reactiva por un botón",
+   "critica": null,
+   "ok": true,
+   "ms": 828,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 19,
+   "nombre": "Varias cotizaciones del mismo cliente: cada permiso queda en la suya",
+   "critica": null,
+   "ok": true,
+   "ms": 2836,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 20,
+   "nombre": "Cambio de conversación del cliente: el botón viejo no sirve en el chat nuevo",
+   "critica": null,
+   "ok": true,
+   "ms": 861,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 21,
+   "nombre": "100 ciclos crear→pulsar→consumir en paralelo: 100 transmisiones, 0 duplicadas",
+   "critica": null,
+   "ok": true,
+   "ms": 72168,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 22,
+   "nombre": "Simulador: 2 administradores pulsan el mismo botón de prueba → 1 permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 353,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 23,
+   "nombre": "Webhook duplicado desde el simulador (mismo evento_id) → «duplicado»",
+   "critica": null,
+   "ok": true,
+   "ms": 131,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 24,
+   "nombre": "Los errores técnicos NO se cuentan como rechazos: el motor lanza error explícito con un evento roto",
+   "critica": null,
+   "ok": true,
+   "ms": 4,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 25,
+   "nombre": "Revocación y aprobación concurrentes: nunca queda vigente tras la revocación",
+   "critica": null,
+   "ok": true,
+   "ms": 843,
+   "detalle": null
+  }
+ ]
+}

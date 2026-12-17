@@ -1,0 +1,25 @@
+{
+ "etapa": "2.8.3-B.1",
+ "consultado": "2026-12-17",
+ "metodo": "Lectura de la documentación oficial. Ninguna llamada a la API de Zernio con credenciales; ningún mensaje enviado.",
+ "fuentes": [
+  { "nombre": "Zernio OpenAPI", "url": "https://zernio.com/openapi.json", "version": "1.20261216.194558" },
+  { "nombre": "Zernio documentación", "url": "https://docs.zernio.com" },
+  { "nombre": "Meta: interactive reply buttons", "url": "https://developers.facebook.com/docs/whatsapp/cloud-api/messages/interactive-reply-buttons-messages" },
+  { "nombre": "Meta: webhook interactive", "url": "https://developers.facebook.com/docs/whatsapp/cloud-api/webhooks/reference/messages/interactive" },
+  { "nombre": "Meta: pricing / ventana de atención", "url": "https://developers.facebook.com/docs/whatsapp/pricing" }
+ ],
+ "respuestas": {
+  "1_botones_por_la_integracion_existente": { "respuesta": "sí (documentado)", "detalle": "POST /v1/inbox/conversations/{conversationId}/messages, campo buttons (máx. 3, type postback, title ≤ 20). «On WhatsApp … Buttons always render as interactive reply buttons». Es el mismo endpoint de bandeja que ya usa la integración." },
+  "2_id_personalizado_por_boton": { "respuesta": "sí", "detalle": "«payload becomes the button reply ID delivered on the message.received webhook when the user taps». Meta: id ≤ 256 caracteres." },
+  "3_devuelve_el_id_original": { "respuesta": "sí", "detalle": "metadata.interactiveType = button_reply; metadata.interactiveId = «the id you supplied when the message was sent». Meta: interactive.button_reply.id/title." },
+  "4_referencia_al_mensaje_original": { "respuesta": "sí", "detalle": "metadata.quotedMessageId (= context.id de WhatsApp, «forwarded verbatim»; puede no ser igual al id guardado) y metadata.quotedMessage {messageId, platformMessageId} cuando el mensaje está guardado (solo WhatsApp hoy). Meta: context.id = mensaje que contiene el botón." },
+  "5_cuenta_conversacion_canal_destinatario": { "respuesta": "sí, con matices", "detalle": "account.id/accountId, conversation.id, message.platform, message.sender.phoneNumber (E.164) — anulable durante el despliegue del BSUID (abril 2026+); sin teléfono el motor rechaza." },
+  "6_conserva_contenido_estructurado": { "respuesta": "sí", "detalle": "metadata en el webhook; id de evento estable (X-Zernio-Event-Id, igual en reintentos y reenvíos) = clave de duplicados; firma HMAC-SHA256 en X-Zernio-Signature si la suscripción tiene secreto (zernio-webhook ya la verifica)." },
+  "7_limites_por_cuenta_o_plan": { "respuesta": "parcial", "detalle": "3 botones; ~10 mensajes/minuto por destinatario (error 131056); Direct Send (fuera de ventana) solo si la cuenta es elegible y solo utilidad. El plan/cuenta de Morla NO se consultó (no verificable sin llamar a la cuenta)." },
+  "8_dentro_de_la_ventana": { "respuesta": "sí, y solo dentro", "detalle": "«All interactive messages are session messages: they can only be sent inside the 24-hour customer service window». Meta: fuera de la ventana solo plantillas." },
+  "9_cargos_adicionales": { "respuesta": "Meta: por mensaje entregado; Zernio: no documentado por botón", "detalle": "Meta cobra por mensaje entregado según categoría; mensajes de servicio: 1,000 gratis al mes por número desde el 01/10/2026 y después tarifa. No se verificó la factura de Zernio para mensajes con botones." },
+  "10_impacto_en_la_integracion_actual_de_luna": { "respuesta": "ninguno hoy", "detalle": "zernio-webhook no se modificó y la captura real está apagada. Para la 2.8.3-C: interceptar la pulsación ANTES de despertar al agente (si no, Luna vería «Sí, escríbanme» como texto y respondería), resolver el id de la conversación de MotoFlow y guardar el id del mensaje que devuelva el envío." }
+ },
+ "conclusion": "Compatibilidad DOCUMENTADA por Zernio y Meta; no probada con WhatsApp real (prohibido en esta etapa). Motor y simulador desarrollados; integración real pendiente de la 2.8.3-C; transmisión y captura reales desactivadas por CHECK en la base."
+}

@@ -1,0 +1,205 @@
+{
+ "etapa": "2.8.3-B.1",
+ "generado": "2026-12-17T21:12:16.223Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 20,
+ "aprobadas": 20,
+ "pruebas": [
+  {
+   "grupo": "A",
+   "id": 1,
+   "nombre": "El archivo de activación incorpora SOLO a caja1 y activa 7 días",
+   "critica": null,
+   "ok": true,
+   "ms": 123,
+   "detalle": {
+    "dia": 1,
+    "dias_restantes": 7
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 2,
+   "nombre": "Idempotente: correrlo otra vez no duplica, no reinicia ni extiende",
+   "critica": null,
+   "ok": true,
+   "ms": 106,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 3,
+   "nombre": "caja2 NO participa y no puede buscar",
+   "critica": null,
+   "ok": true,
+   "ms": 103,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 4,
+   "nombre": "caja1 sí puede buscar (sin crear ventas)",
+   "critica": null,
+   "ok": true,
+   "ms": 167,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 5,
+   "nombre": "Dos cuentas «caja1» en la empresa → identidad ambigua: no se activa nada",
+   "critica": null,
+   "ok": true,
+   "ms": 329,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 6,
+   "nombre": "caja1 sin ventas Ver y Editar → no se activa y NO se le da el permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 473,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 7,
+   "nombre": "caja1 desactivada en Auth → no se activa",
+   "critica": null,
+   "ok": true,
+   "ms": 373,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 8,
+   "nombre": "Un participante no autorizado ya incorporado → no se activa",
+   "critica": null,
+   "ok": true,
+   "ms": 119,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 9,
+   "nombre": "Bandera encendida en otra empresa → no se activa",
+   "critica": null,
+   "ok": true,
+   "ms": 112,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 10,
+   "nombre": "WhatsApp fuera de simulación → no se activa",
+   "critica": null,
+   "ok": true,
+   "ms": 167,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 11,
+   "nombre": "Piloto sin configurar → no se activa",
+   "critica": null,
+   "ok": true,
+   "ms": 34,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 12,
+   "nombre": "Siete días: día y días restantes correctos (America/Santo_Domingo)",
+   "critica": null,
+   "ok": true,
+   "ms": 87,
+   "detalle": {
+    "dia": 4,
+    "fin": "2026-12-23T11:00:00-04:00",
+    "dias": 7,
+    "estado": "activo",
+    "existe": true,
+    "inicio": "2026-12-16T11:00:00-04:00",
+    "vigente": true,
+    "participantes": 1,
+    "dias_restantes": 4,
+    "estado_guardado": "activo"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 13,
+   "nombre": "Programador de cierre: antes del fin no cierra; al cumplirse cierra y deja historial",
+   "critica": null,
+   "ok": true,
+   "ms": 93,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 14,
+   "nombre": "Cierre idempotente: la segunda corrida no hace nada",
+   "critica": null,
+   "ok": true,
+   "ms": 156,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 15,
+   "nombre": "Tras el cierre caja1 ya no busca (sin autorización posterior)",
+   "critica": null,
+   "ok": true,
+   "ms": 149,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 16,
+   "nombre": "Pausa inmediata: caja1 no busca; al reanudar vuelve",
+   "critica": null,
+   "ok": true,
+   "ms": 198,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 17,
+   "nombre": "Piloto pausado que llega al fin → el programador lo finaliza",
+   "critica": null,
+   "ok": true,
+   "ms": 97,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 18,
+   "nombre": "Correo diario: día N de 7, días restantes, «sin uso» ≠ fallo, recuperadas por seguimiento real = 0",
+   "critica": null,
+   "ok": true,
+   "ms": 372,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 19,
+   "nombre": "El programador queda registrado cada hora (desde Supabase)",
+   "critica": null,
+   "ok": true,
+   "ms": 10,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 20,
+   "nombre": "Ninguna otra empresa tiene piloto ni participantes tras activar",
+   "critica": null,
+   "ok": true,
+   "ms": 62,
+   "detalle": null
+  }
+ ]
+}

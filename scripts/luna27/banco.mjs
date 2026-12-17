@@ -122,7 +122,7 @@ insert into crm_ia_config values ('${A}','luna'), ('${B}','luna');
 insert into zernio_cuentas values ('cuenta-a','${A}','whatsapp',true), ('cuenta-b','${B}','whatsapp',true);
 `;
 
-export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false } = {}) {
+export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false, sin283b1 = false } = {}) {
   const root = resolve('node_modules/bench/pg27');
   const dir = mkdtempSync(root + '/test-');
   const port = 49000 + Math.floor(Math.random() * 10000);
@@ -164,6 +164,9 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   // 2.8.3-A/B encima de la 2.8.2.1 (si el archivo existe), igual que en producción.
   const m283 = !m2821 || sin283 || !existsSync('sql/luna_seguimiento_283.sql') ? null
     : readFileSync('sql/luna_seguimiento_283.sql', 'utf8');
+  // 2.8.3-B.1 encima de la 2.8.3 (si el archivo existe), igual que en producción.
+  const m283b1 = !m283 || sin283b1 || !existsSync('sql/luna_consentimiento_283b1.sql') ? null
+    : readFileSync('sql/luna_consentimiento_283b1.sql', 'utf8');
   // Suites ANTERIORES con la 2.8.3 instalada: el piloto de caja queda activo
   // en la empresa A y todo usuario de A con ventas (y los administradores de
   // prueba) participa. Andamiaje SOLO del banco (fuera de las funciones de
@@ -176,6 +179,9 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
     if (m2812) await q(m2812);
     if (m2821) await q(m2821);
     if (m283) await q(m283);
+    if (m283b1) await q(m283b1);
+    // El permiso de tel_rd que producción tiene desde el 16/12 (sql/luna_tel_rd_permiso.sql).
+    if (existsSync('sql/luna_tel_rd_permiso.sql')) await q(readFileSync('sql/luna_tel_rd_permiso.sql', 'utf8'));
     // El reloj de la base pasa a ser el de la prueba.
     await q(`create or replace function luna_privada.ahora() returns timestamptz language sql volatile
              set search_path = '' as $$ select ahora from public.t_reloj $$`);
@@ -205,7 +211,7 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   await q('insert into t_reloj values ($1)', [iso(T)]);
 
   const banco = {
-    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, con283: !!m283, erroresPool,
+    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, con283: !!m283, con283b1: !!m283b1, erroresPool,
     /** Reinicio real de PostgreSQL (prueba de caída temporal de la base). */
     reiniciar: () => run('pg_ctl', '-m', 'fast', '-w', 'restart'),
     async cerrar() {
@@ -233,6 +239,11 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
       if (m2821) await q('truncate luna_privada.suspensiones_2821, luna_privada.preferencias_canal_2821');
       if (m283) {
         await q('truncate luna_privada.piloto_caja_283, luna_privada.piloto_participantes_283, luna_privada.piloto_historial_283');
+        if (m283b1) {
+          await q('truncate luna_privada.b1_consentimientos, luna_privada.b1_botones, luna_privada.b1_eventos, luna_privada.b1_solicitudes');
+          await q(`delete from luna_privada.consentimiento_b1 where empresa <> '${A}'`);
+          await q(`update luna_privada.consentimiento_b1 set simulacion = true where empresa = '${A}'`);
+        }
         if (banco.compat283) {
           await q(`insert into luna_privada.piloto_caja_283(empresa, estado, dias, inicio, fin) values
                    ('${A}', 'activo', 60, $1::timestamptz - interval '30 days', $1::timestamptz + interval '30 days')`, [iso(T)]);

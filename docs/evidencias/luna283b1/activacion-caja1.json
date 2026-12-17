@@ -1,0 +1,47 @@
+{
+  "generado": "2026-12-17T21:27:36.668Z",
+  "fuente": "producción, solo lectura",
+  "migracion": "sql/luna_piloto_283_caja1_activar.sql",
+  "registrada": true,
+  "autorizacion": "Autorización expresa del propietario (encargo 2.8.3-B.1, §2 y §5): caja1 como único participante, 7 días",
+  "identidad": "una sola cuenta con nombre «caja1» en Repuestos Morla, activa, con ventas Ver y Editar (verificado por la migración antes de activar)",
+  "inicio_utc": "2026-12-17T19:24:42.417415+00:00",
+  "inicio_local": "2026-12-17T15:24:42.417415",
+  "fin_utc": "2026-12-24T19:24:42.417415+00:00",
+  "fin_local": "2026-12-24T15:24:42.417415",
+  "zona": "America/Santo_Domingo",
+  "participante": {
+    "nombre": "caja1",
+    "usuario": "6ddee59f…",
+    "id_interno": "fa9b6201…",
+    "cuenta_activa": true,
+    "incorporado_en": "2026-12-17T19:24:42.417415+00:00",
+    "ventas_ver_editar": true
+  },
+  "estado_anterior": "configurado",
+  "estado_posterior": "activo",
+  "historial": [
+    {
+      "datos": {
+        "origen": "migracion",
+        "estado_antes": "configurado"
+      },
+      "accion": "agregar",
+      "creado": "2026-12-17T19:24:42.417415+00:00",
+      "motivo": "Autorización expresa del propietario (encargo 2.8.3-B.1): caja1"
+    },
+    {
+      "datos": {
+        "dias": 7,
+        "origen": "migracion",
+        "fin_local": "2026-12-24 15:24:42",
+        "estado_antes": "configurado",
+        "inicio_local": "2026-12-17 15:24:42",
+        "estado_despues": "activo"
+      },
+      "accion": "activar",
+      "creado": "2026-12-17T19:24:42.417415+00:00",
+      "motivo": "Autorización expresa del propietario: piloto de 7 días con caja1"
+    }
+  ]
+}
