@@ -17,6 +17,9 @@
 //                                       → enlace de TikTok (cuenta Business) para los DM
 //   { accion: 'conectar_youtube', profileId? }  (16/12/2026)
 //                                       → enlace de Google para el canal (publicar Shorts públicos)
+//   { accion: 'quitar', zernio_account_id }  (16/12/2026)
+//                                       → desconecta de Zernio una cuenta SIN LIGAR
+//                                         (conectada por error); las ligadas no se tocan
 //   { accion: 'vincular', zernio_account_id, tenant_id }
 //                                       → liga la cuenta a la empresa
 //                                         (zernio_cuentas) y la añade al webhook
@@ -57,6 +60,7 @@ Deno.serve(async (req: Request) => {
     if (body.accion === 'conectar_tiktok') return json(await conectarTiktok(admin, body));
     if (body.accion === 'conectar_youtube') return json(await conectarYoutube(admin, body));
     if (body.accion === 'vincular') return json(await vincular(admin, body));
+    if (body.accion === 'quitar') return json(await quitar(admin, body));
     if (body.accion === 'sincronizar_webhook') return json(await sincronizarWebhook(admin));
     return json({ ok: false, error: 'accion desconocida' }, 400);
   } catch (e) {
@@ -182,6 +186,21 @@ async function sincronizarWebhook(admin: any) {
   const r = await zernio('/webhooks/settings', { method: 'PUT', body: { webhookId: String(wh._id || wh.id), accountIds: ids } });
   if (!r.ok) return { ok: false, error: `Zernio ${r.status}: ${JSON.stringify(r.body).slice(0, 200)}` };
   return { ok: true, webhook_cuentas: ids.length };
+}
+
+// Una cuenta ligada a una empresa NUNCA se quita desde aquí: se le borraría el
+// canal a esa empresa. Solo las que quedaron sin ligar (conectadas por error).
+async function quitar(admin: any, body: any) {
+  const id = String(body.zernio_account_id || '');
+  if (!id) return { ok: false, error: 'Falta zernio_account_id' };
+  const { data: ligada, error: el } = await admin.from('zernio_cuentas').select('tenant_id').eq('zernio_account_id', id).maybeSingle();
+  if (el) return { ok: false, error: `zernio_cuentas: ${el.message}` };
+  if (ligada) return { ok: false, error: 'Esa cuenta está ligada a una empresa: no se quita desde aquí.' };
+  const { lista } = await cuentasZernio();
+  if (!lista.some((c: any) => c.id === id)) return { ok: false, error: 'Esa cuenta no está en Zernio' };
+  const r = await zernio(`/accounts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  if (!r.ok) return { ok: false, error: `Zernio ${r.status}: ${JSON.stringify(r.body).slice(0, 300)}` };
+  return { ok: true };
 }
 
 async function vincular(admin: any, body: any) {

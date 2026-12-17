@@ -66,6 +66,17 @@ function RedesZernio({ tenantId }) {
     } catch (e) { toast({ variant: 'destructive', title: 'No se pudo ligar', description: e.message, duration: 10000 }); }
     setTrabajando('');
   };
+  const quitar = async (c) => {
+    if (!window.confirm(`¿Quitar de Zernio la cuenta ${RED_NOMBRE[c.platform] || c.platform} «${c.nombre || c.id}»? Deja de estar conectada.`)) return;
+    setTrabajando(`quitar_${c.id}`);
+    try {
+      const r = await invocarConSesion('zernio-admin', { accion: 'quitar', zernio_account_id: c.id });
+      if (!r?.ok) throw new Error(r?.error || 'No se quitó');
+      toast({ title: 'Cuenta quitada de Zernio' });
+      cargar();
+    } catch (e) { toast({ variant: 'destructive', title: 'No se pudo quitar', description: e.message, duration: 10000 }); }
+    setTrabajando('');
+  };
   const sincronizar = async () => {
     setTrabajando('sync');
     try {
@@ -107,6 +118,9 @@ function RedesZernio({ tenantId }) {
               <td>{enWebhook.has(c.id) ? <span className="text-green-700">escucha</span> : <span className="text-slate-400">no</span>}</td>
               <td className="text-right">{!c.ligada && ['whatsapp', 'instagram', 'facebook', 'tiktok', 'youtube'].includes(c.platform) && (
                 <Button size="sm" variant="outline" className="h-7" disabled={!!trabajando} onClick={() => vincular(c)}>{trabajando === c.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Ligar a esta empresa'}</Button>
+              )}
+              {!c.ligada && (
+                <Button size="sm" variant="ghost" className="h-7 ml-1 text-red-600 hover:text-red-700" disabled={!!trabajando} onClick={() => quitar(c)}>{trabajando === `quitar_${c.id}` ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Quitar'}</Button>
               )}</td>
             </tr>
           ))}
