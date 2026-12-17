@@ -729,6 +729,26 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
     }
   };
 
+  // (16/12/2026) TikTok rechazó el video de 8 s por los cuadros por segundo
+  // (los viejos se grababan en vivo y salían a ~14). Se rehace aquí a 30 fijos
+  // con la imagen vertical de la promoción y se reintenta ese destino.
+  const rehacerVideo = async (p, d) => {
+    setTrabajando(true);
+    try {
+      const { blob, mime, ext } = await videoDesdeImagen(p.whatsapp_estado.imagen_url);
+      const ruta = `promos/${Date.now()}-${Math.random().toString(36).slice(2)}-vertical.${ext}`;
+      const { error: eS } = await supabase.storage.from('ai-marketing').upload(ruta, blob, { contentType: mime });
+      if (eS) throw eS;
+      const { data: pub } = supabase.storage.from('ai-marketing').getPublicUrl(ruta);
+      const { error } = await supabase.rpc('promo_rehacer_video', { p_target_id: d.id, p_video: pub.publicUrl });
+      if (error) throw error;
+      toast({ title: 'Video rehecho a 30 cuadros por segundo', description: 'Se vuelve a mandar en el próximo minuto.' });
+      cargar();
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No se pudo rehacer el video', description: e.message, duration: 10000 });
+    } finally { setTrabajando(false); }
+  };
+
   const paso = async (rpc, args, ok) => {
     setTrabajando(true);
     try {
@@ -1174,7 +1194,15 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
                         ) : enlaceVer(d) && (
                           <a href={enlaceVer(d)} target="_blank" rel="noreferrer" className="text-blue-600 underline">ver</a>
                         )}
-                        {d.estado === 'FALLO' && (
+                        {d.estado === 'FALLO' && ['tiktok', 'youtube'].includes(d.platform) && /frame rate|fps/i.test(d.error || '')
+                          && p.whatsapp_estado?.imagen_url && (
+                          <button type="button" className="font-semibold text-amber-700 underline" disabled={trabajando}
+                            title="El video tenía pocos cuadros por segundo: se rehace a 30 y se vuelve a mandar"
+                            onClick={() => rehacerVideo(p, d)}>
+                            <RotateCcw className="inline h-3 w-3" /> rehacer video y reintentar
+                          </button>
+                        )}
+                        {d.estado === 'FALLO' && !(['tiktok', 'youtube'].includes(d.platform) && /frame rate|fps/i.test(d.error || '') && p.whatsapp_estado?.imagen_url) && (
                           <button type="button" className="text-amber-700 underline"
                             onClick={() => paso('promo_reintentar', { p_bundle_id: p.bundle_id, p_target_id: d.id }, 'Reintentando')}>
                             <RotateCcw className="inline h-3 w-3" /> reintentar

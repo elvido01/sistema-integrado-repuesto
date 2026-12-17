@@ -19,7 +19,7 @@ const post = (estado, extra = {}) => ({
 
 describe('cuerpo para Zernio', () => {
   it('TikTok: público, con los permisos de la pantalla y el consentimiento', () => {
-    const c = cuerpoZernio({ platform: 'tiktok', accountId: 'A', video: 'https://x/v.mp4', texto: 'Hola', opciones: { comentarios: false } });
+    const c = cuerpoZernio({ platform: 'tiktok', accountId: 'A', video: 'https://x/v.mp4', texto: 'Hola', opciones: { modo: 'directo', comentarios: false } });
     expect(c.publishNow).toBe(true);
     expect(c.mediaItems).toEqual([{ type: 'video', url: 'https://x/v.mp4' }]);
     expect(c.platforms).toEqual([{ platform: 'tiktok', accountId: 'A' }]);
@@ -30,12 +30,16 @@ describe('cuerpo para Zernio', () => {
     expect(c.tiktokSettings.content_preview_confirmed).toBe(true);
     expect(c.tiktokSettings.express_consent_given).toBe(true);
   });
+  it('TikTok en modo bandeja: los interruptores apagados por defecto no cuentan', () => {
+    const t = cuerpoZernio({ platform: 'tiktok', accountId: 'A', video: 'v', texto: 'x', opciones: { modo: 'bandeja', comentarios: false, duo: false, stitch: false } }).tiktokSettings;
+    expect([t.allow_comment, t.allow_duet, t.allow_stitch]).toEqual([true, true, true]);
+  });
   it('TikTok sin interruptores (Hermes): comentarios, dúo y stitch abiertos', () => {
     const t = cuerpoZernio({ platform: 'tiktok', accountId: 'A', video: 'v', texto: 'x' }).tiktokSettings;
     expect([t.allow_comment, t.allow_duet, t.allow_stitch]).toEqual([true, true, true]);
   });
   it('TikTok contenido comercial lleva su etiqueta', () => {
-    const t = cuerpoZernio({ platform: 'tiktok', accountId: 'A', video: 'v', texto: 'x', opciones: { comercial: true, contenido_de_marca: true, tu_marca: true } }).tiktokSettings;
+    const t = cuerpoZernio({ platform: 'tiktok', accountId: 'A', video: 'v', texto: 'x', opciones: { modo: 'directo', comercial: true, contenido_de_marca: true, tu_marca: true } }).tiktokSettings;
     expect(t.commercialContentType).toBe('brand_content');
     expect(t.isBrandOrganicPost).toBe(true);
   });

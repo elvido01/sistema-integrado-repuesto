@@ -38,7 +38,10 @@ export function cuerpoZernio({ platform, accountId, video, texto, opciones = nul
     // Con los interruptores de la pantalla, se respetan tal cual (como
     // tiktok.mjs). Sin ellos (promoción de Hermes, sin pantalla), lo normal de
     // una tienda: comentarios, dúo y stitch abiertos.
-    const o = opciones || { comentarios: true, duo: true, stitch: true };
+    // Solo el modo «directo» de la pantalla trae interruptores escogidos; en
+    // «bandeja» (lo que sale puesto) vienen todos apagados sin que nadie los
+    // tocara: ahí no se respetan (16/12, CARETA FAROL salía sin comentarios).
+    const o = opciones?.modo === 'directo' ? opciones : { comentarios: true, duo: true, stitch: true };
     // Cuenta conectada por la app Business de TikTok: el video directo tiene
     // que ser público (cualquier otro nivel lo rechaza).
     cuerpo.content = cuerpo.content.slice(0, 2200);
