@@ -702,4 +702,4 @@ Ningún fallo de las suites anteriores es un permiso de más: todos son rechazos
 - Auditoría diaria: mismo horario, mismo destinatario, genera sin error.
 - Web publicada en motoflow y repuestos-morla. Edge Functions sin cambios.
 
-**Commits:** ver `git log --oneline -- sql/luna_seguimiento_283.sql` (el commit de esta etapa en la rama `feat/mercancias-filtros`).
+**Commits:** `ba1f9f7ec` (código, SQL, pruebas, evidencia, web publicada) en la rama `feat/mercancias-filtros`; este pie se completa en el commit siguiente.
