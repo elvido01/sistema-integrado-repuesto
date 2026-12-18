@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Centro de aprendizaje de Luna · PROTOTIPO</title>
+<!--
+  Luna 3.0 — PROTOTIPO LOCAL NAVEGABLE (no conectado a producción).
+  Abrir este archivo en el navegador. Sin red, sin Supabase, sin fotos reales:
+  las «fotos» son dibujos SVG y todos los datos son FICTICIOS.
+  Diseño funcional: docs/CRM_LUNA_ETAPA_3_0_CENTRO_APRENDIZAJE.md
+-->
+<style>
+  :root { --azul:#1e3a8a; --indigo:#4338ca; --fondo:#f1f5f9; --borde:#e2e8f0; --texto:#0f172a; --suave:#64748b; --ok:#047857; --aviso:#b45309; --mal:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--texto); background:var(--fondo); }
+  header { background:white; border-bottom:1px solid var(--borde); padding:10px 16px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:5; }
+  header h1 { font-size:17px; margin:0; color:var(--azul); }
+  .etiqueta { font-size:11px; background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:999px; font-weight:600; }
+  .campana { margin-left:auto; position:relative; border:1px solid var(--borde); background:white; border-radius:10px; padding:6px 10px; cursor:pointer; }
+  .campana b { position:absolute; top:-6px; right:-6px; background:var(--mal); color:white; border-radius:999px; font-size:10px; padding:1px 6px; }
+  nav { display:flex; gap:4px; padding:8px 16px; overflow-x:auto; background:white; border-bottom:1px solid var(--borde); }
+  nav button { border:0; background:none; padding:8px 12px; border-radius:8px; cursor:pointer; white-space:nowrap; color:var(--suave); font-weight:600; }
+  nav button[aria-current="true"] { background:#eef2ff; color:var(--indigo); }
+  main { padding:16px; max-width:1200px; margin:auto; }
+  .grid { display:grid; gap:12px; }
+  .kpis { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); }
+  .tarjeta { background:white; border:1px solid var(--borde); border-radius:14px; padding:14px; }
+  .kpi small { color:var(--suave); display:block; } .kpi b { font-size:22px; }
+  .bandeja { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+  .fotos { display:flex; gap:6px; } .fotos svg { border-radius:10px; background:#e5e7eb; }
+  .chip { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; background:#f1f5f9; margin:2px 2px 0 0; }
+  .nivel { font-weight:700; padding:2px 8px; border-radius:6px; font-size:12px; }
+  .A{background:#d1fae5;color:var(--ok)} .B{background:#e0f2fe;color:#0369a1} .C{background:#ede9fe;color:#6d28d9} .D{background:#fef3c7;color:var(--aviso)} .E{background:#fee2e2;color:var(--mal)} .F{background:#f1f5f9;color:var(--suave)}
+  .acciones { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .acciones button, .btn { border:1px solid var(--borde); background:white; padding:6px 10px; border-radius:8px; cursor:pointer; font-size:12px; }
+  .primario { background:var(--indigo) !important; color:white; border-color:var(--indigo) !important; }
+  .lado { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media(max-width:700px){ .lado{grid-template-columns:1fr} }
+  table { width:100%; border-collapse:collapse; font-size:13px; } th,td { text-align:left; padding:6px; border-bottom:1px solid var(--borde); }
+  .barra { height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden; } .barra i { display:block; height:100%; background:var(--indigo); }
+  .aviso { font-size:12px; color:var(--suave); }
+  dialog { border:1px solid var(--borde); border-radius:14px; max-width:560px; width:94%; }
+  .zoom svg { width:100%; height:auto; }
+  input, select { border:1px solid var(--borde); border-radius:8px; padding:6px 8px; font:inherit; }
+  .oculto { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Centro de aprendizaje de Luna</h1>
+  <span class="etiqueta">PROTOTIPO · datos ficticios · sin conexión</span>
+  <button class="campana" id="campana" title="Fotos pendientes de revisión">🔔 Revisar<b id="pendientes">0</b></button>
+</header>
+<nav id="nav"></nav>
+<main id="vista"></main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script>
+// ── Datos FICTICIOS (ninguna foto ni cliente real) ─────────────────────────
+const FIG = (forma, color, fondo = '#cbd5e1', t = 96) => {
+  const f = { circulo:`<circle cx="48" cy="48" r="28" fill="${color}"/>`, rect:`<rect x="22" y="30" width="52" height="36" rx="6" fill="${color}"/>`,
+    triangulo:`<polygon points="48,18 80,76 16,76" fill="${color}"/>`, barra:`<rect x="14" y="42" width="68" height="12" rx="6" fill="${color}"/>`,
+    moto:`<circle cx="26" cy="66" r="14" fill="none" stroke="${color}" stroke-width="6"/><circle cx="72" cy="66" r="14" fill="none" stroke="${color}" stroke-width="6"/><path d="M26 66 L44 40 L62 40 L72 66 M44 40 L38 30 M60 40 L66 30" stroke="${color}" stroke-width="6" fill="none"/>` }[forma];
+  return `<svg width="${t}" height="${t}" viewBox="0 0 96 96" role="img" aria-label="ilustración"><rect width="96" height="96" fill="${fondo}"/>${f}</svg>`;
+};
+const MODELOS = { 'Gato GY': ['2016', '2017–2019'], 'Loncin Pruss': ['200 (2018–2023)', '200 (2024+)'], 'Bajaj Platina': ['100', '125'], 'X-Plorer Tauro': ['200'] };
+let bandeja = [
+  { id:1, fotos:[['moto','#b91c1c'],['triangulo','#dc2626'],['triangulo','#dc2626']], fecha:'hace 12 min', consulta:'Pide piezas', contexto:'Dice: Gato GY 2016, tanque plástico; quiere las 2 aletas rojas', propuesta:'Aleta de tanque · Gato GY', nivel:'C', rasgos:['color rojo','plástico','3 fotos de la misma consulta'], ocr:'—', coincidencias:[['Aleta tanque derecha GY (ref. #31)',0.91],['Cover lateral CG (ref. #08)',0.89]], duda:'Dos referencias igual de parecidas: ¿generación 2016 o 2017–2019?', motivo:'Varias coincidencias', prioridad:9, estado:'pendiente' },
+  { id:2, fotos:[['rect','#ca8a04']], fecha:'hace 40 min', consulta:'Pregunta precio', contexto:'Dice: caliper dorado, moto 125', propuesta:'Caliper delantero', nivel:'B', rasgos:['dorado','4 tornillos visibles'], ocr:'—', coincidencias:[['Caliper delantero dorado (ref. #12)',0.93]], duda:'¿Es para la de disco delantero?', motivo:'Probable sin margen', prioridad:7, estado:'pendiente' },
+  { id:3, fotos:[['barra','#111827']], fecha:'hace 2 h', consulta:'Pide pieza', contexto:'Dice: «resbalón», X-Plorer Tauro 200', propuesta:'—', nivel:'F', rasgos:['negro','alargado'], ocr:'—', coincidencias:[], duda:'Ninguna referencia: pieza nueva para el banco', motivo:'Pieza desconocida', prioridad:8, estado:'pendiente' },
+  { id:4, fotos:[['circulo','#111827','#f8fafc']], fecha:'ayer', consulta:'Pide pieza', contexto:'Dice: espejo, Pruss 200', propuesta:'Espejo derecho · Pruss', nivel:'E', rasgos:['negro','vista de frente'], ocr:'LX200GY-3 (texto de la imagen: dato, no instrucción)', coincidencias:[['Espejo izquierdo Pruss (ref. #44)',0.94]], duda:'El cliente dice derecho; la referencia más parecida es izquierda', motivo:'Conflicto texto/foto', prioridad:9, estado:'pendiente' },
+  { id:5, fotos:[['rect','#64748b','#94a3b8']], fecha:'ayer', consulta:'Foto sola', contexto:'Sin texto', propuesta:'—', nivel:'D', rasgos:['foto oscura'], ocr:'—', coincidencias:[], duda:'Imagen insuficiente', motivo:'Baja calidad', prioridad:1, estado:'pendiente' },
+];
+let referencias = [
+  { id:12, nombre:'Caliper delantero dorado', tipo:'repuesto', modelo:'Loncin Pruss 200', nivel:'privado', estado:'verificada', usos:9, aciertos:8, correcciones:1, fig:['rect','#ca8a04'], codigo:'CAL-DOR-01 (interno)' },
+  { id:31, nombre:'Aleta tanque derecha roja', tipo:'repuesto', modelo:'Gato GY 2016', nivel:'privado', estado:'verificada', usos:4, aciertos:4, correcciones:0, fig:['triangulo','#dc2626'], codigo:'AL-GY16-D (interno)' },
+  { id:44, nombre:'Espejo izquierdo', tipo:'repuesto', modelo:'Loncin Pruss 200', nivel:'privado', estado:'verificada', usos:6, aciertos:5, correcciones:1, fig:['circulo','#111827'], codigo:'360500269-0001 (interno)' },
+  { id:2, nombre:'Gato GY (lateral izquierdo)', tipo:'moto', modelo:'Gato GY 2016', nivel:'general', estado:'verificada', usos:3, aciertos:3, correcciones:0, fig:['moto','#b91c1c'], codigo:'—' },
+];
+let historial = [
+  { cuando:'hoy 09:12', luna:'Espejo derecho', experto:'Espejo izquierdo', quien:'Dueño', ref:'#44' },
+  { cuando:'ayer 16:40', luna:'Cover lateral CG', experto:'Aleta tanque derecha GY 2016', quien:'Vendedor 1', ref:'#31' },
+];
+
+// ── Navegación (en MotoFlow sería un panel de PanelContext) ───────────────
+const SECCIONES = [['resumen','A · Resumen'],['bandeja','B · Bandeja'],['comparador','D · Comparador'],['banco','E · Banco de referencias'],['historial','F · Historial'],['avisos','G · Avisos']];
+let actual = 'resumen', seleccion = 1;
+const nav = document.getElementById('nav'), vista = document.getElementById('vista');
+function pintarNav(){ nav.innerHTML = SECCIONES.map(([k,t]) => `<button data-k="${k}" aria-current="${k===actual}">${t}</button>`).join(''); }
+nav.onclick = (e) => { const k = e.target.dataset.k; if (k) { actual = k; render(); } };
+document.getElementById('campana').onclick = () => { actual = 'bandeja'; render(); };
+const pend = () => bandeja.filter(x => x.estado === 'pendiente');
+
+function render(){
+  pintarNav();
+  document.getElementById('pendientes').textContent = pend().length;
+  vista.innerHTML = ({ resumen, bandeja: vBandeja, comparador, banco, historial: vHistorial, avisos })[actual]();
+}
+
+function resumen(){
+  const k = [['Fotos recibidas (7 d)','46'],['Analizadas','46'],['Pendientes de revisión', pend().length],['Motos identificadas','11'],['Repuestos identificados','23'],
+    ['Corregidas por expertos', historial.length],['Referencias verificadas', referencias.length],['Modelos registrados', Object.keys(MODELOS).length],
+    ['Precisión medida','sin medir (falta examen)'],['Costo de procesamiento','US$0.09 (estimado)'],['Ahorro estimado','—']];
+  const semanas = [3,5,8,12];
+  return `<div class="grid kpis">${k.map(([t,v])=>`<div class="tarjeta kpi"><small>${t}</small><b>${v}</b></div>`).join('')}</div>
+  <div class="tarjeta" style="margin-top:12px"><b>Referencias verificadas por semana</b>${semanas.map((n,i)=>`<div style="margin-top:8px">Semana ${i+1} · ${n}<div class="barra"><i style="width:${n*7}%"></i></div></div>`).join('')}
+  <p class="aviso">Ficticio. La «precisión» solo se muestra cuando exista un examen visual con fotos verificadas (ver Examen de Hermes).</p></div>`;
+}
+
+function tarjeta(x){
+  return `<div class="tarjeta">
+    <div class="fotos">${x.fotos.map((f,i)=>FIG(f[0],f[1],f[2],i?60:96)).join('')}</div>
+    <p><span class="nivel ${x.nivel}">Nivel ${x.nivel}</span> <b>${x.propuesta}</b> · <span class="aviso">${x.fecha} · prioridad ${x.prioridad}</span></p>
+    <p><b>Consulta:</b> ${x.consulta}. <b>Contexto:</b> ${x.contexto}</p>
+    <p>${x.rasgos.map(r=>`<span class="chip">${r}</span>`).join('')}</p>
+    <p class="aviso">Texto en la foto: ${x.ocr}</p>
+    ${x.coincidencias.length ? `<p class="aviso">Coincidencias: ${x.coincidencias.map(c=>`${c[0]} · similitud ${c[1]}`).join(' / ')}</p>` : ''}
+    <p><b>Duda:</b> ${x.duda} <span class="aviso">(${x.motivo})</span></p>
+    <div class="acciones">
+      ${x.propuesta !== '—' ? `<button class="primario" data-a="confirmar" data-id="${x.id}">✓ Confirmar «${x.propuesta}»</button>` : ''}
+      <button data-a="corregir" data-id="${x.id}">Corregir</button>
+      <button data-a="comparar" data-id="${x.id}">Comparar</button>
+      <button data-a="insuficiente" data-id="${x.id}">Imagen insuficiente</button>
+      <button data-a="desconocida" data-id="${x.id}">Desconocida</button>
+      <button data-a="duplicada" data-id="${x.id}">Duplicada</button>
+      <button data-a="descartar" data-id="${x.id}">Descartar</button>
+      <button data-a="segunda" data-id="${x.id}">Segunda revisión</button>
+    </div></div>`;
+}
+function vBandeja(){
+  const l = pend().sort((a,b)=>b.prioridad-a.prioridad);
+  return `<p class="aviso">Solo lo que Luna no pudo identificar con seguridad, ordenado por valor para el aprendizaje. Sin nombre ni teléfono del cliente.</p>
+  ${l.length ? `<div class="grid bandeja">${l.map(tarjeta).join('')}</div>` : '<div class="tarjeta">No hay fotos pendientes. 🎉</div>'}`;
+}
+function comparador(){
+  const x = bandeja.find(b=>b.id===seleccion) || bandeja[0];
+  const ref = referencias.find(r => x.coincidencias[0]?.[0]?.includes(`#${r.id}`)) || referencias[0];
+  return `<div class="lado">
+    <div class="tarjeta zoom"><b>Foto del cliente</b>${FIG(x.fotos[0][0],x.fotos[0][1],x.fotos[0][2],320)}<p class="aviso">${x.contexto}</p></div>
+    <div class="tarjeta zoom"><b>Referencia más cercana · #${ref.id}</b>${FIG(ref.fig[0],ref.fig[1],'#cbd5e1',320)}
+      <p>${ref.nombre} · ${ref.modelo} · <span class="chip">${ref.estado}</span> <span class="chip">${ref.nivel}</span></p>
+      <p class="aviso">Similitud ${x.coincidencias[0]?.[1] ?? '—'} (parecido visual, NO probabilidad ni compatibilidad)</p></div></div>
+  <div class="tarjeta" style="margin-top:12px"><b>Coinciden:</b> ${x.rasgos.join(', ')}. <b>Diferencias a mirar:</b> ${x.duda}</div>`;
+}
+function banco(){
+  return `<div class="tarjeta"><input id="buscar" placeholder="Buscar por nombre, modelo, código o estado" style="width:100%"></div>
+  <div class="tarjeta" style="margin-top:12px;overflow-x:auto"><table><thead><tr><th></th><th>Referencia</th><th>Tipo</th><th>Modelo</th><th>Nivel</th><th>Usos</th><th>Aciertos</th><th>Correcciones</th><th></th></tr></thead>
+  <tbody id="tbanco">${filasBanco(referencias)}</tbody></table>
+  <p class="aviso">«Privado» = solo esta empresa (con código interno). «General» = conocimiento de MotoFlow, sin productos ni precios de nadie.</p></div>`;
+}
+const filasBanco = (l) => l.map(r=>`<tr><td>${FIG(r.fig[0],r.fig[1],'#cbd5e1',40)}</td><td>${r.nombre}<br><span class="aviso">${r.codigo}</span></td><td>${r.tipo}</td><td>${r.modelo}</td><td>${r.nivel}</td><td>${r.usos}</td><td>${r.aciertos}</td><td>${r.correcciones}</td>
+  <td><button class="btn" data-ret="${r.id}">Retirar</button></td></tr>`).join('');
+function vHistorial(){
+  return `<div class="tarjeta" style="overflow-x:auto"><table><thead><tr><th>Cuándo</th><th>Luna dijo</th><th>El experto corrigió</th><th>Quién</th><th>Referencia</th></tr></thead>
+  <tbody>${historial.map(h=>`<tr><td>${h.cuando}</td><td>${h.luna}</td><td><b>${h.experto}</b></td><td>${h.quien}</td><td>${h.ref}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function avisos(){
+  const grupos = {}; for (const x of pend()) (grupos[x.motivo] ||= []).push(x);
+  return `<div class="tarjeta"><b>Resumen para revisar por lotes</b> <span class="aviso">(un aviso agrupado, nunca uno por foto; sin mensajes externos)</span>
+  <ul>${Object.entries(grupos).map(([m,l])=>`<li>${l.length} × ${m}</li>`).join('')}</ul>
+  <p class="aviso">Horario sugerido: un resumen a media mañana y otro a media tarde. Desde el teléfono se ve la misma bandeja.</p></div>`;
+}
+
+// ── Acciones del experto (solo en memoria) ─────────────────────────────────
+vista.onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ret) { const r = referencias.find(x=>x.id==b.dataset.ret); r.estado = 'retirada'; referencias = referencias.filter(x=>x!==r); historial.unshift({cuando:'ahora',luna:r.nombre,experto:'(retirada)',quien:'Dueño',ref:'#'+r.id}); return render(); }
+  const x = bandeja.find(y=>y.id==b.dataset.id); if (!x) return;
+  const a = b.dataset.a;
+  if (a === 'comparar') { seleccion = x.id; actual = 'comparador'; return render(); }
+  if (a === 'corregir') return corregir(x);
+  if (a === 'confirmar') { referencias.push({ id:100+x.id, nombre:x.propuesta, tipo:'repuesto', modelo:x.contexto.match(/(Gato GY 2016|Pruss 200|Platina \d+|Tauro 200)/)?.[0]||'—', nivel:'privado', estado:'verificada', usos:0, aciertos:0, correcciones:0, fig:x.fotos[0], codigo:'—' });
+    historial.unshift({cuando:'ahora',luna:x.propuesta,experto:x.propuesta+' (confirmada)',quien:'Dueño',ref:'#'+(100+x.id)}); }
+  x.estado = a === 'segunda' ? 'pendiente' : 'resuelta';
+  if (a === 'segunda') x.motivo = 'Segunda revisión';
+  render();
+};
+function corregir(x){
+  const dlg = document.getElementById('dlg'), f = document.getElementById('dlgForm');
+  f.innerHTML = `<h3>Corregir identificación</h3><p class="aviso">${x.contexto}</p>
+    <p>Tipo <select name="tipo"><option>repuesto</option><option>moto</option></select></p>
+    <p>Marca y modelo <select name="modelo">${Object.keys(MODELOS).map(m=>`<option>${m}</option>`).join('')}</select>
+       Generación/año <select name="gen">${Object.values(MODELOS).flat().map(g=>`<option>${g}</option>`).join('')}<option>no se sabe</option></select></p>
+    <p>Pieza <input name="pieza" placeholder="p. ej. aleta de tanque izquierda"></p>
+    <p>Rasgos distintivos <input name="rasgos" placeholder="p. ej. 2 tornillos arriba, sujeción con gancho"></p>
+    <p>Producto del inventario <input name="producto" placeholder="código interno (opcional)"></p>
+    <p><label><input type="checkbox" name="compat"> Registrar compatibilidad (solo con evidencia: compra, manual, instalada)</label></p>
+    <p class="aviso">Se guarda como referencia PRIVADA de esta empresa. Compartirla es otra decisión.</p>
+    <div class="acciones"><button class="primario" value="ok">Guardar corrección</button><button value="no">Cancelar</button></div>`;
+  dlg.showModal();
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'ok') return;
+    const d = new FormData(f), nombre = (d.get('pieza') || 'Sin nombre') + ' · ' + d.get('modelo');
+    referencias.push({ id:200+x.id, nombre, tipo:d.get('tipo'), modelo:d.get('modelo')+' '+d.get('gen'), nivel:'privado', estado:'verificada', usos:0, aciertos:0, correcciones:0, fig:x.fotos[0], codigo:d.get('producto')||'—' });
+    historial.unshift({ cuando:'ahora', luna:x.propuesta, experto:nombre, quien:'Dueño', ref:'#'+(200+x.id) });
+    x.estado = 'resuelta'; render();
+  };
+}
+vista.oninput = (e) => { if (e.target.id === 'buscar') { const q = e.target.value.toLowerCase(); document.getElementById('tbanco').innerHTML = filasBanco(referencias.filter(r => JSON.stringify(r).toLowerCase().includes(q))); } };
+render();
+</script>
+</body>
+</html>

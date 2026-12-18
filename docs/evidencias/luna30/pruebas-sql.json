@@ -1,0 +1,127 @@
+{
+ "generado": "2026-12-18T18:01:36.021Z",
+ "borrador": "sql/luna_30_memoria_visual_borrador.sql",
+ "banco": "PostgreSQL 17 aislado sin pgvector",
+ "total": 23,
+ "pass": 22,
+ "fail": 0,
+ "no_verificable": 1,
+ "resultados": [
+  {
+   "id": "V01",
+   "nombre": "el borrador se instala (sin pgvector/Storage, sustituidos) y es repetible",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V02",
+   "nombre": "una foto con EXIF no se acepta (exif_eliminado debe ser true)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V03",
+   "nombre": "HEIC no se guarda tal cual (se convierte antes)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V04",
+   "nombre": "una foto de cliente no puede marcarse para compartir",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V05",
+   "nombre": "la ruta tiene que empezar con la carpeta de la empresa",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V06",
+   "nombre": "el mismo archivo (hash) no se duplica en la empresa",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V07",
+   "nombre": "experto resuelve una revisión: confirmar crea referencia PRIVADA",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V08",
+   "nombre": "un vendedor sin permiso no puede resolver",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V09",
+   "nombre": "un vendedor CON permiso «luna_aprendizaje» sí puede",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V10",
+   "nombre": "foto de cliente sin base autorizada: no se vuelve referencia",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V11",
+   "nombre": "«insuficiente», «desconocida» y «descartar» no crean referencias",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V12",
+   "nombre": "otra empresa no ve ni resuelve la bandeja de A",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V13",
+   "nombre": "búsqueda: B no recupera la referencia PRIVADA de A (aislamiento antes de ordenar)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V14",
+   "nombre": "lo GENERAL se comparte sin producto; lo privado lleva producto solo para su empresa",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V15",
+   "nombre": "lo general no puede llevar empresa ni producto (CHECK)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V16",
+   "nombre": "lo compartido no lleva código de suplidor ni producto",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V17",
+   "nombre": "retirar una referencia la saca de la búsqueda y queda en el historial",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V18",
+   "nombre": "revocar una foto: queda eliminada, sin permiso y con purga encolada",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V19",
+   "nombre": "borrar el archivo borra sus embeddings (cascada)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V20",
+   "nombre": "nadie escribe directo (solo funciones / service_role)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V21",
+   "nombre": "la configuración no puede encenderse en este borrador",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V22",
+   "nombre": "reversión con datos: tablas conservadas sin acceso; funciones fuera",
+   "resultado": "PASS"
+  },
+  {
+   "id": "V23",
+   "nombre": "SQL real de pgvector (vector(768), HNSW, operador <=>) y Storage",
+   "resultado": "NO VERIFICABLE",
+   "motivo": "el banco aislado no trae pgvector ni el esquema storage"
+  }
+ ]
+}

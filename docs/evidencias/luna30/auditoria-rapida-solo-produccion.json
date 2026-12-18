@@ -1,0 +1,93 @@
+{
+ "generado": "2026-12-18T17:59:16.444Z",
+ "modo": "solo-produccion",
+ "PASS": 8,
+ "FAIL": 1,
+ "NO_IMPLEMENTADO": 1,
+ "NO_VERIFICABLE": 1,
+ "OMITIDO": 0,
+ "resultado_general": "CON HALLAZGOS (FAIL = comportamiento actual a corregir o control roto; ver detalle)",
+ "llamadas_externas": 5,
+ "mensajes_reales": 0,
+ "escrituras_produccion": 0,
+ "tiempo_s": 2.9,
+ "resultados": [
+  {
+   "id": "R00",
+   "grupo": "producción",
+   "nombre": "la transacción rechaza escrituras (READ ONLY)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "id": "R01",
+   "grupo": "producción",
+   "nombre": "desplegado = código analizado (texto fijo, límite 2 fotos, contexto 2 mensajes)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "id": "R02",
+   "grupo": "producción",
+   "nombre": "webhook desplegado guarda solo el primer adjunto",
+   "resultado": "PASS",
+   "detalle": "confirma el hallazgo A03"
+  },
+  {
+   "id": "R03",
+   "grupo": "producción",
+   "nombre": "discrepancia repo↔producción: cambio de Codex 18/12 (agenteRespuesta) no desplegado",
+   "resultado": "PASS",
+   "detalle": "esperado: NO está en producción (hermes-sugerir v91 del 15/12)"
+  },
+  {
+   "id": "R04",
+   "grupo": "producción",
+   "nombre": "modelo comercial activo sin cambios (modo luna)",
+   "resultado": "PASS",
+   "detalle": "visión y texto = gpt-6-luna"
+  },
+  {
+   "id": "R05",
+   "grupo": "producción",
+   "nombre": "pgvector disponible y NO instalado; sin tablas luna_vis_*; sin bucket luna-vision",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "id": "R06",
+   "grupo": "producción",
+   "nombre": "bucket whatsapp-media es PÚBLICO (riesgo de privacidad)",
+   "resultado": "FAIL",
+   "detalle": "hallazgo para 3.0.2"
+  },
+  {
+   "id": "R07",
+   "grupo": "producción",
+   "nombre": "fotos de clientes sin copia propia (dependen de URL de Zernio)",
+   "resultado": "NO IMPLEMENTADO",
+   "detalle": "184 de 199 en 30 días; 27 derivaciones por foto dudosa"
+  },
+  {
+   "id": "R08",
+   "grupo": "producción",
+   "nombre": "seguimientos en simulación y laboratorio apagado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "id": "R09",
+   "grupo": "producción",
+   "nombre": "ninguna Edge Function desplegada durante esta investigación",
+   "resultado": "PASS",
+   "detalle": "crm-agente v47, luna-prueba-interna v2, zernio-webhook v21, hermes-sugerir v91"
+  },
+  {
+   "id": "R10",
+   "grupo": "producción",
+   "nombre": "vigencia de las URL de Zernio a lo largo del tiempo",
+   "resultado": "NO VERIFICABLE",
+   "detalle": "requiere la llave de Zernio (no está en esta PC); 0 fallas de apertura en 30 días al procesar en el momento"
+  }
+ ]
+}

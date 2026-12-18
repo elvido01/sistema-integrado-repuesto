@@ -1,0 +1,149 @@
+{
+ "generado": "2026-12-18T18:01:36.601Z",
+ "modo": "sin-produccion",
+ "PASS": 8,
+ "FAIL": 2,
+ "NO_IMPLEMENTADO": 7,
+ "NO_VERIFICABLE": 2,
+ "OMITIDO": 0,
+ "resultado_general": "CON HALLAZGOS (FAIL = comportamiento actual a corregir o control roto; ver detalle)",
+ "llamadas_externas": 0,
+ "mensajes_reales": 0,
+ "escrituras_produccion": 0,
+ "tiempo_s": 116.1,
+ "resultados": [
+  {
+   "id": "A01",
+   "grupo": "código actual",
+   "nombre": "funciones visuales existen (reconocerFoto, mirarFoto, verificarFoto, fotosListas)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "id": "A02",
+   "grupo": "código actual",
+   "nombre": "configuración de visión independiente del modelo de texto",
+   "resultado": "NO IMPLEMENTADO",
+   "detalle": "en modo luna, visión y texto usan gpt-6-luna (crmModelos.mjs)"
+  },
+  {
+   "id": "A03",
+   "grupo": "código actual",
+   "nombre": "webhook guarda todos los adjuntos de un mensaje",
+   "resultado": "NO IMPLEMENTADO",
+   "detalle": "solo msg.attachments[0]; la imagen no se copia (solo media_url)"
+  },
+  {
+   "id": "A04",
+   "grupo": "código actual",
+   "nombre": "varias fotografías por consulta (más de 2)",
+   "resultado": "NO IMPLEMENTADO",
+   "detalle": "reconocerFoto exige 1–2; verificarFoto rechaza >2; el contexto entrega 2 de las últimas 24 h"
+  },
+  {
+   "id": "A05",
+   "grupo": "código actual",
+   "nombre": "persistencia del resultado visual entre turnos",
+   "resultado": "NO IMPLEMENTADO",
+   "detalle": "foto_vista vive solo en el turno"
+  },
+  {
+   "id": "A06",
+   "grupo": "código actual",
+   "nombre": "detección de fotografías repetidas (hash de la imagen)",
+   "resultado": "NO IMPLEMENTADO",
+   "detalle": "el único SHA-256 del flujo es la firma HMAC del webhook"
+  },
+  {
+   "id": "A07",
+   "grupo": "código actual",
+   "nombre": "contexto del cliente al mirar la foto",
+   "resultado": "FAIL",
+   "detalle": "mirarFoto: 2 últimos mensajes del cliente, 400 caracteres"
+  },
+  {
+   "id": "A08",
+   "grupo": "código actual",
+   "nombre": "las preguntas de foto consideran lo ya dicho",
+   "resultado": "FAIL",
+   "detalle": "pedirOtraFoto y el texto de certeza media son fijos"
+  },
+  {
+   "id": "A09",
+   "grupo": "código actual",
+   "nombre": "fotos de moto completa (no solo piezas)",
+   "resultado": "NO IMPLEMENTADO",
+   "detalle": "moto completa → es_pieza=false → «envíame foto de la pieza»"
+  },
+  {
+   "id": "A10",
+   "grupo": "código actual",
+   "nombre": "banco visual / embeddings / similitud",
+   "resultado": "NO IMPLEMENTADO",
+   "detalle": "solo hasta 3 fotos del catálogo como referencia en verificarFoto"
+  },
+  {
+   "id": "A11",
+   "grupo": "código actual",
+   "nombre": "texto leído en la imagen tratado como dato",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "id": "A12",
+   "grupo": "código actual",
+   "nombre": "formatos (JPEG, PNG, WebP, GIF; HEIC no)",
+   "resultado": "PASS",
+   "detalle": "HEIC no se convierte: se descarta"
+  },
+  {
+   "id": "A13",
+   "grupo": "código actual",
+   "nombre": "controles comerciales y de fotos existentes intactos (5 suites)",
+   "resultado": "PASS",
+   "detalle": "compatibilidadHermes.test.js 30/30, contextoMixto.test.js 21/21, fotoHermes.test.js 28/28, suplidoresHermes.test.js 16/16, validacionComercial.test.js 47/47"
+  },
+  {
+   "id": "P01",
+   "grupo": "prototipo",
+   "nombre": "memoria visual aislada (imágenes sintéticas, embedding SIMULADO)",
+   "resultado": "PASS",
+   "detalle": "36/36 · comprueba el flujo, NO la precisión real"
+  },
+  {
+   "id": "P02",
+   "grupo": "prototipo",
+   "nombre": "borrador SQL en PostgreSQL aislado",
+   "resultado": "PASS",
+   "detalle": "22 PASS · 0 FAIL"
+  },
+  {
+   "id": "P03",
+   "grupo": "prototipo",
+   "nombre": "pgvector (vector(768), HNSW, <=>) y Storage del borrador",
+   "resultado": "NO VERIFICABLE",
+   "detalle": "el banco no trae pgvector ni storage"
+  },
+  {
+   "id": "P04",
+   "grupo": "prototipo",
+   "nombre": "examen visual de 200 casos",
+   "resultado": "NO VERIFICABLE",
+   "detalle": "0/200 casos: faltan fotos autorizadas y verificadas"
+  },
+  {
+   "id": "P05",
+   "grupo": "prototipo",
+   "nombre": "aislado de producción (sin fetch, sin Supabase, sin claves)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "id": "P06",
+   "grupo": "prototipo",
+   "nombre": "no está conectado a la app (PanelContext ni Edge Functions)",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ]
+}

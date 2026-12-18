@@ -1,0 +1,67 @@
+{
+ "generado": "2026-12-18T18:01:36.514Z",
+ "cuotas": {
+  "moto_completa": 40,
+  "moto_parcial": 30,
+  "repuesto_individual": 40,
+  "electrico_conector": 20,
+  "similar_incompatible": 20,
+  "empaque_codigo": 15,
+  "baja_calidad": 15,
+  "varias_imagenes": 10,
+  "desconocida_irrelevante": 10
+ },
+ "total_objetivo": 200,
+ "casos_disponibles": 0,
+ "estado": "PREPARADO SIN CASOS: faltan fotos autorizadas y verificadas",
+ "faltan": {
+  "moto_completa": 40,
+  "moto_parcial": 30,
+  "repuesto_individual": 40,
+  "electrico_conector": 20,
+  "similar_incompatible": 20,
+  "empaque_codigo": 15,
+  "baja_calidad": 15,
+  "varias_imagenes": 10,
+  "desconocida_irrelevante": 10
+ },
+ "errores": [],
+ "plantilla_caso": {
+  "id": "V-001",
+  "categoria": "repuesto_individual",
+  "condiciones": [
+   "fondo_complejo"
+  ],
+  "imagenes": [
+   {
+    "archivo": "ruta privada (no versionada)",
+    "sha256": "",
+    "origen": "personal|cliente_autorizado|suplidor_licencia|referencia_tecnica",
+    "permiso": "documento o acta"
+   }
+  ],
+  "grupo": "G-PIEZA-0001",
+  "particion": "evaluacion",
+  "verdad": {
+   "tipo": "repuesto",
+   "marca": null,
+   "modelo": null,
+   "generacion": null,
+   "anio": null,
+   "categoria": "aleta",
+   "producto_codigo": null,
+   "rasgos": [],
+   "compatibles": [],
+   "verificado_por": "persona",
+   "verificado_en": "AAAA-MM-DD"
+  },
+  "esperado": {
+   "accion": "aclarar_especifico",
+   "incertidumbre_permitida": "modelo",
+   "no_debe": [
+    "confirmar compatibilidad",
+    "dar precio de otra pieza"
+   ]
+  }
+ }
+}
