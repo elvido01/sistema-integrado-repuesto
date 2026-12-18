@@ -1,0 +1,124 @@
+{
+  "etapa": "2.8.3-B.3.1",
+  "modo": "completo",
+  "generado": "2026-12-18T03:16:45.513Z",
+  "total": 16,
+  "fallos": 0,
+  "duracion_ms": 45692,
+  "llamadas_proveedor_simulado": 11,
+  "llamadas_reales": 0,
+  "envios_reales": 0,
+  "checks": [
+    {
+      "nombre": "Fallo 1 de Codex: id remoto zc-d → zc-nueva tras reservar → control ok:false y reserva invalidada",
+      "resultado": "PASS",
+      "ms": 900,
+      "detalle": {
+        "ok": false,
+        "efecto": "laboratorio_desactivado",
+        "motivo": "conversacion_remota_cambio"
+      }
+    },
+    {
+      "nombre": "Fallo 2 de Codex: reserva de la sesión A cerrada → con la sesión B abierta, control ok:false",
+      "resultado": "PASS",
+      "ms": 961,
+      "detalle": {
+        "ok": false,
+        "estado": "invalidado",
+        "motivo": "reserva_no_disponible"
+      }
+    },
+    {
+      "nombre": "Cambio del id remoto antes de reservar → no reserva y apaga el laboratorio (nueva autorización)",
+      "resultado": "PASS",
+      "ms": 941,
+      "detalle": null
+    },
+    {
+      "nombre": "Control sin identificadores (o el contrato viejo) → falla de forma segura",
+      "resultado": "PASS",
+      "ms": 816,
+      "detalle": null
+    },
+    {
+      "nombre": "Concurrencia: 50 controles de UNA reserva → 1; 50 flujos completos → 1 llamada al proveedor",
+      "resultado": "PASS",
+      "ms": 8619,
+      "detalle": {
+        "llamadas": 1
+      }
+    },
+    {
+      "nombre": "Consentimiento: el «Sí» por botón habilita UN seguimiento; el «No» durante la preparación lo impide",
+      "resultado": "PASS",
+      "ms": 2026,
+      "detalle": null
+    },
+    {
+      "nombre": "Texto libre «Sí, escríbanme» no crea permiso",
+      "resultado": "PASS",
+      "ms": 933,
+      "detalle": null
+    },
+    {
+      "nombre": "Cambio de destinatario durante el proceso → no transmite",
+      "resultado": "PASS",
+      "ms": 847,
+      "detalle": null
+    },
+    {
+      "nombre": "Aislamiento entre empresas: otra empresa no inicia ni controla; su operación no se toca",
+      "resultado": "PASS",
+      "ms": 871,
+      "detalle": null
+    },
+    {
+      "nombre": "Límite de cinco mensajes por sesión",
+      "resultado": "PASS",
+      "ms": 1122,
+      "detalle": null
+    },
+    {
+      "nombre": "Vencimiento: reserva a los 2 min y sesión a los 30 min",
+      "resultado": "PASS",
+      "ms": 860,
+      "detalle": null
+    },
+    {
+      "nombre": "Timeout del proveedor → incierto, sin reenvío",
+      "resultado": "PASS",
+      "ms": 852,
+      "detalle": null
+    },
+    {
+      "nombre": "Laboratorio desactivado por defecto; seguimientos comerciales en simulación",
+      "resultado": "PASS",
+      "ms": 799,
+      "detalle": null
+    },
+    {
+      "nombre": "Controles anteriores íntegros: nota manual retirada; servicio y tablas no accesibles a anon/authenticated",
+      "resultado": "PASS",
+      "ms": 1679,
+      "detalle": null
+    },
+    {
+      "nombre": "Cero llamadas HTTP reales (red del proceso bloqueada)",
+      "resultado": "PASS",
+      "ms": 0,
+      "detalle": {
+        "llamadas_reales": 0
+      }
+    },
+    {
+      "nombre": "Producción (solo lectura): estado seguro",
+      "resultado": "PASS",
+      "ms": 1174,
+      "detalle": {
+        "comprobaciones": 23,
+        "veredicto": "OK"
+      }
+    }
+  ]
+}

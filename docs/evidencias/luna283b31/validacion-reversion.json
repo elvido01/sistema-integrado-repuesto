@@ -1,0 +1,116 @@
+{
+ "etapa": "2.8.3-B.3.1",
+ "generado": "2026-12-18T03:27:51.817Z",
+ "motor": "PostgreSQL 17 embebido (aislado)",
+ "total": 12,
+ "aprobadas": 12,
+ "pasos": [
+  {
+   "nombre": "Base de partida: B.2/B.3 con una reserva VIEJA pendiente (contrato B.3)",
+   "ok": true,
+   "ms": 73,
+   "detalle": {
+    "reserva_vieja": "reservado"
+   }
+  },
+  {
+   "nombre": "Migración: luna_seguimiento_283b31.sql (laboratorio sigue apagado al terminar)",
+   "ok": true,
+   "ms": 26,
+   "detalle": {
+    "funciones_nuevas": 6
+   }
+  },
+  {
+   "nombre": "La reserva vieja quedó invalidada (no utilizable)",
+   "ok": true,
+   "ms": 9,
+   "detalle": {
+    "estados": [
+     {
+      "estado": "invalidado",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "Migración idempotente (aplicar dos veces)",
+   "ok": true,
+   "ms": 20,
+   "detalle": null
+  },
+  {
+   "nombre": "Contrato nuevo activo: el control sin identidad falla; la Edge vieja no reserva",
+   "ok": true,
+   "ms": 8,
+   "detalle": null
+  },
+  {
+   "nombre": "Datos con los estados nuevos (transmitiendo, invalidado, enviado)",
+   "ok": true,
+   "ms": 38,
+   "detalle": {
+    "estados": [
+     {
+      "estado": "transmitiendo",
+      "n": 1
+     },
+     {
+      "estado": "invalidado",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "Reversión: luna_seguimiento_283b31_revertir.sql",
+   "ok": true,
+   "ms": 16,
+   "detalle": null
+  },
+  {
+   "nombre": "Sin funciones ni disparador de la B.3.1; vuelven las de la B.3 (literal)",
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "nombre": "Laboratorio BLOQUEADO tras revertir (la B.3 sola es vulnerable)",
+   "ok": true,
+   "ms": 83,
+   "detalle": {
+    "autorizar": "rechazado por el candado"
+   }
+  },
+  {
+   "nombre": "Historial conservado; nada utilizable (transmitiendo → incierto, invalidado → cancelado)",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "estados": [
+     {
+      "estado": "incierto",
+      "n": 1
+     },
+     {
+      "estado": "cancelado",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "Piloto de caja, facturas y cron intactos",
+   "ok": true,
+   "ms": 7,
+   "detalle": null
+  },
+  {
+   "nombre": "Volver a aplicar la B.3.1 tras revertir: funciona y el candado sigue (lo quita solo el propietario)",
+   "ok": true,
+   "ms": 56,
+   "detalle": null
+  }
+ ]
+}

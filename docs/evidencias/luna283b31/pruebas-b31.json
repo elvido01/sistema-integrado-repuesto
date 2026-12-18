@@ -1,0 +1,786 @@
+{
+  "etapa": "2.8.3-B.3.1",
+  "generado": "2026-12-18T03:27:02.579Z",
+  "duracion_ms": 94539,
+  "total": 90,
+  "aprobadas": 90,
+  "fallidas": 0,
+  "por_grupo": {
+    "A": {
+      "total": 16,
+      "fallidas": 0
+    },
+    "B": {
+      "total": 16,
+      "fallidas": 0
+    },
+    "C": {
+      "total": 15,
+      "fallidas": 0
+    },
+    "D": {
+      "total": 17,
+      "fallidas": 0
+    },
+    "E": {
+      "total": 16,
+      "fallidas": 0
+    },
+    "X": {
+      "total": 10,
+      "fallidas": 0
+    }
+  },
+  "conteo": {
+    "llamadas_proveedor_falso": 45,
+    "transmisiones_simuladas": 38,
+    "inciertos": 5,
+    "rechazos_previstos": 44,
+    "llamadas_http_reales": 0,
+    "envios_reales": 0
+  },
+  "resultados": [
+    {
+      "grupo": "A",
+      "id": 1,
+      "nombre": "Destinatario correcto → transmite UNA vez con la conversación y cuenta canónicas",
+      "ok": true,
+      "ms": 82,
+      "detalle": {
+        "llamadas": 1
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 2,
+      "nombre": "Teléfono de la conversación diferente después de reservar → bloqueado y laboratorio apagado",
+      "ok": true,
+      "ms": 53,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 3,
+      "nombre": "Hash del destinatario diferente → bloqueado",
+      "ok": true,
+      "ms": 48,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 4,
+      "nombre": "Conversación remota diferente (fallo 1 de Codex: zc-dueno → zc-nueva tras reservar) → bloqueado",
+      "ok": true,
+      "ms": 57,
+      "detalle": {
+        "motivo": "conversacion_remota_cambio"
+      }
+    },
+    {
+      "grupo": "A",
+      "id": 5,
+      "nombre": "Mismo chat local con otra conversación remota ANTES de reservar → no se reserva",
+      "ok": true,
+      "ms": 50,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 6,
+      "nombre": "Cuenta Zernio diferente (activa, de la empresa) → bloqueado",
+      "ok": true,
+      "ms": 55,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 7,
+      "nombre": "Cuenta desactivada → bloqueado y sesión cerrada",
+      "ok": true,
+      "ms": 53,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 8,
+      "nombre": "Chat local diferente (misma conversación remota) → bloqueado",
+      "ok": true,
+      "ms": 51,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 9,
+      "nombre": "Conversación eliminada → bloqueado",
+      "ok": true,
+      "ms": 108,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 10,
+      "nombre": "Conversación ambigua (dos WhatsApp del mismo número) → bloqueado",
+      "ok": true,
+      "ms": 48,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 11,
+      "nombre": "Identificador remoto ausente → bloqueado",
+      "ok": true,
+      "ms": 49,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 12,
+      "nombre": "Empresa diferente: un administrador de otra empresa no puede iniciar ni ver la sesión",
+      "ok": true,
+      "ms": 55,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 13,
+      "nombre": "Plataforma diferente (la conversación pasó a otra red) → bloqueado",
+      "ok": true,
+      "ms": 58,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 14,
+      "nombre": "Destinatario modificado después de reservar (otro número registrado) → bloqueado; exige nueva autorización",
+      "ok": true,
+      "ms": 56,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 15,
+      "nombre": "Conversación modificada después de reservar (en la sesión o en la reserva) → bloqueado; la reserva es inmutable",
+      "ok": true,
+      "ms": 176,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": 16,
+      "nombre": "Cambio de cuenta después de reservar → bloqueado",
+      "ok": true,
+      "ms": 60,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 17,
+      "nombre": "Sesión válida: el control reclama la reserva y devuelve los datos canónicos",
+      "ok": true,
+      "ms": 62,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 18,
+      "nombre": "Sesión cerrada → la reserva queda invalidada",
+      "ok": true,
+      "ms": 51,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 19,
+      "nombre": "Sesión vencida (31 min) → bloqueado",
+      "ok": true,
+      "ms": 45,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 20,
+      "nombre": "Sesión revocada (apagado de emergencia) → bloqueado",
+      "ok": true,
+      "ms": 44,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 21,
+      "nombre": "Sesión A cerrada y sesión B abierta → la operación de A no se autoriza (fallo 2 de Codex)",
+      "ok": true,
+      "ms": 60,
+      "detalle": {
+        "control_A_en_B": "reserva_no_disponible",
+        "control_generico": "faltan_identificadores"
+      }
+    },
+    {
+      "grupo": "B",
+      "id": 22,
+      "nombre": "Reserva de A usada con la sesión B (y la de B con la sesión A) → identidad no coincide",
+      "ok": true,
+      "ms": 75,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 23,
+      "nombre": "Mensaje inexistente → reserva_inexistente",
+      "ok": true,
+      "ms": 40,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 24,
+      "nombre": "Mensaje de otra sesión → identidad no coincide; la reserva se invalida",
+      "ok": true,
+      "ms": 50,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 25,
+      "nombre": "Mensaje de otra empresa → reserva_inexistente y no se toca",
+      "ok": true,
+      "ms": 48,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 26,
+      "nombre": "Mensaje de otro usuario (otro administrador) → identidad no coincide; no transmite",
+      "ok": true,
+      "ms": 45,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 27,
+      "nombre": "Control sin mensaje → faltan_identificadores",
+      "ok": true,
+      "ms": 52,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 28,
+      "nombre": "Control sin sesión (y control vacío) → faltan_identificadores",
+      "ok": true,
+      "ms": 49,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 29,
+      "nombre": "Clave de idempotencia incorrecta → identidad no coincide; reserva invalidada; sesión cerrada",
+      "ok": true,
+      "ms": 49,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 30,
+      "nombre": "Reserva cancelada/invalidada → no se reactiva (ni por la base)",
+      "ok": true,
+      "ms": 311,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 31,
+      "nombre": "Reserva ya consumida (enviada) → un segundo control no autoriza",
+      "ok": true,
+      "ms": 68,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": 32,
+      "nombre": "Autorización temporal vencida después de reservar → bloqueado y sesión cerrada",
+      "ok": true,
+      "ms": 53,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 33,
+      "nombre": "Botón positivo legítimo → seguimiento UNA vez; el permiso queda consumido",
+      "ok": true,
+      "ms": 89,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 34,
+      "nombre": "Botón negativo → sin permiso; seguimiento bloqueado",
+      "ok": true,
+      "ms": 65,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 35,
+      "nombre": "Texto libre igual al botón («Sí, escríbanme», «Sí», «Claro», «De acuerdo», «Sí, avísame») → no crea permiso",
+      "ok": true,
+      "ms": 91,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 36,
+      "nombre": "Pulsación duplicada (dos eventos del mismo «Sí») → un solo permiso y como máximo un seguimiento",
+      "ok": true,
+      "ms": 166,
+      "detalle": {
+        "primer_seguimiento": "mensaje_posterior_al_permiso",
+        "segundo": "sin_permiso_boton_valido",
+        "llamadas": 0
+      }
+    },
+    {
+      "grupo": "C",
+      "id": 37,
+      "nombre": "Evento duplicado (mismo id de Zernio) → evento_ya_procesado",
+      "ok": true,
+      "ms": 93,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 38,
+      "nombre": "Botón desde otro destinatario → rechazado",
+      "ok": true,
+      "ms": 115,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 39,
+      "nombre": "Botón desde otra conversación remota de Zernio (mismo chat local) → rechazado (B.3.1)",
+      "ok": true,
+      "ms": 87,
+      "detalle": {
+        "evento_otro_id": "sin_mensaje_verificado",
+        "chat_con_id_nuevo": "otra_conversacion"
+      }
+    },
+    {
+      "grupo": "C",
+      "id": 40,
+      "nombre": "Botón de una sesión anterior (A cerrada, B abierta) → rechazado",
+      "ok": true,
+      "ms": 98,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 41,
+      "nombre": "Consentimiento vencido entre reservar y transmitir → permiso_vencido",
+      "ok": true,
+      "ms": 102,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 42,
+      "nombre": "Consentimiento revocado por texto antes de transmitir → bloqueado",
+      "ok": true,
+      "ms": 176,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 43,
+      "nombre": "Consentimiento ya consumido → no habilita otro seguimiento",
+      "ok": true,
+      "ms": 246,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 44,
+      "nombre": "Mensaje original incorrecto (cita otro wamid) → rechazado",
+      "ok": true,
+      "ms": 101,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 45,
+      "nombre": "Compra realizada después del consentimiento → bloqueado (marca de compra y «Ya compré»)",
+      "ok": true,
+      "ms": 1169,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 46,
+      "nombre": "Reclamo posterior al consentimiento → bloqueado (reclamacion)",
+      "ok": true,
+      "ms": 85,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": 47,
+      "nombre": "Seguimiento sin consentimiento → bloqueado",
+      "ok": true,
+      "ms": 66,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 48,
+      "nombre": "Doble clic simultáneo → una sola transmisión",
+      "ok": true,
+      "ms": 163,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 49,
+      "nombre": "Dos reservas simultáneas → una (operacion_en_curso)",
+      "ok": true,
+      "ms": 70,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 50,
+      "nombre": "Dos controles simultáneos del mismo mensaje → uno reclama",
+      "ok": true,
+      "ms": 65,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 51,
+      "nombre": "Cierre de sesión simultáneo con la reserva → nada utilizable queda",
+      "ok": true,
+      "ms": 89,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 52,
+      "nombre": "Cierre de sesión justo antes del control final → no transmite",
+      "ok": true,
+      "ms": 55,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 53,
+      "nombre": "Cambio de destinatario durante el proceso (Vault cambiado) → no transmite",
+      "ok": true,
+      "ms": 49,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 54,
+      "nombre": "Revocación por botón «No» durante la preparación → no transmite",
+      "ok": true,
+      "ms": 148,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 55,
+      "nombre": "Timeout del proveedor → INCIERTO; ningún reenvío automático",
+      "ok": true,
+      "ms": 63,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 56,
+      "nombre": "Respuesta tardía del proveedor tras cerrar → se registra; la sesión NO se reactiva",
+      "ok": true,
+      "ms": 67,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 57,
+      "nombre": "HTTP 400 simulado → fallido; sin reintentos",
+      "ok": true,
+      "ms": 59,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 58,
+      "nombre": "HTTP 429 simulado → fallido; sin reintentos",
+      "ok": true,
+      "ms": 94,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 59,
+      "nombre": "HTTP 500 simulado → incierto; sin reintentos",
+      "ok": true,
+      "ms": 56,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 60,
+      "nombre": "Éxito sin id verificable (200 sin messageId) → incierto",
+      "ok": true,
+      "ms": 54,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 61,
+      "nombre": "Registro duplicado de la respuesta → no se reescribe",
+      "ok": true,
+      "ms": 62,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 62,
+      "nombre": "Reinicio de la Edge Function (antes y después de reclamar) → invalidada / incierta; nunca reenviada",
+      "ok": true,
+      "ms": 700,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 63,
+      "nombre": "Reapertura de sesión con operaciones pendientes → no se recuperan ni se reactivan",
+      "ok": true,
+      "ms": 73,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": 64,
+      "nombre": "Estrés: 100 controles concurrentes sobre UNA reserva → 1; 100 flujos completos → 1 transmisión",
+      "ok": true,
+      "ms": 8762,
+      "detalle": {
+        "controles_ok": 1,
+        "flujos": 100,
+        "llamadas": 1
+      }
+    },
+    {
+      "grupo": "E",
+      "id": 65,
+      "nombre": "Laboratorio desactivado → no se inicia ni se reserva",
+      "ok": true,
+      "ms": 25,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 66,
+      "nombre": "Sin destinatario autorizado → no se autoriza",
+      "ok": true,
+      "ms": 13,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 67,
+      "nombre": "Sin usuario autorizado → no puede quedar habilitado",
+      "ok": true,
+      "ms": 14,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 68,
+      "nombre": "Ventana de WhatsApp cerrada → no se inicia; si se cierra en la sesión, no transmite",
+      "ok": true,
+      "ms": 676,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 69,
+      "nombre": "Límite de cinco mensajes",
+      "ok": true,
+      "ms": 114,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 70,
+      "nombre": "Vencimiento de treinta minutos",
+      "ok": true,
+      "ms": 45,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 71,
+      "nombre": "Usuario sin permisos (vendedor) → ni inicia ni reserva",
+      "ok": true,
+      "ms": 67,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 72,
+      "nombre": "Acceso anónimo y autenticado directo al servicio → denegado",
+      "ok": true,
+      "ms": 47,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 73,
+      "nombre": "Acceso entre empresas: un administrador de B no reserva ni controla operaciones de A",
+      "ok": true,
+      "ms": 56,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 74,
+      "nombre": "Seguimientos comerciales en simulación (config_27 intacta)",
+      "ok": true,
+      "ms": 110,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 75,
+      "nombre": "Sin secreto de envío comercial: el laboratorio no usa LUNA_27_ENVIO_REAL",
+      "ok": true,
+      "ms": 3,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 76,
+      "nombre": "Permisos del laboratorio y comerciales separados",
+      "ok": true,
+      "ms": 88,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 77,
+      "nombre": "No altera facturas, inventario, productos ni piloto de caja",
+      "ok": true,
+      "ms": 113,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 78,
+      "nombre": "Piloto de caja intacto",
+      "ok": true,
+      "ms": 94,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 79,
+      "nombre": "Horario de la auditoría diaria intacto (cron)",
+      "ok": true,
+      "ms": 83,
+      "detalle": null
+    },
+    {
+      "grupo": "E",
+      "id": 80,
+      "nombre": "Cero llamadas HTTP reales (red bloqueada; pg_net sin llamadas)",
+      "ok": true,
+      "ms": 104,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": 81,
+      "nombre": "Edge Function VIEJA (contrato B.3) sobre la base nueva → no reserva ni autoriza nada",
+      "ok": true,
+      "ms": 42,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": 82,
+      "nombre": "Respuesta del control incoherente → el módulo no transmite",
+      "ok": true,
+      "ms": 60,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": 83,
+      "nombre": "Excepción del transporte → incierto; sin reintento",
+      "ok": true,
+      "ms": 53,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": 84,
+      "nombre": "Zernio responde con OTRA conversación → incierto; los botones no valen",
+      "ok": true,
+      "ms": 68,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": 85,
+      "nombre": "Identidad inmutable y transiciones prohibidas en la tabla",
+      "ok": true,
+      "ms": 227,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": 86,
+      "nombre": "Los botones nacen al reclamar: una reserva no reclamada no tiene botón válido",
+      "ok": true,
+      "ms": 69,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": 87,
+      "nombre": "La reserva vence a los 2 minutos sin control",
+      "ok": true,
+      "ms": 51,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": 88,
+      "nombre": "El navegador no elige destino: teléfono/conversación en el cuerpo se ignoran",
+      "ok": true,
+      "ms": 49,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": 89,
+      "nombre": "Control final y apagado del propietario simultáneos (20 rondas) → nunca queda un envío autorizado tras el apagado",
+      "ok": true,
+      "ms": 13701,
+      "detalle": {
+        "rondas": {
+          "control_primero": 20
+        }
+      }
+    },
+    {
+      "grupo": "X",
+      "id": 90,
+      "nombre": "Las funciones del propietario usan el mismo candado que el servicio",
+      "ok": true,
+      "ms": 3,
+      "detalle": null
+    }
+  ]
+}

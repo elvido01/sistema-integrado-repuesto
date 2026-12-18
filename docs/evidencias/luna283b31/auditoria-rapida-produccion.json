@@ -1,0 +1,22 @@
+{
+  "etapa": "2.8.3-B.3.1",
+  "modo": "solo-produccion",
+  "generado": "2026-12-18T03:28:18.688Z",
+  "total": 1,
+  "fallos": 0,
+  "duracion_ms": 1257,
+  "llamadas_proveedor_simulado": 0,
+  "llamadas_reales": 0,
+  "envios_reales": 0,
+  "checks": [
+    {
+      "nombre": "Producción (solo lectura): estado seguro",
+      "resultado": "PASS",
+      "ms": 1256,
+      "detalle": {
+        "comprobaciones": 23,
+        "veredicto": "OK"
+      }
+    }
+  ]
+}

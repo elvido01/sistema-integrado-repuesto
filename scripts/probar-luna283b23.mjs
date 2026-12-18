@@ -14,6 +14,7 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { iniciarBanco, proveedorFalso, A, B, ADMIN_A, ADMIN_B, T, H, iso } from './luna27/banco.mjs';
 import { ejecutarLote } from '../supabase/functions/_shared/seguimientoLuna.mjs';
 import { datosBotonWebhook, procesarBotonWebhook, enviarZernio, cuerpoSolicitud } from '../supabase/functions/_shared/consentimientoBotones.mjs';
+import { ejecutarPruebaInterna } from '../supabase/functions/_shared/pruebaInterna.mjs';
 
 process.env.LUNA283_COMPAT = '0';
 const MIN = 60000;
@@ -124,16 +125,23 @@ function zernio(modo = 'ok') {
   } };
   return z;
 }
-/** Emula luna-prueba-interna en el mismo orden: reservar → control → enviar UNA vez → registrar. */
+/** El MISMO protocolo de luna-prueba-interna (supabase/functions/_shared/pruebaInterna.mjs, B.3.1):
+ *  reservar → control de ESA operación (datos canónicos) → enviar UNA vez → registrar. */
 async function edge(accion_, u = OWNER, z = zernio()) {
-  const r = await srv(accion_, u);
-  if (!r.ok) return { ok: false, motivo: r.motivo, llamadas: z.llamadas };
-  const c = await srv('control', u);
-  if (!c.ok) { await srv('registrar', u, { mensaje: r.mensaje, respuesta: { status: 400, body: { error: 'control' } } }); return { ok: false, motivo: c.motivo, llamadas: z.llamadas }; }
-  const resp = await z.enviar(r);
-  const reg = await srv('registrar', u, { mensaje: r.mensaje, respuesta: resp });
-  if (reg.estado === 'enviado') cuenta.transmisiones++; if (reg.estado === 'incierto') cuenta.inciertos++;
-  return { ok: reg.estado === 'enviado', estado: reg.estado, reserva: r, wamid: resp?.body?.data?.messageId, llamadas: z.llamadas };
+  let enviado = null, resp = null;
+  const r = await ejecutarPruebaInterna({ accion: accion_, servicio: (a, p) => srv(a, u, p),
+    enviar: async (x) => { enviado = x; resp = await z.enviar(x); return resp; } });
+  if (r.estado === 'enviado') cuenta.transmisiones++; if (r.estado === 'incierto') cuenta.inciertos++;
+  return { ...r, reserva: enviado, wamid: resp?.body?.data?.messageId, llamadas: z.llamadas };
+}
+/** Una operación identificada (B.3.1): los tres datos que exige el control. */
+const idOp = (r) => ({ mensaje: r.mensaje, sesion: r.sesion, clave: r.clave });
+/** Ciclo completo sin transporte (reservar → control → registrar con un 200 ficticio). */
+async function ciclo(tipo = 'solicitud', u = OWNER) {
+  const r = await srv('reservar', u, { tipo }); if (!r.ok) return r;
+  const c = await srv('control', u, idOp(r)); if (!c.ok) return c;
+  await srv('registrar', u, { ...idOp(r), respuesta: { status: 200, body: { success: true, data: { messageId: 'wamid.' + r.clave, conversationId: c.conversacion } } } });
+  return r;
 }
 /** Pulsación del dueño a la solicitud interna enviada. */
 async function pulsarInterno(e, op = 'si', cambios = {}, ms = T + MIN) {
@@ -527,7 +535,8 @@ await prueba('G', ++n, 'Seguimiento interno sin «Sí» → rechazado sin llamar
 });
 await prueba('G', ++n, 'Sesión VENCIDA → no envía y se cierra', async () => {
   await dueno(); await b.reloj(T + 31 * MIN); const z = zernio(); const r = await edge('solicitud', OWNER, z);
-  assert.equal(r.motivo, 'sesion_vencida'); assert.equal(z.llamadas, 0);
+  // B.3.1: el barrido cierra la sesión vencida ANTES de reservar → sin_sesion (antes: sesion_vencida).
+  assert.match(r.motivo, /^(sesion_vencida|sin_sesion)$/); assert.equal(z.llamadas, 0);
   assert.equal((await fila('select estado from luna_privada.b3_sesiones')).estado, 'vencida');
 }, { critica: 25 });
 await prueba('G', ++n, 'Una sesión vencida no se reactiva con una solicitud antigua', async () => {
@@ -579,9 +588,10 @@ await prueba('G', ++n, 'Rechazo 403 de Zernio → fallido; la solicitud se cance
   assert.equal((await fila(`select estado from luna_privada.b1_solicitudes where modo = 'interno'`)).estado, 'cancelada');
 });
 await prueba('G', ++n, 'Cierre de sesión con un envío EN CURSO → queda incierto y luego se registra el resultado real', async () => {
-  await dueno(); const r = await srv('solicitud'); await lab(OWNER, 'cerrar');
+  await dueno(); const r = await srv('reservar', OWNER, { tipo: 'solicitud' }); assert.equal((await srv('control', OWNER, idOp(r))).ok, true);
+  await lab(OWNER, 'cerrar');
   assert.equal((await fila('select estado from luna_privada.b3_mensajes where id = $1', [r.mensaje])).estado, 'incierto');
-  const reg = await srv('registrar', OWNER, { mensaje: r.mensaje, respuesta: { status: 200, body: { success: true, data: { messageId: 'wamid.tarde' } } } });
+  const reg = await srv('registrar', OWNER, { ...idOp(r), respuesta: { status: 200, body: { success: true, data: { messageId: 'wamid.tarde' } } } });
   assert.equal(reg.estado, 'enviado');
   const m = await fila('select * from luna_privada.b3_mensajes where id = $1', [r.mensaje]); assert.equal(m.zernio_message_id, 'wamid.tarde');
   assert.equal((await fila(`select estado from luna_privada.b1_solicitudes where modo = 'interno'`)).estado, 'cancelada');
@@ -592,8 +602,8 @@ await prueba('G', ++n, 'El mensaje saliente queda en el chat (en cola → enviad
   assert.equal(m.status, 'sent'); assert.equal(m.external_message_id, e.wamid); assert.equal(m.sender_type, 'agent');
 });
 await prueba('G', ++n, 'Registrar dos veces el mismo resultado no lo reescribe', async () => {
-  await dueno(); const e = await edge('solicitud'); const m = (await fila(`select id from luna_privada.b3_mensajes`)).id;
-  assert.equal((await srv('registrar', OWNER, { mensaje: m, respuesta: { status: 500 } })).repetido, true);
+  await dueno(); const e = await edge('solicitud'); const m = await fila(`select id mensaje, sesion, clave from luna_privada.b3_mensajes`);
+  assert.equal((await srv('registrar', OWNER, { ...m, respuesta: { status: 500 } })).repetido, true);
   assert.equal(e.ok, true);
 });
 await prueba('G', ++n, 'Registros internos fuera de las métricas de consentimiento comerciales', async () => {
@@ -612,7 +622,7 @@ await prueba('G', ++n, 'Cerrar la sesión: permiso interno no usado queda cancel
 // ═════════════════════════════════════════════════════════════════════════
 n = 0;
 await prueba('D', ++n, 'El navegador no puede cambiar el destinatario: un teléfono enviado se ignora', async () => {
-  await dueno(); await srv('solicitud', OWNER, { telefono: '8095559999', destinatario: '8095559999' });
+  await dueno(); await srv('reservar', OWNER, { tipo: 'solicitud', telefono: '8095559999', destinatario: '8095559999' });
   const s = await fila(`select telefono from luna_privada.b1_solicitudes where modo = 'interno'`); assert.equal(s.telefono, TEL_DUENO);
 }, { critica: 28 });
 await prueba('D', ++n, 'El laboratorio nunca devuelve el número: solo la máscara', async () => {
@@ -719,8 +729,11 @@ await prueba('F', ++n, '100 intentos de iniciar la misma sesión → 1', async (
   assert.equal((await fila(`select count(*)::int n from luna_privada.b3_sesiones`)).n, 1);
 });
 await prueba('F', ++n, '100 intentos de exceder el límite → exactamente 5 mensajes', async () => {
-  await dueno(); const rs = await todos(100, async () => { const r = await srv('solicitud'); if (r.ok) await q(`update luna_privada.b1_solicitudes set estado = 'respondida' where id = (select solicitud from luna_privada.b3_mensajes where id = $1)`, [r.mensaje]); return r; });
-  assert.deepEqual(errores(rs), []); assert.equal(rs.filter((r) => r.ok).length, 5);
+  // B.3.1: una operación a la vez por sesión → 5 olas de 20 intentos simultáneos (100 en total).
+  await dueno(); const rs = [];
+  for (let ola = 0; ola < 5; ola++) rs.push(...await todos(20, async () => { const r = await ciclo(); if (r.ok) await q(`update luna_privada.b1_solicitudes set estado = 'respondida' where id = (select solicitud from luna_privada.b3_mensajes where id = $1)`, [r.mensaje]); return r; }));
+  const extra = await todos(20, () => srv('reservar', OWNER, { tipo: 'solicitud' }));
+  assert.deepEqual(errores(rs), []); assert.equal(rs.filter((r) => r.ok).length, 5); assert.equal(extra.filter((r) => r.ok).length, 0);
   assert.equal((await fila('select usados from luna_privada.b3_sesiones')).usados, 5);
 }, { critica: 49 });
 await prueba('F', ++n, '100 solicitudes sobre UNA oportunidad → 1', async () => {
@@ -798,11 +811,11 @@ await prueba('F', ++n, '100 Sí y No concurrentes (botones reales) → nunca que
   assert.deepEqual(errores(rs), []); assert.notEqual((await consDe(x.s.solicitud)).estado, 'vigente');
 });
 await prueba('F', ++n, '100 solicitudes internas simultáneas → 1 mensaje (una pendiente por sesión)', async () => {
-  await dueno(); const rs = await todos(100, () => srv('solicitud')); assert.deepEqual(errores(rs), []); assert.equal(rs.filter((r) => r.ok).length, 1);
+  await dueno(); const rs = await todos(100, () => srv('reservar', OWNER, { tipo: 'solicitud' })); assert.deepEqual(errores(rs), []); assert.equal(rs.filter((r) => r.ok).length, 1);
 });
 await prueba('F', ++n, '50 seguimientos internos simultáneos con un solo «Sí» → 1', async () => {
   await dueno(); const e = await edge('solicitud'); await b.reloj(T + 2 * MIN); await pulsarInterno(e, 'si');
-  const rs = await todos(50, () => srv('seguimiento')); assert.deepEqual(errores(rs), []); assert.equal(rs.filter((r) => r.ok).length, 1);
+  const rs = await todos(50, () => srv('reservar', OWNER, { tipo: 'seguimiento' })); assert.deepEqual(errores(rs), []); assert.equal(rs.filter((r) => r.ok).length, 1);
 });
 await prueba('F', ++n, '100 llamadas directas a luna27_reservar sobre una oportunidad aprobada → 1 intento', async () => {
   const x = await casoReal(); await pulsar(x); await b.permitirEnvio('aprobacion'); await b.evaluar(); const o = await b.opp(x.c.ficha);
@@ -889,6 +902,8 @@ await prueba('J', ++n, 'Reinstalar la B.2/B.3 no cambia los permisos de tel_rd',
   const acl = async () => (await fila(`select proacl::text a from pg_proc where oid = 'luna_privada.tel_rd(text)'::regprocedure`)).a;
   const a1 = await acl(); await q('update luna_privada.consentimiento_b1 set captura_real = false, envio_real_solicitudes = false');
   await q(readFileSync('sql/luna_seguimiento_283b23.sql', 'utf8'));
+  // Orden obligatorio: la B.3.1 SIEMPRE se vuelve a aplicar después de la B.2/B.3 (si no, quedan las funciones vulnerables).
+  if (b.con283b31) await q(readFileSync('sql/luna_seguimiento_283b31.sql', 'utf8'));
   await q(`create or replace function luna_privada.ahora() returns timestamptz language sql volatile set search_path = '' as $$ select ahora from public.t_reloj $$`);
   await b.modoCompat283b2(false); assert.equal(await acl(), a1);
 }, { sinReset: true });

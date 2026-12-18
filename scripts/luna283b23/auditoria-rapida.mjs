@@ -58,7 +58,8 @@ if (!soloProd) {
     if (autorizar) await b.q('select luna_privada.b3_autorizar($1, 30)', [A]);
     if (iniciar) await como(OWNER, `select public.luna283b3_laboratorio('iniciar', '{}'::jsonb) r`);
   }
-  const srv = (acc) => val('select public.luna283b3_servicio($1, $2, $3::jsonb) r', [acc, OWNER, '{}']);
+  // Contrato B.3.1: reservar {tipo} → control {mensaje, sesion, clave} → registrar.
+  const srv = (acc, p = {}) => val('select public.luna283b3_servicio($1, $2, $3::jsonb) r', [acc, OWNER, JSON.stringify(p)]);
   try {
     await ok('Nota manual sin botón positivo → retirada; 0 reservas; 0 envíos', async () => {
       await base(); await b.permitirEnvio('aprobacion'); const c = await b.caso({ consentimiento: false }); await b.evaluar(); const o = await b.opp(c.ficha);
@@ -108,14 +109,18 @@ if (!soloProd) {
     await ok('Número del propietario sin configurar → no se autoriza', async () => {
       await base(); await assert.rejects(() => b.q('select luna_privada.b3_autorizar($1, 30)', [A]), /Falta registrar/);
     });
-    await ok('Sesión vencida → no envía', async () => { await base(); await dueno(); await b.reloj(T + 31 * MIN); assert.equal((await srv('solicitud')).motivo, 'sesion_vencida'); });
+    await ok('Sesión vencida → no envía', async () => { await base(); await dueno(); await b.reloj(T + 31 * MIN); const r = await srv('reservar', { tipo: 'solicitud' }); assert.equal(r.ok, false);
+      // B.3.1: el barrido cierra la sesión vencida antes de reservar → sin_sesion (antes: sesion_vencida).
+      assert.match(r.motivo, /^(sesion_vencida|sin_sesion)$/); assert.equal((await val('select estado r from luna_privada.b3_sesiones')), 'vencida'); });
     await ok('Límite de mensajes (5)', async () => {
       await base(); await dueno();
-      for (let i = 0; i < 5; i++) { const r = await srv('solicitud'); await b.q(`update luna_privada.b1_solicitudes set estado = 'respondida' where id = (select solicitud from luna_privada.b3_mensajes where id = $1)`, [r.mensaje]); }
-      assert.equal((await srv('solicitud')).motivo, 'limite_de_mensajes');
+      for (let i = 0; i < 5; i++) { const r = await srv('reservar', { tipo: 'solicitud' }); const c = await srv('control', { mensaje: r.mensaje, sesion: r.sesion, clave: r.clave });
+        await srv('registrar', { mensaje: r.mensaje, sesion: r.sesion, clave: r.clave, respuesta: { status: 200, body: { success: true, data: { messageId: 'wamid.' + i, conversationId: c.conversacion } } } });
+        await b.q(`update luna_privada.b1_solicitudes set estado = 'respondida' where id = (select solicitud from luna_privada.b3_mensajes where id = $1)`, [r.mensaje]); }
+      assert.equal((await srv('reservar', { tipo: 'solicitud' })).motivo, 'limite_de_mensajes');
     });
     await ok('Cierre inmediato → sin sesión', async () => {
-      await base(); await dueno(); await como(OWNER, `select public.luna283b3_laboratorio('cerrar', '{}'::jsonb) r`); assert.equal((await srv('solicitud')).motivo, 'sin_sesion');
+      await base(); await dueno(); await como(OWNER, `select public.luna283b3_laboratorio('cerrar', '{}'::jsonb) r`); assert.equal((await srv('reservar', { tipo: 'solicitud' })).motivo, 'sin_sesion');
     });
     await ok('Reclamación abierta → no se pide permiso ni se envía', async () => {
       await base(); const c = await b.caso(); await b.mensaje(A, c.chat, 'user', 'la pieza que me vendieron salió mala', T - 22 * H); await b.evaluar();

@@ -1,0 +1,85 @@
+{
+  "etapa": "2.8.3-B.3.1",
+  "que": "Regresión de las suites B.2/B.3 con la B.3.1 instalada (banco aislado, ejecución final)",
+  "generado": "2026-12-18T03:37:11.784Z",
+  "suites": {
+    "examen-hermes.json": {
+      "total": 88,
+      "aprobadas": 88,
+      "fallidas": 0
+    },
+    "integracion-botones.json": {
+      "total": 208,
+      "aprobadas": 208,
+      "fallidas": 0
+    },
+    "pruebas-concurrencia.json": {
+      "total": 25,
+      "aprobadas": 25,
+      "fallidas": 0
+    },
+    "pruebas-consentimiento.json": {
+      "total": 36,
+      "aprobadas": 36,
+      "fallidas": 0
+    },
+    "pruebas-destinatario.json": {
+      "total": 25,
+      "aprobadas": 25,
+      "fallidas": 0
+    },
+    "pruebas-financieras.json": {
+      "total": 15,
+      "aprobadas": 15,
+      "fallidas": 0
+    },
+    "pruebas-interfaz.json": {
+      "total": 15,
+      "aprobadas": 15,
+      "fallidas": 0
+    },
+    "pruebas-reclamaciones.json": {
+      "total": 23,
+      "aprobadas": 23,
+      "fallidas": 0
+    },
+    "pruebas-sesion-interna.json": {
+      "total": 29,
+      "aprobadas": 29,
+      "fallidas": 0
+    },
+    "pruebas-webhook.json": {
+      "total": 35,
+      "aprobadas": 35,
+      "fallidas": 0
+    },
+    "pruebas-whatsapp-normal.json": {
+      "total": 20,
+      "aprobadas": 20,
+      "fallidas": 0
+    },
+    "validacion-reversion.json": {
+      "total": 10,
+      "aprobadas": 10,
+      "fallidas": 0
+    }
+  },
+  "salidas": {
+    "suite_b23": [
+      "208/208 aprobadas {\"A\":{\"total\":36,\"aprobadas\":36},\"B\":{\"tot",
+      "Críticas: 50/50 (50 distintas; faltan ninguna)"
+    ],
+    "auditoria_b23": [
+      "Auditoría rápida 2.8.3-B.2/B.3: 21/21"
+    ],
+    "examen_b23": [
+      "88/88 casos 2.8.3-B.2/B.3 (acumulado 653) · {\"regr"
+    ],
+    "interfaz_b23": [
+      "15/15 pruebas de interfaz · excepciones JS: 0"
+    ],
+    "reversion_b23": [
+      "10/10 pasos"
+    ]
+  }
+}

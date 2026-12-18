@@ -7,7 +7,9 @@ import { randomUUID } from 'node:crypto';
 import { iniciarBanco, A, ADMIN_A, T, H, iso } from '../luna27/banco.mjs';
 
 process.env.LUNA283_COMPAT = '0';
-const b = await iniciarBanco();
+// Valida la reversión de la B.2/B.3 sobre la B.2/B.3 sola (la B.3.1 tiene su propia reversión,
+// que se aplica ANTES: scripts/luna283b31/validar-reversion.mjs).
+const b = await iniciarBanco({ sin283b31: true });
 await b.modoCompat283b2(false);
 const pasos = [];
 const paso = async (nombre, fn) => {

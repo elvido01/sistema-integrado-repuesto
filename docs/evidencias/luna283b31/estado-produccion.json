@@ -1,0 +1,115 @@
+{
+  "generado": "2026-12-18T03:28:18.665Z",
+  "metodo": "API de administración, BEGIN READ ONLY … ROLLBACK; secretos: solo nombres; destinatario de la auditoría: solo comparación de huella",
+  "checks": {
+    "laboratorio_desactivado": true,
+    "numero_del_propietario_no_registrado": true,
+    "sin_sesiones_ni_mensajes_internos": true,
+    "b31_no_publicada": true,
+    "servicio_del_laboratorio_privado": true,
+    "edge_functions_sin_cambios": true,
+    "modo_simulacion": true,
+    "envio_real_autorizado_false": true,
+    "consentimiento_auto_false": true,
+    "horas_espera_18": true,
+    "ninguna_empresa_fuera_de_simulacion": true,
+    "secreto_LUNA_27_ENVIO_REAL_ausente": true,
+    "botones_reales_apagados": true,
+    "cero_solicitudes_y_permisos_reales_o_internos": true,
+    "cero_envios": true,
+    "piloto_caja1_fechas_sin_cambios": true,
+    "piloto_activo_7_dias": true,
+    "solo_caja1": true,
+    "sin_piloto_en_otras_empresas": true,
+    "auditoria_mismo_horario_y_comando": true,
+    "auditoria_mismo_destinatario": true,
+    "agente_normal_intacto": true,
+    "whatsapp_recibe": true
+  },
+  "veredicto": "OK: laboratorio apagado y sin número, B.3.1 no publicada, WhatsApp en simulación, caja1 y auditoría sin cambios",
+  "laboratorio": {
+    "habilitada": false,
+    "destinatario_configurado": false,
+    "usuario_autorizado": false,
+    "autorizacion_vence": null
+  },
+  "laboratorios_habilitados": 0,
+  "sesiones_internas": 0,
+  "mensajes_internos": 0,
+  "secretos_destinatario": 0,
+  "migracion_b31": false,
+  "funciones_b31": 0,
+  "servicio_con_contrato_b31": false,
+  "servicio_privado": true,
+  "config_morla": {
+    "modo": "simulacion",
+    "envio_real_autorizado": false,
+    "consentimiento_auto": false,
+    "horas_espera": 18
+  },
+  "empresas_fuera_de_simulacion": 0,
+  "banderas_b1": [
+    {
+      "es_morla": true,
+      "simulacion": true,
+      "captura_real": false,
+      "envio_real_solicitudes": false
+    }
+  ],
+  "solicitudes_reales_o_internas": 0,
+  "consentimientos_reales_o_internos": 0,
+  "intentos_totales": 0,
+  "mensajes_de_seguimiento_en_chats": 0,
+  "piloto": {
+    "estado": "activo",
+    "dias": 7,
+    "inicio": "2026-12-17T19:24:42.417415+00:00",
+    "fin": "2026-12-24T19:24:42.417415+00:00"
+  },
+  "pilotos_fuera_de_morla": 0,
+  "participantes": [
+    "caja1"
+  ],
+  "programadores": {
+    "luna-27-enviar": {
+      "activo": true,
+      "cmd_md5": "e9ef66ab5c3c7c4d8cfc405a8accd0b8",
+      "horario": "*/5 13-22 * * *"
+    },
+    "luna-27-evaluar": {
+      "activo": true,
+      "cmd_md5": "bbfcba94694c51cc29c0ce3349b3f547",
+      "horario": "*/15 12-23 * * *"
+    },
+    "luna-277-detectar": {
+      "activo": true,
+      "cmd_md5": "cc8c3d6482913f377b0e6d03449169e1",
+      "horario": "*/5 * * * *"
+    },
+    "luna-283-cierre-piloto": {
+      "activo": true,
+      "cmd_md5": "b0e4d7c73bebdad878f809e93de51959",
+      "horario": "7 * * * *"
+    },
+    "luna-morla-auditoria-diaria": {
+      "activo": true,
+      "cmd_md5": "8efb8b096f45068a17306404f3aa4d4f",
+      "horario": "59 11 * * *"
+    }
+  },
+  "modo_agente_normal": "luna",
+  "whatsapp_entrantes_24h": 90,
+  "whatsapp_respuestas_agente_24h": 61,
+  "funciones_edge": {
+    "luna-prueba-interna": {
+      "version": 1,
+      "verify_jwt": true,
+      "updated_at": 1797552976707
+    },
+    "zernio-webhook": {
+      "version": 21,
+      "verify_jwt": false,
+      "updated_at": 1797552974331
+    }
+  }
+}

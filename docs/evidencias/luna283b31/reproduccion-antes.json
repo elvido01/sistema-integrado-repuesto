@@ -1,0 +1,60 @@
+{
+  "etapa": "antes",
+  "contrato": "B.3 (control genérico)",
+  "generado": "2026-12-18T03:27:25.579Z",
+  "envios_reales": 0,
+  "llamadas_proveedor": 0,
+  "fallos": {
+    "conversacion_remota_cambiada": {
+      "pasos": [
+        "destinatario ficticio autorizado",
+        "sesión iniciada",
+        "reserva para zc-d",
+        "id remoto → zc-nueva (mismo chat local, teléfono y cuenta)",
+        "control final"
+      ],
+      "reserva_ok": true,
+      "reserva_conversacion": "zc-d",
+      "control_generico": {
+        "ok": true
+      },
+      "control_con_identidad": null,
+      "reserva_despues": {
+        "estado": "reservado",
+        "motivo": null
+      },
+      "habria_transmitido": true,
+      "reproducido": true
+    },
+    "reserva_de_sesion_anterior": {
+      "pasos": [
+        "sesión A",
+        "reserva en A",
+        "cierre de A",
+        "control final (sin_sesion esperado)",
+        "sesión B abierta",
+        "control final de la operación de A"
+      ],
+      "reserva_ok": true,
+      "control_tras_cerrar_A": {
+        "ok": false,
+        "motivo": "sin_sesion"
+      },
+      "sesion_B": "abierta",
+      "control_generico_en_B": {
+        "ok": true
+      },
+      "control_con_identidad_de_A_en_B": null,
+      "reserva_despues": {
+        "estado": "incierto",
+        "motivo": "sesion_cerrada_durante_el_envio"
+      },
+      "habria_transmitido": true,
+      "reproducido": true
+    }
+  },
+  "resumen": {
+    "conversacion_remota_cambiada": "VULNERABLE (control ok:true)",
+    "reserva_de_sesion_anterior": "VULNERABLE (control ok:true)"
+  }
+}

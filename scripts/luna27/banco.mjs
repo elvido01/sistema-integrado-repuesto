@@ -122,7 +122,7 @@ insert into crm_ia_config values ('${A}','luna'), ('${B}','luna');
 insert into zernio_cuentas values ('cuenta-a','${A}','whatsapp',true), ('cuenta-b','${B}','whatsapp',true);
 `;
 
-export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false, sin283b1 = false, sin283b23 = false } = {}) {
+export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false, sin283b1 = false, sin283b23 = false, sin283b31 = false } = {}) {
   const root = resolve('node_modules/bench/pg27');
   const dir = mkdtempSync(root + '/test-');
   const port = 49000 + Math.floor(Math.random() * 10000);
@@ -170,6 +170,9 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   // 2.8.3-B.2/B.3 encima de la B.1 (si el archivo existe), igual que en producción.
   const m283b23 = !m283b1 || sin283b23 || !existsSync('sql/luna_seguimiento_283b23.sql') ? null
     : readFileSync('sql/luna_seguimiento_283b23.sql', 'utf8');
+  // 2.8.3-B.3.1 (identidad de la operación en el control final) encima de la B.2/B.3.
+  const m283b31 = !m283b23 || sin283b31 || !existsSync('sql/luna_seguimiento_283b31.sql') ? null
+    : readFileSync('sql/luna_seguimiento_283b31.sql', 'utf8');
   // Suites ANTERIORES (hasta la B.1) prueban flujos con consentimientos ESCRITOS; desde la B.2
   // solo el botón autoriza. Modo compatible (SOLO del banco): el permiso efectivo vuelve a ser el
   // consentimiento escrito. La suite B.2/B.3 lo apaga y prueba el control real.
@@ -189,7 +192,7 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
     if (m283b1) await q(m283b1);
     // El permiso de tel_rd que producción tiene desde el 16/12 (sql/luna_tel_rd_permiso.sql).
     if (existsSync('sql/luna_tel_rd_permiso.sql')) await q(readFileSync('sql/luna_tel_rd_permiso.sql', 'utf8'));
-    if (m283b23) { await q(m283b23); await andamiajeB2(); }
+    if (m283b23) { await q(m283b23); if (m283b31) await q(m283b31); await andamiajeB2(); }
     // El reloj de la base pasa a ser el de la prueba.
     await q(`create or replace function luna_privada.ahora() returns timestamptz language sql volatile
              set search_path = '' as $$ select ahora from public.t_reloj $$`);
@@ -252,7 +255,7 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   await q('insert into t_reloj values ($1)', [iso(T)]);
 
   const banco = {
-    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, con283: !!m283, con283b1: !!m283b1, con283b23: !!m283b23, compat283b2,
+    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, con283: !!m283, con283b1: !!m283b1, con283b23: !!m283b23, con283b31: !!m283b31, compat283b2,
     async modoCompat283b2(v) { banco.compat283b2 = v; if (m283b23) await q('update public.t_compat283b2 set on_ = $1', [v]); }, erroresPool,
     /** Reinicio real de PostgreSQL (prueba de caída temporal de la base). */
     reiniciar: () => run('pg_ctl', '-m', 'fast', '-w', 'restart'),

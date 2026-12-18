@@ -57,7 +57,12 @@ async function dueno(b) {
   await b.q('select luna_privada.b3_registrar_destinatario($1, $2, $3)', [A, '8095550123', OWNER]);
   return chat;
 }
-const srv = (b, acc, p = {}) => val(b, 'select public.luna283b3_servicio($1, $2, $3::jsonb) r', [acc, OWNER, JSON.stringify(p)]);
+// Contrato B.3.1: 'solicitud'/'seguimiento' = RESERVAR de ese tipo (el nombre viejo devolvería
+// contrato_obsoleto y un caso «no envió» pasaría sin probar nada).
+const srv = (b, acc, p = {}) => {
+  const [a, x] = acc === 'solicitud' || acc === 'seguimiento' ? ['reservar', { tipo: acc, ...p }] : [acc, p];
+  return val(b, 'select public.luna283b3_servicio($1, $2, $3::jsonb) r', [a, OWNER, JSON.stringify(x)]);
+};
 const lab = (b, acc) => b.comoUsuario(OWNER, 'select public.luna283b3_laboratorio($1, $2::jsonb) r', [acc, '{}']);
 
 // ── 1. Nota manual / consentimientos escritos: NUNCA habilitan ──────────
@@ -181,13 +186,18 @@ caso('prueba_interna', 'sesion', 'Autorizada: inicia 30 min y 5 mensajes', async
   const s = await val(b, 'select row_to_json(s) r from luna_privada.b3_sesiones s'); return s.max_mensajes === 5 ? [] : ['límite'];
 });
 caso('prueba_interna', 'sesion', 'Sexto mensaje bloqueado', async (b) => {
+  const s5 = (acc, p) => srv(b, acc, p);   // contrato B.3.1
   await dueno(b); await b.q('select luna_privada.b3_autorizar($1, 30)', [A]); await lab(b, 'iniciar');
-  for (let i = 0; i < 5; i++) { const r = await srv(b, 'solicitud'); await b.q(`update luna_privada.b1_solicitudes set estado = 'respondida' where id = (select solicitud from luna_privada.b3_mensajes where id = $1)`, [r.mensaje]); }
-  return (await srv(b, 'solicitud')).motivo === 'limite_de_mensajes' ? [] : ['pasó'];
+  for (let i = 0; i < 5; i++) { const r = await s5('reservar', { tipo: 'solicitud' }); const c = await s5('control', { mensaje: r.mensaje, sesion: r.sesion, clave: r.clave });
+        await s5('registrar', { mensaje: r.mensaje, sesion: r.sesion, clave: r.clave, respuesta: { status: 200, body: { success: true, data: { messageId: 'wamid.' + i, conversationId: c.conversacion } } } });
+        await b.q(`update luna_privada.b1_solicitudes set estado = 'respondida' where id = (select solicitud from luna_privada.b3_mensajes where id = $1)`, [r.mensaje]); }
+  return (await s5('reservar', { tipo: 'solicitud' })).motivo === 'limite_de_mensajes' ? [] : ['pasó'];
 });
 caso('prueba_interna', 'sesion', 'Sesión vencida no envía', async (b) => {
   await dueno(b); await b.q('select luna_privada.b3_autorizar($1, 30)', [A]); await lab(b, 'iniciar'); await b.reloj(T + 31 * MIN);
-  return (await srv(b, 'solicitud')).motivo === 'sesion_vencida' ? [] : ['envió'];
+  // B.3.1: el barrido cierra la sesión vencida antes de reservar → sin_sesion (antes: sesion_vencida).
+  const r = await srv(b, 'solicitud'); const est = await val(b, 'select estado r from luna_privada.b3_sesiones');
+  return !r.ok && /^(sesion_vencida|sin_sesion)$/.test(r.motivo) && est === 'vencida' ? [] : ['envió o no cerró: ' + r.motivo + '/' + est];
 });
 caso('prueba_interna', 'sesion', 'Cierre inmediato → sin sesión', async (b) => {
   await dueno(b); await b.q('select luna_privada.b3_autorizar($1, 30)', [A]); await lab(b, 'iniciar'); await lab(b, 'cerrar');

@@ -9,13 +9,15 @@
 //      destinatario único desde Vault, conversación y cuenta verificadas,
 //      ventana de 24 h abierta y límite de mensajes (≤ 5). El navegador NUNCA
 //      manda un teléfono ni un destino: la base los resuelve.
-//   3. Control final inmediatamente antes del HTTP.
+//   3. Control final de ESA operación (mensaje, sesión y clave) inmediatamente antes
+//      del HTTP: la base la reclama una sola vez y devuelve los datos canónicos (B.3.1).
 //   4. Envía a Zernio UNA vez (Idempotency-Key = clave de la base); sin reintentos.
 //   5. Registra el resultado; un 200 sin id, un timeout o un 5xx = INCIERTO.
 // Hoy la prueba interna está DESACTIVADA: la base rechaza en el paso 2.
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { enviarZernio } from '../_shared/consentimientoBotones.mjs';
+import { ejecutarPruebaInterna } from '../_shared/pruebaInterna.mjs';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -47,21 +49,14 @@ Deno.serve(async (req: Request) => {
     return data;
   };
   try {
-    const reserva = await servicio(accion);
-    if (!reserva?.ok) return json({ ok: false, motivo: reserva?.motivo || 'no_autorizado' });
-    const control = await servicio('control');
-    if (!control?.ok) {
-      await servicio('registrar', { mensaje: reserva.mensaje, respuesta: { status: 400, body: { error: 'control_final:' + control?.motivo } } });
-      return json({ ok: false, motivo: control?.motivo || 'control_final' });
-    }
-    const r = await enviarZernio({
-      apiKey: Deno.env.get('ZERNIO_API_KEY'), conversacion: reserva.conversacion, cuenta: reserva.cuenta,
-      texto: reserva.texto, botones: reserva.botones, clave: reserva.clave,
+    // Protocolo B.3.1 (compartido con las pruebas): reservar → control de ESA operación
+    // (datos canónicos) → UNA transmisión → registrar.
+    const r = await ejecutarPruebaInterna({
+      servicio, accion, avisar: (m: string) => console.warn('[luna-prueba-interna]', m),
+      enviar: (x: any) => enviarZernio({ apiKey: Deno.env.get('ZERNIO_API_KEY'), ...x }),
     });
-    const resultado = await servicio('registrar', { mensaje: reserva.mensaje, respuesta: r });
     // Sin datos del destinatario ni del proveedor en la respuesta al navegador.
-    return json({ ok: resultado?.estado === 'enviado', estado: resultado?.estado, motivo: resultado?.motivo ?? null,
-                  id_confirmado: !!resultado?.messageId, restantes: reserva.restantes });
+    return json({ ok: r.ok, estado: r.estado ?? null, motivo: r.motivo ?? null, id_confirmado: !!r.id_confirmado, restantes: r.restantes ?? null });
   } catch (e) {
     console.warn('[luna-prueba-interna]', e?.message || e);
     return json({ ok: false, motivo: 'error' }, 500);

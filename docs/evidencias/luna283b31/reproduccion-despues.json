@@ -1,0 +1,71 @@
+{
+  "etapa": "despues",
+  "contrato": "B.3.1 (control con identidad de la operación)",
+  "generado": "2026-12-18T03:27:36.805Z",
+  "envios_reales": 0,
+  "llamadas_proveedor": 0,
+  "fallos": {
+    "conversacion_remota_cambiada": {
+      "pasos": [
+        "destinatario ficticio autorizado",
+        "sesión iniciada",
+        "reserva para zc-d",
+        "id remoto → zc-nueva (mismo chat local, teléfono y cuenta)",
+        "control final"
+      ],
+      "reserva_ok": true,
+      "reserva_conversacion": null,
+      "control_generico": {
+        "ok": false,
+        "motivo": "faltan_identificadores"
+      },
+      "control_con_identidad": {
+        "ok": false,
+        "efecto": "laboratorio_desactivado",
+        "motivo": "conversacion_remota_cambio"
+      },
+      "reserva_despues": {
+        "estado": "invalidado",
+        "motivo": "conversacion_remota_cambio"
+      },
+      "habria_transmitido": false,
+      "reproducido": false
+    },
+    "reserva_de_sesion_anterior": {
+      "pasos": [
+        "sesión A",
+        "reserva en A",
+        "cierre de A",
+        "control final (sin_sesion esperado)",
+        "sesión B abierta",
+        "control final de la operación de A"
+      ],
+      "reserva_ok": true,
+      "control_tras_cerrar_A": {
+        "ok": false,
+        "estado": "invalidado",
+        "motivo": "reserva_no_disponible"
+      },
+      "sesion_B": "abierta",
+      "control_generico_en_B": {
+        "ok": false,
+        "motivo": "faltan_identificadores"
+      },
+      "control_con_identidad_de_A_en_B": {
+        "ok": false,
+        "estado": "invalidado",
+        "motivo": "reserva_no_disponible"
+      },
+      "reserva_despues": {
+        "estado": "invalidado",
+        "motivo": "sesion_cerrada:cierre_manual"
+      },
+      "habria_transmitido": false,
+      "reproducido": false
+    }
+  },
+  "resumen": {
+    "conversacion_remota_cambiada": "BLOQUEADO (control ok:false)",
+    "reserva_de_sesion_anterior": "BLOQUEADO (control ok:false)"
+  }
+}

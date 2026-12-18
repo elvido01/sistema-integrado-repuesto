@@ -6,6 +6,16 @@ Esta prueba sirve para comprobar, **con su propio WhatsApp**, que los botones de
 
 > **Hoy la prueba está APAGADA.** No se ha enviado ningún mensaje. Solo se hará cuando usted lo autorice por escrito, **después** de la revisión de Codex.
 
+> **Antes de la prueba hay que publicar la corrección 2.8.3-B.3.1.** Codex encontró dos fallos en el control final del laboratorio:
+> - aceptaba un cambio de conversación de Zernio;
+> - una sesión nueva podía autorizar un mensaje reservado en una sesión anterior.
+>
+> La B.3.1 los corrige y está probada en un entorno aislado, pero todavía **no está publicada**. Hasta publicarla, la prueba no debe encenderse.
+>
+> Con la B.3.1, si cambia su número, su conversación o la cuenta de WhatsApp durante la prueba, el sistema bloquea el mensaje y **apaga la prueba**. Para seguir hará falta una autorización nueva.
+>
+> Detalle técnico: [CRM_LUNA_ETAPA_2_8_3_B31_AUDITORIA_CODEX.md](CRM_LUNA_ETAPA_2_8_3_B31_AUDITORIA_CODEX.md).
+
 Mientras dure la prueba:
 - Solo se le escribe a **su número**. A ningún cliente.
 - Como máximo, **5 mensajes** en **30 minutos**.
