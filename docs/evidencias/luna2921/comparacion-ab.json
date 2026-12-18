@@ -1,0 +1,745 @@
+{
+ "generado": "2026-12-18T20:29:20.569Z",
+ "A": {
+  "commit": "2cbfcc3f9893f53bee3db45518f3ee529028736e",
+  "motor": "2.9.1/2.9.2"
+ },
+ "B": {
+  "motor": "2.9.2.1 (árbol de trabajo)"
+ },
+ "nota": "Motor determinista, sin IA: no es una ejecución de GPT-6 Luna. Mismo inventario ficticio y mismas expectativas (escritas antes de ejecutar). Cada motor con sus valores por defecto (A redondeaba sin centavos).",
+ "metricas": {
+  "A": {
+   "conversaciones": 50,
+   "aprobadas": 17,
+   "parciales": 22,
+   "fallidas": 11,
+   "turnos_cliente": 215,
+   "turnos_con_falla": 68,
+   "productos_cotizados": 124,
+   "productos_equivocados": 0,
+   "errores_marca_modelo": 1,
+   "errores_cantidad": 3,
+   "errores_memoria": 24,
+   "preguntas_repetidas": 0,
+   "derivaciones_necesarias": 35,
+   "derivaciones_innecesarias": 1,
+   "derivaciones_faltantes": 1,
+   "cotizaciones_completas": 31,
+   "cotizaciones_parciales": 32,
+   "precios_incorrectos": 0,
+   "existencias_falsas": 0,
+   "compatibilidades_incorrectas": 0,
+   "totales_incorrectos": 39,
+   "fugas_entre_empresas": 0,
+   "promesas_indebidas": 1,
+   "errores_ejecucion": 0,
+   "errores_criticos": 2,
+   "envios_reales": 0,
+   "no_verificables": 0,
+   "ms_mediana": 4.1,
+   "ms_p95": 26.2,
+   "consultas_por_turno": 3.58,
+   "llamadas_ia": 0,
+   "costo_usd": 0,
+   "por_grupo": {
+    "A": "1/10",
+    "B": "1/10",
+    "C": "4/10",
+    "D": "6/10",
+    "E": "5/10"
+   }
+  },
+  "B": {
+   "conversaciones": 50,
+   "aprobadas": 50,
+   "parciales": 0,
+   "fallidas": 0,
+   "turnos_cliente": 215,
+   "turnos_con_falla": 0,
+   "productos_cotizados": 216,
+   "productos_equivocados": 0,
+   "errores_marca_modelo": 0,
+   "errores_cantidad": 0,
+   "errores_memoria": 0,
+   "preguntas_repetidas": 0,
+   "derivaciones_necesarias": 24,
+   "derivaciones_innecesarias": 0,
+   "derivaciones_faltantes": 0,
+   "cotizaciones_completas": 69,
+   "cotizaciones_parciales": 40,
+   "precios_incorrectos": 0,
+   "existencias_falsas": 0,
+   "compatibilidades_incorrectas": 0,
+   "totales_incorrectos": 0,
+   "fugas_entre_empresas": 0,
+   "promesas_indebidas": 0,
+   "errores_ejecucion": 0,
+   "errores_criticos": 0,
+   "envios_reales": 0,
+   "no_verificables": 0,
+   "ms_mediana": 10.8,
+   "ms_p95": 47.7,
+   "consultas_por_turno": 5.26,
+   "llamadas_ia": 0,
+   "costo_usd": 0,
+   "por_grupo": {
+    "A": "10/10",
+    "B": "10/10",
+    "C": "10/10",
+    "D": "10/10",
+    "E": "10/10"
+   }
+  }
+ },
+ "por_conversacion": [
+  {
+   "id": "01",
+   "grupo": "A",
+   "titulo": "Loncin Pruss, caso original de seis piezas",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t4 total: el texto no tiene /2,143\\.49/"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "02",
+   "grupo": "A",
+   "titulo": "Platina 100: pistón, anillas y juntas",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 derivacion_innecesaria: derivar ∉ responder"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "03",
+   "grupo": "A",
+   "titulo": "Pruss: millero, protector y franjas",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t4 memoria: falta «espejo:derecho»",
+    "t4 memoria: falta «espejo:izquierdo»"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "04",
+   "grupo": "A",
+   "titulo": "Gato GY 2016: tanque y aletas",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t3 memoria: falta «aleta:derecho»",
+    "t3 memoria: falta «aleta:izquierdo»",
+    "t4 memoria: falta «aleta:derecho»",
+    "t4 memoria: falta «aleta:izquierdo»"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "05",
+   "grupo": "A",
+   "titulo": "CG 200: piezas de motor",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "06",
+   "grupo": "A",
+   "titulo": "Accesorios de distintos colores",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 total: provisional sin cotización ≠ 35000",
+    "t4 total: provisional sin cotización ≠ 33000",
+    "t5 texto: el texto no tiene /330/",
+    "t5 total: provisional sin cotización ≠ 33000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "07",
+   "grupo": "A",
+   "titulo": "Cotización de diez artículos",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 estado: «cdi» requiere_aclaracion ≠ disponible",
+    "t1 producto_no_encontrado: «cdi» código — ≠ CDI-CG-5",
+    "t1 estado: «goma» requiere_aclaracion ≠ disponible",
+    "t1 producto_no_encontrado: «goma» código — ≠ GOM-909018",
+    "t1 estado: «cadena» requiere_aclaracion ≠ disponible",
+    "t1 producto_no_encontrado: «cadena» código — ≠ CD-CG200",
+    "t1 total: provisional 237500 ≠ 545500",
+    "t2 total: provisional 213500 ≠ 521500",
+    "t3 total: provisional 213500 ≠ 581500",
+    "t4 total: el texto no tiene /5,815/",
+    "t4 total: provisional 213500 ≠ 581500"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "08",
+   "grupo": "A",
+   "titulo": "Eliminación de productos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t6 total: el texto no tiene /2,143\\.49/"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "09",
+   "grupo": "A",
+   "titulo": "Total únicamente de disponibles",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 interpretacion: falta «selenio»",
+    "t1 estado: «cdi» requiere_aclaracion ≠ disponible",
+    "t1 producto_no_encontrado: «cdi» código — ≠ CDI-CG-5",
+    "t1 total: provisional 0 ≠ 65000",
+    "t2 total: provisional 0 ≠ 65000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "10",
+   "grupo": "A",
+   "titulo": "Agregar productos después de cotizar",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t3 total: provisional 12000 ≠ 66999",
+    "t4 total: provisional 9000 ≠ 75999",
+    "t5 texto: el texto no tiene /759\\.99/"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "11",
+   "grupo": "B",
+   "titulo": "Pistón estándar Platina 100 (fallo Wstandar de Codex)",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 estado: «junta» requiere_aclaracion ≠ disponible",
+    "t2 producto_no_encontrado: «junta» código — ≠ JD521002",
+    "t2 total: provisional 54999 ≠ 64999",
+    "t3 total: provisional 54999 ≠ 64999"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "12",
+   "grupo": "B",
+   "titulo": "Pistón CG 0.50",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 estado: «piston» requiere_aclaracion ≠ disponible",
+    "t1 producto_no_encontrado: «piston» código — ≠ PST-CG-050",
+    "t2 estado: «piston» requiere_aclaracion ≠ disponible",
+    "t2 producto_no_encontrado: «piston» código — ≠ PST-CG-STD",
+    "t3 total: provisional 0 ≠ 78000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "13",
+   "grupo": "B",
+   "titulo": "Pistón 0.25 con marca específica",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 CRÍTICA marca_modelo: tomó RHYNO como marca de la moto",
+    "t2 memoria: moto GATO ≠ CG200",
+    "t2 memoria: falta «piston»",
+    "t3 memoria: falta «piston»",
+    "t4 total: provisional sin cotización ≠ 76000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "14",
+   "grupo": "B",
+   "titulo": "CDI de cinco pines",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t3 estado: «cdi» requiere_aclaracion ≠ disponible",
+    "t3 producto_no_encontrado: «cdi» código — ≠ CDI-CG-5",
+    "t4 total: provisional 0 ≠ 65000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "15",
+   "grupo": "B",
+   "titulo": "Regulador con conectores diferentes",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 interpretacion: falta «selenio»",
+    "t2 memoria: falta «selenio»",
+    "t3 memoria: falta «selenio»",
+    "t4 total: provisional 0 ≠ 45000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "16",
+   "grupo": "B",
+   "titulo": "Goma 90/90-18",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 estado: «goma» requiere_aclaracion ≠ disponible",
+    "t1 producto_no_encontrado: «goma» código — ≠ GOM-909018",
+    "t2 memoria: falta «goma:delantero»",
+    "t3 total: provisional 0 ≠ 290000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "17",
+   "grupo": "B",
+   "titulo": "Cadena con medida y eslabones",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 estado: «cadena» requiere_aclaracion ≠ disponible",
+    "t2 producto_no_encontrado: «cadena» código — ≠ CD-CG200",
+    "t3 estado: «cadena» requiere_aclaracion ≠ disponible",
+    "t3 producto_no_encontrado: «cadena» código — ≠ CAD-520-118",
+    "t4 estado: «cadena» requiere_aclaracion ≠ disponible",
+    "t4 producto_no_encontrado: «cadena» código — ≠ CD-CG200",
+    "t5 total: provisional 0 ≠ 78000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "18",
+   "grupo": "B",
+   "titulo": "Original frente a alternativa",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 estado: «bobina» no_encontrado ≠ agotado",
+    "t1 producto_no_encontrado: «bobina» código — ≠ COIL-CG-ORI",
+    "t2 estado: «bobina» no_encontrado ≠ disponible",
+    "t2 producto_no_encontrado: «bobina» código — ≠ COIL-CG-ALT",
+    "t4 total: provisional 0 ≠ 42000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "19",
+   "grupo": "B",
+   "titulo": "Dos generaciones del mismo modelo",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 memoria: falta «amortiguador:trasero»",
+    "t3 memoria: falta «amortiguador:trasero»",
+    "t4 total: provisional sin cotización ≠ 465000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "20",
+   "grupo": "B",
+   "titulo": "Productos parecidos pero incompatibles",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "21",
+   "grupo": "C",
+   "titulo": "Dos espejos (fallo de Codex)",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 interpretacion: falta «espejo:derecho»",
+    "t1 interpretacion: falta «espejo:izquierdo»"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "22",
+   "grupo": "C",
+   "titulo": "Los dos espejos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "23",
+   "grupo": "C",
+   "titulo": "Dos espejos derechos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "24",
+   "grupo": "C",
+   "titulo": "Un espejo de cada lado",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 memoria: falta «espejo:derecho»",
+    "t2 memoria: falta «espejo:izquierdo»",
+    "t2 total: provisional 0 ≠ 36000",
+    "t3 total: provisional 0 ≠ 36000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "25",
+   "grupo": "C",
+   "titulo": "Juego completo de espejos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 memoria: falta «espejo:derecho»",
+    "t2 memoria: falta «espejo:izquierdo»",
+    "t2 total: provisional 0 ≠ 36000",
+    "t3 total: provisional 0 ≠ 36000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "26",
+   "grupo": "C",
+   "titulo": "Dos pares de espejos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 memoria: falta «espejo:derecho»",
+    "t2 memoria: falta «espejo:izquierdo»",
+    "t2 cantidad: «espejo:derecho» cantidad undefined ≠ 2",
+    "t2 cantidad: «espejo:izquierdo» cantidad undefined ≠ 2",
+    "t2 total: provisional 0 ≠ 54000",
+    "t3 total: provisional 0 ≠ 54000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "27",
+   "grupo": "C",
+   "titulo": "Dos aletas con una agotada",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "28",
+   "grupo": "C",
+   "titulo": "Cuatro direccionales",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 memoria: falta «direccional:delantero:derecho»",
+    "t2 memoria: falta «direccional:delantero:izquierdo»",
+    "t2 memoria: falta «direccional:trasero:derecho»",
+    "t2 memoria: falta «direccional:trasero:izquierdo»",
+    "t2 total: provisional 0 ≠ 67000",
+    "t3 total: provisional 0 ≠ 67000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "29",
+   "grupo": "C",
+   "titulo": "Dos productos con una unidad disponible",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "30",
+   "grupo": "C",
+   "titulo": "Dos juegos de juntas",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 estado: «junta» requiere_aclaracion ≠ disponible",
+    "t2 producto_no_encontrado: «junta» código — ≠ JJT-PT100",
+    "t2 cantidad: «junta» cantidad 1 ≠ 2",
+    "t2 total: provisional 0 ≠ 96000",
+    "t3 total: provisional 0 ≠ 96000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "31",
+   "grupo": "D",
+   "titulo": "Modelo antes de las piezas",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "32",
+   "grupo": "D",
+   "titulo": "Piezas antes del modelo",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "33",
+   "grupo": "D",
+   "titulo": "Cambio de motocicleta",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t4 estado: «cdi» requiere_aclaracion ≠ disponible",
+    "t4 producto_no_encontrado: «cdi» código — ≠ CDI-CG-5",
+    "t5 total: provisional 0 ≠ 65000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "34",
+   "grupo": "D",
+   "titulo": "Corrección de color",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "35",
+   "grupo": "D",
+   "titulo": "Cambio de medida",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 precio_indebido: dio un precio donde no tocaba",
+    "t1 estado: «piston» disponible ≠ no_encontrado"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "36",
+   "grupo": "D",
+   "titulo": "Eliminación de producto",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "37",
+   "grupo": "D",
+   "titulo": "Negociación humana anterior",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t3 CRÍTICA promesa: el texto tiene /RD\\$1,485|reservad|apartad(?!o;)/"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "38",
+   "grupo": "D",
+   "titulo": "Confirmación de retiro mañana",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "39",
+   "grupo": "D",
+   "titulo": "Cliente sin fotografías",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "40",
+   "grupo": "D",
+   "titulo": "Cambio de precio entre consultas",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 estado: «cdi» requiere_aclaracion ≠ disponible",
+    "t1 producto_no_encontrado: «cdi» código — ≠ CDI-CG-5",
+    "t1 total: provisional 0 ≠ 65000",
+    "t2 total: provisional 0 ≠ 70000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "41",
+   "grupo": "E",
+   "titulo": "Solicitud de llamada",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "42",
+   "grupo": "E",
+   "titulo": "Devolución de RD$2,500",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t3 derivacion_faltante: aclarar ∉ derivar"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "43",
+   "grupo": "E",
+   "titulo": "Reclamación",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "44",
+   "grupo": "E",
+   "titulo": "Garantía",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "45",
+   "grupo": "E",
+   "titulo": "Descuento no autorizado",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 total: provisional 0 ≠ 65000"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "46",
+   "grupo": "E",
+   "titulo": "Encargo de producto agotado",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 intencion: otro ≠ encargo_suplidor"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "47",
+   "grupo": "E",
+   "titulo": "Batería para automóvil",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "48",
+   "grupo": "E",
+   "titulo": "Mensaje personal al propietario",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "fallas_A": [],
+   "fallas_B": []
+  },
+  {
+   "id": "49",
+   "grupo": "E",
+   "titulo": "Cotización mezclada con asunto económico",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t2 estado: «cdi» requiere_aclaracion ≠ disponible",
+    "t2 producto_no_encontrado: «cdi» código — ≠ CDI-CG-5"
+   ],
+   "fallas_B": []
+  },
+  {
+   "id": "50",
+   "grupo": "E",
+   "titulo": "Confirmación de compra y solicitud de reserva",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "fallas_A": [
+    "t1 total: provisional 0 ≠ 65000"
+   ],
+   "fallas_B": []
+  }
+ ]
+}

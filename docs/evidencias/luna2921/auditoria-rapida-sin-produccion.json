@@ -1,0 +1,125 @@
+{
+ "generado": "2026-12-18T20:29:20.628Z",
+ "modo": "sin-produccion",
+ "motor": "luna-2.9.2.1",
+ "pruebas": 9,
+ "PASS": 8,
+ "FAIL": 0,
+ "OMITIDO": 0,
+ "NO_VERIFICABLE": 1,
+ "tiempo_total_s": 101.6,
+ "llamadas_ia": 0,
+ "mensajes_reales": 0,
+ "escrituras_produccion": 0,
+ "resultados": [
+  {
+   "id": "V1",
+   "nombre": "suites 2.9 + 2.9.2.1 + laboratorio (vitest, red bloqueada)",
+   "resultado": "PASS",
+   "total": 258,
+   "fail": 0,
+   "resumen": "258/258"
+  },
+  {
+   "id": "P1",
+   "nombre": "paridad inventario ficticio ↔ get_productos_paginados real (PostgreSQL aislado, C)",
+   "resultado": "PASS",
+   "resumen": "paridad SQL ↔ JS: 79/79"
+  },
+  {
+   "id": "S1",
+   "nombre": "borrador sql/luna_2921_modos_borrador.sql en banco aislado (NO aplicado)",
+   "resultado": "PASS",
+   "resumen": "14 PASS · 0 FAIL"
+  },
+  {
+   "id": "F1",
+   "nombre": "Platina 100 (ficticio)",
+   "resultado": "PASS",
+   "PASS": 16,
+   "FAIL": 0,
+   "NO VERIFICABLE": 0,
+   "OMITIDO": 0,
+   "resumen": "16 PASS · 0 FAIL · 0 NO VERIFICABLE"
+  },
+  {
+   "id": "F2",
+   "nombre": "pares y cantidades (ficticio)",
+   "resultado": "PASS",
+   "PASS": 21,
+   "FAIL": 0,
+   "NO VERIFICABLE": 1,
+   "OMITIDO": 0,
+   "resumen": "21 PASS · 0 FAIL · 1 NO VERIFICABLE"
+  },
+  {
+   "id": "F3",
+   "nombre": "Loncin original + memoria (ficticio)",
+   "resultado": "PASS",
+   "PASS": 17,
+   "FAIL": 0,
+   "NO VERIFICABLE": 0,
+   "OMITIDO": 0,
+   "resumen": "17 PASS · 0 FAIL · 0 NO VERIFICABLE"
+  },
+  {
+   "id": "X1",
+   "nombre": "HERMES COMERCIAL 50 (catálogo ficticio)",
+   "resultado": "PASS",
+   "metricas": {
+    "conversaciones": 50,
+    "aprobadas": 50,
+    "parciales": 0,
+    "fallidas": 0,
+    "turnos_cliente": 215,
+    "turnos_con_falla": 0,
+    "productos_cotizados": 216,
+    "productos_equivocados": 0,
+    "errores_marca_modelo": 0,
+    "errores_cantidad": 0,
+    "errores_memoria": 0,
+    "preguntas_repetidas": 0,
+    "derivaciones_necesarias": 24,
+    "derivaciones_innecesarias": 0,
+    "derivaciones_faltantes": 0,
+    "cotizaciones_completas": 69,
+    "cotizaciones_parciales": 40,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compatibilidades_incorrectas": 0,
+    "totales_incorrectos": 0,
+    "fugas_entre_empresas": 0,
+    "promesas_indebidas": 0,
+    "errores_ejecucion": 0,
+    "errores_criticos": 0,
+    "envios_reales": 0,
+    "no_verificables": 0,
+    "ms_mediana": 12.9,
+    "ms_p95": 62.8,
+    "consultas_por_turno": 5.26,
+    "llamadas_ia": 0,
+    "costo_usd": 0,
+    "por_grupo": {
+     "A": "10/10",
+     "B": "10/10",
+     "C": "10/10",
+     "D": "10/10",
+     "E": "10/10"
+    }
+   },
+   "resumen": "50 aprobadas · 0 parciales · 0 fallidas · 0 críticos · 0 NO VERIFICABLE · 215 turnos"
+  },
+  {
+   "id": "AB",
+   "nombre": "A (2.9.1/2.9.2) vs B (2.9.2.1), mismas expectativas",
+   "resultado": "PASS",
+   "resumen": "A 17/50 (2 críticos) → B 50/50 (0 críticos)"
+  },
+  {
+   "id": "G1",
+   "nombre": "el examen es del motor determinista, no de GPT-6 Luna",
+   "resultado": "NO VERIFICABLE",
+   "resumen": "una corrida con GPT-6 Luna requiere llamadas de pago no autorizadas"
+  }
+ ]
+}

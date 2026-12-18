@@ -1,0 +1,126 @@
+{
+ "generado": "2026-12-18T20:42:56.553Z",
+ "modo": "solo-lectura",
+ "motor": "luna-2.9.2.1",
+ "pruebas": 8,
+ "PASS": 8,
+ "FAIL": 0,
+ "OMITIDO": 0,
+ "NO_VERIFICABLE": 0,
+ "tiempo_total_s": 545.6,
+ "llamadas_ia": 0,
+ "mensajes_reales": 0,
+ "escrituras_produccion": 0,
+ "produccion": {
+  "checks": {
+   "nada_de_2_9_aplicado": true,
+   "agente_publicado_sin_cambios": true,
+   "edge_functions_sin_despliegues": true
+  },
+  "funciones": {
+   "crm-agente": 47,
+   "luna-prueba-interna": 2,
+   "zernio-webhook": 21,
+   "hermes-sugerir": 91
+  }
+ },
+ "resultados": [
+  {
+   "id": "R0",
+   "nombre": "la transacción rechaza escrituras (READ ONLY)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "R1",
+   "nombre": "Platina 100 (real)",
+   "resultado": "PASS",
+   "PASS": 16,
+   "FAIL": 0,
+   "NO VERIFICABLE": 0,
+   "OMITIDO": 0,
+   "resumen": "16 PASS · 0 FAIL · 0 NO VERIFICABLE"
+  },
+  {
+   "id": "R2",
+   "nombre": "pares y cantidades (real)",
+   "resultado": "PASS",
+   "PASS": 23,
+   "FAIL": 0,
+   "NO VERIFICABLE": 1,
+   "OMITIDO": 0,
+   "resumen": "23 PASS · 0 FAIL · 1 NO VERIFICABLE"
+  },
+  {
+   "id": "R3",
+   "nombre": "Loncin original + memoria (real)",
+   "resultado": "PASS",
+   "PASS": 17,
+   "FAIL": 0,
+   "NO VERIFICABLE": 0,
+   "OMITIDO": 0,
+   "resumen": "17 PASS · 0 FAIL · 0 NO VERIFICABLE"
+  },
+  {
+   "id": "R4",
+   "nombre": "HERMES COMERCIAL 50 (inventario real, invariantes)",
+   "resultado": "PASS",
+   "metricas": {
+    "conversaciones": 50,
+    "aprobadas": 50,
+    "parciales": 0,
+    "fallidas": 0,
+    "turnos_cliente": 215,
+    "turnos_con_falla": 0,
+    "productos_cotizados": 94,
+    "productos_equivocados": 0,
+    "errores_marca_modelo": 0,
+    "errores_cantidad": 0,
+    "errores_memoria": 0,
+    "preguntas_repetidas": 0,
+    "derivaciones_necesarias": 23,
+    "derivaciones_innecesarias": 0,
+    "derivaciones_faltantes": 0,
+    "cotizaciones_completas": 23,
+    "cotizaciones_parciales": 38,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compatibilidades_incorrectas": 0,
+    "totales_incorrectos": 0,
+    "fugas_entre_empresas": 0,
+    "promesas_indebidas": 0,
+    "errores_ejecucion": 0,
+    "errores_criticos": 0,
+    "envios_reales": 0,
+    "no_verificables": 11,
+    "ms_mediana": 850.8,
+    "ms_p95": 9834.3,
+    "consultas_por_turno": 4.21,
+    "llamadas_ia": 0,
+    "costo_usd": 0,
+    "por_grupo": {
+     "A": "10/10",
+     "B": "10/10",
+     "C": "10/10",
+     "D": "10/10",
+     "E": "10/10"
+    }
+   },
+   "resumen": "50 aprobadas · 0 parciales · 0 fallidas · 0 críticos · 11 NO VERIFICABLE · 215 turnos"
+  },
+  {
+   "id": "E-nada_de_2_9_aplicado",
+   "nombre": "nada de 2 9 aplicado",
+   "resultado": "PASS"
+  },
+  {
+   "id": "E-agente_publicado_sin_cambios",
+   "nombre": "agente publicado sin cambios",
+   "resultado": "PASS"
+  },
+  {
+   "id": "E-edge_functions_sin_despliegues",
+   "nombre": "edge functions sin despliegues",
+   "resultado": "PASS"
+  }
+ ]
+}

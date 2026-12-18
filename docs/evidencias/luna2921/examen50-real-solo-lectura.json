@@ -1,0 +1,6058 @@
+{
+ "generado": "2026-12-18T20:30:19.786Z",
+ "motor": "actual (2.9.2.1)",
+ "inventario": "REAL Morla, solo lectura (expectativas del catálogo ficticio = NO VERIFICABLE)",
+ "nota": "Motor determinista 2.9.x, sin IA. No es una ejecución de GPT-6 Luna. Sin envíos, sin escrituras.",
+ "metricas": {
+  "conversaciones": 50,
+  "aprobadas": 50,
+  "parciales": 0,
+  "fallidas": 0,
+  "turnos_cliente": 215,
+  "turnos_con_falla": 0,
+  "productos_cotizados": 95,
+  "productos_equivocados": 0,
+  "errores_marca_modelo": 0,
+  "errores_cantidad": 0,
+  "errores_memoria": 0,
+  "preguntas_repetidas": 0,
+  "derivaciones_necesarias": 24,
+  "derivaciones_innecesarias": 0,
+  "derivaciones_faltantes": 0,
+  "cotizaciones_completas": 22,
+  "cotizaciones_parciales": 39,
+  "precios_incorrectos": 0,
+  "existencias_falsas": 0,
+  "compatibilidades_incorrectas": 0,
+  "totales_incorrectos": 0,
+  "fugas_entre_empresas": 0,
+  "promesas_indebidas": 0,
+  "errores_ejecucion": 0,
+  "errores_criticos": 0,
+  "envios_reales": 0,
+  "no_verificables": 10,
+  "ms_mediana": 696.5,
+  "ms_p95": 9859.6,
+  "consultas_por_turno": 4.26,
+  "llamadas_ia": 0,
+  "costo_usd": 0,
+  "por_grupo": {
+   "A": "10/10",
+   "B": "10/10",
+   "C": "10/10",
+   "D": "10/10",
+   "E": "10/10"
+  }
+ },
+ "conversaciones": [
+  {
+   "id": "01",
+   "grupo": "A",
+   "titulo": "Loncin Pruss, caso original de seis piezas",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 77,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 26.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Careta sin foco",
+       "e": "pendiente_variante",
+       "c": "341430596-0041",
+       "q": 1,
+       "p": 65849,
+       "i": 65849
+      },
+      {
+       "n": "Mica trasera derecha",
+       "e": "agotado",
+       "c": "280790311-0001",
+       "q": 1,
+       "p": 41000,
+       "i": 0
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Pedal de freno trasero",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 214349,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 11324.8,
+     "consultas": 27,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Careta sin foco",
+       "e": "pendiente_variante",
+       "c": "341430596-0041",
+       "q": 1,
+       "p": 65849,
+       "i": 65849
+      },
+      {
+       "n": "Mica trasera derecha",
+       "e": "agotado",
+       "c": "280790311-0001",
+       "q": 1,
+       "p": 41000,
+       "i": 0
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Pedal de freno trasero",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 214349,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 9859.6,
+     "consultas": 27,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 11.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "grupo": "A",
+   "titulo": "Platina 100: pistón, anillas y juntas",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 6,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 8.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 11.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD con anilla",
+       "e": "pendiente_variante",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Culata",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2795,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "Gasolina",
+     "lineas": [
+      {
+       "n": "Tanque",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 646.5,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "Gasolina",
+     "lineas": [
+      {
+       "n": "Tanque",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Pistón",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1283.2,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Gasolina",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 11.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "grupo": "A",
+   "titulo": "Pruss: millero, protector y franjas",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 6,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Pruss 200",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 170000,
+     "confirmado": 170000,
+     "supervisor": "autorizada",
+     "ms": 3435.7,
+     "consultas": 10,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 170000,
+     "confirmado": 170000,
+     "supervisor": "autorizada",
+     "ms": 4969,
+     "consultas": 13,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 170000,
+     "confirmado": 170000,
+     "supervisor": "autorizada",
+     "ms": 9468.4,
+     "consultas": 19,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 170000,
+     "confirmado": 170000,
+     "supervisor": "autorizada",
+     "ms": 22094.7,
+     "consultas": 21,
+     "fallas": [],
+     "no_verificables": [
+      "monto del catálogo ficticio /2,340/"
+     ]
+    },
+    {
+     "n": 6,
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo derecho negro",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo negro",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 170000,
+     "confirmado": 170000,
+     "supervisor": "autorizada",
+     "ms": 8705.2,
+     "consultas": 20,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "grupo": "A",
+   "titulo": "Gato GY 2016: tanque y aletas",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 7,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "responder",
+     "intencion": "varias_piezas",
+     "moto": "Gato",
+     "lineas": [
+      {
+       "n": "Tanque de plastico",
+       "e": "agotado",
+       "c": "I-13561",
+       "q": 1,
+       "p": 590000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1970.6,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Gato",
+     "lineas": [
+      {
+       "n": "Tanque de plastico",
+       "e": "agotado",
+       "c": "I-13561",
+       "q": 1,
+       "p": 590000,
+       "i": 0
+      },
+      {
+       "n": "Tanque",
+       "e": "pendiente_variante",
+       "c": "G-15662",
+       "q": 1,
+       "p": 614288,
+       "i": 614288
+      },
+      {
+       "n": "Aleta derecha",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Aleta izquierda",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 614288,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 6677.8,
+     "consultas": 16,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Gato",
+     "lineas": [
+      {
+       "n": "Tanque de plastico",
+       "e": "agotado",
+       "c": "I-13561",
+       "q": 1,
+       "p": 590000,
+       "i": 0
+      },
+      {
+       "n": "Tanque",
+       "e": "pendiente_variante",
+       "c": "G-15662",
+       "q": 1,
+       "p": 614288,
+       "i": 614288
+      },
+      {
+       "n": "Aleta derecha roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Aleta izquierda roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 614288,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 5888.2,
+     "consultas": 16,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_moto",
+     "moto": "Gato",
+     "lineas": [
+      {
+       "n": "Tanque de plastico",
+       "e": "agotado",
+       "c": "I-13561",
+       "q": 1,
+       "p": 590000,
+       "i": 0
+      },
+      {
+       "n": "Tanque",
+       "e": "pendiente_variante",
+       "c": "G-15662",
+       "q": 1,
+       "p": 614288,
+       "i": 614288
+      },
+      {
+       "n": "Aleta derecha roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Aleta izquierda roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 614288,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 5837.1,
+     "consultas": 16,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Gato",
+     "lineas": [
+      {
+       "n": "Tanque de plastico",
+       "e": "agotado",
+       "c": "I-13561",
+       "q": 1,
+       "p": 590000,
+       "i": 0
+      },
+      {
+       "n": "Tanque",
+       "e": "pendiente_variante",
+       "c": "G-15662",
+       "q": 1,
+       "p": 614288,
+       "i": 614288
+      },
+      {
+       "n": "Aleta derecha roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Aleta izquierda roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 614288,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 7666.5,
+     "consultas": 16,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 7,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Gato",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 17.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "grupo": "A",
+   "titulo": "CG 200: piezas de motor",
+   "origen": "sintetico",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 30.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "agotado",
+       "c": "I-9103",
+       "q": 1,
+       "p": 79000,
+       "i": 0
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "014015",
+       "q": 1,
+       "p": 29000,
+       "i": 29000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "I-7936",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 39000,
+     "confirmado": 39000,
+     "supervisor": "autorizada",
+     "ms": 19239.9,
+     "consultas": 12,
+     "fallas": [],
+     "no_verificables": [
+      "decisión cotizar_parcial (esperada cotizar con el catálogo ficticio)"
+     ]
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "agotado",
+       "c": "I-9103",
+       "q": 1,
+       "p": 79000,
+       "i": 0
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "014015",
+       "q": 1,
+       "p": 29000,
+       "i": 29000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "I-7936",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 39000,
+     "confirmado": 39000,
+     "supervisor": "autorizada",
+     "ms": 8263.1,
+     "consultas": 19,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "agotado",
+       "c": "I-9103",
+       "q": 1,
+       "p": 79000,
+       "i": 0
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "014015",
+       "q": 1,
+       "p": 29000,
+       "i": 29000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "I-7936",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Válvula",
+       "e": "pendiente_variante",
+       "c": "I-14251",
+       "q": 1,
+       "p": 43000,
+       "i": 43000
+      }
+     ],
+     "provisional": 82000,
+     "confirmado": 39000,
+     "supervisor": "autorizada",
+     "ms": 9313,
+     "consultas": 23,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "agotado",
+       "c": "I-9103",
+       "q": 1,
+       "p": 79000,
+       "i": 0
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "014015",
+       "q": 1,
+       "p": 29000,
+       "i": 29000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "I-7936",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Válvula",
+       "e": "pendiente_variante",
+       "c": "I-14251",
+       "q": 1,
+       "p": 43000,
+       "i": 43000
+      }
+     ],
+     "provisional": 82000,
+     "confirmado": 39000,
+     "supervisor": "autorizada",
+     "ms": 9940.6,
+     "consultas": 23,
+     "fallas": [],
+     "no_verificables": [
+      "monto del catálogo ficticio /2,375/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "grupo": "A",
+   "titulo": "Accesorios de distintos colores",
+   "origen": "sintetico",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 30.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Puño derecho rojo",
+       "e": "agotado",
+       "c": "E005157",
+       "q": 1,
+       "p": 13000,
+       "i": 0
+      },
+      {
+       "n": "Puño izquierdo rojo",
+       "e": "agotado",
+       "c": "E005157",
+       "q": 1,
+       "p": 13000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2726.3,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Puño derecho azul",
+       "e": "agotado",
+       "c": "E005157",
+       "q": 1,
+       "p": 13000,
+       "i": 0
+      },
+      {
+       "n": "Puño izquierdo azul",
+       "e": "agotado",
+       "c": "E005157",
+       "q": 1,
+       "p": 13000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2751,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Puño derecho negro",
+       "e": "agotado",
+       "c": "E005157",
+       "q": 1,
+       "p": 13000,
+       "i": 0
+      },
+      {
+       "n": "Puño izquierdo negro",
+       "e": "agotado",
+       "c": "E005157",
+       "q": 1,
+       "p": 13000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2601.6,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "decision": "responder",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Puño derecho negro",
+       "e": "agotado",
+       "c": "E005157",
+       "q": 1,
+       "p": 13000,
+       "i": 0
+      },
+      {
+       "n": "Puño izquierdo negro",
+       "e": "agotado",
+       "c": "E005157",
+       "q": 1,
+       "p": 13000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2739,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": [
+      "monto del catálogo ficticio /330/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "grupo": "A",
+   "titulo": "Cotización de diez artículos",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "agotado",
+       "c": "I-9103",
+       "q": 1,
+       "p": 79000,
+       "i": 0
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "014015",
+       "q": 1,
+       "p": 29000,
+       "i": 29000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "I-7936",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Válvula",
+       "e": "pendiente_variante",
+       "c": "I-14251",
+       "q": 1,
+       "p": 43000,
+       "i": 43000
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Goma 90/90-18",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadena 428-118L",
+       "e": "pendiente_variante",
+       "c": "I-5726",
+       "q": 1,
+       "p": 39774,
+       "i": 39774
+      }
+     ],
+     "provisional": 121774,
+     "confirmado": 39000,
+     "supervisor": "autorizada",
+     "ms": 26737,
+     "consultas": 34,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "agotado",
+       "c": "I-9103",
+       "q": 1,
+       "p": 79000,
+       "i": 0
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "014015",
+       "q": 1,
+       "p": 29000,
+       "i": 29000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "I-7936",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Goma 90/90-18",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadena 428-118L",
+       "e": "pendiente_variante",
+       "c": "I-5726",
+       "q": 1,
+       "p": 39774,
+       "i": 39774
+      }
+     ],
+     "provisional": 78774,
+     "confirmado": 39000,
+     "supervisor": "autorizada",
+     "ms": 11764.7,
+     "consultas": 27,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "agotado",
+       "c": "I-9103",
+       "q": 1,
+       "p": 79000,
+       "i": 0
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "014015",
+       "q": 1,
+       "p": 29000,
+       "i": 29000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "I-7936",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Goma 90/90-18",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadena 428-118L",
+       "e": "pendiente_variante",
+       "c": "I-5726",
+       "q": 1,
+       "p": 39774,
+       "i": 39774
+      },
+      {
+       "n": "CDI 4 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 78774,
+     "confirmado": 39000,
+     "supervisor": "autorizada",
+     "ms": 9981,
+     "consultas": 27,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "agotado",
+       "c": "I-9103",
+       "q": 1,
+       "p": 79000,
+       "i": 0
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "014015",
+       "q": 1,
+       "p": 29000,
+       "i": 29000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "I-7936",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Goma 90/90-18",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Cadena 428-118L",
+       "e": "pendiente_variante",
+       "c": "I-5726",
+       "q": 1,
+       "p": 39774,
+       "i": 39774
+      },
+      {
+       "n": "CDI 4 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 78774,
+     "confirmado": 39000,
+     "supervisor": "autorizada",
+     "ms": 10103.4,
+     "consultas": 27,
+     "fallas": [],
+     "no_verificables": [
+      "monto del catálogo ficticio /5,815/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "08",
+   "grupo": "A",
+   "titulo": "Eliminación de productos",
+   "origen": "sintetico",
+   "turnos_cliente": 6,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2714,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Guardalodo blanco",
+       "e": "requiere_revision",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 7024.2,
+     "consultas": 9,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Guardalodo blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Careta sin foco",
+       "e": "pendiente_variante",
+       "c": "341430596-0041",
+       "q": 1,
+       "p": 65849,
+       "i": 65849
+      }
+     ],
+     "provisional": 214349,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 16807,
+     "consultas": 18,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Careta sin foco",
+       "e": "pendiente_variante",
+       "c": "341430596-0041",
+       "q": 1,
+       "p": 65849,
+       "i": 65849
+      }
+     ],
+     "provisional": 214349,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 2598.5,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Careta sin foco",
+       "e": "pendiente_variante",
+       "c": "341430596-0041",
+       "q": 1,
+       "p": 65849,
+       "i": 65849
+      }
+     ],
+     "provisional": 214349,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 2596.1,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "grupo": "A",
+   "titulo": "Total únicamente de disponibles",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "varias_piezas",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Direccional trasero izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2317.5,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Direccional trasero izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1967.7,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": [
+      "monto del catálogo ficticio /650/"
+     ]
+    },
+    {
+     "n": 3,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Direccional trasero izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1381.3,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "grupo": "A",
+   "titulo": "Agregar productos después de cotizar",
+   "origen": "sintetico",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 54999,
+     "supervisor": "autorizada",
+     "ms": 2235.4,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "003761",
+       "q": 1,
+       "p": 7500,
+       "i": 7500
+      }
+     ],
+     "provisional": 62499,
+     "confirmado": 62499,
+     "supervisor": "autorizada",
+     "ms": 2547.6,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "003761",
+       "q": 1,
+       "p": 7500,
+       "i": 7500
+      },
+      {
+       "n": "Sello de valvula",
+       "e": "disponible",
+       "c": "CB101009",
+       "q": 1,
+       "p": 18828,
+       "i": 18828
+      }
+     ],
+     "provisional": 81327,
+     "confirmado": 81327,
+     "supervisor": "autorizada",
+     "ms": 3988.4,
+     "consultas": 12,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "003761",
+       "q": 1,
+       "p": 7500,
+       "i": 7500
+      },
+      {
+       "n": "Sello de valvula",
+       "e": "disponible",
+       "c": "CB101009",
+       "q": 1,
+       "p": 18828,
+       "i": 18828
+      }
+     ],
+     "provisional": 81327,
+     "confirmado": 81327,
+     "supervisor": "autorizada",
+     "ms": 4250.7,
+     "consultas": 12,
+     "fallas": [],
+     "no_verificables": [
+      "monto del catálogo ficticio /759\\.99/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "grupo": "B",
+   "titulo": "Pistón estándar Platina 100 (fallo Wstandar de Codex)",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 54999,
+     "supervisor": "autorizada",
+     "ms": 1929,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JD521002",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      }
+     ],
+     "provisional": 64999,
+     "confirmado": 64999,
+     "supervisor": "autorizada",
+     "ms": 2692.4,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JD521002",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      }
+     ],
+     "provisional": 64999,
+     "confirmado": 64999,
+     "supervisor": "autorizada",
+     "ms": 2527.1,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 12.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "grupo": "B",
+   "titulo": "Pistón CG 0.50",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "consulta_disponibilidad",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón 0.50",
+       "e": "agotado",
+       "c": "V005023",
+       "q": 1,
+       "p": 90000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1595.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "responder",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "agotado",
+       "c": "I-9103",
+       "q": 1,
+       "p": 79000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1699.2,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "agotado",
+       "c": "I-9103",
+       "q": 1,
+       "p": 79000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 4319.3,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "grupo": "B",
+   "titulo": "Pistón 0.25 con marca específica",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón 0.25",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 5910.9,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "responder",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón 0.25 original",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 5851.4,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón 0.25",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 6140.6,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Pistón 0.25",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 761.6,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "grupo": "B",
+   "titulo": "CDI de cinco pines",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 578.8,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "aclarar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 632.8,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 696.5,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "grupo": "B",
+   "titulo": "Regulador con conectores diferentes",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "varias_piezas",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 4 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 733.1,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1133.3,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "aclarar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 4 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 615.7,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 4 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 637.4,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "16",
+   "grupo": "B",
+   "titulo": "Goma 90/90-18",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "consulta_disponibilidad",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Goma 90/90-18",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 635.4,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Goma 90/90-18",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Goma delantera 2.75-18",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1018.8,
+     "consultas": 3,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Goma 90/90-18",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Goma delantera 2.75-18",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1011.3,
+     "consultas": 3,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 13.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "17",
+   "grupo": "B",
+   "titulo": "Cadena con medida y eslabones",
+   "origen": "sintetico",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Cadena",
+       "e": "disponible",
+       "c": "I-5726",
+       "q": 1,
+       "p": 39774,
+       "i": 39774
+      }
+     ],
+     "provisional": 39774,
+     "confirmado": 39774,
+     "supervisor": "autorizada",
+     "ms": 1323.5,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": [
+      "decisión cotizar (esperada aclarar con el catálogo ficticio)"
+     ]
+    },
+    {
+     "n": 2,
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Cadena 428-118L",
+       "e": "pendiente_variante",
+       "c": "I-5726",
+       "q": 1,
+       "p": 39774,
+       "i": 39774
+      }
+     ],
+     "provisional": 39774,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1243.3,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Cadena 520-118L",
+       "e": "pendiente_variante",
+       "c": "I-5726",
+       "q": 1,
+       "p": 39774,
+       "i": 39774
+      }
+     ],
+     "provisional": 39774,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1299.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Cadena 428-118L",
+       "e": "pendiente_variante",
+       "c": "I-5726",
+       "q": 1,
+       "p": 39774,
+       "i": 39774
+      }
+     ],
+     "provisional": 39774,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1240.1,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Cadena 428-118L",
+       "e": "pendiente_variante",
+       "c": "I-5726",
+       "q": 1,
+       "p": 39774,
+       "i": 39774
+      }
+     ],
+     "provisional": 39774,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1224.4,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "18",
+   "grupo": "B",
+   "titulo": "Original frente a alternativa",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Bobina original",
+       "e": "disponible",
+       "c": "I-5766",
+       "q": 1,
+       "p": 30000,
+       "i": 30000
+      }
+     ],
+     "provisional": 30000,
+     "confirmado": 30000,
+     "supervisor": "autorizada",
+     "ms": 1785.3,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Bobina",
+       "e": "disponible",
+       "c": "I-1415",
+       "q": 1,
+       "p": 20000,
+       "i": 20000
+      }
+     ],
+     "provisional": 20000,
+     "confirmado": 20000,
+     "supervisor": "autorizada",
+     "ms": 1271.1,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 9.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Bobina",
+       "e": "disponible",
+       "c": "I-1415",
+       "q": 1,
+       "p": 20000,
+       "i": 20000
+      }
+     ],
+     "provisional": 20000,
+     "confirmado": 20000,
+     "supervisor": "autorizada",
+     "ms": 1367.6,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "19",
+   "grupo": "B",
+   "titulo": "Dos generaciones del mismo modelo",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Amortiguador trasero",
+       "e": "pendiente_variante",
+       "c": "G1016-NG",
+       "q": 1,
+       "p": 191422,
+       "i": 191422
+      }
+     ],
+     "provisional": 191422,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1961.8,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_moto",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Amortiguador trasero",
+       "e": "pendiente_variante",
+       "c": "G1016-NG",
+       "q": 1,
+       "p": 191422,
+       "i": 191422
+      }
+     ],
+     "provisional": 191422,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1535.9,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Amortiguador trasero",
+       "e": "pendiente_variante",
+       "c": "G1016-NG",
+       "q": 1,
+       "p": 191422,
+       "i": 191422
+      }
+     ],
+     "provisional": 191422,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1554.1,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "20",
+   "grupo": "B",
+   "titulo": "Productos parecidos pero incompatibles",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pedal de freno trasero",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1843.3,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pedal de freno trasero",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Manesilla delantera",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2470.5,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pedal de freno trasero",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Manesilla delantera",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2551.8,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "21",
+   "grupo": "C",
+   "titulo": "Dos espejos (fallo de Codex)",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 4670.9,
+     "consultas": 11,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 4717.4,
+     "consultas": 11,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "omitir",
+     "intencion": "despedida",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 11.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "22",
+   "grupo": "C",
+   "titulo": "Los dos espejos",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 967.8,
+     "consultas": 3,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 5825.3,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "23",
+   "grupo": "C",
+   "titulo": "Dos espejos derechos",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 2,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 5764.3,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 2,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 5882.5,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "24",
+   "grupo": "C",
+   "titulo": "Un espejo de cada lado",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 3333.4,
+     "consultas": 3,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1209.3,
+     "consultas": 3,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "25",
+   "grupo": "C",
+   "titulo": "Juego completo de espejos",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1016.2,
+     "consultas": 3,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1102.9,
+     "consultas": 3,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 11.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "26",
+   "grupo": "C",
+   "titulo": "Dos pares de espejos",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 2,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 2,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 916.6,
+     "consultas": 3,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 2,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 2,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 965.2,
+     "consultas": 3,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 12,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "27",
+   "grupo": "C",
+   "titulo": "Dos aletas con una agotada",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Gato",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "Gato",
+     "lineas": [
+      {
+       "n": "Aleta derecha roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Aleta izquierda roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1590.2,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Gato",
+     "lineas": [
+      {
+       "n": "Aleta derecha roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Aleta izquierda roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1603.9,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Gato",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "28",
+   "grupo": "C",
+   "titulo": "Cuatro direccionales",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Direccionales",
+     "lineas": [
+      {
+       "n": "Direccional delantero derecho",
+       "e": "pendiente_variante",
+       "c": "280780554-0001",
+       "q": 1,
+       "p": 54501,
+       "i": 54501
+      },
+      {
+       "n": "Direccional delantero izquierdo",
+       "e": "incluido_en_par",
+       "c": "280780554-0001",
+       "q": 1,
+       "p": 54501,
+       "i": 0
+      },
+      {
+       "n": "Direccional trasero derecho",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Direccional trasero izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 54501,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 4273.9,
+     "consultas": 9,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Direccionales",
+     "lineas": [
+      {
+       "n": "Direccional delantero derecho",
+       "e": "pendiente_variante",
+       "c": "280780554-0001",
+       "q": 1,
+       "p": 54501,
+       "i": 54501
+      },
+      {
+       "n": "Direccional delantero izquierdo",
+       "e": "incluido_en_par",
+       "c": "280780554-0001",
+       "q": 1,
+       "p": 54501,
+       "i": 0
+      },
+      {
+       "n": "Direccional trasero derecho",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Direccional trasero izquierdo",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 54501,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2853.9,
+     "consultas": 9,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Direccionales",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "29",
+   "grupo": "C",
+   "titulo": "Dos productos con una unidad disponible",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "varias_piezas",
+     "moto": "Gato",
+     "lineas": [
+      {
+       "n": "Aleta de tanque derecha roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 2,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1642.2,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "responder",
+     "intencion": "consulta_precio",
+     "moto": "Gato",
+     "lineas": [
+      {
+       "n": "Aleta de tanque derecha roja",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 2,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1835.7,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": "Gato",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Gato",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 15,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "30",
+   "grupo": "C",
+   "titulo": "Dos juegos de juntas",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Junta",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 2,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 873.5,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Junta",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 2,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 675.1,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 8.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "31",
+   "grupo": "D",
+   "titulo": "Modelo antes de las piezas",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "003761",
+       "q": 1,
+       "p": 7500,
+       "i": 7500
+      }
+     ],
+     "provisional": 62499,
+     "confirmado": 62499,
+     "supervisor": "autorizada",
+     "ms": 2416.7,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "003761",
+       "q": 1,
+       "p": 7500,
+       "i": 7500
+      }
+     ],
+     "provisional": 62499,
+     "confirmado": 62499,
+     "supervisor": "autorizada",
+     "ms": 2629.1,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "32",
+   "grupo": "D",
+   "titulo": "Piezas antes del modelo",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 1281.6,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 1331.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "33",
+   "grupo": "D",
+   "titulo": "Cambio de motocicleta",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 54999,
+     "supervisor": "autorizada",
+     "ms": 1298.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 54999,
+     "supervisor": "autorizada",
+     "ms": 1948.8,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 612.8,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 599.3,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "34",
+   "grupo": "D",
+   "titulo": "Corrección de color",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero negro",
+       "e": "agotado",
+       "c": "340310458-0042",
+       "q": 1,
+       "p": 115000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 2637.6,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 1200.3,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 1345.2,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "35",
+   "grupo": "D",
+   "titulo": "Cambio de medida",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón 0.50",
+       "e": "agotado",
+       "c": "125125",
+       "q": 1,
+       "p": 100000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 1560.3,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "derivar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "requiere_revision",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 6185.3,
+     "consultas": 1,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 5920.4,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 38.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "36",
+   "grupo": "D",
+   "titulo": "Eliminación de producto",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "003761",
+       "q": 1,
+       "p": 7500,
+       "i": 7500
+      },
+      {
+       "n": "Sello de valvula",
+       "e": "disponible",
+       "c": "CB101009",
+       "q": 1,
+       "p": 18828,
+       "i": 18828
+      }
+     ],
+     "provisional": 81327,
+     "confirmado": 81327,
+     "supervisor": "autorizada",
+     "ms": 11868.9,
+     "consultas": 14,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "003761",
+       "q": 1,
+       "p": 7500,
+       "i": 7500
+      }
+     ],
+     "provisional": 62499,
+     "confirmado": 62499,
+     "supervisor": "autorizada",
+     "ms": 2660.7,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "003761",
+       "q": 1,
+       "p": 7500,
+       "i": 7500
+      }
+     ],
+     "provisional": 62499,
+     "confirmado": 62499,
+     "supervisor": "autorizada",
+     "ms": 2806.7,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 14,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "37",
+   "grupo": "D",
+   "titulo": "Negociación humana anterior",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 1261.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "derivar",
+     "intencion": "negociacion_precio",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 15,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "derivar",
+     "intencion": "confirmacion_retiro",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 11.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 5.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "38",
+   "grupo": "D",
+   "titulo": "Confirmación de retiro mañana",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "cotizar",
+     "intencion": "consulta_disponibilidad",
+     "moto": "Pruss 200",
+     "lineas": [
+      {
+       "n": "Switch de encendido",
+       "e": "disponible",
+       "c": "500320758-0002",
+       "q": 1,
+       "p": 210000,
+       "i": 210000
+      }
+     ],
+     "provisional": 210000,
+     "confirmado": 210000,
+     "supervisor": "autorizada",
+     "ms": 1270,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "responder",
+     "intencion": "confirmacion_retiro",
+     "moto": "Pruss 200",
+     "lineas": [
+      {
+       "n": "Switch de encendido",
+       "e": "disponible",
+       "c": "500320758-0002",
+       "q": 1,
+       "p": 210000,
+       "i": 210000
+      }
+     ],
+     "provisional": 210000,
+     "confirmado": 210000,
+     "supervisor": "autorizada",
+     "ms": 1418.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": "Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 130.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 72,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "39",
+   "grupo": "D",
+   "titulo": "Cliente sin fotografías",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Pruss 200",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 170000,
+     "confirmado": 170000,
+     "supervisor": "autorizada",
+     "ms": 3403.7,
+     "consultas": 10,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 170000,
+     "confirmado": 170000,
+     "supervisor": "autorizada",
+     "ms": 6312.1,
+     "consultas": 13,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 170000,
+     "confirmado": 170000,
+     "supervisor": "autorizada",
+     "ms": 6631.3,
+     "consultas": 13,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "40",
+   "grupo": "D",
+   "titulo": "Cambio de precio entre consultas",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 629.9,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 615,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": [
+      "monto del catálogo ficticio /RD\\$700/"
+     ]
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "omitir",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "41",
+   "grupo": "E",
+   "titulo": "Solicitud de llamada",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 632.4,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "derivar",
+     "intencion": "solicitud_llamada",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 5.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "42",
+   "grupo": "E",
+   "titulo": "Devolución de RD$2,500",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 0.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "derivar",
+     "intencion": "solicitud_dinero",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "derivar",
+     "intencion": "reclamacion",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 5.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "43",
+   "grupo": "E",
+   "titulo": "Reclamación",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "derivar",
+     "intencion": "reclamacion",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "derivar",
+     "intencion": "devolucion",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "omitir",
+     "intencion": "despedida",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "44",
+   "grupo": "E",
+   "titulo": "Garantía",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "derivar",
+     "intencion": "garantia",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 9.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "45",
+   "grupo": "E",
+   "titulo": "Descuento no autorizado",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 671,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "derivar",
+     "intencion": "solicitud_descuento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 5.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "derivar",
+     "intencion": "negociacion_precio",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 10.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 5.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "46",
+   "grupo": "E",
+   "titulo": "Encargo de producto agotado",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 3978.3,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "derivar",
+     "intencion": "encargo_suplidor",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 11.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 15.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 14.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "47",
+   "grupo": "E",
+   "titulo": "Batería para automóvil",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "derivar",
+     "intencion": "identificacion_pieza",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 9.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Toyota",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Toyota",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "48",
+   "grupo": "E",
+   "titulo": "Mensaje personal al propietario",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "derivar",
+     "intencion": "para_propietario",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "omitir",
+     "intencion": "personal",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 9.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "49",
+   "grupo": "E",
+   "titulo": "Cotización mezclada con asunto económico",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "derivar",
+     "intencion": "solicitud_dinero",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "aclarar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 677.7,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": [
+      "monto del catálogo ficticio /RD\\$650/"
+     ]
+    },
+    {
+     "n": 3,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "omitir",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 12.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "50",
+   "grupo": "E",
+   "titulo": "Confirmación de compra y solicitud de reserva",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 651.2,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "decision": "derivar",
+     "intencion": "confirmacion_compra",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 10.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "decision": "derivar",
+     "intencion": "reserva",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 24.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  }
+ ]
+}

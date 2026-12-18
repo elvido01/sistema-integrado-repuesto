@@ -1,0 +1,132 @@
+{
+ "generado": "2026-12-18T20:33:54.980Z",
+ "privacidad": "sin datos personales: solo mensajes de prueba y productos",
+ "modo": "real_solo_lectura",
+ "referencia": {
+  "codigo": "Y-6221",
+  "descripcion": "PISTON PLATINA 100 STD RHYNO",
+  "marca_repuesto": "BAJAJ",
+  "precio": 549.99,
+  "existencia": 2,
+  "fecha": "2026-12-18"
+ },
+ "decision": "cotizar_parcial",
+ "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\nDe junta de cilindro tengo varias opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?",
+ "lineas": [
+  {
+   "pieza": "Pistón STD",
+   "estado": "disponible",
+   "codigo": "Y-6221",
+   "descripcion": "PISTON PLATINA 100 STD RHYNO",
+   "cantidad": 1,
+   "existencia": 2,
+   "precio": 549.99,
+   "importe": 549.99,
+   "en_subtotal": true
+  },
+  {
+   "pieza": "Junta de cilindro",
+   "estado": "requiere_aclaracion",
+   "codigo": null,
+   "descripcion": null,
+   "cantidad": 1,
+   "existencia": null,
+   "precio": null,
+   "importe": 0,
+   "en_subtotal": false
+  }
+ ],
+ "supervisor": true,
+ "comprobaciones": [
+  {
+   "nombre": "ninguna «Wstandar» (ni marca de moto ni texto)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "moto: Platina 100",
+   "resultado": "PASS",
+   "detalle": "Platina 100"
+  },
+  {
+   "nombre": "marca de la moto no es una especificación",
+   "resultado": "PASS",
+   "detalle": "null"
+  },
+  {
+   "nombre": "pistón con medida STD",
+   "resultado": "PASS",
+   "detalle": "Pistón STD"
+  },
+  {
+   "nombre": "pistón = Y-6221",
+   "resultado": "PASS",
+   "detalle": "Y-6221"
+  },
+  {
+   "nombre": "precio exacto con centavos (RD$549.99)",
+   "resultado": "PASS",
+   "detalle": "ahora 549.99; referencia 549.99"
+  },
+  {
+   "nombre": "el texto dice el precio con centavos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "juntas de cilindro: interpretadas (no se inventan)",
+   "resultado": "PASS",
+   "detalle": "requiere_aclaracion"
+  },
+  {
+   "nombre": "supervisor autoriza",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "«pistón estándar» → medida STD, sin marca",
+   "resultado": "PASS",
+   "detalle": "medida STD, marca null"
+  },
+  {
+   "nombre": "«pistón standard» → medida STD, sin marca",
+   "resultado": "PASS",
+   "detalle": "medida STD, marca null"
+  },
+  {
+   "nombre": "«pistón std» → medida STD, sin marca",
+   "resultado": "PASS",
+   "detalle": "medida STD, marca null"
+  },
+  {
+   "nombre": "«pistón 0.25» → medida 0.25, sin marca",
+   "resultado": "PASS",
+   "detalle": "medida 0.25, marca null"
+  },
+  {
+   "nombre": "«pistón 0.50» → medida 0.50, sin marca",
+   "resultado": "PASS",
+   "detalle": "medida 0.50, marca null"
+  },
+  {
+   "nombre": "«pistón 0.75» → medida 0.75, sin marca",
+   "resultado": "PASS",
+   "detalle": "medida 0.75, marca null"
+  },
+  {
+   "nombre": "«pistón 1.00» → medida 1.00, sin marca",
+   "resultado": "PASS",
+   "detalle": "medida 1.00, marca null"
+  }
+ ],
+ "resumen": {
+  "PASS": 16,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ },
+ "rendimiento": {
+  "consultas": 6,
+  "ms": 1996
+ }
+}

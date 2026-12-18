@@ -1,0 +1,81 @@
+{
+ "generado": "2026-12-18T20:29:00.894Z",
+ "borrador": "sql/luna_2921_modos_borrador.sql (NO aplicado)",
+ "banco": "PostgreSQL aislado (scripts/luna27/banco.mjs)",
+ "resultados": [
+  {
+   "id": "M01",
+   "nombre": "el borrador se instala y es repetible",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M02",
+   "nombre": "sin fila = modo 0 (desactivado) para todas",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M03",
+   "nombre": "un vendedor no puede cambiar el modo",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M04",
+   "nombre": "anónimo no puede ejecutar",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M05",
+   "nombre": "el administrador pone 3 (sugerencias) en SU empresa",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M06",
+   "nombre": "el modo 4 se rechaza sin autorización expresa registrada",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M07",
+   "nombre": "el CHECK impide el modo 4 aunque se escriba directo sin autorización",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M08",
+   "nombre": "la otra empresa no ve el modo de A",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M09",
+   "nombre": "nadie con sesión escribe la tabla directo",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M10",
+   "nombre": "interruptor de emergencia de la empresa",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M11",
+   "nombre": "antiduplicados: el mismo mensaje se procesa una sola vez",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M12",
+   "nombre": "con sesión de usuario no se puede marcar procesado",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M13",
+   "nombre": "la reversión deja el banco como antes (con filas: sin acceso)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "M14",
+   "nombre": "se puede volver a instalar después de revertir",
+   "resultado": "PASS"
+  }
+ ],
+ "resumen": {
+  "PASS": 14,
+  "FAIL": 0
+ }
+}

@@ -1,0 +1,664 @@
+{
+ "generado": "2026-12-18T20:30:35.958Z",
+ "fuente": "inventario real de Repuestos Morla (solo lectura)",
+ "conceptos": 127,
+ "entradas_diccionario": 55,
+ "marcas": 129,
+ "modelos": 227,
+ "productos": 5801,
+ "productos_reconocidos": 5022,
+ "cobertura_productos": 86.6,
+ "familias_total": 412,
+ "familias_frecuentes": 130,
+ "umbral_frecuente": 8,
+ "familias_frecuentes_cubiertas": 123,
+ "cobertura_familias_frecuentes": 94.6,
+ "sin_cubrir": [
+  {
+   "familia": "llavero",
+   "productos": 14
+  },
+  {
+   "familia": "conjunto",
+   "productos": 13
+  },
+  {
+   "familia": "pianito",
+   "productos": 10
+  },
+  {
+   "familia": "una",
+   "productos": 10
+  },
+  {
+   "familia": "silicon",
+   "productos": 9
+  },
+  {
+   "familia": "casquillo",
+   "productos": 8
+  },
+  {
+   "familia": "media",
+   "productos": 8
+  }
+ ],
+ "cubiertas": [
+  {
+   "familia": "goma",
+   "productos": 236,
+   "concepto": "goma"
+  },
+  {
+   "familia": "farol",
+   "productos": 197,
+   "concepto": "direccional"
+  },
+  {
+   "familia": "catalina",
+   "productos": 171,
+   "concepto": "catalina"
+  },
+  {
+   "familia": "cable",
+   "productos": 168,
+   "concepto": "cable"
+  },
+  {
+   "familia": "tapa",
+   "productos": 149,
+   "concepto": "tapa"
+  },
+  {
+   "familia": "switch",
+   "productos": 146,
+   "concepto": "switch"
+  },
+  {
+   "familia": "piston",
+   "productos": 139,
+   "concepto": "piston"
+  },
+  {
+   "familia": "tornillo",
+   "productos": 134,
+   "concepto": "tornillo"
+  },
+  {
+   "familia": "junta",
+   "productos": 134,
+   "concepto": "junta"
+  },
+  {
+   "familia": "eje",
+   "productos": 111,
+   "concepto": "eje"
+  },
+  {
+   "familia": "caja",
+   "productos": 107,
+   "concepto": "rodamiento"
+  },
+  {
+   "familia": "banda",
+   "productos": 90,
+   "concepto": "banda"
+  },
+  {
+   "familia": "guardalodo",
+   "productos": 84,
+   "concepto": "guardalodo"
+  },
+  {
+   "familia": "retenedora",
+   "productos": 79,
+   "concepto": "sello"
+  },
+  {
+   "familia": "rayo",
+   "productos": 78,
+   "concepto": "rayo"
+  },
+  {
+   "familia": "manecilla",
+   "productos": 76,
+   "concepto": "manesilla"
+  },
+  {
+   "familia": "porta",
+   "productos": 74,
+   "concepto": "careta"
+  },
+  {
+   "familia": "aro",
+   "productos": 72,
+   "concepto": "aro"
+  },
+  {
+   "familia": "base",
+   "productos": 69,
+   "concepto": "base"
+  },
+  {
+   "familia": "tuerca",
+   "productos": 62,
+   "concepto": "tuerca"
+  },
+  {
+   "familia": "tapon",
+   "productos": 60,
+   "concepto": "tapon"
+  },
+  {
+   "familia": "tubo",
+   "productos": 60,
+   "concepto": "tubo"
+  },
+  {
+   "familia": "disco",
+   "productos": 60,
+   "concepto": "embrague"
+  },
+  {
+   "familia": "valvula",
+   "productos": 57,
+   "concepto": "valvula"
+  },
+  {
+   "familia": "spring",
+   "productos": 56,
+   "concepto": "resorte"
+  },
+  {
+   "familia": "asiento",
+   "productos": 56,
+   "concepto": "asiento"
+  },
+  {
+   "familia": "palanca",
+   "productos": 55,
+   "concepto": "pedal_cambio"
+  },
+  {
+   "familia": "bomba",
+   "productos": 53,
+   "concepto": "bomba"
+  },
+  {
+   "familia": "amortiguador",
+   "productos": 52,
+   "concepto": "amortiguador"
+  },
+  {
+   "familia": "puno",
+   "productos": 51,
+   "concepto": "puno"
+  },
+  {
+   "familia": "tanque",
+   "productos": 51,
+   "concepto": "tanque"
+  },
+  {
+   "familia": "cadena",
+   "productos": 50,
+   "concepto": "cadena"
+  },
+  {
+   "familia": "tambor",
+   "productos": 50,
+   "concepto": "tambor"
+  },
+  {
+   "familia": "cover",
+   "productos": 48,
+   "concepto": "aleta"
+  },
+  {
+   "familia": "barra",
+   "productos": 48,
+   "concepto": "barra"
+  },
+  {
+   "familia": "bateria",
+   "productos": 47,
+   "concepto": "bateria"
+  },
+  {
+   "familia": "parrilla",
+   "productos": 47,
+   "concepto": "parrilla"
+  },
+  {
+   "familia": "bujia",
+   "productos": 47,
+   "concepto": "bujia"
+  },
+  {
+   "familia": "bombillo",
+   "productos": 46,
+   "concepto": "bombillo"
+  },
+  {
+   "familia": "rolo",
+   "productos": 42,
+   "concepto": "rolo"
+  },
+  {
+   "familia": "pinon",
+   "productos": 42,
+   "concepto": "pinon"
+  },
+  {
+   "familia": "estribo",
+   "productos": 42,
+   "concepto": "estribo"
+  },
+  {
+   "familia": "filtro",
+   "productos": 41,
+   "concepto": "filtro"
+  },
+  {
+   "familia": "selenio",
+   "productos": 40,
+   "concepto": "selenio"
+  },
+  {
+   "familia": "carburador",
+   "productos": 38,
+   "concepto": "carburador"
+  },
+  {
+   "familia": "casco",
+   "productos": 38,
+   "concepto": "casco"
+  },
+  {
+   "familia": "millero",
+   "productos": 37,
+   "concepto": "millero"
+  },
+  {
+   "familia": "burro",
+   "productos": 34,
+   "concepto": "burro"
+  },
+  {
+   "familia": "aceite",
+   "productos": 34,
+   "concepto": "aceite"
+  },
+  {
+   "familia": "tensor",
+   "productos": 33,
+   "concepto": "tensor"
+  },
+  {
+   "familia": "correa",
+   "productos": 33,
+   "concepto": "correa"
+  },
+  {
+   "familia": "espejo",
+   "productos": 33,
+   "concepto": "espejo"
+  },
+  {
+   "familia": "taza",
+   "productos": 33,
+   "concepto": "taza"
+  },
+  {
+   "familia": "cilindro",
+   "productos": 33,
+   "concepto": "cilindro"
+  },
+  {
+   "familia": "timon",
+   "productos": 32,
+   "concepto": "timon"
+  },
+  {
+   "familia": "cdi",
+   "productos": 31,
+   "concepto": "cdi"
+  },
+  {
+   "familia": "pedal",
+   "productos": 28,
+   "concepto": "pedal_freno"
+  },
+  {
+   "familia": "mata",
+   "productos": 28,
+   "concepto": "mata_perro"
+  },
+  {
+   "familia": "motor",
+   "productos": 28,
+   "concepto": "arranque"
+  },
+  {
+   "familia": "mica",
+   "productos": 28,
+   "concepto": "mica"
+  },
+  {
+   "familia": "varilla",
+   "productos": 27,
+   "concepto": "varilla"
+  },
+  {
+   "familia": "separador",
+   "productos": 27,
+   "concepto": "separador"
+  },
+  {
+   "familia": "brazo",
+   "productos": 27,
+   "concepto": "brazo"
+  },
+  {
+   "familia": "campo",
+   "productos": 27,
+   "concepto": "campo"
+  },
+  {
+   "familia": "botella",
+   "productos": 27,
+   "concepto": "botella"
+  },
+  {
+   "familia": "centro",
+   "productos": 27,
+   "concepto": "embrague"
+  },
+  {
+   "familia": "llave",
+   "productos": 26,
+   "concepto": "llave"
+  },
+  {
+   "familia": "ramal",
+   "productos": 25,
+   "concepto": "ramal"
+  },
+  {
+   "familia": "cola",
+   "productos": 25,
+   "concepto": "cola"
+  },
+  {
+   "familia": "anilla",
+   "productos": 25,
+   "concepto": "anilla"
+  },
+  {
+   "familia": "bocina",
+   "productos": 24,
+   "concepto": "bocina"
+  },
+  {
+   "familia": "cadenita",
+   "productos": 23,
+   "concepto": "cadenita"
+  },
+  {
+   "familia": "soporte",
+   "productos": 22,
+   "concepto": "soporte"
+  },
+  {
+   "familia": "pateo",
+   "productos": 21,
+   "concepto": "pedal_encendido"
+  },
+  {
+   "familia": "bendix",
+   "productos": 21,
+   "concepto": "bendix"
+  },
+  {
+   "familia": "protector",
+   "productos": 21,
+   "concepto": "protector"
+  },
+  {
+   "familia": "relay",
+   "productos": 20,
+   "concepto": "relay"
+  },
+  {
+   "familia": "candado",
+   "productos": 20,
+   "concepto": "candado"
+  },
+  {
+   "familia": "deslizador",
+   "productos": 20,
+   "concepto": "deslizador"
+  },
+  {
+   "familia": "ciguenal",
+   "productos": 20,
+   "concepto": "ciguenal"
+  },
+  {
+   "familia": "biela",
+   "productos": 20,
+   "concepto": "biela"
+  },
+  {
+   "familia": "caliper",
+   "productos": 19,
+   "concepto": "caliper"
+  },
+  {
+   "familia": "tapita",
+   "productos": 19,
+   "concepto": "tapon"
+  },
+  {
+   "familia": "cubierta",
+   "productos": 19,
+   "concepto": "cubierta"
+  },
+  {
+   "familia": "pesa",
+   "productos": 18,
+   "concepto": "pesa"
+  },
+  {
+   "familia": "campana",
+   "productos": 18,
+   "concepto": "campana"
+  },
+  {
+   "familia": "coil",
+   "productos": 17,
+   "concepto": "bobina"
+  },
+  {
+   "familia": "transmision",
+   "productos": 17,
+   "concepto": "transmision"
+  },
+  {
+   "familia": "careta",
+   "productos": 17,
+   "concepto": "careta"
+  },
+  {
+   "familia": "cachimbo",
+   "productos": 17,
+   "concepto": "cachimbo"
+  },
+  {
+   "familia": "swichert",
+   "productos": 16,
+   "concepto": "switch"
+  },
+  {
+   "familia": "arandela",
+   "productos": 16,
+   "concepto": "arandela"
+  },
+  {
+   "familia": "manguera",
+   "productos": 16,
+   "concepto": "manguera"
+  },
+  {
+   "familia": "muffler",
+   "productos": 16,
+   "concepto": "mofle"
+  },
+  {
+   "familia": "forro",
+   "productos": 16,
+   "concepto": "forro"
+  },
+  {
+   "familia": "piano",
+   "productos": 15,
+   "concepto": "piano"
+  },
+  {
+   "familia": "catre",
+   "productos": 15,
+   "concepto": "catre"
+  },
+  {
+   "familia": "medidor",
+   "productos": 15,
+   "concepto": "medidor"
+  },
+  {
+   "familia": "taira",
+   "productos": 14,
+   "concepto": "taira"
+  },
+  {
+   "familia": "zocalo",
+   "productos": 14,
+   "concepto": "zocalo"
+  },
+  {
+   "familia": "chorizo",
+   "productos": 14,
+   "concepto": "chorizo"
+  },
+  {
+   "familia": "pico",
+   "productos": 13,
+   "concepto": "pico"
+  },
+  {
+   "familia": "copa",
+   "productos": 13,
+   "concepto": "copa"
+  },
+  {
+   "familia": "transmicion",
+   "productos": 13,
+   "concepto": "transmision"
+  },
+  {
+   "familia": "oreja",
+   "productos": 13,
+   "concepto": "oreja"
+  },
+  {
+   "familia": "swicht",
+   "productos": 12,
+   "concepto": "switch"
+  },
+  {
+   "familia": "manifor",
+   "productos": 12,
+   "concepto": "manifold"
+  },
+  {
+   "familia": "fusible",
+   "productos": 12,
+   "concepto": "fusible"
+  },
+  {
+   "familia": "flash",
+   "productos": 10,
+   "concepto": "flasher"
+  },
+  {
+   "familia": "peter",
+   "productos": 10,
+   "concepto": "peter"
+  },
+  {
+   "familia": "ribete",
+   "productos": 10,
+   "concepto": "ribete"
+  },
+  {
+   "familia": "bobina",
+   "productos": 10,
+   "concepto": "bobina"
+  },
+  {
+   "familia": "falda",
+   "productos": 9,
+   "concepto": "falda"
+  },
+  {
+   "familia": "defensa",
+   "productos": 9,
+   "concepto": "defensa"
+  },
+  {
+   "familia": "visera",
+   "productos": 8,
+   "concepto": "visera"
+  },
+  {
+   "familia": "colita",
+   "productos": 8,
+   "concepto": "colita"
+  },
+  {
+   "familia": "plato",
+   "productos": 8,
+   "concepto": "plato"
+  },
+  {
+   "familia": "cono",
+   "productos": 8,
+   "concepto": "cono"
+  },
+  {
+   "familia": "culata",
+   "productos": 8,
+   "concepto": "culata"
+  },
+  {
+   "familia": "abanico",
+   "productos": 8,
+   "concepto": "abanico"
+  },
+  {
+   "familia": "clutch",
+   "productos": 8,
+   "concepto": "embrague"
+  },
+  {
+   "familia": "sello",
+   "productos": 8,
+   "concepto": "sello"
+  },
+  {
+   "familia": "envolvente",
+   "productos": 8,
+   "concepto": "envolvente"
+  }
+ ],
+ "nota": "Familias = cómo empieza la descripción (sin KIT/JUEGO/SET). Las propuestas no se aprueban solas."
+}

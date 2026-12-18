@@ -1,0 +1,302 @@
+{
+ "generado": "2026-12-18T20:34:13.752Z",
+ "privacidad": "sin datos personales: solo mensajes de prueba y productos",
+ "modo": "real_solo_lectura",
+ "caso_codex": {
+  "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\nLos dos espejos aparecen agotados.\n\n¿Te interesa?",
+  "lineas": [
+   {
+    "pieza": "Guardalodo delantero blanco",
+    "estado": "disponible",
+    "codigo": "340310548-0081",
+    "descripcion": "GUARDALODO DELANTERO BLANCO 2018-LX200GY-3",
+    "cantidad": 1,
+    "existencia": 1,
+    "precio": 1485,
+    "importe": 1485,
+    "en_subtotal": true
+   },
+   {
+    "pieza": "Espejo derecho",
+    "estado": "agotado",
+    "codigo": "360530272-0001",
+    "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+    "cantidad": 1,
+    "existencia": 0,
+    "precio": 393.18,
+    "importe": 0,
+    "en_subtotal": false
+   },
+   {
+    "pieza": "Espejo izquierdo",
+    "estado": "agotado",
+    "codigo": "360500269-0001",
+    "descripcion": "ESPEJO IZQUIERDO-LX200GY-3 PRUSS 200 LONCIN",
+    "cantidad": 1,
+    "existencia": 0,
+    "precio": 393.18,
+    "importe": 0,
+    "en_subtotal": false
+   }
+  ],
+  "provisional": 1485
+ },
+ "detalle": [
+  {
+   "caso": "ambos lados",
+   "mensaje": "para la loncin pruss 200 los dos espejos",
+   "decision": "responder",
+   "lineas": [
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001",
+     "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001",
+     "descripcion": "ESPEJO IZQUIERDO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    }
+   ],
+   "provisional": 0
+  },
+  {
+   "caso": "un lado",
+   "mensaje": "para la loncin pruss 200 el espejo derecho",
+   "decision": "responder",
+   "lineas": [
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001",
+     "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    }
+   ],
+   "provisional": 0
+  },
+  {
+   "caso": "ninguno (no se inventa)",
+   "mensaje": "para la loncin pruss 200 el pedal de los frenos de atrás",
+   "decision": "responder",
+   "lineas": [
+    {
+     "pieza": "Pedal de freno trasero",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "descripcion": null,
+     "cantidad": 1,
+     "existencia": null,
+     "precio": null,
+     "importe": 0,
+     "en_subtotal": false
+    }
+   ],
+   "provisional": 0
+  },
+  {
+   "caso": "cantidad insuficiente",
+   "mensaje": "para la loncin pruss 200 dos pares de espejos",
+   "decision": "responder",
+   "lineas": [
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001",
+     "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 2,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001",
+     "descripcion": "ESPEJO IZQUIERDO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 2,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    }
+   ],
+   "provisional": 0
+  },
+  {
+   "caso": "agotado",
+   "mensaje": "para la loncin pruss 200 los dos espejos",
+   "decision": "responder",
+   "lineas": [
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001",
+     "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001",
+     "descripcion": "ESPEJO IZQUIERDO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    }
+   ],
+   "provisional": 0
+  }
+ ],
+ "comprobaciones": [
+  {
+   "nombre": "«necesito dos espejos»",
+   "resultado": "PASS",
+   "detalle": "espejo:derecho×1, espejo:izquierdo×1"
+  },
+  {
+   "nombre": "«necesito los dos espejos»",
+   "resultado": "PASS",
+   "detalle": "espejo:derecho×1, espejo:izquierdo×1"
+  },
+  {
+   "nombre": "«y los espejos»",
+   "resultado": "PASS",
+   "detalle": "espejo:derecho×1, espejo:izquierdo×1"
+  },
+  {
+   "nombre": "«un espejo de cada lado»",
+   "resultado": "PASS",
+   "detalle": "espejo:derecho×1, espejo:izquierdo×1"
+  },
+  {
+   "nombre": "«dos espejos derechos»",
+   "resultado": "PASS",
+   "detalle": "espejo:derecho×2"
+  },
+  {
+   "nombre": "«dos espejos izquierdos»",
+   "resultado": "PASS",
+   "detalle": "espejo:izquierdo×2"
+  },
+  {
+   "nombre": "«un par de espejos»",
+   "resultado": "PASS",
+   "detalle": "espejo:derecho×1, espejo:izquierdo×1"
+  },
+  {
+   "nombre": "«dos pares de espejos»",
+   "resultado": "PASS",
+   "detalle": "espejo:derecho×2, espejo:izquierdo×2"
+  },
+  {
+   "nombre": "«el juego completo de espejos»",
+   "resultado": "PASS",
+   "detalle": "espejo:derecho×1, espejo:izquierdo×1"
+  },
+  {
+   "nombre": "«tres espejos»",
+   "resultado": "PASS",
+   "detalle": "pregunta"
+  },
+  {
+   "nombre": "«un espejo»",
+   "resultado": "PASS",
+   "detalle": "espejo×1"
+  },
+  {
+   "nombre": "«cuatro direccionales»",
+   "resultado": "PASS",
+   "detalle": "direccional:derecho:delantero×1, direccional:izquierdo:delantero×1, direccional:derecho:trasero×1, direccional:izquierdo:trasero×1"
+  },
+  {
+   "nombre": "«las dos aletas»",
+   "resultado": "PASS",
+   "detalle": "aleta:derecho×1, aleta:izquierdo×1"
+  },
+  {
+   "nombre": "«dos aletas del tanque»",
+   "resultado": "PASS",
+   "detalle": "aleta:derecho×1, aleta:izquierdo×1"
+  },
+  {
+   "nombre": "dos espejos → derecho e izquierdo",
+   "resultado": "PASS",
+   "detalle": "Guardalodo delantero blanco | Espejo derecho | Espejo izquierdo"
+  },
+  {
+   "nombre": "derecho = 360530272-0001",
+   "resultado": "PASS",
+   "detalle": "360530272-0001"
+  },
+  {
+   "nombre": "izquierdo = 360500269-0001",
+   "resultado": "PASS",
+   "detalle": "360500269-0001"
+  },
+  {
+   "nombre": "ningún espejo agotado entra al total",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "supervisor autoriza",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "búsqueda: ambos lados",
+   "resultado": "PASS",
+   "detalle": "Espejo derecho=agotado, Espejo izquierdo=agotado"
+  },
+  {
+   "nombre": "búsqueda: un lado",
+   "resultado": "PASS",
+   "detalle": "Espejo derecho=agotado"
+  },
+  {
+   "nombre": "búsqueda: ninguno (no se inventa)",
+   "resultado": "PASS",
+   "detalle": "Pedal de freno trasero=no_encontrado"
+  },
+  {
+   "nombre": "búsqueda: cantidad insuficiente",
+   "resultado": "NO VERIFICABLE",
+   "detalle": "Espejo derecho=agotado, Espejo izquierdo=agotado"
+  },
+  {
+   "nombre": "búsqueda: agotado",
+   "resultado": "PASS",
+   "detalle": "Espejo derecho=agotado, Espejo izquierdo=agotado"
+  }
+ ],
+ "resumen": {
+  "PASS": 23,
+  "FAIL": 0,
+  "NO VERIFICABLE": 1,
+  "OMITIDO": 0
+ }
+}

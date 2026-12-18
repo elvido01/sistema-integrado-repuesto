@@ -1,0 +1,466 @@
+{
+ "generado": "2026-12-18T20:35:04.842Z",
+ "privacidad": "sin datos personales: solo mensajes de prueba y productos",
+ "modo": "real_solo_lectura",
+ "referencia_codex": {
+  "fecha": "2026-12-18",
+  "lineas": [
+   {
+    "pieza": "Guardalodo delantero blanco",
+    "codigo": "340310548-0081",
+    "existencia": 1,
+    "precio": 1485
+   },
+   {
+    "pieza": "Careta sin foco",
+    "codigo": "341430596-0041",
+    "existencia": 1,
+    "precio": 658.49
+   },
+   {
+    "pieza": "Mica trasera derecha",
+    "codigo": "280790311-0001",
+    "existencia": 0,
+    "precio": 410
+   },
+   {
+    "pieza": "Espejo derecho",
+    "codigo": "360530272-0001",
+    "existencia": 0,
+    "precio": 393.18
+   },
+   {
+    "pieza": "Espejo izquierdo",
+    "codigo": "360500269-0001",
+    "existencia": 0,
+    "precio": 393.18
+   },
+   {
+    "pieza": "Pedal de freno trasero",
+    "codigo": null,
+    "existencia": null,
+    "precio": null
+   }
+  ],
+  "subtotal_disponibles": 2143.49
+ },
+ "original": {
+  "turnos": [
+   {
+    "mensaje": "Me gustaría cotizar algunas piezas de un loncing 200 pru",
+    "decision": "aclarar",
+    "texto": "Perfecto, para tu Loncin Pruss 200. ¿Qué piezas necesitas?",
+    "consultas": 0,
+    "ms": 54
+   },
+   {
+    "mensaje": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás",
+    "decision": "cotizar_parcial",
+    "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\nLos dos espejos aparecen agotados.\n\nDe la mica trasera derecha solo está registrado el direccional completo, y aparece agotado.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+    "consultas": 27,
+    "ms": 11034
+   }
+  ],
+  "lineas": [
+   {
+    "pieza": "Guardalodo delantero blanco",
+    "estado": "disponible",
+    "codigo": "340310548-0081",
+    "descripcion": "GUARDALODO DELANTERO BLANCO 2018-LX200GY-3",
+    "existencia": 1,
+    "precio": 1485,
+    "en_subtotal": true,
+    "dudas": []
+   },
+   {
+    "pieza": "Careta sin foco",
+    "estado": "pendiente_variante",
+    "codigo": "341430596-0041",
+    "descripcion": "CARETA PORTA FAROL PRUSS 200 LONCIN",
+    "existencia": 1,
+    "precio": 658.49,
+    "en_subtotal": true,
+    "dudas": [
+     "confirmar que es sin foco"
+    ]
+   },
+   {
+    "pieza": "Mica trasera derecha",
+    "estado": "agotado",
+    "codigo": "280790311-0001",
+    "descripcion": "FAROL DIRECCIONAL TRASERO DERECHO-LX200GY-3 PRUSS LONCIN",
+    "existencia": 0,
+    "precio": 410,
+    "en_subtotal": false,
+    "dudas": [
+     "Se encontró el direccional completo; confirmar si necesita solo la mica"
+    ]
+   },
+   {
+    "pieza": "Espejo derecho",
+    "estado": "agotado",
+    "codigo": "360530272-0001",
+    "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+    "existencia": 0,
+    "precio": 393.18,
+    "en_subtotal": false,
+    "dudas": []
+   },
+   {
+    "pieza": "Espejo izquierdo",
+    "estado": "agotado",
+    "codigo": "360500269-0001",
+    "descripcion": "ESPEJO IZQUIERDO-LX200GY-3 PRUSS 200 LONCIN",
+    "existencia": 0,
+    "precio": 393.18,
+    "en_subtotal": false,
+    "dudas": []
+   },
+   {
+    "pieza": "Pedal de freno trasero",
+    "estado": "no_encontrado",
+    "codigo": null,
+    "descripcion": null,
+    "existencia": null,
+    "precio": null,
+    "en_subtotal": false,
+    "dudas": []
+   }
+  ],
+  "subtotal_confirmado": 1485,
+  "subtotal_provisional": 2143.49,
+  "diferencias": [],
+  "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\nLos dos espejos aparecen agotados.\n\nDe la mica trasera derecha solo está registrado el direccional completo, y aparece agotado.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?"
+ },
+ "memoria": [
+  {
+   "mensaje": "Tengo una Loncin Pruss 200",
+   "decision": "aclarar",
+   "moto": "Loncin Pruss 200",
+   "texto": "Perfecto, Loncin Pruss 200. ¿Qué pieza necesitas?",
+   "lineas": [],
+   "provisional": 0
+  },
+  {
+   "mensaje": "Necesito los dos espejos",
+   "decision": "responder",
+   "moto": "Loncin Pruss 200",
+   "texto": "Los dos espejos aparecen agotados.",
+   "lineas": [
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001",
+     "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001",
+     "descripcion": "ESPEJO IZQUIERDO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    }
+   ],
+   "provisional": 0
+  },
+  {
+   "mensaje": "También el guardalodo blanco",
+   "decision": "cotizar_parcial",
+   "moto": "Loncin Pruss 200",
+   "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\nLos dos espejos aparecen agotados.\n\n¿Te interesa?",
+   "lineas": [
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001",
+     "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001",
+     "descripcion": "ESPEJO IZQUIERDO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    },
+    {
+     "pieza": "Guardalodo blanco",
+     "estado": "disponible",
+     "codigo": "340310548-0081",
+     "descripcion": "GUARDALODO DELANTERO BLANCO 2018-LX200GY-3",
+     "cantidad": 1,
+     "existencia": 1,
+     "precio": 1485,
+     "importe": 1485,
+     "en_subtotal": true
+    }
+   ],
+   "provisional": 1485
+  },
+  {
+   "mensaje": "Y la careta sin el foco",
+   "decision": "cotizar_parcial",
+   "moto": "Loncin Pruss 200",
+   "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\nLos dos espejos aparecen agotados.\n\n¿Te interesa?",
+   "lineas": [
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001",
+     "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001",
+     "descripcion": "ESPEJO IZQUIERDO-LX200GY-3 PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 0,
+     "precio": 393.18,
+     "importe": 0,
+     "en_subtotal": false
+    },
+    {
+     "pieza": "Guardalodo blanco",
+     "estado": "disponible",
+     "codigo": "340310548-0081",
+     "descripcion": "GUARDALODO DELANTERO BLANCO 2018-LX200GY-3",
+     "cantidad": 1,
+     "existencia": 1,
+     "precio": 1485,
+     "importe": 1485,
+     "en_subtotal": true
+    },
+    {
+     "pieza": "Careta sin foco",
+     "estado": "pendiente_variante",
+     "codigo": "341430596-0041",
+     "descripcion": "CARETA PORTA FAROL PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 1,
+     "precio": 658.49,
+     "importe": 658.49,
+     "en_subtotal": true
+    }
+   ],
+   "provisional": 2143.49
+  },
+  {
+   "mensaje": "Quítame los espejos",
+   "decision": "cotizar_parcial",
+   "moto": "Loncin Pruss 200",
+   "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\n¿Te interesa?",
+   "lineas": [
+    {
+     "pieza": "Guardalodo blanco",
+     "estado": "disponible",
+     "codigo": "340310548-0081",
+     "descripcion": "GUARDALODO DELANTERO BLANCO 2018-LX200GY-3",
+     "cantidad": 1,
+     "existencia": 1,
+     "precio": 1485,
+     "importe": 1485,
+     "en_subtotal": true
+    },
+    {
+     "pieza": "Careta sin foco",
+     "estado": "pendiente_variante",
+     "codigo": "341430596-0041",
+     "descripcion": "CARETA PORTA FAROL PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 1,
+     "precio": 658.49,
+     "importe": 658.49,
+     "en_subtotal": true
+    }
+   ],
+   "provisional": 2143.49
+  },
+  {
+   "mensaje": "Cuánto hace todo",
+   "decision": "cotizar_parcial",
+   "moto": "Loncin Pruss 200",
+   "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\n¿Te interesa?",
+   "lineas": [
+    {
+     "pieza": "Guardalodo blanco",
+     "estado": "disponible",
+     "codigo": "340310548-0081",
+     "descripcion": "GUARDALODO DELANTERO BLANCO 2018-LX200GY-3",
+     "cantidad": 1,
+     "existencia": 1,
+     "precio": 1485,
+     "importe": 1485,
+     "en_subtotal": true
+    },
+    {
+     "pieza": "Careta sin foco",
+     "estado": "pendiente_variante",
+     "codigo": "341430596-0041",
+     "descripcion": "CARETA PORTA FAROL PRUSS 200 LONCIN",
+     "cantidad": 1,
+     "existencia": 1,
+     "precio": 658.49,
+     "importe": 658.49,
+     "en_subtotal": true
+    }
+   ],
+   "provisional": 2143.49
+  },
+  {
+   "mensaje": "Ahora para una Platina 100 necesito el pistón estándar",
+   "decision": "cotizar",
+   "moto": "Platina 100",
+   "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+   "lineas": [
+    {
+     "pieza": "Pistón STD",
+     "estado": "disponible",
+     "codigo": "Y-6221",
+     "descripcion": "PISTON PLATINA 100 STD RHYNO",
+     "cantidad": 1,
+     "existencia": 2,
+     "precio": 549.99,
+     "importe": 549.99,
+     "en_subtotal": true
+    }
+   ],
+   "provisional": 549.99
+  },
+  {
+   "mensaje": "Cuánto hace todo",
+   "decision": "cotizar",
+   "moto": "Platina 100",
+   "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+   "lineas": [
+    {
+     "pieza": "Pistón STD",
+     "estado": "disponible",
+     "codigo": "Y-6221",
+     "descripcion": "PISTON PLATINA 100 STD RHYNO",
+     "cantidad": 1,
+     "existencia": 2,
+     "precio": 549.99,
+     "importe": 549.99,
+     "en_subtotal": true
+    }
+   ],
+   "provisional": 549.99
+  }
+ ],
+ "comprobaciones": [
+  {
+   "nombre": "original: seis_articulos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "original: moto_probable_loncin_pruss_200",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "original: no_pregunta_moto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "original: agotado_distinto_de_no_encontrado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "original: total_sin_agotados",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "original: supervisor_autoriza",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "original: sin_ia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "original: igual a la referencia de Codex (códigos, precios, existencias, RD$2,143.49)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "original: confirmado RD$1,485.00",
+   "resultado": "PASS",
+   "detalle": "1485"
+  },
+  {
+   "nombre": "original: el texto dice 2,143.49 o el total vigente",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "memoria: «los dos espejos» → derecho + izquierdo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "memoria: el total final NO incluye los espejos",
+   "resultado": "PASS",
+   "detalle": "Guardalodo blanco | Careta sin foco"
+  },
+  {
+   "nombre": "memoria: total = guardalodo + careta disponibles",
+   "resultado": "PASS",
+   "detalle": "RD$2143.49"
+  },
+  {
+   "nombre": "memoria: revalida el inventario antes de cotizar el total",
+   "resultado": "PASS",
+   "detalle": "8 consultas"
+  },
+  {
+   "nombre": "memoria: cambio a Platina 100 detectado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "memoria: el total de la Platina no mezcla piezas de la Loncin",
+   "resultado": "PASS",
+   "detalle": "Pistón STD"
+  },
+  {
+   "nombre": "memoria: no vuelve a preguntar la moto",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ],
+ "resumen": {
+  "PASS": 17,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ }
+}

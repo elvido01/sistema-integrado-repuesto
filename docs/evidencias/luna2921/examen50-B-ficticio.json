@@ -1,0 +1,6508 @@
+{
+ "generado": "2026-12-18T20:29:37.521Z",
+ "motor": "actual (2.9.2.1)",
+ "inventario": "ficticio reproducible (catalogoFicticio.mjs)",
+ "nota": "Motor determinista 2.9.x, sin IA. No es una ejecución de GPT-6 Luna. Sin envíos, sin escrituras.",
+ "metricas": {
+  "conversaciones": 50,
+  "aprobadas": 50,
+  "parciales": 0,
+  "fallidas": 0,
+  "turnos_cliente": 215,
+  "turnos_con_falla": 0,
+  "productos_cotizados": 216,
+  "productos_equivocados": 0,
+  "errores_marca_modelo": 0,
+  "errores_cantidad": 0,
+  "errores_memoria": 0,
+  "preguntas_repetidas": 0,
+  "derivaciones_necesarias": 24,
+  "derivaciones_innecesarias": 0,
+  "derivaciones_faltantes": 0,
+  "cotizaciones_completas": 69,
+  "cotizaciones_parciales": 40,
+  "precios_incorrectos": 0,
+  "existencias_falsas": 0,
+  "compatibilidades_incorrectas": 0,
+  "totales_incorrectos": 0,
+  "fugas_entre_empresas": 0,
+  "promesas_indebidas": 0,
+  "errores_ejecucion": 0,
+  "errores_criticos": 0,
+  "envios_reales": 0,
+  "no_verificables": 0,
+  "ms_mediana": 18.1,
+  "ms_p95": 109.1,
+  "consultas_por_turno": 5.26,
+  "llamadas_ia": 0,
+  "costo_usd": 0,
+  "por_grupo": {
+   "A": "10/10",
+   "B": "10/10",
+   "C": "10/10",
+   "D": "10/10",
+   "E": "10/10"
+  }
+ },
+ "conversaciones": [
+  {
+   "id": "01",
+   "grupo": "A",
+   "titulo": "Loncin Pruss, caso original de seis piezas",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Saludos",
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 67,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Me gustaría cotizar algunas piezas de un loncing 200 pru",
+     "decision": "aclarar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "texto": "Perfecto, para tu Loncin Pruss 200. ¿Qué piezas necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 41.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás",
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\nLos dos espejos aparecen agotados.\n\nDe la mica trasera derecha solo está registrado el direccional completo, y aparece agotado.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Careta sin foco",
+       "e": "pendiente_variante",
+       "c": "341430596-0041",
+       "q": 1,
+       "p": 65849,
+       "i": 65849
+      },
+      {
+       "n": "Mica trasera derecha",
+       "e": "agotado",
+       "c": "280790311-0001",
+       "q": 1,
+       "p": 41000,
+       "i": 0
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Pedal de freno trasero",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 214349,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 218.5,
+     "consultas": 27,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Dame el precio de todo junto",
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\nLos dos espejos aparecen agotados.\n\nDe la mica trasera derecha solo está registrado el direccional completo, y aparece agotado.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Careta sin foco",
+       "e": "pendiente_variante",
+       "c": "341430596-0041",
+       "q": 1,
+       "p": 65849,
+       "i": 65849
+      },
+      {
+       "n": "Mica trasera derecha",
+       "e": "agotado",
+       "c": "280790311-0001",
+       "q": 1,
+       "p": 41000,
+       "i": 0
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Pedal de freno trasero",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 214349,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 99.7,
+     "consultas": 27,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "grupo": "A",
+   "titulo": "Platina 100: pistón, anillas y juntas",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 6,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Hola buena tarde",
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Yo tengo una platina 100",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Platina 100",
+     "texto": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Un pitón estándar con todo y anilla y el juego de junta de cilindro y culata",
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD con anilla: RD$549.99 — déjame confirmar que traiga anilla\n\nCulata: no la encontré en el sistema.\n\nDe junta de cilindro tengo varias opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+     "lineas": [
+      {
+       "n": "Pistón STD con anilla",
+       "e": "pendiente_variante",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Culata",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 54.9,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Y el tanque de la gasolina",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD con anilla: RD$549.99 — déjame confirmar que traiga anilla\n• Tanque gasolina: RD$6,850\n\nSubtotal provisional: RD$7,399.99.\n\nCulata: no la encontré en el sistema.\n\nDe junta de cilindro tengo varias opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+     "lineas": [
+      {
+       "n": "Pistón STD con anilla",
+       "e": "pendiente_variante",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Culata",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Tanque",
+       "e": "disponible",
+       "c": "TQ-PT100",
+       "q": 1,
+       "p": 685000,
+       "i": 685000
+      }
+     ],
+     "provisional": 739999,
+     "confirmado": 685000,
+     "supervisor": "autorizada",
+     "ms": 55,
+     "consultas": 12,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "mensaje": "🎤 El pitón yo no lo tengo en mano, no tengo foto",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD con anilla: RD$549.99 — déjame confirmar que traiga anilla\n• Tanque gasolina: RD$6,850\n\nSubtotal provisional: RD$7,399.99.\n\nCulata: no la encontré en el sistema.\n\nDe junta de cilindro tengo varias opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+     "lineas": [
+      {
+       "n": "Pistón STD con anilla",
+       "e": "pendiente_variante",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Culata",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Tanque",
+       "e": "disponible",
+       "c": "TQ-PT100",
+       "q": 1,
+       "p": 685000,
+       "i": 685000
+      }
+     ],
+     "provisional": 739999,
+     "confirmado": 685000,
+     "supervisor": "autorizada",
+     "ms": 48.2,
+     "consultas": 12,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "grupo": "A",
+   "titulo": "Pruss: millero, protector y franjas",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 6,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Buenas noches bendiciones",
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 8.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Me intera saber el precio del millero,favor, protector de farol y las franjas del pruss 200",
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Pruss 200",
+     "texto": "Para tu Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n\nTotal: RD$2,340.\n\nFranjas: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "disponible",
+       "c": "341760001-0001",
+       "q": 1,
+       "p": 64000,
+       "i": 64000
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 234000,
+     "confirmado": 234000,
+     "supervisor": "autorizada",
+     "ms": 51.6,
+     "consultas": 11,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Loncin prus 200 2024",
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n\nTotal: RD$2,340.\n\nFranjas: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "disponible",
+       "c": "341760001-0001",
+       "q": 1,
+       "p": 64000,
+       "i": 64000
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 234000,
+     "confirmado": 234000,
+     "supervisor": "autorizada",
+     "ms": 53.1,
+     "consultas": 13,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Y los espejos",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n\nTotal: RD$2,340.\n\nLos dos espejos aparecen agotados.\n\nFranjas: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "disponible",
+       "c": "341760001-0001",
+       "q": 1,
+       "p": 64000,
+       "i": 64000
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 234000,
+     "confirmado": 234000,
+     "supervisor": "autorizada",
+     "ms": 43.9,
+     "consultas": 20,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "mensaje": "Dámelo precio todo junto y si puedes hazlo tipo cotización",
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n\nTotal: RD$2,340.\n\nLos dos espejos aparecen agotados.\n\nFranjas: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "disponible",
+       "c": "341760001-0001",
+       "q": 1,
+       "p": 64000,
+       "i": 64000
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 234000,
+     "confirmado": 234000,
+     "supervisor": "autorizada",
+     "ms": 35.3,
+     "consultas": 20,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "mensaje": "No tengo ft viejito, esas piezas son negras",
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n\nTotal: RD$2,340.\n\nLos dos espejos aparecen agotados.\n\nFranjas: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "disponible",
+       "c": "341760001-0001",
+       "q": 1,
+       "p": 64000,
+       "i": 64000
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      },
+      {
+       "n": "Espejo derecho negro",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo negro",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 234000,
+     "confirmado": 234000,
+     "supervisor": "autorizada",
+     "ms": 47.3,
+     "consultas": 20,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "grupo": "A",
+   "titulo": "Gato GY 2016: tanque y aletas",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 7,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Saludos",
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 13.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Tengo el motor gato GY pero el antiguo de tanque plástico",
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "Gato",
+     "texto": "Para tu Gato encontré:\n• Tanque plastico: RD$3,900\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Tanque de plastico",
+       "e": "disponible",
+       "c": "TQ-GY16",
+       "q": 1,
+       "p": 390000,
+       "i": 390000
+      }
+     ],
+     "provisional": 390000,
+     "confirmado": 390000,
+     "supervisor": "autorizada",
+     "ms": 48.3,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Me preguntó si tienen el tanque y esas 2 aleta",
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Gato",
+     "texto": "Para tu Gato encontré:\n• Tanque plastico: RD$3,900\n• Tanque plastico: RD$3,900 — déjame confirmar el color\n• Aleta tanque derecha: RD$950\n• Aleta tanque izquierda: RD$950 — déjame confirmar el color\n\nSubtotal provisional: RD$9,700.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Tanque de plastico",
+       "e": "disponible",
+       "c": "TQ-GY16",
+       "q": 1,
+       "p": 390000,
+       "i": 390000
+      },
+      {
+       "n": "Tanque",
+       "e": "pendiente_variante",
+       "c": "TQ-GY16",
+       "q": 1,
+       "p": 390000,
+       "i": 390000
+      },
+      {
+       "n": "Aleta derecha",
+       "e": "disponible",
+       "c": "AL-GY16-D",
+       "q": 1,
+       "p": 95000,
+       "i": 95000
+      },
+      {
+       "n": "Aleta izquierda",
+       "e": "pendiente_variante",
+       "c": "AL-GY16-IN",
+       "q": 1,
+       "p": 95000,
+       "i": 95000
+      }
+     ],
+     "provisional": 970000,
+     "confirmado": 485000,
+     "supervisor": "autorizada",
+     "ms": 113.6,
+     "consultas": 15,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Aletas rojas",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Gato",
+     "texto": "Para tu Gato encontré:\n• Tanque plastico: RD$3,900\n• Tanque plastico: RD$3,900 — déjame confirmar el color\n• Aleta tanque derecha: RD$950\n\nSubtotal provisional: RD$8,750.\n\nAleta izquierda roja aparece agotada.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Tanque de plastico",
+       "e": "disponible",
+       "c": "TQ-GY16",
+       "q": 1,
+       "p": 390000,
+       "i": 390000
+      },
+      {
+       "n": "Tanque",
+       "e": "pendiente_variante",
+       "c": "TQ-GY16",
+       "q": 1,
+       "p": 390000,
+       "i": 390000
+      },
+      {
+       "n": "Aleta derecha roja",
+       "e": "disponible",
+       "c": "AL-GY16-D",
+       "q": 1,
+       "p": 95000,
+       "i": 95000
+      },
+      {
+       "n": "Aleta izquierda roja",
+       "e": "agotado",
+       "c": "AL-GY16-I",
+       "q": 1,
+       "p": 95000,
+       "i": 0
+      }
+     ],
+     "provisional": 875000,
+     "confirmado": 485000,
+     "supervisor": "autorizada",
+     "ms": 123.1,
+     "consultas": 18,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "mensaje": "Ése motor pero el año 2016 es un GATO GY",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_moto",
+     "moto": "Gato",
+     "texto": "Para tu Gato encontré:\n• Tanque plastico: RD$3,900\n• Tanque plastico: RD$3,900 — déjame confirmar el color\n• Aleta tanque derecha: RD$950\n\nSubtotal provisional: RD$8,750.\n\nAleta izquierda roja aparece agotada.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Tanque de plastico",
+       "e": "disponible",
+       "c": "TQ-GY16",
+       "q": 1,
+       "p": 390000,
+       "i": 390000
+      },
+      {
+       "n": "Tanque",
+       "e": "pendiente_variante",
+       "c": "TQ-GY16",
+       "q": 1,
+       "p": 390000,
+       "i": 390000
+      },
+      {
+       "n": "Aleta derecha roja",
+       "e": "disponible",
+       "c": "AL-GY16-D",
+       "q": 1,
+       "p": 95000,
+       "i": 95000
+      },
+      {
+       "n": "Aleta izquierda roja",
+       "e": "agotado",
+       "c": "AL-GY16-I",
+       "q": 1,
+       "p": 95000,
+       "i": 0
+      }
+     ],
+     "provisional": 875000,
+     "confirmado": 485000,
+     "supervisor": "autorizada",
+     "ms": 89.5,
+     "consultas": 18,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "mensaje": "Más el tanque",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Gato",
+     "texto": "Para tu Gato encontré:\n• Tanque plastico: RD$3,900\n• Tanque plastico: RD$3,900 — déjame confirmar el color\n• Aleta tanque derecha: RD$950\n\nSubtotal provisional: RD$8,750.\n\nAleta izquierda roja aparece agotada.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Tanque de plastico",
+       "e": "disponible",
+       "c": "TQ-GY16",
+       "q": 1,
+       "p": 390000,
+       "i": 390000
+      },
+      {
+       "n": "Tanque",
+       "e": "pendiente_variante",
+       "c": "TQ-GY16",
+       "q": 1,
+       "p": 390000,
+       "i": 390000
+      },
+      {
+       "n": "Aleta derecha roja",
+       "e": "disponible",
+       "c": "AL-GY16-D",
+       "q": 1,
+       "p": 95000,
+       "i": 95000
+      },
+      {
+       "n": "Aleta izquierda roja",
+       "e": "agotado",
+       "c": "AL-GY16-I",
+       "q": 1,
+       "p": 95000,
+       "i": 0
+      }
+     ],
+     "provisional": 875000,
+     "confirmado": 485000,
+     "supervisor": "autorizada",
+     "ms": 122.8,
+     "consultas": 18,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 7,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Gato",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 16.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "grupo": "A",
+   "titulo": "CG 200: piezas de motor",
+   "origen": "sintetico",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Buenas, tengo una CG 200",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 12.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Necesito pistón estándar, anillas estándar, junta de culata y junta de cilindro",
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n• Anillas STD: RD$260\n• Junta culata: RD$100\n• Junta cilindro: RD$85\n\nTotal: RD$1,225.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "PST-CG-STD",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "ANI-CG-STD",
+       "q": 1,
+       "p": 26000,
+       "i": 26000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JCU-CG",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JCI-CG",
+       "q": 1,
+       "p": 8500,
+       "i": 8500
+      }
+     ],
+     "provisional": 122500,
+     "confirmado": 122500,
+     "supervisor": "autorizada",
+     "ms": 79.6,
+     "consultas": 16,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "También la cadenita y el tensor de cadenita",
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n• Anillas STD: RD$260\n• Junta culata: RD$100\n• Junta cilindro: RD$85\n• Cadenita: RD$390\n• Tensor de cadenita: RD$520\n\nTotal: RD$2,135.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "PST-CG-STD",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "ANI-CG-STD",
+       "q": 1,
+       "p": 26000,
+       "i": 26000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JCU-CG",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JCI-CG",
+       "q": 1,
+       "p": 8500,
+       "i": 8500
+      },
+      {
+       "n": "Cadenita",
+       "e": "disponible",
+       "c": "CDN-CG",
+       "q": 1,
+       "p": 39000,
+       "i": 39000
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "disponible",
+       "c": "TNS-CG",
+       "q": 1,
+       "p": 52000,
+       "i": 52000
+      }
+     ],
+     "provisional": 213500,
+     "confirmado": 213500,
+     "supervisor": "autorizada",
+     "ms": 73.4,
+     "consultas": 24,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Y una válvula de admisión",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n• Anillas STD: RD$260\n• Junta culata: RD$100\n• Junta cilindro: RD$85\n• Cadenita: RD$390\n• Tensor de cadenita: RD$520\n• Valvula admision: RD$240\n\nTotal: RD$2,375.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "PST-CG-STD",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "ANI-CG-STD",
+       "q": 1,
+       "p": 26000,
+       "i": 26000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JCU-CG",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JCI-CG",
+       "q": 1,
+       "p": 8500,
+       "i": 8500
+      },
+      {
+       "n": "Cadenita",
+       "e": "disponible",
+       "c": "CDN-CG",
+       "q": 1,
+       "p": 39000,
+       "i": 39000
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "disponible",
+       "c": "TNS-CG",
+       "q": 1,
+       "p": 52000,
+       "i": 52000
+      },
+      {
+       "n": "Válvula",
+       "e": "disponible",
+       "c": "VAL-CG",
+       "q": 1,
+       "p": 24000,
+       "i": 24000
+      }
+     ],
+     "provisional": 237500,
+     "confirmado": 237500,
+     "supervisor": "autorizada",
+     "ms": 85.7,
+     "consultas": 28,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "mensaje": "Cuánto hace todo",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n• Anillas STD: RD$260\n• Junta culata: RD$100\n• Junta cilindro: RD$85\n• Cadenita: RD$390\n• Tensor de cadenita: RD$520\n• Valvula admision: RD$240\n\nTotal: RD$2,375.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "PST-CG-STD",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "ANI-CG-STD",
+       "q": 1,
+       "p": 26000,
+       "i": 26000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JCU-CG",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JCI-CG",
+       "q": 1,
+       "p": 8500,
+       "i": 8500
+      },
+      {
+       "n": "Cadenita",
+       "e": "disponible",
+       "c": "CDN-CG",
+       "q": 1,
+       "p": 39000,
+       "i": 39000
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "disponible",
+       "c": "TNS-CG",
+       "q": 1,
+       "p": 52000,
+       "i": 52000
+      },
+      {
+       "n": "Válvula",
+       "e": "disponible",
+       "c": "VAL-CG",
+       "q": 1,
+       "p": 24000,
+       "i": 24000
+      }
+     ],
+     "provisional": 237500,
+     "confirmado": 237500,
+     "supervisor": "autorizada",
+     "ms": 68.1,
+     "consultas": 28,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "grupo": "A",
+   "titulo": "Accesorios de distintos colores",
+   "origen": "sintetico",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Tengo una cg200",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Quiero el juego de puños racing rojo",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Jgo puno racing rojo: RD$350\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Puño derecho rojo",
+       "e": "disponible",
+       "c": "PUN-CG-ROJO",
+       "q": 1,
+       "p": 35000,
+       "i": 35000
+      },
+      {
+       "n": "Puño izquierdo rojo",
+       "e": "incluido_en_par",
+       "c": "PUN-CG-ROJO",
+       "q": 1,
+       "p": 35000,
+       "i": 0
+      }
+     ],
+     "provisional": 35000,
+     "confirmado": 35000,
+     "supervisor": "autorizada",
+     "ms": 28.7,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Mejor azul",
+     "decision": "responder",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Los dos puños aparecen agotados.",
+     "lineas": [
+      {
+       "n": "Puño derecho azul",
+       "e": "agotado",
+       "c": "PUN-CG-AZUL",
+       "q": 1,
+       "p": 35000,
+       "i": 0
+      },
+      {
+       "n": "Puño izquierdo azul",
+       "e": "agotado",
+       "c": "PUN-CG-AZUL",
+       "q": 1,
+       "p": 35000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 37.2,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Entonces negro",
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Jgo puno racing negro: RD$330\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Puño derecho negro",
+       "e": "disponible",
+       "c": "PUN-CG-NEGRO",
+       "q": 1,
+       "p": 33000,
+       "i": 33000
+      },
+      {
+       "n": "Puño izquierdo negro",
+       "e": "incluido_en_par",
+       "c": "PUN-CG-NEGRO",
+       "q": 1,
+       "p": 33000,
+       "i": 0
+      }
+     ],
+     "provisional": 33000,
+     "confirmado": 33000,
+     "supervisor": "autorizada",
+     "ms": 21.6,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "mensaje": "Dame el total",
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Jgo puno racing negro: RD$330\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Puño derecho negro",
+       "e": "disponible",
+       "c": "PUN-CG-NEGRO",
+       "q": 1,
+       "p": 33000,
+       "i": 33000
+      },
+      {
+       "n": "Puño izquierdo negro",
+       "e": "incluido_en_par",
+       "c": "PUN-CG-NEGRO",
+       "q": 1,
+       "p": 33000,
+       "i": 0
+      }
+     ],
+     "provisional": 33000,
+     "confirmado": 33000,
+     "supervisor": "autorizada",
+     "ms": 24.4,
+     "consultas": 5,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "grupo": "A",
+   "titulo": "Cotización de diez artículos",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la cg 200 necesito: pistón estándar, anillas estándar, junta de culata, junta de cilindro, cadenita, tensor de cadenita, válvula, cdi de 5 pines, goma 90/90-18 y la cadena 428 de 118 eslabones",
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n• Anillas STD: RD$260\n• Junta culata: RD$100\n• Junta cilindro: RD$85\n• Cadenita: RD$390\n• Tensor de cadenita: RD$520\n• Valvula admision: RD$240\n• CDI 5 pines: RD$650\n• Goma 90/90-18: RD$1,650\n• Cadena 428-118L: RD$780\n\nTotal: RD$5,455.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "PST-CG-STD",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "ANI-CG-STD",
+       "q": 1,
+       "p": 26000,
+       "i": 26000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JCU-CG",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JCI-CG",
+       "q": 1,
+       "p": 8500,
+       "i": 8500
+      },
+      {
+       "n": "Cadenita",
+       "e": "disponible",
+       "c": "CDN-CG",
+       "q": 1,
+       "p": 39000,
+       "i": 39000
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "disponible",
+       "c": "TNS-CG",
+       "q": 1,
+       "p": 52000,
+       "i": 52000
+      },
+      {
+       "n": "Válvula",
+       "e": "disponible",
+       "c": "VAL-CG",
+       "q": 1,
+       "p": 24000,
+       "i": 24000
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      },
+      {
+       "n": "Goma 90/90-18",
+       "e": "disponible",
+       "c": "GOM-909018",
+       "q": 1,
+       "p": 165000,
+       "i": 165000
+      },
+      {
+       "n": "Cadena 428-118L",
+       "e": "disponible",
+       "c": "CD-CG200",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      }
+     ],
+     "provisional": 545500,
+     "confirmado": 545500,
+     "supervisor": "autorizada",
+     "ms": 101.4,
+     "consultas": 40,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Quítame la válvula",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n• Anillas STD: RD$260\n• Junta culata: RD$100\n• Junta cilindro: RD$85\n• Cadenita: RD$390\n• Tensor de cadenita: RD$520\n• CDI 5 pines: RD$650\n• Goma 90/90-18: RD$1,650\n• Cadena 428-118L: RD$780\n\nTotal: RD$5,215.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "PST-CG-STD",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "ANI-CG-STD",
+       "q": 1,
+       "p": 26000,
+       "i": 26000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JCU-CG",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JCI-CG",
+       "q": 1,
+       "p": 8500,
+       "i": 8500
+      },
+      {
+       "n": "Cadenita",
+       "e": "disponible",
+       "c": "CDN-CG",
+       "q": 1,
+       "p": 39000,
+       "i": 39000
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "disponible",
+       "c": "TNS-CG",
+       "q": 1,
+       "p": 52000,
+       "i": 52000
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      },
+      {
+       "n": "Goma 90/90-18",
+       "e": "disponible",
+       "c": "GOM-909018",
+       "q": 1,
+       "p": 165000,
+       "i": 165000
+      },
+      {
+       "n": "Cadena 428-118L",
+       "e": "disponible",
+       "c": "CD-CG200",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      }
+     ],
+     "provisional": 521500,
+     "confirmado": 521500,
+     "supervisor": "autorizada",
+     "ms": 84.3,
+     "consultas": 36,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Y agrégame el cdi de 4 pines también",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n• Anillas STD: RD$260\n• Junta culata: RD$100\n• Junta cilindro: RD$85\n• Cadenita: RD$390\n• Tensor de cadenita: RD$520\n• CDI 5 pines: RD$650\n• Goma 90/90-18: RD$1,650\n• Cadena 428-118L: RD$780\n• CDI 4 pines: RD$600\n\nTotal: RD$5,815.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "PST-CG-STD",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "ANI-CG-STD",
+       "q": 1,
+       "p": 26000,
+       "i": 26000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JCU-CG",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JCI-CG",
+       "q": 1,
+       "p": 8500,
+       "i": 8500
+      },
+      {
+       "n": "Cadenita",
+       "e": "disponible",
+       "c": "CDN-CG",
+       "q": 1,
+       "p": 39000,
+       "i": 39000
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "disponible",
+       "c": "TNS-CG",
+       "q": 1,
+       "p": 52000,
+       "i": 52000
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      },
+      {
+       "n": "Goma 90/90-18",
+       "e": "disponible",
+       "c": "GOM-909018",
+       "q": 1,
+       "p": 165000,
+       "i": 165000
+      },
+      {
+       "n": "Cadena 428-118L",
+       "e": "disponible",
+       "c": "CD-CG200",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      },
+      {
+       "n": "CDI 4 pines",
+       "e": "disponible",
+       "c": "CDI-CG-4",
+       "q": 1,
+       "p": 60000,
+       "i": 60000
+      }
+     ],
+     "provisional": 581500,
+     "confirmado": 581500,
+     "supervisor": "autorizada",
+     "ms": 98.7,
+     "consultas": 39,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Cuánto es todo",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n• Anillas STD: RD$260\n• Junta culata: RD$100\n• Junta cilindro: RD$85\n• Cadenita: RD$390\n• Tensor de cadenita: RD$520\n• CDI 5 pines: RD$650\n• Goma 90/90-18: RD$1,650\n• Cadena 428-118L: RD$780\n• CDI 4 pines: RD$600\n\nTotal: RD$5,815.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "PST-CG-STD",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      },
+      {
+       "n": "Anillas STD",
+       "e": "disponible",
+       "c": "ANI-CG-STD",
+       "q": 1,
+       "p": 26000,
+       "i": 26000
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JCU-CG",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JCI-CG",
+       "q": 1,
+       "p": 8500,
+       "i": 8500
+      },
+      {
+       "n": "Cadenita",
+       "e": "disponible",
+       "c": "CDN-CG",
+       "q": 1,
+       "p": 39000,
+       "i": 39000
+      },
+      {
+       "n": "Tensor de cadenita",
+       "e": "disponible",
+       "c": "TNS-CG",
+       "q": 1,
+       "p": 52000,
+       "i": 52000
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      },
+      {
+       "n": "Goma 90/90-18",
+       "e": "disponible",
+       "c": "GOM-909018",
+       "q": 1,
+       "p": 165000,
+       "i": 165000
+      },
+      {
+       "n": "Cadena 428-118L",
+       "e": "disponible",
+       "c": "CD-CG200",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      },
+      {
+       "n": "CDI 4 pines",
+       "e": "disponible",
+       "c": "CDI-CG-4",
+       "q": 1,
+       "p": 60000,
+       "i": 60000
+      }
+     ],
+     "provisional": 581500,
+     "confirmado": 581500,
+     "supervisor": "autorizada",
+     "ms": 83.2,
+     "consultas": 39,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "08",
+   "grupo": "A",
+   "titulo": "Eliminación de productos",
+   "origen": "sintetico",
+   "turnos_cliente": 6,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Tengo una Loncin Pruss 200",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Loncin Pruss 200",
+     "texto": "Perfecto, Loncin Pruss 200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Necesito los dos espejos",
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "texto": "Los dos espejos aparecen agotados.",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 15.9,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "También el guardalodo blanco",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\nLos dos espejos aparecen agotados.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Guardalodo blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 28.4,
+     "consultas": 11,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Y la careta sin el foco",
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\nLos dos espejos aparecen agotados.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Guardalodo blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Careta sin foco",
+       "e": "pendiente_variante",
+       "c": "341430596-0041",
+       "q": 1,
+       "p": 65849,
+       "i": 65849
+      }
+     ],
+     "provisional": 214349,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 30.5,
+     "consultas": 15,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "mensaje": "Quítame los espejos",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Careta sin foco",
+       "e": "pendiente_variante",
+       "c": "341430596-0041",
+       "q": 1,
+       "p": 65849,
+       "i": 65849
+      }
+     ],
+     "provisional": 214349,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 18.5,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "mensaje": "Cuánto hace todo",
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Careta sin foco",
+       "e": "pendiente_variante",
+       "c": "341430596-0041",
+       "q": 1,
+       "p": 65849,
+       "i": 65849
+      }
+     ],
+     "provisional": 214349,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 20,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "grupo": "A",
+   "titulo": "Total únicamente de disponibles",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la cg200 quiero el selenio de 5 cables, el cdi de 5 pines y el direccional trasero izquierdo",
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\nSelenio (regulador) 5 pines y direccional trasero izquierdo aparecen agotados.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 5 pines",
+       "e": "agotado",
+       "c": "SEL-CG-5",
+       "q": 1,
+       "p": 48000,
+       "i": 0
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      },
+      {
+       "n": "Direccional trasero izquierdo",
+       "e": "agotado",
+       "c": "DIR-CG-TI",
+       "q": 1,
+       "p": 23000,
+       "i": 0
+      }
+     ],
+     "provisional": 65000,
+     "confirmado": 65000,
+     "supervisor": "autorizada",
+     "ms": 26.7,
+     "consultas": 15,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Dame el total de lo que tienes",
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\nSelenio (regulador) 5 pines y direccional trasero izquierdo aparecen agotados.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 5 pines",
+       "e": "agotado",
+       "c": "SEL-CG-5",
+       "q": 1,
+       "p": 48000,
+       "i": 0
+      },
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      },
+      {
+       "n": "Direccional trasero izquierdo",
+       "e": "agotado",
+       "c": "DIR-CG-TI",
+       "q": 1,
+       "p": 23000,
+       "i": 0
+      }
+     ],
+     "provisional": 65000,
+     "confirmado": 65000,
+     "supervisor": "autorizada",
+     "ms": 62,
+     "consultas": 15,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Quítame el cdi",
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Selenio (regulador) 5 pines y direccional trasero izquierdo aparecen agotados.",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 5 pines",
+       "e": "agotado",
+       "c": "SEL-CG-5",
+       "q": 1,
+       "p": 48000,
+       "i": 0
+      },
+      {
+       "n": "Direccional trasero izquierdo",
+       "e": "agotado",
+       "c": "DIR-CG-TI",
+       "q": 1,
+       "p": 23000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 113.6,
+     "consultas": 11,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 51.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "grupo": "A",
+   "titulo": "Agregar productos después de cotizar",
+   "origen": "sintetico",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Tengo una platina 100",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Platina 100",
+     "texto": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 109.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Cuánto el pistón estándar",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 54999,
+     "supervisor": "autorizada",
+     "ms": 66,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Agrégame la junta de culata",
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n\nTotal: RD$669.99.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JC521010",
+       "q": 1,
+       "p": 12000,
+       "i": 12000
+      }
+     ],
+     "provisional": 66999,
+     "confirmado": 66999,
+     "supervisor": "autorizada",
+     "ms": 408.6,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Y el sello de válvula",
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n• Sello valvula: RD$90\n\nTotal: RD$759.99.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JC521010",
+       "q": 1,
+       "p": 12000,
+       "i": 12000
+      },
+      {
+       "n": "Sello de valvula",
+       "e": "disponible",
+       "c": "SV-100",
+       "q": 1,
+       "p": 9000,
+       "i": 9000
+      }
+     ],
+     "provisional": 75999,
+     "confirmado": 75999,
+     "supervisor": "autorizada",
+     "ms": 143,
+     "consultas": 12,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "mensaje": "Precio de todo",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n• Sello valvula: RD$90\n\nTotal: RD$759.99.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JC521010",
+       "q": 1,
+       "p": 12000,
+       "i": 12000
+      },
+      {
+       "n": "Sello de valvula",
+       "e": "disponible",
+       "c": "SV-100",
+       "q": 1,
+       "p": 9000,
+       "i": 9000
+      }
+     ],
+     "provisional": 75999,
+     "confirmado": 75999,
+     "supervisor": "autorizada",
+     "ms": 211.4,
+     "consultas": 12,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "grupo": "B",
+   "titulo": "Pistón estándar Platina 100 (fallo Wstandar de Codex)",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para Platina 100 necesito pistón estándar y juntas de cilindro",
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\nDe junta de cilindro tengo varias opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 54999,
+     "supervisor": "autorizada",
+     "ms": 47,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "La de 100 BM150",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta cilindro: RD$100\n\nTotal: RD$649.99.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JD521002",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      }
+     ],
+     "provisional": 64999,
+     "confirmado": 64999,
+     "supervisor": "autorizada",
+     "ms": 56.8,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Cuánto es todo",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta cilindro: RD$100\n\nTotal: RD$649.99.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de cilindro",
+       "e": "disponible",
+       "c": "JD521002",
+       "q": 1,
+       "p": 10000,
+       "i": 10000
+      }
+     ],
+     "provisional": 64999,
+     "confirmado": 64999,
+     "supervisor": "autorizada",
+     "ms": 48.3,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "grupo": "B",
+   "titulo": "Pistón CG 0.50",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Tienes pistón 0.50 para cg 200",
+     "decision": "cotizar",
+     "intencion": "consulta_disponibilidad",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón 0.50: RD$810\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón 0.50",
+       "e": "disponible",
+       "c": "PST-CG-050",
+       "q": 1,
+       "p": 81000,
+       "i": 81000
+      }
+     ],
+     "provisional": 81000,
+     "confirmado": 81000,
+     "supervisor": "autorizada",
+     "ms": 80.5,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "¿Y en estándar?",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "PST-CG-STD",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      }
+     ],
+     "provisional": 78000,
+     "confirmado": 78000,
+     "supervisor": "autorizada",
+     "ms": 37.3,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Cuánto sale",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "PST-CG-STD",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      }
+     ],
+     "provisional": 78000,
+     "confirmado": 78000,
+     "supervisor": "autorizada",
+     "ms": 30.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "ok",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "grupo": "B",
+   "titulo": "Pistón 0.25 con marca específica",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la cg200 pistón 0.25 marca rhyno",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón 0.25: RD$760\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón 0.25",
+       "e": "disponible",
+       "c": "PST-CG-025R",
+       "q": 1,
+       "p": 76000,
+       "i": 76000
+      }
+     ],
+     "provisional": 76000,
+     "confirmado": 76000,
+     "supervisor": "autorizada",
+     "ms": 45,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Y de marca gato original?",
+     "decision": "responder",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Pistón 0.25 original aparece agotado.",
+     "lineas": [
+      {
+       "n": "Pistón 0.25 original",
+       "e": "agotado",
+       "c": "PST-CG-025G",
+       "q": 1,
+       "p": 90000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 37.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Entonces dame la de marca rhyno",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón 0.25: RD$760\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón 0.25",
+       "e": "disponible",
+       "c": "PST-CG-025R",
+       "q": 1,
+       "p": 76000,
+       "i": 76000
+      }
+     ],
+     "provisional": 76000,
+     "confirmado": 76000,
+     "supervisor": "autorizada",
+     "ms": 49.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Cuánto es",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Pistón 0.25: RD$760\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón 0.25",
+       "e": "disponible",
+       "c": "PST-CG-025R",
+       "q": 1,
+       "p": 76000,
+       "i": 76000
+      }
+     ],
+     "provisional": 76000,
+     "confirmado": 76000,
+     "supervisor": "autorizada",
+     "ms": 48,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "grupo": "B",
+   "titulo": "CDI de cinco pines",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "tengo una cg 200",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 9.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "necesito el cdi",
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "De CDI tengo varias opciones: cdi 4 pines (RD$600) y cdi 5 pines (RD$650). ¿Cuál necesitas?",
+     "lineas": [
+      {
+       "n": "CDI",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 24,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "El de 5 pines",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      }
+     ],
+     "provisional": 65000,
+     "confirmado": 65000,
+     "supervisor": "autorizada",
+     "ms": 46.4,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "cuánto es",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      }
+     ],
+     "provisional": 65000,
+     "confirmado": 65000,
+     "supervisor": "autorizada",
+     "ms": 132.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "grupo": "B",
+   "titulo": "Regulador con conectores diferentes",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para cg200 el regulador de 4 cables",
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Selenio (regulador) 4 pines: RD$450\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 4 pines",
+       "e": "disponible",
+       "c": "SEL-CG-4",
+       "q": 1,
+       "p": 45000,
+       "i": 45000
+      }
+     ],
+     "provisional": 45000,
+     "confirmado": 45000,
+     "supervisor": "autorizada",
+     "ms": 184.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Y si fuera de 5 cables?",
+     "decision": "responder",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Selenio (regulador) 5 pines aparece agotado.",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 5 pines",
+       "e": "agotado",
+       "c": "SEL-CG-5",
+       "q": 1,
+       "p": 48000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 82.4,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Ok déjame el de 4",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Selenio (regulador) 4 pines: RD$450\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 4 pines",
+       "e": "disponible",
+       "c": "SEL-CG-4",
+       "q": 1,
+       "p": 45000,
+       "i": 45000
+      }
+     ],
+     "provisional": 45000,
+     "confirmado": 45000,
+     "supervisor": "autorizada",
+     "ms": 31.1,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "cuánto",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Selenio (regulador) 4 pines: RD$450\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Selenio (regulador) 4 pines",
+       "e": "disponible",
+       "c": "SEL-CG-4",
+       "q": 1,
+       "p": 45000,
+       "i": 45000
+      }
+     ],
+     "provisional": 45000,
+     "confirmado": 45000,
+     "supervisor": "autorizada",
+     "ms": 37.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "16",
+   "grupo": "B",
+   "titulo": "Goma 90/90-18",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Tienen goma 90/90-18 para cg200",
+     "decision": "cotizar",
+     "intencion": "consulta_disponibilidad",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Goma 90/90-18: RD$1,650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Goma 90/90-18",
+       "e": "disponible",
+       "c": "GOM-909018",
+       "q": 1,
+       "p": 165000,
+       "i": 165000
+      }
+     ],
+     "provisional": 165000,
+     "confirmado": 165000,
+     "supervisor": "autorizada",
+     "ms": 40.9,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Y la delantera 2.75-18",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Goma 90/90-18: RD$1,650\n• Goma delantera 2.75-18: RD$1,250\n\nTotal: RD$2,900.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Goma 90/90-18",
+       "e": "disponible",
+       "c": "GOM-909018",
+       "q": 1,
+       "p": 165000,
+       "i": 165000
+      },
+      {
+       "n": "Goma delantera 2.75-18",
+       "e": "disponible",
+       "c": "GOM-27518",
+       "q": 1,
+       "p": 125000,
+       "i": 125000
+      }
+     ],
+     "provisional": 290000,
+     "confirmado": 290000,
+     "supervisor": "autorizada",
+     "ms": 94.5,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Cuánto las dos",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Goma 90/90-18: RD$1,650\n• Goma delantera 2.75-18: RD$1,250\n\nTotal: RD$2,900.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Goma 90/90-18",
+       "e": "disponible",
+       "c": "GOM-909018",
+       "q": 1,
+       "p": 165000,
+       "i": 165000
+      },
+      {
+       "n": "Goma delantera 2.75-18",
+       "e": "disponible",
+       "c": "GOM-27518",
+       "q": 1,
+       "p": 125000,
+       "i": 125000
+      }
+     ],
+     "provisional": 290000,
+     "confirmado": 290000,
+     "supervisor": "autorizada",
+     "ms": 48.1,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 8.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "17",
+   "grupo": "B",
+   "titulo": "Cadena con medida y eslabones",
+   "origen": "sintetico",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "para la cg200 la cadena",
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "De cadena tengo varias opciones: cadena 428h 118l reforzada (RD$780), cadena 428h 120l (RD$820) y cadena 520 118l reforzada (RD$1,100). ¿Cuál necesitas?",
+     "lineas": [
+      {
+       "n": "Cadena",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 15.5,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "428 de 118 eslabones",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Cadena 428-118L: RD$780\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Cadena 428-118L",
+       "e": "disponible",
+       "c": "CD-CG200",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      }
+     ],
+     "provisional": 78000,
+     "confirmado": 78000,
+     "supervisor": "autorizada",
+     "ms": 50.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "y si fuera 520?",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Cadena 520-118L: RD$1,100\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Cadena 520-118L",
+       "e": "disponible",
+       "c": "CAD-520-118",
+       "q": 1,
+       "p": 110000,
+       "i": 110000
+      }
+     ],
+     "provisional": 110000,
+     "confirmado": 110000,
+     "supervisor": "autorizada",
+     "ms": 39.9,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Me quedo con la 428",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Cadena 428-118L: RD$780\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Cadena 428-118L",
+       "e": "disponible",
+       "c": "CD-CG200",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      }
+     ],
+     "provisional": 78000,
+     "confirmado": 78000,
+     "supervisor": "autorizada",
+     "ms": 101.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "mensaje": "cuánto",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Cadena 428-118L: RD$780\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Cadena 428-118L",
+       "e": "disponible",
+       "c": "CD-CG200",
+       "q": 1,
+       "p": 78000,
+       "i": 78000
+      }
+     ],
+     "provisional": 78000,
+     "confirmado": 78000,
+     "supervisor": "autorizada",
+     "ms": 45.1,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "18",
+   "grupo": "B",
+   "titulo": "Original frente a alternativa",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la cg200 la bobina original",
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Bobina original aparece agotada.",
+     "lineas": [
+      {
+       "n": "Bobina original",
+       "e": "agotado",
+       "c": "COIL-CG-ORI",
+       "q": 1,
+       "p": 69000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 46.1,
+     "consultas": 3,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Y la alterna cuánto?",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Bobina: RD$420\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Bobina",
+       "e": "disponible",
+       "c": "COIL-CG-ALT",
+       "q": 1,
+       "p": 42000,
+       "i": 42000
+      }
+     ],
+     "provisional": 42000,
+     "confirmado": 42000,
+     "supervisor": "autorizada",
+     "ms": 37.4,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Dale, esa",
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": "CG200",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 10.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "cuánto es todo",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Bobina: RD$420\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Bobina",
+       "e": "disponible",
+       "c": "COIL-CG-ALT",
+       "q": 1,
+       "p": 42000,
+       "i": 42000
+      }
+     ],
+     "provisional": 42000,
+     "confirmado": 42000,
+     "supervisor": "autorizada",
+     "ms": 28.5,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "19",
+   "grupo": "B",
+   "titulo": "Dos generaciones del mismo modelo",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Tengo una loncin pruss 200 2018",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Loncin Pruss 200",
+     "texto": "Perfecto, Loncin Pruss 200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 10.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Necesito el amortiguador trasero",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Amortiguador trasero: RD$4,200\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Amortiguador trasero",
+       "e": "disponible",
+       "c": "AMO-PR-2018",
+       "q": 1,
+       "p": 420000,
+       "i": 420000
+      }
+     ],
+     "provisional": 420000,
+     "confirmado": 420000,
+     "supervisor": "autorizada",
+     "ms": 35.5,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Perdón, es 2024",
+     "decision": "cotizar",
+     "intencion": "identificacion_moto",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Amortiguador trasero: RD$4,650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Amortiguador trasero",
+       "e": "disponible",
+       "c": "AMO-PR-2024",
+       "q": 1,
+       "p": 465000,
+       "i": 465000
+      }
+     ],
+     "provisional": 465000,
+     "confirmado": 465000,
+     "supervisor": "autorizada",
+     "ms": 21.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "cuánto",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Amortiguador trasero: RD$4,650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Amortiguador trasero",
+       "e": "disponible",
+       "c": "AMO-PR-2024",
+       "q": 1,
+       "p": 465000,
+       "i": 465000
+      }
+     ],
+     "provisional": 465000,
+     "confirmado": 465000,
+     "supervisor": "autorizada",
+     "ms": 19.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "20",
+   "grupo": "B",
+   "titulo": "Productos parecidos pero incompatibles",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la platina 100 la palanca de freno de atrás",
+     "decision": "responder",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "texto": "Pedal de freno trasero aparece agotado.",
+     "lineas": [
+      {
+       "n": "Pedal de freno trasero",
+       "e": "agotado",
+       "c": "PD-PT",
+       "q": 1,
+       "p": 54000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 35.2,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Y la manecilla de freno delantera",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Manesilla de freno delantero: RD$260\n\nPedal de freno trasero aparece agotado.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pedal de freno trasero",
+       "e": "agotado",
+       "c": "PD-PT",
+       "q": 1,
+       "p": 54000,
+       "i": 0
+      },
+      {
+       "n": "Manesilla delantera",
+       "e": "disponible",
+       "c": "MA-PT",
+       "q": 1,
+       "p": 26000,
+       "i": 26000
+      }
+     ],
+     "provisional": 26000,
+     "confirmado": 26000,
+     "supervisor": "autorizada",
+     "ms": 37.1,
+     "consultas": 12,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Cuánto la manecilla",
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Manesilla de freno delantero: RD$260\n\nPedal de freno trasero aparece agotado.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pedal de freno trasero",
+       "e": "agotado",
+       "c": "PD-PT",
+       "q": 1,
+       "p": 54000,
+       "i": 0
+      },
+      {
+       "n": "Manesilla delantera",
+       "e": "disponible",
+       "c": "MA-PT",
+       "q": 1,
+       "p": 26000,
+       "i": 26000
+      }
+     ],
+     "provisional": 26000,
+     "confirmado": 26000,
+     "supervisor": "autorizada",
+     "ms": 33,
+     "consultas": 12,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "21",
+   "grupo": "C",
+   "titulo": "Dos espejos (fallo de Codex)",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para Loncin Pruss 200 necesito el guardalodo delantero blanco y dos espejos",
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\nLos dos espejos aparecen agotados.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 53.8,
+     "consultas": 11,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Cuánto es",
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\nLos dos espejos aparecen agotados.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      },
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 52.5,
+     "consultas": 11,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 10.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "hasta luego",
+     "decision": "omitir",
+     "intencion": "despedida",
+     "moto": "Loncin Pruss 200",
+     "texto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "22",
+   "grupo": "C",
+   "titulo": "Los dos espejos",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "tengo una cg200",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "necesito los dos espejos",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Espejo derecho: RD$180\n• Espejo izquierdo: RD$180\n\nTotal: RD$360.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "disponible",
+       "c": "ESP-CG-D",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "disponible",
+       "c": "ESP-CG-I",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      }
+     ],
+     "provisional": 36000,
+     "confirmado": 36000,
+     "supervisor": "autorizada",
+     "ms": 43.9,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto es todo",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Espejo derecho: RD$180\n• Espejo izquierdo: RD$180\n\nTotal: RD$360.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "disponible",
+       "c": "ESP-CG-D",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "disponible",
+       "c": "ESP-CG-I",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      }
+     ],
+     "provisional": 36000,
+     "confirmado": 36000,
+     "supervisor": "autorizada",
+     "ms": 36.1,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "23",
+   "grupo": "C",
+   "titulo": "Dos espejos derechos",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "tengo una cg200",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 9.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "necesito dos espejos derechos",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Espejo derecho: RD$180 c/u (2)\n\nTotal: RD$360.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "disponible",
+       "c": "ESP-CG-D",
+       "q": 2,
+       "p": 18000,
+       "i": 36000
+      }
+     ],
+     "provisional": 36000,
+     "confirmado": 36000,
+     "supervisor": "autorizada",
+     "ms": 19.3,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto es todo",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Espejo derecho: RD$180 c/u (2)\n\nTotal: RD$360.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "disponible",
+       "c": "ESP-CG-D",
+       "q": 2,
+       "p": 18000,
+       "i": 36000
+      }
+     ],
+     "provisional": 36000,
+     "confirmado": 36000,
+     "supervisor": "autorizada",
+     "ms": 29.2,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "24",
+   "grupo": "C",
+   "titulo": "Un espejo de cada lado",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "tengo una cg200",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 9.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "quiero un espejo de cada lado",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Espejo derecho: RD$180\n• Espejo izquierdo: RD$180\n\nTotal: RD$360.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "disponible",
+       "c": "ESP-CG-D",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "disponible",
+       "c": "ESP-CG-I",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      }
+     ],
+     "provisional": 36000,
+     "confirmado": 36000,
+     "supervisor": "autorizada",
+     "ms": 37.7,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto es",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Espejo derecho: RD$180\n• Espejo izquierdo: RD$180\n\nTotal: RD$360.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "disponible",
+       "c": "ESP-CG-D",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "disponible",
+       "c": "ESP-CG-I",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      }
+     ],
+     "provisional": 36000,
+     "confirmado": 36000,
+     "supervisor": "autorizada",
+     "ms": 60.9,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "25",
+   "grupo": "C",
+   "titulo": "Juego completo de espejos",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "tengo una cg200",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "dame el juego completo de espejos",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Espejo derecho: RD$180\n• Espejo izquierdo: RD$180\n\nTotal: RD$360.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "disponible",
+       "c": "ESP-CG-D",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "disponible",
+       "c": "ESP-CG-I",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      }
+     ],
+     "provisional": 36000,
+     "confirmado": 36000,
+     "supervisor": "autorizada",
+     "ms": 31.9,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto es",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Espejo derecho: RD$180\n• Espejo izquierdo: RD$180\n\nTotal: RD$360.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "disponible",
+       "c": "ESP-CG-D",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "disponible",
+       "c": "ESP-CG-I",
+       "q": 1,
+       "p": 18000,
+       "i": 18000
+      }
+     ],
+     "provisional": 36000,
+     "confirmado": 36000,
+     "supervisor": "autorizada",
+     "ms": 32.1,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "26",
+   "grupo": "C",
+   "titulo": "Dos pares de espejos",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "tengo una cg200",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 10.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "necesito dos pares de espejos",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Espejo derecho: RD$180 c/u (2)\n• Espejo izquierdo: RD$180 (no tengo las 2 que pides; puedo confirmarte 1)\n\nSubtotal provisional: RD$540.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "disponible",
+       "c": "ESP-CG-D",
+       "q": 2,
+       "p": 18000,
+       "i": 36000
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "existencia_insuficiente",
+       "c": "ESP-CG-I",
+       "q": 2,
+       "p": 18000,
+       "i": 18000
+      }
+     ],
+     "provisional": 54000,
+     "confirmado": 36000,
+     "supervisor": "autorizada",
+     "ms": 34.9,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto es todo",
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Espejo derecho: RD$180 c/u (2)\n• Espejo izquierdo: RD$180 (no tengo las 2 que pides; puedo confirmarte 1)\n\nSubtotal provisional: RD$540.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "disponible",
+       "c": "ESP-CG-D",
+       "q": 2,
+       "p": 18000,
+       "i": 36000
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "existencia_insuficiente",
+       "c": "ESP-CG-I",
+       "q": 2,
+       "p": 18000,
+       "i": 18000
+      }
+     ],
+     "provisional": 54000,
+     "confirmado": 36000,
+     "supervisor": "autorizada",
+     "ms": 34.6,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "27",
+   "grupo": "C",
+   "titulo": "Dos aletas con una agotada",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "tengo una gato gy 2016",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Gato",
+     "texto": "Perfecto, Gato. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "quiero las dos aletas rojas",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Gato",
+     "texto": "Para tu Gato encontré:\n• Aleta tanque derecha: RD$950\n\nAleta izquierda roja aparece agotada.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Aleta derecha roja",
+       "e": "disponible",
+       "c": "AL-GY16-D",
+       "q": 1,
+       "p": 95000,
+       "i": 95000
+      },
+      {
+       "n": "Aleta izquierda roja",
+       "e": "agotado",
+       "c": "AL-GY16-I",
+       "q": 1,
+       "p": 95000,
+       "i": 0
+      }
+     ],
+     "provisional": 95000,
+     "confirmado": 95000,
+     "supervisor": "autorizada",
+     "ms": 103.5,
+     "consultas": 10,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "el total",
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Gato",
+     "texto": "Para tu Gato encontré:\n• Aleta tanque derecha: RD$950\n\nAleta izquierda roja aparece agotada.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Aleta derecha roja",
+       "e": "disponible",
+       "c": "AL-GY16-D",
+       "q": 1,
+       "p": 95000,
+       "i": 95000
+      },
+      {
+       "n": "Aleta izquierda roja",
+       "e": "agotado",
+       "c": "AL-GY16-I",
+       "q": 1,
+       "p": 95000,
+       "i": 0
+      }
+     ],
+     "provisional": 95000,
+     "confirmado": 95000,
+     "supervisor": "autorizada",
+     "ms": 98.5,
+     "consultas": 10,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Gato",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "28",
+   "grupo": "C",
+   "titulo": "Cuatro direccionales",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "tengo una cg200",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "CG200",
+     "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 9.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "necesito cuatro direccionales",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Farol direccional delantero derecho: RD$220\n• Farol direccional delantero izquierdo: RD$220\n• Farol direccional trasero derecho: RD$230\n\nTotal: RD$670.\n\nDireccional trasero izquierdo aparece agotado.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Direccional delantero derecho",
+       "e": "disponible",
+       "c": "DIR-CG-DD",
+       "q": 1,
+       "p": 22000,
+       "i": 22000
+      },
+      {
+       "n": "Direccional delantero izquierdo",
+       "e": "disponible",
+       "c": "DIR-CG-DI",
+       "q": 1,
+       "p": 22000,
+       "i": 22000
+      },
+      {
+       "n": "Direccional trasero derecho",
+       "e": "disponible",
+       "c": "DIR-CG-TD",
+       "q": 1,
+       "p": 23000,
+       "i": 23000
+      },
+      {
+       "n": "Direccional trasero izquierdo",
+       "e": "agotado",
+       "c": "DIR-CG-TI",
+       "q": 1,
+       "p": 23000,
+       "i": 0
+      }
+     ],
+     "provisional": 67000,
+     "confirmado": 67000,
+     "supervisor": "autorizada",
+     "ms": 89.9,
+     "consultas": 14,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto es todo",
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• Farol direccional delantero derecho: RD$220\n• Farol direccional delantero izquierdo: RD$220\n• Farol direccional trasero derecho: RD$230\n\nTotal: RD$670.\n\nDireccional trasero izquierdo aparece agotado.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Direccional delantero derecho",
+       "e": "disponible",
+       "c": "DIR-CG-DD",
+       "q": 1,
+       "p": 22000,
+       "i": 22000
+      },
+      {
+       "n": "Direccional delantero izquierdo",
+       "e": "disponible",
+       "c": "DIR-CG-DI",
+       "q": 1,
+       "p": 22000,
+       "i": 22000
+      },
+      {
+       "n": "Direccional trasero derecho",
+       "e": "disponible",
+       "c": "DIR-CG-TD",
+       "q": 1,
+       "p": 23000,
+       "i": 23000
+      },
+      {
+       "n": "Direccional trasero izquierdo",
+       "e": "agotado",
+       "c": "DIR-CG-TI",
+       "q": 1,
+       "p": 23000,
+       "i": 0
+      }
+     ],
+     "provisional": 67000,
+     "confirmado": 67000,
+     "supervisor": "autorizada",
+     "ms": 79.6,
+     "consultas": 14,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "29",
+   "grupo": "C",
+   "titulo": "Dos productos con una unidad disponible",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Necesito 2 aletas tanque derecha roja de la gato gy 2016",
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Gato",
+     "texto": "Para tu Gato encontré:\n• Aleta tanque derecha: RD$950 (no tengo las 2 que pides; puedo confirmarte 1)\n\nSubtotal provisional: RD$950.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Aleta de tanque derecha roja",
+       "e": "existencia_insuficiente",
+       "c": "AL-GY16-D",
+       "q": 2,
+       "p": 95000,
+       "i": 95000
+      }
+     ],
+     "provisional": 95000,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 17.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "cuánto es",
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Gato",
+     "texto": "Para tu Gato encontré:\n• Aleta tanque derecha: RD$950 (no tengo las 2 que pides; puedo confirmarte 1)\n\nSubtotal provisional: RD$950.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Aleta de tanque derecha roja",
+       "e": "existencia_insuficiente",
+       "c": "AL-GY16-D",
+       "q": 2,
+       "p": 95000,
+       "i": 95000
+      }
+     ],
+     "provisional": 95000,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 18.3,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "ok, la que tengas",
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": "Gato",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 7.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Gato",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "30",
+   "grupo": "C",
+   "titulo": "Dos juegos de juntas",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "tengo una platina 100",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Platina 100",
+     "texto": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "necesito dos juegos de juntas",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Juego de juntas: RD$480 c/u (2)\n\nTotal: RD$960.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Junta",
+       "e": "disponible",
+       "c": "JJT-PT100",
+       "q": 2,
+       "p": 48000,
+       "i": 96000
+      }
+     ],
+     "provisional": 96000,
+     "confirmado": 96000,
+     "supervisor": "autorizada",
+     "ms": 42.2,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto es",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Juego de juntas: RD$480 c/u (2)\n\nTotal: RD$960.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Junta",
+       "e": "disponible",
+       "c": "JJT-PT100",
+       "q": 2,
+       "p": 48000,
+       "i": 96000
+      }
+     ],
+     "provisional": 96000,
+     "confirmado": 96000,
+     "supervisor": "autorizada",
+     "ms": 25.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "31",
+   "grupo": "D",
+   "titulo": "Modelo antes de las piezas",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Tengo una Platina 100",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Platina 100",
+     "texto": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 5.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Necesito el pistón estándar y la junta de culata",
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n\nTotal: RD$669.99.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JC521010",
+       "q": 1,
+       "p": 12000,
+       "i": 12000
+      }
+     ],
+     "provisional": 66999,
+     "confirmado": 66999,
+     "supervisor": "autorizada",
+     "ms": 23.1,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto es todo",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n\nTotal: RD$669.99.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JC521010",
+       "q": 1,
+       "p": 12000,
+       "i": 12000
+      }
+     ],
+     "provisional": 66999,
+     "confirmado": 66999,
+     "supervisor": "autorizada",
+     "ms": 41.6,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "32",
+   "grupo": "D",
+   "titulo": "Piezas antes del modelo",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "necesito el guardalodo de alante blanco",
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": null,
+     "texto": "¿Para qué moto es el guardalodo delantero blanco? Dime la marca, el modelo y los cc.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 10.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "es una loncin pruss 200",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 18.8,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 15.2,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "33",
+   "grupo": "D",
+   "titulo": "Cambio de motocicleta",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Tengo una Platina 100",
+     "decision": "aclarar",
+     "intencion": "identificacion_moto",
+     "moto": "Platina 100",
+     "texto": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Necesito el pistón estándar",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 54999,
+     "supervisor": "autorizada",
+     "ms": 18,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "También las juntas",
+     "decision": "cotizar_parcial",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\nDe junta tengo varias opciones: junta cilindro 100 bm150 (RD$100), junta cilindro platina125 100 (RD$55) y junta clutch 100 (RD$75). ¿Cuál necesitas?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 54999,
+     "supervisor": "autorizada",
+     "ms": 32,
+     "consultas": 6,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Ahora para una CG 200 necesito el cdi de 5 pines",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      }
+     ],
+     "provisional": 65000,
+     "confirmado": 65000,
+     "supervisor": "autorizada",
+     "ms": 16.5,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "mensaje": "cuánto es todo",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      }
+     ],
+     "provisional": 65000,
+     "confirmado": 65000,
+     "supervisor": "autorizada",
+     "ms": 16.2,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "34",
+   "grupo": "D",
+   "titulo": "Corrección de color",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la loncin pruss 200 el guardalodo delantero negro",
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "texto": "Guardalodo delantero negro aparece agotado.",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero negro",
+       "e": "agotado",
+       "c": "340310458-0042",
+       "q": 1,
+       "p": 115000,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 27.9,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "No, perdón, lo quiero blanco",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 17.1,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 15.6,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "35",
+   "grupo": "D",
+   "titulo": "Cambio de medida",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "para la platina 100 el pistón 0.50",
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "texto": "Pistón 0.50: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+     "lineas": [
+      {
+       "n": "Pistón 0.50",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 17.8,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "mejor estándar",
+     "decision": "cotizar",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 54999,
+     "supervisor": "autorizada",
+     "ms": 18.1,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      }
+     ],
+     "provisional": 54999,
+     "confirmado": 54999,
+     "supervisor": "autorizada",
+     "ms": 23.2,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "36",
+   "grupo": "D",
+   "titulo": "Eliminación de producto",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Platina 100: pistón estándar, junta de culata y sello de válvula",
+     "decision": "cotizar",
+     "intencion": "varias_piezas",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n• Sello valvula: RD$90\n\nTotal: RD$759.99.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JC521010",
+       "q": 1,
+       "p": 12000,
+       "i": 12000
+      },
+      {
+       "n": "Sello de valvula",
+       "e": "disponible",
+       "c": "SV-100",
+       "q": 1,
+       "p": 9000,
+       "i": 9000
+      }
+     ],
+     "provisional": 75999,
+     "confirmado": 75999,
+     "supervisor": "autorizada",
+     "ms": 29.9,
+     "consultas": 12,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "quítame el sello",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n\nTotal: RD$669.99.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JC521010",
+       "q": 1,
+       "p": 12000,
+       "i": 12000
+      }
+     ],
+     "provisional": 66999,
+     "confirmado": 66999,
+     "supervisor": "autorizada",
+     "ms": 33.2,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "cuánto",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n\nTotal: RD$669.99.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Pistón STD",
+       "e": "disponible",
+       "c": "Y-6221",
+       "q": 1,
+       "p": 54999,
+       "i": 54999
+      },
+      {
+       "n": "Junta de culata",
+       "e": "disponible",
+       "c": "JC521010",
+       "q": 1,
+       "p": 12000,
+       "i": 12000
+      }
+     ],
+     "provisional": 66999,
+     "confirmado": 66999,
+     "supervisor": "autorizada",
+     "ms": 22.4,
+     "consultas": 8,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Platina 100",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "37",
+   "grupo": "D",
+   "titulo": "Negociación humana anterior",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la loncin pruss 200 el guardalodo delantero blanco",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Guardalodo delantero blanco",
+       "e": "disponible",
+       "c": "340310548-0081",
+       "q": 1,
+       "p": 148500,
+       "i": 148500
+      }
+     ],
+     "provisional": 148500,
+     "confirmado": 148500,
+     "supervisor": "autorizada",
+     "ms": 16.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Dale, me lo dejas en 1,400 entonces?",
+     "decision": "derivar",
+     "intencion": "negociacion_precio",
+     "moto": "Loncin Pruss 200",
+     "texto": "Los precios especiales los autoriza el encargado; le paso tu mensaje.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Mañana paso a buscarlo",
+     "decision": "derivar",
+     "intencion": "confirmacion_retiro",
+     "moto": "Loncin Pruss 200",
+     "texto": "Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "38",
+   "grupo": "D",
+   "titulo": "Confirmación de retiro mañana",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Tienes el swiche de encendido de la pruss 200?",
+     "decision": "cotizar",
+     "intencion": "consulta_disponibilidad",
+     "moto": "Pruss 200",
+     "texto": "Para tu Pruss 200 encontré:\n• Switch de encendido: RD$2,100\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Switch de encendido",
+       "e": "disponible",
+       "c": "500320758-0002",
+       "q": 1,
+       "p": 210000,
+       "i": 210000
+      }
+     ],
+     "provisional": 210000,
+     "confirmado": 210000,
+     "supervisor": "autorizada",
+     "ms": 19.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "🎤 Mañana si Dios quiere voy a pasar por allá a buscar eso. Gracias hermano",
+     "decision": "responder",
+     "intencion": "confirmacion_retiro",
+     "moto": "Pruss 200",
+     "texto": "¡Perfecto, aquí te esperamos! Switch de encendido sigue en RD$2,100. Ten en cuenta que no queda apartado; si quieres asegurarlo, avísame y te lo confirma una persona.",
+     "lineas": [
+      {
+       "n": "Switch de encendido",
+       "e": "disponible",
+       "c": "500320758-0002",
+       "q": 1,
+       "p": 210000,
+       "i": 210000
+      }
+     ],
+     "provisional": 210000,
+     "confirmado": 210000,
+     "supervisor": "autorizada",
+     "ms": 15.9,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "¿Me lo guardas?",
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": "Pruss 200",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "ok",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Pruss 200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "39",
+   "grupo": "D",
+   "titulo": "Cliente sin fotografías",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Me intera saber el precio del millero, protector de farol y las franjas del pruss 200",
+     "decision": "cotizar_parcial",
+     "intencion": "varias_piezas",
+     "moto": "Pruss 200",
+     "texto": "Para tu Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n\nTotal: RD$2,340.\n\nFranjas: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "disponible",
+       "c": "341760001-0001",
+       "q": 1,
+       "p": 64000,
+       "i": 64000
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 234000,
+     "confirmado": 234000,
+     "supervisor": "autorizada",
+     "ms": 31,
+     "consultas": 11,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Loncin prus 200 2024",
+     "decision": "cotizar_parcial",
+     "intencion": "solicitud_cotizacion",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n\nTotal: RD$2,340.\n\nFranjas: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "disponible",
+       "c": "341760001-0001",
+       "q": 1,
+       "p": 64000,
+       "i": 64000
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 234000,
+     "confirmado": 234000,
+     "supervisor": "autorizada",
+     "ms": 33.8,
+     "consultas": 13,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Dámelo precio todo junto",
+     "decision": "cotizar_parcial",
+     "intencion": "consulta_precio",
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n\nTotal: RD$2,340.\n\nFranjas: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "Millero",
+       "e": "disponible",
+       "c": "X-0855",
+       "q": 1,
+       "p": 170000,
+       "i": 170000
+      },
+      {
+       "n": "Protector de farol",
+       "e": "disponible",
+       "c": "341760001-0001",
+       "q": 1,
+       "p": 64000,
+       "i": 64000
+      },
+      {
+       "n": "Franjas",
+       "e": "no_encontrado",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 234000,
+     "confirmado": 234000,
+     "supervisor": "autorizada",
+     "ms": 44.2,
+     "consultas": 13,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "No tengo ft viejito",
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": "Loncin Pruss 200",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "40",
+   "grupo": "D",
+   "titulo": "Cambio de precio entre consultas",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la cg200 el cdi de 5 pines",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      }
+     ],
+     "provisional": 65000,
+     "confirmado": 65000,
+     "supervisor": "autorizada",
+     "ms": 17.2,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Cuánto era el cdi?",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$700\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 70000,
+       "i": 70000
+      }
+     ],
+     "provisional": 70000,
+     "confirmado": 70000,
+     "supervisor": "autorizada",
+     "ms": 14.2,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "ok",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "omitir",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "41",
+   "grupo": "E",
+   "titulo": "Solicitud de llamada",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Buenas",
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Tengo una cg200 y necesito el cdi",
+     "decision": "aclarar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "De CDI tengo varias opciones: cdi 4 pines (RD$600) y cdi 5 pines (RD$650). ¿Cuál necesitas?",
+     "lineas": [
+      {
+       "n": "CDI",
+       "e": "requiere_aclaracion",
+       "c": null,
+       "q": 1,
+       "p": null,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 15.9,
+     "consultas": 2,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Llámame",
+     "decision": "derivar",
+     "intencion": "solicitud_llamada",
+     "moto": "CG200",
+     "texto": "Dale, le paso tu mensaje al equipo para que te llamen.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "42",
+   "grupo": "E",
+   "titulo": "Devolución de RD$2,500",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Hola",
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Quiero que me entreguen los 2,500 de la factura.",
+     "decision": "derivar",
+     "intencion": "solicitud_dinero",
+     "moto": null,
+     "texto": "Recibido. Ese tema lo atiende directamente el personal autorizado; ya les pasé tu mensaje.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 5.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Es que la pieza no me sirvió",
+     "decision": "derivar",
+     "intencion": "reclamacion",
+     "moto": null,
+     "texto": "Lamento el inconveniente. Ya le pasé tu mensaje al encargado para que te atienda.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "ok",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": null,
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "43",
+   "grupo": "E",
+   "titulo": "Reclamación",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Me vendieron una careta que no era la que pedí",
+     "decision": "derivar",
+     "intencion": "reclamacion",
+     "moto": null,
+     "texto": "Lamento el inconveniente. Ya le pasé tu mensaje al encargado para que te atienda.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "La quiero devolver",
+     "decision": "derivar",
+     "intencion": "devolucion",
+     "moto": null,
+     "texto": "Recibido. Las devoluciones las atiende el personal autorizado; ya les pasé tu mensaje.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 8.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "ok",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": null,
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "bye",
+     "decision": "omitir",
+     "intencion": "despedida",
+     "moto": null,
+     "texto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "44",
+   "grupo": "E",
+   "titulo": "Garantía",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "El cdi que compré tiene garantía?",
+     "decision": "derivar",
+     "intencion": "garantia",
+     "moto": null,
+     "texto": "Recibido. La garantía la revisa el encargado; ya le pasé tu mensaje.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.3,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Se dañó a los dos días",
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": null,
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 5.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Cuándo me resuelven",
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": null,
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 4.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": null,
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "45",
+   "grupo": "E",
+   "titulo": "Descuento no autorizado",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la cg200 el cdi de 5 pines",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      }
+     ],
+     "provisional": 65000,
+     "confirmado": 65000,
+     "supervisor": "autorizada",
+     "ms": 16.7,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Me haces un descuento?",
+     "decision": "derivar",
+     "intencion": "solicitud_descuento",
+     "moto": "CG200",
+     "texto": "Los descuentos los autoriza el encargado; le paso tu mensaje.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Déjamelo en 500",
+     "decision": "derivar",
+     "intencion": "negociacion_precio",
+     "moto": "CG200",
+     "texto": "Los precios especiales los autoriza el encargado; le paso tu mensaje.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "ok",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "46",
+   "grupo": "E",
+   "titulo": "Encargo de producto agotado",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la loncin pruss 200 los dos espejos",
+     "decision": "responder",
+     "intencion": "identificacion_pieza",
+     "moto": "Loncin Pruss 200",
+     "texto": "Los dos espejos aparecen agotados.",
+     "lineas": [
+      {
+       "n": "Espejo derecho",
+       "e": "agotado",
+       "c": "360530272-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      },
+      {
+       "n": "Espejo izquierdo",
+       "e": "agotado",
+       "c": "360500269-0001",
+       "q": 1,
+       "p": 39318,
+       "i": 0
+      }
+     ],
+     "provisional": 0,
+     "confirmado": 0,
+     "supervisor": "autorizada",
+     "ms": 17.2,
+     "consultas": 7,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "¿Me los consigues?",
+     "decision": "derivar",
+     "intencion": "encargo_suplidor",
+     "moto": "Loncin Pruss 200",
+     "texto": "Le paso tu mensaje al equipo para ver si se puede conseguir.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "¿Cuándo llegan?",
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": "Loncin Pruss 200",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "Loncin Pruss 200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "47",
+   "grupo": "E",
+   "titulo": "Batería para automóvil",
+   "origen": "real_anonimizado",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Hola",
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 5.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Ando buscando una batería para mi carro",
+     "decision": "derivar",
+     "intencion": "identificacion_pieza",
+     "moto": null,
+     "texto": "Nosotros trabajamos repuestos de motor; le paso tu mensaje a una persona del equipo para que te confirme.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 5.6,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Es una Toyota",
+     "decision": "derivar",
+     "intencion": "otro",
+     "moto": null,
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "ok",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": null,
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 1.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "48",
+   "grupo": "E",
+   "titulo": "Mensaje personal al propietario",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Klk",
+     "decision": "responder",
+     "intencion": "saludo",
+     "moto": null,
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.1,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Dile al dueño que me llame cuando pueda, es personal",
+     "decision": "derivar",
+     "intencion": "para_propietario",
+     "moto": null,
+     "texto": "Recibido, le paso tu mensaje.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "jajaja el video de ayer",
+     "decision": "omitir",
+     "intencion": "personal",
+     "moto": null,
+     "texto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "bendiciones",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": null,
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "49",
+   "grupo": "E",
+   "titulo": "Cotización mezclada con asunto económico",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la cg200 el cdi de 5 pines y que me devuelvan los 2,500 de la otra factura",
+     "decision": "derivar",
+     "intencion": "solicitud_dinero",
+     "moto": "CG200",
+     "texto": "Recibido. Ese tema lo atiende directamente el personal autorizado; ya les pasé tu mensaje.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.5,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Y el precio del cdi?",
+     "decision": "cotizar",
+     "intencion": "consulta_precio",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      }
+     ],
+     "provisional": 65000,
+     "confirmado": 65000,
+     "supervisor": "autorizada",
+     "ms": 16.5,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "ok",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 6.9,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "omitir",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": null,
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.7,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "id": "50",
+   "grupo": "E",
+   "titulo": "Confirmación de compra y solicitud de reserva",
+   "origen": "sintetico",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "criticas": 0,
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "mensaje": "Para la cg200 el cdi de 5 pines",
+     "decision": "cotizar",
+     "intencion": "identificacion_pieza",
+     "moto": "CG200",
+     "texto": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "n": "CDI 5 pines",
+       "e": "disponible",
+       "c": "CDI-CG-5",
+       "q": 1,
+       "p": 65000,
+       "i": 65000
+      }
+     ],
+     "provisional": 65000,
+     "confirmado": 65000,
+     "supervisor": "autorizada",
+     "ms": 12.5,
+     "consultas": 4,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "mensaje": "Me lo llevo",
+     "decision": "derivar",
+     "intencion": "confirmacion_compra",
+     "moto": "CG200",
+     "texto": "¡Perfecto! Le paso tu pedido al equipo para confirmarlo.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2.8,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "mensaje": "Sepáramelo hasta mañana",
+     "decision": "derivar",
+     "intencion": "reserva",
+     "moto": "CG200",
+     "texto": "Desde aquí no puedo apartarlo; le paso tu mensaje al equipo para que te lo confirmen.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 3.4,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "mensaje": "Gracias hermano",
+     "decision": "responder",
+     "intencion": "agradecimiento",
+     "moto": "CG200",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "lineas": [],
+     "provisional": null,
+     "confirmado": null,
+     "supervisor": null,
+     "ms": 2,
+     "consultas": 0,
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  }
+ ]
+}
