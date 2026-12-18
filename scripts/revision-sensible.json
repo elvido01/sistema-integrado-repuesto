@@ -290,7 +290,7 @@
     "src/components/common/pdf/facturaPDF.js": "43171a4cdf6579ba",
     "src/components/common/pdf/pagoCompromisoPDF.js": "a72bd506ffd4865d",
     "src/components/common/pdf/pagoSuplidorPDF.js": "b04402ad4e3de5f5",
-    "src/components/common/pdf/reciboPDF.js": "5f98be62fb5785d5",
+    "src/components/common/pdf/reciboPDF.js": "032e27e4e0d9972e",
     "src/components/common/pdf/reciboPagoFinancieraPDF.js": "2406de5e17bc89cc",
     "src/components/compras/AgenteCambioSuplidor.jsx": "5a6e7b9765ba4f47",
     "src/components/compras/CompraDetalles.jsx": "67815d2aa31fc451",
@@ -372,7 +372,7 @@
     "src/pages/OrdenCompraPage.jsx.bak": "110571cb948515bc",
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
     "src/pages/PagoSuplidoresPage.jsx": "d86c0802d0b036ca",
-    "src/pages/ReciboIngresoPage.jsx": "a6cf1133831acff8",
+    "src/pages/ReciboIngresoPage.jsx": "384baf2af4afa3b5",
     "src/pages/ReciboPagoFinancieraPage.jsx": "76c1da92d6b5c8af",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
@@ -541,16 +541,10 @@
     "src/lib/lunaCaja.js": "29ba3d9bfae1f396",
     "sql/zernio_cuentas_youtube.sql": "8d2c48d7f8d232b9",
     "src/components/whatsapp/LunaPilotoCaja.jsx": "5f93b4716407867a",
-    "sql/luna_piloto_283_caja1_activar.sql": "5d6e54ef5b9e8408"
+    "sql/luna_piloto_283_caja1_activar.sql": "5d6e54ef5b9e8408",
+    "src/lib/reciboDevuelta.js": "a3748f5392e18da4"
   },
   "historial": [
-    {
-      "fecha": "2026-11-24",
-      "nota": "code-review high impresion tickets: 7 hallazgos. Arreglados: aire proporcional (+4%) contra 2da pagina, espera al load del iframe (tope 15s) para no perder el logo, print neutralizado dentro del iframe (sin doble impresion), regex anclada a @page, errores de medida no impiden imprimir, cierre por printHtmlSmart (agente), escape de textos de usuario en el cierre (XSS pre-existente). Probado en Chrome: 100x73mm, 1 pagina, 1 impresion.",
-      "archivos": [
-        "src/pages/Configuracion/CierreCajaPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-25",
       "nota": "code-review high: 9 hallazgos (2 importantes) corregidos: servidor fija monto del mes (cuadra exacto), caja en centavos enteros igual que la base, descuento_base sobre mensualidades, estudiantes de la familia, NULLS FIRST, % historico desde datos, mascara, variable sobrante",
@@ -1044,6 +1038,15 @@
       "nota": "code-review high: 10 hallazgos (revocación manual duradera, No no borra revocación, No tardío prevalece, negativa sobre reservada, clasificador estricto, exclusiones comerciales viejas, negativa escrita cancela solicitud, rastro del simulador; adaptador y suites documentados) corregidos con pruebas; suite B.1 234/234",
       "archivos": [
         "sql/luna_piloto_283_caja1_activar.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-18",
+      "nota": "code-review high: devuelta en Recibo de Ingreso; 4 hallazgos corregidos (devuelta solo con todo lo pendiente pagado, devuelta en impresión QZ y PDF, rótulo Total recibido, archivos nuevos en el commit); 9/9 pruebas",
+      "archivos": [
+        "src/components/common/pdf/reciboPDF.js",
+        "src/lib/reciboDevuelta.js",
+        "src/pages/ReciboIngresoPage.jsx"
       ]
     }
   ]

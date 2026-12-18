@@ -1129,6 +1129,9 @@ export const printReciboPOS = (reciboData) => {
               <td class="text-right">${formatCurrency(f.monto)}</td>
             </tr>
           `).join('')}
+          ${reciboData.devuelta > 0 ? `
+            <tr><td>EFECTIVO RECIBIDO</td><td class="text-right">${formatCurrency(reciboData.efectivoRecibido)}</td></tr>
+            <tr><td class="bold">DEVUELTA</td><td class="text-right bold">${formatCurrency(reciboData.devuelta)}</td></tr>` : ''}
         </tbody>
       </table>
 
@@ -1241,6 +1244,9 @@ export const printRecibo4Pulgadas = (reciboData) => {
               <td class="text-right">${formatCurrency(f.monto)}</td>
             </tr>
           `).join('')}
+          ${reciboData.devuelta > 0 ? `
+            <tr><td>EFECTIVO RECIBIDO</td><td class="text-right">${formatCurrency(reciboData.efectivoRecibido)}</td></tr>
+            <tr><td class="bold">DEVUELTA</td><td class="text-right bold">${formatCurrency(reciboData.devuelta)}</td></tr>` : ''}
         </tbody>
       </table>
 

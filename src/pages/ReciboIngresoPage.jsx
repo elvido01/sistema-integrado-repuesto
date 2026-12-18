@@ -18,6 +18,7 @@ import ClienteSearchModal from '@/components/ventas/ClienteSearchModal';
 import { printReciboPOS, printRecibo4Pulgadas, printReciboIngresoQZ } from '@/lib/printPOS';
 import { generateReciboPDF, generateFacturaPDF } from '@/components/common/PDFGenerator';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { calcularDevuelta } from '@/lib/reciboDevuelta';
 
 const initialState = {
   numero: '',
@@ -140,6 +141,10 @@ const ReciboIngresoPage = ({ extraData }) => {
     return facturas.reduce((sum, f) => sum + Number(f.abono), 0);
   }, [facturas]);
 
+  // (17/12/2026) Se puede entregar más EFECTIVO de lo que se abona: la diferencia es la devuelta.
+  const totalPendiente = useMemo(() => facturas.reduce((s, f) => s + Math.max(0, parseFloat(f.monto_pendiente) || 0), 0), [facturas]);
+  const cobro = useMemo(() => calcularDevuelta(pagos, totalAbonos, totalPendiente), [pagos, totalAbonos, totalPendiente]);
+
   // FIFO Auto-distribution logic
   useEffect(() => {
     let remaining = totalPagadoFormas;
@@ -206,10 +211,12 @@ const ReciboIngresoPage = ({ extraData }) => {
       toast({ variant: 'destructive', title: 'Error de validación', description: 'Debe ingresar al menos un abono.' });
       return;
     }
-    if (Math.abs(totalAbonos - totalPagadoFormas) > 0.01) {
-      toast({ variant: 'destructive', title: 'Error de validación', description: 'El total de formas de pago no coincide con el total a pagar.' });
+    if (cobro.error) {
+      toast({ variant: 'destructive', title: 'Error de validación', description: cobro.error });
       return;
     }
+    // Se guarda lo que de verdad quedó (el efectivo neto de la devuelta): el cuadre de caja lo suma.
+    const pagosGuardar = cobro.pagosNetos;
 
     setIsSaving(true);
     const reciboData = {
@@ -218,7 +225,7 @@ const ReciboIngresoPage = ({ extraData }) => {
       fecha: formatDateForSupabase(recibo.fecha),
       monto_pagado: totalAbonos,
       concepto: `Pago/Abono a facturas`,
-      formas_pago: pagos,
+      formas_pago: pagosGuardar,
     };
 
     const abonosData = facturas
@@ -253,7 +260,9 @@ const ReciboIngresoPage = ({ extraData }) => {
             monto_pendiente: f.monto_pendiente,
             monto_abono: f.abono
           })),
-          formasPago: pagos
+          formasPago: pagosGuardar,
+          efectivoRecibido: cobro.devuelta > 0 ? cobro.efectivo : null,
+          devuelta: cobro.devuelta,
         };
 
         if (tipoPapel === '80mm' || tipoPapel === '4 Pulgadas') {
@@ -491,9 +500,15 @@ const ReciboIngresoPage = ({ extraData }) => {
                         </TableRow>
                       ))}
                       <TableRow className="bg-blue-50/50 h-7 border-t border-gray-400 font-black">
-                        <TableCell colSpan={2} className="text-[12px] text-right pr-4 uppercase border-r border-gray-300">Total a Pagar</TableCell>
+                        <TableCell colSpan={2} className="text-[12px] text-right pr-4 uppercase border-r border-gray-300">{cobro.devuelta > 0 ? 'Total recibido' : 'Total a Pagar'}</TableCell>
                         <TableCell className="text-[13px] text-right pr-2 text-blue-900 leading-none">{formatCurrency(totalPagadoFormas)}</TableCell>
                       </TableRow>
+                      {cobro.devuelta > 0 && (
+                        <TableRow className="bg-green-50 h-7 font-black" data-prueba="devuelta">
+                          <TableCell colSpan={2} className="text-[12px] text-right pr-4 uppercase border-r border-gray-300 text-green-800">Devuelta</TableCell>
+                          <TableCell className="text-[13px] text-right pr-2 text-green-800 leading-none">{formatCurrency(cobro.devuelta)}</TableCell>
+                        </TableRow>
+                      )}
                     </TableBody>
                   </Table>
                 </div>

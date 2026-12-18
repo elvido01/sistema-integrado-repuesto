@@ -62,6 +62,11 @@ export const generateReciboPDF = (recibo, client, abonos, formasPago) => {
         f.referencia || '---',
         formatCurrency(f.monto)
     ]);
+    // (17/12/2026) Devuelta: efectivo recibido y lo que se devolvió.
+    if (Number(recibo.devuelta) > 0) {
+        pagosRows.push(['EFECTIVO RECIBIDO', '---', formatCurrency(recibo.efectivoRecibido)]);
+        pagosRows.push(['DEVUELTA', '---', formatCurrency(recibo.devuelta)]);
+    }
 
     autoTable(doc, {
         head: [pagosColumn],

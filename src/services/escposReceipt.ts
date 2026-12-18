@@ -748,6 +748,12 @@ export function buildReciboIngresoEscPos(
         const label = f.referencia ? `${forma} (${f.referencia})` : forma;
         lines.push(leftRight(label, fmt(f.monto || 0)));
     }
+    // (17/12/2026) Devuelta: efectivo recibido y lo que se devolvió.
+    const devuelta = Number((recibo as any).devuelta || 0);
+    if (devuelta > 0) {
+        lines.push(leftRight('EFECTIVO RECIBIDO', fmt(Number((recibo as any).efectivoRecibido || 0))));
+        lines.push(CMD.BOLD_ON + leftRight('DEVUELTA', fmt(devuelta)) + CMD.BOLD_OFF);
+    }
 
     // ── Totales ──
     lines.push(dashLine());
