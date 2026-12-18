@@ -94,4 +94,4 @@ async function main() {
   console.log('\n' + r.texto);
   process.exitCode = r.ok ? 0 : 1;
 }
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('probar-loncin.mjs')) main().catch((e) => { console.error(e); process.exit(1); });
+if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.replace(/\\/g, '/').endsWith('luna2912/probar-loncin.mjs')) main().catch((e) => { console.error(e); process.exit(1); });

@@ -57,7 +57,7 @@ async function main() {
       for (const [termino, marca, modelo] of CONSULTAS) {
         const sql = await q(`select * from (select set_config('request.jwt.claims', $1, true)) c, get_productos_paginados(50, 0, $2, $3, $4, true)`,
           [JSON.stringify({ sub: '0a000000-0000-0000-0000-00000000000a', tenant }), termino, marca, modelo]);
-        const js = getProductosPaginados(datos, tenant, { p_limit: 50, p_offset: 0, p_search_term: termino, p_marca_filter: marca, p_modelo_filter: modelo, p_include_zero_stock: true });
+        const js = getProductosPaginados(datos, tenant, { p_limit: 50, p_offset: 0, p_search_term: termino, p_marca_filter: marca, p_modelo_filter: modelo, p_include_zero_stock: true, colacion: 'C' });
         const forma = (f) => [f.codigo, Number(f.existencia), f.modelo_nombre || '', (f.presentaciones || []).length, Number(f.precio ?? NaN), f.marca_nombre || '', Number(f.total_count)].join('|');
         const a = sql.rows.map(forma), b = js.map(forma);
         const ok = JSON.stringify(a) === JSON.stringify(b);
@@ -70,7 +70,7 @@ async function main() {
     for (const termino of ['guardalodo', 'espejo', 'switch']) {
       const sql = await q(`select codigo from (select set_config('request.jwt.claims', $1, true)) c, get_productos_paginados(50, 0, $2, null, 'pruss', false)`,
         [JSON.stringify({ tenant: EMPRESA_A }), termino]);
-      const js = getProductosPaginados(datos, EMPRESA_A, { p_search_term: termino, p_modelo_filter: 'pruss', p_include_zero_stock: false });
+      const js = getProductosPaginados(datos, EMPRESA_A, { p_search_term: termino, p_modelo_filter: 'pruss', p_include_zero_stock: false, colacion: 'C' });
       const ok = JSON.stringify(sql.rows.map((r) => r.codigo)) === JSON.stringify(js.map((r) => r.codigo));
       if (ok) pass++;
       resultados.push({ empresa: 'A', termino, modelo: 'pruss', incluir_cero: false, ok });

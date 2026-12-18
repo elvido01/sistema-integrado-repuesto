@@ -60,7 +60,9 @@ export const CASOS = [
     mensaje: 'Necesito el pistón estándar y la junta de culata', espera: { moto: 'PLATINA', noPreguntaMoto: true, codigos: { 'Pistón STD': 'Y-6221', 'Junta de culata': 'JC521010' } } },
   { id: 'C14', titulo: 'Cambia de moto en la conversación',
     historial: [{ quien: 'cliente', texto: 'Tengo una Platina 100' }, { quien: 'cliente', texto: 'Necesito el pistón' }, { quien: 'cliente', texto: 'También las juntas' }],
-    mensaje: 'Ahora para una CG 200 necesito la cadena', espera: { moto: 'CG200', cambioMoto: true, items: 1, codigos: { 'Cadena': 'CD-CG200' }, otrasMotos: 2 } },
+    mensaje: 'Ahora para una CG 200 necesito la cadena', espera: { moto: 'CG200', cambioMoto: true, items: 1, otrasMotos: 2,
+      // 2.9.2.1: el catálogo ficticio tiene ahora 3 cadenas para la CG200 (428-118, 428-120, 520-118): sin medida se pregunta cuál.
+      estados: { 'Cadena': 'requiere_aclaracion' }, texto: /opciones|cu[aá]l/i } },
   { id: 'C15', titulo: 'Pide dos y solo hay una', historial: [],
     mensaje: 'Necesito 2 aletas tanque derecha roja de la gato gy 2016', espera: { estados: { 'Aleta de tanque derecha roja': 'existencia_insuficiente' }, provisional: 95000 } },
   { id: 'C16', titulo: 'Piezas parecidas pero incompatibles', historial: [],
