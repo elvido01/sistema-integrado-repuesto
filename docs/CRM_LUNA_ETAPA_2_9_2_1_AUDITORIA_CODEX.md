@@ -338,4 +338,12 @@ Todos son seguros por defecto y dan PASS / FAIL / OMITIDO / NO VERIFICABLE.
 
 ## 21. Commits
 
-COMMITS
+| Hash | Commit |
+|---|---|
+| `deac37791f2a33ecb4816f06f2570a40696701d6` | Luna 2.9.2.1: motor — «estándar» nunca es marca (Wstandar), pares por lado, especificaciones, ajustes elípticos y supervisor independiente |
+| `05706ab0c37cefdb783910cbb69b7e00cf021835` | Luna 2.9.2.1: laboratorio — precios exactos por defecto, «Ver cómo buscó Luna» ampliado y fuente de lectura corregida |
+| `edac994a985cd684755dd00c812bbdb286328612` | Luna 2.9.2.1: pruebas — fallos de Codex, pares, memoria, 21 manipulaciones del supervisor, integración apagada y fidelidad del ficticio |
+| `afd31bcec8394f0f725b56c31f72208469a0a63c` | Luna 2.9.2.1: scripts (HERMES COMERCIAL 50, A/B, Platina/pares/Loncin, vocabulario, auditoría rápida) y borrador SQL de modos (NO aplicado) |
+| `9e2fa7c9a173bd42c1efede0925ca96ef89acc2a` | Luna 2.9.2.1: informe para Codex, examen 50, diccionario, publicación y evidencia |
+
+Además, el commit que agrega esta tabla al informe.
