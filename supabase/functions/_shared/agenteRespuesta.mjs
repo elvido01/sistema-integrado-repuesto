@@ -461,7 +461,7 @@ export function tipoPedido(texto) {
 
 // Modelos de moto (la marca sola o los cc solos no dicen cuál es).
 const MOTOS = /\b(?:platina|boxer|discover|pulsar|ct\s?1[02]0|navi|lead|address|adress|andress|wave|dio|jog|bws|ybr?\s?\d+|crypton|apache|tvs\s?(?:sport|star|\d+)|star\s?(?:city|\d+)|gts\s?\d+|rx\s?\d+|ax\s?\d+|dt\s?\d+|xtz\s?\d*|agility|runner|cg\s?\d+|gn\s?\d+|xr\s?\d+|c\s?(?:50|70|90)|super\s?cu[bp]|fz\s?\d*|t-?force|jincheng|haojue|loncin|kymco|keeway|lifan|zongshen|empire|daytona|jinlun|skygo|yumbo|tauro|bz\s?(?:plus|\d+)|en\s?125|bajaj\s?\d+|honda\s?\d+|yamaha\s?\d+|suzuki\s?\d+|pgo|striker|endurix|xpress|qm\s?\d+)\b/;
-export const mencionaMoto = (t) => MOTOS.test(simple(t));
+export const mencionaMoto = (t) => MOTOS.test(simple(t)) || /\bloncin[gk]\s+(?:200\s+pru(?:ss?)?|pru(?:ss?)?\s+200)\b/.test(simple(t));
 // (12/12/2026) Las motos que nombra un texto, juntas y sin espacios ("cg 150" → cg150,
 // "adress" → address). Para ver si una promoción es de la moto del cliente.
 const MOTOS_TODAS = new RegExp(MOTOS.source, 'g');
