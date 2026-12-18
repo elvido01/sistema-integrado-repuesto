@@ -38,8 +38,12 @@ function ComoBusco({ r }) {
       <Bloque letra="B" titulo="Interpretación comercial">
         <p>Intención: <b>{r.intencion?.intencion}</b>{i.secundarias?.length ? ` (también: ${i.secundarias.join(', ')})` : ''}</p>
         <p>Marca: {i.marca || '—'} · Modelo: {i.modelo || '—'} · Cilindraje: {i.cc || '—'} · Año: {i.anio || '—'} · Moto: {i.moto_estado || 'sin identificar'}{i.moto_cambio ? ' · cambió de moto' : ''}</p>
-        {!!i.productos?.length && <ul className="ml-4 list-disc">{i.productos.map((p, k) => <li key={k}>{p.nombre}{p.cantidad > 1 ? ` ×${p.cantidad}` : ''}</li>)}</ul>}
-        {!!i.operaciones?.length && <p>Cambios a la lista: {i.operaciones.map((o) => o.tipo + (o.k ? ' ' + o.k : '') + (o.color ? ' ' + o.color : '')).join(', ')}</p>}
+        {!!i.productos?.length && <ul className="ml-4 list-disc">{i.productos.map((p, k) => <li key={k}>{p.nombre} · cantidad {p.cantidad}{p.de_par ? ' (de un par)' : ''}
+          {[p.lado, p.posicion, p.color].filter(Boolean).length ? ' · ' + [p.lado, p.posicion, p.color].filter(Boolean).join(', ') : ''}
+          {Object.keys(p.specs || {}).length ? ' · medidas: ' + Object.entries(p.specs).map(([a, b]) => `${a} ${b}`).join(', ') : ''}
+          {p.marca_pieza ? ' · marca del repuesto: ' + p.marca_pieza : ''}{p.original ? ' · original' : ''}{p.alterno ? ' · alterno' : ''}{p.juego ? ' · juego' : ''}</li>)}</ul>}
+        {!!i.operaciones?.length && <p>Cambios a la lista: {i.operaciones.map((o) => o.tipo + (o.k ? ' ' + o.k : '') + (o.color ? ' ' + o.color : '') + (o.tipo === 'ajustar' ? ` «${o.texto}»${o.nuevo ? ' (otra pieza igual)' : ''}` : '')).join(', ')}</p>}
+        {!!r.traza_pedido?.length && <p className="text-slate-500">Pasos del lector: {r.traza_pedido.map((t) => t.paso + (t.pieza ? ' ' + t.pieza : '') + (t.de ? ` «${t.de}»` : '') + (t.pares ? ` ×${t.pares}` : '')).join(' · ')}</p>}
       </Bloque>
       <Bloque letra="C" titulo="Normalización">
         {r.normalizacion?.length ? <ul className="ml-4 list-disc">{r.normalizacion.map((n, k) => <li key={k}>{n.de} → {n.a} {n.aplicado ? '' : '(posible, no se reemplazó)'} · confianza {n.confianza} · {n.fuente}</li>)}</ul> : 'Sin cambios.'}
@@ -53,9 +57,9 @@ function ComoBusco({ r }) {
       </Bloque>
       <Bloque letra="E" titulo="Resultados de búsqueda">
         {(r.cotizacion?.lineas || []).map((l) => <div key={l.item_id} className="mb-1">
-          <p><b>{l.nombre}</b>: {l.codigo || '—'} · {l.descripcion || '—'} · existencia {l.evidencia?.existencia ?? '—'} · {dinero(l.precio_unitario)} · <i>{ESTADOS[l.estado]}</i></p>
+          <p><b>{l.nombre}</b>: {l.codigo || '—'} · {l.descripcion || '—'} · existencia {l.evidencia?.existencia ?? '—'} · {dinero(l.precio_unitario)} · pedidas {l.cantidad_solicitada ?? 1}{l.importe ? ` · importe ${dinero(l.importe)}` : ''} · <i>{ESTADOS[l.estado] || l.estado}</i>{l.en_provisional ? ' · entra al subtotal' : ' · no suma'}</p>
           {!!l.dudas?.length && <p className="text-amber-800">Por confirmar: {l.dudas.join('; ')}</p>}
-          {(r.busquedas || []).find((b) => b.item_id === l.item_id)?.descartados?.slice(0, 4).map((d, k) => <p key={k} className="text-slate-500">Descartado {d.codigo}: {d.motivo}</p>)}
+          {(r.busquedas || []).find((b) => b.item_id === l.item_id)?.descartados?.slice(0, 6).map((d, k) => <p key={k} className="text-slate-500">Descartado {d.codigo} ({d.descripcion || '—'} · existencia {d.existencia ?? '—'} · precio de lista {Number.isFinite(d.precio) ? dinero(Math.round(d.precio * 100)) : '—'}): {d.motivo}</p>)}
         </div>)}
         {!r.cotizacion && '—'}
       </Bloque>
@@ -76,6 +80,18 @@ function ComoBusco({ r }) {
   </details>
 }
 
+// Formato «luna_correccion_v1» (lo leerá la memoria visual 3.0): texto ↔ producto confirmado por una persona.
+// La columna admite < 8000 bytes: se recorta (máx. 8 piezas/líneas) y, si aún no cabe, solo quedan los conteos.
+const MAX_EVIDENCIA = 7000
+export function evidenciaCorreccion(r) {
+  const piezas = (r.interpretacion?.productos || []).map((p) => ({ nombre: p.nombre, cantidad: p.cantidad, lado: p.lado, posicion: p.posicion, color: p.color, specs: p.specs, marca_pieza: p.marca_pieza }))
+  const lineas = (r.cotizacion?.lineas || []).map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado, precio_centavos: l.precio_unitario, existencia: l.evidencia?.existencia ?? null }))
+  const base = { formato: 'luna_correccion_v1', motor: r.motor, decision: r.decision, intencion: r.intencion?.intencion, moto: r.interpretacion?.modelo || null,
+    total_piezas: piezas.length, total_lineas: lineas.length }
+  const e = { ...base, piezas: piezas.slice(0, 8), lineas: lineas.slice(0, 8) }
+  return new TextEncoder().encode(JSON.stringify(e)).length <= MAX_EVIDENCIA ? e : { ...base, recortada: true }
+}
+
 function Correcciones({ r, alProponer }) {
   const [abierto, setAbierto] = useState(null)
   const [texto, setTexto] = useState('')
@@ -84,7 +100,7 @@ function Correcciones({ r, alProponer }) {
     {CORRECCIONES.map(([k, t]) => <button key={k} type="button" className="rounded border px-2 py-0.5 text-[11px] text-indigo-800 hover:bg-indigo-50" onClick={() => { setAbierto(k); setTexto(''); setCodigo('') }}>{t}</button>)}
     {abierto && <form className="mt-1 flex w-full flex-wrap gap-1" onSubmit={(e) => { e.preventDefault(); alProponer({ tipo: abierto, expresion: r.mensaje.slice(0, 300), interpretacion: texto.trim() || null, codigo: codigo.trim() || null,
       ambito: abierto === 'corregir_modelo' ? 'modelo' : ['agregar_sinonimo', 'confirmar_equivalencia', 'corregir_interpretacion', 'producto_correcto', 'producto_incorrecto', 'elegir_otro_producto'].includes(abierto) ? 'pieza' : null,
-      evidencia: { decision: r.decision, intencion: r.intencion?.intencion, lineas: (r.cotizacion?.lineas || []).map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado })) } }); setAbierto(null) }}>
+      evidencia: evidenciaCorreccion(r) }); setAbierto(null) }}>
       <input className="grow rounded border px-2 py-1 text-xs" placeholder="Interpretación corregida (ej.: Loncin Pruss 200)" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={200} />
       <input className="w-36 rounded border px-2 py-1 text-xs" placeholder="Código (opcional)" value={codigo} onChange={(e) => setCodigo(e.target.value)} maxLength={60} />
       <button className="rounded bg-indigo-700 px-2 py-1 text-xs text-white">Proponer</button>
@@ -104,7 +120,7 @@ export default function LunaPrivada({ tenantId }) {
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
   const [propuestas, setPropuestas] = useState([])
-  const [sinCentavos, setSinCentavos] = useState(true)
+  const [sinCentavos, setSinCentavos] = useState(false)
   const sesion = useMemo(() => 'lab-' + Math.random().toString(36).slice(2, 10), [])
   const ficticio = useMemo(() => { const d = crearCatalogo(); return { fuente: fuenteFicticia(d, EMPRESA_A), metadatos: metadatosFicticios(d, EMPRESA_A) } }, [])
   const [real, setReal] = useState(null)
@@ -132,11 +148,19 @@ export default function LunaPrivada({ tenantId }) {
     const { data, error: err } = await supabase.rpc('get_user_tenant')
     if (err || data !== tenantId) throw Error('Comprueba la empresa activa antes de continuar.')
     if (real?.tenantId === tenantId) return real
+    if (real?.reintentoDe?.tenantId === tenantId) {
+      const dic = await leerDiccionarioEmpresa()
+      const c = { ...real.reintentoDe, diccionarioEmpresa: dic.entradas }
+      setAviso(dic.aviso || '')
+      setReal(dic.error ? { tenantId: null, reintentoDe: c } : c)
+      return c
+    }
     const [metadatos, dic, tienda] = await Promise.all([leerMetadatos(tenantId), leerDiccionarioEmpresa(),
       supabase.from('config_empresa').select('nombre, direccion1, direccion, crm_agente_info').eq('tenant_id', tenantId).maybeSingle().then((r) => r.data || null)])
     const c = { tenantId, fuente: crearFuenteVentas(tenantId), metadatos, empresa: tenantId, diccionarioEmpresa: dic.entradas, tienda }
     setAviso(dic.aviso || '')
-    setReal(c)
+    // Si el diccionario falló, se guardan marcas y modelos pero el diccionario se vuelve a pedir en el próximo turno.
+    setReal(dic.error ? { ...c, tenantId: null, reintentoDe: c } : c)
     return c
   }
 

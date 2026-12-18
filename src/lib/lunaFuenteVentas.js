@@ -36,26 +36,42 @@ export function crearFuenteVentas(tenantId) {
       consultas++;
       // Mismo control publicado (validacionComercial.verificarSuplidores): indicador, sin nombres ni costos.
       const piezas = await verificarSuplidores(supabase, tenantId, lineas.map((l) => ({ codigo: l.codigo, existencia: 0 })));
+      // PENDIENTE (revisión high 2.9.2.1): verificarSuplidores no distingue «consulta fallida» de «sin respaldo».
+      // Corregirlo exige cambiar validacionComercial.mjs (módulo del agente publicado): queda para una etapa con
+      // autorización. Mientras tanto, una falla se anota como «sin respaldo» (nunca como respaldo confirmado).
       return new Map(piezas.filter((p) => p.suplidor_confirmado).map((p) => [p.codigo, { confirmado: true }]));
     },
   };
 }
 
+// PostgREST corta cada pedido en su «Max rows» (1000 por defecto, puede ser menos) sin dar error:
+// se pide por tramos y se avanza por lo que REALMENTE llegó, hasta una página vacía.
+async function todosLosNombres(tabla, tenantId) {
+  const PAGINA = 1000;
+  const TOPE = 50000;
+  const nombres = [];
+  for (;;) {
+    const desde = nombres.length;
+    const { data, error } = await supabase.from(tabla).select('nombre').eq('tenant_id', tenantId).order('nombre').order('id').range(desde, desde + PAGINA - 1);
+    if (error) throw new Error(error.message);
+    if (!data?.length) break;
+    nombres.push(...data.map((x) => x.nombre));
+    if (nombres.length > TOPE) throw new Error(`${tabla}: más de ${TOPE} registros; el laboratorio no los carga todos`);
+  }
+  return nombres;
+}
 /** Marcas y modelos de la empresa activa (para reconocer la moto). */
 export async function leerMetadatos(tenantId) {
-  const [ma, mo] = await Promise.all([
-    supabase.from('marcas').select('nombre').eq('tenant_id', tenantId).order('nombre').limit(3000),
-    supabase.from('modelos').select('nombre').eq('tenant_id', tenantId).order('nombre').limit(3000),
-  ]);
-  if (ma.error) throw new Error(ma.error.message);
-  if (mo.error) throw new Error(mo.error.message);
-  return { marcas: (ma.data || []).map((x) => x.nombre), modelos: (mo.data || []).map((x) => x.nombre) };
+  const [marcas, modelos] = await Promise.all([todosLosNombres('marcas', tenantId), todosLosNombres('modelos', tenantId)]);
+  return { marcas, modelos };
 }
 
 /** Diccionario aprobado de la empresa (sql/luna_291_292.sql). Sin la migración → base. */
 export async function leerDiccionarioEmpresa() {
   const { data, error } = await supabase.rpc('luna29_diccionario');
-  if (error) return { entradas: [], aviso: 'Diccionario de la empresa sin publicar (migración 2.9 pendiente): se usa el diccionario base.' };
+  // Solo «la función no existe» significa migración pendiente; otro error se informa tal cual.
+  if (error && error.code === 'PGRST202') return { entradas: [], aviso: 'Diccionario de la empresa sin publicar (migración 2.9 pendiente): se usa el diccionario base.' };
+  if (error) return { entradas: [], aviso: 'No se pudo leer el diccionario de la empresa (' + error.message + '): se usa el diccionario base.', error: true };
   return { entradas: data || [], aviso: null };
 }
 
