@@ -132,8 +132,9 @@ export default function LunaPrivada({ tenantId }) {
     const { data, error: err } = await supabase.rpc('get_user_tenant')
     if (err || data !== tenantId) throw Error('Comprueba la empresa activa antes de continuar.')
     if (real?.tenantId === tenantId) return real
-    const [metadatos, dic] = await Promise.all([leerMetadatos(tenantId), leerDiccionarioEmpresa()])
-    const c = { tenantId, fuente: crearFuenteVentas(tenantId), metadatos, empresa: tenantId, diccionarioEmpresa: dic.entradas }
+    const [metadatos, dic, tienda] = await Promise.all([leerMetadatos(tenantId), leerDiccionarioEmpresa(),
+      supabase.from('config_empresa').select('nombre, direccion1, direccion, crm_agente_info').eq('tenant_id', tenantId).maybeSingle().then((r) => r.data || null)])
+    const c = { tenantId, fuente: crearFuenteVentas(tenantId), metadatos, empresa: tenantId, diccionarioEmpresa: dic.entradas, tienda }
     setAviso(dic.aviso || '')
     setReal(c)
     return c
@@ -154,7 +155,7 @@ export default function LunaPrivada({ tenantId }) {
     try {
       const c = await contexto()
       const r = await atenderTurno({ mensaje: pregunta, estado, fuente: c.fuente, metadatos: c.metadatos, empresa: c.empresa,
-        diccionarioEmpresa: c.diccionarioEmpresa, ahora: Date.now(), opciones: { sinCentavos } })
+        diccionarioEmpresa: c.diccionarioEmpresa, ahora: Date.now(), opciones: { sinCentavos, tienda: c.tienda || null } })
       setEstado(r.estado)
       setChat([...chat, { pregunta, r }])
       setTexto('')

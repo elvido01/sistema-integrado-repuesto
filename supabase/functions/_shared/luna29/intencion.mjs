@@ -79,7 +79,7 @@ const REGLAS = [
   R('encargo_suplidor', /\b(?:me (?:lo|la) (?:consigue[sn]?|puede[sn]? conseguir|traes|pide[sn]?)|consig(?:ue|anme|uir(?:me)?)|encarg(?:a|ar|ue)(?:melo|mela|me)?)\b/),
   R('solicitud_foto', /\b(?:(?:manda|envia|pasa)(?:me)? (?:una |la )?foto|tienes? foto|ensename|(?:una|la) foto (?:de|del))\b/),
   R('compatibilidad', /\b(?:le sirve|sirve para|le queda|le entra|le monta|es compatible|le cae)\b/),
-  R('ubicacion', /\b(?:donde (?:estan|queda|quedan|es|se encuentran)|ubicacion|direccion|como llego|en que parte)\b/),
+  R('ubicacion', /\b(?:donde (?:estan|esta|queda|quedan|es|son|se encuentran|se ubican|ustedes)|de donde son|ubicacion|direccion|como llego|en que parte)\b/),
   R('horario', /\b(?:horario|a que hora|abren|cierran|estan abiertos|trabajan (?:hoy|manana|el domingo))\b/),
   R('envio', /\b(?:envio|envian|envias|delivery|mandarlo|mandarla|me (?:lo|la) (?:manda[sn]?|envia[sn]?)|lo mandan)\b/),
 ];
@@ -127,6 +127,8 @@ export function clasificarIntencion(texto, contexto = {}) {
     else if (PRECIO.test(t) && contexto.hayItems) { intencion = 'consulta_precio'; senales.push('precio de lo ya pedido'); }
     else if (/\b(?:todo junto|el total|todo eso|de todo)\b/.test(t) && contexto.hayItems) intencion = 'solicitud_cotizacion';
     else if (PERSONAL.test(t)) intencion = 'personal';
+    // Comercial pero sin pieza («cuál es el precio», «quisiera comprar un»): se pregunta cuál pieza.
+    else if (PRECIO.test(t) || /\b(?:venden|vendes|comprar|repuestos?|piezas?|tienen|tiene[sn]?|hay)\b/.test(t)) { intencion = PRECIO.test(t) ? 'consulta_precio' : 'consulta_disponibilidad'; confianza = 0.6; senales.push('comercial sin pieza identificada'); }
     else { intencion = 'otro'; confianza = 0.5; }
   }
   // Mensaje que mezcla una venta y una queja: manda la queja, la venta queda anotada.

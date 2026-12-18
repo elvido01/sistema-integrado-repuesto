@@ -18,6 +18,8 @@ import { buscarVarios, PRESUPUESTO, precioVenta } from './buscador.mjs';
 import { armarCotizacion } from './cotizacion.mjs';
 import { textoCotizacion, TEXTOS, preguntaMoto, preguntaAclaracion } from './respuesta.mjs';
 import { supervisar } from './supervisor.mjs';
+// Las MISMAS respuestas publicadas para horario, envío y ubicación (con lo que escribió la empresa).
+import { respuestaHorario, respuestaEnvio, respuestaUbicacion } from '../agenteRespuesta.mjs';
 
 export const VERSION_MOTOR = 'luna-2.9.2';
 const CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
@@ -149,8 +151,12 @@ export async function atenderTurno(entrada) {
   const pendientesSinCotizar = itemsActuales(estado).filter((x) => !x.resultado && ahora - (x.pedido_en || 0) < 2 * 3600000);
   if (intencion === 'saludo' && !pendientesSinCotizar.length) return cerrar('responder', TEXTOS.saludo);
   if (['ubicacion', 'horario', 'envio'].includes(intencion)) {
-    const info = op.info?.[intencion];
-    return info ? cerrar('responder', info) : derivar('Te lo confirma una persona del equipo.', intencion + ' sin información escrita por la empresa');
+    const t = op.tienda || {};
+    const fija = intencion === 'horario' ? respuestaHorario(entrada.mensaje, t.crm_agente_info)
+      : intencion === 'envio' ? respuestaEnvio(entrada.mensaje, t.crm_agente_info)
+      : respuestaUbicacion(entrada.mensaje, t.direccion1 || t.direccion, t.crm_agente_info);
+    const texto = fija?.texto || op.info?.[intencion];
+    return texto ? cerrar('responder', texto) : derivar('Te lo confirma una persona del equipo.', intencion + ' sin información escrita por la empresa');
   }
 
   // Vehículo que no es motor (carro, jeepeta…): no se busca en el inventario de motor.
