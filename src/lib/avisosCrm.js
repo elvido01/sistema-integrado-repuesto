@@ -12,6 +12,10 @@ import { TIPOS_AVISO_CRM } from '@/services/notificationsService';
 
 let avisos = [];
 let usuario = null;
+// (18/12/2026) Solo los avisos de la empresa ACTIVA. El dueño es owner/admin de
+// varias empresas y recibe los avisos de todas; mostrarlos en otra empresa
+// mezclaba chats de Repuestos Morla dentro de MotoPréstamos.
+let empresa = null;
 let usos = 0;
 let canal = null;
 let reloj = null;
@@ -40,11 +44,11 @@ async function conRed(lista) {
 }
 
 export async function recargarAvisosCrm() {
-  if (!usuario) return;
+  if (!usuario || !empresa) return;
   const yo = usuario;
   const { data, error } = await supabase.from('notificaciones')
     .select('id, tipo, titulo, mensaje, conversation_id, created_at, tenant_id')
-    .eq('user_id', yo).in('tipo', TIPOS_AVISO_CRM).is('visto_at', null)
+    .eq('user_id', yo).eq('tenant_id', empresa).in('tipo', TIPOS_AVISO_CRM).is('visto_at', null)
     .order('created_at', { ascending: false }).limit(100);
   if (error) { console.error('[avisosCrm]', error.message); return; }
   await leerEmpresas();
@@ -52,12 +56,13 @@ export async function recargarAvisosCrm() {
   if (usuario === yo) publicar(lista);
 }
 
-function arrancar(userId) {
+function arrancar(userId, tenantId) {
   usuario = userId;
+  empresa = tenantId;
   recargarAvisosCrm();
   canal = supabase.channel(`avisos-crm-${userId}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notificaciones', filter: `user_id=eq.${userId}` }, async ({ new: n }) => {
-      if (!TIPOS_AVISO_CRM.includes(n?.tipo)) return;
+      if (!TIPOS_AVISO_CRM.includes(n?.tipo) || n?.tenant_id !== empresa) return;
       const [conR] = await conRed([n]);
       publicar([conR, ...avisos.filter((a) => a.id !== n.id)].slice(0, 100));
       oyentesNuevo.forEach((f) => f(conR));
@@ -70,17 +75,17 @@ function arrancar(userId) {
 function parar() {
   if (canal) canal.unsubscribe();
   if (reloj) clearInterval(reloj);
-  canal = null; reloj = null; usuario = null;
+  canal = null; reloj = null; usuario = null; empresa = null;
   publicar([]);
 }
 
-/** Avisos sin ver del usuario (cada uno con .red). Mantiene viva la carga mientras alguien lo use. */
-export function useAvisosCrm(userId, alLlegar) {
+/** Avisos sin ver del usuario EN LA EMPRESA ACTIVA (cada uno con .red). Mantiene viva la carga mientras alguien lo use. */
+export function useAvisosCrm(userId, tenantId, alLlegar) {
   const [lista, setLista] = useState(avisos);
   useEffect(() => {
-    if (!userId) return undefined;
-    if (usuario && usuario !== userId) parar();
-    if (!usuario) arrancar(userId);
+    if (!userId || !tenantId) return undefined;
+    if (usuario && (usuario !== userId || empresa !== tenantId)) parar();
+    if (!usuario) arrancar(userId, tenantId);
     usos += 1;
     oyentes.add(setLista);
     setLista(avisos);
@@ -89,7 +94,7 @@ export function useAvisosCrm(userId, alLlegar) {
       usos -= 1;
       if (usos <= 0) { usos = 0; parar(); }
     };
-  }, [userId]);
+  }, [userId, tenantId]);
   useEffect(() => {
     if (!alLlegar) return undefined;
     oyentesNuevo.add(alLlegar);

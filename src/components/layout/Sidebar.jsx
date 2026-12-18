@@ -333,7 +333,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const { theme, toggleTheme } = useTheme();
   const { totalUnread } = useWhatsAppNotifications();
   // (16/12/2026) Avisos del agente sin ver: también en «Sales Hub», diciendo de qué red.
-  const avisosCrm = contarAvisos(useAvisosCrm(user?.id));
+  const avisosCrm = contarAvisos(useAvisosCrm(user?.id, tenantId));
   // Un aviso de otra empresa cambió de empresa (recarga): al volver se abre su chat.
   useEffect(() => {
     if (!user?.id || !tenantId) return;

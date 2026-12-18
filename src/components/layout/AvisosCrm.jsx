@@ -44,7 +44,7 @@ export default function AvisosCrm({ compacto = false }) {
   const alLlegar = useCallback((n) => {
     toast({ title: `${n.red ? `${NOMBRE_RED[n.red] || n.red} · ` : ''}${n.titulo || 'Aviso del CRM'}`, description: n.mensaje || '', variant: 'destructive' });
   }, [toast]);
-  const avisos = useAvisosCrm(user?.id, alLlegar);
+  const avisos = useAvisosCrm(user?.id, tenantId, alLlegar);
 
   const marcar = async (ids) => {
     try { await marcarAvisosVistos(ids); } catch (e) {

@@ -365,7 +365,7 @@ const EstadoEnvio = ({ status }) => {
 const WhatsAppCrmPage = ({ extraData } = {}) => {
   const { empresa, tenantId, user } = useAuth();
   // (16/12/2026) Avisos del agente sin ver: en las pestañas (por red) y en cada chat.
-  const listaAvisosCrm = useAvisosCrm(user?.id);
+  const listaAvisosCrm = useAvisosCrm(user?.id, tenantId);
   const avisosCrm = useMemo(() => contarAvisos(listaAvisosCrm), [listaAvisosCrm]);
   // El aviso guarda el id de sales_conversations; algunas filas de la lista lo traen aparte.
   const avisoDe = (c) => (avisosCrm.porChat[c.id] || avisosCrm.porChat[c.sales_conversation_id] || 0);
