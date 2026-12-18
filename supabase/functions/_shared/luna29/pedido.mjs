@@ -11,7 +11,8 @@
 // precio de todo junto».
 
 import { plano, simple } from './texto.mjs';
-import { CONCEPTOS, conceptoPorClave, DUDOSAS, DUDOSAS_ACLARAR } from './diccionario.mjs';
+import { especificaciones, textoEspecificaciones } from './especificaciones.mjs';
+import { CONCEPTOS, conceptoPorClave, DUDOSAS, DUDOSAS_ACLARAR, DEBILES } from './diccionario.mjs';
 
 const COLORES = [
   ['blanco', /\bblanc[oa]s?\b/], ['negro', /\bnegr[oa]s?\b/], ['rojo', /\broj[oa]s?\b/], ['azul', /\bazul(?:es)?\b/],
@@ -28,12 +29,17 @@ const MEDIDA = /\b(?:std|estandar|standard)\b|\b0 ?(25|50|75)\b|\b(?:a|en) (25|5
 const NUMEROS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, par: 2 };
 const FEMENINO = new Set(['careta', 'mica', 'junta', 'anilla', 'valvula', 'tapa', 'cadena', 'cadenita', 'volanta', 'aleta',
   'bateria', 'culata', 'manesilla', 'bomba', 'manguera', 'goma', 'parrilla', 'banda', 'bujia', 'bobina', 'colita', 'biela',
-  'abrazadera', 'defensa', 'botella', 'franja', 'palanca_freno', 'base']);
+  'abrazadera', 'defensa', 'botella', 'franja', 'palanca_freno', 'base', 'catalina', 'caja_filtro', 'tuerca', 'arandela', 'correa', 'taza',
+  'varilla', 'cola', 'bocina', 'cubierta', 'pesa', 'campana', 'transmision', 'forro_x', 'taira', 'copa', 'oreja', 'visera', 'falda', 'barra', 'llave', 'mata_perro']);
 // Palabras-material que, pegadas a otra pieza, la describen («tanque plástico»).
 const ADJETIVALES = new Set(['plastico', 'cover']);
 // Piezas que suelen llevar el lugar pegado («aleta tanque», «sello válvula», «cable millero»).
 const COMPLEMENTABLES = new Set(['aleta', 'mica', 'tapa', 'cover', 'base', 'bombillo', 'sello', 'junta', 'cable', 'protector', 'tensor', 'switch', 'kit', 'bomba', 'manguera', 'filtro', 'embrague']);
 const NO_COMPLEMENTO = new Set(['la', 'el', 'los', 'las', 'un', 'una', 'mi', 'su', 'moto', 'motor', 'atras', 'alante', 'adelante', 'delante', 'derecha', 'izquierda', 'derecho', 'izquierdo', 'que', 'esa', 'ese', 'esta', 'este']);
+// «pistón marca Rhyno», «de marca Gato»: la marca es del REPUESTO (nunca de la moto).
+export const MARCA_PIEZA = /(?<!moto(?: es)? )\b(?:de )?(?:la )?marca ([a-z][a-z0-9]+)\b/;
+const CORRECCION = /\b(?:mejor|entonces|no|perdon|cambia\w*|en vez|si fuera|me quedo con|dejame|dame|ok)\b/;
+const ADICION = /\b(?:tambien|agrega\w*|anade\w*|ademas|otro|otra|suma\w*|ponme|ponle)\b/;
 const HEADER = /\b(?:la )?parte de (atras|alante|adelante|delante)\b/g;
 
 export const esFemenino = (k) => FEMENINO.has(k);
@@ -94,7 +100,7 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
   }
   if (/\b(?:la|el) (?:derecha|derecho) (?:solamente|solo|nada mas)\b/.test(t)) operaciones.push({ tipo: 'solo_lado', lado: 'derecho' });
   if (/\b(?:la|el) (?:izquierda|izquierdo) (?:solamente|solo|nada mas)\b/.test(t)) operaciones.push({ tipo: 'solo_lado', lado: 'izquierdo' });
-  if (/\b(?:precio de todo|todo junto|el total|cuanto (?:es|seria|sale|saldria|me sale) todo|de todo eso|todo eso)\b/.test(t)) operaciones.push({ tipo: 'total' });
+  if (/\b(?:precio de todo|todo junto|el total|cuanto (?:es|seria|sale|saldria|me sale|hace|hacen|me hace|da|suma) todo|cuanto (?:es|seria) (?:el|en) total|en total|de todo eso|todo eso)\b/.test(t)) operaciones.push({ tipo: 'total' });
   if (/\btodo el juego\b|\bel juego completo\b/.test(t)) operaciones.push({ tipo: 'juego' });
   const colorSuelto = t.match(/\b(?:la|lo|los|las) quiero (?:en )?(\w+)\b|\b(?:que sea|mejor) (?:en )?(\w+)\b/);
   if (colorSuelto && !hits.length) {
@@ -112,6 +118,12 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     const h = hits[i];
     if (quitados.has(h)) { finAnterior = h.fin; continue; }
     const hueco = t.slice(finAnterior, h.ini).trim();
+    // «el selenio de 5 cables», «cdi con 4 cables»: conectores de la pieza anterior, no otra pieza.
+    if (/^(?:cables?|pines?)$/.test(h.txt) && ((ultimo && /^(?:de |con |)\d{1,2}$/.test(hueco)) || /\b(?:de|con) \d{1,2}\s*$/.test(t.slice(Math.max(0, h.ini - 10), h.ini)))) {
+      traza.push({ paso: 'especificacion_no_pieza', pieza: ultimo?.k || null, de: hueco + ' ' + h.txt });
+      finAnterior = h.fin;
+      continue;
+    }
     const previo = ultimo && conceptoPorClave(ultimo.k);
     // «sin el foco», «con todo y base»: modificador de la pieza anterior.
     const sinM = /(?:^|\s)sin(?: (?:el|la|los|las|su))?$/.test(hueco);
@@ -139,17 +151,24 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     // Pieza nueva. Cantidad y artículo justo antes.
     const antes = t.slice(Math.max(finAnterior, h.ini - 24), h.ini);
     const cant = antes.match(/(?:^|\s)(?:(los|las|ambos|ambas|un|una|el|la)\s+)?(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|par de|ambos|ambas)\s*(?:de\s+)?$/);
-    let cantidad = 1, par = false;
-    if (cant) {
+    let cantidad = 1, par = false, pares = 0, juego = false;
+    // «dos pares de», «un par de», «el juego completo de», «dos juegos de».
+    const mp = antes.match(/(?:^|\s)(\d+|un|uno|dos|tres|cuatro)?\s*pares? de\s*$/);
+    const mj = antes.match(/(?:^|\s)(?:(\d+|un|uno|dos|tres|cuatro)\s+)?(?:el\s+)?juegos? (?:completos? )?(?:de\s*)?$/);
+    if (mp) { pares = mp[1] ? (/^\d+$/.test(mp[1]) ? Number(mp[1]) : NUMEROS[mp[1]] || 1) : 1; }
+    else if (mj) { juego = true; cantidad = mj[1] ? (/^\d+$/.test(mj[1]) ? Number(mj[1]) : NUMEROS[mj[1]] || 1) : 1; pares = cantidad; }
+    if (cant && !mp && !mj) {
       const w = cant[2].replace(/ de$/, '');
       if (['ambos', 'ambas', 'par'].includes(w)) par = true;
       cantidad = /^\d+$/.test(w) ? Number(w) : (NUMEROS[w] || 1);
       if (cantidad === 2 && (['los', 'las', 'ambos', 'ambas'].includes(cant[1]) || par)) par = true;
     }
+    if (pares) par = true;
+    if (!cant && !mp && !mj && /(?:^|\s)(?:los|las|ambos|ambas)\s*$/.test(antes) && /s$/.test(h.txt)) par = true;
     // «las piezas del cloche», «lo del freno»: pedido vago → se aclara, no se adivina.
     const vago = /(?:^|\s)(?:piezas|cosas|partes|lo|todo) (?:de|del|de la|de los)$/.test(antes.trim());
     const dudosa = Object.keys(DUDOSAS).find((w) => new RegExp('\\b' + w + '\\b').test(h.txt));
-    const item = { k: h.k, texto: h.txt, cantidad, par, vago, aclarar_termino: !!dudosa && DUDOSAS_ACLARAR.has(dudosa), posible: dudosa ? `${dudosa} → posible ${DUDOSAS[dudosa]}` : null, complemento: '', terminos_extra: [], sin: [], con: [],
+    const item = { k: h.k, texto: h.txt, cantidad, par, pares, juego, vago, aclarar_termino: !!dudosa && DUDOSAS_ACLARAR.has(dudosa), posible: dudosa ? `${dudosa} → posible ${DUDOSAS[dudosa]}` : null, complemento: '', terminos_extra: [], sin: [], con: [],
       color: null, posicion: null, lado: null, medida: null, version: null, plural: /s\b/.test(h.txt), ini: h.ini, fin: h.fin };
     items.push(item);
     ultimo = item;
@@ -182,8 +201,13 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     else if (LADO_I.test(s)) it.lado = 'izquierdo';
     const col = COLORES.find(([, re]) => re.test(s));
     if (col) it.color = col[0];
-    const md = s.match(MEDIDA);
-    if (md) it.medida = md[1] || md[2] ? '0.' + (md[1] || md[2]) : 'STD';
+    it.specs = especificaciones(s, { esGoma: it.k === 'goma' });
+    it.medida = it.specs.medida || null;
+    if (/\b(?:de|a) cada lado\b|\buno? (?:de|por) cada lado\b/.test(s)) { it.par = true; it.pares = it.pares || 1; it.cantidad = 1; }
+    if (/\b(?:original|de fabrica|genuin[oa])\b/.test(s)) it.original = true;
+    if (/\b(?:altern[oa]s?|alternativ[oa]s?|generic[oa]s?)\b/.test(s)) it.alterno = true;
+    const mm = s.match(MARCA_PIEZA);
+    if (mm) it.marca_pieza = mm[1];
     const anio = s.match(/\b(19[89]\d|20[0-3]\d)\b/);
     if (anio) it.version = anio[1];
   }
@@ -198,19 +222,56 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
       traza.push({ paso: 'complemento_palabra', pieza: it.k, de: w });
     }
   }
+  // Palabras débiles («llave», «pico», «cola»…) sin señal comercial no son piezas.
+  const senal = /\b(?:tiene|tienen|tienes|hay|precio|cuanto|necesito|busco|quiero|cotiz\w*|venden|vende|manda|dame|consigue|agrega\w*|tambien|y el|y la)\b/.test(t)
+    || items.some((x) => !DEBILES.has(x.k));
+  for (let i = items.length - 1; i >= 0; i--) if (DEBILES.has(items[i].k) && !senal) { traza.push({ paso: 'palabra_comun_ignorada', de: items[i].texto }); items.splice(i, 1); }
+  if (!items.length && !operaciones.some((o) => o.tipo === 'quitar')) {
+    const ajuste = { tipo: 'ajustar', texto: t.trim(), color: null, posicion: null, lado: null, original: false, alterno: false, marca_pieza: null };
+    const col = COLORES.find(([, re]) => re.test(t));
+    if (col) ajuste.color = col[0];
+    if (POS_DEL.test(t)) ajuste.posicion = 'delantero'; else if (POS_TRA.test(t)) ajuste.posicion = 'trasero';
+    if (LADO_D.test(t)) ajuste.lado = 'derecho'; else if (LADO_I.test(t)) ajuste.lado = 'izquierdo';
+    if (/\b(?:original|de fabrica|genuin[oa])\b/.test(t)) ajuste.original = true;
+    if (/\b(?:altern[oa]s?|alternativ[oa]s?|generic[oa]s?)\b/.test(t)) ajuste.alterno = true;
+    const mm = t.match(MARCA_PIEZA);
+    if (mm) ajuste.marca_pieza = mm[1];
+    ajuste.correccion = CORRECCION.test(t);
+    // Otra posición o lado con «y la…» es OTRA pieza igual («y la delantera»); lo demás corrige la última.
+    ajuste.nuevo = !ajuste.correccion && !!(ajuste.posicion || ajuste.lado) && /^\s*y\b/.test(t);
+    // «la quiero negra», «mejor negro»: siguen siendo la operación «color» (contrato 2.9.1); el ajuste lleva lo demás.
+    if (operaciones.some((o) => o.tipo === 'color')) ajuste.color = null;
+    const fuerte = ajuste.color || ajuste.posicion || ajuste.lado || ajuste.original || ajuste.alterno || ajuste.marca_pieza
+      || Object.keys(especificaciones(' pieza ' + t)).length || /\b\d{3}\b/.test(t) || /\b(?:el|la|los|las) de \w+|\bme quedo con\b/.test(t);
+    if (fuerte) {
+      operaciones.push(ajuste);
+      traza.push({ paso: 'ajuste_de_lo_anterior', de: t.trim() });
+    }
+  }
   // «Los dos espejos» → derecho e izquierdo (solo si la pieza va por lado).
   const finales = [];
   for (const it of items) {
     const c = conceptoPorClave(it.k);
-    if (c.lados && it.par && !it.lado) {
-      for (const lado of ['derecho', 'izquierdo']) finales.push({ ...it, lado, cantidad: 1, par: false, de_par: true });
-      traza.push({ paso: 'par_por_lado', pieza: it.k });
+    // Pieza que va por lado y sin lado dicho:
+    //  · «los dos / dos / un par / de cada lado / juego» → derecho + izquierdo (1 c/u por par)
+    //  · «dos pares» → 2 de cada lado · «cuatro direccionales» → las 4 (delantera/trasera × lado)
+    //  · número impar (>1) → no se adivina: se pregunta.
+    const paresN = it.pares || (it.par ? 1 : 0) || (!it.lado && it.cantidad >= 2 && it.cantidad % 2 === 0 && c.lados ? it.cantidad / 2 : 0);
+    if (c.lados && c.posicion && !it.lado && !it.posicion && it.cantidad === 4 && !it.pares) {
+      for (const posicion of ['delantero', 'trasero']) for (const lado of ['derecho', 'izquierdo']) finales.push({ ...it, posicion, lado, cantidad: 1, par: false, de_par: true });
+      traza.push({ paso: 'juego_de_cuatro', pieza: it.k });
+    } else if (c.lados && !it.lado && paresN) {
+      for (const lado of ['derecho', 'izquierdo']) finales.push({ ...it, lado, cantidad: paresN, par: false, de_par: true });
+      traza.push({ paso: 'par_por_lado', pieza: it.k, pares: paresN });
+    } else if (c.lados && !it.lado && it.cantidad > 1 && it.cantidad % 2 === 1) {
+      finales.push({ ...it, ambiguo_cantidad: true });
+      traza.push({ paso: 'cantidad_por_lado_ambigua', pieza: it.k });
     } else finales.push(it);
   }
   if (operaciones.some((o) => o.tipo === 'juego') && finales.length) finales[finales.length - 1].juego = true;
   return {
     items: finales.map((it) => ({ ...it, nombre: it.vago ? `Piezas del ${conceptoPorClave(it.k).nombre}` : nombreItem(it), ambiguo: conceptoPorClave(it.k).ambiguo || null })),
-    operaciones, traza,
+    operaciones, traza, adicion: ADICION.test(t),
   };
 }
 
@@ -224,7 +285,9 @@ export function nombreItem(it) {
   if (it.posicion) partes.push(concordar(it.posicion, it.k));
   if (it.lado) partes.push(concordar(it.lado, it.k));
   if (it.color) partes.push(concordar(it.color, it.k));
-  if (it.medida) partes.push(it.medida);
+  const esp = textoEspecificaciones(it.specs || (it.medida ? { medida: it.medida } : {}));
+  if (esp) partes.push(esp);
+  if (it.original) partes.push('original');
   if (it.sin.length) partes.push('sin ' + it.sin.join(' ni '));
   if (it.con.length) partes.push('con ' + it.con.join(' y '));
   return partes.join(' ').replace(/\s+/g, ' ');

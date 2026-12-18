@@ -64,7 +64,7 @@ const REGLAS = [
   R('solicitud_dinero', /\b(?:entreg\w* (?:los|el|mis?) \d|devuelv\w* (?:los|el|mis?) (?:\d|dinero|cuarto|chele|peso)|mi(?:s)? (?:dinero|cuartos|chelitos)|me deben|reembols\w*|(?:los|el) \d[\d,.]* (?:de la|que) (?:factura|pague|di)|quiero (?:mi|los) (?:dinero|cuartos))\b/),
   R('devolucion', /\b(?:devoluci\w*|devolver(?:lo|la|le)?|cambiar(?:lo|la)? por otr\w*|quiero devolver)\b/),
   R('garantia', /\bgarantia\b/),
-  R('reclamacion', /\b(?:reclam\w*|queja\w*|no sirvi\w*|salio mal\w*|vino mal\w*|esta mal[oa]|esta dañad\w*|defectu\w*|me vendieron (?:una|un|lo|la)? ?(?:mal|equivocad\w*)|no era (?:la|el) que|me engañ\w*|estafa\w*)\b/),
+  R('reclamacion', /\b(?:reclam\w*|queja\w*|no (?:me |le |nos )?(?:sirvi\w*|funcion\w*|quedo)|salio mal\w*|vino mal\w*|esta mal[oa]|esta dañad\w*|defectu\w*|me vendieron (?:una|un|lo|la)? ?(?:mal|equivocad\w*)|no era (?:la|el) que|me engañ\w*|estafa\w*)\b/),
   R('solicitud_llamada', /\b(?:llamame|llameme|llamenme|me (?:puede[sn]?|podria[sn]?) llamar|me llama[sn]?|dame una llamada|te (?:voy a )?llamo|llamada|llamar(?:te|le)?|marcame|timbrame)\b/),
   R('para_propietario', /\b(?:(?:hablar|comunicarme|decirle) (?:con|al) (?:el )?(?:dueno|jefe|encargado|patron)|(?:para|dile al) (?:el )?(?:dueno|jefe|patron)|el dueno)\b/),
   R('consulta_factura', /\b(?:factura|comprobante|ncf|credito fiscal)\b/),
@@ -74,9 +74,9 @@ const REGLAS = [
   R('reserva', /\b(?:separ\w*(?:melo|mela|me)|apart\w*(?:melo|mela)|reserv\w*|guard(?:a|e)(?:melo|mela|me))\b/),
   R('confirmacion_compra', /\b(?:me (?:lo|la|los|las) llevo|lo compro|la compro|lo quiero|la quiero(?! (?:negra|blanca|roja|azul|gris|dorada|amarilla|verde))|voy con (?:ese|esa|esos|esas)|dale con (?:eso|ese|esa)|cerramos)\b/),
   R('solicitud_descuento', /\b(?:descuento|rebaj\w*)\b/),
-  R('negociacion_precio', /\b(?:mas barat\w*|me (?:lo|la) (?:deja|dejas|puede[sn]? dejar) (?:en|a)|ultimo precio|(?:lo|la) dejas? en \d|esta car[oa]|muy car[oa])\b/),
+  R('negociacion_precio', /\b(?:d[eé]ja(?:me)?(?:lo|la|los|las) (?:en|a) \d+|en cuanto (?:me )?(?:lo|la|los|las) deja[sn]?|lo menos|mas barat\w*|me (?:lo|la) (?:deja|dejas|puede[sn]? dejar) (?:en|a)|ultimo precio|(?:lo|la) dejas? en \d|esta car[oa]|muy car[oa])\b/),
   R('pedido_pendiente', /\b(?:(?:mi|el) pedido|lo que (?:pedi|encargue)|ya llego (?:lo|mi|el|la)|llego (?:lo|mi|el pedido)|cuando llega (?:lo|mi|el))\b/),
-  R('encargo_suplidor', /\b(?:me (?:lo|la) (?:consigue[sn]?|puede[sn]? conseguir|traes|pide[sn]?)|consig(?:ue|anme|uir(?:me)?)|encarg(?:a|ar|ue)(?:melo|mela|me)?)\b/),
+  R('encargo_suplidor', /\b(?:me (?:lo|la|los|las) (?:consigue[sn]?|puede[sn]? conseguir|traes|pide[sn]?)|consig(?:ue|anme|uir(?:me)?)|encarg(?:a|ar|ue)(?:melo|mela|me)?)\b/),
   R('solicitud_foto', /\b(?:(?:manda|envia|pasa)(?:me)? (?:una |la )?foto|tienes? foto|ensename|(?:una|la) foto (?:de|del))\b/),
   R('compatibilidad', /\b(?:le sirve|sirve para|le queda|le entra|le monta|es compatible|le cae)\b/),
   R('ubicacion', /\b(?:donde (?:estan|esta|queda|quedan|es|son|se encuentran|se ubican|ustedes)|de donde son|ubicacion|direccion|como llego|en que parte)\b/),
@@ -85,7 +85,9 @@ const REGLAS = [
 ];
 const GRACIAS = /^(?:ok(?:ay|i)?|oki|dale|perfecto|excelente|listo|bien|gracias|muchas gracias|mil gracias|gracia|bendiciones|dios te bendiga|que dios (?:te|lo|los) bendiga|gracias (?:hermano|herma|mano|mi pana|primo|loco|mio|mi hermano|jefe|amigo|socio)|ok gracias|esta bien|ta bien|okey|👍|🙏)(?: (?:hermano|mano|mio|primo|jefe|amigo|loco))?$/;
 const DESPEDIDA = /\b(?:hasta luego|nos vemos|bye|chao|cuidate|que estes bien|hasta manana|buenas noches y gracias)\b/;
-const SALUDO = /^(?:hola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|saludo|saludos|klk|que lo que|eo|dimelo|dime a ver|bendiciones|como estas|como esta|hey)(?: (?:hermano|mano|mio|primo|jefe|amigo|loco|mi hermano|que tal|como estas|como esta|bendiciones|mi pana))*$/;
+// 2.9.2.1: «hola buena tarde», «buenas tarde», «buen dia mi hermano» (varios saludos seguidos, singular o plural).
+const SALUDO_W = 'hola|buenas?|buen dia|buenos dias|buenas? tardes?|buenas? noches?|saludo|saludos|klk|que lo que|eo|dimelo|dime a ver|bendiciones|como estas|como esta|hey';
+const SALUDO = new RegExp('^(?:' + SALUDO_W + ')(?: (?:' + SALUDO_W + '|hermano|mano|mio|primo|jefe|amigo|loco|mi hermano|que tal|mi pana))*$');
 const PRECIO = /\b(?:cuanto|precio|a como|en cuanto|cuesta|vale|sale en|que vale|que cuesta)\b/;
 const COTIZA = /\bcotiz\w*\b/;
 const DISPONE = /\b(?:tiene[sn]?|hay|disponible|queda[sn]?|manejan|venden|tendras|tendra)\b/;

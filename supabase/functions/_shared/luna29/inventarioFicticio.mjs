@@ -11,7 +11,12 @@
 //   imagen_url, modelos_ids, modelo_id, activo }], marcas:[{id,tenant_id,nombre}],
 //   modelos:[{id,tenant_id,nombre}], tipos:[{id,nombre}], movimientos:[{tenant_id,producto_id,cantidad}],
 //   presentaciones:[{id,producto_id,tipo,cantidad,costo,precio1,precio2,precio3,afecta_ft}],
-//   equivalentes:{ producto_id: [producto_id…] }, suplidor:{ codigo: { confirmado, actualizado_at } } }
+//   equivalentes:{ producto_id: [producto_id…] }, prioridad:{ producto_id: 1 (preferido) | 2… },
+//   suplidor:{ codigo: { confirmado, actualizado_at } } }
+// Diferencias conocidas con producción (documentadas para Codex):
+//   · orden «en_US»: aproximación con ICU de la intercalación glibc en_US.UTF-8 (no comprobada contra un
+//     PostgreSQL en_US; el banco de paridad usa «C»).
+//   · suplidor: no aplica la vigencia de 24 h de suplidorVigente (actualizado_at se ignora).
 
 const TILDES = 'áéíóúüñàèìòùäëïöâêîôûçÁÉÍÓÚÜÑÀÈÌÒÙÄËÏÖÂÊÎÔÛÇ';
 const SIN = 'aeiouunaeiouaeioaeioucaeiouunaeiouaeioaeiouc';
@@ -50,18 +55,52 @@ export function medidaPatron(texto) {
   if (!m) return null;
   return m[0].split(/[^0-9]+/).filter(Boolean).join('[^0-9]{0,3}');
 }
-const ilike = (valor, filtro) => String(valor ?? '').toLowerCase().includes(String(filtro).toLowerCase());
+// valor ILIKE '%' || filtro || '%': «%» y «_» del filtro son comodines, «\» escapa el siguiente
+// carácter (escape por defecto de LIKE) y NULL ILIKE … no pasa.
+// Se convierte el patrón COMPLETO '%' || filtro || '%' (una «\» final escapa el «%» de cierre, como en SQL).
+const regexCache = new Map();
+function likeARegex(filtro) {
+  if (regexCache.has(filtro)) return regexCache.get(filtro);
+  const f = '%' + String(filtro).toLowerCase() + '%';
+  const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let re = '';
+  for (let i = 0; i < f.length; i++) {
+    const ch = f[i];
+    if (ch === '\\' && i + 1 < f.length) { re += esc(f[++i]); continue; }
+    re += ch === '%' ? '.*' : ch === '_' ? '.' : esc(ch);
+  }
+  const r = new RegExp('^' + re + '$', 's');
+  if (regexCache.size > 500) regexCache.clear();
+  regexCache.set(filtro, r);
+  return r;
+}
+const ilike = (valor, filtro) => valor !== null && valor !== undefined && likeARegex(filtro).test(String(valor).toLowerCase());
+// btrim(): solo espacios (no saltos de línea ni tabuladores, como String.trim).
+const btrim = (s) => String(s ?? '').replace(/^ +| +$/g, '');
+// ORDER BY con la intercalación de la base. Producción: en_US.UTF-8 (consultado 18/12/2026);
+// el banco de paridad usa «C» (bytes). Los NULL van al final, como en PostgreSQL (ASC).
+const COLADOR_EN_US = new Intl.Collator('en-US', { ignorePunctuation: true, sensitivity: 'variant', numeric: false });
+export function comparadorTexto(colacion = 'en_US') {
+  // Empate sin puntuación (glibc ≥ 2.28): primero la que tiene menos puntuación («11» antes que «1-1»).
+  const base = colacion === 'C' ? (a, b) => (a < b ? -1 : a > b ? 1 : 0)
+    : (a, b) => COLADOR_EN_US.compare(a, b) || (a.length - b.length) || (a < b ? -1 : a > b ? 1 : 0);
+  return (a, b) => (a == null ? (b == null ? 0 : 1) : b == null ? -1 : base(String(a), String(b)));
+}
+
+// (m.prioridad = 1) DESC: NULL primero, luego true, luego false.
+const rangoPreferido = (x) => (x === null ? 0 : x ? 1 : 2);
 
 /** public.get_productos_paginados (para la empresa `tenant`). */
 export function getProductosPaginados(datos, tenant, { p_limit = 50, p_offset = 0, p_search_term = null, p_marca_filter = null,
-  p_modelo_filter = null, p_include_zero_stock = true, p_tipo_filter = null } = {}) {
+  p_modelo_filter = null, p_include_zero_stock = true, p_tipo_filter = null, colacion = 'en_US' } = {}) {
+  const cmp = comparadorTexto(colacion);
   if (!tenant) return [];
   let pal = buscadorPalabras(p_search_term);
   if (!pal.length) pal = null;
   const varias = !!pal && pal.length > 1;
-  const llave = pal ? [...pal].sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0))[0] : null;
+  const llave = pal ? [...pal].sort((a, b) => b.length - a.length || cmp(a, b))[0] : null;
   const medida = medidaPatron(p_search_term);
-  const exacto = (sinTildes(p_search_term ?? '').trim()) || null;
+  const exacto = btrim(sinTildes(p_search_term ?? '')) || null;
   const marcas = new Map(datos.marcas.map((m) => [m.id, m]));
   const tipos = new Map((datos.tipos || []).map((m) => [m.id, m]));
   const modelos = new Map(datos.modelos.map((m) => [m.id, m]));
@@ -96,11 +135,11 @@ export function getProductosPaginados(datos, tenant, { p_limit = 50, p_offset = 
     const rDesc = pal ? pal.filter((w) => new RegExp('(^|[^\\p{L}\\p{N}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'u').test(sinTildes(p.descripcion))).length : 0;
     filas.push({ p, ma, tp, stk, rExacto, rDesc });
   }
-  filas.sort((a, b) => a.rExacto - b.rExacto || b.rDesc - a.rDesc || (a.p.descripcion < b.p.descripcion ? -1 : a.p.descripcion > b.p.descripcion ? 1 : 0) || (a.p.id < b.p.id ? -1 : 1));
+  filas.sort((a, b) => a.rExacto - b.rExacto || b.rDesc - a.rDesc || cmp(a.p.descripcion, b.p.descripcion) || (a.p.id < b.p.id ? -1 : a.p.id > b.p.id ? 1 : 0));
   const total = filas.length;
   return filas.slice(p_offset, p_offset + p_limit).map(({ p, ma, tp, stk }) => {
-    const nombres = (p.modelos_ids || []).map((id) => modelos.get(id)?.nombre).filter(Boolean).sort().join(', ');
-    const med = (p.medida ?? '').trim();
+    const nombres = (p.modelos_ids || []).map((id) => modelos.get(id)?.nombre).filter(Boolean).sort(cmp).join(', ');
+    const med = btrim(p.medida);
     const pres = datos.presentaciones.filter((x) => x.producto_id === p.id)
       .map((x) => ({ id: x.id, tipo: x.tipo, cantidad: x.cantidad, costo: x.costo, precio1: x.precio1, precio2: x.precio2, precio3: x.precio3 }));
     return {
@@ -117,36 +156,53 @@ export function getProductosPaginados(datos, tenant, { p_limit = 50, p_offset = 
  * Fuente para el motor sobre datos ficticios. `fallos` permite simular errores
  * de conexión, tiempos de espera y respuestas incompletas en las pruebas.
  */
-export function fuenteFicticia(datos, tenant, { fallos = {}, retraso = 0, alConsultar } = {}) {
-  let n = 0;
+export function fuenteFicticia(datos, tenant, { fallos = {}, retraso = 0, alConsultar, colacion = 'en_US' } = {}) {
+  let n = 0, busquedas = 0; // n = todas las consultas (como la fuente real); busquedas = solo buscar (para «fallos»)
   const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
   return {
     nombre: 'ficticio',
     get consultas() { return n; },
     async buscar({ termino, marca, modelo, incluirCero = true, limite = 50 }) {
-      n++;
-      alConsultar?.({ termino, marca, modelo, n });
+      n++; busquedas++;
+      alConsultar?.({ termino, marca, modelo, n: busquedas });
       if (retraso) await esperar(retraso);
-      if (fallos.conexion && fallos.conexion(termino, n)) throw new Error('conexión rechazada (simulada)');
-      if (fallos.tiempo && fallos.tiempo(termino, n)) { await esperar(5); throw new Error('tiempo de espera agotado (simulado)'); }
+      if (fallos.conexion && fallos.conexion(termino, busquedas)) throw new Error('conexión rechazada (simulada)');
+      if (fallos.tiempo && fallos.tiempo(termino, busquedas)) { await esperar(5); throw new Error('tiempo de espera agotado (simulado)'); }
       const filas = getProductosPaginados(datos, tenant, { p_limit: limite, p_offset: 0, p_search_term: termino || null,
-        p_marca_filter: marca || null, p_modelo_filter: modelo || null, p_include_zero_stock: incluirCero });
-      if (fallos.incompleta && fallos.incompleta(termino, n)) return filas.map((f) => ({ ...f, precio: null, presentaciones: null, existencia: null }));
+        p_marca_filter: marca || null, p_modelo_filter: modelo || null, p_include_zero_stock: incluirCero, colacion });
+      if (fallos.incompleta && fallos.incompleta(termino, busquedas)) return filas.map((f) => ({ ...f, precio: null, presentaciones: null, existencia: null }));
       return filas;
     },
     async presentaciones(ids) {
+      n++; // se cuentan igual que en la fuente real (crearFuenteVentas)
       return new Map(ids.map((id) => [id, datos.presentaciones.filter((x) => x.producto_id === id)
         .map((x) => ({ tipo: x.tipo, cantidad: x.cantidad, precio1: x.precio1, afecta_ft: !!x.afecta_ft }))]));
     },
+    // public.sugerir_equivalentes_disponibles: sin el original, solo con existencia > 0,
+    // preferido (prioridad 1) primero, luego más existencia, luego más margen.
     async equivalentes(productoId) {
+      n++;
+      // El original tiene que ser de la empresa (en SQL se llega al grupo por el producto).
+      if (!datos.productos.some((p) => p.id === productoId && p.tenant_id === tenant)) return [];
       const ids = datos.equivalentes?.[productoId] || [];
-      return ids.map((id) => datos.productos.find((p) => p.id === id && p.tenant_id === tenant)).filter(Boolean).map((p) => ({
-        id: p.id, codigo: p.codigo, descripcion: p.descripcion, precio: p.precio,
+      const margen = (p) => (Number(p.precio) > 0 && Number(p.costo) > 0 && Number(p.precio) > Number(p.costo) ? (p.precio - p.costo) / p.precio : 0);
+      // ROUND((precio-costo)/precio*100, 2) sobre los valores sin redondear (mitad hacia arriba; aproximación en coma flotante).
+      const margenPct = (p) => { const m = margen(p); return m > 0 ? Math.round(m * 10000 + 1e-9) / 100 : 0; };
+      // prioridad: 1 por defecto (como la columna); NULL cuenta como preferido «desconocido» y va primero (NULL DESC).
+      return ids.filter((id) => id !== productoId).map((id) => datos.productos.find((p) => p.id === id && p.tenant_id === tenant)).filter(Boolean).map((p) => ({
+        id: p.id, codigo: p.codigo, descripcion: p.descripcion, precio: p.precio ?? 0, costo: p.costo ?? 0, itbis_pct: p.itbis_pct ?? 0.18,
+        es_preferido: datos.prioridad && p.id in datos.prioridad ? (datos.prioridad[p.id] === null ? null : datos.prioridad[p.id] === 1) : true,
+        margen_pct: margenPct(p), grupo_nombre: null,
         existencia: datos.movimientos.filter((m) => m.producto_id === p.id && m.tenant_id === tenant).reduce((s, m) => s + Number(m.cantidad), 0),
-      }));
+        _margen: margen(p),
+      })).filter((x) => x.existencia > 0)
+        .sort((a, b) => rangoPreferido(a.es_preferido) - rangoPreferido(b.es_preferido) || b.existencia - a.existencia || b._margen - a._margen)
+        .map(({ _margen, ...x }) => x);
     },
+    // Solo los confirmados (sin respaldo = no aparece). Diferencia conocida: no aplica la vigencia de 24 h.
     async suplidor(lineas) {
-      return new Map(lineas.map((l) => [l.codigo, datos.suplidor?.[l.codigo] || null]).filter(([, v]) => v));
+      n++;
+      return new Map(lineas.map((l) => [l.codigo, datos.suplidor?.[l.codigo] || null]).filter(([, v]) => v?.confirmado === true));
     },
   };
 }

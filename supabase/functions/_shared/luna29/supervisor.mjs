@@ -13,6 +13,8 @@
 
 import { simple, aCentavos, sumarCentavos } from './texto.mjs';
 import { VIGENCIA_MS } from './estado.mjs';
+import { evaluarCandidato } from './buscador.mjs';
+import { especificaciones } from './especificaciones.mjs';
 
 const COMPAT_OK = new Set(['verificada', 'por_descripcion', 'grupo_equivalentes', 'sin_moto']);
 const PROVISIONAL = new Set(['disponible', 'pendiente_variante', 'existencia_insuficiente']);
@@ -55,6 +57,12 @@ export function supervisar({ cotizacion, texto, menciona = [], ahora, empresa, m
       else if (!(ev.existencia > 0)) fallas.set(l.item_id, 'existencia en cero o negativa');
       else if (!COMPAT_OK.has(ev.compatibilidad) || (moto?.modelo && ev.compatibilidad === 'sin_moto')) fallas.set(l.item_id, 'compatibilidad sin verificar');
       else if (!PROVISIONAL.has(l.estado)) fallas.set(l.item_id, 'estado no cotizable');
+      else if (l.pedido && (() => { const r = evaluarCandidato(l.pedido, { descripcion: l.descripcion, modelo_nombre: ev.modelos, marca_nombre: ev.marca_producto }, moto?.modelo ? moto : null); return r.motivos.length; })()) {
+        const r = evaluarCandidato(l.pedido, { descripcion: l.descripcion, modelo_nombre: ev.modelos, marca_nombre: ev.marca_producto }, moto?.modelo ? moto : null);
+        fallas.set(l.item_id, 'el producto no corresponde a lo pedido: ' + r.motivos.join('; '));
+      }
+      else if (l.estado === 'disponible' && ev.existencia < l.cantidad_solicitada) fallas.set(l.item_id, 'cantidad insuficiente no informada');
+      else if (ev.presentacion && Number(ev.presentacion.cantidad) > 1 && l.estado === 'disponible') fallas.set(l.item_id, `presentación de ${ev.presentacion.cantidad} unidades sin aclarar`);
       else if (l.estado !== 'existencia_insuficiente' && l.importe !== l.precio_unitario * l.cantidad_solicitada) fallas.set(l.item_id, 'importe mal calculado');
     }
     // Subtotal recalculado aquí (independiente de quien armó la cotización).
@@ -97,6 +105,34 @@ export function supervisar({ cotizacion, texto, menciona = [], ahora, empresa, m
     return { autorizada: false, texto: null, comprobaciones, bloqueadas, retiradas, autorizadas, cotizacion: cot };
   }
 
+  // El texto mismo (lo que verá el cliente), comprobado contra la cotización:
+  const motoTexto = t.match(/Para tu (.+?) encontr[eé]/);
+  if (motoTexto && moto?.texto && simple(motoTexto[1]) !== simple(moto.texto)) bloqueadas.push({ afirmacion: motoTexto[1], motivo: 'marca o modelo incorrecto en el texto' });
+  const items = (men || []).filter((m) => m.item_id !== 'subtotal' && !m.codigo);
+  const vinetas = [...String(t).matchAll(/^• (.+?): (RD\$[\d,]+(?:\.\d{2})?)(.*)$/gm)];
+  if ((vinetas.length || /encontr[eé]:/.test(t)) && vinetas.length !== items.length) bloqueadas.push({ afirmacion: `${vinetas.length} línea(s) en el texto`, motivo: 'líneas del texto distintas de las autorizadas' });
+  vinetas.forEach((v, i) => {
+    const l = cot.lineas.find((x) => x.item_id === items[i]?.item_id);
+    if (!l) return;
+    const monto = montosDelTexto(v[2])[0];
+    const ok = monto && (monto.centavos === l.precio_unitario || (monto.redondeado && Math.round(l.precio_unitario / 100) * 100 === monto.centavos));
+    if (!ok) bloqueadas.push({ afirmacion: v[0].slice(0, 80), motivo: 'precio alterado en el texto' });
+    const txt = ' ' + simple(v[1]) + ' ';
+    const lado = /\bderech/.test(txt) ? 'derecho' : /\bizquierd/.test(txt) ? 'izquierdo' : null;
+    if (lado && l.pedido?.lado && lado !== l.pedido.lado) bloqueadas.push({ afirmacion: v[1], motivo: 'lado incorrecto en el texto' });
+    const pos = /\bdelanter/.test(txt) ? 'delantero' : /\btraser/.test(txt) ? 'trasero' : null;
+    if (pos && l.pedido?.posicion && pos !== l.pedido.posicion) bloqueadas.push({ afirmacion: v[1], motivo: 'posición incorrecta en el texto' });
+    const col = (txt.match(/\b(blanc|negr|roj|azul|gris|dorad|amarill|verde|platead)/) || [])[1];
+    if (col && l.pedido?.color && !l.pedido.color.startsWith(col.slice(0, 4))) bloqueadas.push({ afirmacion: v[1], motivo: 'color incorrecto en el texto' });
+    const med = especificaciones(v[1]).medida;
+    if (med && l.pedido?.medida && med !== l.pedido.medida) bloqueadas.push({ afirmacion: v[1], motivo: 'medida incorrecta en el texto' });
+  });
+  const total = t.match(/(?:Subtotal provisional|Total): (RD\$[\d,]+(?:\.\d{2})?)/);
+  if (total) {
+    const m = montosDelTexto(total[1])[0];
+    const c = cot.subtotal_provisional;
+    if (!(m.centavos === c || (m.redondeado && Math.round(c / 100) * 100 === m.centavos))) bloqueadas.push({ afirmacion: total[0], motivo: 'total incorrecto' });
+  }
   // Frases prohibidas (no se pueden separar: se bloquea el mensaje).
   const s = simple(t);
   for (const [motivo, re] of PROHIBIDO) {

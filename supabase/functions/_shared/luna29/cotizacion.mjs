@@ -17,6 +17,7 @@ export const ESTADOS = {
   posible_alternativa: 'Posible alternativa (compatibilidad sin verificar)',
   sin_precio_valido: 'Registrado sin precio válido',
   no_encontrado: 'No encontrado',
+  incluido_en_par: 'Incluido en la presentación por par',
   requiere_aclaracion: 'Requiere aclaración',
   requiere_revision: 'Requiere revisión humana',
 };
@@ -39,6 +40,10 @@ export function armarCotizacion(items, busquedas, { empresa, ahora } = {}) {
     const cuenta = PROVISIONAL.has(b.estado) && Number.isInteger(precio) && precio > 0 && disp > 0;
     return {
       item_id: it.id, nombre: it.nombre, k: it.k, lado: it.lado || null, posicion: it.posicion || null, estado: b.estado, estado_texto: ESTADOS[b.estado],
+      // Lo que se PIDIÓ (el supervisor vuelve a comparar el producto contra esto).
+      pedido: { k: it.k, lado: it.lado || null, posicion: it.posicion || null, color: it.color || null, specs: it.specs || {}, medida: it.medida || null,
+        complemento: it.complemento || '', sin: it.sin || [], con: it.con || [], original: !!it.original, de_par: !!it.de_par, ambiguo_cantidad: !!it.ambiguo_cantidad, juego: !!it.juego,
+        alterno: !!it.alterno, marca_pieza: it.marca_pieza || null },
       cantidad_solicitada: it.cantidad, cantidad_disponible: disp,
       precio_unitario: Number.isInteger(precio) ? precio : null,
       importe: cuenta ? precio * cantidadCobrable : 0,
@@ -50,11 +55,19 @@ export function armarCotizacion(items, busquedas, { empresa, ahora } = {}) {
         empresa: r.empresa || empresa || null, producto_id: r.producto_id, codigo: r.codigo,
         presentacion: r.precio?.presentacion || null, precio_origen: r.precio?.origen || null,
         precio_centavos: Number.isInteger(precio) ? precio : null, existencia: r.existencia,
-        existencia_negativa: !!r.existencia_negativa, compatibilidad: r.compat, consultado_en: r.consultado_en ?? ahora,
+        existencia_negativa: !!r.existencia_negativa, compatibilidad: r.compat, consultado_en: r.consultado_en ?? ahora, modelos: r.modelos || null, marca_producto: r.marca_producto || null,
         fuente: r.fuente || null,
       } : null,
     };
   });
+  // «Par» en una sola presentación: si los dos lados eligieron el MISMO producto, se cobra una vez.
+  const vistos = new Map();
+  for (const l of lineas) {
+    if (!l.pedido.de_par || !l.codigo || !l.en_provisional) continue;
+    const otro = vistos.get(l.codigo);
+    if (otro && otro.k === l.k && otro.lado !== l.lado) Object.assign(l, { estado: 'incluido_en_par', estado_texto: ESTADOS.incluido_en_par, en_provisional: false, en_confirmado: false, importe: 0 });
+    else vistos.set(l.codigo, l);
+  }
   const confirmado = sumarCentavos(lineas.filter((l) => l.en_confirmado).map((l) => l.importe));
   const provisional = sumarCentavos(lineas.filter((l) => l.en_provisional).map((l) => l.importe));
   return {

@@ -18,6 +18,7 @@
 
 import { plano, singular, aCentavos } from './texto.mjs';
 import { conceptoPorClave, conceptoDeDescripcion } from './diccionario.mjs';
+import { compararEspecificaciones } from './especificaciones.mjs';
 
 export const PRESUPUESTO = { porItem: 7, porTurno: 40, limite: 50, paralelo: 3 };
 
@@ -30,6 +31,9 @@ const COLORES_DESC = [
 const POS = { delantero: /\b(?:delanter\w*|front\w*)\b/, trasero: /\b(?:traser\w*|tras|rear)\b/ };
 const LADO = { derecho: /\b(?:derech\w*|der|rh)\b/, izquierdo: /\b(?:izquierd\w*|izq|lh)\b/ };
 const AMBOS_LADOS = /\bl r\b|\br l\b|\bizq der\b|\bder izq\b|\bpar\b/;
+// Presentación que ya trae los dos lados (juego, par, kit, set).
+const JUEGO_DESC = /\b(?:jgo|juego|jgos|par|kit|set)\b/;
+const ANIO = /^(?:19[89]\d|20[0-3]\d)$/;
 const AMBAS_POS = /\bdel tras\b|\bdelantero trasero\b/;
 
 // Lo que empieza así es un accesorio DE la pieza («GOMITA PEDAL FRENO» no es el pedal).
@@ -91,19 +95,30 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
   if (item.lado) {
     const otro = item.lado === 'derecho' ? 'izquierdo' : 'derecho';
     if (LADO[otro].test(desc) && !LADO[item.lado].test(desc) && !AMBOS_LADOS.test(desc)) motivos.push(`lado distinto (${otro})`);
-    else if (!LADO[item.lado].test(desc) && !AMBOS_LADOS.test(desc)) dudas.push('la descripción no dice el lado');
+    else if (!LADO[item.lado].test(desc) && !AMBOS_LADOS.test(desc) && !(item.de_par && JUEGO_DESC.test(desc))) dudas.push('la descripción no dice el lado');
   }
   if (item.color) {
     const colores = COLORES_DESC.filter(([, re]) => re.test(desc)).map(([n]) => n);
     if (colores.length && !colores.includes(item.color)) motivos.push(`color distinto (${colores.join('/')})`);
     else if (!colores.length) dudas.push('la descripción no dice el color');
   }
-  if (item.medida) {
-    const m = desc.match(/\bstd\b|\b0 ?(25|50|75)\b|\ba (25|50|75)\b/);
-    const suya = m ? (m[1] || m[2] ? '0.' + (m[1] || m[2]) : 'STD') : null;
-    if (suya && suya !== item.medida) motivos.push(`medida distinta (${suya})`);
-    else if (!suya) dudas.push('la descripción no dice la medida');
+  // Especificaciones (medida, goma, cadena, pines, amperaje, dientes): otra = no es; ninguna = confirmar.
+  const especPedidas = item.specs || (item.medida ? { medida: item.medida } : {});
+  const esp = compararEspecificaciones(especPedidas, fila.descripcion, { esGoma: item.k === 'goma' });
+  motivos.push(...esp.motivos); dudas.push(...esp.dudas);
+  if (item.original && !/\borig(?:inal)?\b/.test(desc)) dudas.push('no dice que sea original');
+  if (item.alterno && /\borig(?:inal)?\b/.test(desc)) motivos.push('es original (pidió alterno)');
+  // Marca del REPUESTO pedida («pistón marca Rhyno»): otra marca = no es; sin marca = confirmar.
+  if (item.marca_pieza) {
+    const mp = plano(item.marca_pieza);
+    const suya = plano(fila.marca_nombre || '');
+    if (desc.includes(' ' + mp + ' ') || suya === mp) { /* es la marca pedida */ }
+    else if (suya) motivos.push(`otra marca de repuesto (${fila.marca_nombre})`);
+    else dudas.push('no dice la marca ' + item.marca_pieza);
   }
+  // Generación: el año del producto distinto al de la moto se confirma (no se da por bueno).
+  const anios = [...desc.matchAll(/\b(19[89]\d|20[0-3]\d)\b/g)].map((m) => m[1]);
+  if (moto?.anio && anios.length && !anios.includes(String(moto.anio))) dudas.push(`generación por confirmar (${anios.join('/')} vs ${moto.anio})`);
   for (const sin of item.sin || []) {
     const w = plano(sin).split(' ').pop();
     if (new RegExp(`\\b(?:con|c) ${w}|\\bcompleta? con\\b`).test(desc)) motivos.push(`trae ${sin}`);
@@ -136,13 +151,16 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
         const raiz = base.length > 4 ? base.slice(0, 4) + '[a-z]*' : base;
         const re = new RegExp(`\\b${raiz} ?(\\d{2,4})((?: \\d{2,4})*)`, 'g');
         const nums = [...desc.matchAll(re)].flatMap((m) => [m[1], ...(m[2] || '').trim().split(' ')]).filter(Boolean);
-        if (nums.length && !nums.includes(String(moto.cc))) motivos.push(`cilindraje distinto (${nums.join('/')})`);
+        // Un año («PRUSS 2018») no es cilindraje.
+        const ccs = nums.filter((n) => !ANIO.test(n));
+        if (ccs.length && !ccs.includes(String(moto.cc))) motivos.push(`cilindraje distinto (${ccs.join('/')})`);
       }
     }
     if (compat === 'no_verificada') dudas.push('compatibilidad no verificada con ' + moto.texto);
   }
   if (moto?.anio && item.version && item.version !== moto.anio) dudas.push('año distinto al de la moto');
-  return { aceptado: motivos.length === 0, motivos, dudas, compat };
+  return { aceptado: motivos.length === 0, motivos, dudas, compat, conjunto: nivel !== 1 ? !!conceptoDeDescripcion(fila.descripcion).conjunto || JUEGO_DESC.test(desc) : JUEGO_DESC.test(desc),
+    original: /\borig(?:inal)?\b/.test(desc), alterno: /\b(?:altern\w*|generic\w*)\b/.test(desc) };
 }
 
 /** Clasifica lo que se encontró para UN artículo (estados de la cotización). */
@@ -173,6 +191,7 @@ export async function buscarItem(item, ctx) {
   const c = conceptoPorClave(item.k);
   const moto = ctx.moto;
   const niveles = [];
+  if (item.ambiguo_cantidad) return { estado: 'requiere_aclaracion', resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: 'cantidad por lado ambigua: se pregunta cuántos de cada lado' }], consultas: 0 };
   if (item.aclarar_termino) return { estado: 'requiere_aclaracion', resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: `«${item.texto}» no está confirmado en el catálogo: se aclara antes de dar precios` }], consultas: 0 };
   if (item.vago) return { estado: 'requiere_aclaracion', resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: 'pedido vago: se pregunta qué piezas' }], consultas: 0 };
   const descartados = [];
@@ -210,7 +229,10 @@ export async function buscarItem(item, ctx) {
         vistos.set(f.id || f.codigo, ev);
       }
       if (ev.aceptado) { registro.aceptados.push(f.codigo); evals.push(ev); }
-      else { registro.descartados.push({ codigo: f.codigo, descripcion: f.descripcion, motivo: ev.motivos.join('; ') }); descartados.push({ codigo: f.codigo, descripcion: f.descripcion, motivo: ev.motivos.join('; '), nivel }); }
+      else {
+        const d = { codigo: f.codigo, descripcion: f.descripcion, existencia: Math.max(0, numero(f.existencia) || 0), precio: numero(f.precio), motivo: ev.motivos.join('; ') };
+        registro.descartados.push(d); descartados.push({ ...d, nivel });
+      }
     }
     return evals;
   };
@@ -254,6 +276,18 @@ export async function buscarItem(item, ctx) {
     sumar(await consultar(5, { termino: termino + ' ' + palabraModelo, marca: null, modelo: null }));
   }
 
+  // Lo que el cliente pidió expresamente manda sobre lo demás (si existe en el catálogo):
+  // «juego de…» → el juego; «original» → lo original; «alterno» → lo alterno.
+  const preferir = (cond, motivo) => {
+    const si = aceptados.filter(cond);
+    if (!si.length || si.length === aceptados.length) return;
+    for (const a of aceptados.filter((x) => !cond(x))) descartados.push({ codigo: a.fila.codigo, descripcion: a.fila.descripcion, existencia: Math.max(0, numero(a.fila.existencia) || 0), precio: numero(a.fila.precio), motivo, nivel: a.nivel });
+    aceptados.splice(0, aceptados.length, ...si);
+  };
+  if (item.juego) preferir((a) => a.conjunto, 'no es un juego');
+  if (item.original) preferir((a) => a.original, 'no es original');
+  if (item.alterno) preferir((a) => a.alterno, 'no es alterno');
+
   // Elegir.
   const compatibles = aceptados.filter((a) => a.compat !== 'no_verificada');
   const conStock = compatibles.filter((a) => numero(a.fila.existencia) > 0);
@@ -273,6 +307,13 @@ export async function buscarItem(item, ctx) {
     elegida = aceptados.find((a) => numero(a.fila.existencia) > 0) || aceptados[0];
   }
 
+  // Sin color pedido y con la misma pieza en otro color: el color se confirma, no se adivina.
+  if (elegida && !item.color) {
+    const colorDe = (a) => COLORES_DESC.filter(([, re]) => re.test(' ' + plano(a.fila.descripcion) + ' ')).map(([n]) => n).join('/');
+    const mio = colorDe(elegida);
+    const otros = [...new Set(compatibles.map(colorDe).filter((x) => x && x !== mio))];
+    if (mio && otros.length && !elegida.dudas.some((d) => d.startsWith('color'))) elegida.dudas = [...elegida.dudas, `color por confirmar (hay ${[mio, ...otros].join(', ')})`];
+  }
   // Nivel 6: equivalentes del grupo cuando la elegida está agotada.
   if (elegida && !(numero(elegida.fila.existencia) > 0) && ctx.fuente.equivalentes && elegida.fila.id) {
     const t0 = Date.now();

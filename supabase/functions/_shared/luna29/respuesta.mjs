@@ -11,7 +11,8 @@ import { esFemenino } from './pedido.mjs';
 
 const MARCAS_REPUESTO = /^(?:loncin|bajaj|honda|yamaha|suzuki|tvs|gato|tauro|rhyno|endurix|orig|original|gts|hao|nipo|vini|aa|confortec|comforte|golkey|goldkey)$/;
 const capital = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-const minus = (s) => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+// No baja una sigla (CDI, STD): «De CDI tengo…», no «De cDI».
+const minus = (s) => s && !/^[A-Z0-9]{2,}\b/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 
 /** «GUARDALODO DELANTERO BLANCO 2018-LX200GY-3» → «Guardalodo delantero blanco». */
 export function descripcionCorta(desc, moto, { conNumeros = false } = {}) {
@@ -68,7 +69,7 @@ function nombresAgrupados(lineas) {
  * Texto de una cotización. opciones: { sinCentavos, moto }.
  * Devuelve { texto, menciona: [{ centavos, item_id|'subtotal' }] } para el supervisor.
  */
-export function textoCotizacion(cot, { sinCentavos = true, moto = null, avisos = [] } = {}) {
+export function textoCotizacion(cot, { sinCentavos = false, moto = null, avisos = [] } = {}) {
   const $ = (c) => dinero(c, { sinCentavos });
   const menciona = [];
   const partes = [];
@@ -142,6 +143,7 @@ export function textoCotizacion(cot, { sinCentavos = true, moto = null, avisos =
 /** Pregunta específica (no la genérica de siempre). */
 export function preguntaAclaracion(linea, moto) {
   const c = conceptoPorClave(linea.k);
+  if (linea.pedido?.ambiguo_cantidad) return `¿Cuántos ${c.nombre}s necesitas de cada lado (derecho e izquierdo)?`;
   if (c?.ambiguo && /pedal|manesilla/.test(c.ambiguo)) return `¿La palanca de freno es el pedal de atrás (el del pie) o la manesilla de adelante (la de la mano)?`;
   if (linea.k === 'deslizador') return `¿El «resbalón» es el deslizador (la goma) de la cadena?${moto?.texto ? '' : ' ¿Y de qué moto es?'}`;
   if (linea.k === 'embrague') return '¿Qué piezas del cloche necesitas (discos, centro, campana, cable, manecilla)?';

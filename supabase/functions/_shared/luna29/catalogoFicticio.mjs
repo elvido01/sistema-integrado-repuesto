@@ -117,6 +117,40 @@ export function crearCatalogo() {
   prod(A, 'PED-ENC', 'PEDAL ENCENDIDO PT100/18 PLATINA ENDURIX', { marca: 'ENDURIX', modelos: ['PLATINA'], existencia: 3, precio: 675 });
   prod(A, 'DES-110', 'DESLIZADOR CADENITA NAVI 110 DIO 110', { marca: 'TAURO', modelos: ['NAVI'], existencia: 2, precio: 345 });
   prod(A, 'JC-PL125', 'JUNTA CIGUENAL PLAT 125 ES DRL BAJAJ', { marca: 'BAJAJ', modelos: ['PLATINA'], existencia: 6, precio: 145 });
+  // ── 2.9.2.1: medidas, conectores, cadenas, gomas, generaciones y accesorios ──
+  prod(A, 'PST-CG-STD', 'PISTON CG200 STD GATO', { marca: 'GATO', modelos: ['CG200'], existencia: 3, precio: 780 });
+  prod(A, 'PST-CG-050', 'PISTON CG200 0.50 GATO', { marca: 'GATO', modelos: ['CG200'], existencia: 2, precio: 810 });
+  prod(A, 'PST-CG-025R', 'PISTON CG200 0.25 RHYNO', { marca: 'RHYNO', modelos: ['CG200'], existencia: 1, precio: 760 });
+  prod(A, 'PST-CG-025G', 'PISTON CG200 0.25 GATO ORIGINAL', { marca: 'GATO', modelos: ['CG200'], existencia: 0, precio: 900 });
+  prod(A, 'ANI-CG-STD', 'ANILLAS CG200 STD GATO', { marca: 'GATO', modelos: ['CG200'], existencia: 4, precio: 260 });
+  prod(A, 'JCU-CG', 'JUNTA CULATA CG200 METAL GATO', { marca: 'GATO', modelos: ['CG200'], existencia: 8, precio: 100 });
+  prod(A, 'JCI-CG', 'JUNTA CILINDRO CG200 GATO', { marca: 'GATO', modelos: ['CG200'], existencia: 6, precio: 85 });
+  prod(A, 'VAL-CG', 'VALVULA ADMISION CG200 GATO', { marca: 'GATO', modelos: ['CG200'], existencia: 3, precio: 240 });
+  prod(A, 'CDN-CG', 'CADENITA CG200 GATO', { marca: 'GATO', modelos: ['CG200'], existencia: 2, precio: 390 });
+  prod(A, 'TNS-CG', 'TENSOR DE CADENITA CG200', { marca: 'GATO', modelos: ['CG200'], existencia: 1, precio: 520 });
+  prod(A, 'CDI-CG-5', 'CDI CG200 5 PINES GATO', { marca: 'GATO', modelos: ['CG200'], existencia: 2, precio: 650 });
+  prod(A, 'CDI-CG-4', 'CDI CG200 4 PINES GATO', { marca: 'GATO', modelos: ['CG200'], existencia: 3, precio: 600 });
+  prod(A, 'SEL-CG-4', 'SELENIO CG200 4 CABLES GTS', { marca: 'GTS', modelos: ['CG200'], existencia: 2, precio: 450 });
+  prod(A, 'SEL-CG-5', 'SELENIO CG200 5 CABLES GTS', { marca: 'GTS', modelos: ['CG200'], existencia: 0, precio: 480 });
+  prod(A, 'GOM-909018', 'GOMA 90/90-18 TRASERA CG200 TUBELESS', { marca: 'GTS', modelos: ['CG200'], existencia: 4, precio: 1650 });
+  prod(A, 'GOM-27518', 'GOMA 2.75-18 DELANTERA CG200', { marca: 'GTS', modelos: ['CG200'], existencia: 2, precio: 1250 });
+  prod(A, 'GOM-909017', 'GOMA 90/90-17 TRASERA', { marca: 'GTS', modelos: ['CG200'], existencia: 1, precio: 1550 });
+  prod(A, 'CAD-428-120', 'CADENA 428H-120L CG200', { marca: 'GATO', modelos: ['CG200'], existencia: 2, precio: 820 });
+  prod(A, 'CAD-520-118', 'CADENA 520-118L REFORZADA', { marca: 'GATO', modelos: ['CG200'], existencia: 1, precio: 1100 });
+  prod(A, 'COIL-CG-ORI', 'COIL CG200 ORIGINAL GATO', { marca: 'GATO', modelos: ['CG200'], existencia: 0, precio: 690 });
+  prod(A, 'COIL-CG-ALT', 'COIL CG200 ALTERNO HAO', { marca: 'HAO', modelos: ['CG200'], existencia: 3, precio: 420 });
+  prod(A, 'AMO-PR-2018', 'AMORTIGUADOR TRASERO PRUSS 2018 LONCIN', { marca: 'LONCIN', modelos: ['PRUSS'], existencia: 1, precio: 4200 });
+  prod(A, 'AMO-PR-2024', 'AMORTIGUADOR TRASERO PRUSS 2024 LONCIN', { marca: 'LONCIN', modelos: ['PRUSS'], existencia: 2, precio: 4650 });
+  prod(A, 'DIR-CG-DD', 'FAROL DIRECCIONAL DELANTERO DERECHO CG200', { marca: 'GATO', modelos: ['CG200'], existencia: 2, precio: 220 });
+  prod(A, 'DIR-CG-DI', 'FAROL DIRECCIONAL DELANTERO IZQUIERDO CG200', { marca: 'GATO', modelos: ['CG200'], existencia: 2, precio: 220 });
+  prod(A, 'DIR-CG-TD', 'FAROL DIRECCIONAL TRASERO DERECHO CG200', { marca: 'GATO', modelos: ['CG200'], existencia: 1, precio: 230 });
+  prod(A, 'DIR-CG-TI', 'FAROL DIRECCIONAL TRASERO IZQUIERDO CG200', { marca: 'GATO', modelos: ['CG200'], existencia: 0, precio: 230 });
+  prod(A, 'PUN-CG-ROJO', 'JGO PUNO RACING ROJO CG200 GTS', { marca: 'GTS', modelos: ['CG200'], existencia: 3, precio: 350 });
+  prod(A, 'PUN-CG-AZUL', 'JGO PUNO RACING AZUL CG200 GTS', { marca: 'GTS', modelos: ['CG200'], existencia: 0, precio: 350 });
+  prod(A, 'PUN-CG-NEGRO', 'JGO PUNO RACING NEGRO CG200 GTS', { marca: 'GTS', modelos: ['CG200'], existencia: 5, precio: 330 });
+  prod(A, 'JJT-PT100', 'JUEGO DE JUNTAS PLATINA 100 COMPLETO', { marca: 'BAJAJ', modelos: ['PLATINA'], existencia: 3, precio: 480 });
+  prod(A, 'ESP-CG-D', 'ESPEJO DERECHO CG200 NEGRO', { marca: 'GATO', modelos: ['CG200'], existencia: 4, precio: 180 });
+  prod(A, 'ESP-CG-I', 'ESPEJO IZQUIERDO CG200 NEGRO', { marca: 'GATO', modelos: ['CG200'], existencia: 1, precio: 180 });
   prod(A, 'INACT-01', 'GUARDALODO DELANTERO BLANCO PRUSS 200 DESCONTINUADO', { marca: 'LONCIN', modelos: ['PRUSS'], existencia: 5, precio: 999, activo: false });
 
   // ── Otra empresa: misma pieza, más barata y con existencia (no debe salir nunca) ──

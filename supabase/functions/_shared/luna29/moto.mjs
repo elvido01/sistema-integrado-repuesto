@@ -24,6 +24,10 @@ const PALABRAS_COMUNES = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'un', '
 const DUDOSAS = new Set(['dio', 'lead', 'wave', 'jog', 'runner', 'star', 'city', 'empire', 'daytona', 'agility', 'striker',
   'nave', 'max', 'fox', 'cub', 'brio']);
 const ANTES = new Set(['la', 'una', 'mi', 'su', 'tu', 'esa', 'esta', 'de', 'del', 'para', 'un', 'el', 'honda', 'yamaha', 'suzuki', 'bajaj', 'kymco', 'super']);
+// Especificaciones técnicas: NUNCA son marca ni modelo («estándar» no es WSTANDAR).
+export const ESPECIFICACIONES = new Set(['std', 'estandar', 'standard', 'standar', 'estandard', 'original', 'orig', 'alterno', 'alterna', 'generico', 'generica',
+  'reforzado', 'reforzada', 'sobremedida', 'medida', 'completo', 'completa', 'cromado', 'cromada', 'niquelado', 'racing', 'nuevo', 'nueva', 'usado', 'usada',
+  'izquierdo', 'izquierda', 'derecho', 'derecha', 'delantero', 'delantera', 'trasero', 'trasera', 'pines', 'cables', 'eslabones', 'dientes']);
 const clave = (s) => plano(s).replace(/ /g, '');
 
 /** Prepara las marcas y modelos de la empresa una sola vez por turno. */
@@ -51,12 +55,18 @@ export function detectarMoto(texto, meta, dic = []) {
   let marca = null, modelo = null, conf = 0, idxModelo = -1, idxMarca = -1;
 
   // Marca: exacta, por alias del diccionario o con una letra de diferencia (≥5 letras).
+  // La aproximada (una letra) queda en espera: solo vale junto al modelo o a los cc.
+  let marcaAprox = null;
   ws.forEach((w, i) => {
-    if (PALABRAS_COMUNES.has(w) || marca) return;
+    if (PALABRAS_COMUNES.has(w) || ESPECIFICACIONES.has(w) || PIEZAS.has(w) || marca) return;
     const a = alias.get(w);
     const objetivo = a && a.ambito === 'marca' ? clave(a.interpretacion) : w;
-    const m = meta.marcas.find((x) => x.k === objetivo) || (w.length >= 5 ? meta.marcas.find((x) => x.k.length >= 5 && distancia(x.k, w, 1) <= 1) : null);
-    if (m) { marca = m.nombre; idxMarca = i; evid.push({ dato: 'marca', de: w, a: m.nombre, por: a ? 'diccionario' : m.k === w ? 'exacta' : 'ortografía' }); }
+    const m = meta.marcas.find((x) => x.k === objetivo);
+    if (m) { marca = m.nombre; idxMarca = i; evid.push({ dato: 'marca', de: w, a: m.nombre, por: a ? 'diccionario' : 'exacta' }); return; }
+    if (!marcaAprox && w.length >= 5) {
+      const ap = meta.marcas.find((x) => x.k.length >= 5 && distancia(x.k, w, 1) <= 1);
+      if (ap) marcaAprox = { m: ap, i, w };
+    }
   });
 
   // Modelo: se prueban grupos de 1 a 3 palabras juntas («cg 250» → CG250).
@@ -65,7 +75,8 @@ export function detectarMoto(texto, meta, dic = []) {
     for (let i = 0; i + n <= ws.length; i++) {
       const grupo = ws.slice(i, i + n);
       if (grupo.every((w) => PALABRAS_COMUNES.has(w) || /^\d+$/.test(w))) continue;
-      if (n === 1 && (PALABRAS_COMUNES.has(grupo[0]) || PIEZAS.has(grupo[0]))) continue;
+      if (n === 1 && (PALABRAS_COMUNES.has(grupo[0]) || PIEZAS.has(grupo[0]) || ESPECIFICACIONES.has(grupo[0]))) continue;
+      if (grupo.some((w) => ESPECIFICACIONES.has(w))) continue;
       const k = grupo.join('');
       const a = n === 1 ? alias.get(grupo[0]) : null;
       const kk = a && a.ambito === 'modelo' ? clave(a.interpretacion) : k;
@@ -99,6 +110,11 @@ export function detectarMoto(texto, meta, dic = []) {
     evid.push({ dato: 'modelo', de: elegido.de, a: elegido.m.nombre, por: elegido.por });
   }
   const otros = [...new Set(candidatos.filter((x) => x.m.base !== elegido?.m.base).map((x) => x.m.nombre))];
+  if (!marca && marcaAprox) {
+    const cerca = (idxModelo >= 0 && Math.abs(marcaAprox.i - idxModelo) <= 2) || /^\d{2,4}$/.test(ws[marcaAprox.i + 1] || '') || /^\d{2,4}$/.test(ws[marcaAprox.i - 1] || '');
+    if (cerca) { marca = marcaAprox.m.nombre; idxMarca = marcaAprox.i; evid.push({ dato: 'marca', de: marcaAprox.w, a: marca, por: 'ortografía (junto al modelo)' }); }
+    else evid.push({ dato: 'marca_descartada', de: marcaAprox.w, a: marcaAprox.m.nombre, por: 'parecido de una letra lejos del modelo' });
+  }
 
   // Cilindraje: el número junto a la marca o el modelo (o el del propio modelo: CG250).
   let cc = modelo?.cc || null;

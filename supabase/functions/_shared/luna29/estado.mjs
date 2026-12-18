@@ -14,6 +14,52 @@
 //    anotado el cambio.
 
 import { esOtraMoto, completarMoto, nombreMoto } from './moto.mjs';
+import { especificaciones } from './especificaciones.mjs';
+import { plano } from './texto.mjs';
+
+const NUMERICAS = ['pines', 'dientes', 'eslabones', 'amperaje'];
+const VACIAS = new Set(['el', 'la', 'los', 'las', 'de', 'del', 'y', 'en', 'si', 'fuera', 'mejor', 'entonces', 'ok', 'dame', 'dejame', 'me', 'quedo', 'con', 'que', 'sea', 'no', 'perdon', 'esa', 'ese', 'una', 'un', 'lo', 'quiero', 'cuanto', 'marca']);
+
+/** Especificaciones que el texto agrega a una pieza (sin las que ya trae su propio nombre). */
+function specsDelAjuste(it, texto) {
+  const base = especificaciones(it.texto, { esGoma: it.k === 'goma' });
+  const todas = especificaciones(it.texto + ' ' + texto, { esGoma: it.k === 'goma' });
+  const nuevas = Object.fromEntries(Object.entries(todas).filter(([k, v]) => base[k] !== v));
+  // «el de 4» cuando la pieza ya tiene UNA especificación numérica (pines, dientes…): es esa.
+  const suelto = texto.match(/\b(?:el|la|los|las) de (\d{1,3})\b/);
+  const numericas = NUMERICAS.filter((k) => it.specs?.[k]);
+  if (suelto && !Object.keys(nuevas).length && numericas.length === 1) nuevas[numericas[0]] = suelto[1];
+  return nuevas;
+}
+
+/** ¿El cliente escogió UNA de las opciones que se le ofrecieron? («la de 100 BM150»). */
+function opcionElegida(it, texto) {
+  if (!it.opciones?.length) return null;
+  const ws = plano(texto).split(' ').filter((w) => w.length >= 2 && !VACIAS.has(w));
+  if (!ws.length) return null;
+  const cumple = it.opciones.filter((o) => { const d = ' ' + plano(o.descripcion) + ' '; return ws.every((w) => d.includes(' ' + w + ' ')); });
+  return cumple.length === 1 ? cumple[0] : null;
+}
+
+/** Aplica un ajuste (color, medida, conectores, marca, original/alterno) a una pieza. */
+function ajustarPieza(it, aj, cambios) {
+  if (aj.color && aj.color !== it.color) { cambios.push({ tipo: 'color', pieza: it.nombre, de: it.color, a: aj.color }); it.color = aj.color; }
+  const sp = aj.specs || {};
+  if (Object.keys(sp).length) {
+    cambios.push({ tipo: 'especificacion', pieza: it.nombre, de: { ...(it.specs || {}) }, a: sp });
+    it.specs = { ...(it.specs || {}), ...sp };
+    it.medida = it.specs.medida || null;
+  }
+  if (aj.original) { it.original = true; it.alterno = false; }
+  if (aj.alterno) { it.alterno = true; it.original = false; }
+  // Otra marca de repuesto reemplaza «original/alterno» de antes (salvo que lo repita).
+  if (aj.marca_pieza && !aj.original && !aj.alterno) { it.original = false; it.alterno = false; }
+  if (aj.marca_pieza) { cambios.push({ tipo: 'marca_repuesto', pieza: it.nombre, de: it.marca_pieza || null, a: aj.marca_pieza }); it.marca_pieza = aj.marca_pieza; }
+  if (aj.elegida) { it.codigo = aj.elegida.codigo; cambios.push({ tipo: 'opcion_elegida', pieza: it.nombre, codigo: aj.elegida.codigo }); }
+  else if (it.k !== 'codigo') delete it.codigo;
+  it.resultado = null; it.opciones = null;
+  it.nombre = renombrar(it);
+}
 
 export const VIGENCIA_MS = 10 * 60 * 1000; // una consulta de precio vale 10 minutos
 
@@ -47,6 +93,11 @@ export function aplicarTurno(anterior, analisis, ahora) {
     } else {
       const antes = e.moto;
       e.moto = e.moto ? completarMoto(e.moto, analisis.moto) : { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
+      // Otro año de la MISMA moto: lo ya buscado se vuelve a buscar (la generación cambia la pieza).
+      if (antes?.anio && e.moto.anio && antes.anio !== e.moto.anio) {
+        cambios.push({ tipo: 'anio', de: antes.anio, a: e.moto.anio });
+        for (const it of e.items) if (it.moto_id === antes.id && it.estado !== 'eliminado') it.resultado = null;
+      }
       // Lo pedido antes de decir la moto (o con solo la marca) queda para esta moto.
       const previoId = antes?.id || null;
       e.moto.id = motoId(e.moto);
@@ -73,19 +124,54 @@ export function aplicarTurno(anterior, analisis, ahora) {
       const par = activos().filter((x) => x.de_par);
       const k = par.at(-1)?.k;
       for (const it of par.filter((x) => x.k === k && x.lado !== op.lado)) { it.estado = 'eliminado'; it.eliminado_en = ahora; cambios.push({ tipo: 'quitar', pieza: it.nombre }); }
+    } else if (op.tipo === 'ajustar') {
+      // Lo último pedido para ESTA moto (y su par, si se pidió en pareja).
+      const ult = activos().filter((x) => x.moto_id === (e.moto?.id || null)).at(-1);
+      if (!ult) continue;
+      const grupo = activos().filter((x) => x.k === ult.k && x.moto_id === ult.moto_id && x.pedido_en === ult.pedido_en);
+      const aj = { ...op, specs: specsDelAjuste(ult, op.texto), elegida: opcionElegida(ult, op.texto) };
+      if (op.nuevo) {
+        const n = { ...structuredClone(ult), id: 'p' + (e.items.length + 1), posicion: op.posicion || null, lado: op.lado || null, cantidad: 1, par: false, de_par: false,
+          estado: 'pedido', pedido_en: ahora, resultado: null, opciones: null };
+        delete n.codigo;
+        n.specs = { ...(n.specs || {}), ...aj.specs };
+        n.medida = n.specs.medida || null;
+        if (aj.color) n.color = aj.color;
+        n.nombre = renombrar(n);
+        e.items.push(n);
+        cambios.push({ tipo: 'otra_igual', pieza: n.nombre });
+      } else {
+        const cambia = aj.color || Object.keys(aj.specs).length || aj.original || aj.alterno || aj.marca_pieza || aj.elegida;
+        if (cambia) for (const it of grupo) ajustarPieza(it, aj, cambios);
+      }
     } else if (op.tipo === 'color') {
+      // A lo último pedido y a su pareja (el juego de puños, los dos espejos).
       const it = ultimoActivo();
-      if (it) { cambios.push({ tipo: 'color', pieza: it.nombre, de: it.color, a: op.color }); it.color = op.color; it.resultado = null; it.nombre = renombrar(it); }
+      const grupo = it ? activos().filter((x) => x.k === it.k && x.moto_id === it.moto_id && x.pedido_en === it.pedido_en) : [];
+      for (const g of grupo) { cambios.push({ tipo: 'color', pieza: g.nombre, de: g.color, a: op.color }); g.color = op.color; g.resultado = null; if (g.k !== 'codigo') delete g.codigo; g.nombre = renombrar(g); }
     }
   }
 
   // Piezas nuevas: a la moto actual. Si ya estaba la misma pieza (mismo lado y
   // posición) se actualiza en vez de duplicarse; si cambia el color, manda el último.
   for (const nuevo of analisis.pedido?.items || []) {
+    const motoActual = e.moto?.id || null;
+    // «Aletas rojas» cuando ya se pidieron las dos aletas: corrige ambas (no es una tercera).
+    const mismas = activos().filter((x) => x.k === nuevo.k && x.moto_id === motoActual && (x.lado || x.posicion));
+    const soloAtributo = !nuevo.lado && !nuevo.posicion && !nuevo.de_par && !nuevo.par && nuevo.cantidad === 1
+      && (nuevo.color || Object.keys(nuevo.specs || {}).length || nuevo.original || nuevo.alterno || nuevo.marca_pieza);
+    if (mismas.length > 1 && soloAtributo && !analisis.pedido?.adicion) {
+      for (const it of mismas) ajustarPieza(it, { color: nuevo.color, specs: nuevo.specs, original: nuevo.original, alterno: nuevo.alterno, marca_pieza: nuevo.marca_pieza }, cambios);
+      continue;
+    }
     const igual = activos().find((x) => x.k === nuevo.k && x.moto_id === (e.moto?.id || null)
       && (x.lado || null) === (nuevo.lado || null) && (x.posicion || null) === (nuevo.posicion || x.posicion || null)
       && (x.complemento || '') === (nuevo.complemento || ''));
-    if (igual) {
+    // La misma pieza con OTRA especificación y «también/agrégame» es otra pieza (CDI de 4 pines además del de 5).
+    const otraSpec = igual && analisis.pedido?.adicion && Object.entries(nuevo.specs || {}).some(([k, v]) => igual.specs?.[k] && String(igual.specs[k]) !== String(v));
+    if (igual && !otraSpec) {
+      if (Object.keys(nuevo.specs || {}).length) { igual.specs = { ...(igual.specs || {}), ...nuevo.specs }; igual.resultado = null; }
+      for (const k of ['original', 'alterno', 'marca_pieza', 'juego']) if (nuevo[k] && nuevo[k] !== igual[k]) { igual[k] = nuevo[k]; igual.resultado = null; }
       for (const campo of ['color', 'medida', 'posicion']) {
         if (nuevo[campo] && nuevo[campo] !== igual[campo]) {
           if (igual[campo]) cambios.push({ tipo: campo, pieza: igual.nombre, de: igual[campo], a: nuevo[campo] });
@@ -120,7 +206,7 @@ export function aplicarMensajeHumano(anterior, texto, ahora) {
     const ultimo = e.items.filter((x) => x.estado !== 'eliminado').at(-1);
     e.precios_informados.push({ monto: Number(m[1].replace(/,/g, '')), pieza: ultimo?.id || null, por: 'persona', en: ahora });
   }
-  if (/\b(?:te (?:lo|la|los|las) (?:consigo|traigo|tengo|busco|pido|separo|guardo)|d[eé]jame (?:chequear|ver|confirmar)|te aviso|ma[ñn]ana te (?:lo|la)|lo (?:he|hemos) pedido|ya (?:lo|la) ped[ií])\b/i.test(t)) {
+  if (/\b(?:(?:te|se) (?:lo|la|los|las) (?:puedo|podemos|voy a) dejar|te (?:lo|la|los|las) dejo en|te (?:lo|la|los|las) (?:consigo|traigo|tengo|busco|pido|separo|guardo)|d[eé]jame (?:chequear|ver|confirmar)|te aviso|ma[ñn]ana te (?:lo|la)|lo (?:he|hemos) pedido|ya (?:lo|la) ped[ií])\b/i.test(t)) {
     const ultimo = e.items.filter((x) => x.estado !== 'eliminado').at(-1);
     e.compromisos.push({ texto: t.slice(0, 160), pieza: ultimo?.id || null, en: ahora, por: 'persona' });
   }

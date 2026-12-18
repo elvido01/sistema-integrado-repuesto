@@ -12,7 +12,7 @@ import { plano, reloj, dinero } from './texto.mjs';
 import { unirDiccionario, normalizar, conceptoPorClave } from './diccionario.mjs';
 import { prepararMetadatos, detectarMoto } from './moto.mjs';
 import { clasificarIntencion } from './intencion.mjs';
-import { descomponerPedido } from './pedido.mjs';
+import { descomponerPedido, MARCA_PIEZA } from './pedido.mjs';
 import { estadoInicial, aplicarTurno, aplicarMensajeHumano, itemsActuales, itemsDeOtrasMotos } from './estado.mjs';
 import { buscarVarios, PRESUPUESTO, precioVenta } from './buscador.mjs';
 import { armarCotizacion } from './cotizacion.mjs';
@@ -21,7 +21,7 @@ import { supervisar } from './supervisor.mjs';
 // Las MISMAS respuestas publicadas para horario, envío y ubicación (con lo que escribió la empresa).
 import { respuestaHorario, respuestaEnvio, respuestaUbicacion } from '../agenteRespuesta.mjs';
 
-export const VERSION_MOTOR = 'luna-2.9.2';
+export const VERSION_MOTOR = 'luna-2.9.2.1';
 const CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
 const metaCache = new WeakMap();
 
@@ -30,8 +30,14 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
   const t0 = performance.now();
   const norm = normalizar(texto, diccionario);
   const t1 = performance.now();
-  const moto = detectarMoto(norm.texto, meta, diccionario);
   const pedido = descomponerPedido(norm.texto, { palabrasMoto: meta.palabras });
+  // «pistón marca Rhyno», «y de marca Gato original?»: esa marca es del REPUESTO; no cambia la moto.
+  const hayPieza = pedido.items.length || contexto.hayItems;
+  const textoMoto = hayPieza ? plano(norm.texto).replace(new RegExp(MARCA_PIEZA.source, 'g'), ' ') : norm.texto;
+  let moto = detectarMoto(textoMoto, meta, diccionario);
+  // «Perdón, es 2024»: solo el año, de la moto que ya se conversa.
+  const anioSolo = !moto && contexto.moto?.modelo && !pedido.items.length && plano(norm.texto).match(/^(?:(?:perdon|no|es|era|que|la|el|mi|moto|del|de|ano|año|modelo|y)\s+)*(19[89]\d|20[0-3]\d)$/);
+  if (anioSolo) moto = { ...contexto.moto, anio: anioSolo[1], evidencias: [...(contexto.moto.evidencias || []), 'año corregido'] };
   const cod = String(texto || '').match(CODIGO);
   if (cod && pedido.items.length === 1) pedido.items[0].codigo = cod[1];
   else if (cod && !pedido.items.length && /\b(?:cod(?:igo)?|ref(?:erencia)?)\b/.test(plano(texto))) {
@@ -47,7 +53,9 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
     intencion.politica = { busca: false, moto: false, deriva: false };
   }
   // Modificar la lista anterior también es seguir cotizando.
-  if (contexto.hayItems && pedido.operaciones.length && ['otro', 'saludo', 'confirmacion_compra'].includes(intencion.intencion)) {
+  const ajusta = pedido.operaciones.some((o) => o.tipo === 'ajustar');
+  if (contexto.hayItems && pedido.operaciones.length && (['otro', 'saludo', 'confirmacion_compra'].includes(intencion.intencion)
+    || (ajusta && ['identificacion_moto', 'consulta_disponibilidad', 'identificacion_pieza', 'consulta_precio'].includes(intencion.intencion)))) {
     intencion.intencion = 'solicitud_cotizacion';
     intencion.politica = { busca: true, moto: true, deriva: false };
     intencion.senales.push('modifica la lista');
@@ -82,7 +90,8 @@ export function reconstruirEstado(historial, { meta, diccionario }) {
 export async function atenderTurno(entrada) {
   const ahora = entrada.ahora ?? reloj();
   const T = { inicio: performance.now() };
-  const op = { sinCentavos: true, verificarAntesDeResponder: true, ...(entrada.opciones || {}) };
+  // 2.9.2.1: precios EXACTOS por defecto (paridad con Ventas). La regla 16 (sin centavos) se pide explícitamente.
+  const op = { sinCentavos: false, verificarAntesDeResponder: true, ...(entrada.opciones || {}) };
   const diccionario = unirDiccionario(entrada.diccionarioEmpresa);
   let meta = entrada.metadatos && metaCache.get(entrada.metadatos);
   if (!meta) {
@@ -102,6 +111,8 @@ export async function atenderTurno(entrada) {
   }
 
   const a = analizarMensaje(entrada.mensaje, { meta, diccionario, contexto: { hayItems: itemsActuales(estado).length > 0, moto: estado.moto, ultimoNuestro: estado.ultimo_nuestro?.texto } });
+  // Un mensaje que se deriva o se ignora no cambia lo pedido.
+  if (a.intencion.politica?.deriva || a.intencion.politica?.omitir) a.pedido = { ...a.pedido, operaciones: a.pedido.operaciones.filter((o) => o.tipo !== 'ajustar') };
   T.interpretado = performance.now();
   const itemsAntes = new Set(estado.items.map((x) => x.id));
   estado = aplicarTurno(estado, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
@@ -114,10 +125,12 @@ export async function atenderTurno(entrada) {
     intencion, secundarias: a.intencion.secundarias, marca: estado.moto?.marca || null, modelo: estado.moto?.modelo || null,
     cc: estado.moto?.cc || null, anio: estado.moto?.anio || null, moto_estado: estado.moto?.estado || null,
     moto_cambio: estado.cambios.some((c) => c.tipo === 'cambio_moto' && c.en === ahora),
-    productos: a.pedido.items.map((i) => ({ nombre: i.nombre, cantidad: i.cantidad, color: i.color, lado: i.lado, posicion: i.posicion, medida: i.medida, sin: i.sin, con: i.con })),
+    productos: a.pedido.items.map((i) => ({ nombre: i.nombre, cantidad: i.cantidad, color: i.color, lado: i.lado, posicion: i.posicion, medida: i.medida, sin: i.sin, con: i.con,
+      specs: i.specs || {}, marca_pieza: i.marca_pieza || null, original: !!i.original, alterno: !!i.alterno, juego: !!i.juego, de_par: !!i.de_par })),
     operaciones: a.pedido.operaciones,
   };
   salida.normalizacion = a.norm.traza;
+  salida.traza_pedido = a.pedido.traza; // cómo leyó cantidades, pares, especificaciones y ajustes
   const rend = { interpretacion_ms: a.ms.interpretacion, normalizacion_ms: a.ms.normalizacion, busqueda_ms: 0, validacion_ms: 0, respuesta_ms: 0, supervision_ms: 0 };
   const contador = { n: 0 };
   const cerrar = (decision, texto, extra = {}) => {
@@ -200,7 +213,9 @@ export async function atenderTurno(entrada) {
     return cerrar('aclarar', '¿Qué pieza necesitas? Si puedes, dime también la marca y el modelo de la moto.');
   }
   // Qué se cotiza: lo nuevo; toda la lista si pidió el total, modificó o solo dijo la moto.
-  const todaLaLista = a.pedido.operaciones.length || ['solicitud_cotizacion', 'identificacion_moto', 'saludo'].includes(intencion) || !nuevos.length;
+  // 2.9.2.1: si ya se le cotizó algo de esta moto, lo que agregue se cotiza con lo anterior (total acumulado).
+  const yaCotizado = todas.some((x) => x.estado === 'cotizado' && !nuevos.some((n) => n.id === x.id));
+  const todaLaLista = a.pedido.operaciones.length || ['solicitud_cotizacion', 'identificacion_moto', 'saludo'].includes(intencion) || !nuevos.length || yaCotizado;
   const aCotizar = todaLaLista ? todas : nuevos.filter((x) => x.estado !== 'eliminado');
 
   // Sin la moto no se cotiza una pieza que depende de ella (aunque salga UNA): se pregunta, una vez.
@@ -247,7 +262,11 @@ export async function atenderTurno(entrada) {
       elegido: busquedas[i].resultado ? { codigo: busquedas[i].resultado.codigo, descripcion: busquedas[i].resultado.descripcion, compat: busquedas[i].resultado.compat, dudas: busquedas[i].resultado.dudas } : null }));
     for (const [i, it] of items.entries()) {
       const real = estado.items.find((x) => x.id === it.id);
-      if (real) { real.resultado = busquedas[i].resultado ? { ...busquedas[i].resultado } : null; real.estado = 'cotizado'; real.estado_cotizacion = busquedas[i].estado; }
+      if (real) {
+        real.resultado = busquedas[i].resultado ? { ...busquedas[i].resultado } : null; real.estado = 'cotizado'; real.estado_cotizacion = busquedas[i].estado;
+        // Las opciones ofrecidas quedan para entender «la de 5 pines», «la de 100 BM150».
+        real.opciones = (busquedas[i].opciones || []).map((o) => ({ codigo: o.codigo, descripcion: o.descripcion }));
+      }
       if (['pendiente_variante', 'no_encontrado', 'requiere_revision', 'sin_precio_valido', 'posible_alternativa'].includes(busquedas[i].estado)) {
         estado.pendientes.push({ tipo: busquedas[i].estado, item_id: it.id, nombre: it.nombre, en: ahora });
       }
@@ -297,6 +316,10 @@ export async function atenderTurno(entrada) {
     return c;
   }
   function supervisarYCerrar(c, renderizar, decisionFija) {
+    // Una persona del equipo dio OTRO precio para esa pieza (negociación): Luna no lo contradice.
+    const negociada = c.lineas.find((l) => l.en_provisional && estado.precios_informados.some((p) => p.por === 'persona' && (p.pieza === l.item_id || !p.pieza)
+      && Number.isFinite(p.monto) && Math.round(p.monto * 100) !== l.precio_unitario && ahora - p.en < 7 * 86400000));
+    if (negociada) { salida.cotizacion = c; return derivar('Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda.', 'precio distinto dado por una persona del equipo'); }
     const t0 = performance.now();
     const r0 = renderizar(c);
     rend.respuesta_ms += performance.now() - t0;
