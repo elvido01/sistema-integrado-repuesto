@@ -496,7 +496,7 @@ Cómo se verificó cada punto:
 
 ## 28. Commits realizados
 
-- `<hash B.3.1>`: Luna 2.8.3-B.3.1, control final con identidad de la operación (SQL, reversión, módulo compartido, Edge Function sin desplegar, pruebas, auditoría rápida y evidencias).
+- `5db873a12`: Luna 2.8.3-B.3.1, control final con identidad de la operación (SQL, reversión, módulo compartido, Edge Function sin desplegar, pruebas, auditoría rápida y evidencias).
 
 ## 29. Recomendación sobre la futura prueba personal
 
