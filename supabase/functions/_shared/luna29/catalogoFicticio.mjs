@@ -112,6 +112,11 @@ export function crearCatalogo() {
   const piezaSuplidor = prod(A, 'SUP-COD', 'MOFLE CG200 CROMADO', { marca: 'GATO', modelos: ['CG200'], existencia: 0, precio: 3200 });
   datos.suplidor['SUP-COD'] = { confirmado: true, actualizado_at: '2026-12-18T12:00:00Z' };
   void piezaSuplidor;
+  // Regresiones halladas con el inventario REAL (18/12/2026): accesorios y piezas vecinas.
+  prod(A, 'GOM-PED', 'GOMITA PEDAL FRENO PLATINA 100/125 ENDURIX', { marca: 'ENDURIX', modelos: ['PLATINA'], existencia: 5, precio: 50 });
+  prod(A, 'PED-ENC', 'PEDAL ENCENDIDO PT100/18 PLATINA ENDURIX', { marca: 'ENDURIX', modelos: ['PLATINA'], existencia: 3, precio: 675 });
+  prod(A, 'DES-110', 'DESLIZADOR CADENITA NAVI 110 DIO 110', { marca: 'TAURO', modelos: ['NAVI'], existencia: 2, precio: 345 });
+  prod(A, 'JC-PL125', 'JUNTA CIGUENAL PLAT 125 ES DRL BAJAJ', { marca: 'BAJAJ', modelos: ['PLATINA'], existencia: 6, precio: 145 });
   prod(A, 'INACT-01', 'GUARDALODO DELANTERO BLANCO PRUSS 200 DESCONTINUADO', { marca: 'LONCIN', modelos: ['PRUSS'], existencia: 5, precio: 999, activo: false });
 
   // ── Otra empresa: misma pieza, más barata y con existencia (no debe salir nunca) ──

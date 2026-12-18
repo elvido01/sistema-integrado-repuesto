@@ -145,7 +145,9 @@ export async function atenderTurno(entrada) {
     const yaCerro = estado.ultima_respuesta && /a la orden|que estes bien|aqui estamos/i.test(plano(estado.ultima_respuesta.texto));
     return yaCerro ? cerrar('omitir', null, { motivo: 'cierre ya contestado' }) : cerrar('responder', TEXTOS[intencion]);
   }
-  if (intencion === 'saludo') return cerrar('responder', TEXTOS.saludo);
+  // Un saludo con una pieza pedida y sin contestar (en las últimas 2 h) sigue con esa pieza.
+  const pendientesSinCotizar = itemsActuales(estado).filter((x) => !x.resultado && ahora - (x.pedido_en || 0) < 2 * 3600000);
+  if (intencion === 'saludo' && !pendientesSinCotizar.length) return cerrar('responder', TEXTOS.saludo);
   if (['ubicacion', 'horario', 'envio'].includes(intencion)) {
     const info = op.info?.[intencion];
     return info ? cerrar('responder', info) : derivar('Te lo confirma una persona del equipo.', intencion + ' sin información escrita por la empresa');
@@ -154,6 +156,10 @@ export async function atenderTurno(entrada) {
   // Vehículo que no es motor (carro, jeepeta…): no se busca en el inventario de motor.
   if (/\b(?:carro|automovil|auto|jeepeta|camioneta|guagua|camion|pick ?up|yipeta|vehiculo)\b/.test(limpio) && !estado.moto?.modelo) {
     return derivar('Nosotros trabajamos repuestos de motor; le paso tu mensaje a una persona del equipo para que te confirme.', 'vehículo que no es motor');
+  }
+  // Un motor completo (no una pieza): lo atiende una persona.
+  if (/\b(?:un|el|otro) motor (?:automatico|de cambio|completo|nuevo|usado|entero)\b|\bmotor (?:automatico|completo)\b/.test(limpio)) {
+    return derivar('Eso te lo confirma una persona del equipo; ya le pasé tu mensaje.', 'busca un motor completo');
   }
   // Compromiso de un vendedor sobre esta pieza: no se le contradice.
   const piezasTurno = nuevos.length ? nuevos : itemsActuales(estado);
@@ -180,7 +186,7 @@ export async function atenderTurno(entrada) {
   }
 
   // ── Piezas ───────────────────────────────────────────────────────────────
-  if (!pol.busca && intencion !== 'identificacion_moto') return derivar('Le paso tu mensaje al equipo.', 'intención sin política comercial: ' + intencion);
+  if (!pol.busca && intencion !== 'identificacion_moto' && intencion !== 'saludo') return derivar('Le paso tu mensaje al equipo.', 'intención sin política comercial: ' + intencion);
   const todas = itemsActuales(estado);
   if (!todas.length) {
     if (itemsDeOtrasMotos(estado).length && estado.moto) return cerrar('aclarar', `Anotado, ${estado.moto.texto}. ¿Qué pieza necesitas para esa?`);
@@ -188,12 +194,20 @@ export async function atenderTurno(entrada) {
     return cerrar('aclarar', '¿Qué pieza necesitas? Si puedes, dime también la marca y el modelo de la moto.');
   }
   // Qué se cotiza: lo nuevo; toda la lista si pidió el total, modificó o solo dijo la moto.
-  const todaLaLista = a.pedido.operaciones.length || ['solicitud_cotizacion', 'identificacion_moto'].includes(intencion) || !nuevos.length;
+  const todaLaLista = a.pedido.operaciones.length || ['solicitud_cotizacion', 'identificacion_moto', 'saludo'].includes(intencion) || !nuevos.length;
   const aCotizar = todaLaLista ? todas : nuevos.filter((x) => x.estado !== 'eliminado');
 
+  // Sin la moto no se cotiza una pieza que depende de ella (aunque salga UNA): se pregunta, una vez.
+  const motoDesconocida = !estado.moto || (estado.moto.estado === 'solo_marca' && !estado.moto.cc && !estado.moto.modelo_texto);
+  const dependen = aCotizar.filter((x) => x.k !== 'codigo');
+  if (motoDesconocida && dependen.length && dependen.length === aCotizar.length) {
+    const yaPreg = /para que moto|de que moto/.test(plano(estado.ultimo_nuestro?.texto || estado.ultima_respuesta?.texto || ''));
+    if (yaPreg) return derivar('Le paso tu mensaje al equipo para que te confirme.', 'moto sin identificar después de preguntar');
+    return cerrar('aclarar', preguntaMoto(dependen.map((x) => ({ k: x.k, nombre: x.nombre, lado: x.lado }))));
+  }
   const cot = await cotizar(aCotizar);
   // ¿Falta de verdad la moto? Solo si sin ella no se pudo resolver y no se preguntó ya.
-  const motoInsuficiente = !estado.moto || (estado.moto.estado === 'solo_marca' && !estado.moto.cc);
+  const motoInsuficiente = !estado.moto || (estado.moto.estado === 'solo_marca' && !estado.moto.cc && !estado.moto.modelo_texto);
   const faltaMoto = motoInsuficiente && cot.lineas.some((l) => ['requiere_aclaracion', 'no_encontrado'].includes(l.estado)
     || (l.en_provisional && l.evidencia?.compatibilidad === 'sin_moto' && conceptoPorClave(l.k)?.k !== 'codigo' && (l.opciones || []).length > 1));
   const yaPregunto = /para que moto|de que moto/.test(plano(estado.ultimo_nuestro?.texto || estado.ultima_respuesta?.texto || ''));
@@ -201,6 +215,11 @@ export async function atenderTurno(entrada) {
     if (yaPregunto) return derivar('Le paso tu mensaje al equipo para que te confirme.', 'moto sin identificar después de preguntar');
     salida.cotizacion = cot;
     return cerrar('aclarar', preguntaMoto(cot.lineas));
+  }
+  if (estado.moto?.estado === 'no_registrada' && !cot.lineas.some((l) => l.en_provisional || l.estado === 'agotado')) {
+    salida.cotizacion = cot;
+    estado.pendientes.push({ tipo: 'moto_no_registrada', moto: estado.moto.texto, en: ahora });
+    return cerrar('aclarar', `No tengo registrada la ${estado.moto.texto} en el sistema. ¿De qué marca es? Así te confirmo ${cot.lineas.length > 1 ? 'esas piezas' : minusc(cot.lineas[0]?.nombre || 'la pieza')}.`);
   }
   return supervisarYCerrar(cot, (c) => textoCotizacion(c, { sinCentavos: op.sinCentavos, moto: estado.moto, avisos: salida.avisos }), null);
 
@@ -295,3 +314,4 @@ export async function atenderTurno(entrada) {
 }
 
 export { preguntaAclaracion };
+const minusc = (s) => s.charAt(0).toLowerCase() + s.slice(1);

@@ -128,7 +128,8 @@ export const CONCEPTOS = [
   C('farol', 'farol', /\bfarol(?:es)?\b|\bfaro\b|\bluz delantera\b/, ['farol'], ['farol'], { posicion: true }),
   C('bombillo', 'bombillo', /\bbombillos?\b|\bfocos?\b/, ['bombillo'], ['bombillo'], { ambiguo: 'foco puede ser el bombillo o el farol' }),
   C('espejo', 'espejo', /\bespejos?\b|\bretrovisor(?:es)?\b/, ['espejo', 'espejos'], ['espejo'], { lados: true }),
-  C('pedal_freno', 'pedal de freno', /\bpedal(?:es)?(?: (?:del?|el))?(?: l[oa]s?)?(?: dos)? frenos?\b|\bpalanca (?:de |del )?freno (?:de )?(?:atras|trasero)\b|\bpedal (?:de )?(?:atras|trasero)\b/, ['pedal de freno', 'pedal freno', 'palanca de freno', 'pedal'], ['pedal', 'palanca freno'], { posicion: true }),
+  C('pedal_freno', 'pedal de freno', /\bpedal(?:es)?(?: (?:del?|el))?(?: l[oa]s?)?(?: dos)? frenos?\b|\bpalanca (?:de |del )?freno (?:de )?(?:atras|trasero)\b|\bpedal (?:de )?(?:atras|trasero)\b/, ['pedal de freno', 'pedal freno', 'palanca de freno', 'pedal trasero'], ['pedal freno', 'pedal', 'palanca freno'], { posicion: true }),
+  C('pedal_encendido', 'pedal de encendido', /\bpedal (?:de )?(?:encendido|arranque|cran)\b|\bcran\b/, ['pedal encendido', 'pedal de encendido', 'pedal arranque', 'pedal de arranque', 'cran'], ['pedal encendido', 'cran']),
   C('pedal_cambio', 'pedal de cambio', /\bpedal (?:de )?cambios?\b|\bpalanca (?:de )?cambios?\b/, ['pedal de cambio', 'pedal cambio', 'palanca de cambio'], ['pedal cambio', 'palanca cambio']),
   C('palanca_freno', 'palanca de freno', /\bpalanca (?:de |del )?freno\b/, ['palanca de freno'], ['palanca freno'], { ambiguo: 'distinguir pedal (trasero) y manesilla (delantera)' }),
   C('manesilla', 'manesilla', /\bm[ae]n[ei](?:c|s|ll)?ill?as?\b|\bmaniguetas?\b/, ['manesilla', 'manecilla'], ['manecilla', 'manesilla'], { lados: true }),
@@ -207,6 +208,8 @@ export function conceptoDeDescripcion(descripcion) {
 }
 
 // Palabras que el cliente dijo de forma dudosa (se anota «posible»).
+// Las de confianza baja se aclaran ANTES de dar precios.
+export const DUDOSAS_ACLARAR = new Set(['resbalon']);
 export const DUDOSAS = { piton: 'pistón', pitones: 'pistón', seyo: 'sello', seyos: 'sello', calibre: 'caliper', calibres: 'caliper', resbalon: 'deslizador de cadena' };
 
 export const conceptoPorClave = (k) => CONCEPTOS.find((c) => c.k === k) || null;

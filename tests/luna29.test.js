@@ -358,6 +358,25 @@ describe('F. Inventario, precios y fallas', () => {
     expect(evaluarCandidato({ k: 'pedal_freno', sin: [], con: [] }, { descripcion: 'MANESILLA DE FRENO DELANTERO' }, null).aceptado).toBe(false);
     expect(evaluarCandidato({ k: 'careta', sin: ['foco'], con: [] }, { descripcion: 'CARETA CON FOCO COMPLETA' }, null).aceptado).toBe(false);
   });
+  it('real 18/12: «GOMITA PEDAL FRENO» y «PEDAL ENCENDIDO» no son el pedal de freno', async () => {
+    const r = await turno('La palanca de freno de atras de la platina 100');
+    const l = r.cotizacion.lineas[0];
+    expect(l.codigo).toBe('PD-PT');
+    const desc = r.busquedas[0].descartados.map((d) => d.codigo);
+    expect(desc).toEqual(expect.arrayContaining(['GOM-PED', 'PED-ENC']));
+  });
+  it('real 18/12: «resbalón» se aclara antes de dar precios (y sin modelo no se verifica compatibilidad)', async () => {
+    const r = await turno('Tienen el resbalon de la tauro 200');
+    expect(r.texto).not.toMatch(/RD\$/);
+    expect(r.texto).toMatch(/resbal/);
+    const { evaluarCandidato: ev } = await import('../supabase/functions/_shared/luna29/buscador.mjs');
+    expect(ev({ k: 'deslizador', sin: [], con: [] }, { descripcion: 'DESLIZADOR CADENITA NAVI 110 DIO 110' }, { marca: 'TAURO', cc: '200', texto: 'Tauro 200' }).compat).toBe('no_verificada');
+  });
+  it('real 18/12: cilindraje abreviado («PLAT 125») no es de una Platina 100', async () => {
+    const r = await turno('la junta de la platina 100');
+    const ops = (r.cotizacion.lineas[0].opciones || []).map((o) => o.codigo);
+    expect(ops).not.toContain('JC-PL125');
+  });
   it('Regla 16 (sin centavos) se respeta cuando está activa y el supervisor la acepta', async () => {
     const r = await atenderTurno({ mensaje: 'la careta de la loncin pruss 200', fuente: fuente(), metadatos, empresa: EMPRESA_A, ahora: AHORA, opciones: { sinCentavos: true } });
     expect(r.texto).toContain('RD$658');
@@ -437,6 +456,18 @@ describe('H. Aislamiento y costo', () => {
   it('cada turno mide sus fases', async () => {
     const r = await turno('la careta de la loncin pruss 200');
     for (const k of ['interpretacion_ms', 'normalizacion_ms', 'busqueda_ms', 'validacion_ms', 'respuesta_ms', 'supervision_ms', 'total_ms', 'consultas']) expect(r.rendimiento[k], k).toBeTypeOf('number');
+  });
+  it('modalidad 3 apagada: sin la variable, sin configuración o con modo simulación no atiende', async () => {
+    const { luna29Habilitado, turnoAgente } = await import('../supabase/functions/_shared/luna29/agente.mjs');
+    const db = (modo, error = null) => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: modo ? { modo } : null, error }) }) }) }) });
+    expect((await luna29Habilitado({ env: {}, db: db('real'), tenant: EMPRESA_A })).activo).toBe(false);
+    expect((await luna29Habilitado({ env: { LUNA_29_REAL: 'si' }, db: db(null, { message: 'no existe' }), tenant: EMPRESA_A })).activo).toBe(false);
+    expect((await luna29Habilitado({ env: { LUNA_29_REAL: 'si' }, db: db('simulacion'), tenant: EMPRESA_A })).activo).toBe(false);
+    expect(await turnoAgente({ env: {}, db: db('real'), tenant: EMPRESA_A, mensaje: 'hola' })).toBeNull();
+  });
+  it('el agente publicado no importa el motor 2.9 (comportamiento comercial sin cambios)', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['supabase/functions/hermes-sugerir/index.ts', 'supabase/functions/crm-agente/index.ts']) expect(readFileSync(f, 'utf8')).not.toMatch(/luna29/);
   });
   it('ninguna prueba hizo llamadas de red', () => expect(llamadasRed).toBe(0));
 });

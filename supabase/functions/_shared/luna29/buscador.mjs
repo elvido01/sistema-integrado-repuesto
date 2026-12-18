@@ -32,6 +32,10 @@ const LADO = { derecho: /\b(?:derech\w*|der|rh)\b/, izquierdo: /\b(?:izquierd\w*
 const AMBOS_LADOS = /\bl r\b|\br l\b|\bizq der\b|\bder izq\b|\bpar\b/;
 const AMBAS_POS = /\bdel tras\b|\bdelantero trasero\b/;
 
+// Lo que empieza así es un accesorio DE la pieza («GOMITA PEDAL FRENO» no es el pedal).
+const PIEZAS_MENORES = new Set(['gomita', 'goma', 'tornillo', 'resorte', 'buje', 'bocina', 'arandela', 'tuerca', 'eje', 'pasador', 'soporte', 'base',
+  'cable', 'abrazadera', 'perno', 'esparrago', 'balinera', 'rodamiento', 'retenedor', 'empaque', 'tapon', 'gancho', 'clip', 'grapa', 'hule',
+  'cauchito', 'bushing', 'regulador', 'flota', 'piñon', 'pinon', 'guia', 'ajustador', 'muelle', 'rotula', 'terminal', 'conector', 'socket', 'protector', 'cover', 'tapa']);
 const claveModelo = (s) => plano(s).replace(/ /g, '');
 const numero = (x) => (x === null || x === undefined || String(x).trim() === '' ? NaN : Number(x));
 
@@ -65,8 +69,10 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
       if (c.variantes?.[dc.k]) dudas.push(c.variantes[dc.k]);
       else motivos.push(`es otra pieza (${dc.k.replace('_', ' ')})`);
     } else if (!dc.k) {
-      const t = [...c.buscar, ...c.nucleo].map((w) => plano(w));
-      if (!t.some((w) => desc.includes(' ' + w))) motivos.push('la descripción no nombra la pieza');
+      const t = [...c.buscar, ...c.nucleo].map((w) => plano(w)).filter(Boolean);
+      const primeras = ' ' + plano(fila.descripcion).split(' ').slice(0, 2).join(' ') + ' ';
+      if (PIEZAS_MENORES.has(singular(dc.cabeza || ''))) motivos.push(`es ${dc.cabeza} de la pieza, no la pieza`);
+      else if (!t.some((w) => primeras.includes(' ' + w))) motivos.push(`parece otra pieza (${dc.cabeza || 'sin nombre'})`);
       else dudas.push('nombre poco común: confirmar que es la pieza');
     }
     if (dc.conjunto && !item.juego) dudas.push('es un kit o juego');
@@ -110,7 +116,13 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
 
   // 4. ¿Es de su moto? Lo dice la lista de modelos del producto (como el filtro de Ventas).
   let compat = 'sin_moto';
-  if (moto?.modelo) {
+  if (moto && !moto.modelo && !moto.modelo_texto && moto.marca) {
+    compat = moto.cc && new RegExp(`(^|[^0-9])${moto.cc}([^0-9]|$)`).test(desc) ? 'por_descripcion' : 'no_verificada';
+    if (compat === 'no_verificada') dudas.push('compatibilidad no verificada con ' + moto.texto);
+  } else if (!moto?.modelo && moto?.modelo_texto) {
+    compat = desc.replace(/ /g, '').includes(moto.modelo_texto) ? 'por_descripcion' : 'no_verificada';
+    if (compat === 'no_verificada') dudas.push('compatibilidad no verificada con ' + moto.texto);
+  } else if (moto?.modelo) {
     const suyos = String(fila.modelo_nombre || '').split(/[,·]/).map((x) => claveModelo(x)).filter(Boolean);
     const mio = claveModelo(moto.modelo);
     if (suyos.includes(mio)) compat = 'verificada';
@@ -120,7 +132,9 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
     if (moto.cc) {
       const base = plano(moto.modelo).replace(/\s*\d+.*$/, '').replace(/ /g, '');
       if (base.length >= 2) {
-        const re = new RegExp(`\\b${base} ?(\\d{2,4})((?: \\d{2,4})*)`, 'g');
+        // También abreviado: «PLAT 125», «PLATIN 100».
+        const raiz = base.length > 4 ? base.slice(0, 4) + '[a-z]*' : base;
+        const re = new RegExp(`\\b${raiz} ?(\\d{2,4})((?: \\d{2,4})*)`, 'g');
         const nums = [...desc.matchAll(re)].flatMap((m) => [m[1], ...(m[2] || '').trim().split(' ')]).filter(Boolean);
         if (nums.length && !nums.includes(String(moto.cc))) motivos.push(`cilindraje distinto (${nums.join('/')})`);
       }
@@ -159,6 +173,7 @@ export async function buscarItem(item, ctx) {
   const c = conceptoPorClave(item.k);
   const moto = ctx.moto;
   const niveles = [];
+  if (item.aclarar_termino) return { estado: 'requiere_aclaracion', resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: `«${item.texto}» no está confirmado en el catálogo: se aclara antes de dar precios` }], consultas: 0 };
   if (item.vago) return { estado: 'requiere_aclaracion', resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: 'pedido vago: se pregunta qué piezas' }], consultas: 0 };
   const descartados = [];
   const vistos = new Map(); // id → evaluación (no se evalúa dos veces)
@@ -221,8 +236,10 @@ export async function buscarItem(item, ctx) {
   if (!soloCodigo && !hayConStock() && (modelo || marcaMoto)) sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
   // Nivel 2b: sin la marca (la marca del filtro es la del REPUESTO, no la de la moto).
   if (!soloCodigo && !hayConStock() && marcaMoto && modelo) sumar(await consultar('2b', { termino, marca: null, modelo }));
+  // Moto nombrada pero no registrada: la descripción con su nombre (nunca sin moto).
+  if (!soloCodigo && moto?.estado === 'no_registrada' && moto.modelo_texto) sumar(await consultar(5, { termino: termino + ' ' + moto.modelo_texto, marca: null, modelo: null }));
   // Sin moto conocida: solo la descripción (para piezas que no dependen de la moto).
-  if (!soloCodigo && !moto?.modelo && !marcaMoto && !aceptados.length) sumar(await consultar(2, { termino, marca: null, modelo: null }));
+  else if (!soloCodigo && !moto?.modelo && !marcaMoto && !aceptados.length) sumar(await consultar(2, { termino, marca: null, modelo: null }));
   // Nivel 3: otros nombres confirmados de la misma pieza.
   for (const alt of soloCodigo ? [] : c.buscar.slice(1)) {
     if (hayConStock()) break;

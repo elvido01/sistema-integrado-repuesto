@@ -104,12 +104,17 @@ export function textoCotizacion(cot, { sinCentavos = true, moto = null, avisos =
       const fem = normales.every((l) => esFemenino(l.k));
       partes.push(`${capital(lista(nombres))} ${plural ? 'aparecen' : 'aparece'} agotad${fem ? 'a' : 'o'}${plural ? 's' : ''}.`);
     }
-    for (const v of variante) partes.push(`De ${minus(v.nombre)} solo está registrado el direccional completo, y aparece agotado.`);
+    for (const v of variante) partes.push(`${esFemenino(v.k) ? 'De la' : 'Del'} ${minus(v.nombre)} solo está registrado el direccional completo, y aparece agotado.`);
   }
   const supl = de('disponible_suplidor');
   if (supl.length) partes.push(`${capital(lista(nombresAgrupados(supl)))}: aquí está agotado, pero hay un suplidor con disponibilidad confirmada; una persona del equipo te confirma.`);
   const noEnc = de('no_encontrado');
-  if (noEnc.length) { const n = nombresAgrupados(noEnc); partes.push(`${capital(lista(n))}: no ${n.length > 1 || /^(?:los|las) /.test(n[0]) ? 'los' : esFemenino(noEnc[0].k) ? 'la' : 'lo'} encontré en el sistema.`); }
+  if (noEnc.length) {
+    const n = nombresAgrupados(noEnc);
+    const plural = n.length > 1 || /^(?:los|las) /.test(n[0]) || /s$/.test(noEnc[0].nombre.split(' ')[0]);
+    const fem = noEnc.every((l) => esFemenino(l.k));
+    partes.push(`${capital(lista(n))}: no ${plural ? (fem ? 'las' : 'los') : fem ? 'la' : 'lo'} encontré en el sistema.`);
+  }
   const sinPrecio = de('sin_precio_valido');
   if (sinPrecio.length) partes.push(`${capital(lista(nombresAgrupados(sinPrecio)))}: está registrado pero sin precio; te lo confirma una persona del equipo.`);
   const alt = de('posible_alternativa');

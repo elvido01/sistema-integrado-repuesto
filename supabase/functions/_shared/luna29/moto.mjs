@@ -110,7 +110,19 @@ export function detectarMoto(texto, meta, dic = []) {
     }
   }
   const anio = (ws.find((w) => /^(?:19[89]\d|20[0-3]\d)$/.test(w))) || null;
-  if (!marca && !modelo) return null;
+  if (!marca && !modelo) {
+    // Moto nombrada pero no registrada en la empresa («x1000 250», «ronco 200»): se usa su
+    // nombre para buscar por descripción; no se le vuelve a preguntar lo que ya dijo.
+    const mixto = ws.findIndex((w) => /^[a-z]{1,3}\d{1,4}$/.test(w) && !PIEZAS.has(w));
+    const palabraCc = ws.findIndex((w, i) => /^[a-z]{4,}$/.test(w) && !PALABRAS_COMUNES.has(w) && !PIEZAS.has(w) && !GENERICAS.has(w)
+      && /^\d{2,4}$/.test(ws[i + 1] || '') && Number(ws[i + 1]) >= 50 && Number(ws[i + 1]) <= 1300);
+    const i = mixto >= 0 ? mixto : palabraCc;
+    if (i < 0) return null;
+    const vecinos = [ws[i - 1], ws[i + 1], ws[i - 2], ws[i + 2]];
+    const ccNr = mixto >= 0 ? (vecinos.find((w) => /^\d{2,4}$/.test(w || '') && Number(w) >= 50 && Number(w) <= 1300) || null) : ws[i + 1];
+    return { marca: null, modelo: null, modelo_filtro: null, modelo_texto: ws[i], cc: ccNr, anio, confianza: 0.5, estado: 'no_registrada', otros: [],
+      evidencias: [{ dato: 'modelo', de: ws[i], a: null, por: 'no registrado en la empresa' }], texto: nombreMoto(ws[i], ccNr) };
+  }
   // Marca sola (sin modelo): sirve de contexto, pero no dice cuál moto es.
   const estado = !modelo ? 'solo_marca' : otros.length ? 'ambigua' : conf >= 0.85 ? 'confirmada' : 'probable';
   return {

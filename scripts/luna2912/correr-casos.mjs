@@ -13,8 +13,11 @@ export async function correrCaso(caso, { fuente, metadatos, empresa, opciones = 
 }
 
 /** Verifica lo esperado. Devuelve la lista de fallas (vacía = PASS). */
-export function verificarCaso(caso, r) {
-  const e = caso.espera, f = [];
+export function verificarCaso(caso, r, { real = false } = {}) {
+  // En el inventario REAL no se exigen códigos, estados ni importes del catálogo ficticio
+  // (quedan como NO VERIFICABLE); sí todo lo demás y las invariantes comerciales.
+  const e = real ? { ...caso.espera, estados: undefined, codigos: undefined, provisional: undefined, confirmado: undefined, menciona: undefined, excluyeCodigos: undefined } : caso.espera;
+  const f = [];
   const lineas = r.cotizacion?.lineas || [];
   const porNombre = (n) => lineas.find((l) => l.nombre === n);
   const texto = r.texto || '';

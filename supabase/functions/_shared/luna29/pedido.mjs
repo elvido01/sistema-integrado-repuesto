@@ -11,7 +11,7 @@
 // precio de todo junto».
 
 import { plano, simple } from './texto.mjs';
-import { CONCEPTOS, conceptoPorClave, DUDOSAS } from './diccionario.mjs';
+import { CONCEPTOS, conceptoPorClave, DUDOSAS, DUDOSAS_ACLARAR } from './diccionario.mjs';
 
 const COLORES = [
   ['blanco', /\bblanc[oa]s?\b/], ['negro', /\bnegr[oa]s?\b/], ['rojo', /\broj[oa]s?\b/], ['azul', /\bazul(?:es)?\b/],
@@ -149,7 +149,7 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     // «las piezas del cloche», «lo del freno»: pedido vago → se aclara, no se adivina.
     const vago = /(?:^|\s)(?:piezas|cosas|partes|lo|todo) (?:de|del|de la|de los)$/.test(antes.trim());
     const dudosa = Object.keys(DUDOSAS).find((w) => new RegExp('\\b' + w + '\\b').test(h.txt));
-    const item = { k: h.k, texto: h.txt, cantidad, par, vago, posible: dudosa ? `${dudosa} → posible ${DUDOSAS[dudosa]}` : null, complemento: '', terminos_extra: [], sin: [], con: [],
+    const item = { k: h.k, texto: h.txt, cantidad, par, vago, aclarar_termino: !!dudosa && DUDOSAS_ACLARAR.has(dudosa), posible: dudosa ? `${dudosa} → posible ${DUDOSAS[dudosa]}` : null, complemento: '', terminos_extra: [], sin: [], con: [],
       color: null, posicion: null, lado: null, medida: null, version: null, plural: /s\b/.test(h.txt), ini: h.ini, fin: h.fin };
     items.push(item);
     ultimo = item;

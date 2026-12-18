@@ -39,7 +39,7 @@ export function aplicarTurno(anterior, analisis, ahora) {
   const cambios = [];
 
   // Moto: misma (se completa) u otra (cambio de contexto).
-  if (analisis.moto && analisis.moto.estado !== 'solo_marca') {
+  if (analisis.moto && analisis.moto.estado !== 'solo_marca' && !(analisis.moto.estado === 'no_registrada' && e.moto?.modelo)) {
     if (e.moto && esOtraMoto(analisis.moto, e.moto)) {
       e.motos.push({ ...e.moto, hasta: ahora });
       cambios.push({ tipo: 'cambio_moto', de: e.moto.texto, a: analisis.moto.texto });
