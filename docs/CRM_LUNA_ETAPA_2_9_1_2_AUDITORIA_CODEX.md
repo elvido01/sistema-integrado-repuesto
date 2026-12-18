@@ -476,7 +476,19 @@ Versiones de las funciones (ninguna desplegada en esta etapa): zernio-webhook v2
 
 ## 26. Commits realizados
 
-<!-- COMMITS -->
+Base: `768955a28` (último commit antes de esta etapa). Commits de Codex de referencia: `308e42485` y `368524102`.
+
+| Commit | Descripción |
+|---|---|
+| `ad1872782e1a5cc4f6a4a25430cf10265891c617` | Luna 2.9.1/2.9.2: motor comercial compartido (comprensión, memoria, diccionario dominicano, buscador universal por pieza y cotización parcial con supervisor) |
+| `3903abc59ce746551512c259bfea4a05a5914363` | Luna 2.9: migración preparada (NO aplicada) de diccionario por empresa, aprendizaje con aprobación humana y estado comercial con versión |
+| `4b2c2b02264d9057354fa94edb39fa2a924ccff2` | Luna 2.9: laboratorio privado con el mismo motor (3 modalidades, «Ver cómo buscó Luna», correcciones que solo proponen) + correcciones halladas con el inventario real |
+| `48405e1815d1844089416214f4c7800d3499116f` | Luna 2.9: horario/envío/ubicación con las respuestas publicadas y la información de la empresa; lo comercial vago pide la pieza en vez de derivar |
+| `d70cbd544a351dc37be8390d98624c8a3c60700f` | Luna 2.9: auditoría rápida para Codex, caso Loncin reproducible, comparación A/B, examen de 200 y fuente de solo lectura (con evidencias) |
+| `47e9f67021901810322da876d69db8d6087407aa` | Luna 2.9.1/2.9.2: informe de aceptación para la auditoría de Codex |
+| (siguiente) | Este cuadro de commits en el informe |
+
+Ninguno despliega nada: no tocan `dist/` ni Edge Functions y no aplican SQL.
 
 ## 27. Recomendación final
 
