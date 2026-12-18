@@ -1,0 +1,231 @@
+// Luna 2.9.2 — descomponer un pedido en piezas independientes.
+//
+// «El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la
+// mica derecha de atrás los dos espejos y el pedal de los frenos de atrás» →
+// 6 artículos, cada uno con sus dimensiones (pieza, cantidad, color, lado,
+// posición, medida, versión, complemento, «sin…», «con…»). Determinista: no
+// gasta una llamada de IA por pieza. Lo que no entiende lo marca como dudoso.
+//
+// También lee las MODIFICACIONES de un pedido anterior: «quítame las franjas»,
+// «la quiero negra», «la derecha solamente», «agrégame el millero», «dame el
+// precio de todo junto».
+
+import { plano, simple } from './texto.mjs';
+import { CONCEPTOS, conceptoPorClave, DUDOSAS } from './diccionario.mjs';
+
+const COLORES = [
+  ['blanco', /\bblanc[oa]s?\b/], ['negro', /\bnegr[oa]s?\b/], ['rojo', /\broj[oa]s?\b/], ['azul', /\bazul(?:es)?\b/],
+  ['gris', /\bgris(?:es)?\b/], ['dorado', /\bdorad[oa]s?\b/], ['plateado', /\bplatead[oa]s?\b|\bplata\b/],
+  ['amarillo', /\bamarill[oa]s?\b/], ['verde', /\bverdes?\b/], ['naranja', /\bnaranjas?\b|\banaranjad[oa]s?\b/],
+  ['cromado', /\bcromad[oa]s?\b/], ['morado', /\bmorad[oa]s?\b/], ['transparente', /\btransparentes?\b|\bclear\b/],
+  ['ahumado', /\bahumad[oa]s?\b/],
+];
+const POS_DEL = /\b(?:delanter[oa]s?|alante|adelante|de delante|del frente)\b/;
+const POS_TRA = /\b(?:traser[oa]s?|de atras|atras|de detras)\b/;
+const LADO_D = /\b(?:derech[oa]s?|de la derecha)\b/;
+const LADO_I = /\b(?:izquierd[oa]s?|de la izquierda)\b/;
+const MEDIDA = /\b(?:std|estandar|standard)\b|\b0 ?(25|50|75)\b|\b(?:a|en) (25|50|75)\b/;
+const NUMEROS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, par: 2 };
+const FEMENINO = new Set(['careta', 'mica', 'junta', 'anilla', 'valvula', 'tapa', 'cadena', 'cadenita', 'volanta', 'aleta',
+  'bateria', 'culata', 'manesilla', 'bomba', 'manguera', 'goma', 'parrilla', 'banda', 'bujia', 'bobina', 'colita', 'biela',
+  'abrazadera', 'defensa', 'botella', 'franja', 'palanca_freno', 'base']);
+// Palabras-material que, pegadas a otra pieza, la describen («tanque plástico»).
+const ADJETIVALES = new Set(['plastico', 'cover']);
+// Piezas que suelen llevar el lugar pegado («aleta tanque», «sello válvula», «cable millero»).
+const COMPLEMENTABLES = new Set(['aleta', 'mica', 'tapa', 'cover', 'base', 'bombillo', 'sello', 'junta', 'cable', 'protector', 'tensor', 'switch', 'kit', 'bomba', 'manguera', 'filtro', 'embrague']);
+const NO_COMPLEMENTO = new Set(['la', 'el', 'los', 'las', 'un', 'una', 'mi', 'su', 'moto', 'motor', 'atras', 'alante', 'adelante', 'delante', 'derecha', 'izquierda', 'derecho', 'izquierdo', 'que', 'esa', 'ese', 'esta', 'este']);
+const HEADER = /\b(?:la )?parte de (atras|alante|adelante|delante)\b/g;
+
+export const esFemenino = (k) => FEMENINO.has(k);
+function concordar(adj, k) {
+  if (!FEMENINO.has(k)) return adj;
+  return adj.replace(/o$/, 'a');
+}
+
+/** Todas las apariciones de piezas, sin solaparse (gana la más larga). */
+function apariciones(t) {
+  const hits = [];
+  for (const c of CONCEPTOS) {
+    const re = new RegExp(c.patron.source, 'g');
+    for (const m of t.matchAll(re)) hits.push({ k: c.k, ini: m.index, fin: m.index + m[0].length, txt: m[0] });
+  }
+  hits.sort((a, b) => a.ini - b.ini || (b.fin - b.ini) - (a.fin - a.ini));
+  const out = [];
+  for (const h of hits) {
+    const choca = out.find((o) => h.ini < o.fin && h.fin > o.ini);
+    if (!choca) { out.push(h); continue; }
+    if ((h.fin - h.ini) > (choca.fin - choca.ini)) out.splice(out.indexOf(choca), 1, h);
+  }
+  return out.sort((a, b) => a.ini - b.ini);
+}
+
+/**
+ * Lee un mensaje. Devuelve { items, operaciones, traza }.
+ * Los items aún no tienen moto: el estado se la pone (moto actual).
+ */
+export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() } = {}) {
+  // Las comas y los puntos separan piezas: se conservan como « , » para leer los huecos.
+  const t = ' ' + simple(textoNormalizado).replace(/[,.;:]+/g, ' , ').replace(/[^a-z0-9, ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  const operaciones = [];
+  const traza = [];
+  const hits = apariciones(t);
+
+  // Encabezados de sección («la parte de atrás»): posición por defecto de lo que sigue.
+  const headers = [...t.matchAll(HEADER)].map((m) => ({ ini: m.index, fin: m.index + m[0].length,
+    pos: /atras/.test(m[1]) ? 'trasero' : 'delantero' }));
+
+  // Operaciones sobre la lista anterior.
+  const quitar = /\b(?:quitame|quita|quitale|quitenme|elimina|eliminame|borra|borrame|saca|sacame|ya no (?:quiero|necesito|me hace falta))\s+(?:(?:el|la|los|las|lo)\s+)?/g;
+  const quitados = new Set();
+  for (const m of t.matchAll(quitar)) {
+    const h = hits.find((x) => x.ini >= m.index + m[0].length - 1 && x.ini <= m.index + m[0].length + 1);
+    if (h) { operaciones.push({ tipo: 'quitar', k: h.k }); quitados.add(h); }
+  }
+  const soloM = t.match(/\b(?:dejame|deja|ponme|quiero|dame)?\s*(?:solo|solamente|nada mas)\s+(?:(?:el|la|los|las)\s+)?/);
+  if (soloM) {
+    const resto = t.slice(soloM.index + soloM[0].length);
+    if (/^(?:las|los)? ?otr[ao]s/.test(resto)) operaciones.push({ tipo: 'conservar_otros' });
+    else if (/^(?:la |el )?derech/.test(resto)) operaciones.push({ tipo: 'solo_lado', lado: 'derecho' });
+    else if (/^(?:la |el )?izquierd/.test(resto)) operaciones.push({ tipo: 'solo_lado', lado: 'izquierdo' });
+    else {
+      const ks = hits.filter((h) => h.ini >= soloM.index).map((h) => h.k);
+      if (ks.length) operaciones.push({ tipo: 'solo', ks });
+    }
+  }
+  if (/\b(?:la|el) (?:derecha|derecho) (?:solamente|solo|nada mas)\b/.test(t)) operaciones.push({ tipo: 'solo_lado', lado: 'derecho' });
+  if (/\b(?:la|el) (?:izquierda|izquierdo) (?:solamente|solo|nada mas)\b/.test(t)) operaciones.push({ tipo: 'solo_lado', lado: 'izquierdo' });
+  if (/\b(?:precio de todo|todo junto|el total|cuanto (?:es|seria|sale|saldria|me sale) todo|de todo eso|todo eso)\b/.test(t)) operaciones.push({ tipo: 'total' });
+  if (/\btodo el juego\b|\bel juego completo\b/.test(t)) operaciones.push({ tipo: 'juego' });
+  const colorSuelto = t.match(/\b(?:la|lo|los|las) quiero (?:en )?(\w+)\b|\b(?:que sea|mejor) (?:en )?(\w+)\b/);
+  if (colorSuelto && !hits.length) {
+    const w = colorSuelto[1] || colorSuelto[2];
+    const col = COLORES.find(([, re]) => re.test(' ' + w + ' '));
+    if (col) operaciones.push({ tipo: 'color', color: col[0] });
+  }
+
+  // Cada aparición: ¿pieza nueva, complemento de la anterior o modificador?
+  const items = [];
+  let ultimo = null;
+  let finAnterior = 0;
+  let ultimoFueComplemento = false;
+  for (let i = 0; i < hits.length; i++) {
+    const h = hits[i];
+    if (quitados.has(h)) { finAnterior = h.fin; continue; }
+    const hueco = t.slice(finAnterior, h.ini).trim();
+    const previo = ultimo && conceptoPorClave(ultimo.k);
+    // «sin el foco», «con todo y base»: modificador de la pieza anterior.
+    const sinM = /(?:^|\s)sin(?: (?:el|la|los|las|su))?$/.test(hueco);
+    const conM = /(?:^|\s)con (?:todo y|su|sus)(?: (?:el|la|los|las))?$/.test(hueco)
+      || (/(?:^|\s)con(?: (?:el|la|los|las))?$/.test(hueco) && ['base', 'bombillo', 'farol', 'tapa', 'cable'].includes(h.k));
+    if (ultimo && (sinM || conM)) {
+      (sinM ? ultimo.sin : ultimo.con).push(h.txt.replace(/s$/, ''));
+      traza.push({ paso: 'modificador', pieza: ultimo.k, [sinM ? 'sin' : 'con']: h.txt });
+      finAnterior = h.fin;
+      ultimoFueComplemento = true;
+      continue;
+    }
+    // «junta DE culata», «protector de farol», «sello válvula», «tanque plástico».
+    const deConecta = /^(?:de|del|de la|de los|de las|para|para el|para la|pa)$/.test(hueco);
+    const pegado = hueco === '' && !ultimoFueComplemento && (COMPLEMENTABLES.has(ultimo?.k) || ADJETIVALES.has(h.k));
+    if (ultimo && ((previo?.generico && deConecta) || (deConecta && COMPLEMENTABLES.has(ultimo.k)) || pegado)) {
+      ultimo.complemento = [ultimo.complemento, h.txt].filter(Boolean).join(' ');
+      ultimo.terminos_extra.push(...conceptoPorClave(h.k).buscar.slice(0, 1));
+      traza.push({ paso: 'complemento', pieza: ultimo.k, de: h.txt });
+      finAnterior = h.fin;
+      ultimoFueComplemento = true;
+      continue;
+    }
+    ultimoFueComplemento = false;
+    // Pieza nueva. Cantidad y artículo justo antes.
+    const antes = t.slice(Math.max(finAnterior, h.ini - 24), h.ini);
+    const cant = antes.match(/(?:^|\s)(?:(los|las|ambos|ambas|un|una|el|la)\s+)?(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|par de|ambos|ambas)\s*(?:de\s+)?$/);
+    let cantidad = 1, par = false;
+    if (cant) {
+      const w = cant[2].replace(/ de$/, '');
+      if (['ambos', 'ambas', 'par'].includes(w)) par = true;
+      cantidad = /^\d+$/.test(w) ? Number(w) : (NUMEROS[w] || 1);
+      if (cantidad === 2 && (['los', 'las', 'ambos', 'ambas'].includes(cant[1]) || par)) par = true;
+    }
+    // «las piezas del cloche», «lo del freno»: pedido vago → se aclara, no se adivina.
+    const vago = /(?:^|\s)(?:piezas|cosas|partes|lo|todo) (?:de|del|de la|de los)$/.test(antes.trim());
+    const dudosa = Object.keys(DUDOSAS).find((w) => new RegExp('\\b' + w + '\\b').test(h.txt));
+    const item = { k: h.k, texto: h.txt, cantidad, par, vago, posible: dudosa ? `${dudosa} → posible ${DUDOSAS[dudosa]}` : null, complemento: '', terminos_extra: [], sin: [], con: [],
+      color: null, posicion: null, lado: null, medida: null, version: null, plural: /s\b/.test(h.txt), ini: h.ini, fin: h.fin };
+    items.push(item);
+    ultimo = item;
+    finAnterior = h.fin;
+  }
+
+  // Atributos: lo que sigue a cada pieza hasta la siguiente (sin los encabezados).
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const sig = items[i + 1];
+    let finSeg = sig ? sig.ini : t.length;
+    // La cantidad de la siguiente («los dos espejos») no es de esta.
+    if (sig) {
+      const prev = t.slice(it.fin, sig.ini);
+      const corte = prev.search(/(?:\s(?:los|las|ambos|ambas|un|una|el|la|y)\s+)?(?:\s(?:\d+|dos|tres|cuatro|par de|ambos|ambas))?\s*(?:de\s+)?$/);
+      if (corte >= 0) finSeg = it.fin + corte;
+    }
+    let seg = t.slice(it.fin, finSeg);
+    let enHeader = null;
+    for (const hd of headers) {
+      if (hd.ini >= it.fin && hd.fin <= finSeg) seg = seg.replace(t.slice(hd.ini, hd.fin), ' ');
+      if (hd.fin <= it.ini) enHeader = hd;
+    }
+    const s = ' ' + it.texto + ' ' + seg + ' ';
+    const c = conceptoPorClave(it.k);
+    if (POS_DEL.test(s)) it.posicion = 'delantero';
+    else if (POS_TRA.test(s)) it.posicion = 'trasero';
+    else if (enHeader && c.posicion) { it.posicion = enHeader.pos; traza.push({ paso: 'posicion_por_seccion', pieza: it.k, posicion: enHeader.pos }); }
+    if (LADO_D.test(s)) it.lado = 'derecho';
+    else if (LADO_I.test(s)) it.lado = 'izquierdo';
+    const col = COLORES.find(([, re]) => re.test(s));
+    if (col) it.color = col[0];
+    const md = s.match(MEDIDA);
+    if (md) it.medida = md[1] || md[2] ? '0.' + (md[1] || md[2]) : 'STD';
+    const anio = s.match(/\b(19[89]\d|20[0-3]\d)\b/);
+    if (anio) it.version = anio[1];
+  }
+
+  for (const it of items) {
+    if (it.complemento || !COMPLEMENTABLES.has(it.k) || !conceptoPorClave(it.k).generico) continue;
+    const m = t.slice(it.fin).match(/^ (?:de|del|de la|de los|pa|para) ([a-z0-9]+)/);
+    const w = m?.[1];
+    const esColor = w && COLORES.some(([, re]) => re.test(' ' + w + ' '));
+    if (w && w.length >= 3 && !NO_COMPLEMENTO.has(w) && !palabrasMoto.has(w) && !esColor && !/^\d+$/.test(w)) {
+      it.complemento = w; it.terminos_extra.push(w);
+      traza.push({ paso: 'complemento_palabra', pieza: it.k, de: w });
+    }
+  }
+  // «Los dos espejos» → derecho e izquierdo (solo si la pieza va por lado).
+  const finales = [];
+  for (const it of items) {
+    const c = conceptoPorClave(it.k);
+    if (c.lados && it.par && !it.lado) {
+      for (const lado of ['derecho', 'izquierdo']) finales.push({ ...it, lado, cantidad: 1, par: false, de_par: true });
+      traza.push({ paso: 'par_por_lado', pieza: it.k });
+    } else finales.push(it);
+  }
+  if (operaciones.some((o) => o.tipo === 'juego') && finales.length) finales[finales.length - 1].juego = true;
+  return {
+    items: finales.map((it) => ({ ...it, nombre: it.vago ? `Piezas del ${conceptoPorClave(it.k).nombre}` : nombreItem(it), ambiguo: conceptoPorClave(it.k).ambiguo || null })),
+    operaciones, traza,
+  };
+}
+
+/** «Guardalodo delantero blanco», «Mica trasera derecha», «Careta sin foco». */
+export function nombreItem(it) {
+  const c = conceptoPorClave(it.k);
+  const partes = [c.nombre.charAt(0).toUpperCase() + c.nombre.slice(1)];
+  if (it.complemento && !c.nombre.includes(it.complemento)) {
+    partes.push(/^(?:de|del|para)\b/.test(it.complemento) ? it.complemento : 'de ' + it.complemento);
+  }
+  if (it.posicion) partes.push(concordar(it.posicion, it.k));
+  if (it.lado) partes.push(concordar(it.lado, it.k));
+  if (it.color) partes.push(concordar(it.color, it.k));
+  if (it.medida) partes.push(it.medida);
+  if (it.sin.length) partes.push('sin ' + it.sin.join(' ni '));
+  if (it.con.length) partes.push('con ' + it.con.join(' y '));
+  return partes.join(' ').replace(/\s+/g, ' ');
+}

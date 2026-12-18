@@ -1,0 +1,338 @@
+// Luna 2.9.2 — buscador comercial universal (por pieza, progresivo).
+//
+// Usa la MISMA función que Ventas (get_productos_paginados) a través de una
+// «fuente» inyectada, así el laboratorio y el agente buscan igual:
+//   fuente.buscar({ termino, marca, modelo, incluirCero, limite }) → filas de Ventas
+//   fuente.presentaciones?(ids) → Map(id → [{ tipo, cantidad, precio1, afecta_ft }])
+//   fuente.equivalentes?(productoId) → filas de sugerir_equivalentes_disponibles
+//   fuente.suplidor?(productos) → Map(codigo → { confirmado, actualizado_at })
+//
+// Niveles (se detiene en cuanto hay una pieza correcta con existencia):
+//   1 código/referencia exacta · 2 descripción + modelo (+ marca de la moto) ·
+//   2b sin la marca (repuestos de otra marca que sí son de esa moto) ·
+//   3 alias confirmados · 4 palabra parcial · 5 modelo en la descripción ·
+//   6 equivalentes del grupo · 7 registrado sin existencia · 8 suplidor con
+//   respaldo · 9 aclaración o persona.
+// Ampliar la búsqueda NUNCA vuelve compatible una pieza: cada candidato se
+// evalúa contra la moto, la posición, el lado, el color y el «sin/con».
+
+import { plano, singular, aCentavos } from './texto.mjs';
+import { conceptoPorClave, conceptoDeDescripcion } from './diccionario.mjs';
+
+export const PRESUPUESTO = { porItem: 7, porTurno: 40, limite: 50, paralelo: 3 };
+
+const COLORES_DESC = [
+  ['blanco', /\bblanc[oa]s?\b/], ['negro', /\bnegr[oa]s?\b|\bng\b/], ['rojo', /\broj[oa]s?\b/], ['azul', /\bazul\b/],
+  ['gris', /\bgris\b/], ['dorado', /\bdorad[oa]s?\b/], ['plateado', /\bplatead[oa]s?\b/], ['amarillo', /\bamarill[oa]s?\b/],
+  ['verde', /\bverdes?\b/], ['naranja', /\bnaranja\b/], ['cromado', /\bcromad[oa]s?\b|\bniq\b/], ['transparente', /\bclear\b|\btransparente\b/],
+  ['ahumado', /\bahumad[oa]\b/],
+];
+const POS = { delantero: /\b(?:delanter\w*|front\w*)\b/, trasero: /\b(?:traser\w*|tras|rear)\b/ };
+const LADO = { derecho: /\b(?:derech\w*|der|rh)\b/, izquierdo: /\b(?:izquierd\w*|izq|lh)\b/ };
+const AMBOS_LADOS = /\bl r\b|\br l\b|\bizq der\b|\bder izq\b|\bpar\b/;
+const AMBAS_POS = /\bdel tras\b|\bdelantero trasero\b/;
+
+const claveModelo = (s) => plano(s).replace(/ /g, '');
+const numero = (x) => (x === null || x === undefined || String(x).trim() === '' ? NaN : Number(x));
+
+/** Precio como lo pone Ventas: presentación con afecta_ft, si no la primera; si no hay, productos.precio. */
+export function precioVenta(fila, presentacionesDetalle) {
+  const pres = presentacionesDetalle || fila.presentaciones || [];
+  if (pres.length > 1 && !presentacionesDetalle) {
+    return { centavos: NaN, origen: 'varias_presentaciones', nota: 'Varias presentaciones: falta saber cuál usa Ventas' };
+  }
+  const principal = pres.find((p) => p.afecta_ft) || pres[0];
+  const valor = principal ? numero(principal.precio1) : numero(fila.precio);
+  const c = aCentavos(valor);
+  return {
+    centavos: Number.isFinite(valor) && valor > 0 ? c : NaN,
+    origen: principal ? 'presentacion' + (principal.afecta_ft ? '_afecta_ft' : '') : 'producto',
+    presentacion: principal ? { tipo: principal.tipo || null, cantidad: numero(principal.cantidad) || 1 } : null,
+    nota: !(valor > 0) ? 'Precio nulo o cero' : principal && numero(principal.cantidad) > 1 ? `Precio por ${principal.tipo || 'presentación'} de ${principal.cantidad}` : null,
+  };
+}
+
+/** ¿Este producto sirve para lo que pidió? Motivos de descarte y dudas por separado. */
+export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
+  const desc = ' ' + plano(fila.descripcion) + ' ';
+  const motivos = [], dudas = [];
+  const c = conceptoPorClave(item.k);
+
+  // 1. ¿Es esa pieza? (cómo empieza la descripción).
+  if (nivel !== 1) {
+    const dc = conceptoDeDescripcion(fila.descripcion);
+    if (dc.k && dc.k !== item.k) {
+      if (c.variantes?.[dc.k]) dudas.push(c.variantes[dc.k]);
+      else motivos.push(`es otra pieza (${dc.k.replace('_', ' ')})`);
+    } else if (!dc.k) {
+      const t = [...c.buscar, ...c.nucleo].map((w) => plano(w));
+      if (!t.some((w) => desc.includes(' ' + w))) motivos.push('la descripción no nombra la pieza');
+      else dudas.push('nombre poco común: confirmar que es la pieza');
+    }
+    if (dc.conjunto && !item.juego) dudas.push('es un kit o juego');
+  }
+  // 2. Complemento («junta DE CULATA», «protector DE FAROL»).
+  if (item.complemento) {
+    const ws = plano(item.complemento).split(' ').filter((w) => w.length > 2 && !['del', 'los', 'las', 'para'].includes(w)).map(singular);
+    if (ws.length && !ws.every((w) => desc.includes(w))) motivos.push(`es para otra parte (no dice ${item.complemento})`);
+  }
+  // 3. Posición, lado, color, medida.
+  if (item.posicion) {
+    const otra = item.posicion === 'delantero' ? 'trasero' : 'delantero';
+    if (POS[otra].test(desc) && !POS[item.posicion].test(desc) && !AMBAS_POS.test(desc)) motivos.push(`posición distinta (${otra})`);
+    else if (!POS[item.posicion].test(desc) && !AMBAS_POS.test(desc) && c.posicion) dudas.push('la descripción no dice la posición');
+  }
+  if (item.lado) {
+    const otro = item.lado === 'derecho' ? 'izquierdo' : 'derecho';
+    if (LADO[otro].test(desc) && !LADO[item.lado].test(desc) && !AMBOS_LADOS.test(desc)) motivos.push(`lado distinto (${otro})`);
+    else if (!LADO[item.lado].test(desc) && !AMBOS_LADOS.test(desc)) dudas.push('la descripción no dice el lado');
+  }
+  if (item.color) {
+    const colores = COLORES_DESC.filter(([, re]) => re.test(desc)).map(([n]) => n);
+    if (colores.length && !colores.includes(item.color)) motivos.push(`color distinto (${colores.join('/')})`);
+    else if (!colores.length) dudas.push('la descripción no dice el color');
+  }
+  if (item.medida) {
+    const m = desc.match(/\bstd\b|\b0 ?(25|50|75)\b|\ba (25|50|75)\b/);
+    const suya = m ? (m[1] || m[2] ? '0.' + (m[1] || m[2]) : 'STD') : null;
+    if (suya && suya !== item.medida) motivos.push(`medida distinta (${suya})`);
+    else if (!suya) dudas.push('la descripción no dice la medida');
+  }
+  for (const sin of item.sin || []) {
+    const w = plano(sin).split(' ').pop();
+    if (new RegExp(`\\b(?:con|c) ${w}|\\bcompleta? con\\b`).test(desc)) motivos.push(`trae ${sin}`);
+    else dudas.push(`confirmar que es sin ${sin}`);
+  }
+  for (const con of item.con || []) {
+    const w = singular(plano(con).split(' ').pop());
+    if (!desc.includes(w)) dudas.push(`confirmar que trae ${con}`);
+  }
+
+  // 4. ¿Es de su moto? Lo dice la lista de modelos del producto (como el filtro de Ventas).
+  let compat = 'sin_moto';
+  if (moto?.modelo) {
+    const suyos = String(fila.modelo_nombre || '').split(/[,·]/).map((x) => claveModelo(x)).filter(Boolean);
+    const mio = claveModelo(moto.modelo);
+    if (suyos.includes(mio)) compat = 'verificada';
+    else if (desc.includes(' ' + plano(moto.modelo) + ' ') || desc.replace(/ /g, '').includes(mio)) compat = 'por_descripcion';
+    else compat = 'no_verificada';
+    // Cilindraje: «PLATINA 125» no es de una Platina 100.
+    if (moto.cc) {
+      const base = plano(moto.modelo).replace(/\s*\d+.*$/, '').replace(/ /g, '');
+      if (base.length >= 2) {
+        const re = new RegExp(`\\b${base} ?(\\d{2,4})((?: \\d{2,4})*)`, 'g');
+        const nums = [...desc.matchAll(re)].flatMap((m) => [m[1], ...(m[2] || '').trim().split(' ')]).filter(Boolean);
+        if (nums.length && !nums.includes(String(moto.cc))) motivos.push(`cilindraje distinto (${nums.join('/')})`);
+      }
+    }
+    if (compat === 'no_verificada') dudas.push('compatibilidad no verificada con ' + moto.texto);
+  }
+  if (moto?.anio && item.version && item.version !== moto.anio) dudas.push('año distinto al de la moto');
+  return { aceptado: motivos.length === 0, motivos, dudas, compat };
+}
+
+/** Clasifica lo que se encontró para UN artículo (estados de la cotización). */
+export function clasificarResultado(item, elegida, opciones, extra = {}) {
+  if (!elegida) {
+    if (opciones?.length > 1) return 'requiere_aclaracion';
+    if (extra.ambiguo) return 'requiere_aclaracion';
+    return extra.sinBuscar ? 'requiere_revision' : 'no_encontrado';
+  }
+  const precio = elegida.precio;
+  const exist = elegida.existencia;
+  if (!Number.isInteger(precio?.centavos)) return 'sin_precio_valido';
+  if (!(exist > 0)) {
+    if (elegida.suplidor_confirmado) return 'disponible_suplidor';
+    return 'agotado';
+  }
+  if (elegida.compat === 'no_verificada') return 'posible_alternativa';
+  if (exist < item.cantidad) return 'existencia_insuficiente';
+  if (elegida.dudas.length) return 'pendiente_variante';
+  return 'disponible';
+}
+
+/**
+ * Busca UN artículo. ctx = { fuente, moto, cache, contador, presupuesto, ahora, marcasProducto }.
+ * Devuelve { estado, elegida, opciones, descartados, niveles[] }.
+ */
+export async function buscarItem(item, ctx) {
+  const c = conceptoPorClave(item.k);
+  const moto = ctx.moto;
+  const niveles = [];
+  if (item.vago) return { estado: 'requiere_aclaracion', resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: 'pedido vago: se pregunta qué piezas' }], consultas: 0 };
+  const descartados = [];
+  const vistos = new Map(); // id → evaluación (no se evalúa dos veces)
+  let usadas = 0;
+
+  const consultar = async (nivel, filtros) => {
+    if (usadas >= ctx.presupuesto.porItem || ctx.contador.n >= ctx.presupuesto.porTurno) {
+      niveles.push({ nivel, filtros, omitido: 'presupuesto de búsqueda agotado' });
+      return null;
+    }
+    const k = JSON.stringify([filtros.termino, filtros.marca, filtros.modelo]);
+    const t0 = Date.now();
+    let filas, deCache = false, error = null;
+    if (ctx.cache.has(k)) { filas = await ctx.cache.get(k); deCache = true; }
+    else {
+      usadas++; ctx.contador.n++;
+      const p = Promise.resolve(ctx.fuente.buscar({ termino: filtros.termino, marca: filtros.marca, modelo: filtros.modelo,
+        incluirCero: true, limite: ctx.presupuesto.limite }));
+      ctx.cache.set(k, p.catch(() => null));
+      try { filas = await p; } catch (e) { error = String(e?.message || e).slice(0, 160); filas = null; ctx.cache.delete(k); }
+    }
+    const registro = { nivel, filtros: { descripcion: filtros.termino, marca: filtros.marca || null, modelo: filtros.modelo || null, incluir_cero: true },
+      resultados: filas ? filas.length : null, truncado: !!(filas && Number(filas[0]?.total_count) > filas.length), cache: deCache,
+      ms: Date.now() - t0, error, aceptados: [], descartados: [] };
+    niveles.push(registro);
+    if (!filas) return null;
+    const evals = [];
+    for (const f of filas) {
+      if (ctx.empresa && f.tenant_id && f.tenant_id !== ctx.empresa) { registro.descartados.push({ codigo: f.codigo, motivo: 'otra empresa' }); continue; }
+      let ev = vistos.get(f.id || f.codigo);
+      if (!ev) {
+        const r = evaluarCandidato(item, f, moto, { nivel });
+        ev = { fila: f, ...r, nivel };
+        vistos.set(f.id || f.codigo, ev);
+      }
+      if (ev.aceptado) { registro.aceptados.push(f.codigo); evals.push(ev); }
+      else { registro.descartados.push({ codigo: f.codigo, descripcion: f.descripcion, motivo: ev.motivos.join('; ') }); descartados.push({ codigo: f.codigo, descripcion: f.descripcion, motivo: ev.motivos.join('; '), nivel }); }
+    }
+    return evals;
+  };
+
+  const aceptados = [];
+  const sumar = (evs) => { for (const e of evs || []) if (!aceptados.some((a) => a.fila.codigo === e.fila.codigo)) aceptados.push(e); };
+  const hayConStock = () => aceptados.some((a) => numero(a.fila.existencia) > 0 && a.compat !== 'no_verificada');
+  const termino = [c.buscar[0], ...(item.terminos_extra || [])].join(' ');
+  const modelo = moto?.modelo_filtro || null;
+  const marcaMoto = moto?.marca && ctx.marcasProducto?.has(claveModelo(moto.marca)) ? moto.marca : null;
+
+  // Nivel 1: código o referencia exacta que escribió el cliente.
+  if (item.codigo) {
+    const evs = await consultar(1, { termino: item.codigo, marca: null, modelo: null });
+    const exactos = (evs || []).filter((e) => [e.fila.codigo, e.fila.referencia].some((x) => plano(x) === plano(item.codigo)));
+    // Un código anterior o de suplidor no viene en la fila: si el buscador de Ventas devuelve UNA sola pieza, es esa.
+    if (!exactos.length && evs?.length === 1) { evs[0].dudas.push('coincide por un código anterior o de suplidor'); exactos.push(evs[0]); }
+    sumar(exactos);
+  }
+  // Un código suelto solo se busca como código.
+  const soloCodigo = item.k === 'codigo';
+  // Nivel 2: descripción + modelo + marca de la moto (separados, como en Ventas).
+  if (!soloCodigo && !hayConStock() && (modelo || marcaMoto)) sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
+  // Nivel 2b: sin la marca (la marca del filtro es la del REPUESTO, no la de la moto).
+  if (!soloCodigo && !hayConStock() && marcaMoto && modelo) sumar(await consultar('2b', { termino, marca: null, modelo }));
+  // Sin moto conocida: solo la descripción (para piezas que no dependen de la moto).
+  if (!soloCodigo && !moto?.modelo && !marcaMoto && !aceptados.length) sumar(await consultar(2, { termino, marca: null, modelo: null }));
+  // Nivel 3: otros nombres confirmados de la misma pieza.
+  for (const alt of soloCodigo ? [] : c.buscar.slice(1)) {
+    if (hayConStock()) break;
+    sumar(await consultar(3, { termino: [alt, ...(item.terminos_extra || [])].join(' '), marca: null, modelo }));
+  }
+  // Nivel 4: palabra parcial (errores de escritura del catálogo).
+  const raiz = c.buscar[0].length >= 7 ? c.buscar[0].slice(0, -2) : null;
+  if (!soloCodigo && !hayConStock() && raiz) sumar(await consultar(4, { termino: [raiz, ...(item.terminos_extra || [])].join(' '), marca: null, modelo }));
+  // Nivel 5: el modelo escrito en la descripción (productos sin su lista de modelos).
+  if (!soloCodigo && !hayConStock() && moto?.modelo) {
+    const palabraModelo = plano(moto.modelo).split(' ')[0];
+    sumar(await consultar(5, { termino: termino + ' ' + palabraModelo, marca: null, modelo: null }));
+  }
+
+  // Elegir.
+  const compatibles = aceptados.filter((a) => a.compat !== 'no_verificada');
+  const conStock = compatibles.filter((a) => numero(a.fila.existencia) > 0);
+  const exactas = (lista) => lista.filter((a) => a.dudas.length === 0);
+  let elegida = null, opciones = [];
+  if (conStock.length === 1) elegida = conStock[0];
+  else if (conStock.length > 1) {
+    const ex = exactas(conStock);
+    if (ex.length === 1) elegida = ex[0];
+    else opciones = (ex.length ? ex : conStock).slice(0, 4);
+  } else if (compatibles.length) {
+    const ex = exactas(compatibles);
+    elegida = (ex.length ? ex : compatibles)[0]; // agotada: la mejor registrada
+    if ((ex.length ? ex : compatibles).length > 1) opciones = (ex.length ? ex : compatibles).slice(0, 4);
+  } else if (aceptados.length) {
+    // Solo hay piezas sin compatibilidad verificada: alternativa posible, nunca «para tu moto».
+    elegida = aceptados.find((a) => numero(a.fila.existencia) > 0) || aceptados[0];
+  }
+
+  // Nivel 6: equivalentes del grupo cuando la elegida está agotada.
+  if (elegida && !(numero(elegida.fila.existencia) > 0) && ctx.fuente.equivalentes && elegida.fila.id) {
+    const t0 = Date.now();
+    let eq = [];
+    try { eq = await ctx.fuente.equivalentes(elegida.fila.id) || []; ctx.contador.n++; } catch { eq = []; }
+    const reg = { nivel: 6, filtros: { equivalentes_de: elegida.fila.codigo }, resultados: eq.length, ms: Date.now() - t0, aceptados: [], descartados: [] };
+    niveles.push(reg);
+    for (const f of eq) {
+      if (!(numero(f.existencia) > 0)) continue;
+      // Se vuelve a leer con el buscador de Ventas para tener presentaciones y modelos.
+      const evs = await consultar(6, { termino: f.codigo, marca: null, modelo: null });
+      const fila = (evs || []).find((e) => e.fila.codigo === f.codigo);
+      if (fila) {
+        fila.compat = fila.compat === 'no_verificada' ? 'grupo_equivalentes' : fila.compat;
+        fila.equivalente_de = elegida.fila.codigo;
+        reg.aceptados.push(f.codigo);
+        elegida = fila;
+        break;
+      }
+    }
+  }
+  if (elegida && !(numero(elegida.fila.existencia) > 0)) niveles.push({ nivel: 7, conclusion: 'registrado sin existencia', codigo: elegida.fila.codigo });
+
+  // Precio como Ventas: se leen las presentaciones (afecta_ft) de lo elegido.
+  if (!ctx.presentacionesDetalle) ctx.presentacionesDetalle = new Map();
+  if (ctx.fuente.presentaciones) {
+    const ids = [elegida, ...opciones].filter(Boolean).map((x) => x.fila.id).filter((id) => id && !ctx.presentacionesDetalle.has(id));
+    if (ids.length) {
+      try {
+        const m = await ctx.fuente.presentaciones(ids);
+        ctx.contador.n++;
+        for (const [k, v] of m || []) ctx.presentacionesDetalle.set(k, v);
+      } catch { /* sin detalle: precioVenta no adivina entre varias presentaciones */ }
+    }
+  }
+  let resultado = null;
+  if (elegida) {
+    const pres = ctx.presentacionesDetalle?.get(elegida.fila.id) || null;
+    resultado = {
+      codigo: elegida.fila.codigo, descripcion: elegida.fila.descripcion, producto_id: elegida.fila.id || null,
+      modelos: elegida.fila.modelo_nombre || null, marca_producto: elegida.fila.marca_nombre || null,
+      existencia: Math.max(0, numero(elegida.fila.existencia) || 0), existencia_negativa: numero(elegida.fila.existencia) < 0,
+      precio: precioVenta(elegida.fila, pres), compat: elegida.compat, dudas: elegida.dudas, nivel: elegida.nivel,
+      equivalente_de: elegida.equivalente_de || null, consultado_en: ctx.ahora, fuente: ctx.fuente.nombre, empresa: ctx.empresa || null,
+    };
+  }
+  // Nivel 8: suplidor con respaldo (solo indicador, solo si está agotada).
+  if (resultado && resultado.existencia <= 0 && ctx.fuente.suplidor) {
+    try {
+      const m = await ctx.fuente.suplidor([resultado]);
+      const s = m?.get?.(resultado.codigo);
+      resultado.suplidor_confirmado = s?.confirmado === true;
+      niveles.push({ nivel: 8, filtros: { codigo: resultado.codigo }, resultados: s ? 1 : 0, conclusion: s?.confirmado ? 'suplidor confirmado' : 'sin respaldo de suplidor' });
+    } catch { niveles.push({ nivel: 8, conclusion: 'no se pudo consultar el suplidor' }); }
+  } else if (resultado && resultado.existencia <= 0) niveles.push({ nivel: 8, omitido: 'sin datos autorizados de suplidores' });
+
+  const estado = clasificarResultado(item, resultado && { ...resultado, existencia: resultado.existencia, dudas: resultado.dudas, compat: resultado.compat },
+    opciones.map((o) => o.fila), { ambiguo: !!item.ambiguo && !resultado });
+  if (['no_encontrado', 'requiere_aclaracion', 'requiere_revision'].includes(estado)) niveles.push({ nivel: 9, conclusion: estado === 'no_encontrado' ? 'no encontrado: se pide aclaración o persona' : 'aclaración específica' });
+  return {
+    estado, resultado,
+    opciones: opciones.map((o) => ({ codigo: o.fila.codigo, descripcion: o.fila.descripcion, existencia: Math.max(0, numero(o.fila.existencia) || 0),
+      precio: precioVenta(o.fila, ctx.presentacionesDetalle?.get(o.fila.id) || null), dudas: o.dudas, compat: o.compat })),
+    descartados: descartados.slice(0, 12), niveles, consultas: usadas,
+  };
+}
+
+/** Busca varios artículos con paralelismo limitado (misma caché para todos). */
+export async function buscarVarios(items, ctx) {
+  const salida = new Array(items.length);
+  let i = 0;
+  const trabajador = async () => {
+    while (i < items.length) {
+      const j = i++;
+      salida[j] = await buscarItem(items[j], { ...ctx, moto: items[j].moto || ctx.moto });
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(ctx.presupuesto.paralelo, items.length) }, trabajador));
+  return salida;
+}

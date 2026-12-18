@@ -1,0 +1,715 @@
+{
+ "generado": "2026-12-18T16:03:51.579Z",
+ "prueba": "paridad inventario ficticio vs get_productos_paginados real (copia de producción 18/12/2026)",
+ "motor_sql": "PostgreSQL 17 aislado (locale C)",
+ "total": 79,
+ "pass": 79,
+ "fail": 0,
+ "resultados": [
+  {
+   "empresa": "A",
+   "termino": "guardalodo",
+   "marca": "loncin",
+   "modelo": "prus",
+   "filas_sql": 3,
+   "filas_js": 3,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "guardalodo",
+   "marca": null,
+   "modelo": "PRUSS",
+   "filas_sql": 3,
+   "filas_js": 3,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "careta",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 2,
+   "filas_js": 2,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "direccional",
+   "marca": "loncin",
+   "modelo": "pruss",
+   "filas_sql": 5,
+   "filas_js": 5,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "farol",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 7,
+   "filas_js": 7,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "espejo",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 2,
+   "filas_js": 2,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "pedal",
+   "marca": "loncin",
+   "modelo": "pruss",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "millero",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 3,
+   "filas_js": 3,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "millero",
+   "marca": "loncin",
+   "modelo": "pruss",
+   "filas_sql": 2,
+   "filas_js": 2,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "protector farol",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "franja",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "piston",
+   "marca": null,
+   "modelo": "platina",
+   "filas_sql": 4,
+   "filas_js": 4,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "anilla",
+   "marca": null,
+   "modelo": "platina",
+   "filas_sql": 2,
+   "filas_js": 2,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "junta culata",
+   "marca": null,
+   "modelo": "platina",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "junta",
+   "marca": null,
+   "modelo": "platina",
+   "filas_sql": 4,
+   "filas_js": 4,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "tanque plastico",
+   "marca": "gato",
+   "modelo": "gato",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "aleta tanque",
+   "marca": null,
+   "modelo": "gato",
+   "filas_sql": 3,
+   "filas_js": 3,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "culata",
+   "marca": null,
+   "modelo": "CG250",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "culata",
+   "marca": null,
+   "modelo": "cg",
+   "filas_sql": 2,
+   "filas_js": 2,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "bateria",
+   "marca": "gts",
+   "modelo": "gts",
+   "filas_sql": 3,
+   "filas_js": 3,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "switch",
+   "marca": "loncin",
+   "modelo": "pruss",
+   "filas_sql": 3,
+   "filas_js": 3,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "switch luz",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "340310548-0081",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "SUP-77812",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "43251-KTE-901",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "bujia",
+   "marca": null,
+   "modelo": "cg200",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "filtro aceite",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 2,
+   "filas_js": 2,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "caliper dorado",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "cadena",
+   "marca": null,
+   "modelo": "CG200",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "mofle cg200",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "100/90-10",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "2 pistones de platina",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "hola tienes el guardalodo",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 3,
+   "filas_js": 3,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": null,
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 26,
+   "filas_js": 26,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "guardalod",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 3,
+   "filas_js": 3,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "GUARDALODO DELANTERO BLANCO",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "espejos",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 2,
+   "filas_js": 2,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "x",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 50,
+   "filas_js": 50,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "guardalodo",
+   "marca": "loncin",
+   "modelo": "prus",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "guardalodo",
+   "marca": null,
+   "modelo": "PRUSS",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "careta",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "direccional",
+   "marca": "loncin",
+   "modelo": "pruss",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "farol",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "espejo",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "pedal",
+   "marca": "loncin",
+   "modelo": "pruss",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "millero",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "millero",
+   "marca": "loncin",
+   "modelo": "pruss",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "protector farol",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "franja",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "piston",
+   "marca": null,
+   "modelo": "platina",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "anilla",
+   "marca": null,
+   "modelo": "platina",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "junta culata",
+   "marca": null,
+   "modelo": "platina",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "junta",
+   "marca": null,
+   "modelo": "platina",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "tanque plastico",
+   "marca": "gato",
+   "modelo": "gato",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "aleta tanque",
+   "marca": null,
+   "modelo": "gato",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "culata",
+   "marca": null,
+   "modelo": "CG250",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "culata",
+   "marca": null,
+   "modelo": "cg",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "bateria",
+   "marca": "gts",
+   "modelo": "gts",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "switch",
+   "marca": "loncin",
+   "modelo": "pruss",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "switch luz",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "340310548-0081",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "SUP-77812",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "43251-KTE-901",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "bujia",
+   "marca": null,
+   "modelo": "cg200",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "filtro aceite",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "caliper dorado",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "cadena",
+   "marca": null,
+   "modelo": "CG200",
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "mofle cg200",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "100/90-10",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "2 pistones de platina",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 0,
+   "filas_js": 0,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "hola tienes el guardalodo",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": null,
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 3,
+   "filas_js": 3,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "guardalod",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "GUARDALODO DELANTERO BLANCO",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "espejos",
+   "marca": null,
+   "modelo": "pruss",
+   "filas_sql": 1,
+   "filas_js": 1,
+   "ok": true
+  },
+  {
+   "empresa": "B",
+   "termino": "x",
+   "marca": null,
+   "modelo": null,
+   "filas_sql": 3,
+   "filas_js": 3,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "guardalodo",
+   "modelo": "pruss",
+   "incluir_cero": false,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "espejo",
+   "modelo": "pruss",
+   "incluir_cero": false,
+   "ok": true
+  },
+  {
+   "empresa": "A",
+   "termino": "switch",
+   "modelo": "pruss",
+   "incluir_cero": false,
+   "ok": true
+  }
+ ]
+}

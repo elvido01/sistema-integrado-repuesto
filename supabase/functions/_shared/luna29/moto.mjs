@@ -1,0 +1,150 @@
+// Luna 2.9.1 — ¿de qué moto habla el cliente?
+//
+// No hay lista fija de motos: se compara contra las MARCAS y MODELOS que la
+// empresa tiene registrados (tablas marcas y modelos). Esas tablas traen
+// también nombres que no son motos (CARETA, PUÑO, UNIVERSAL…): se descartan
+// los que son nombres de pieza o palabras genéricas.
+//
+// Resultado: { marca, modelo, modelo_filtro, cc, anio, version, confianza,
+//   estado: 'confirmada'|'probable'|'ambigua', evidencias[] } o null.
+
+import { plano, distancia } from './texto.mjs';
+import { CONCEPTOS } from './diccionario.mjs';
+
+const GENERICAS = new Set(['universal', 'racing', 'original', 'orig', 'sport', 'super', 'moto', 'motor', 'nuevo', 'nueva',
+  'viejo', 'vieja', 'kit', 'set', 'cover', 'stop', 'medida', 'clear', 'negro', 'negra', 'blanco', 'blanca', 'rojo', 'roja',
+  'azul', 'gris', 'dorado', 'cromado', 'standard', 'std', 'delantero', 'trasero', 'derecho', 'izquierdo', 'pc', 'aa', 'es',
+  'electrico', 'electronico', 'completo', 'completa', 'base', 'press', 'puno', 'grande', 'pequeno', 'cc']);
+const PIEZAS = new Set(CONCEPTOS.flatMap((c) => c.nucleo.concat(c.buscar)).flatMap((n) => plano(n).split(' ')));
+const PALABRAS_COMUNES = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'mi', 'para', 'que', 'con', 'sin', 'y',
+  'tiene', 'tienen', 'hay', 'quiero', 'necesito', 'busco', 'precio', 'cuanto', 'algunas', 'piezas', 'pieza', 'cotizar', 'gustaria',
+  'me', 'se', 'lo', 'le', 'al', 'por', 'favor', 'parte', 'atras', 'alante', 'adelante', 'derecha', 'izquierda', 'dos', 'todo',
+  'juego', 'solo', 'solamente', 'tambien', 'ahora', 'otra', 'otro', 'esa', 'ese', 'eso', 'mas', 'menos', 'buenas', 'hola', 'saludo']);
+
+const DUDOSAS = new Set(['dio', 'lead', 'wave', 'jog', 'runner', 'star', 'city', 'empire', 'daytona', 'agility', 'striker',
+  'nave', 'max', 'fox', 'cub', 'brio']);
+const ANTES = new Set(['la', 'una', 'mi', 'su', 'tu', 'esa', 'esta', 'de', 'del', 'para', 'un', 'el', 'honda', 'yamaha', 'suzuki', 'bajaj', 'kymco', 'super']);
+const clave = (s) => plano(s).replace(/ /g, '');
+
+/** Prepara las marcas y modelos de la empresa una sola vez por turno. */
+export function prepararMetadatos({ marcas = [], modelos = [] } = {}) {
+  const limpio = (lista) => [...new Set(lista.map((n) => String(n || '').trim()).filter(Boolean))];
+  const mods = limpio(modelos)
+    .map((nombre) => ({ nombre, k: clave(nombre), base: plano(nombre).replace(/\s*\d+.*$/, '').replace(/ /g, ''),
+      cc: (plano(nombre).match(/(\d{2,4})\s*$/) || [])[1] || null }))
+    .filter((m) => m.k.length >= 2 && !GENERICAS.has(m.k) && !PIEZAS.has(m.k) && !/^\d+$/.test(m.k));
+  const mars = limpio(marcas).map((nombre) => ({ nombre, k: clave(nombre) }))
+    .filter((m) => m.k.length >= 2 && !GENERICAS.has(m.k) && !PIEZAS.has(m.k));
+  return { modelos: mods, marcas: mars, porClave: new Map(mods.map((m) => [m.k, m])) };
+}
+
+/**
+ * Lee la moto de un texto. `dic` = entradas de diccionario ámbito marca/modelo
+ * (correcciones y alias). Devuelve null si no nombra ninguna.
+ */
+export function detectarMoto(texto, meta, dic = []) {
+  if (!meta) return null;
+  const ws = plano(texto).split(' ').filter(Boolean);
+  const alias = new Map(dic.filter((e) => ['marca', 'modelo'].includes(e.ambito) && e.estado !== 'desactivada')
+    .map((e) => [plano(e.expresion), e]));
+  const evid = [];
+  let marca = null, modelo = null, conf = 0, idxModelo = -1, idxMarca = -1;
+
+  // Marca: exacta, por alias del diccionario o con una letra de diferencia (≥5 letras).
+  ws.forEach((w, i) => {
+    if (PALABRAS_COMUNES.has(w) || marca) return;
+    const a = alias.get(w);
+    const objetivo = a && a.ambito === 'marca' ? clave(a.interpretacion) : w;
+    const m = meta.marcas.find((x) => x.k === objetivo) || (w.length >= 5 ? meta.marcas.find((x) => x.k.length >= 5 && distancia(x.k, w, 1) <= 1) : null);
+    if (m) { marca = m.nombre; idxMarca = i; evid.push({ dato: 'marca', de: w, a: m.nombre, por: a ? 'diccionario' : m.k === w ? 'exacta' : 'ortografía' }); }
+  });
+
+  // Modelo: se prueban grupos de 1 a 3 palabras juntas («cg 250» → CG250).
+  const candidatos = [];
+  for (let n = 3; n >= 1; n--) {
+    for (let i = 0; i + n <= ws.length; i++) {
+      const grupo = ws.slice(i, i + n);
+      if (grupo.every((w) => PALABRAS_COMUNES.has(w) || /^\d+$/.test(w))) continue;
+      if (n === 1 && (PALABRAS_COMUNES.has(grupo[0]) || PIEZAS.has(grupo[0]))) continue;
+      const k = grupo.join('');
+      const a = n === 1 ? alias.get(grupo[0]) : null;
+      const kk = a && a.ambito === 'modelo' ? clave(a.interpretacion) : k;
+      let m = meta.porClave.get(kk), por = a ? 'diccionario' : 'exacta', c = a ? (a.tipo === 'alias' ? a.confianza : Math.min(0.95, a.confianza + (marca ? 0.1 : 0))) : 1;
+      if (!m && k.length >= 5 && !/^\d+$/.test(k)) {
+        m = meta.modelos.find((x) => x.k.length >= 5 && distancia(x.k, k, 1) <= 1);
+        if (m) { por = 'ortografía'; c = 0.85; }
+      }
+      // Abreviatura («pru» → PRUSS): solo si va junto a la marca o a los cc.
+      if (!m && n === 1 && k.length >= 3 && /^[a-z]+$/.test(k)) {
+        const cerca = (idxMarca >= 0 && Math.abs(idxMarca - i) <= 2) || /^\d{2,4}$/.test(ws[i - 1] || '') || /^\d{2,4}$/.test(ws[i + 1] || '');
+        const pref = cerca ? meta.modelos.filter((x) => x.k.startsWith(k) && k.length / x.k.length >= 0.5) : [];
+        if (pref.length === 1) { m = pref[0]; por = 'abreviatura'; c = marca ? 0.75 : 0.6; }
+      }
+      // Palabras de la calle que también son modelos («me dio», «la star»): solo con
+      // «la/una/mi/de…» o la marca delante.
+      if (m && n === 1 && DUDOSAS.has(k) && !(ANTES.has(ws[i - 1]) || (idxMarca >= 0 && idxMarca === i - 1))) m = null;
+      if (m) candidatos.push({ m, i, n, por, c, de: grupo.join(' ') });
+    }
+  }
+  // Un modelo que se llama igual que la marca (GATO) cede ante otro modelo nombrado.
+  if (marca && candidatos.length > 1) {
+    const sinMarca = candidatos.filter((x) => x.m.k !== clave(marca));
+    if (sinMarca.length) candidatos.splice(0, candidatos.length, ...sinMarca);
+  }
+  // Se queda el más largo/seguro; si quedan dos modelos distintos sin relación, es ambigua.
+  candidatos.sort((x, y) => y.c - x.c || y.n - x.n || x.i - y.i);
+  const elegido = candidatos[0];
+  if (elegido) {
+    modelo = elegido.m; conf = elegido.c; idxModelo = elegido.i;
+    evid.push({ dato: 'modelo', de: elegido.de, a: elegido.m.nombre, por: elegido.por });
+  }
+  const otros = [...new Set(candidatos.filter((x) => x.m.base !== elegido?.m.base).map((x) => x.m.nombre))];
+
+  // Cilindraje: el número junto a la marca o el modelo (o el del propio modelo: CG250).
+  let cc = modelo?.cc || null;
+  if (!cc) {
+    const cerca = [...new Set([idxModelo, idxMarca, ...candidatos.filter((x) => x.m === modelo).map((x) => x.i + x.n - 1)])].filter((x) => x >= 0);
+    for (const j of cerca) for (const d of [1, -1, 2, -2]) {
+      const w = ws[j + d];
+      if (!cc && /^\d{2,4}$/.test(w || '') && Number(w) >= 50 && Number(w) <= 1300 && !/^(19|20)\d\d$/.test(w)) cc = w;
+    }
+  }
+  const anio = (ws.find((w) => /^(?:19[89]\d|20[0-3]\d)$/.test(w))) || null;
+  if (!marca && !modelo) return null;
+  // Marca sola (sin modelo): sirve de contexto, pero no dice cuál moto es.
+  const estado = !modelo ? 'solo_marca' : otros.length ? 'ambigua' : conf >= 0.85 ? 'confirmada' : 'probable';
+  return {
+    marca, modelo: modelo?.nombre || null,
+    // El filtro de modelo de Ventas busca con ILIKE en los nombres de modelo: se usa el nombre registrado.
+    modelo_filtro: modelo?.nombre || null,
+    cc, anio, confianza: modelo ? conf : 0.4, estado, otros, evidencias: evid,
+    texto: nombreMoto(marca, modelo?.nombre, cc && !modelo?.cc ? cc : null),
+  };
+}
+
+/** «LONCIN» «PRUSS» «200» → «Loncin Pruss 200» (los códigos como CG250 se quedan en mayúsculas). */
+export function nombreMoto(...partes) {
+  const vistos = new Set();
+  return partes.filter(Boolean).filter((p) => { const k = String(p).toLowerCase(); if (vistos.has(k)) return false; vistos.add(k); return true; }).join(' ').split(' ').map((w) => (/\d/.test(w) && /[a-z]/i.test(w)) || (w.length <= 3 && /^[a-z]+$/i.test(w)) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+}
+
+/** ¿Es otra moto distinta de la actual? (cambio de contexto). */
+export function esOtraMoto(nueva, actual) {
+  if (!nueva || !actual) return false;
+  if (nueva.modelo && actual.modelo) {
+    if (clave(nueva.modelo) !== clave(actual.modelo)) return true;
+    return !!(nueva.cc && actual.cc && nueva.cc !== actual.cc);
+  }
+  if (nueva.marca && actual.marca && !nueva.modelo) return clave(nueva.marca) !== clave(actual.marca);
+  return false;
+}
+
+/** Une lo que ya se sabía con lo nuevo de la MISMA moto (año, cc, marca que faltaban). */
+export function completarMoto(actual, nueva) {
+  if (!actual) return nueva;
+  if (!nueva) return actual;
+  return { ...actual, marca: actual.marca || nueva.marca, cc: actual.cc || nueva.cc, anio: nueva.anio || actual.anio,
+    confianza: Math.max(actual.confianza, nueva.confianza),
+    estado: actual.estado === 'probable' && nueva.estado === 'confirmada' ? 'confirmada' : actual.estado,
+    evidencias: [...actual.evidencias, ...nueva.evidencias].slice(-8) };
+}

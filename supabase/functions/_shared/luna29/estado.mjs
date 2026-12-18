@@ -1,0 +1,137 @@
+// Luna 2.9.1 — estado comercial estructurado de UNA conversación.
+//
+// Lo que Luna sabe entre mensajes, sin volver a leer todo el chat:
+// moto actual (y las de antes), piezas pedidas con sus dimensiones, lo
+// cotizado (con fecha), lo descartado, compromisos de vendedores, última
+// intervención humana, fotos, intención de compra y cierre.
+//
+// Reglas:
+//  - Cada pieza queda atada a la moto con la que se pidió (moto_id). Si el
+//    cliente cambia de moto, lo nuevo va a la nueva; lo anterior no se mezcla.
+//  - Precios y existencias guardados son HISTORIA: antes de decirlos otra vez se
+//    vuelven a consultar (vigente()).
+//  - Si dos mensajes se contradicen (color, lado), manda el último y queda
+//    anotado el cambio.
+
+import { esOtraMoto, completarMoto, nombreMoto } from './moto.mjs';
+
+export const VIGENCIA_MS = 10 * 60 * 1000; // una consulta de precio vale 10 minutos
+
+export function estadoInicial() {
+  return {
+    version: 1, moto: null, motos: [], items: [], descartados: [], cotizaciones: [], compromisos: [],
+    precios_informados: [], ultima_humana: null, fotos: [], intencion: null, cierre: null,
+    pendientes: [], cambios: [], actualizado: null,
+  };
+}
+
+const motoId = (m) => m ? [m.marca, m.modelo, m.cc].filter(Boolean).join(' ').toLowerCase() || null : null;
+
+/** ¿El resultado guardado sigue sirviendo para decir precio o existencia? */
+export const vigente = (resultado, ahora) => Number.isFinite(resultado?.consultado_en) && ahora >= resultado.consultado_en && (ahora - resultado.consultado_en) <= VIGENCIA_MS;
+
+/**
+ * Aplica un turno del cliente ya analizado: { moto, pedido:{items,operaciones},
+ * intencion, fotos }. Devuelve un estado NUEVO (no muta el anterior).
+ */
+export function aplicarTurno(anterior, analisis, ahora) {
+  const e = structuredClone(anterior || estadoInicial());
+  const cambios = [];
+
+  // Moto: misma (se completa) u otra (cambio de contexto).
+  if (analisis.moto && analisis.moto.estado !== 'solo_marca') {
+    if (e.moto && esOtraMoto(analisis.moto, e.moto)) {
+      e.motos.push({ ...e.moto, hasta: ahora });
+      cambios.push({ tipo: 'cambio_moto', de: e.moto.texto, a: analisis.moto.texto });
+      e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
+    } else {
+      const antes = e.moto;
+      e.moto = e.moto ? completarMoto(e.moto, analisis.moto) : { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
+      // Lo pedido antes de decir la moto (o con solo la marca) queda para esta moto.
+      const previoId = antes?.id || null;
+      e.moto.id = motoId(e.moto);
+      e.moto.texto = nombreMoto(e.moto.marca, e.moto.modelo, e.moto.cc && !String(e.moto.modelo || '').includes(e.moto.cc) ? e.moto.cc : null);
+      if (previoId !== e.moto.id) {
+        for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
+      }
+    }
+  } else if (analisis.moto?.estado === 'solo_marca' && !e.moto) {
+    e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
+  }
+
+  const activos = () => e.items.filter((x) => x.estado !== 'eliminado');
+  const ultimoActivo = () => activos().at(-1) || null;
+
+  // Operaciones sobre lo ya pedido.
+  for (const op of analisis.pedido?.operaciones || []) {
+    if (op.tipo === 'quitar') {
+      for (const it of activos().filter((x) => x.k === op.k)) { it.estado = 'eliminado'; it.eliminado_en = ahora; cambios.push({ tipo: 'quitar', pieza: it.nombre }); }
+    } else if (op.tipo === 'solo') {
+      for (const it of activos().filter((x) => !op.ks.includes(x.k))) { it.estado = 'eliminado'; it.eliminado_en = ahora; cambios.push({ tipo: 'quitar', pieza: it.nombre }); }
+    } else if (op.tipo === 'solo_lado') {
+      // Del último par pedido se queda solo ese lado.
+      const par = activos().filter((x) => x.de_par);
+      const k = par.at(-1)?.k;
+      for (const it of par.filter((x) => x.k === k && x.lado !== op.lado)) { it.estado = 'eliminado'; it.eliminado_en = ahora; cambios.push({ tipo: 'quitar', pieza: it.nombre }); }
+    } else if (op.tipo === 'color') {
+      const it = ultimoActivo();
+      if (it) { cambios.push({ tipo: 'color', pieza: it.nombre, de: it.color, a: op.color }); it.color = op.color; it.resultado = null; it.nombre = renombrar(it); }
+    }
+  }
+
+  // Piezas nuevas: a la moto actual. Si ya estaba la misma pieza (mismo lado y
+  // posición) se actualiza en vez de duplicarse; si cambia el color, manda el último.
+  for (const nuevo of analisis.pedido?.items || []) {
+    const igual = activos().find((x) => x.k === nuevo.k && x.moto_id === (e.moto?.id || null)
+      && (x.lado || null) === (nuevo.lado || null) && (x.posicion || null) === (nuevo.posicion || x.posicion || null)
+      && (x.complemento || '') === (nuevo.complemento || ''));
+    if (igual) {
+      for (const campo of ['color', 'medida', 'posicion']) {
+        if (nuevo[campo] && nuevo[campo] !== igual[campo]) {
+          if (igual[campo]) cambios.push({ tipo: campo, pieza: igual.nombre, de: igual[campo], a: nuevo[campo] });
+          igual[campo] = nuevo[campo]; igual.resultado = null;
+        }
+      }
+      if (nuevo.cantidad > 1) igual.cantidad = nuevo.cantidad;
+      igual.nombre = renombrar(igual);
+      continue;
+    }
+    e.items.push({ ...nuevo, id: 'p' + (e.items.length + 1), moto_id: e.moto?.id || null, moto_texto: e.moto?.texto || null,
+      estado: 'pedido', pedido_en: ahora, resultado: null });
+  }
+  if (analisis.fotos?.length) e.fotos.push(...analisis.fotos.map((f) => ({ ...f, recibida_en: ahora })));
+  if (analisis.intencion) e.intencion = analisis.intencion;
+  if (['agradecimiento', 'despedida'].includes(analisis.intencion)) e.cierre = { tipo: analisis.intencion, en: ahora };
+  e.cambios.push(...cambios.map((c) => ({ ...c, en: ahora })));
+  e.cambios = e.cambios.slice(-30);
+  e.actualizado = ahora;
+  return e;
+}
+
+/** Lo que diga una persona del equipo: precio informado, compromiso, intervención. */
+export function aplicarMensajeHumano(anterior, texto, ahora) {
+  const e = structuredClone(anterior || estadoInicial());
+  const t = String(texto || '');
+  e.ultima_humana = { en: ahora, texto: t.slice(0, 200) };
+  // «si en 2,100», «está en 1,500», «sale a 950»: precio dicho por una persona
+  // (queda como historia; no autoriza a repetirlo sin verificar).
+  const m = t.match(/(?:^|\s)(?:si|sí|en|a|sale a|esta en|está en|vale|cuesta|rd\$?)\s*\$?\s*(\d{1,3}(?:,\d{3})+|\d{2,6})(?:\.\d{2})?\b/i);
+  if (m) {
+    const ultimo = e.items.filter((x) => x.estado !== 'eliminado').at(-1);
+    e.precios_informados.push({ monto: Number(m[1].replace(/,/g, '')), pieza: ultimo?.id || null, por: 'persona', en: ahora });
+  }
+  if (/\b(?:te (?:lo|la|los|las) (?:consigo|traigo|tengo|busco|pido|separo|guardo)|d[eé]jame (?:chequear|ver|confirmar)|te aviso|ma[ñn]ana te (?:lo|la)|lo (?:he|hemos) pedido|ya (?:lo|la) ped[ií])\b/i.test(t)) {
+    const ultimo = e.items.filter((x) => x.estado !== 'eliminado').at(-1);
+    e.compromisos.push({ texto: t.slice(0, 160), pieza: ultimo?.id || null, en: ahora, por: 'persona' });
+  }
+  e.actualizado = ahora;
+  return e;
+}
+
+/** Piezas de la moto actual que siguen pedidas. */
+export const itemsActuales = (e) => e.items.filter((x) => x.estado !== 'eliminado' && x.moto_id === (e.moto?.id || null));
+/** Piezas pedidas para otras motos (no se mezclan con la actual). */
+export const itemsDeOtrasMotos = (e) => e.items.filter((x) => x.estado !== 'eliminado' && x.moto_id !== (e.moto?.id || null));
+
+import { nombreItem } from './pedido.mjs';
+function renombrar(it) { return nombreItem(it); }

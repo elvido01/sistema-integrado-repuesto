@@ -1,0 +1,297 @@
+// Luna 2.9.1 + 2.9.2 — motor comercial (un turno de conversación).
+//
+// El MISMO motor para las tres modalidades; solo cambia la «fuente»:
+//   1. simulación con inventario ficticio  (inventarioFicticio.mjs)
+//   2. simulación con inventario real en solo lectura (get_productos_paginados)
+//   3. atención real protegida (apagada: requiere luna29_config y autorización)
+// El motor NO envía mensajes, NO escribe en la base y NO llama a la IA: devuelve
+// la decisión, el texto propuesto, la evidencia y el estado nuevo. Quien lo
+// llama decide el transporte (laboratorio: pantalla; agente: control final).
+
+import { plano, reloj, dinero } from './texto.mjs';
+import { unirDiccionario, normalizar, conceptoPorClave } from './diccionario.mjs';
+import { prepararMetadatos, detectarMoto } from './moto.mjs';
+import { clasificarIntencion } from './intencion.mjs';
+import { descomponerPedido } from './pedido.mjs';
+import { estadoInicial, aplicarTurno, aplicarMensajeHumano, itemsActuales, itemsDeOtrasMotos } from './estado.mjs';
+import { buscarVarios, PRESUPUESTO, precioVenta } from './buscador.mjs';
+import { armarCotizacion } from './cotizacion.mjs';
+import { textoCotizacion, TEXTOS, preguntaMoto, preguntaAclaracion } from './respuesta.mjs';
+import { supervisar } from './supervisor.mjs';
+
+export const VERSION_MOTOR = 'luna-2.9.2';
+const CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
+const metaCache = new WeakMap();
+
+/** Lee UN mensaje del cliente sin buscar nada (para reconstruir y para el turno). */
+export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
+  const t0 = performance.now();
+  const norm = normalizar(texto, diccionario);
+  const t1 = performance.now();
+  const moto = detectarMoto(norm.texto, meta, diccionario);
+  const pedido = descomponerPedido(norm.texto, { palabrasMoto: meta.palabras });
+  const cod = String(texto || '').match(CODIGO);
+  if (cod && pedido.items.length === 1) pedido.items[0].codigo = cod[1];
+  else if (cod && !pedido.items.length && /\b(?:cod(?:igo)?|ref(?:erencia)?)\b/.test(plano(texto))) {
+    pedido.items.push({ k: 'codigo', texto: cod[1], nombre: 'Artículo ' + cod[1], codigo: cod[1], cantidad: 1, sin: [], con: [], terminos_extra: [] });
+  }
+  const intencion = clasificarIntencion(norm.texto, { ...contexto, moto, soloMoto: !!moto && !pedido.items.length });
+  if (pedido.items.some((i) => i.k === 'codigo') && ['otro', 'saludo'].includes(intencion.intencion)) {
+    intencion.intencion = 'consulta_disponibilidad';
+    intencion.politica = { busca: true, moto: false, deriva: false };
+  }
+  if (moto && !pedido.items.length && intencion.intencion === 'otro') {
+    intencion.intencion = 'identificacion_moto';
+    intencion.politica = { busca: false, moto: false, deriva: false };
+  }
+  // Modificar la lista anterior también es seguir cotizando.
+  if (contexto.hayItems && pedido.operaciones.length && ['otro', 'saludo', 'confirmacion_compra'].includes(intencion.intencion)) {
+    intencion.intencion = 'solicitud_cotizacion';
+    intencion.politica = { busca: true, moto: true, deriva: false };
+    intencion.senales.push('modifica la lista');
+  }
+  return { norm, moto, pedido, intencion, ms: { normalizacion: t1 - t0, interpretacion: performance.now() - t1 } };
+}
+
+/** Rehace el estado desde el historial (sin consultas): cliente analiza, persona deja huella. */
+export function reconstruirEstado(historial, { meta, diccionario }) {
+  let e = estadoInicial();
+  for (const h of historial || []) {
+    const cuando = Date.parse(h.cuando) || 0;
+    if (h.quien === 'cliente') {
+      const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: e.items.length > 0, moto: e.moto } });
+      e = aplicarTurno(e, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, cuando);
+      e.ultimo_cliente = { texto: plano(h.texto), en: cuando };
+    } else if (h.quien === 'persona' || (h.quien === 'nosotros' && !h.automatico)) {
+      e = aplicarMensajeHumano(e, h.texto, cuando);
+      e.ultimo_nuestro = { texto: String(h.texto || '').slice(0, 300), en: cuando };
+    } else if (h.quien === 'luna' || h.quien === 'nosotros') {
+      e.ultimo_nuestro = { texto: String(h.texto || '').slice(0, 300), en: cuando, luna: true };
+    }
+  }
+  return e;
+}
+
+/**
+ * Atiende un turno.
+ * { mensaje, historial, estado, fuente, metadatos:{marcas,modelos}, diccionarioEmpresa,
+ *   empresa, ahora, opciones:{ sinCentavos, info:{ubicacion,horario,envio}, verificarAntesDeResponder } }
+ */
+export async function atenderTurno(entrada) {
+  const ahora = entrada.ahora ?? reloj();
+  const T = { inicio: performance.now() };
+  const op = { sinCentavos: true, verificarAntesDeResponder: true, ...(entrada.opciones || {}) };
+  const diccionario = unirDiccionario(entrada.diccionarioEmpresa);
+  let meta = entrada.metadatos && metaCache.get(entrada.metadatos);
+  if (!meta) {
+    meta = prepararMetadatos(entrada.metadatos || {});
+    meta.palabras = new Set([...meta.modelos, ...meta.marcas].flatMap((m) => plano(m.nombre).split(' ')).filter((w) => w.length >= 2));
+    if (entrada.metadatos) metaCache.set(entrada.metadatos, meta);
+  }
+  let estado = entrada.estado ? structuredClone(entrada.estado) : reconstruirEstado(entrada.historial, { meta, diccionario });
+  const versionAntes = estado.version || 1;
+  const fuente = entrada.fuente;
+  const salida = { motor: VERSION_MOTOR, mensaje: entrada.mensaje, decision: null, texto: null, avisos: [] };
+
+  // Mensaje repetido (doble envío del cliente o reintento del canal): no se contesta dos veces.
+  const limpio = plano(entrada.mensaje);
+  if (estado.ultimo_cliente && estado.ultimo_cliente.texto === limpio && ahora - estado.ultimo_cliente.en < 120000 && estado.ultima_respuesta?.en >= estado.ultimo_cliente.en) {
+    return { ...salida, decision: 'omitir', motivo: 'mensaje duplicado', estado, rendimiento: { total_ms: 0, consultas: 0, llamadas_ia: 0, costo_usd: 0 } };
+  }
+
+  const a = analizarMensaje(entrada.mensaje, { meta, diccionario, contexto: { hayItems: itemsActuales(estado).length > 0, moto: estado.moto, ultimoNuestro: estado.ultimo_nuestro?.texto } });
+  T.interpretado = performance.now();
+  const itemsAntes = new Set(estado.items.map((x) => x.id));
+  estado = aplicarTurno(estado, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
+  estado.ultimo_cliente = { texto: limpio, en: ahora };
+  const nuevos = estado.items.filter((x) => !itemsAntes.has(x.id));
+  const intencion = a.intencion.intencion;
+  const pol = a.intencion.politica;
+  salida.intencion = a.intencion;
+  salida.interpretacion = {
+    intencion, secundarias: a.intencion.secundarias, marca: estado.moto?.marca || null, modelo: estado.moto?.modelo || null,
+    cc: estado.moto?.cc || null, anio: estado.moto?.anio || null, moto_estado: estado.moto?.estado || null,
+    moto_cambio: estado.cambios.some((c) => c.tipo === 'cambio_moto' && c.en === ahora),
+    productos: a.pedido.items.map((i) => ({ nombre: i.nombre, cantidad: i.cantidad, color: i.color, lado: i.lado, posicion: i.posicion, medida: i.medida, sin: i.sin, con: i.con })),
+    operaciones: a.pedido.operaciones,
+  };
+  salida.normalizacion = a.norm.traza;
+  const rend = { interpretacion_ms: a.ms.interpretacion, normalizacion_ms: a.ms.normalizacion, busqueda_ms: 0, validacion_ms: 0, respuesta_ms: 0, supervision_ms: 0 };
+  const contador = { n: 0 };
+  const cerrar = (decision, texto, extra = {}) => {
+    salida.decision = decision; salida.texto = texto;
+    Object.assign(salida, extra);
+    if (texto) estado.ultima_respuesta = { en: ahora, texto };
+    estado.version = versionAntes + 1;
+    salida.estado = estado;
+    rend.total_ms = performance.now() - T.inicio;
+    salida.rendimiento = { ...Object.fromEntries(Object.entries(rend).map(([k, v]) => [k, Math.round(v * 10) / 10])), consultas: contador.n,
+      modelo: 'determinista (sin IA)', llamadas_ia: 0, costo_usd: 0 };
+    return salida;
+  };
+  const derivar = (texto, motivo) => {
+    estado.pendientes.push({ tipo: 'derivacion', motivo, en: ahora });
+    return cerrar('derivar', texto, { motivo });
+  };
+
+  // ── Políticas que no buscan ──────────────────────────────────────────────
+  if (pol.omitir) return cerrar('omitir', null, { motivo: 'mensaje no comercial (' + intencion + ')' });
+  if (pol.deriva) {
+    const nota = a.intencion.secundarias.some((s) => ['varias_piezas', 'consulta_precio'].includes(s)) ? 'también pidió piezas: las atiende la persona' : null;
+    if (nota) salida.avisos.push(nota);
+    return derivar(TEXTOS[intencion] || 'Le paso tu mensaje al equipo.', intencion + (nota ? ' · ' + nota : ''));
+  }
+  if (intencion === 'agradecimiento' || intencion === 'despedida') {
+    const yaCerro = estado.ultima_respuesta && /a la orden|que estes bien|aqui estamos/i.test(plano(estado.ultima_respuesta.texto));
+    return yaCerro ? cerrar('omitir', null, { motivo: 'cierre ya contestado' }) : cerrar('responder', TEXTOS[intencion]);
+  }
+  if (intencion === 'saludo') return cerrar('responder', TEXTOS.saludo);
+  if (['ubicacion', 'horario', 'envio'].includes(intencion)) {
+    const info = op.info?.[intencion];
+    return info ? cerrar('responder', info) : derivar('Te lo confirma una persona del equipo.', intencion + ' sin información escrita por la empresa');
+  }
+
+  // Vehículo que no es motor (carro, jeepeta…): no se busca en el inventario de motor.
+  if (/\b(?:carro|automovil|auto|jeepeta|camioneta|guagua|camion|pick ?up|yipeta|vehiculo)\b/.test(limpio) && !estado.moto?.modelo) {
+    return derivar('Nosotros trabajamos repuestos de motor; le paso tu mensaje a una persona del equipo para que te confirme.', 'vehículo que no es motor');
+  }
+  // Compromiso de un vendedor sobre esta pieza: no se le contradice.
+  const piezasTurno = nuevos.length ? nuevos : itemsActuales(estado);
+  const comprometida = estado.compromisos.find((c) => piezasTurno.some((p) => p.id === c.pieza) || (!c.pieza && piezasTurno.length));
+  if (comprometida && (pol.busca || intencion === 'confirmacion_retiro') && ahora - comprometida.en < 7 * 86400000) {
+    return derivar('Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda.', 'compromiso previo de un vendedor');
+  }
+
+  // ── Retiro: lo hablado antes, verificado de nuevo, sin prometer reserva ──
+  if (intencion === 'confirmacion_retiro') {
+    estado.compromisos.push({ texto: 'el cliente dice que pasará a retirar', por: 'cliente', en: ahora });
+    const previos = itemsActuales(estado).slice(-3);
+    if (!previos.length || !fuente) return cerrar('responder', '¡Perfecto, aquí te esperamos! Ten en cuenta que no queda apartado; si quieres asegurarlo, avísame y te lo confirma una persona.');
+    const cot = await cotizar(previos);
+    const disp = cot.lineas.filter((l) => l.en_provisional);
+    const base = '¡Perfecto, aquí te esperamos!';
+    const resumen = disp.length ? ' ' + disp.map((l) => `${l.nombre.replace(/^\w/, (c) => c.toUpperCase())} sigue en ${dinero(l.precio_unitario, { sinCentavos: op.sinCentavos })}`).join('; ') + '.' : '';
+    return supervisarYCerrar(cot, () => ({ texto: base + resumen + ' Ten en cuenta que no queda apartado; si quieres asegurarlo, avísame y te lo confirma una persona.',
+      menciona: disp.map((l) => ({ centavos: l.precio_unitario, item_id: l.item_id })) }), 'responder');
+  }
+
+  if (intencion === 'identificacion_moto' && !itemsActuales(estado).length) {
+    return cerrar('aclarar', TEXTOS.identificacion_moto(estado.moto));
+  }
+
+  // ── Piezas ───────────────────────────────────────────────────────────────
+  if (!pol.busca && intencion !== 'identificacion_moto') return derivar('Le paso tu mensaje al equipo.', 'intención sin política comercial: ' + intencion);
+  const todas = itemsActuales(estado);
+  if (!todas.length) {
+    if (itemsDeOtrasMotos(estado).length && estado.moto) return cerrar('aclarar', `Anotado, ${estado.moto.texto}. ¿Qué pieza necesitas para esa?`);
+    if (estado.moto?.modelo) return cerrar('aclarar', `Perfecto, para tu ${estado.moto.texto}. ¿Qué piezas necesitas?`);
+    return cerrar('aclarar', '¿Qué pieza necesitas? Si puedes, dime también la marca y el modelo de la moto.');
+  }
+  // Qué se cotiza: lo nuevo; toda la lista si pidió el total, modificó o solo dijo la moto.
+  const todaLaLista = a.pedido.operaciones.length || ['solicitud_cotizacion', 'identificacion_moto'].includes(intencion) || !nuevos.length;
+  const aCotizar = todaLaLista ? todas : nuevos.filter((x) => x.estado !== 'eliminado');
+
+  const cot = await cotizar(aCotizar);
+  // ¿Falta de verdad la moto? Solo si sin ella no se pudo resolver y no se preguntó ya.
+  const motoInsuficiente = !estado.moto || (estado.moto.estado === 'solo_marca' && !estado.moto.cc);
+  const faltaMoto = motoInsuficiente && cot.lineas.some((l) => ['requiere_aclaracion', 'no_encontrado'].includes(l.estado)
+    || (l.en_provisional && l.evidencia?.compatibilidad === 'sin_moto' && conceptoPorClave(l.k)?.k !== 'codigo' && (l.opciones || []).length > 1));
+  const yaPregunto = /para que moto|de que moto/.test(plano(estado.ultimo_nuestro?.texto || estado.ultima_respuesta?.texto || ''));
+  if (faltaMoto && !cot.lineas.some((l) => l.en_provisional && (l.opciones || []).length <= 1)) {
+    if (yaPregunto) return derivar('Le paso tu mensaje al equipo para que te confirme.', 'moto sin identificar después de preguntar');
+    salida.cotizacion = cot;
+    return cerrar('aclarar', preguntaMoto(cot.lineas));
+  }
+  return supervisarYCerrar(cot, (c) => textoCotizacion(c, { sinCentavos: op.sinCentavos, moto: estado.moto, avisos: salida.avisos }), null);
+
+  // ── Ayudantes (usan el estado del turno) ─────────────────────────────────
+  async function cotizar(items) {
+    const t0 = performance.now();
+    const ctx = { fuente, moto: estado.moto, cache: new Map(), contador, presupuesto: { ...PRESUPUESTO, ...(op.presupuesto || {}) },
+      ahora, empresa: entrada.empresa || null, marcasProducto: new Set(meta.marcas.map((m) => m.k)), presentacionesDetalle: new Map() };
+    let busquedas = await buscarVarios(items, ctx);
+    // El precio que dio una persona ayuda a escoger entre opciones (no lo autoriza: se vuelve a verificar).
+    busquedas = busquedas.map((b, i) => desempatarConPrecioInformado(b, items[i]));
+    rend.busqueda_ms += performance.now() - t0;
+    const t1 = performance.now();
+    let c = armarCotizacion(items, busquedas, { empresa: entrada.empresa, ahora });
+    if (op.verificarAntesDeResponder && fuente?.buscar) c = await verificarFinal(c, ctx);
+    rend.validacion_ms += performance.now() - t1;
+    salida.busquedas = items.map((it, i) => ({ item_id: it.id, nombre: it.nombre, estado: busquedas[i].estado, niveles: busquedas[i].niveles,
+      descartados: busquedas[i].descartados, opciones: busquedas[i].opciones, consultas: busquedas[i].consultas,
+      elegido: busquedas[i].resultado ? { codigo: busquedas[i].resultado.codigo, descripcion: busquedas[i].resultado.descripcion, compat: busquedas[i].resultado.compat, dudas: busquedas[i].resultado.dudas } : null }));
+    for (const [i, it] of items.entries()) {
+      const real = estado.items.find((x) => x.id === it.id);
+      if (real) { real.resultado = busquedas[i].resultado ? { ...busquedas[i].resultado } : null; real.estado = 'cotizado'; real.estado_cotizacion = busquedas[i].estado; }
+      if (['pendiente_variante', 'no_encontrado', 'requiere_revision', 'sin_precio_valido', 'posible_alternativa'].includes(busquedas[i].estado)) {
+        estado.pendientes.push({ tipo: busquedas[i].estado, item_id: it.id, nombre: it.nombre, en: ahora });
+      }
+    }
+    return c;
+  }
+  function desempatarConPrecioInformado(b, item) {
+    if (b.estado !== 'requiere_aclaracion' || !b.opciones?.length) return b;
+    const inf = estado.precios_informados.filter((p) => !p.pieza || p.pieza === item.id).at(-1);
+    if (!inf) return b;
+    const igual = b.opciones.filter((o) => o.existencia > 0 && o.precio?.centavos === inf.monto * 100);
+    if (igual.length !== 1) return b;
+    const o = igual[0];
+    return { ...b, estado: o.dudas?.length ? 'pendiente_variante' : 'disponible',
+      resultado: { codigo: o.codigo, descripcion: o.descripcion, existencia: o.existencia, precio: o.precio, compat: o.compat, dudas: [...(o.dudas || []), ...(item.complemento ? [] : [])],
+        consultado_en: ahora, fuente: fuente?.nombre, empresa: entrada.empresa || null, desempate: 'coincide con el precio que dio una persona del equipo' },
+      opciones: [] };
+  }
+  async function verificarFinal(c, ctx) {
+    // Antes de responder se relee cada precio que va en el texto (sin caché).
+    const cambios = [];
+    for (const l of c.lineas.filter((x) => x.en_provisional && x.codigo)) {
+      let filas = null;
+      try { filas = await fuente.buscar({ termino: l.codigo, marca: null, modelo: null, incluirCero: true, limite: 5 }); contador.n++; } catch { filas = null; }
+      const f = (filas || []).find((x) => x.codigo === l.codigo);
+      let detalle = null;
+      if (f && fuente.presentaciones) { try { detalle = (await fuente.presentaciones([f.id]))?.get(f.id) || null; contador.n++; } catch { detalle = null; } }
+      const precioNuevo = f ? precioVenta(f, detalle).centavos : NaN;
+      const existNueva = f ? Math.max(0, Number(f.existencia) || 0) : 0;
+      if (!f || precioNuevo !== l.precio_unitario || existNueva !== l.cantidad_disponible) {
+        cambios.push({ codigo: l.codigo, antes: { precio: l.precio_unitario, existencia: l.cantidad_disponible }, ahora: f ? { precio: precioNuevo, existencia: existNueva } : null });
+        if (!f || !(existNueva > 0)) Object.assign(l, { estado: f ? 'agotado' : 'requiere_revision', en_provisional: false, en_confirmado: false, importe: 0, cantidad_disponible: existNueva });
+        else if (!Number.isInteger(precioNuevo)) Object.assign(l, { estado: 'sin_precio_valido', en_provisional: false, en_confirmado: false, importe: 0 });
+        else {
+          const cant = l.estado === 'existencia_insuficiente' || existNueva < l.cantidad_solicitada ? Math.min(existNueva, l.cantidad_solicitada) : l.cantidad_solicitada;
+          if (existNueva < l.cantidad_solicitada) Object.assign(l, { estado: 'existencia_insuficiente', en_confirmado: false });
+          Object.assign(l, { precio_unitario: precioNuevo, importe: precioNuevo * cant, cantidad_disponible: existNueva });
+          l.evidencia = { ...l.evidencia, precio_centavos: precioNuevo, existencia: existNueva, consultado_en: ahora };
+        }
+      }
+    }
+    if (cambios.length) {
+      salida.cambios_detectados = cambios;
+      c.subtotal_confirmado = c.lineas.filter((l) => l.en_confirmado).reduce((s, l) => s + l.importe, 0);
+      c.subtotal_provisional = c.lineas.filter((l) => l.en_provisional).reduce((s, l) => s + l.importe, 0);
+    }
+    return c;
+  }
+  function supervisarYCerrar(c, renderizar, decisionFija) {
+    const t0 = performance.now();
+    const r0 = renderizar(c);
+    rend.respuesta_ms += performance.now() - t0;
+    const t1 = performance.now();
+    const sup = supervisar({ cotizacion: c, texto: r0.texto, menciona: r0.menciona, ahora, empresa: entrada.empresa, moto: estado.moto, renderizar });
+    rend.supervision_ms += performance.now() - t1;
+    salida.cotizacion = sup.cotizacion;
+    salida.supervisor = { autorizada: sup.autorizada, comprobaciones: sup.comprobaciones, bloqueadas: sup.bloqueadas, autorizadas: sup.autorizadas || [], retiradas: sup.retiradas };
+    estado.cotizaciones.push({ en: ahora, subtotal_provisional: sup.cotizacion.subtotal_provisional, subtotal_confirmado: sup.cotizacion.subtotal_confirmado,
+      lineas: sup.cotizacion.lineas.map((l) => ({ item_id: l.item_id, codigo: l.codigo, estado: l.estado, precio: l.precio_unitario })) });
+    estado.cotizaciones = estado.cotizaciones.slice(-10);
+    if (!sup.autorizada) return derivar(null, 'supervisor: ' + sup.bloqueadas.map((b) => b.motivo).join('; '));
+    const lin = sup.cotizacion.lineas;
+    const decision = decisionFija || (lin.every((l) => l.estado === 'disponible') ? 'cotizar'
+      : lin.some((l) => l.en_provisional) ? 'cotizar_parcial'
+      : lin.some((l) => l.estado === 'requiere_aclaracion') ? 'aclarar'
+      : lin.some((l) => ['agotado', 'no_encontrado'].includes(l.estado)) ? 'responder' : 'derivar');
+    if (decision === 'derivar') estado.pendientes.push({ tipo: 'derivacion', motivo: 'nada cotizable', en: ahora });
+    return cerrar(decision, sup.texto);
+  }
+}
+
+export { preguntaAclaracion };
