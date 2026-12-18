@@ -1,0 +1,244 @@
+{
+ "etapa": "2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:15:04.468Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso con el contrato de Zernio",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 25,
+ "aprobadas": 25,
+ "pruebas": [
+  {
+   "grupo": "D",
+   "id": 1,
+   "nombre": "El navegador no puede cambiar el destinatario: un teléfono enviado se ignora",
+   "critica": 28,
+   "ok": true,
+   "ms": 82,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 2,
+   "nombre": "El laboratorio nunca devuelve el número: solo la máscara",
+   "critica": null,
+   "ok": true,
+   "ms": 83,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 3,
+   "nombre": "Secreto del Vault alterado (otro número) → bloqueado",
+   "critica": null,
+   "ok": true,
+   "ms": 62,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 4,
+   "nombre": "Dos conversaciones con el número del dueño → ambigua, no inicia",
+   "critica": 37,
+   "ok": true,
+   "ms": 48,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 5,
+   "nombre": "Cuenta comercial desconectada → no inicia",
+   "critica": null,
+   "ok": true,
+   "ms": 74,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 6,
+   "nombre": "Intentar usar otra cuenta comercial en el evento → rechazado",
+   "critica": 29,
+   "ok": true,
+   "ms": 102,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 7,
+   "nombre": "Evento de otro número → rechazado",
+   "critica": 10,
+   "ok": true,
+   "ms": 758,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 8,
+   "nombre": "Evento de otra conversación (otro chat de Zernio) → rechazado",
+   "critica": 11,
+   "ok": true,
+   "ms": 762,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 9,
+   "nombre": "Evento de otra empresa → rechazado",
+   "critica": 8,
+   "ok": true,
+   "ms": 1963,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 10,
+   "nombre": "Evento de otra cotización (cita otra solicitud) → rechazado",
+   "critica": 12,
+   "ok": true,
+   "ms": 2309,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 11,
+   "nombre": "Chat de Zernio duplicado en la empresa → destinatario ambiguo",
+   "critica": null,
+   "ok": true,
+   "ms": 721,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 12,
+   "nombre": "Consentimiento INTERNO no sirve en el flujo comercial",
+   "critica": 24,
+   "ok": true,
+   "ms": 123,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 13,
+   "nombre": "Cliente real escribe durante una prueba interna → flujo normal, no se intercepta",
+   "critica": 36,
+   "ok": true,
+   "ms": 103,
+   "detalle": {
+    "msg": "d117e492-191a-4370-9363-d851033bdf3e"
+   }
+  },
+  {
+   "grupo": "D",
+   "id": 14,
+   "nombre": "Un cliente real recibe una cotización normal: nada de la prueba lo toca",
+   "critica": 38,
+   "ok": true,
+   "ms": 942,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 15,
+   "nombre": "El programador comercial no ve oportunidades internas",
+   "critica": null,
+   "ok": true,
+   "ms": 271,
+   "detalle": {
+    "nuevas": 0,
+    "evaluadas": 0,
+    "revocaciones": 0,
+    "fichas_vinculadas": 0,
+    "nuevas_desde_mensaje": 0
+   }
+  },
+  {
+   "grupo": "D",
+   "id": 16,
+   "nombre": "authenticated NO ejecuta public.luna283b3_servicio(text, uuid, jsonb)",
+   "critica": null,
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 17,
+   "nombre": "authenticated NO ejecuta public.luna283b2_boton_webhook(jsonb)",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 18,
+   "nombre": "authenticated NO ejecuta luna_privada.b3_registrar_destinatario(uuid, text, uuid)",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 19,
+   "nombre": "authenticated NO ejecuta luna_privada.b3_autorizar(uuid, integer)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 20,
+   "nombre": "authenticated NO ejecuta luna_privada.permiso_boton_estado_b2(uuid)",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 21,
+   "nombre": "anon NO ejecuta public.luna283b3_laboratorio(text, jsonb)",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 22,
+   "nombre": "anon NO ejecuta public.luna283b3_servicio(text, uuid, jsonb)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 23,
+   "nombre": "service_role SÍ ejecuta el webhook y el servicio (lo usan las Edge Functions)",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 24,
+   "nombre": "Administrador de otra empresa: su laboratorio no ve ni inicia la prueba de Morla",
+   "critica": null,
+   "ok": true,
+   "ms": 68,
+   "detalle": null
+  },
+  {
+   "grupo": "D",
+   "id": 25,
+   "nombre": "Destinatario cambiado a mitad de la sesión → la sesión se cierra",
+   "critica": null,
+   "ok": true,
+   "ms": 79,
+   "detalle": null
+  }
+ ]
+}

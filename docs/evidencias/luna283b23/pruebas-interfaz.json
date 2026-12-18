@@ -1,0 +1,126 @@
+{
+ "etapa": "2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:03:18.602Z",
+ "herramienta": "Chrome sin pantalla por protocolo DevTools + Vite (componentes reales, Supabase falso, datos ficticios)",
+ "nota": "Playwright no está instalado en el proyecto; se usó el equivalente disponible. Sin red, sin usuarios ni sesiones reales.",
+ "total": 15,
+ "aprobadas": 15,
+ "excepciones_js": [],
+ "resultados": [
+  {
+   "id": "M01",
+   "nombre": "Tres modos separados: SIMULACIÓN · PRUEBA INTERNA · PRODUCCIÓN COMERCIAL (bloqueada)",
+   "ok": true,
+   "ms": 1071,
+   "detalle": {
+    "captura": "capturas/20-laboratorio-desactivado.png"
+   }
+  },
+  {
+   "id": "M02",
+   "nombre": "De fábrica: PRUEBA INTERNA DESACTIVADA e «Iniciar sesión» deshabilitado",
+   "ok": true,
+   "ms": 721,
+   "detalle": null
+  },
+  {
+   "id": "M03",
+   "nombre": "Sin número del propietario: «pendiente (el propietario debe entregarlo)»",
+   "ok": true,
+   "ms": 757,
+   "detalle": null
+  },
+  {
+   "id": "M04",
+   "nombre": "Con número: solo la máscara ***-***-0123; ningún teléfono completo en la página",
+   "ok": true,
+   "ms": 802,
+   "detalle": null
+  },
+  {
+   "id": "M05",
+   "nombre": "No existe ningún botón para activar envíos comerciales reales",
+   "ok": true,
+   "ms": 763,
+   "detalle": null
+  },
+  {
+   "id": "M06",
+   "nombre": "Sesión abierta: usados, restantes y vencimiento visibles",
+   "ok": true,
+   "ms": 943,
+   "detalle": {
+    "captura": "capturas/21-laboratorio-sesion.png"
+   }
+  },
+  {
+   "id": "M07",
+   "nombre": "«Cerrar sesión ahora» llama al cierre en la base",
+   "ok": true,
+   "ms": 1026,
+   "detalle": null
+  },
+  {
+   "id": "M08",
+   "nombre": "«Enviar solicitud de prueba» llama a la Edge Function SIN teléfono ni destino",
+   "ok": true,
+   "ms": 1114,
+   "detalle": null
+  },
+  {
+   "id": "M09",
+   "nombre": "Seguimiento de prueba: deshabilitado sin «Sí» vigente; habilitado con él",
+   "ok": true,
+   "ms": 1529,
+   "detalle": {
+    "captura": "capturas/22-laboratorio-consentimiento.png"
+   }
+  },
+  {
+   "id": "M10",
+   "nombre": "Vista previa: «PRUEBA INTERNA MOTOFLOW» y los tres botones",
+   "ok": true,
+   "ms": 764,
+   "detalle": null
+  },
+  {
+   "id": "M11",
+   "nombre": "Simulador: crear escenario y pulsar «Sí» → aceptado",
+   "ok": true,
+   "ms": 1066,
+   "detalle": null
+  },
+  {
+   "id": "M12",
+   "nombre": "Simulador: vendedor, sin identificación, cambio de conversación, duplicado y fuera de orden",
+   "ok": true,
+   "ms": 2460,
+   "detalle": {
+    "captura": "capturas/23-laboratorio-simulador.png"
+   }
+  },
+  {
+   "id": "M13",
+   "nombre": "Móvil (390 px): sin desbordes horizontales",
+   "ok": true,
+   "ms": 836,
+   "detalle": {
+    "captura": "capturas/24-laboratorio-movil.png"
+   }
+  },
+  {
+   "id": "M14",
+   "nombre": "Bandeja: el registro manual de consentimiento ya no existe",
+   "ok": true,
+   "ms": 1697,
+   "detalle": null
+  },
+  {
+   "id": "M15",
+   "nombre": "Historial de mensajes y eventos y estado de la ventana",
+   "ok": true,
+   "ms": 727,
+   "detalle": null
+  }
+ ]
+}

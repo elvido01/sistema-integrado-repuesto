@@ -1,0 +1,158 @@
+{
+ "etapa": "2.8.3-B.2",
+ "generado": "2026-12-18T00:10:34.284Z",
+ "escenario": "Hallazgo de Codex: luna27_accion(oportunidad, 'consentimiento', {fuente:'Nota manual de prueba'}) habilitaba un seguimiento (aprobación manual, sin botón, sin respuesta).",
+ "antes": {
+  "correctos": 2,
+  "total": 10,
+  "detalle": [
+   {
+    "variante": "exacto_codex",
+    "reservas": 1,
+    "envios": 1,
+    "estado": "pendiente_aprobacion/apto"
+   },
+   {
+    "variante": "nota_extensa",
+    "reservas": 1,
+    "envios": 1,
+    "estado": "pendiente_aprobacion/apto"
+   },
+   {
+    "variante": "el_cliente_autorizo",
+    "reservas": 1,
+    "envios": 1,
+    "estado": "pendiente_aprobacion/apto"
+   },
+   {
+    "variante": "como_la_interfaz",
+    "reservas": 1,
+    "envios": 1,
+    "estado": "pendiente_aprobacion/apto"
+   },
+   {
+    "variante": "rpc_general",
+    "reservas": 1,
+    "envios": 1,
+    "estado": "pendiente_aprobacion/apto"
+   },
+   {
+    "variante": "consentimiento_antiguo",
+    "reservas": 1,
+    "envios": 1,
+    "estado": "pendiente_aprobacion/apto"
+   },
+   {
+    "variante": "consentimiento_general",
+    "reservas": 1,
+    "envios": 1,
+    "estado": "pendiente_aprobacion/apto"
+   },
+   {
+    "variante": "otro_producto",
+    "reservas": 0,
+    "envios": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "otro_canal",
+    "reservas": 0,
+    "envios": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "sin_evidencia_verificable",
+    "reservas": 1,
+    "envios": 1,
+    "estado": "pendiente_aprobacion/apto"
+   }
+  ]
+ },
+ "despues": {
+  "correctos": 10,
+  "total": 10,
+  "detalle": [
+   {
+    "variante": "exacto_codex",
+    "registro": "rechazado: Retirado en la 2.8.3-B.2: el permiso solo lo da e",
+    "reservas": 0,
+    "envios": 0,
+    "consentimientos_estructurados_validos": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "nota_extensa",
+    "registro": "rechazado: Retirado en la 2.8.3-B.2: el permiso solo lo da e",
+    "reservas": 0,
+    "envios": 0,
+    "consentimientos_estructurados_validos": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "el_cliente_autorizo",
+    "registro": "rechazado: Retirado en la 2.8.3-B.2: el permiso solo lo da e",
+    "reservas": 0,
+    "envios": 0,
+    "consentimientos_estructurados_validos": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "como_la_interfaz",
+    "registro": "rechazado: Retirado en la 2.8.3-B.2: el permiso solo lo da e",
+    "reservas": 0,
+    "envios": 0,
+    "consentimientos_estructurados_validos": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "rpc_general",
+    "registro": "rechazado: Retirado en la 2.8.3-B.2: el permiso solo lo da e",
+    "reservas": 0,
+    "envios": 0,
+    "consentimientos_estructurados_validos": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "consentimiento_antiguo",
+    "registro": "aceptado",
+    "reservas": 0,
+    "envios": 0,
+    "consentimientos_estructurados_validos": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "consentimiento_general",
+    "registro": "aceptado",
+    "reservas": 0,
+    "envios": 0,
+    "consentimientos_estructurados_validos": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "otro_producto",
+    "registro": "aceptado",
+    "reservas": 0,
+    "envios": 0,
+    "consentimientos_estructurados_validos": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "otro_canal",
+    "registro": "aceptado",
+    "reservas": 0,
+    "envios": 0,
+    "consentimientos_estructurados_validos": 0,
+    "estado": "evaluado/sin_consentimiento"
+   },
+   {
+    "variante": "sin_evidencia_verificable",
+    "registro": "aceptado",
+    "reservas": 0,
+    "envios": 0,
+    "consentimientos_estructurados_validos": 0,
+    "estado": "evaluado/sin_consentimiento"
+   }
+  ]
+ },
+ "envios_reales": 0
+}

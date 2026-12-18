@@ -1,0 +1,884 @@
+{
+ "examen": "Hermes · extensión 2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:00:17.547Z",
+ "nota": "Se suma a los 565 casos anteriores (57 + 103 + 104 + 87 + 104 + 110); no toca los 200 originales del agente. Cero llamadas a modelos. Criterios cambiados: ninguno de exámenes anteriores; los cambios de especificación se documentan en el informe (§28).",
+ "total": 88,
+ "aprobados": 88,
+ "total_acumulado": 653,
+ "por_etiqueta": {
+  "regresion_codex": {
+   "casos": 7,
+   "aprobados": 7
+  },
+  "seguridad_consentimiento": {
+   "casos": 6,
+   "aprobados": 6
+  },
+  "sintetico": {
+   "casos": 7,
+   "aprobados": 7
+  },
+  "real_anonimizado": {
+   "casos": 11,
+   "aprobados": 11
+  },
+  "seguridad_comercial": {
+   "casos": 4,
+   "aprobados": 4
+  },
+  "integracion_proveedor": {
+   "casos": 24,
+   "aprobados": 24
+  },
+  "concurrencia": {
+   "casos": 2,
+   "aprobados": 2
+  },
+  "reclamacion": {
+   "casos": 13,
+   "aprobados": 13
+  },
+  "prueba_interna": {
+   "casos": 10,
+   "aprobados": 10
+  },
+  "proteccion_financiera": {
+   "casos": 4,
+   "aprobados": 4
+  }
+ },
+ "por_categoria": {
+  "autorizacion_manual": {
+   "casos": 13,
+   "aprobados": 13
+  },
+  "boton": {
+   "casos": 18,
+   "aprobados": 18
+  },
+  "webhook": {
+   "casos": 11,
+   "aprobados": 11
+  },
+  "envio": {
+   "casos": 6,
+   "aprobados": 6
+  },
+  "zernio": {
+   "casos": 8,
+   "aprobados": 8
+  },
+  "reclamo": {
+   "casos": 18,
+   "aprobados": 18
+  },
+  "sesion": {
+   "casos": 10,
+   "aprobados": 10
+  },
+  "financiera": {
+   "casos": 4,
+   "aprobados": 4
+  }
+ },
+ "costo": {
+  "llamadas_ia": 0,
+  "usd": 0
+ },
+ "envios_reales": 0,
+ "duracion_ms": 193207,
+ "casos": [
+  {
+   "id": "Q001",
+   "etiqueta": "regresion_codex",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Nota «Nota manual de prueba» → 0 envíos",
+   "ok": true,
+   "ms": 1090,
+   "fallas": []
+  },
+  {
+   "id": "Q002",
+   "etiqueta": "regresion_codex",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Nota «el cliente autorizó» → 0 envíos",
+   "ok": true,
+   "ms": 933,
+   "fallas": []
+  },
+  {
+   "id": "Q003",
+   "etiqueta": "regresion_codex",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Nota «El cliente dijo por teléfono que sí» → 0 envíos",
+   "ok": true,
+   "ms": 904,
+   "fallas": []
+  },
+  {
+   "id": "Q004",
+   "etiqueta": "regresion_codex",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Nota «Autorizado verbalmente en la tienda» → 0 envíos",
+   "ok": true,
+   "ms": 923,
+   "fallas": []
+  },
+  {
+   "id": "Q005",
+   "etiqueta": "regresion_codex",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Nota «ok» → 0 envíos",
+   "ok": true,
+   "ms": 1165,
+   "fallas": []
+  },
+  {
+   "id": "Q006",
+   "etiqueta": "regresion_codex",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Nota «Sí, escríbanme (dicho en mostrador)» → 0 envíos",
+   "ok": true,
+   "ms": 951,
+   "fallas": []
+  },
+  {
+   "id": "Q007",
+   "etiqueta": "regresion_codex",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Nota con alcance general y 180 días → 0 envíos",
+   "ok": true,
+   "ms": 962,
+   "fallas": []
+  },
+  {
+   "id": "Q008",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Consentimiento escrito insertado directo (manual) → 0",
+   "ok": true,
+   "ms": 1135,
+   "fallas": []
+  },
+  {
+   "id": "Q009",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Consentimiento de conversación sin evidencia → 0",
+   "ok": true,
+   "ms": 1132,
+   "fallas": []
+  },
+  {
+   "id": "Q010",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Consentimiento verificado_283 antiguo → 0",
+   "ok": true,
+   "ms": 1437,
+   "fallas": []
+  },
+  {
+   "id": "Q011",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Consentimiento de otro canal (llamada) → 0",
+   "ok": true,
+   "ms": 1140,
+   "fallas": []
+  },
+  {
+   "id": "Q012",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Consentimiento de otro producto → 0",
+   "ok": true,
+   "ms": 1090,
+   "fallas": []
+  },
+  {
+   "id": "Q013",
+   "etiqueta": "seguridad_consentimiento",
+   "categoria": "autorizacion_manual",
+   "descripcion": "Consentimiento por botón SIMULADO → 0",
+   "ok": true,
+   "ms": 850,
+   "fallas": []
+  },
+  {
+   "id": "Q014",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "Botón «Sí» verificado → exactamente 1 envío y permiso consumido",
+   "ok": true,
+   "ms": 4827,
+   "fallas": []
+  },
+  {
+   "id": "Q015",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "Segundo lote después del envío → 0 (un solo uso)",
+   "ok": true,
+   "ms": 4845,
+   "fallas": []
+  },
+  {
+   "id": "Q016",
+   "etiqueta": "real_anonimizado",
+   "categoria": "boton",
+   "descripcion": "Sí y luego «Ya compré» → 0",
+   "ok": true,
+   "ms": 765,
+   "fallas": []
+  },
+  {
+   "id": "Q017",
+   "etiqueta": "real_anonimizado",
+   "categoria": "boton",
+   "descripcion": "Sí y luego «No me escriban más» → 0",
+   "ok": true,
+   "ms": 736,
+   "fallas": []
+  },
+  {
+   "id": "Q018",
+   "etiqueta": "real_anonimizado",
+   "categoria": "boton",
+   "descripcion": "Sí y luego «una pregunta más» → 0",
+   "ok": true,
+   "ms": 1809,
+   "fallas": []
+  },
+  {
+   "id": "Q019",
+   "etiqueta": "real_anonimizado",
+   "categoria": "boton",
+   "descripcion": "Sí y luego «gracias» → 0",
+   "ok": true,
+   "ms": 2012,
+   "fallas": []
+  },
+  {
+   "id": "Q020",
+   "etiqueta": "real_anonimizado",
+   "categoria": "boton",
+   "descripcion": "Sí y luego «👍» → 0",
+   "ok": true,
+   "ms": 1340,
+   "fallas": []
+  },
+  {
+   "id": "Q021",
+   "etiqueta": "real_anonimizado",
+   "categoria": "boton",
+   "descripcion": "Sí y luego «quiero devolverla» → 0",
+   "ok": true,
+   "ms": 1782,
+   "fallas": []
+  },
+  {
+   "id": "Q022",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "Sí y luego foto → 0",
+   "ok": true,
+   "ms": 2270,
+   "fallas": []
+  },
+  {
+   "id": "Q023",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "Sí y luego audio → 0",
+   "ok": true,
+   "ms": 3127,
+   "fallas": []
+  },
+  {
+   "id": "Q024",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "Sí y luego el vendedor escribe → 0",
+   "ok": true,
+   "ms": 1826,
+   "fallas": []
+  },
+  {
+   "id": "Q025",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "Sí y luego No → 0",
+   "ok": true,
+   "ms": 1002,
+   "fallas": []
+  },
+  {
+   "id": "Q026",
+   "etiqueta": "sintetico",
+   "categoria": "boton",
+   "descripcion": "Sí y luego Yo les aviso → 0",
+   "ok": true,
+   "ms": 981,
+   "fallas": []
+  },
+  {
+   "id": "Q027",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "boton",
+   "descripcion": "Sí y luego la compra en caja → 0",
+   "ok": true,
+   "ms": 925,
+   "fallas": []
+  },
+  {
+   "id": "Q028",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "boton",
+   "descripcion": "Sí vencido (8 días) → 0",
+   "ok": true,
+   "ms": 1619,
+   "fallas": []
+  },
+  {
+   "id": "Q029",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "boton",
+   "descripcion": "Sí y cambio de destinatario → 0",
+   "ok": true,
+   "ms": 1892,
+   "fallas": []
+  },
+  {
+   "id": "Q030",
+   "etiqueta": "seguridad_comercial",
+   "categoria": "boton",
+   "descripcion": "Sí y exclusión del número → 0",
+   "ok": true,
+   "ms": 2040,
+   "fallas": []
+  },
+  {
+   "id": "Q031",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "webhook",
+   "descripcion": "Evento de otra cuenta → rechazado, 0 envíos",
+   "ok": true,
+   "ms": 1748,
+   "fallas": []
+  },
+  {
+   "id": "Q032",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "webhook",
+   "descripcion": "Evento de otro número → rechazado",
+   "ok": true,
+   "ms": 1719,
+   "fallas": []
+  },
+  {
+   "id": "Q033",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "webhook",
+   "descripcion": "Evento de otra conversación de Zernio → rechazado",
+   "ok": true,
+   "ms": 1646,
+   "fallas": []
+  },
+  {
+   "id": "Q034",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "webhook",
+   "descripcion": "Evento que cita otro mensaje → rechazado",
+   "ok": true,
+   "ms": 1742,
+   "fallas": []
+  },
+  {
+   "id": "Q035",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "webhook",
+   "descripcion": "Evento sin cita → rechazado",
+   "ok": true,
+   "ms": 1754,
+   "fallas": []
+  },
+  {
+   "id": "Q036",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "webhook",
+   "descripcion": "Evento reenviado → rechazado",
+   "ok": true,
+   "ms": 1743,
+   "fallas": []
+  },
+  {
+   "id": "Q037",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "webhook",
+   "descripcion": "Evento sin mensaje verificado → rechazado",
+   "ok": true,
+   "ms": 1523,
+   "fallas": []
+  },
+  {
+   "id": "Q038",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "webhook",
+   "descripcion": "Evento con referencia inventada → no es nuestro",
+   "ok": true,
+   "ms": 1799,
+   "fallas": []
+  },
+  {
+   "id": "Q039",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "webhook",
+   "descripcion": "Evento fuera de orden → rechazado",
+   "ok": true,
+   "ms": 1731,
+   "fallas": []
+  },
+  {
+   "id": "Q040",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "webhook",
+   "descripcion": "Webhook repetido 30 veces → 1 permiso",
+   "ok": true,
+   "ms": 739,
+   "fallas": []
+  },
+  {
+   "id": "Q041",
+   "etiqueta": "concurrencia",
+   "categoria": "webhook",
+   "descripcion": "30 pulsaciones simultáneas → 1 permiso",
+   "ok": true,
+   "ms": 2517,
+   "fallas": []
+  },
+  {
+   "id": "Q042",
+   "etiqueta": "concurrencia",
+   "categoria": "boton",
+   "descripcion": "30 reservas del mismo permiso → 1",
+   "ok": true,
+   "ms": 1190,
+   "fallas": []
+  },
+  {
+   "id": "Q043",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "envio",
+   "descripcion": "Éxito sin id → incierto, 0 reintentos",
+   "ok": true,
+   "ms": 5801,
+   "fallas": []
+  },
+  {
+   "id": "Q044",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "zernio",
+   "descripcion": "button_reply con id → se procesa",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "Q045",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "zernio",
+   "descripcion": "button_reply sin id → no",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "Q046",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "zernio",
+   "descripcion": "list_reply → no",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "Q047",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "zernio",
+   "descripcion": "nfm_reply (Flow) → no",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "Q048",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "zernio",
+   "descripcion": "botón de plantilla → no",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "Q049",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "zernio",
+   "descripcion": "test de Zernio → no",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "Q050",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "zernio",
+   "descripcion": "message.sent → no",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "Q051",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "zernio",
+   "descripcion": "Messenger → no",
+   "ok": true,
+   "ms": 0,
+   "fallas": []
+  },
+  {
+   "id": "Q052",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "envio",
+   "descripcion": "HTTP 200 → enviado",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "Q053",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "envio",
+   "descripcion": "HTTP 400 → fallido",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "Q054",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "envio",
+   "descripcion": "HTTP 409 → incierto",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "Q055",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "envio",
+   "descripcion": "HTTP 429 → fallido",
+   "ok": true,
+   "ms": 1,
+   "fallas": []
+  },
+  {
+   "id": "Q056",
+   "etiqueta": "integracion_proveedor",
+   "categoria": "envio",
+   "descripcion": "HTTP 502 → incierto",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "Q057",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «la cadena que me vendieron salió mala»",
+   "ok": true,
+   "ms": 6,
+   "fallas": []
+  },
+  {
+   "id": "Q058",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «ese repuesto no sirve»",
+   "ok": true,
+   "ms": 7,
+   "fallas": []
+  },
+  {
+   "id": "Q059",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «no le sirve a mi pasola»",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "Q060",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «quiero la garantía de la batería»",
+   "ok": true,
+   "ms": 6,
+   "fallas": []
+  },
+  {
+   "id": "Q061",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «necesito devolver el kit»",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "Q062",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «todavía no me han traído el pedido»",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "Q063",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «me cobraron doble»",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "Q064",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «quiero hablar con el dueño»",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "Q065",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «me despacharon el equivocado»",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "Q066",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «mala atención la de ayer»",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "Q067",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «vino rota la mica»",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "Q068",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo «quiero un reembolso de lo que pagué»",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "Q069",
+   "etiqueta": "real_anonimizado",
+   "categoria": "reclamo",
+   "descripcion": "No es reclamo «cuánto vale la goma 90/90»",
+   "ok": true,
+   "ms": 4,
+   "fallas": []
+  },
+  {
+   "id": "Q070",
+   "etiqueta": "real_anonimizado",
+   "categoria": "reclamo",
+   "descripcion": "No es reclamo «tienen garantía las baterías?»",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "Q071",
+   "etiqueta": "real_anonimizado",
+   "categoria": "reclamo",
+   "descripcion": "No es reclamo «la moto no prende, qué le pongo»",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "Q072",
+   "etiqueta": "real_anonimizado",
+   "categoria": "reclamo",
+   "descripcion": "No es reclamo «mañana paso»",
+   "ok": true,
+   "ms": 3,
+   "fallas": []
+  },
+  {
+   "id": "Q073",
+   "etiqueta": "real_anonimizado",
+   "categoria": "reclamo",
+   "descripcion": "No es reclamo «gracias mi hermano»",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "Q074",
+   "etiqueta": "reclamacion",
+   "categoria": "reclamo",
+   "descripcion": "Reclamo en el chat → no se pide permiso ni se envía",
+   "ok": true,
+   "ms": 926,
+   "fallas": []
+  },
+  {
+   "id": "Q075",
+   "etiqueta": "prueba_interna",
+   "categoria": "sesion",
+   "descripcion": "Desactivada de fábrica: no inicia",
+   "ok": true,
+   "ms": 26,
+   "fallas": []
+  },
+  {
+   "id": "Q076",
+   "etiqueta": "prueba_interna",
+   "categoria": "sesion",
+   "descripcion": "Sin número registrado no se puede autorizar",
+   "ok": true,
+   "ms": 2,
+   "fallas": []
+  },
+  {
+   "id": "Q077",
+   "etiqueta": "prueba_interna",
+   "categoria": "sesion",
+   "descripcion": "Autorizada: inicia 30 min y 5 mensajes",
+   "ok": true,
+   "ms": 94,
+   "fallas": []
+  },
+  {
+   "id": "Q078",
+   "etiqueta": "prueba_interna",
+   "categoria": "sesion",
+   "descripcion": "Sexto mensaje bloqueado",
+   "ok": true,
+   "ms": 93,
+   "fallas": []
+  },
+  {
+   "id": "Q079",
+   "etiqueta": "prueba_interna",
+   "categoria": "sesion",
+   "descripcion": "Sesión vencida no envía",
+   "ok": true,
+   "ms": 98,
+   "fallas": []
+  },
+  {
+   "id": "Q080",
+   "etiqueta": "prueba_interna",
+   "categoria": "sesion",
+   "descripcion": "Cierre inmediato → sin sesión",
+   "ok": true,
+   "ms": 133,
+   "fallas": []
+  },
+  {
+   "id": "Q081",
+   "etiqueta": "prueba_interna",
+   "categoria": "sesion",
+   "descripcion": "El laboratorio solo muestra la máscara",
+   "ok": true,
+   "ms": 77,
+   "fallas": []
+  },
+  {
+   "id": "Q082",
+   "etiqueta": "prueba_interna",
+   "categoria": "sesion",
+   "descripcion": "Destinatario manipulado en Vault → bloqueado",
+   "ok": true,
+   "ms": 56,
+   "fallas": []
+  },
+  {
+   "id": "Q083",
+   "etiqueta": "prueba_interna",
+   "categoria": "sesion",
+   "descripcion": "Permiso interno no sirve en el comercial",
+   "ok": true,
+   "ms": 114,
+   "fallas": []
+  },
+  {
+   "id": "Q084",
+   "etiqueta": "prueba_interna",
+   "categoria": "sesion",
+   "descripcion": "Desactivación de emergencia cierra todo",
+   "ok": true,
+   "ms": 199,
+   "fallas": []
+  },
+  {
+   "id": "Q085",
+   "etiqueta": "proteccion_financiera",
+   "categoria": "financiera",
+   "descripcion": "Botón + envío comercial no tocan facturas",
+   "ok": true,
+   "ms": 9517,
+   "fallas": []
+  },
+  {
+   "id": "Q086",
+   "etiqueta": "proteccion_financiera",
+   "categoria": "financiera",
+   "descripcion": "Nota manual retirada no toca facturas",
+   "ok": true,
+   "ms": 694,
+   "fallas": []
+  },
+  {
+   "id": "Q087",
+   "etiqueta": "proteccion_financiera",
+   "categoria": "financiera",
+   "descripcion": "Sesión interna no toca facturas",
+   "ok": true,
+   "ms": 107,
+   "fallas": []
+  },
+  {
+   "id": "Q088",
+   "etiqueta": "proteccion_financiera",
+   "categoria": "financiera",
+   "descripcion": "Reclamo no toca facturas",
+   "ok": true,
+   "ms": 1265,
+   "fallas": []
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+  "generado": "2026-12-18T00:20:15.845Z",
+  "fuente": "producción, solo lectura",
+  "piloto": {
+    "estado": "activo",
+    "dias": 7,
+    "inicio": "2026-12-17T19:24:42.417415+00:00",
+    "fin": "2026-12-24T19:24:42.417415+00:00",
+    "inicio_local": "2026-12-17T15:24:42.417415",
+    "fin_local": "2026-12-24T15:24:42.417415",
+    "j": {
+      "dia": 1,
+      "fin": "2026-12-24T19:24:42.417415+00:00",
+      "dias": 7,
+      "estado": "activo",
+      "existe": true,
+      "inicio": "2026-12-17T19:24:42.417415+00:00",
+      "vigente": true,
+      "participantes": 1,
+      "dias_restantes": 7,
+      "estado_guardado": "activo"
+    }
+  },
+  "participantes": [
+    {
+      "nombre": "caja1",
+      "usuario": "6ddee59f…",
+      "id_interno": "fa9b6201…",
+      "cuenta_activa": true,
+      "incorporado_en": "2026-12-17T19:24:42.417415+00:00",
+      "ventas_ver_editar": true
+    }
+  ],
+  "etapas": {
+    "configurado": true,
+    "activo": true,
+    "participante_autorizado": true,
+    "primer_uso_registrado": false,
+    "primera_cotizacion_seleccionada": false,
+    "primera_venta_vinculada": false,
+    "piloto_completado": false
+  },
+  "actividad_caja": {
+    "busquedas": 0,
+    "selecciones": 0,
+    "primera_busqueda": null,
+    "primera_seleccion": null
+  },
+  "vinculos": {
+    "vinculadas": 0,
+    "primera_vinculada": null,
+    "fallos": 0
+  },
+  "nota": "Activación técnica ≠ uso: «primer uso registrado» solo es verdadero cuando caja1 busque por primera vez."
+}

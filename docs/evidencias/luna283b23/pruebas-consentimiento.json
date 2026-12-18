@@ -1,0 +1,338 @@
+{
+ "etapa": "2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:15:04.468Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso con el contrato de Zernio",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 36,
+ "aprobadas": 36,
+ "pruebas": [
+  {
+   "grupo": "A",
+   "id": 1,
+   "nombre": "Nota manual (luna27_accion «consentimiento») → retirada; 0 reservas, 0 envíos",
+   "critica": 1,
+   "ok": true,
+   "ms": 732,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 2,
+   "nombre": "Aprobación humana con consentimiento ESCRITO (sin botón) → no se aprueba ni se envía",
+   "critica": 2,
+   "ok": true,
+   "ms": 1419,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 3,
+   "nombre": "Botón positivo válido → permiso, evaluación apta, aprobación, UN envío y permiso consumido",
+   "critica": 4,
+   "ok": true,
+   "ms": 8295,
+   "detalle": {
+    "estado": "pendiente_aprobacion",
+    "motivo": "apto"
+   }
+  },
+  {
+   "grupo": "A",
+   "id": 4,
+   "nombre": "Botón negativo → sin permiso; 0 envíos",
+   "critica": 5,
+   "ok": true,
+   "ms": 800,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 5,
+   "nombre": "«Yo les aviso» → sin permiso; 0 envíos",
+   "critica": 6,
+   "ok": true,
+   "ms": 883,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 6,
+   "nombre": "Texto libre idéntico al botón → no hay permiso estructurado; 0 envíos",
+   "critica": 3,
+   "ok": true,
+   "ms": 2052,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 7,
+   "nombre": "Positivo y luego negativo (misma solicitud) → prevalece la negativa; 0 envíos",
+   "critica": 16,
+   "ok": true,
+   "ms": 1003,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 8,
+   "nombre": "Negativo y luego llega un positivo antiguo → se mantiene la negativa",
+   "critica": 17,
+   "ok": true,
+   "ms": 752,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 9,
+   "nombre": "Revocación durante la reserva → el último control cancela; 0 envíos",
+   "critica": 18,
+   "ok": true,
+   "ms": 3516,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 10,
+   "nombre": "Compra (vínculo de caja) durante la reserva → 0 envíos",
+   "critica": 19,
+   "ok": true,
+   "ms": 5725,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 11,
+   "nombre": "Intervención de un vendedor después del botón → no apto",
+   "critica": 20,
+   "ok": true,
+   "ms": 1835,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 12,
+   "nombre": "Mensaje adicional del cliente después del botón → suspende",
+   "critica": 21,
+   "ok": true,
+   "ms": 3089,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 13,
+   "nombre": "Consentimiento usado dos veces → un solo envío",
+   "critica": 22,
+   "ok": true,
+   "ms": 7878,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 14,
+   "nombre": "Consentimiento SIMULADO no sirve en el flujo real",
+   "critica": 23,
+   "ok": true,
+   "ms": 1097,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 15,
+   "nombre": "Consentimiento VENCIDO → no se envía",
+   "critica": null,
+   "ok": true,
+   "ms": 951,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 16,
+   "nombre": "Cambio de destinatario de la cotización → no se envía",
+   "critica": null,
+   "ok": true,
+   "ms": 873,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 17,
+   "nombre": "Cambio de producto → nueva evaluación; el permiso anterior no se reutiliza",
+   "critica": null,
+   "ok": true,
+   "ms": 906,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 18,
+   "nombre": "Imagen después del consentimiento → suspende",
+   "critica": 43,
+   "ok": true,
+   "ms": 913,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 19,
+   "nombre": "Audio después del consentimiento → suspende",
+   "critica": 44,
+   "ok": true,
+   "ms": 927,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 20,
+   "nombre": "Botón positivo → «Ya compré» → bloqueo",
+   "critica": null,
+   "ok": true,
+   "ms": 1593,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 21,
+   "nombre": "Cliente que ya compró (antes de pedir permiso) → no se pide",
+   "critica": 42,
+   "ok": true,
+   "ms": 762,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 22,
+   "nombre": "Consentimiento histórico (manual, general o antiguo) sin botón → no habilita",
+   "critica": null,
+   "ok": true,
+   "ms": 849,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 23,
+   "nombre": "consentimiento_auto encendido (por SQL) tampoco autoriza: queda sugerido",
+   "critica": null,
+   "ok": true,
+   "ms": 1578,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 24,
+   "nombre": "luna27_reservar llamada DIRECTO sin permiso → no reserva",
+   "critica": null,
+   "ok": true,
+   "ms": 574,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 25,
+   "nombre": "Insertar un intento DIRECTO en la base sin permiso → el disparador lo impide",
+   "critica": null,
+   "ok": true,
+   "ms": 499,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 26,
+   "nombre": "Pasar un intento a «transmitiendo» sin permiso reservado → el disparador lo impide",
+   "critica": null,
+   "ok": true,
+   "ms": 593,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 27,
+   "nombre": "Reserva cancelada antes de transmitir → el permiso se libera si sigue siendo legítimo",
+   "critica": null,
+   "ok": true,
+   "ms": 597,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 28,
+   "nombre": "Proveedor rechaza (definitivo) → permiso cancelado, no reutilizable",
+   "critica": null,
+   "ok": true,
+   "ms": 5310,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 29,
+   "nombre": "Éxito sin identificador → INCIERTO; el permiso no se reutiliza ni se reenvía",
+   "critica": 32,
+   "ok": true,
+   "ms": 4667,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 30,
+   "nombre": "Timeout después de enviar → INCIERTO; cero reintentos",
+   "critica": 33,
+   "ok": true,
+   "ms": 5822,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 31,
+   "nombre": "Evento sin la solicitud original (cita ausente) → rechazado",
+   "critica": 7,
+   "ok": true,
+   "ms": 528,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 32,
+   "nombre": "«Revocar» en la bandeja revoca el permiso por botón (aunque esté reservado) y no se libera",
+   "critica": null,
+   "ok": true,
+   "ms": 3597,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 33,
+   "nombre": "«Excluir» en la bandeja revoca el permiso por botón",
+   "critica": null,
+   "ok": true,
+   "ms": 734,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 34,
+   "nombre": "«No» a OTRA solicitud del mismo cliente después del «Sí» → el «Sí» anterior queda suspendido",
+   "critica": null,
+   "ok": true,
+   "ms": 1595,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 35,
+   "nombre": "Reserva omitida por «on conflict do nothing» → el permiso NO queda atado a un intento inexistente",
+   "critica": null,
+   "ok": true,
+   "ms": 885,
+   "detalle": null
+  },
+  {
+   "grupo": "A",
+   "id": 36,
+   "nombre": "Producto agotado → no apto aunque haya permiso",
+   "critica": 39,
+   "ok": true,
+   "ms": 1761,
+   "detalle": null
+  }
+ ]
+}

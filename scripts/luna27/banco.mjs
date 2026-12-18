@@ -122,7 +122,7 @@ insert into crm_ia_config values ('${A}','luna'), ('${B}','luna');
 insert into zernio_cuentas values ('cuenta-a','${A}','whatsapp',true), ('cuenta-b','${B}','whatsapp',true);
 `;
 
-export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false, sin283b1 = false } = {}) {
+export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false, sin283b1 = false, sin283b23 = false } = {}) {
   const root = resolve('node_modules/bench/pg27');
   const dir = mkdtempSync(root + '/test-');
   const port = 49000 + Math.floor(Math.random() * 10000);
@@ -167,6 +167,13 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   // 2.8.3-B.1 encima de la 2.8.3 (si el archivo existe), igual que en producción.
   const m283b1 = !m283 || sin283b1 || !existsSync('sql/luna_consentimiento_283b1.sql') ? null
     : readFileSync('sql/luna_consentimiento_283b1.sql', 'utf8');
+  // 2.8.3-B.2/B.3 encima de la B.1 (si el archivo existe), igual que en producción.
+  const m283b23 = !m283b1 || sin283b23 || !existsSync('sql/luna_seguimiento_283b23.sql') ? null
+    : readFileSync('sql/luna_seguimiento_283b23.sql', 'utf8');
+  // Suites ANTERIORES (hasta la B.1) prueban flujos con consentimientos ESCRITOS; desde la B.2
+  // solo el botón autoriza. Modo compatible (SOLO del banco): el permiso efectivo vuelve a ser el
+  // consentimiento escrito. La suite B.2/B.3 lo apaga y prueba el control real.
+  const compat283b2 = !!m283b23 && process.env.LUNA283B2_COMPAT !== '0';
   // Suites ANTERIORES con la 2.8.3 instalada: el piloto de caja queda activo
   // en la empresa A y todo usuario de A con ventas (y los administradores de
   // prueba) participa. Andamiaje SOLO del banco (fuera de las funciones de
@@ -182,9 +189,43 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
     if (m283b1) await q(m283b1);
     // El permiso de tel_rd que producción tiene desde el 16/12 (sql/luna_tel_rd_permiso.sql).
     if (existsSync('sql/luna_tel_rd_permiso.sql')) await q(readFileSync('sql/luna_tel_rd_permiso.sql', 'utf8'));
+    if (m283b23) { await q(m283b23); await andamiajeB2(); }
     // El reloj de la base pasa a ser el de la prueba.
     await q(`create or replace function luna_privada.ahora() returns timestamptz language sql volatile
              set search_path = '' as $$ select ahora from public.t_reloj $$`);
+  };
+  // Andamiaje del modo compatible B.2 (renombra y envuelve; no toca la lógica real).
+  const andamiajeB2 = async () => {
+    // Vault mínimo como el de Supabase (solo en el banco): secretos con fecha y create/update_secret.
+    await q(`alter table vault.decrypted_secrets add column if not exists created_at timestamptz not null default now();
+      create table if not exists vault.secrets(id uuid primary key default gen_random_uuid(), name text unique, secret text);
+      create or replace function vault.create_secret(s text, n text, d text default null) returns uuid language plpgsql as $c$
+        declare k uuid; begin insert into vault.secrets(name, secret) values (n, s) returning id into k;
+          insert into vault.decrypted_secrets(name, decrypted_secret) values (n, s); return k; end $c$;
+      create or replace function vault.update_secret(k uuid, s text) returns void language plpgsql as $c$
+        begin update vault.secrets set secret = s where id = k;
+          update vault.decrypted_secrets set decrypted_secret = s where name = (select name from vault.secrets where id = k); end $c$;`);
+    await q(`create table if not exists public.t_compat283b2(on_ boolean not null);
+      insert into public.t_compat283b2 select ${compat283b2} where not exists (select 1 from public.t_compat283b2);
+      drop function if exists luna_privada.permiso_boton_b2_real(uuid);
+      alter function luna_privada.permiso_boton_b2(uuid) rename to permiso_boton_b2_real;
+      create function luna_privada.permiso_boton_b2(p_opp uuid) returns uuid language sql stable set search_path = '' as $c$
+        select case when (select on_ from public.t_compat283b2 limit 1)
+          then (select luna_privada.consentimiento_vigente_277(o.empresa,
+                  coalesce(o.telefono, (select luna_privada.tel_rd(f.telefono) from public.crm_seguimiento f where f.id = o.ficha),
+                           (select luna_privada.tel_rd(h.customer_phone) from public.sales_conversations h where h.id = o.chat)),
+                  o.id, o.producto) from luna_privada.oportunidades_27 o where o.id = p_opp)
+          else luna_privada.permiso_boton_b2_real(p_opp) end $c$;
+      create or replace function luna_privada.t_compat_b2() returns boolean language sql stable as $c$ select coalesce((select on_ from public.t_compat283b2 limit 1), false) $c$;
+      create or replace function luna_privada.permiso_compat_b2() returns boolean language sql stable set search_path = '' as $c$ select luna_privada.t_compat_b2() $c$;
+      drop function if exists luna_privada.permiso_reservar_b2_real(uuid, uuid);
+      alter function luna_privada.permiso_reservar_b2(uuid, uuid) rename to permiso_reservar_b2_real;
+      create function luna_privada.permiso_reservar_b2(p_opp uuid, p_intento uuid) returns boolean language sql volatile set search_path = '' as $c$
+        select case when luna_privada.t_compat_b2() then true else luna_privada.permiso_reservar_b2_real(p_opp, p_intento) end $c$;
+      drop function if exists luna_privada.permiso_transmitir_b2_real(uuid, uuid);
+      alter function luna_privada.permiso_transmitir_b2(uuid, uuid) rename to permiso_transmitir_b2_real;
+      create function luna_privada.permiso_transmitir_b2(p_opp uuid, p_intento uuid) returns boolean language sql stable set search_path = '' as $c$
+        select case when luna_privada.t_compat_b2() then true else luna_privada.permiso_transmitir_b2_real(p_opp, p_intento) end $c$;`);
   };
   if (!sinInstalar) await instalar();
   if (m283) {
@@ -211,7 +252,8 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   await q('insert into t_reloj values ($1)', [iso(T)]);
 
   const banco = {
-    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, con283: !!m283, con283b1: !!m283b1, erroresPool,
+    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, con283: !!m283, con283b1: !!m283b1, con283b23: !!m283b23, compat283b2,
+    async modoCompat283b2(v) { banco.compat283b2 = v; if (m283b23) await q('update public.t_compat283b2 set on_ = $1', [v]); }, erroresPool,
     /** Reinicio real de PostgreSQL (prueba de caída temporal de la base). */
     reiniciar: () => run('pg_ctl', '-m', 'fast', '-w', 'restart'),
     async cerrar() {
@@ -239,6 +281,11 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
       if (m2821) await q('truncate luna_privada.suspensiones_2821, luna_privada.preferencias_canal_2821');
       if (m283) {
         await q('truncate luna_privada.piloto_caja_283, luna_privada.piloto_participantes_283, luna_privada.piloto_historial_283');
+        if (m283b23) {
+          await q('truncate luna_privada.b3_mensajes, luna_privada.b3_sesiones');
+          await q(`delete from vault.decrypted_secrets where name like 'luna_prueba_interna%'; delete from vault.secrets where name like 'luna_prueba_interna%'`);
+          await q(`update luna_privada.b3_config set habilitada = false, destinatario_hash = null, destinatario_mascara = null, autorizado_usuario = null, autorizacion_vence = null`);
+        }
         if (m283b1) {
           await q('truncate luna_privada.b1_consentimientos, luna_privada.b1_botones, luna_privada.b1_eventos, luna_privada.b1_solicitudes');
           await q(`delete from luna_privada.consentimiento_b1 where empresa <> '${A}'`);

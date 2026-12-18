@@ -1,0 +1,146 @@
+{
+ "etapa": "2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:15:04.468Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso con el contrato de Zernio",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 15,
+ "aprobadas": 15,
+ "pruebas": [
+  {
+   "grupo": "L",
+   "id": 1,
+   "nombre": "«nota manual retirada» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 733,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 2,
+   "nombre": "«botón positivo + envío comercial simulado» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 9028,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 3,
+   "nombre": "«botón negativo» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 1382,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 4,
+   "nombre": "«revocación» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 1122,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 5,
+   "nombre": "«reserva y cancelación» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 1038,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 6,
+   "nombre": "«envío incierto» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 6666,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 7,
+   "nombre": "«sesión interna completa» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 170,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 8,
+   "nombre": "«desactivación de emergencia» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 320,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 9,
+   "nombre": "«reclamación» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 1108,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 10,
+   "nombre": "«100 pulsaciones» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 6742,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 11,
+   "nombre": "«webhook ajeno» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 46,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 12,
+   "nombre": "«laboratorio: estado» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 127,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 13,
+   "nombre": "«registro del destinatario» no cambia facturas, líneas, stock, devoluciones, productos, vínculos ni el piloto de caja",
+   "critica": null,
+   "ok": true,
+   "ms": 33,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 14,
+   "nombre": "Ninguna llamada de red real en todo el banco",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "L",
+   "id": 15,
+   "nombre": "Configuración de producción intacta al terminar (simulación, sin envío real, 18 h)",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  }
+ ]
+}

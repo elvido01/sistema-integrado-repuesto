@@ -1,0 +1,191 @@
+{
+ "etapa": "2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:15:04.468Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso con el contrato de Zernio",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 20,
+ "aprobadas": 20,
+ "pruebas": [
+  {
+   "grupo": "J",
+   "id": 1,
+   "nombre": "Mensaje normal (texto) → no pasa por el mecanismo de botones (0 llamadas a la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 2,
+   "nombre": "Mensaje normal (texto «Sí, escríbanme» escrito) → no pasa por el mecanismo de botones (0 llamadas a la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 3,
+   "nombre": "Mensaje normal (foto) → no pasa por el mecanismo de botones (0 llamadas a la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 4,
+   "nombre": "Mensaje normal (audio) → no pasa por el mecanismo de botones (0 llamadas a la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 5,
+   "nombre": "Mensaje normal (ubicación) → no pasa por el mecanismo de botones (0 llamadas a la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 6,
+   "nombre": "Mensaje normal (contacto) → no pasa por el mecanismo de botones (0 llamadas a la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 7,
+   "nombre": "Mensaje normal (standby) → no pasa por el mecanismo de botones (0 llamadas a la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 8,
+   "nombre": "Mensaje normal (reenviado) → no pasa por el mecanismo de botones (0 llamadas a la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 9,
+   "nombre": "Mensaje normal (respuesta de lista) → no pasa por el mecanismo de botones (0 llamadas a la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 10,
+   "nombre": "Mensaje normal (producto de catálogo) → no pasa por el mecanismo de botones (0 llamadas a la base)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 11,
+   "nombre": "button_reply con id vacío → no se procesa (flujo normal)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 12,
+   "nombre": "Cliente nuevo (conversación recién creada) que pulsa un botón viejo → interceptado y rechazado, nunca permiso",
+   "critica": null,
+   "ok": true,
+   "ms": 843,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 13,
+   "nombre": "Botón interactivo de OTRO sistema → la base dice «no interceptado»",
+   "critica": null,
+   "ok": true,
+   "ms": 15,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 14,
+   "nombre": "Un fallo dentro de la base (datos raros) devuelve «no interceptado» sin romper el webhook",
+   "critica": null,
+   "ok": true,
+   "ms": 773,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 15,
+   "nombre": "tel_rd conserva EXECUTE para anon, authenticated y service_role (incidente del 16/12)",
+   "critica": null,
+   "ok": true,
+   "ms": 4,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 16,
+   "nombre": "Reinstalar la B.2/B.3 no cambia los permisos de tel_rd",
+   "critica": null,
+   "ok": true,
+   "ms": 113,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 17,
+   "nombre": "Insertar mensajes y conversaciones normales sigue igual (disparadores e índices)",
+   "critica": null,
+   "ok": true,
+   "ms": 22,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 18,
+   "nombre": "El agente normal no cambió: el webhook solo omite despertar ante botones de Luna",
+   "critica": null,
+   "ok": true,
+   "ms": 10,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 19,
+   "nombre": "Una pulsación de Luna se guarda en el chat (trazabilidad) aunque el agente no conteste",
+   "critica": null,
+   "ok": true,
+   "ms": 741,
+   "detalle": null
+  },
+  {
+   "grupo": "J",
+   "id": 20,
+   "nombre": "Mensajes de prueba interna no se mezclan con clientes: solo en el chat del dueño",
+   "critica": null,
+   "ok": true,
+   "ms": 134,
+   "detalle": null
+  }
+ ]
+}

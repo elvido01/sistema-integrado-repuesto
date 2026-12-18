@@ -1,0 +1,238 @@
+{
+ "etapa": "2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:15:04.468Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso con el contrato de Zernio",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 25,
+ "aprobadas": 25,
+ "pruebas": [
+  {
+   "grupo": "F",
+   "id": 1,
+   "nombre": "100 pulsaciones simultáneas del MISMO botón (eventos distintos) → 1 permiso",
+   "critica": 14,
+   "ok": true,
+   "ms": 7028,
+   "detalle": {
+    "ms": 6335
+   }
+  },
+  {
+   "grupo": "F",
+   "id": 2,
+   "nombre": "100 entregas del MISMO webhook → 1 procesado",
+   "critica": 15,
+   "ok": true,
+   "ms": 2147,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 3,
+   "nombre": "100 reservas sobre UN consentimiento → 1",
+   "critica": 48,
+   "ok": true,
+   "ms": 2847,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 4,
+   "nombre": "100 intentos de iniciar la misma sesión → 1",
+   "critica": null,
+   "ok": true,
+   "ms": 1181,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 5,
+   "nombre": "100 intentos de exceder el límite → exactamente 5 mensajes",
+   "critica": 49,
+   "ok": true,
+   "ms": 2990,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 6,
+   "nombre": "100 solicitudes sobre UNA oportunidad → 1",
+   "critica": null,
+   "ok": true,
+   "ms": 3125,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 7,
+   "nombre": "100 mensajes normales concurrentes de clientes ficticios → todos guardados, ninguno interceptado",
+   "critica": null,
+   "ok": true,
+   "ms": 3667,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 8,
+   "nombre": "Revocación y transmisión concurrentes → nunca después de revocar",
+   "critica": null,
+   "ok": true,
+   "ms": 4702,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 9,
+   "nombre": "Compra y transmisión concurrentes → como mucho 1 envío y coherente",
+   "critica": null,
+   "ok": true,
+   "ms": 6255,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 10,
+   "nombre": "Cierre de sesión y transmisión concurrentes → como mucho 1 mensaje, sesión cerrada",
+   "critica": null,
+   "ok": true,
+   "ms": 197,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 11,
+   "nombre": "Reinicio de la base después de reservar → el permiso sigue atado a ese intento (no se reutiliza)",
+   "critica": 46,
+   "ok": true,
+   "ms": 14988,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 12,
+   "nombre": "Reinicio después de transmitir → el resultado queda (consumido) y no se reenvía",
+   "critica": null,
+   "ok": true,
+   "ms": 6947,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 13,
+   "nombre": "Pérdida de respuesta del proveedor (prueba interna) → incierto, 1 sola llamada",
+   "critica": null,
+   "ok": true,
+   "ms": 118,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 14,
+   "nombre": "Evento fuera de orden (anterior a la solicitud) → rechazado",
+   "critica": 34,
+   "ok": true,
+   "ms": 548,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 15,
+   "nombre": "Botón vencido (más de 24 h después de la solicitud) → rechazado",
+   "critica": 13,
+   "ok": true,
+   "ms": 596,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 16,
+   "nombre": "Dos procesos intentan usar el mismo permiso (dos lotes) → un envío",
+   "critica": null,
+   "ok": true,
+   "ms": 5165,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 17,
+   "nombre": "Dos solicitudes simultáneas de prueba → una",
+   "critica": null,
+   "ok": true,
+   "ms": 113,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 18,
+   "nombre": "Dos conversaciones simultáneas (dos clientes) → cada permiso en la suya",
+   "critica": null,
+   "ok": true,
+   "ms": 1933,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 19,
+   "nombre": "Webhook repetido DESPUÉS de consumir → duplicado, no reactiva",
+   "critica": null,
+   "ok": true,
+   "ms": 5567,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 20,
+   "nombre": "Botón repetido con otro id de evento después del Sí → duplicado (misma opción)",
+   "critica": null,
+   "ok": true,
+   "ms": 701,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 21,
+   "nombre": "100 Sí y No concurrentes (botones reales) → nunca queda un Sí después de un No",
+   "critica": null,
+   "ok": true,
+   "ms": 6663,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 22,
+   "nombre": "100 solicitudes internas simultáneas → 1 mensaje (una pendiente por sesión)",
+   "critica": null,
+   "ok": true,
+   "ms": 6865,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 23,
+   "nombre": "50 seguimientos internos simultáneos con un solo «Sí» → 1",
+   "critica": null,
+   "ok": true,
+   "ms": 2041,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 24,
+   "nombre": "100 llamadas directas a luna27_reservar sobre una oportunidad aprobada → 1 intento",
+   "critica": null,
+   "ok": true,
+   "ms": 6622,
+   "detalle": null
+  },
+  {
+   "grupo": "F",
+   "id": 25,
+   "nombre": "Error técnico ≠ rechazo: un evento roto lanza error explícito",
+   "critica": null,
+   "ok": true,
+   "ms": 10,
+   "detalle": null
+  }
+ ]
+}

@@ -14,6 +14,7 @@
 // ============================================================
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { procesarBotonWebhook } from '../_shared/consentimientoBotones.mjs';
 
 // (28/11/2026) + WhatsApp: el número de la tienda conectado por Zernio en
 // coexistencia (sigue en la app WhatsApp Business). Lo que se manda desde el
@@ -235,7 +236,19 @@ async function guardar(supabase: any, ev: any) {
   }
   // (29/11/2026) TikTok/Meta "standby": otra app maneja ese hilo; el agente no se mete.
   const enEspera = msg.metadata?.standby === true;
-  if (entrante && nuevoId && !enEspera) {
+  // (17/12/2026, Luna 2.8.3-B.2) Pulsación de un BOTÓN de consentimiento de Luna:
+  // la procesa la base (reglas fijas, sin IA) y el agente NO la contesta como si
+  // fuera una consulta. Cualquier otro mensaje (y cualquier fallo de esto) sigue
+  // su flujo normal; un fallo nunca otorga permiso.
+  const botonLuna = entrante && platform === 'whatsapp' && nuevoId
+    ? await procesarBotonWebhook(async (fn: string, args: any) => {
+        const { data, error } = await supabase.rpc(fn, args);
+        if (error) throw new Error(error.message);
+        return data;
+      }, ev, { cuenta: zernioAccountId, zernioConversacion: zConvId, chat: conversacionId, mensajeId: nuevoId },
+      (m: string) => console.warn('[zernio-webhook]', m))
+    : false;
+  if (entrante && nuevoId && !enEspera && !botonLuna) {
     // (28/11/2026) Nota de voz: se transcribe DESPUÉS de contestarle a Zernio y
     // solo entonces se despierta al agente, que ya la lee como texto ("🎤 …").
     // Si la transcripción falla, el agente igual se despierta y la escala.

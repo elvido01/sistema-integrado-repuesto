@@ -1,0 +1,134 @@
+{
+ "etapa": "despues",
+ "instalado": {
+  "b1": true,
+  "b23": true
+ },
+ "escenarios": [
+  {
+   "variante": "exacto_codex",
+   "pasos": {
+    "registro": "rechazado: Retirado en la 2.8.3-B.2: el permiso solo lo da el cliente pulsando el botón de WhatsApp. Puede regi",
+    "estado_tras_evaluar": "evaluado/sin_consentimiento",
+    "aprobar": "rechazado: No se puede aprobar: sin_consentimiento"
+   },
+   "reservas_de_transmision": 0,
+   "consentimientos_estructurados_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "variante": "nota_extensa",
+   "pasos": {
+    "registro": "rechazado: Retirado en la 2.8.3-B.2: el permiso solo lo da el cliente pulsando el botón de WhatsApp. Puede regi",
+    "estado_tras_evaluar": "evaluado/sin_consentimiento",
+    "aprobar": "rechazado: No se puede aprobar: sin_consentimiento"
+   },
+   "reservas_de_transmision": 0,
+   "consentimientos_estructurados_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "variante": "el_cliente_autorizo",
+   "pasos": {
+    "registro": "rechazado: Retirado en la 2.8.3-B.2: el permiso solo lo da el cliente pulsando el botón de WhatsApp. Puede regi",
+    "estado_tras_evaluar": "evaluado/sin_consentimiento",
+    "aprobar": "rechazado: No se puede aprobar: sin_consentimiento"
+   },
+   "reservas_de_transmision": 0,
+   "consentimientos_estructurados_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "variante": "como_la_interfaz",
+   "pasos": {
+    "registro": "rechazado: Retirado en la 2.8.3-B.2: el permiso solo lo da el cliente pulsando el botón de WhatsApp. Puede regi",
+    "estado_tras_evaluar": "evaluado/sin_consentimiento",
+    "aprobar": "rechazado: No se puede aprobar: sin_consentimiento"
+   },
+   "reservas_de_transmision": 0,
+   "consentimientos_estructurados_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "variante": "rpc_general",
+   "pasos": {
+    "registro": "rechazado: Retirado en la 2.8.3-B.2: el permiso solo lo da el cliente pulsando el botón de WhatsApp. Puede regi",
+    "estado_tras_evaluar": "evaluado/sin_consentimiento",
+    "aprobar": "rechazado: No se puede aprobar: sin_consentimiento"
+   },
+   "reservas_de_transmision": 0,
+   "consentimientos_estructurados_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "variante": "consentimiento_antiguo",
+   "pasos": {
+    "registro": "aceptado",
+    "estado_tras_evaluar": "evaluado/sin_consentimiento",
+    "aprobar": "rechazado: No se puede aprobar: sin_consentimiento"
+   },
+   "reservas_de_transmision": 0,
+   "consentimientos_estructurados_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "variante": "consentimiento_general",
+   "pasos": {
+    "registro": "aceptado",
+    "estado_tras_evaluar": "evaluado/sin_consentimiento",
+    "aprobar": "rechazado: No se puede aprobar: sin_consentimiento"
+   },
+   "reservas_de_transmision": 0,
+   "consentimientos_estructurados_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "variante": "otro_producto",
+   "pasos": {
+    "registro": "aceptado",
+    "estado_tras_evaluar": "evaluado/sin_consentimiento",
+    "aprobar": "rechazado: No se puede aprobar: sin_consentimiento"
+   },
+   "reservas_de_transmision": 0,
+   "consentimientos_estructurados_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "variante": "otro_canal",
+   "pasos": {
+    "registro": "aceptado",
+    "estado_tras_evaluar": "evaluado/sin_consentimiento",
+    "aprobar": "rechazado: No se puede aprobar: sin_consentimiento"
+   },
+   "reservas_de_transmision": 0,
+   "consentimientos_estructurados_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  },
+  {
+   "variante": "sin_evidencia_verificable",
+   "pasos": {
+    "registro": "aceptado",
+    "estado_tras_evaluar": "evaluado/sin_consentimiento",
+    "aprobar": "rechazado: No se puede aprobar: sin_consentimiento"
+   },
+   "reservas_de_transmision": 0,
+   "consentimientos_estructurados_validos": 0,
+   "llamadas_proveedor_falso": 0,
+   "correcto": true
+  }
+ ],
+ "generado": "2026-12-18T00:02:09.304Z",
+ "total": 10,
+ "correctos": 10,
+ "envios_reales": 0,
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso"
+}

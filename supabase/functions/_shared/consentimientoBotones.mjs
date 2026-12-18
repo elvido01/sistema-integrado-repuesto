@@ -1,9 +1,13 @@
-// Luna 2.8.3-B.1 — Adaptador de respuestas INTERACTIVAS de WhatsApp (Zernio).
+// Luna 2.8.3-B.1/B.2 — Adaptador de respuestas INTERACTIVAS de WhatsApp (Zernio).
 //
-// NO está conectado a ningún webhook de producción: la captura real está
-// desactivada (luna_privada.consentimiento_b1.captura_real = false, con CHECK).
-// Lo usan las pruebas aisladas y, cuando el propietario lo autorice (2.8.3-C),
-// lo llamará zernio-webhook ANTES de despertar al agente.
+// 2.8.3-B.2: zernio-webhook llama a procesarBotonWebhook SOLO para pulsaciones
+// de botón; la base (luna283b2_boton_webhook) resuelve empresa (por cuenta),
+// conversación (empresa + conversación de Zernio, única) y el mensaje exacto.
+// La captura comercial real sigue apagada (CHECK); la prueba interna (B.3)
+// solo con una sesión autorizada.
+// Envío: POST /v1/inbox/conversations/{conversationId}/messages con `buttons`
+// (type postback, title ≤ 20, payload = nuestro id) e Idempotency-Key;
+// 200 → data.messageId (= wamid en WhatsApp) y data.conversationId.
 //
 // Forma del evento según la documentación oficial de Zernio (OpenAPI
 // https://zernio.com/openapi.json, consultada el 17/12/2026, versión
@@ -15,12 +19,8 @@
 //   metadata.forwarded / frequentlyForwarded · metadata.standby · test
 // Firma: HMAC-SHA256 del cuerpo crudo en la cabecera X-Zernio-Signature.
 //
-// PENDIENTE para la 2.8.3-C (no se usa en producción hasta entonces):
-//   · `zernio_conversacion` es el id de Zernio; el motor compara con el id de
-//     sales_conversations: el webhook debe resolverlo (metadata.zernio_conversation_id)
-//     y pasarlo como `chat` antes de llamar a b1_procesar_evento.
-//   · El propio mensaje del botón queda en sales_messages: b1_consumir debe
-//     excluirlo de la «respuesta posterior al permiso» (hoy lo contaría).
+// Resuelto en la 2.8.3-B.2: la conversación de MotoFlow la resuelve la base;
+// la pulsación verificada (ese mensaje exacto) no cuenta como respuesta posterior.
 
 /** Convierte un `message.received` de Zernio en el evento del motor (luna_privada.b1_procesar_evento). */
 export function eventoDesdeZernio(payload, { modo = 'real' } = {}) {
@@ -28,7 +28,7 @@ export function eventoDesdeZernio(payload, { modo = 'real' } = {}) {
   if (payload.test) return { ignorar: 'evento_de_prueba_de_zernio' };
   if (payload.event !== 'message.received') return { ignorar: 'no_es_mensaje_entrante' };
   const msg = payload.message || {};
-  const meta = payload.metadata || msg.metadata || {};
+  const meta = { ...(msg.metadata || {}), ...(payload.metadata || {}) };
   const acc = payload.account || {};
   const conv = payload.conversation || {};
   if (String(msg.platform || acc.platform || '') !== 'whatsapp') return { ignorar: 'no_es_whatsapp' };
@@ -83,4 +83,73 @@ export function cuerpoSolicitud({ cuenta, texto, botones }) {
   }
   if (!texto || texto.length > 1024) throw new Error('Texto de 1 a 1024 caracteres');
   return { accountId: cuenta, message: texto, buttons: botones.map((b) => ({ type: 'postback', title: b.titulo, payload: b.ref })) };
+}
+
+/** Datos para public.luna283b2_boton_webhook, o null si NO es una pulsación de botón de WhatsApp. */
+export function datosBotonWebhook(ev, { cuenta, zernioConversacion, chat, mensajeId } = {}) {
+  const msg = ev?.message || {};
+  const meta = { ...(msg.metadata || {}), ...(ev?.metadata || {}) };
+  if (!ev || ev.test || ev.event !== 'message.received' || msg.direction === 'outgoing') return null;
+  if (String(msg.platform || ev.account?.platform || '') !== 'whatsapp') return null;
+  if (meta.interactiveType !== 'button_reply' || !meta.interactiveId) return null;
+  const tel = msg.sender?.phoneNumber || (/^\d{10,15}$/.test(String(msg.sender?.id || '')) ? msg.sender.id : null);
+  return {
+    evento_id: String(ev.id || ''),
+    cuenta: String(cuenta || ev.account?.id || ev.account?.accountId || ''),
+    zernio_conversacion: String(zernioConversacion || ev.conversation?.id || msg.conversationId || ''),
+    chat: chat || null,
+    mensaje_id: mensajeId || null,
+    telefono: tel,
+    interactive_type: 'button_reply',
+    interactive_id: String(meta.interactiveId),
+    quoted_message_id: meta.quotedMessageId ? String(meta.quotedMessageId) : null,
+    quoted_platform_id: meta.quotedMessage?.platformMessageId ? String(meta.quotedMessage.platformMessageId) : null,
+    quoted_zernio_id: meta.quotedMessage?.messageId ? String(meta.quotedMessage.messageId) : null,
+    reenviado: !!(meta.forwarded || meta.frequentlyForwarded),
+    recibido: msg.sentAt || null,
+    texto: msg.text ?? null,
+  };
+}
+
+/**
+ * La llama zernio-webhook DESPUÉS de guardar el mensaje. Devuelve true si la
+ * pulsación es de un botón de Luna (aunque se rechace): el agente NO la contesta.
+ * Ante cualquier fallo devuelve false (el mensaje sigue su flujo normal) y no
+ * otorga nada.
+ */
+export async function procesarBotonWebhook(rpc, ev, ctx, avisar = () => {}) {
+  const datos = datosBotonWebhook(ev, ctx);
+  if (!datos || !datos.evento_id) return false;
+  try {
+    const r = await rpc('luna283b2_boton_webhook', { p: datos });
+    if (r?.error) avisar('[boton Luna] ' + r.error);
+    return r?.interceptado === true;
+  } catch (e) {
+    avisar('[boton Luna] ' + (e?.message || e));
+    return false;
+  }
+}
+
+/**
+ * Envío real a Zernio (botones o texto). SOLO lo usa la prueba interna (B.3),
+ * después de que la base autorizó ESE mensaje. Sin reintentos: un timeout o un
+ * 5xx devuelven lo que haya y la base lo clasifica (incierto).
+ */
+export async function enviarZernio({ fetchImpl = fetch, base = 'https://zernio.com/api/v1', apiKey, conversacion, cuenta, texto, botones, clave, ms = 15000 }) {
+  // Sin clave NO se llama a nadie: es un fallo DEFINITIVO (nada salió), no un incierto.
+  if (!apiKey) return { status: 400, body: { error: 'sin_clave' }, error: 'sin_clave' };
+  const cuerpo = botones?.length ? cuerpoSolicitud({ cuenta, texto, botones }) : { accountId: cuenta, message: texto };
+  try {
+    const r = await fetchImpl(`${base}/inbox/conversations/${encodeURIComponent(conversacion)}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': clave },
+      body: JSON.stringify(cuerpo),
+      signal: AbortSignal.timeout(ms),
+    });
+    const t = await r.text();
+    let body; try { body = JSON.parse(t); } catch { body = { raw: t.slice(0, 200) }; }
+    return { status: r.status, body };
+  } catch (e) {
+    return { status: null, timeout: true, error: String(e?.name || e?.message || e).slice(0, 80) };
+  }
 }

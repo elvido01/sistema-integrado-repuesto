@@ -1,0 +1,87 @@
+{
+ "etapa": "2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:02:30.829Z",
+ "motor": "PostgreSQL 17 embebido (aislado)",
+ "total": 10,
+ "aprobadas": 10,
+ "pasos": [
+  {
+   "nombre": "Instalación completa 2.7 → … → B.1 → B.2/B.3",
+   "ok": true,
+   "ms": 11,
+   "detalle": {
+    "funciones": 23,
+    "disparadores": 3,
+    "tablas": 3
+   }
+  },
+  {
+   "nombre": "Datos de todas las formas nuevas (permiso real reservado, sesión interna con mensaje)",
+   "ok": true,
+   "ms": 601,
+   "detalle": {
+    "reservado": "reservado"
+   }
+  },
+  {
+   "nombre": "Reversión A: desactivar solo la prueba interna (no toca nada más)",
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "nombre": "Reversión D: luna_seguimiento_283b23_revertir.sql",
+   "ok": true,
+   "ms": 88,
+   "detalle": null
+  },
+  {
+   "nombre": "Sin funciones, disparadores ni tablas de la B.2/B.3",
+   "ok": true,
+   "ms": 6,
+   "detalle": {
+    "funciones": 0,
+    "disparadores": 0,
+    "tablas": 0
+   }
+  },
+  {
+   "nombre": "Evidencia respaldada (no se borró)",
+   "ok": true,
+   "ms": 7,
+   "detalle": {
+    "consentimientos": 1,
+    "sesiones": 1,
+    "mensajes": 1
+   }
+  },
+  {
+   "nombre": "El permiso reservado NO vuelve a quedar disponible (revocado)",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "nombre": "Piloto de caja y facturas intactos",
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "nombre": "Vuelve la versión anterior (luna27_accion con «consentimiento»)",
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "nombre": "Reinstalar la B.2/B.3 dos veces (idempotente) y el bloqueo de la nota manual vuelve",
+   "ok": true,
+   "ms": 180,
+   "detalle": {
+    "funciones": 23,
+    "disparadores": 3,
+    "tablas": 3
+   }
+  }
+ ]
+}

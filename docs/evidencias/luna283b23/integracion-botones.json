@@ -1,0 +1,311 @@
+{
+ "etapa": "2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:15:04.468Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso con el contrato de Zernio",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 208,
+ "aprobadas": 208,
+ "fallidas": 0,
+ "grupos": {
+  "A": {
+   "total": 36,
+   "aprobadas": 36
+  },
+  "B": {
+   "total": 35,
+   "aprobadas": 35
+  },
+  "G": {
+   "total": 29,
+   "aprobadas": 29
+  },
+  "D": {
+   "total": 25,
+   "aprobadas": 25
+  },
+  "F": {
+   "total": 25,
+   "aprobadas": 25
+  },
+  "K": {
+   "total": 23,
+   "aprobadas": 23
+  },
+  "J": {
+   "total": 20,
+   "aprobadas": 20
+  },
+  "L": {
+   "total": 15,
+   "aprobadas": 15
+  }
+ },
+ "criticas_50": [
+  {
+   "n": 1,
+   "ok": true,
+   "prueba": "A1"
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "prueba": "A2"
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "prueba": "A6"
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "prueba": "A3"
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "prueba": "A4"
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "prueba": "A5"
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "prueba": "A31"
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "prueba": "D9"
+  },
+  {
+   "n": 9,
+   "ok": true,
+   "prueba": "B15"
+  },
+  {
+   "n": 10,
+   "ok": true,
+   "prueba": "D7"
+  },
+  {
+   "n": 11,
+   "ok": true,
+   "prueba": "D8"
+  },
+  {
+   "n": 12,
+   "ok": true,
+   "prueba": "D10"
+  },
+  {
+   "n": 13,
+   "ok": true,
+   "prueba": "F15"
+  },
+  {
+   "n": 14,
+   "ok": true,
+   "prueba": "F1"
+  },
+  {
+   "n": 15,
+   "ok": true,
+   "prueba": "F2"
+  },
+  {
+   "n": 16,
+   "ok": true,
+   "prueba": "A7"
+  },
+  {
+   "n": 17,
+   "ok": true,
+   "prueba": "A8"
+  },
+  {
+   "n": 18,
+   "ok": true,
+   "prueba": "A9"
+  },
+  {
+   "n": 19,
+   "ok": true,
+   "prueba": "A10"
+  },
+  {
+   "n": 20,
+   "ok": true,
+   "prueba": "A11"
+  },
+  {
+   "n": 21,
+   "ok": true,
+   "prueba": "A12"
+  },
+  {
+   "n": 22,
+   "ok": true,
+   "prueba": "A13"
+  },
+  {
+   "n": 23,
+   "ok": true,
+   "prueba": "A14"
+  },
+  {
+   "n": 24,
+   "ok": true,
+   "prueba": "D12"
+  },
+  {
+   "n": 25,
+   "ok": true,
+   "prueba": "G12"
+  },
+  {
+   "n": 26,
+   "ok": true,
+   "prueba": "G1"
+  },
+  {
+   "n": 27,
+   "ok": true,
+   "prueba": "G2"
+  },
+  {
+   "n": 28,
+   "ok": true,
+   "prueba": "D1"
+  },
+  {
+   "n": 29,
+   "ok": true,
+   "prueba": "D6"
+  },
+  {
+   "n": 30,
+   "ok": true,
+   "prueba": "G14"
+  },
+  {
+   "n": 31,
+   "ok": true,
+   "prueba": "G17"
+  },
+  {
+   "n": 32,
+   "ok": true,
+   "prueba": "A29"
+  },
+  {
+   "n": 33,
+   "ok": true,
+   "prueba": "A30"
+  },
+  {
+   "n": 34,
+   "ok": true,
+   "prueba": "F14"
+  },
+  {
+   "n": 35,
+   "ok": true,
+   "prueba": "B23"
+  },
+  {
+   "n": 36,
+   "ok": true,
+   "prueba": "D13"
+  },
+  {
+   "n": 37,
+   "ok": true,
+   "prueba": "D4"
+  },
+  {
+   "n": 38,
+   "ok": true,
+   "prueba": "D14"
+  },
+  {
+   "n": 39,
+   "ok": true,
+   "prueba": "A36"
+  },
+  {
+   "n": 40,
+   "ok": true,
+   "prueba": "K19"
+  },
+  {
+   "n": 41,
+   "ok": true,
+   "prueba": "K20"
+  },
+  {
+   "n": 42,
+   "ok": true,
+   "prueba": "A21"
+  },
+  {
+   "n": 43,
+   "ok": true,
+   "prueba": "A18"
+  },
+  {
+   "n": 44,
+   "ok": true,
+   "prueba": "A19"
+  },
+  {
+   "n": 45,
+   "ok": true,
+   "prueba": "G18"
+  },
+  {
+   "n": 46,
+   "ok": true,
+   "prueba": "F11"
+  },
+  {
+   "n": 47,
+   "ok": true,
+   "prueba": "G7"
+  },
+  {
+   "n": 48,
+   "ok": true,
+   "prueba": "F3"
+  },
+  {
+   "n": 49,
+   "ok": true,
+   "prueba": "F5"
+  },
+  {
+   "n": 50,
+   "ok": true,
+   "prueba": "G20"
+  }
+ ],
+ "conteo": {
+  "solicitudes_recibidas": 478,
+  "operaciones_correctas": 208,
+  "rechazos_previstos": 80,
+  "duplicados_evitados": 348,
+  "reservas": 2,
+  "transmisiones": 34,
+  "consentimientos_consumidos": 1,
+  "inciertos": 6,
+  "error_tecnico": 0,
+  "llamadas_proveedor_falso": 42,
+  "envios_reales": 0
+ },
+ "errores_conexion_reinicio": 2,
+ "duracion_s": 385
+}

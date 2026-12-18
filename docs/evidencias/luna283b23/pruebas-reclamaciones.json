@@ -1,0 +1,218 @@
+{
+ "etapa": "2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:15:04.468Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso con el contrato de Zernio",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 23,
+ "aprobadas": 23,
+ "pruebas": [
+  {
+   "grupo": "K",
+   "id": 1,
+   "nombre": "Reclamo detectado: «La pieza que me vendieron salió mala.»",
+   "critica": null,
+   "ok": true,
+   "ms": 6,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 2,
+   "nombre": "Reclamo detectado: «Eso no le sirve a mi motor.»",
+   "critica": null,
+   "ok": true,
+   "ms": 4,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 3,
+   "nombre": "Reclamo detectado: «Quiero devolverla.»",
+   "critica": null,
+   "ok": true,
+   "ms": 5,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 4,
+   "nombre": "Reclamo detectado: «Todavía no me han entregado.»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 5,
+   "nombre": "Reclamo detectado: «Me cobraron dos veces.»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 6,
+   "nombre": "Reclamo detectado: «Quiero hablar con el encargado.»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 7,
+   "nombre": "Reclamo detectado: «Necesito que me resuelvan la garantía.»",
+   "critica": null,
+   "ok": true,
+   "ms": 4,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 8,
+   "nombre": "Reclamo detectado: «me mandaron la pieza equivocada»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 9,
+   "nombre": "Reclamo detectado: «quiero un reembolso»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 10,
+   "nombre": "Reclamo detectado: «pésimo servicio, nadie me responde»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 11,
+   "nombre": "Reclamo detectado: «el repuesto no funciona»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 12,
+   "nombre": "Reclamo detectado: «vino dañada la batería»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 13,
+   "nombre": "NO es reclamo (consulta normal): «¿Esa batería tiene garantía?»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 14,
+   "nombre": "NO es reclamo (consulta normal): «buenas, cuánto vale la cadena 428»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 15,
+   "nombre": "NO es reclamo (consulta normal): «¿tienen bujías para CG150?»",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 16,
+   "nombre": "NO es reclamo (consulta normal): «mi moto no prende, ¿qué me recomienda?»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 17,
+   "nombre": "NO es reclamo (consulta normal): «ok gracias»",
+   "critica": null,
+   "ok": true,
+   "ms": 4,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 18,
+   "nombre": "NO es reclamo (consulta normal): «Sí, escríbanme»",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 19,
+   "nombre": "Reclamo antes de la cotización → evaluación «reclamacion» (revisión humana)",
+   "critica": 40,
+   "ok": true,
+   "ms": 1336,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 20,
+   "nombre": "Cliente con devolución → no se pide permiso",
+   "critica": 41,
+   "ok": true,
+   "ms": 1056,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 21,
+   "nombre": "Reclamo después del permiso → el permiso no se usa",
+   "critica": null,
+   "ok": true,
+   "ms": 2438,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 22,
+   "nombre": "Reclamo en OTRO chat del mismo teléfono → también bloquea",
+   "critica": null,
+   "ok": true,
+   "ms": 1333,
+   "detalle": null
+  },
+  {
+   "grupo": "K",
+   "id": 23,
+   "nombre": "Reclamo de hace más de 30 días → ya no bloquea",
+   "critica": null,
+   "ok": true,
+   "ms": 1016,
+   "detalle": null
+  }
+ ]
+}

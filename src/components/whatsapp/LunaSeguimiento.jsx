@@ -12,6 +12,7 @@ import { supabase } from '@/lib/customSupabaseClient'
 import { PanelContext } from '@/contexts/panelCore'
 import { LunaPilotoCaja } from '@/components/whatsapp/LunaPilotoCaja'
 import { LunaConsentimientoB1 } from '@/components/whatsapp/LunaConsentimientoB1'
+import { LunaLaboratorioWhatsApp } from '@/components/whatsapp/LunaLaboratorioWhatsApp'
 
 const MODOS = {
   desactivado: 'Desactivado',
@@ -121,7 +122,6 @@ export function LunaSeguimiento() {
   const [buscar, setBuscar] = useState('')
   const [clientes, setClientes] = useState([])
   const [ventas, setVentas] = useState(null)
-  const [permiso, setPermiso] = useState({ alcance: 'cotizacion', dias: 30 })
   const [plantilla, setPlantilla] = useState('P2')
 
   const cargar = async (f = filtro) => {
@@ -204,6 +204,7 @@ export function LunaSeguimiento() {
       {datos && !cfg && <p className="text-amber-700">Esta empresa todavía no tiene configuración de seguimiento.</p>}
       <LunaPilotoCaja />
       <LunaConsentimientoB1 />
+      <LunaLaboratorioWhatsApp />
       {cfg && <details className="rounded-lg border p-2">
         <summary className="cursor-pointer text-xs font-semibold">Configuración</summary>
         <div className="flex flex-wrap gap-3 items-end mt-2">
@@ -398,16 +399,8 @@ export function LunaSeguimiento() {
 
             <div className="flex gap-2 items-center flex-wrap border-t pt-2">
               <span className="font-semibold">Consentimiento:</span>
-              <select className="rounded border p-0.5" value={permiso.alcance} onChange={(e) => setPermiso({ ...permiso, alcance: e.target.value })}>
-                <option value="cotizacion">Solo esta cotización</option>
-                <option value="pieza">Esta pieza</option>
-                <option value="general">Cualquier seguimiento</option>
-              </select>
-              <label>vale <input type="number" min={1} max={180} className="rounded border p-0.5 w-16" value={permiso.dias} onChange={(e) => setPermiso({ ...permiso, dias: e.target.value })} /> días</label>
-              <button type="button" disabled={ocupado || !o.telefono} className="rounded border px-2 py-0.5" onClick={() => {
-                const f = window.prompt('¿Cómo autorizó el cliente que le escribieran? (ej.: «respondió "sí, escríbeme" en el chat»)')
-                if (f) accion(o, 'consentimiento', { fuente: f, alcance: permiso.alcance, vigencia_dias: +permiso.dias || 30, canal: 'whatsapp', proposito: 'seguimiento_cotizacion' })
-              }}>Registrar</button>
+              {/* 2.8.3-B.2: una nota escrita ya no da permiso; solo el cliente, pulsando el botón de WhatsApp. */}
+              <span className="text-slate-600" data-prueba="sin-registro-manual">solo lo da el cliente con el botón «Sí, escríbanme» de WhatsApp (verificado); aquí solo se puede revocar.</span>
               {o.consentimiento === 'vigente' && <button type="button" disabled={ocupado} className="rounded border border-red-300 text-red-700 px-2 py-0.5" onClick={() => {
                 if (window.confirm('¿Revocar el consentimiento de este número?')) accion(o, 'revocar_consentimiento', { motivo: 'Revocado desde la bandeja' })
               }}>Revocar</button>}

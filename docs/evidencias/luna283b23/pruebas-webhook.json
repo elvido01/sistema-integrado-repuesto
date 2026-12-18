@@ -1,0 +1,328 @@
+{
+ "etapa": "2.8.3-B.2/B.3",
+ "generado": "2026-12-18T00:15:04.468Z",
+ "motor": "PostgreSQL 17 embebido (aislado) + proveedor falso con el contrato de Zernio",
+ "envios_reales": 0,
+ "datos_personales": "ninguno (teléfonos 555 y usuarios inventados)",
+ "total": 35,
+ "aprobadas": 35,
+ "pruebas": [
+  {
+   "grupo": "B",
+   "id": 1,
+   "nombre": "datosBotonWebhook: forma documentada → todos los campos",
+   "critica": null,
+   "ok": true,
+   "ms": 4,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 2,
+   "nombre": "datosBotonWebhook ignora: test de Zernio",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 3,
+   "nombre": "datosBotonWebhook ignora: message.sent",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 4,
+   "nombre": "datosBotonWebhook ignora: Instagram",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 5,
+   "nombre": "datosBotonWebhook ignora: texto normal",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 6,
+   "nombre": "datosBotonWebhook ignora: list_reply",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 7,
+   "nombre": "datosBotonWebhook ignora: botón de plantilla (buttonPayload)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 8,
+   "nombre": "datosBotonWebhook ignora: saliente",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 9,
+   "nombre": "procesarBotonWebhook: si no es botón NO llama a la base (cero demora para mensajes normales)",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 10,
+   "nombre": "procesarBotonWebhook: si la base falla → false (flujo normal), nunca otorga",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 11,
+   "nombre": "Cita por quotedMessage.platformMessageId (wamid guardado) → aceptado",
+   "critica": null,
+   "ok": true,
+   "ms": 669,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 12,
+   "nombre": "Cita SOLO por el id interno de Zernio (sin wamid) → no basta: se exige el wamid enviado",
+   "critica": null,
+   "ok": true,
+   "ms": 695,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 13,
+   "nombre": "Metadata dentro de message.metadata (no en la raíz) → la pulsación igual se detecta",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 14,
+   "nombre": "Sin clave de Zernio: resultado FALLIDO (nada salió), no incierto",
+   "critica": null,
+   "ok": true,
+   "ms": 4,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 15,
+   "nombre": "Webhook: la empresa sale de la cuenta conectada (no del cuerpo)",
+   "critica": 9,
+   "ok": true,
+   "ms": 1178,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 16,
+   "nombre": "Botón ajeno (no es de Luna) → NO interceptado (sigue el flujo normal)",
+   "critica": null,
+   "ok": true,
+   "ms": 6,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 17,
+   "nombre": "Botón de Luna rechazado (p. ej. reenviado) → SÍ interceptado: el agente no lo contesta",
+   "critica": null,
+   "ok": true,
+   "ms": 818,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 18,
+   "nombre": "Mensaje que no es de esa conversación → sin_mensaje_verificado / rechazado",
+   "critica": null,
+   "ok": true,
+   "ms": 753,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 19,
+   "nombre": "La pulsación verificada NO cuenta como respuesta posterior; el resto sí",
+   "critica": null,
+   "ok": true,
+   "ms": 1077,
+   "detalle": {
+    "boton": "d97b3cd8-446e-4863-ad5c-c0ba024a6a78"
+   }
+  },
+  {
+   "grupo": "B",
+   "id": 20,
+   "nombre": "Una pulsación RECHAZADA sí cuenta como mensaje del cliente (no se excluye)",
+   "critica": null,
+   "ok": true,
+   "ms": 1011,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 21,
+   "nombre": "Envío: enviarZernio arma POST …/messages con buttons e Idempotency-Key",
+   "critica": null,
+   "ok": true,
+   "ms": 139,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 22,
+   "nombre": "Envío: sin clave de Zernio no llama a la red",
+   "critica": null,
+   "ok": true,
+   "ms": 0,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 23,
+   "nombre": "Envío: proveedor desconectado (la red falla) → timeout = INCIERTO",
+   "critica": 35,
+   "ok": true,
+   "ms": 8,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 24,
+   "nombre": "Clasificación del envío: HTTP 200 con id → enviado",
+   "critica": null,
+   "ok": true,
+   "ms": 4,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 25,
+   "nombre": "Clasificación del envío: HTTP 200 → incierto",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 26,
+   "nombre": "Clasificación del envío: HTTP 200 con id → incierto",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 27,
+   "nombre": "Clasificación del envío: HTTP 409 → incierto",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 28,
+   "nombre": "Clasificación del envío: HTTP 500 → incierto",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 29,
+   "nombre": "Clasificación del envío: HTTP 502 → incierto",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 30,
+   "nombre": "Clasificación del envío: HTTP 400 → fallido",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 31,
+   "nombre": "Clasificación del envío: HTTP 403 → fallido",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 32,
+   "nombre": "Clasificación del envío: HTTP 422 → fallido",
+   "critica": null,
+   "ok": true,
+   "ms": 2,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 33,
+   "nombre": "Clasificación del envío: HTTP 429 → fallido",
+   "critica": null,
+   "ok": true,
+   "ms": 1,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 34,
+   "nombre": "b2_registrar_envio guarda el wamid y no se reescribe; fallido cancela la solicitud",
+   "critica": null,
+   "ok": true,
+   "ms": 754,
+   "detalle": null
+  },
+  {
+   "grupo": "B",
+   "id": 35,
+   "nombre": "zernio-webhook: el agente NO se despierta con una pulsación de Luna; el resto igual",
+   "critica": null,
+   "ok": true,
+   "ms": 3,
+   "detalle": null
+  }
+ ]
+}
