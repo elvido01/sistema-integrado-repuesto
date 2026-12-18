@@ -109,15 +109,22 @@ export const generateFacturaCartaPDF = async (facturaIn, empresa = {}, accion = 
       y = 10 + lh + 6;
     } catch (_) { /* sin logo: el PDF sale igual */ }
   }
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(15);
-  doc.text(String(emisor).toUpperCase(), M, y);
-  y += 5;
+  // (18/12/2026) La razón social grande solo va en el comprobante fiscal
+  // (NCF / e-NCF), donde la DGII la exige. En la factura sin NCF sobraba:
+  // salía «MPN Y CAMINERO MOTORS» encima del nombre del local.
+  const esFiscal = !!(ecf || factura.ncf);
+  if (esFiscal) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(15);
+    doc.text(String(emisor).toUpperCase(), M, y);
+    y += 5;
+  }
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
-  // El nombre comercial debajo, solo si es distinto del fiscal.
-  if (comercial && comercial.toUpperCase() !== String(emisor).trim().toUpperCase()) {
+  doc.setTextColor(0, 0, 0);
+  // El nombre comercial debajo del fiscal si es distinto; sin NCF, va siempre (no hay razón social arriba).
+  if (comercial && (!esFiscal || comercial.toUpperCase() !== String(emisor).trim().toUpperCase())) {
     doc.text(comercial, M, y);
     y += 4;
   }
@@ -237,8 +244,9 @@ export const generateFacturaCartaPDF = async (facturaIn, empresa = {}, accion = 
       ];
     }),
     theme: 'grid',
-    styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.6, lineColor: [90, 90, 90], lineWidth: 0.1 },
-    headStyles: { fillColor: [240, 240, 240], textColor: 20, fontStyle: 'bold', halign: 'center', fontSize: 8 },
+    // (18/12/2026) Texto de las líneas en negro normal (autoTable lo pone gris por defecto).
+    styles: { font: 'helvetica', fontStyle: 'normal', fontSize: 8, textColor: 0, cellPadding: 1.6, lineColor: [90, 90, 90], lineWidth: 0.1 },
+    headStyles: { fillColor: [240, 240, 240], textColor: 0, fontStyle: 'bold', halign: 'center', fontSize: 8 },
     columnStyles: {
       0: { cellWidth: 11, halign: 'center' },
       1: { cellWidth: 22 },
