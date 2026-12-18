@@ -466,7 +466,25 @@ Están en el grupo B y en el J.
 
 ## 28. Resultados de regresión
 
-{{REGRESION}}
+Suites y exámenes ANTERIORES con la B.2/B.3 instalada (el banco la instala como producción; las suites anteriores, que prueban flujos con consentimientos ESCRITOS, corren con un modo compatible que SOLO existe en el banco y hace que el permiso efectivo vuelva a ser el escrito; la suite B.2/B.3 lo apaga):
+
+| Suite / examen | Resultado | Diferencias (todas por cambio de especificación; ninguna da un permiso de más) |
+|---|---|---|
+| B.1 suite | 232/234 | D42: ahora no se pide permiso si el cliente ya respondió (`cliente_respondio`, B.2) · G17: el webhook SÍ se modificó (B.2) |
+| B.1 examen | **110/110** | — |
+| 2.8.3 suite | 246/251 | F37–F40, I06: registro manual «consentimiento verificable» retirado en la B.1 |
+| 2.8.3 examen | 102/104 | N084, N085: mismo retiro (B.1) |
+| 2.8.2.1 suite | 194/203 | A24, A25, A26, A33, D01, E01, E23: ya documentadas en la 2.8.3 · B06: «Nunca te di permiso…» ahora es `revocacion` (antes `no_contacto`; ambas bloquean) · C20: registro manual retirado (B.2) |
+| 2.8.2.1 examen | 85/87 | M007: `revocacion` en vez de `no_contacto` · M060: ya documentada |
+| 2.8.1/2.8.2 suite | 248/252 | K66, P08, P09: ya documentadas · K74: registro manual retirado (B.2) |
+| 2.8.1/2.8.2 examen | 93/104 | L094–L104: cajero administrador sin ventas (documentado en la 2.8.3) |
+| 2.7.7 suite | 204/210 | D24, D25: ya documentadas · D29, D30, D31, D35: registro manual retirado (B.2) |
+| 2.7.7 examen | 99/103 | RG7, SY10: ya documentadas · SY5, SY6: registro manual retirado (B.2) |
+| 2.7 suite | **39/39** | — |
+| 2.7 examen | **57/57** | — |
+| Vitest | 1785/1785 | 6 vencieron por carga en la corrida completa y pasan solos (5 archivos, 53/53) |
+
+**Regresiones reales encontradas y corregidas en esta etapa:** compra_277 contaba la pulsación como «negociando» (corregido con la excepción exacta) · «ese repuesto no sirve» no se detectaba como reclamo · 10 hallazgos de la revisión de código high (§34).
 
 ## 29. Estado de producción
 
@@ -608,7 +626,9 @@ select luna_privada.b3_autorizar('00000000-0000-0000-0000-000000000001', 60);
 
 ## 42. Hashes de commits
 
-{{COMMITS}}
+- `98535fd4e`: código, SQL, Edge Functions, pruebas, evidencia y web publicada (rama `feat/mercancias-filtros`).
+- Commit siguiente: solo este informe completo.
+- Base revisada: `9fc446714`, `ba1f9f7ec`, `d60565f9f`, `a8fea7b2d`, `93c6aa6ba`.
 
 ## 43. Comandos reproducibles
 
@@ -663,4 +683,21 @@ No hace falta desarrollar nada más. La producción comercial (solicitudes y seg
 
 ## Resultados finales (pie)
 
-{{PIE}}
+**Publicado el 18/12/2026, 00:16–00:20 UTC.**
+- **Migración:** `luna_seguimiento_283b23.sql`, ensayada con ROLLBACK dos veces. Se volvió a aplicar una vez (idempotente) para cerrar el permiso de la función del disparador.
+- **Edge Functions:** `zernio-webhook` v21 (sin JWT, como antes) y `luna-prueba-interna` v1 (con JWT), ambas ACTIVE.
+- **Web:** motoflow y repuestos-morla.
+- **Verificación de producción** (solo lectura): todas las comprobaciones en OK, y la auditoría rápida con producción da 1/1.
+- **Recepción real tras el despliegue:** 16 mensajes de clientes por WhatsApp y 4 respuestas del agente. Recepción normal y agente funcionando, y ningún evento de botón (no se envió ninguna solicitud).
+- **Piloto de caja1:** activo, mismas fechas, sin cambios.
+- **Revisión de código high (10 hallazgos, todos corregidos con prueba):**
+  1. «Revocar» y «Excluir» en la bandeja no revocaban el permiso por botón; además, la cancelación lo liberaba.
+  2. La excepción de la pulsación aplicaba también a «No» y «Yo les aviso»; ahora solo a «Sí».
+  3. Cerrar la sesión con un envío en curso lo daba por cancelado; ahora queda incierto y se registra el resultado real.
+  4. Los mensajes enviados no quedaban en el chat, y el eco podía frenar al agente; ahora se guardan antes de enviar.
+  5. La reserva en BEFORE INSERT podía quedar colgada con `on conflict do nothing`; ahora se reserva AFTER INSERT.
+  6. Sin la clave de Zernio el resultado quedaba como incierto; ahora es fallido, y la Edge Function no reserva.
+  7. La metadata en `message.metadata` no se leía; ahora se combina.
+  8. La cita por id interno de Zernio era código muerto; ahora se exige el wamid.
+  9. El motivo de revocación aparecía en un permiso liberado.
+  10. «¿Tiene garantía?» contaba como reclamo.
