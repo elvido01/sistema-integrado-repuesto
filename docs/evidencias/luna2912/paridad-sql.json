@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-18T16:03:51.579Z",
+ "generado": "2026-12-18T17:00:54.043Z",
  "prueba": "paridad inventario ficticio vs get_productos_paginados real (copia de producción 18/12/2026)",
  "motor_sql": "PostgreSQL 17 aislado (locale C)",
  "total": 79,
@@ -137,8 +137,8 @@
    "termino": "junta",
    "marca": null,
    "modelo": "platina",
-   "filas_sql": 4,
-   "filas_js": 4,
+   "filas_sql": 5,
+   "filas_js": 5,
    "ok": true
   },
   {

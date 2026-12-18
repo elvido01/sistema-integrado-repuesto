@@ -1,0 +1,55 @@
+{
+ "generado": "2026-12-18T16:56:22.189Z",
+ "nota": "A = lote guardado de GPT-6 Luna (no se re-ejecutó: pago no autorizado). B = motor 2.9 determinista con inventario real en solo lectura. «Con respuesta» no significa «correcta»: la corrección requiere revisión humana (NO VERIFICABLE aquí). El tiempo de B incluye la latencia de la API de administración (una consulta a la vez), no la de producción.",
+ "A": {
+  "lote": "3de9c5663d7bce95.jsonl",
+  "modelo": "gpt-6-luna",
+  "casos": 200,
+  "enviadas": 124,
+  "silencios": 0,
+  "derivadas": 76,
+  "pregunta_moto": 61,
+  "buscaron": 197,
+  "ms_mediana": 3705,
+  "llamadas_ia": 632,
+  "tokens": {
+   "entrada": 1514437,
+   "entrada_en_cache": 1443310,
+   "salida": 19160
+  },
+  "tokens_por_caso": {
+   "entrada": 7572,
+   "salida": 96
+  }
+ },
+ "B": {
+  "motor": "luna-2.9.2",
+  "casos": 200,
+  "decisiones": {
+   "derivar": 31,
+   "responder": 35,
+   "aclarar": 125,
+   "cotizar": 8,
+   "cotizar_parcial": 1
+  },
+  "con_respuesta": 169,
+  "derivadas": 31,
+  "omitidas": 0,
+  "errores": 0,
+  "pregunta_moto": 33,
+  "productos_recuperados": 19,
+  "bloqueos_supervisor": 0,
+  "consultas_inventario": 153,
+  "ms_mediana": 8,
+  "llamadas_ia": 0,
+  "tokens": {
+   "entrada": 0,
+   "salida": 0
+  }
+ },
+ "costo": {
+  "A_formula": "tokens_entrada_sin_cache × precio_entrada + tokens_en_cache × precio_cache + tokens_salida × precio_salida (tarifa de gpt-6-luna no registrada en el repositorio)",
+  "B_usd": 0
+ },
+ "privacidad": "sin textos de clientes en este archivo"
+}

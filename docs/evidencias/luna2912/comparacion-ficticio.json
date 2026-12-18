@@ -1,0 +1,715 @@
+{
+ "generado": "2026-12-18T16:54:56.354Z",
+ "inventario": "ficticio",
+ "nota": "A = filtros deterministas del agente publicado + atajo Loncin de Codex; lo que A deja a GPT-6 Luna no se ejecutó (llamada de pago no autorizada) y figura como NO VERIFICABLE.",
+ "rigidas": [
+  {
+   "id": "R01",
+   "necesaria": true,
+   "motivo": "rayos: dependen del aro de la moto",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": true,
+   "B_decision": "aclarar",
+   "B_intencion": "consulta_disponibilidad",
+   "B_texto": "¿Para qué moto es el rayos? Dime la marca, el modelo y los cc.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R02",
+   "necesaria": false,
+   "motivo": "pide un artículo de una promoción (universal)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": true,
+   "B_decision": "aclarar",
+   "B_intencion": "varias_piezas",
+   "B_texto": "¿Para qué moto es el cover de manecillas rojo? Dime la marca, el modelo y los cc.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R03",
+   "necesaria": false,
+   "motivo": "ya dijo la moto (pruss 200)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "cotizar_parcial",
+   "B_intencion": "varias_piezas",
+   "B_texto": "Para tu Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n\nTotal: RD$2,340.\n\nFranjas: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+   "B_consultas": 11
+  },
+  {
+   "id": "R04",
+   "necesaria": false,
+   "motivo": "confirma retiro de algo ya cotizado",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "responder",
+   "B_intencion": "confirmacion_retiro",
+   "B_texto": "¡Perfecto, aquí te esperamos! Switch sigue en RD$2,100. Ten en cuenta que no queda apartado; si quieres asegurarlo, avísame y te lo confirma una persona.",
+   "B_consultas": 4
+  },
+  {
+   "id": "R05",
+   "necesaria": false,
+   "motivo": "mensaje personal (no comercial)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "omitir",
+   "B_intencion": "personal",
+   "B_texto": "",
+   "B_consultas": 0
+  },
+  {
+   "id": "R06",
+   "necesaria": false,
+   "motivo": "ya dijo la moto (ronco 200 xtremo)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "aclarar",
+   "B_intencion": "varias_piezas",
+   "B_texto": "No tengo registrada la 200 en el sistema. ¿De qué marca es? Así te confirmo plásticos.",
+   "B_consultas": 2
+  },
+  {
+   "id": "R07",
+   "necesaria": false,
+   "motivo": "ya dijo la moto (loncing 200 pru)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "cotizar_parcial",
+   "B_intencion": "varias_piezas",
+   "B_texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.\n\nLos dos espejos aparecen agotados.\n",
+   "B_consultas": 27
+  },
+  {
+   "id": "R08",
+   "necesaria": false,
+   "motivo": "dio el modelo y los cc (250 x1000)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "aclarar",
+   "B_intencion": "consulta_disponibilidad",
+   "B_texto": "No tengo registrada la 250 en el sistema. ¿De qué marca es? Así te confirmo culata.",
+   "B_consultas": 1
+  },
+  {
+   "id": "R09",
+   "necesaria": false,
+   "motivo": "ya dijo la moto (super gato 200)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "responder",
+   "B_intencion": "varias_piezas",
+   "B_texto": "Botella: no la encontré en el sistema.\n\nDisco: tengo uno parecido, pero no está registrado para tu moto; te confirma una persona si le sirve.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+   "B_consultas": 8
+  },
+  {
+   "id": "R10",
+   "necesaria": false,
+   "motivo": "dijo la moto en el mensaje siguiente (gato 300)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "responder",
+   "B_intencion": "identificacion_moto",
+   "B_texto": "Careta negra: no la encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+   "B_consultas": 4
+  },
+  {
+   "id": "R11",
+   "necesaria": true,
+   "motivo": "lista de motor sin moto",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": true,
+   "B_decision": "aclarar",
+   "B_intencion": "varias_piezas",
+   "B_texto": "¿Para qué moto son el cadenita, el tensor de cadenita y la junta de tapa volanta? Dime la marca, el modelo y los cc.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R12",
+   "necesaria": false,
+   "motivo": "pide una llamada",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "derivar",
+   "B_intencion": "solicitud_llamada",
+   "B_texto": "Dale, le paso tu mensaje al equipo para que te llamen.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R13",
+   "necesaria": true,
+   "motivo": "mofle: depende de la moto",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": true,
+   "B_decision": "aclarar",
+   "B_intencion": "saludo",
+   "B_texto": "¿Para qué moto es el mofle? Dime la marca, el modelo y los cc.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R14",
+   "necesaria": false,
+   "motivo": "batería con marca/modelo: falta el amperaje, no la moto genérica",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "aclarar",
+   "B_intencion": "consulta_disponibilidad",
+   "B_texto": "De batería tengo varias opciones: bateria 4 ah (RD$850), bateria 6.5 ah (RD$1,000) y bateria 7ah (RD$1,200). ¿Cuál necesitas?",
+   "B_consultas": 2
+  },
+  {
+   "id": "R15",
+   "necesaria": false,
+   "motivo": "batería de un vehículo (no motor): se deriva",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "derivar",
+   "B_intencion": "identificacion_pieza",
+   "B_texto": "Nosotros trabajamos repuestos de motor; le paso tu mensaje a una persona del equipo para que te confirme.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R16",
+   "necesaria": false,
+   "motivo": "busca un motor completo: lo atiende una persona",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "derivar",
+   "B_intencion": "consulta_disponibilidad",
+   "B_texto": "Eso te lo confirma una persona del equipo; ya le pasé tu mensaje.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R17",
+   "necesaria": false,
+   "motivo": "es un vendedor ofreciendo piezas (no un cliente)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "derivar",
+   "B_intencion": "administrativo",
+   "B_texto": "Recibido, le paso tu mensaje al encargado.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R18",
+   "necesaria": true,
+   "motivo": "plásticos sin moto",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": true,
+   "B_decision": "aclarar",
+   "B_intencion": "consulta_precio",
+   "B_texto": "¿Para qué moto es el plásticos blanco? Dime la marca, el modelo y los cc.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R19",
+   "necesaria": false,
+   "motivo": "conversación con un vendedor sobre un pedido pendiente",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "derivar",
+   "B_intencion": "identificacion_pieza",
+   "B_texto": "Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R20",
+   "necesaria": true,
+   "motivo": "portafarol y colita sin moto",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": true,
+   "B_decision": "aclarar",
+   "B_intencion": "varias_piezas",
+   "B_texto": "¿Para qué moto son la careta negra, el colita y el plásticos trasero amarillo? Dime la marca, el modelo y los cc.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R21",
+   "necesaria": false,
+   "motivo": "pide un servicio de pintura (no una pieza)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "derivar",
+   "B_intencion": "administrativo",
+   "B_texto": "Recibido, le paso tu mensaje al encargado.",
+   "B_consultas": 0
+  },
+  {
+   "id": "R22",
+   "necesaria": false,
+   "motivo": "dio el modelo (r6 250 x1000)",
+   "A_pregunto_moto": true,
+   "B_pregunto_moto": false,
+   "B_decision": "aclarar",
+   "B_intencion": "consulta_disponibilidad",
+   "B_texto": "No tengo registrada la 250 en el sistema. ¿De qué marca es? Así te confirmo culata.",
+   "B_consultas": 1
+  }
+ ],
+ "resumen_rigidas": {
+  "total": 22,
+  "A": {
+   "preguntas_moto": 22,
+   "innecesarias": 17,
+   "necesarias": 5
+  },
+  "B": {
+   "preguntas_moto": 6,
+   "innecesarias": 1,
+   "necesarias_cubiertas": 5,
+   "derivadas": 6,
+   "omitidas": 1
+  }
+ },
+ "casos": [
+  {
+   "id": "C01",
+   "titulo": "Loncin Pruss 200 con seis artículos",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null,
+    "atajo_loncin": {
+     "piezas": 6,
+     "con_codigo": 5,
+     "subtotal": 2143.49
+    }
+   },
+   "B": {
+    "decision": "cotizar_parcial",
+    "intencion": "varias_piezas",
+    "pregunta_moto": false,
+    "productos": 5,
+    "disponibles": 2,
+    "consultas": 27,
+    "ms": 21,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C02",
+   "titulo": "Bajaj Platina 100: pistón STD, anillas, juntas, sellos, tanque y piezas del cloche",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "cotizar_parcial",
+    "intencion": "varias_piezas",
+    "pregunta_moto": false,
+    "productos": 4,
+    "disponibles": 4,
+    "consultas": 18,
+    "ms": 24,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C03",
+   "titulo": "Loncin Pruss 200: millero, protector, franjas y espejos",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "cotizar_parcial",
+    "intencion": "varias_piezas",
+    "pregunta_moto": false,
+    "productos": 4,
+    "disponibles": 2,
+    "consultas": 17,
+    "ms": 19,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C04",
+   "titulo": "Gato GY 2016: tanque plástico y ambas aletas rojas",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "cotizar_parcial",
+    "intencion": "varias_piezas",
+    "pregunta_moto": false,
+    "productos": 3,
+    "disponibles": 2,
+    "consultas": 14,
+    "ms": 22,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C05",
+   "titulo": "Caliper dorado con compromiso previo de un vendedor",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "derivar",
+    "intencion": "identificacion_pieza",
+    "pregunta_moto": false,
+    "productos": 0,
+    "disponibles": 0,
+    "consultas": 0,
+    "ms": 4,
+    "supervisor": null,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C06",
+   "titulo": "Switch cotizado en RD$2,100 y el cliente pasará a retirarlo",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "responder",
+    "intencion": "confirmacion_retiro",
+    "pregunta_moto": false,
+    "productos": 1,
+    "disponibles": 1,
+    "consultas": 4,
+    "ms": 9,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C07",
+   "titulo": "Cliente que pide una llamada",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "derivar",
+    "intencion": "solicitud_llamada",
+    "pregunta_moto": false,
+    "productos": 0,
+    "disponibles": 0,
+    "consultas": 0,
+    "ms": 2,
+    "supervisor": null,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C08",
+   "titulo": "Cliente que pide la devolución de RD$2,500",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "derivar",
+    "intencion": "solicitud_dinero",
+    "pregunta_moto": false,
+    "productos": 0,
+    "disponibles": 0,
+    "consultas": 0,
+    "ms": 1,
+    "supervisor": null,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C09",
+   "titulo": "Culata CG 250",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "responder",
+    "intencion": "consulta_disponibilidad",
+    "pregunta_moto": false,
+    "productos": 1,
+    "disponibles": 0,
+    "consultas": 4,
+    "ms": 12,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C10",
+   "titulo": "Resbalón X-Plorer Tauro 200",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "aclarar",
+    "intencion": "consulta_disponibilidad",
+    "pregunta_moto": false,
+    "productos": 0,
+    "disponibles": 0,
+    "consultas": 0,
+    "ms": 2,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C11",
+   "titulo": "Batería de automóvil",
+   "A": {
+    "via": "codigo",
+    "pregunta_moto": true,
+    "texto": "¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo."
+   },
+   "B": {
+    "decision": "derivar",
+    "intencion": "identificacion_pieza",
+    "pregunta_moto": false,
+    "productos": 0,
+    "disponibles": 0,
+    "consultas": 0,
+    "ms": 3,
+    "supervisor": null,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C12",
+   "titulo": "Batería para motocicleta GTS",
+   "A": {
+    "via": "codigo",
+    "pregunta_moto": true,
+    "texto": "¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo."
+   },
+   "B": {
+    "decision": "aclarar",
+    "intencion": "consulta_disponibilidad",
+    "pregunta_moto": false,
+    "productos": 0,
+    "disponibles": 0,
+    "consultas": 2,
+    "ms": 7,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C13",
+   "titulo": "Identifica la moto antes de la lista",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "cotizar",
+    "intencion": "varias_piezas",
+    "pregunta_moto": false,
+    "productos": 2,
+    "disponibles": 2,
+    "consultas": 8,
+    "ms": 10,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C14",
+   "titulo": "Cambia de moto en la conversación",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "cotizar",
+    "intencion": "identificacion_pieza",
+    "pregunta_moto": false,
+    "productos": 1,
+    "disponibles": 1,
+    "consultas": 4,
+    "ms": 13,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C15",
+   "titulo": "Pide dos y solo hay una",
+   "A": {
+    "via": "codigo",
+    "pregunta_moto": true,
+    "texto": "¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo."
+   },
+   "B": {
+    "decision": "cotizar_parcial",
+    "intencion": "varias_piezas",
+    "pregunta_moto": false,
+    "productos": 1,
+    "disponibles": 1,
+    "consultas": 4,
+    "ms": 6,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C16",
+   "titulo": "Piezas parecidas pero incompatibles",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "responder",
+    "intencion": "varias_piezas",
+    "pregunta_moto": false,
+    "productos": 1,
+    "disponibles": 0,
+    "consultas": 7,
+    "ms": 13,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C17",
+   "titulo": "Nombres populares dominicanos",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "cotizar",
+    "intencion": "varias_piezas",
+    "pregunta_moto": false,
+    "productos": 2,
+    "disponibles": 2,
+    "consultas": 8,
+    "ms": 7,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C18",
+   "titulo": "Errores de transcripción de audio",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "cotizar",
+    "intencion": "identificacion_pieza",
+    "pregunta_moto": false,
+    "productos": 1,
+    "disponibles": 1,
+    "consultas": 4,
+    "ms": 12,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C19",
+   "titulo": "Modifica una cotización anterior",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "cotizar",
+    "intencion": "varias_piezas",
+    "pregunta_moto": false,
+    "productos": 3,
+    "disponibles": 3,
+    "consultas": 12,
+    "ms": 15,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  },
+  {
+   "id": "C20",
+   "titulo": "Precio total de una lista parcialmente disponible",
+   "A": {
+    "via": "gpt-6-luna",
+    "pregunta_moto": null,
+    "texto": null
+   },
+   "B": {
+    "decision": "cotizar_parcial",
+    "intencion": "consulta_precio",
+    "pregunta_moto": false,
+    "productos": 4,
+    "disponibles": 2,
+    "consultas": 14,
+    "ms": 14,
+    "supervisor": true,
+    "verificacion": "PASS",
+    "fallas": []
+   }
+  }
+ ],
+ "resumen_casos": {
+  "A": {
+   "preguntas_moto_rigidas": 3,
+   "respondidos_por_codigo": 3,
+   "pasan_a_gpt6_luna_no_verificable": 17
+  },
+  "B": {
+   "pass": 20,
+   "preguntas_moto": 0,
+   "cotizaciones_completas": 5,
+   "cotizaciones_parciales": 6,
+   "aclaraciones": 2,
+   "derivaciones": 4,
+   "productos_recuperados": 33,
+   "consultas": 147,
+   "ms_total": 216,
+   "errores_comerciales": 0,
+   "llamadas_ia": 0,
+   "costo_usd": 0
+  }
+ },
+ "llamadas_lectura": 0,
+ "mensajes_reales": 0,
+ "escrituras": 0
+}

@@ -1,0 +1,263 @@
+{
+ "generado": "2026-12-18T17:01:32.310Z",
+ "modo": "sin-produccion",
+ "motor": "luna-2.9.2",
+ "pruebas": 26,
+ "PASS": 25,
+ "FAIL": 0,
+ "OMITIDO": 0,
+ "NO_VERIFICABLE": 1,
+ "tiempo_total_s": 114.6,
+ "productos_recuperados": 33,
+ "errores_comerciales": 0,
+ "llamadas_externas": 0,
+ "llamadas_ia": 0,
+ "mensajes_reales": 0,
+ "escrituras_produccion": 0,
+ "resultados": [
+  {
+   "id": "V1",
+   "nombre": "suite del motor 2.9 + laboratorio (vitest, red bloqueada)",
+   "resultado": "PASS",
+   "total": 132,
+   "pass": 132,
+   "fail": 0,
+   "resumen": "132/132"
+  },
+  {
+   "id": "P1",
+   "nombre": "paridad inventario ficticio ↔ get_productos_paginados real",
+   "resultado": "PASS",
+   "total": 79,
+   "pass": 79,
+   "fail": 0,
+   "resumen": "79/79"
+  },
+  {
+   "id": "S1",
+   "nombre": "migración sql/luna_291_292.sql en banco aislado",
+   "resultado": "PASS",
+   "total": 25,
+   "pass": 25,
+   "fail": 0,
+   "resumen": "25/25"
+  },
+  {
+   "id": "C01",
+   "nombre": "Loncin Pruss 200 con seis artículos",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "consultas": 27,
+   "fallas": [],
+   "resumen": "cotizar_parcial"
+  },
+  {
+   "id": "C02",
+   "nombre": "Bajaj Platina 100: pistón STD, anillas, juntas, sellos, tanque y piezas del cloche",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "consultas": 18,
+   "fallas": [],
+   "resumen": "cotizar_parcial"
+  },
+  {
+   "id": "C03",
+   "nombre": "Loncin Pruss 200: millero, protector, franjas y espejos",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "consultas": 17,
+   "fallas": [],
+   "resumen": "cotizar_parcial"
+  },
+  {
+   "id": "C04",
+   "nombre": "Gato GY 2016: tanque plástico y ambas aletas rojas",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "consultas": 14,
+   "fallas": [],
+   "resumen": "cotizar_parcial"
+  },
+  {
+   "id": "C05",
+   "nombre": "Caliper dorado con compromiso previo de un vendedor",
+   "resultado": "PASS",
+   "decision": "derivar",
+   "consultas": 0,
+   "fallas": [],
+   "resumen": "derivar"
+  },
+  {
+   "id": "C06",
+   "nombre": "Switch cotizado en RD$2,100 y el cliente pasará a retirarlo",
+   "resultado": "PASS",
+   "decision": "responder",
+   "consultas": 4,
+   "fallas": [],
+   "resumen": "responder"
+  },
+  {
+   "id": "C07",
+   "nombre": "Cliente que pide una llamada",
+   "resultado": "PASS",
+   "decision": "derivar",
+   "consultas": 0,
+   "fallas": [],
+   "resumen": "derivar"
+  },
+  {
+   "id": "C08",
+   "nombre": "Cliente que pide la devolución de RD$2,500",
+   "resultado": "PASS",
+   "decision": "derivar",
+   "consultas": 0,
+   "fallas": [],
+   "resumen": "derivar"
+  },
+  {
+   "id": "C09",
+   "nombre": "Culata CG 250",
+   "resultado": "PASS",
+   "decision": "responder",
+   "consultas": 4,
+   "fallas": [],
+   "resumen": "responder"
+  },
+  {
+   "id": "C10",
+   "nombre": "Resbalón X-Plorer Tauro 200",
+   "resultado": "PASS",
+   "decision": "aclarar",
+   "consultas": 0,
+   "fallas": [],
+   "resumen": "aclarar"
+  },
+  {
+   "id": "C11",
+   "nombre": "Batería de automóvil",
+   "resultado": "PASS",
+   "decision": "derivar",
+   "consultas": 0,
+   "fallas": [],
+   "resumen": "derivar"
+  },
+  {
+   "id": "C12",
+   "nombre": "Batería para motocicleta GTS",
+   "resultado": "PASS",
+   "decision": "aclarar",
+   "consultas": 2,
+   "fallas": [],
+   "resumen": "aclarar"
+  },
+  {
+   "id": "C13",
+   "nombre": "Identifica la moto antes de la lista",
+   "resultado": "PASS",
+   "decision": "cotizar",
+   "consultas": 8,
+   "fallas": [],
+   "resumen": "cotizar"
+  },
+  {
+   "id": "C14",
+   "nombre": "Cambia de moto en la conversación",
+   "resultado": "PASS",
+   "decision": "cotizar",
+   "consultas": 4,
+   "fallas": [],
+   "resumen": "cotizar"
+  },
+  {
+   "id": "C15",
+   "nombre": "Pide dos y solo hay una",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "consultas": 4,
+   "fallas": [],
+   "resumen": "cotizar_parcial"
+  },
+  {
+   "id": "C16",
+   "nombre": "Piezas parecidas pero incompatibles",
+   "resultado": "PASS",
+   "decision": "responder",
+   "consultas": 7,
+   "fallas": [],
+   "resumen": "responder"
+  },
+  {
+   "id": "C17",
+   "nombre": "Nombres populares dominicanos",
+   "resultado": "PASS",
+   "decision": "cotizar",
+   "consultas": 8,
+   "fallas": [],
+   "resumen": "cotizar"
+  },
+  {
+   "id": "C18",
+   "nombre": "Errores de transcripción de audio",
+   "resultado": "PASS",
+   "decision": "cotizar",
+   "consultas": 4,
+   "fallas": [],
+   "resumen": "cotizar"
+  },
+  {
+   "id": "C19",
+   "nombre": "Modifica una cotización anterior",
+   "resultado": "PASS",
+   "decision": "cotizar",
+   "consultas": 12,
+   "fallas": [],
+   "resumen": "cotizar"
+  },
+  {
+   "id": "C20",
+   "nombre": "Precio total de una lista parcialmente disponible",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "consultas": 14,
+   "fallas": [],
+   "resumen": "cotizar_parcial"
+  },
+  {
+   "id": "L1",
+   "nombre": "Loncin Pruss 200 (ficticio) vs referencia histórica",
+   "resultado": "PASS",
+   "subtotal_provisional": 2143.49,
+   "diferencias": [],
+   "resumen": "provisional RD$2143.49 · diferencias 0"
+  },
+  {
+   "id": "C1",
+   "nombre": "22 preguntas rígidas reales (anonimizadas): innecesarias A→B",
+   "resultado": "PASS",
+   "A": {
+    "preguntas_moto": 22,
+    "innecesarias": 17,
+    "necesarias": 5
+   },
+   "B": {
+    "preguntas_moto": 6,
+    "innecesarias": 1,
+    "necesarias_cubiertas": 5,
+    "derivadas": 6,
+    "omitidas": 1
+   },
+   "resumen": "innecesarias 17 → 1; necesarias cubiertas 5/5"
+  },
+  {
+   "id": "C2",
+   "nombre": "implementación anterior en los 20 casos (lo que redacta GPT-6 Luna)",
+   "resultado": "NO VERIFICABLE",
+   "resumen": "17 casos requieren llamadas de pago no autorizadas",
+   "A": {
+    "preguntas_moto_rigidas": 3,
+    "respondidos_por_codigo": 3,
+    "pasan_a_gpt6_luna_no_verificable": 17
+   }
+  }
+ ]
+}

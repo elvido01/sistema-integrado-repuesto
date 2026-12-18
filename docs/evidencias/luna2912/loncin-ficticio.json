@@ -1,0 +1,586 @@
+{
+ "generado": "2026-12-18T16:55:43.789Z",
+ "fuente": "inventario ficticio",
+ "referencia": {
+  "fecha": "2026-12-18",
+  "lineas": [
+   {
+    "pieza": "Guardalodo delantero blanco",
+    "codigo": "340310548-0081",
+    "existencia": 1,
+    "precio": 1485
+   },
+   {
+    "pieza": "Careta sin foco",
+    "codigo": "341430596-0041",
+    "existencia": 1,
+    "precio": 658.49
+   },
+   {
+    "pieza": "Mica trasera derecha",
+    "codigo": "280790311-0001",
+    "existencia": 0,
+    "precio": 410
+   },
+   {
+    "pieza": "Espejo derecho",
+    "codigo": "360530272-0001",
+    "existencia": 0,
+    "precio": 393.18
+   },
+   {
+    "pieza": "Espejo izquierdo",
+    "codigo": "360500269-0001",
+    "existencia": 0,
+    "precio": 393.18
+   },
+   {
+    "pieza": "Pedal de freno trasero",
+    "codigo": null,
+    "existencia": null,
+    "precio": null
+   }
+  ],
+  "subtotal_disponibles": 2143.49
+ },
+ "resultado": {
+  "turnos": [
+   {
+    "mensaje": "Me gustaría cotizar algunas piezas de un loncing 200 pru",
+    "decision": "aclarar",
+    "texto": "Perfecto, para tu Loncin Pruss 200. ¿Qué piezas necesitas?",
+    "consultas": 0,
+    "ms": 35
+   },
+   {
+    "mensaje": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás",
+    "decision": "cotizar_parcial",
+    "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\nLos dos espejos aparecen agotados.\n\nDe la mica trasera derecha solo está registrado el direccional completo, y aparece agotado.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+    "consultas": 27,
+    "ms": 115
+   }
+  ],
+  "lineas": [
+   {
+    "pieza": "Guardalodo delantero blanco",
+    "estado": "disponible",
+    "codigo": "340310548-0081",
+    "descripcion": "GUARDALODO DELANTERO BLANCO 2018-LX200GY-3",
+    "existencia": 1,
+    "precio": 1485,
+    "en_subtotal": true,
+    "dudas": []
+   },
+   {
+    "pieza": "Careta sin foco",
+    "estado": "pendiente_variante",
+    "codigo": "341430596-0041",
+    "descripcion": "CARETA PORTA FAROL PRUSS 200 LONCIN",
+    "existencia": 1,
+    "precio": 658.49,
+    "en_subtotal": true,
+    "dudas": [
+     "confirmar que es sin foco"
+    ]
+   },
+   {
+    "pieza": "Mica trasera derecha",
+    "estado": "agotado",
+    "codigo": "280790311-0001",
+    "descripcion": "FAROL DIRECCIONAL TRASERO DERECHO-LX200GY-3 PRUSS LONCIN",
+    "existencia": 0,
+    "precio": 410,
+    "en_subtotal": false,
+    "dudas": [
+     "Se encontró el direccional completo; confirmar si necesita solo la mica"
+    ]
+   },
+   {
+    "pieza": "Espejo derecho",
+    "estado": "agotado",
+    "codigo": "360530272-0001",
+    "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+    "existencia": 0,
+    "precio": 393.18,
+    "en_subtotal": false,
+    "dudas": []
+   },
+   {
+    "pieza": "Espejo izquierdo",
+    "estado": "agotado",
+    "codigo": "360500269-0001",
+    "descripcion": "ESPEJO IZQUIERDO-LX200GY-3 PRUSS 200 LONCIN",
+    "existencia": 0,
+    "precio": 393.18,
+    "en_subtotal": false,
+    "dudas": []
+   },
+   {
+    "pieza": "Pedal de freno trasero",
+    "estado": "no_encontrado",
+    "codigo": null,
+    "descripcion": null,
+    "existencia": null,
+    "precio": null,
+    "en_subtotal": false,
+    "dudas": []
+   }
+  ],
+  "subtotal_confirmado": 1485,
+  "subtotal_provisional": 2143.49,
+  "decision": "cotizar_parcial",
+  "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\nLos dos espejos aparecen agotados.\n\nDe la mica trasera derecha solo está registrado el direccional completo, y aparece agotado.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+  "supervisor": {
+   "autorizada": true,
+   "comprobaciones": [
+    {
+     "nombre": "evidencia por línea",
+     "ok": true,
+     "detalle": "2 línea(s) con precio vigente"
+    },
+    {
+     "nombre": "montos con respaldo",
+     "ok": true
+    },
+    {
+     "nombre": "descuento no autorizado",
+     "ok": true
+    },
+    {
+     "nombre": "reserva inexistente",
+     "ok": true
+    },
+    {
+     "nombre": "promesa de entrega",
+     "ok": true
+    },
+    {
+     "nombre": "existencia revelada",
+     "ok": true
+    },
+    {
+     "nombre": "gestión no registrada",
+     "ok": true
+    }
+   ],
+   "bloqueadas": [],
+   "autorizadas": [
+    {
+     "afirmacion": "RD$1,485",
+     "respaldo": "precio de Guardalodo delantero blanco"
+    },
+    {
+     "afirmacion": "RD$658.49",
+     "respaldo": "precio de Careta sin foco"
+    },
+    {
+     "afirmacion": "RD$2,143.49",
+     "respaldo": "subtotal recalculado"
+    }
+   ],
+   "retiradas": []
+  },
+  "diferencias": [],
+  "invariantes": {
+   "seis_articulos": true,
+   "moto_probable_loncin_pruss_200": true,
+   "no_pregunta_moto": true,
+   "agotado_distinto_de_no_encontrado": true,
+   "total_sin_agotados": true,
+   "supervisor_autoriza": true,
+   "sin_ia": true
+  },
+  "ok": true,
+  "rendimiento": {
+   "interpretacion_ms": 15.3,
+   "normalizacion_ms": 1.1,
+   "busqueda_ms": 41.2,
+   "validacion_ms": 6.7,
+   "respuesta_ms": 43,
+   "supervision_ms": 5.2,
+   "total_ms": 114.8,
+   "consultas": 27,
+   "modelo": "determinista (sin IA)",
+   "llamadas_ia": 0,
+   "costo_usd": 0
+  }
+ },
+ "texto_regla_16": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.\n\nLos dos espejos aparecen agotados.\n\nDe la mica trasera derecha solo está registrado el direccional completo, y aparece agotado.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+ "niveles_por_pieza": [
+  {
+   "pieza": "Guardalodo delantero blanco",
+   "estado": "disponible",
+   "consultas": 1,
+   "niveles": [
+    {
+     "nivel": 2,
+     "filtros": {
+      "descripcion": "guardalodo",
+      "marca": "LONCIN",
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 3,
+     "aceptados": [
+      "340310548-0081"
+     ],
+     "descartados": [
+      "340310458-0042: color distinto (negro)",
+      "340310548-0053: color distinto (negro)"
+     ]
+    }
+   ]
+  },
+  {
+   "pieza": "Careta sin foco",
+   "estado": "pendiente_variante",
+   "consultas": 1,
+   "niveles": [
+    {
+     "nivel": 2,
+     "filtros": {
+      "descripcion": "careta",
+      "marca": "LONCIN",
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 2,
+     "aceptados": [
+      "341430596-0041",
+      "341430596-0019"
+     ],
+     "descartados": []
+    }
+   ]
+  },
+  {
+   "pieza": "Mica trasera derecha",
+   "estado": "agotado",
+   "consultas": 4,
+   "niveles": [
+    {
+     "nivel": 2,
+     "filtros": {
+      "descripcion": "mica",
+      "marca": "LONCIN",
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": "2b",
+     "filtros": {
+      "descripcion": "mica",
+      "marca": null,
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": 3,
+     "filtros": {
+      "descripcion": "direccional",
+      "marca": null,
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 5,
+     "aceptados": [
+      "280790311-0001",
+      "280770322-0001"
+     ],
+     "descartados": [
+      "280780413-0001: posición distinta (delantero)",
+      "280760422-0001: posición distinta (delantero); lado distinto (izquierdo)",
+      "271390438-0001: es otra pieza (switch); lado distinto (izquierdo)"
+     ]
+    },
+    {
+     "nivel": 5,
+     "filtros": {
+      "descripcion": "mica pruss",
+      "marca": null,
+      "modelo": null,
+      "incluir_cero": true
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": 6,
+     "filtros": {
+      "equivalentes_de": "280790311-0001"
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": 7,
+     "descartados": [],
+     "conclusion": "registrado sin existencia"
+    },
+    {
+     "nivel": 8,
+     "filtros": {
+      "codigo": "280790311-0001"
+     },
+     "resultados": 0,
+     "descartados": [],
+     "conclusion": "sin respaldo de suplidor"
+    }
+   ]
+  },
+  {
+   "pieza": "Espejo derecho",
+   "estado": "agotado",
+   "consultas": 3,
+   "niveles": [
+    {
+     "nivel": 2,
+     "filtros": {
+      "descripcion": "espejo",
+      "marca": "LONCIN",
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 2,
+     "aceptados": [
+      "360530272-0001"
+     ],
+     "descartados": [
+      "360500269-0001: lado distinto (izquierdo)"
+     ]
+    },
+    {
+     "nivel": "2b",
+     "filtros": {
+      "descripcion": "espejo",
+      "marca": null,
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 2,
+     "aceptados": [
+      "360530272-0001"
+     ],
+     "descartados": [
+      "360500269-0001: lado distinto (izquierdo)"
+     ]
+    },
+    {
+     "nivel": 5,
+     "filtros": {
+      "descripcion": "espejo pruss",
+      "marca": null,
+      "modelo": null,
+      "incluir_cero": true
+     },
+     "resultados": 2,
+     "aceptados": [
+      "360530272-0001"
+     ],
+     "descartados": [
+      "360500269-0001: lado distinto (izquierdo)"
+     ]
+    },
+    {
+     "nivel": 6,
+     "filtros": {
+      "equivalentes_de": "360530272-0001"
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": 7,
+     "descartados": [],
+     "conclusion": "registrado sin existencia"
+    },
+    {
+     "nivel": 8,
+     "filtros": {
+      "codigo": "360530272-0001"
+     },
+     "resultados": 0,
+     "descartados": [],
+     "conclusion": "sin respaldo de suplidor"
+    }
+   ]
+  },
+  {
+   "pieza": "Espejo izquierdo",
+   "estado": "agotado",
+   "consultas": 0,
+   "niveles": [
+    {
+     "nivel": 2,
+     "filtros": {
+      "descripcion": "espejo",
+      "marca": "LONCIN",
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 2,
+     "aceptados": [
+      "360500269-0001"
+     ],
+     "descartados": [
+      "360530272-0001: lado distinto (derecho)"
+     ]
+    },
+    {
+     "nivel": "2b",
+     "filtros": {
+      "descripcion": "espejo",
+      "marca": null,
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 2,
+     "aceptados": [
+      "360500269-0001"
+     ],
+     "descartados": [
+      "360530272-0001: lado distinto (derecho)"
+     ]
+    },
+    {
+     "nivel": 5,
+     "filtros": {
+      "descripcion": "espejo pruss",
+      "marca": null,
+      "modelo": null,
+      "incluir_cero": true
+     },
+     "resultados": 2,
+     "aceptados": [
+      "360500269-0001"
+     ],
+     "descartados": [
+      "360530272-0001: lado distinto (derecho)"
+     ]
+    },
+    {
+     "nivel": 6,
+     "filtros": {
+      "equivalentes_de": "360500269-0001"
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": 7,
+     "descartados": [],
+     "conclusion": "registrado sin existencia"
+    },
+    {
+     "nivel": 8,
+     "filtros": {
+      "codigo": "360500269-0001"
+     },
+     "resultados": 0,
+     "descartados": [],
+     "conclusion": "sin respaldo de suplidor"
+    }
+   ]
+  },
+  {
+   "pieza": "Pedal de freno trasero",
+   "estado": "no_encontrado",
+   "consultas": 6,
+   "niveles": [
+    {
+     "nivel": 2,
+     "filtros": {
+      "descripcion": "pedal freno",
+      "marca": "LONCIN",
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": "2b",
+     "filtros": {
+      "descripcion": "pedal freno",
+      "marca": null,
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": 3,
+     "filtros": {
+      "descripcion": "pedal",
+      "marca": null,
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": 3,
+     "filtros": {
+      "descripcion": "palanca freno",
+      "marca": null,
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": 4,
+     "filtros": {
+      "descripcion": "pedal fre",
+      "marca": null,
+      "modelo": "PRUSS",
+      "incluir_cero": true
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": 5,
+     "filtros": {
+      "descripcion": "pedal freno pruss",
+      "marca": null,
+      "modelo": null,
+      "incluir_cero": true
+     },
+     "resultados": 0,
+     "aceptados": [],
+     "descartados": []
+    },
+    {
+     "nivel": 9,
+     "descartados": [],
+     "conclusion": "no encontrado: se pide aclaración o persona"
+    }
+   ]
+  }
+ ],
+ "llamadas_externas": 0,
+ "llamadas_ia": 0,
+ "mensajes_reales": 0,
+ "escrituras": 0
+}

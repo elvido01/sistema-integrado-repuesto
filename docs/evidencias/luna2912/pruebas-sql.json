@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-18T16:07:44.098Z",
+ "generado": "2026-12-18T17:01:30.835Z",
  "migracion": "sql/luna_291_292.sql",
  "banco": "PostgreSQL 17 aislado",
  "total": 25,
@@ -10,31 +10,31 @@
    "id": "S01",
    "nombre": "la migración se instala y es repetible",
    "ok": true,
-   "ms": 207
+   "ms": 223
   },
   {
    "id": "S02",
    "nombre": "9 funciones y RLS en las 5 tablas",
    "ok": true,
-   "ms": 6
+   "ms": 9
   },
   {
    "id": "S03",
    "nombre": "el administrador propone «loncing 200 pru» → Loncin Pruss 200",
    "ok": true,
-   "ms": 32
+   "ms": 35
   },
   {
    "id": "S04",
    "nombre": "una propuesta NO cambia el diccionario (sin aprendizaje automático)",
    "ok": true,
-   "ms": 20
+   "ms": 21
   },
   {
    "id": "S05",
    "nombre": "un vendedor no puede proponer",
    "ok": true,
-   "ms": 14
+   "ms": 45
   },
   {
    "id": "S06",
@@ -46,25 +46,25 @@
    "id": "S07",
    "nombre": "la otra empresa no ve ni revisa las propuestas",
    "ok": true,
-   "ms": 18
+   "ms": 34
   },
   {
    "id": "S08",
    "nombre": "el administrador aprueba: entra al diccionario SOLO de su empresa",
    "ok": true,
-   "ms": 50
+   "ms": 69
   },
   {
    "id": "S09",
    "nombre": "no se revisa dos veces",
    "ok": true,
-   "ms": 13
+   "ms": 16
   },
   {
    "id": "S10",
    "nombre": "rechazar no crea entrada",
    "ok": true,
-   "ms": 35
+   "ms": 45
   },
   {
    "id": "S11",
@@ -76,85 +76,85 @@
    "id": "S12",
    "nombre": "producto propio: se guarda con su id",
    "ok": true,
-   "ms": 13
+   "ms": 23
   },
   {
    "id": "S13",
    "nombre": "dos aprobaciones de la misma expresión y ámbito: la segunda se rechaza",
    "ok": true,
-   "ms": 21
+   "ms": 28
   },
   {
    "id": "S14",
    "nombre": "desactivar: deja de usarse y queda historial (alta + cambio)",
    "ok": true,
-   "ms": 36
+   "ms": 38
   },
   {
    "id": "S15",
    "nombre": "el vendedor lee el diccionario aprobado pero no las propuestas",
    "ok": true,
-   "ms": 36
+   "ms": 49
   },
   {
    "id": "S16",
    "nombre": "nadie escribe directo en las tablas (solo funciones)",
    "ok": true,
-   "ms": 17
+   "ms": 21
   },
   {
    "id": "S17",
    "nombre": "la modalidad real no existe (CHECK)",
    "ok": true,
-   "ms": 8
+   "ms": 10
   },
   {
    "id": "S18",
    "nombre": "la empresa y el autor de una entrada no cambian",
    "ok": true,
-   "ms": 204
+   "ms": 299
   },
   {
    "id": "S19",
    "nombre": "expresión normalizada sin tildes ni mayúsculas",
    "ok": true,
-   "ms": 214
+   "ms": 245
   },
   {
    "id": "S20",
    "nombre": "estado comercial: authenticated no puede guardarlo",
    "ok": true,
-   "ms": 6
+   "ms": 5
   },
   {
    "id": "S21",
    "nombre": "estado comercial: compare-and-set con dos guardados simultáneos",
    "ok": true,
-   "ms": 257
+   "ms": 328
   },
   {
    "id": "S22",
    "nombre": "estado comercial: otra empresa no puede pisarlo",
    "ok": true,
-   "ms": 4
+   "ms": 7
   },
   {
    "id": "S23",
    "nombre": "reversión con datos: funciones fuera, tablas conservadas sin acceso",
    "ok": true,
-   "ms": 106
+   "ms": 117
   },
   {
    "id": "S24",
    "nombre": "reinstalar después de revertir",
    "ok": true,
-   "ms": 97
+   "ms": 115
   },
   {
    "id": "S25",
    "nombre": "reversión sin datos: borra las tablas",
    "ok": true,
-   "ms": 315
+   "ms": 336
   }
  ]
 }

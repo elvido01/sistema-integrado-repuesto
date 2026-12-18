@@ -1,0 +1,550 @@
+{
+ "generado": "2026-12-18T17:08:13.808Z",
+ "modo": "solo-lectura",
+ "motor": "luna-2.9.2",
+ "pruebas": 31,
+ "PASS": 31,
+ "FAIL": 0,
+ "OMITIDO": 0,
+ "NO_VERIFICABLE": 0,
+ "tiempo_total_s": 188.9,
+ "productos_recuperados": 26,
+ "errores_comerciales": 0,
+ "llamadas_externas": 422,
+ "llamadas_ia": 0,
+ "mensajes_reales": 0,
+ "escrituras_produccion": 0,
+ "produccion": {
+  "checks": {
+   "migracion_29_no_aplicada": true,
+   "laboratorio_apagado": true,
+   "seguimiento_en_simulacion": true,
+   "piloto_caja1_sin_cambios": true,
+   "auditoria_diaria_sin_cambios": true,
+   "secreto_envio_real_ausente": true,
+   "luna_activa_en_morla": true,
+   "edge_functions_sin_despliegues_en_esta_etapa": true
+  },
+  "funciones_version": {
+   "zernio-webhook": {
+    "version": 21,
+    "actualizada": "2026-12-18T00:16:14.331Z"
+   },
+   "crm-agente": {
+    "version": 47,
+    "actualizada": "2026-12-16T13:13:53.349Z"
+   },
+   "luna-prueba-interna": {
+    "version": 2,
+    "actualizada": "2026-12-18T14:12:42.554Z"
+   },
+   "hermes-sugerir": {
+    "version": 91,
+    "actualizada": "2026-12-15T18:11:14.760Z"
+   }
+  },
+  "modo_agente": "luna"
+ },
+ "resultados": [
+  {
+   "id": "R0",
+   "nombre": "la transacción rechaza escrituras (READ ONLY)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "L1",
+   "nombre": "Loncin Pruss 200 con inventario REAL vs referencia de Codex",
+   "resultado": "PASS",
+   "subtotal_provisional": 2143.49,
+   "diferencias": [],
+   "lineas": [
+    {
+     "pieza": "Guardalodo delantero blanco",
+     "estado": "disponible",
+     "codigo": "340310548-0081",
+     "precio": 1485
+    },
+    {
+     "pieza": "Careta sin foco",
+     "estado": "pendiente_variante",
+     "codigo": "341430596-0041",
+     "precio": 658.49
+    },
+    {
+     "pieza": "Mica trasera derecha",
+     "estado": "agotado",
+     "codigo": "280790311-0001",
+     "precio": 410
+    },
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001",
+     "precio": 393.18
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001",
+     "precio": 393.18
+    },
+    {
+     "pieza": "Pedal de freno trasero",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "precio": null
+    }
+   ],
+   "resumen": "provisional RD$2143.49 · diferencias con la referencia: ninguna"
+  },
+  {
+   "id": "C01",
+   "nombre": "Loncin Pruss 200 con seis artículos (real)",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Guardalodo delantero blanco",
+     "estado": "disponible",
+     "codigo": "340310548-0081"
+    },
+    {
+     "pieza": "Careta sin foco",
+     "estado": "pendiente_variante",
+     "codigo": "341430596-0041"
+    },
+    {
+     "pieza": "Mica trasera derecha",
+     "estado": "agotado",
+     "codigo": "280790311-0001"
+    },
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001"
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001"
+    },
+    {
+     "pieza": "Pedal de freno trasero",
+     "estado": "no_encontrado",
+     "codigo": null
+    }
+   ],
+   "resumen": "cotizar_parcial · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C02",
+   "nombre": "Bajaj Platina 100: pistón STD, anillas, juntas, sellos, tanque y piezas del cloche (real)",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Pistón STD",
+     "estado": "disponible",
+     "codigo": "Y-6221"
+    },
+    {
+     "pieza": "Anillas",
+     "estado": "no_encontrado",
+     "codigo": null
+    },
+    {
+     "pieza": "Junta",
+     "estado": "requiere_aclaracion",
+     "codigo": null
+    },
+    {
+     "pieza": "Sello",
+     "estado": "disponible",
+     "codigo": "CB101009"
+    },
+    {
+     "pieza": "Tanque",
+     "estado": "disponible",
+     "codigo": "52JK0550"
+    },
+    {
+     "pieza": "Piezas del cloche",
+     "estado": "requiere_aclaracion",
+     "codigo": null
+    }
+   ],
+   "resumen": "cotizar_parcial · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C03",
+   "nombre": "Loncin Pruss 200: millero, protector, franjas y espejos (real)",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Millero",
+     "estado": "disponible",
+     "codigo": "X-0855"
+    },
+    {
+     "pieza": "Protector de farol",
+     "estado": "no_encontrado",
+     "codigo": null
+    },
+    {
+     "pieza": "Franjas",
+     "estado": "no_encontrado",
+     "codigo": null
+    },
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001"
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001"
+    }
+   ],
+   "resumen": "cotizar_parcial · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C04",
+   "nombre": "Gato GY 2016: tanque plástico y ambas aletas rojas (real)",
+   "resultado": "PASS",
+   "decision": "responder",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Tanque de plastico",
+     "estado": "agotado",
+     "codigo": "I-13561"
+    },
+    {
+     "pieza": "Aleta derecha roja",
+     "estado": "no_encontrado",
+     "codigo": null
+    },
+    {
+     "pieza": "Aleta izquierda roja",
+     "estado": "no_encontrado",
+     "codigo": null
+    }
+   ],
+   "resumen": "responder · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C05",
+   "nombre": "Caliper dorado con compromiso previo de un vendedor (real)",
+   "resultado": "PASS",
+   "decision": "derivar",
+   "fallas": [],
+   "lineas": [],
+   "resumen": "derivar · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C06",
+   "nombre": "Switch cotizado en RD$2,100 y el cliente pasará a retirarlo (real)",
+   "resultado": "PASS",
+   "decision": "responder",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Switch",
+     "estado": "disponible",
+     "codigo": "500320758-0002"
+    }
+   ],
+   "resumen": "responder · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C07",
+   "nombre": "Cliente que pide una llamada (real)",
+   "resultado": "PASS",
+   "decision": "derivar",
+   "fallas": [],
+   "lineas": [],
+   "resumen": "derivar · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C08",
+   "nombre": "Cliente que pide la devolución de RD$2,500 (real)",
+   "resultado": "PASS",
+   "decision": "derivar",
+   "fallas": [],
+   "lineas": [],
+   "resumen": "derivar · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C09",
+   "nombre": "Culata CG 250 (real)",
+   "resultado": "PASS",
+   "decision": "responder",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Culata",
+     "estado": "agotado",
+     "codigo": "002434"
+    }
+   ],
+   "resumen": "responder · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C10",
+   "nombre": "Resbalón X-Plorer Tauro 200 (real)",
+   "resultado": "PASS",
+   "decision": "aclarar",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Deslizador de cadena",
+     "estado": "requiere_aclaracion",
+     "codigo": null
+    }
+   ],
+   "resumen": "aclarar · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C11",
+   "nombre": "Batería de automóvil (real)",
+   "resultado": "PASS",
+   "decision": "derivar",
+   "fallas": [],
+   "lineas": [],
+   "resumen": "derivar · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C12",
+   "nombre": "Batería para motocicleta GTS (real)",
+   "resultado": "PASS",
+   "decision": "aclarar",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Batería",
+     "estado": "requiere_aclaracion",
+     "codigo": null
+    }
+   ],
+   "resumen": "aclarar · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C13",
+   "nombre": "Identifica la moto antes de la lista (real)",
+   "resultado": "PASS",
+   "decision": "cotizar",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Pistón STD",
+     "estado": "disponible",
+     "codigo": "Y-6221"
+    },
+    {
+     "pieza": "Junta de culata",
+     "estado": "disponible",
+     "codigo": "003761"
+    }
+   ],
+   "resumen": "cotizar · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C14",
+   "nombre": "Cambia de moto en la conversación (real)",
+   "resultado": "PASS",
+   "decision": "cotizar",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Cadena",
+     "estado": "disponible",
+     "codigo": "I-5726"
+    }
+   ],
+   "resumen": "cotizar · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C15",
+   "nombre": "Pide dos y solo hay una (real)",
+   "resultado": "PASS",
+   "decision": "responder",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Aleta de tanque derecha roja",
+     "estado": "no_encontrado",
+     "codigo": null
+    }
+   ],
+   "resumen": "responder · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C16",
+   "nombre": "Piezas parecidas pero incompatibles (real)",
+   "resultado": "PASS",
+   "decision": "responder",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Pedal de freno trasero",
+     "estado": "no_encontrado",
+     "codigo": null
+    }
+   ],
+   "resumen": "responder · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C17",
+   "nombre": "Nombres populares dominicanos (real)",
+   "resultado": "PASS",
+   "decision": "cotizar",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Guardalodo delantero blanco",
+     "estado": "disponible",
+     "codigo": "340310548-0081"
+    },
+    {
+     "pieza": "Switch de luz",
+     "estado": "disponible",
+     "codigo": "271590432-0001"
+    }
+   ],
+   "resumen": "cotizar · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C18",
+   "nombre": "Errores de transcripción de audio (real)",
+   "resultado": "PASS",
+   "decision": "cotizar",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Pistón STD",
+     "estado": "disponible",
+     "codigo": "Y-6221"
+    }
+   ],
+   "resumen": "cotizar · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C19",
+   "nombre": "Modifica una cotización anterior (real)",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Millero",
+     "estado": "disponible",
+     "codigo": "X-0855"
+    },
+    {
+     "pieza": "Protector de farol",
+     "estado": "no_encontrado",
+     "codigo": null
+    },
+    {
+     "pieza": "Guardalodo delantero blanco",
+     "estado": "disponible",
+     "codigo": "340310548-0081"
+    }
+   ],
+   "resumen": "cotizar_parcial · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C20",
+   "nombre": "Precio total de una lista parcialmente disponible (real)",
+   "resultado": "PASS",
+   "decision": "cotizar_parcial",
+   "fallas": [],
+   "lineas": [
+    {
+     "pieza": "Guardalodo delantero blanco",
+     "estado": "disponible",
+     "codigo": "340310548-0081"
+    },
+    {
+     "pieza": "Careta",
+     "estado": "disponible",
+     "codigo": "341430596-0041"
+    },
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001"
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001"
+    }
+   ],
+   "resumen": "cotizar_parcial · códigos del catálogo ficticio: NO VERIFICABLE"
+  },
+  {
+   "id": "C1",
+   "nombre": "22 preguntas rígidas reales con inventario real: innecesarias A→B",
+   "resultado": "PASS",
+   "A": {
+    "preguntas_moto": 22,
+    "innecesarias": 17,
+    "necesarias": 5
+   },
+   "B": {
+    "preguntas_moto": 6,
+    "innecesarias": 1,
+    "necesarias_cubiertas": 5,
+    "derivadas": 6,
+    "omitidas": 1
+   },
+   "resumen": "innecesarias 17 → 1"
+  },
+  {
+   "id": "E-migracion_29_no_aplicada",
+   "nombre": "migracion 29 no aplicada",
+   "resultado": "PASS"
+  },
+  {
+   "id": "E-laboratorio_apagado",
+   "nombre": "laboratorio apagado",
+   "resultado": "PASS"
+  },
+  {
+   "id": "E-seguimiento_en_simulacion",
+   "nombre": "seguimiento en simulacion",
+   "resultado": "PASS"
+  },
+  {
+   "id": "E-piloto_caja1_sin_cambios",
+   "nombre": "piloto caja1 sin cambios",
+   "resultado": "PASS"
+  },
+  {
+   "id": "E-auditoria_diaria_sin_cambios",
+   "nombre": "auditoria diaria sin cambios",
+   "resultado": "PASS"
+  },
+  {
+   "id": "E-secreto_envio_real_ausente",
+   "nombre": "secreto envio real ausente",
+   "resultado": "PASS"
+  },
+  {
+   "id": "E-luna_activa_en_morla",
+   "nombre": "luna activa en morla",
+   "resultado": "PASS"
+  },
+  {
+   "id": "E-edge_functions_sin_despliegues_en_esta_etapa",
+   "nombre": "edge functions sin despliegues en esta etapa",
+   "resultado": "PASS"
+  }
+ ]
+}
