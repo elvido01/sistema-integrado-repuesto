@@ -191,7 +191,15 @@ node scripts/luna30/examen/examen.mjs                        # estado del examen
 
 ## 12. Commits realizados
 
-<!-- COMMITS -->
+Base: `1203e03e6` (cierre de la etapa 2.9).
+
+| Commit | Descripción |
+|---|---|
+| `c0cd5e7fb57239e92eb8ec544445e4b0a69bcdb8` | Luna 3.0 (preparación): prototipo aislado de memoria visual, borrador SQL con pgvector (NO aplicado), centro de aprendizaje navegable, examen visual y auditoría rápida |
+| `df1c730c6990857fecc6ed753725a939b1d4d75f` | Luna 2.4/3.0: auditoría del reconocimiento fotográfico actual y diseño completo de la memoria visual (8 documentos) |
+| (siguiente) | Este cuadro de commits en el informe |
+
+Ninguno despliega nada: no tocan `dist/`, Edge Functions ni producción.
 
 ## 13. Recomendación
 
