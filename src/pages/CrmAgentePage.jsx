@@ -21,6 +21,7 @@ import { CASOS_EXAMEN, correrExamen } from '@/lib/agenteExamen';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { AdministradorIA } from '@/components/whatsapp/AdministradorIA';
 import LunaPrivada from '@/components/whatsapp/LunaPrivada';
+import LunaDecisiones from '@/components/whatsapp/LunaDecisiones';
 import { ExistenciasSuplidor } from '@/components/whatsapp/ExistenciasSuplidor';
 import { LunaSeguimiento } from '@/components/whatsapp/LunaSeguimiento';
 
@@ -312,6 +313,8 @@ export default function CrmAgentePage() {
       {tenantId && <AdministradorIA key={tenantId} tenantId={tenantId} />}
       {tenantId && profile?.id && ['owner','admin'].includes(profile.role) &&
         <LunaPrivada key={tenantId + profile.id} tenantId={tenantId} />}
+      {/* (19/12/2026) Luna 2.9.2.2: decisiones, comparador y compromisos — SOLO simulación (datos ficticios, sin red). */}
+      {tenantId && profile?.id && ['owner','admin'].includes(profile.role) && <LunaDecisiones key={'luna2922-' + tenantId} />}
       {tenantId && ['owner','admin'].includes(profile?.role) && <ExistenciasSuplidor key={'suplidor-'+tenantId} tenantId={tenantId} />}
       {tenantId && ['owner','admin'].includes(profile?.role) && <LunaSeguimiento key={'luna27-'+tenantId} />}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
