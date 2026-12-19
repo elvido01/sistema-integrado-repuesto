@@ -1,10 +1,10 @@
 {
- "generado": "2026-12-19T17:46:51.361Z",
+ "generado": "2026-12-19T18:58:51.711Z",
  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
  "modo": "simulado",
  "zona": "America/Santo_Domingo",
  "almacen": "archivos JSON locales por empresa/conversación (temporal, borrado al terminar)",
- "procesos": 39,
+ "procesos": 41,
  "llamadas_modelo": 0,
  "modelos": [],
  "costo_usd": 0,
@@ -111,6 +111,11 @@
    "detalle": ""
   },
   {
+   "nombre": "«Envíeme su nombre, dirección y teléfono»: datos recuperados y no se vuelven a pedir",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
    "nombre": "cambio de motocicleta persistido (ya no es la Platina)",
    "resultado": "PASS",
    "detalle": "CG200"
@@ -148,11 +153,11 @@
   {
    "nombre": "cada turno corrió en un proceso distinto",
    "resultado": "PASS",
-   "detalle": "39 procesos"
+   "detalle": "41 procesos"
   }
  ],
  "resumen": {
-  "PASS": 28,
+  "PASS": 29,
   "FAIL": 0,
   "NO VERIFICABLE": 0,
   "OMITIDO": 0
@@ -625,6 +630,42 @@
   {
    "empresa": "A",
    "conversacion": "c14",
+   "mensaje": "Para lo del envío",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [],
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "No veo un pedido vinculado a esta conversación. Le paso tu mensaje al encargado para que lo revise.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c14b",
+   "mensaje": "[dato]\n[dato], Santiago\n[tel]",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [],
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c14b",
    "mensaje": "Para lo del envío",
    "recuperado_del_almacen": true,
    "compromisos_recuperados": [],

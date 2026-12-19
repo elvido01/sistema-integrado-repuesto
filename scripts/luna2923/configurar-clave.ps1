@@ -27,7 +27,13 @@ if ($LASTEXITCODE -ne 0) { throw "$relativo NO está ignorado por git: no se esc
 $seguro = Read-Host -AsSecureString 'Pega la clave de API de OpenAI del laboratorio (no se verá) y presiona Enter'
 $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($seguro)
 try { $clave = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr).Trim() } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
-if ($clave -notmatch '^sk-[A-Za-z0-9_\-]{20,}$') { $clave = $null; throw 'Eso no parece una clave de API de OpenAI (empieza con sk-). No se guardó nada.' }
+# En Windows PowerShell 5.1, Ctrl+V en un campo oculto mete UN carácter de control (0x16) en vez del texto copiado.
+# Solo en ese caso se toma lo que la persona quiso pegar; después se vacía el portapapeles.
+if ($clave.Length -ge 1 -and $clave.Trim([char]0x16) -eq '') {
+  $clave = ([string](Get-Clipboard -Raw)).Trim()
+  Set-Clipboard -Value ' '
+}
+if ($clave -notmatch '^sk-[A-Za-z0-9_\-]{20,}$') { $clave = $null; throw 'Eso no parece una clave de API de OpenAI (empieza con sk-). NO SE GUARDÓ NADA. Copia la clave otra vez y vuelve a correr este script.' }
 
 [IO.File]::WriteAllText($archivo, "OPENAI_API_KEY=$clave`n", (New-Object Text.UTF8Encoding $false))
 $clave = $null

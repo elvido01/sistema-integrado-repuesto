@@ -99,6 +99,10 @@ export async function probarMemoriaPersistente() {
     const r14 = turno(T1, 'c14', msg('c14-2', 'Para lo del envío', '2026-12-19T09:00:00'));
     C.push(chequeo('datos de envío entregados: recuperados y no se vuelven a pedir', r14.hechos.includes('datos_envio_entregados') && !/(?:tu|su) (?:direcci[oó]n|nombre completo)|me (?:das|pasas|env[ií]as) (?:tu|su)/i.test(r14.texto || '')));
     C.push(chequeo('la respuesta no repite el teléfono ni la dirección del cliente', !/809-555-0100|calle primera/i.test((r14.texto || '') + JSON.stringify(registro.filter((x) => x.conversacion === 'c14').map((x) => x.respuesta)))));
+    // 14b. REGRESIÓN: la frase literal «Envíeme su nombre, dirección y teléfono» también cuenta como pedir los datos.
+    turno(T1, 'c14b', msg('c14b-1', 'Juan Pérez\nCalle Primera 10, Santiago\n809-555-0100', '2026-12-18T17:30:00'), [msg('c14b-v', 'Envíeme su nombre, dirección y teléfono', '2026-12-18T17:25:00', 'vendedor')]);
+    const r14b = turno(T1, 'c14b', msg('c14b-2', 'Para lo del envío', '2026-12-19T09:00:00'));
+    C.push(chequeo('«Envíeme su nombre, dirección y teléfono»: datos recuperados y no se vuelven a pedir', r14b.hechos.includes('datos_envio_entregados') && !/(?:tu|su) (?:direcci[oó]n|nombre)|me (?:das|pasas|env[ií]as) (?:tu|su)/i.test(r14b.texto || '')));
     // 15. Cambio de motocicleta en otro proceso.
     turno(T1, 'c15', msg('c15-1', 'Para platina 100 el pistón estándar', '2026-12-19T10:00:00'));
     const r15 = turno(T1, 'c15', msg('c15-2', 'Ahora necesito para otra moto, una CG 200, el pistón estándar', '2026-12-19T10:05:00'));

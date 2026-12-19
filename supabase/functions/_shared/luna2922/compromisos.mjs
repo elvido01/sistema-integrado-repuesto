@@ -61,6 +61,9 @@ const P = {
   comprobante: /\b(?:baucher|boucher|voucher|comprobante|transferi|transfiero|deposite|deposito|ya pague|le pague|te pague|captura)\b/,
   pago_declarado: /\b(?:ya esta (?:confirmado|pago|pagado)|pago (?:confirmado|recibido)|recibimos (?:el|su|tu) (?:pago|deposito|transferencia)|ya (?:recibimos|llego) (?:el|su|tu) (?:pago|deposito|transferencia))\b/,
   pide_datos_envio: /\bnombre completo\b|\bpara donde\b|\b(?:a que|que) (?:ciudad|provincia|direccion)\b|\bdireccion de envio\b/,
+  // «Envíeme su nombre, dirección y teléfono»: un verbo de PEDIR y, después, datos del cliente. Sin el verbo
+  // («le envío la dirección de la tienda») o sin datos personales («dígame el nombre de la pieza») no cuenta.
+  pide_datos_envio_lista: /\b(?:(?:envi|mand|pas|regal|facilit|escrib|indiqu|indic|d|dej|compart)[a-z]{0,4}(?:me|nos)(?:lo|la|los|las)?|dig(?:a|an)(?:me|nos)|di(?:me|nos)|(?:me|nos) (?:envia|manda|pasa|da|regala|facilita|deja|escribe|comparte|puede|podria|podrias|puedes)[a-z]?|necesito|necesitamos|ocupo|falta|faltan)\b.{0,40}?\b(?:(?:su|tu) (?:direccion|telefono)|(?:sus|tus) datos|nombre (?:y |con |completo )?(?:la |el |su |tu )?(?:apellido |y )?(?:la |el |su |tu )?(?:direccion|telefono|cedula|ciudad|celular))\b/,
 };
 
 /** Detecta compromisos y hechos en UN mensaje. mensaje = { id, quien, texto, cuando(ms), tipo }. */
@@ -83,7 +86,7 @@ export function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
     if (P.hecho_recibo.test(t)) cierres.push({ tipo: 'enviar_recibo', a: 'cumplido', motivo: 'la tienda dice que mandó el recibo', verificacion: 'declarado_por_' + quien });
     if (P.cancela.test(t) && previo) cierres.push({ tipo: '*', a: 'cancelado', motivo: 'la tienda lo canceló' });
     if (P.pago_declarado.test(t)) hechos.push({ tipo: 'pago_declarado_por_tienda', valor: true, verificacion: 'declarado (sin respaldo contable)' });
-    if (P.pide_datos_envio.test(t)) hechos.push({ tipo: 'pidio_datos_envio', valor: true });
+    if (P.pide_datos_envio.test(t) || P.pide_datos_envio_lista.test(t)) hechos.push({ tipo: 'pidio_datos_envio', valor: true });
     const precio = String(mensaje.texto || '').match(/\b(\d{1,3}(?:,\d{3})+|\d{3,6})(?:\.\d{2})?\b(?!\s*(?:am|pm|de la))/);
     if (precio && /\b(?:mas|cuesta|vale|sale|en|precio|total|son)\b/.test(t) && !/:\d{2}/.test(precio[0])) hechos.push({ tipo: 'precio_informado', valor: Number(precio[1].replace(/,/g, '')), verificacion: 'dicho por ' + quien });
     if (!cierres.some((c) => c.a === 'cumplido')) {

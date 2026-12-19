@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-19T17:45:58.878Z",
+ "generado": "2026-12-19T18:59:13.057Z",
  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
  "proveedor_efectivo": "OpenAI (API directa desde el laboratorio; producción usa crm-agente → AI Gateway de Cloudflare si está configurado, si no directo)",
  "endpoint": "https://api.openai.com/v1/chat/completions",

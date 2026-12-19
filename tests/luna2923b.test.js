@@ -12,6 +12,7 @@ import { supervisarTurno } from '../supabase/functions/_shared/luna2922/supervis
 import { probarSupervisorB } from '../scripts/luna2923/probar-supervisor-b.mjs';
 import { metricasB, clasificar, tablaSupervisor } from '../scripts/luna2923/metricasB.mjs';
 import { motivoDeCorte, aprobarPiloto, PILOTO, estimar } from '../scripts/luna2923/examen100.mjs';
+import { detectar } from '../supabase/functions/_shared/luna2922/compromisos.mjs';
 import { fuenteClave } from '../scripts/luna2923/comun.mjs';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'luna2923b-'));
@@ -188,4 +189,18 @@ describe('2.9.2.3-B · Piloto obligatorio, corte automático y métricas separad
     expect(t.errores_que_habria_cometido_sin_supervisor).toBe(1); expect(t.bloqueados_derivados_sin_texto).toBe(1); expect(t.detalle[0].propuesta_original).toBe('RD$999');
   });
   it('la estimación del piloto + las 100 cabe en US$2.00', () => { expect(estimar(5, PILOTO).usd_maximo_conservador + estimar(100).usd_maximo_conservador).toBeLessThan(2); });
+});
+
+describe('2.9.2.3-B · la memoria reconoce cuando la tienda pide los datos de envío', () => {
+  const hechos = (texto, quien = 'vendedor', previo = null) => detectar({ id: 'm', quien, texto, cuando: Date.parse('2026-12-18T17:25:00-04:00'), tipo: 'text' }, { previo }).hechos.map((h) => h.tipo);
+  it('REGRESIÓN: «Envíeme su nombre, dirección y teléfono»', () => {
+    expect(hechos('Envíeme su nombre, dirección y teléfono')).toContain('pidio_datos_envio');
+    expect(hechos('Juan Pérez\nCalle Primera 10\n809-555-0100', 'cliente', { pidioDatosEnvio: true })).toContain('datos_envio_entregados');
+  });
+  it.each(['Mándame tu dirección por favor', 'Páseme sus datos para el envío', 'Necesito su nombre, teléfono y dirección', 'Me envía su dirección y teléfono', 'Deme su nombre y cédula', 'Envíeme su nombre completo, dirección de envío y teléfono'])('la reconoce: %s', (x) => {
+    expect(hechos(x)).toContain('pidio_datos_envio');
+  });
+  it.each(['Le envío la dirección de la tienda', 'Dígame el nombre de la pieza', 'Envíeme una foto de la pieza', 'Páseme el número de chasis', 'Nuestro teléfono y dirección están en la página', 'Le mando su factura ahora'])('no la confunde: %s', (x) => {
+    expect(hechos(x)).not.toContain('pidio_datos_envio');
+  });
 });

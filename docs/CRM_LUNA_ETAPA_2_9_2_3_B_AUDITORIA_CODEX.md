@@ -12,7 +12,7 @@
 | Configuración segura de la clave | Lista; falta que el propietario la introduzca |
 | Controles A–E del ejecutor | Hechos y probados |
 | A / B / C | 66/17/3 (+14 NV) · 74/19/7 · 98/2/0 |
-| Regresión | 333/333 |
+| Regresión | 346/346 |
 
 C usa un proveedor **simulado**: su 98 no mide a GPT-6 Luna.
 
@@ -125,7 +125,7 @@ Pistón STD Y-6221: 2 en existencia, RD$549.99. Para la junta hay varias opcione
 
 ## 16. Memoria entre procesos
 
-28/28, simulado, con un proceso nuevo por turno. Cubre los escenarios del §10: retiro, cotización esperada, dirección ya dada, cambio de moto, pago sin verificar, llamada prometida, reclamo, y despacho prometido → efectuado → recibido. El texto de un escenario nuevo se ajustó porque la frase del vendedor no se reconocía: **la memoria no detecta «envíeme su nombre, dirección y teléfono»**, solo frases como «nombre completo» o «dirección de envío». Queda como limitación. Real: NO EJECUTADO.
+29/29, simulado, con un proceso nuevo por turno. Cubre los escenarios del §10: retiro, cotización esperada, dirección ya dada, cambio de moto, pago sin verificar, llamada prometida, reclamo, y despacho prometido → efectuado → recibido. **Corregido:** la memoria no reconocía «Envíeme su nombre, dirección y teléfono»; ahora sí (`pide_datos_envio_lista` en `compromisos.mjs`). La frase literal quedó como regresión en el escenario 14b y en `tests/luna2923b.test.js`, junto con 6 variantes que debe reconocer y 6 frases parecidas que no debe confundir. Límite que sigue: los datos solo se dan por entregados si el cliente los escribe en dos líneas o más. Real: NO EJECUTADO.
 
 ## 17. Casos 37 y 38
 
@@ -192,7 +192,7 @@ NO EJECUTADO.
 
 ## 29. Regresión
 
-333/333: luna29 130 · lunaPrivada 2 · lunaFuenteVentas 4 · luna2921 122 · luna2922 22 · luna2923 23 · luna2923b 30. Scripts de 2.9.2.2: 35/35, 10/10, 16/16, 13/13 y 17/17. `npm run revisar` no encuentra errores nuevos. El candado sensible bloquea publicar hasta hacer `/code-review high`.
+346/346: luna29 130 · lunaPrivada 2 · lunaFuenteVentas 4 · luna2921 122 · luna2922 22 · luna2923 23 · luna2923b 43. Scripts de 2.9.2.2: 35/35, 10/10, 16/16, 13/13 y 17/17. `npm run revisar` no encuentra errores nuevos. El candado sensible bloquea publicar hasta hacer `/code-review high`.
 
 ## 30. Riesgos pendientes
 
