@@ -130,7 +130,8 @@ export function aplicarTurno(anterior, analisis, ahora) {
       if (!ult) continue;
       const grupo = activos().filter((x) => x.k === ult.k && x.moto_id === ult.moto_id && x.pedido_en === ult.pedido_en);
       const aj = { ...op, specs: specsDelAjuste(ult, op.texto), elegida: opcionElegida(ult, op.texto) };
-      if (op.nuevo) {
+      // «Y el de 4 pines también»: con «también/agrégame» es OTRA pieza igual (no se cambia la anterior).
+      if (op.nuevo || (analisis.pedido?.adicion && Object.keys(aj.specs).length && !aj.elegida)) {
         const n = { ...structuredClone(ult), id: 'p' + (e.items.length + 1), posicion: op.posicion || null, lado: op.lado || null, cantidad: 1, par: false, de_par: false,
           estado: 'pedido', pedido_en: ahora, resultado: null, opciones: null };
         delete n.codigo;

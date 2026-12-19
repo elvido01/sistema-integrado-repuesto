@@ -1,0 +1,232 @@
+// Luna 2.9.2.2 — ORQUESTADOR: GPT-6 Luna como agente principal, con herramientas controladas.
+//
+// Mensaje → validaciones y seguridad → duplicados → atención humana → contexto → memoria
+// persistente → compromisos → estado comercial → mensajes consecutivos → (visual) →
+// el agente interpreta → política de herramientas → herramientas → evidencias → el agente
+// redacta → supervisor independiente (1 regeneración como máximo) → validación final del
+// contexto → respuesta SIMULADA (este módulo nunca envía nada).
+//
+// El MISMO orquestador sirve al laboratorio y al agente futuro: solo cambian el proveedor
+// (simulado / GPT-6 Luna), las fuentes (ficticias / lectura real) y el transporte (ninguno aquí).
+
+import { MemoriaComercial } from './compromisos.mjs';
+import { construirFicha, tokensDe, sinDatosPersonales } from './contexto.mjs';
+import { crearEjecutor, DE_INVENTARIO, resumenInterno } from './herramientas.mjs';
+import { aplicarPolitica } from './politicas.mjs';
+import { supervisarTurno } from './supervisor.mjs';
+import { VERSION_PROMPT } from './prompt.mjs';
+import { ZONA_MORLA } from './tiempo.mjs';
+import { costoUSD, tokensTurno } from './costos.mjs';
+import { analizarMensaje, VERSION_MOTOR } from '../luna29/motor.mjs';
+import { estadoInicial, aplicarTurno, aplicarMensajeHumano } from '../luna29/estado.mjs';
+import { prepararMetadatos } from '../luna29/moto.mjs';
+import { unirDiccionario, normalizar } from '../luna29/diccionario.mjs';
+import { plano } from '../luna29/texto.mjs';
+
+export const VERSION_ORQUESTADOR = 'luna-2.9.2.2';
+export const PAUSA_HUMANA_MS = 6 * 3600000; // igual que crm_agente_puede en producción
+export const PRESUPUESTO = { herramientasPorTurno: 12, regeneraciones: 1, llamadasModeloPorConversacion: 60, usdPorConversacion: 0.05, msPorTurno: 20000 };
+const ACCIONES = new Set(['responder', 'cotizar', 'cotizar_parcial', 'aclarar', 'derivar', 'omitir']);
+const metaCache = new WeakMap();
+
+function metaDe(metadatos) {
+  if (metadatos && metaCache.has(metadatos)) return metaCache.get(metadatos);
+  const meta = prepararMetadatos(metadatos || {});
+  meta.palabras = new Set([...meta.modelos, ...meta.marcas].flatMap((m) => plano(m.nombre).split(' ')).filter((w) => w.length >= 2));
+  if (metadatos) metaCache.set(metadatos, meta);
+  return meta;
+}
+
+/** Estado del orquestador (serializable) para una conversación. */
+export function estadoInicial2922({ tenant_id, conversation_id, canal = null, zona = ZONA_MORLA } = {}) {
+  return { version: VERSION_ORQUESTADOR, motor: null, memoria: new MemoriaComercial({ tenant_id, conversation_id, canal, zona }).exportar(),
+    procesados: [], vistos_motor: [], presupuesto: { llamadas_modelo: 0, tokens_entrada: 0, tokens_salida: 0, usd: 0 }, turnos: 0 };
+}
+
+/**
+ * entrada = {
+ *   mensaje: { id, texto, cuando(ms), tipo, tenant_id },
+ *   historial: [{ id, quien:'cliente'|'vendedor'|'luna', texto, cuando, tipo }]  (anteriores al mensaje)
+ *   conversacion: { id, tenant_id, cliente_id, canal },
+ *   estado, ahora, zona,
+ *   fuentes: { inventario, metadatos, sistema, tienda },
+ *   proveedor, opciones: { presupuesto, sinCentavos, pausaHumanaMs },
+ *   hayMensajeNuevo: () => boolean   (¿llegó otro mensaje del cliente antes de autorizar?)
+ * }
+ */
+export async function orquestarTurno(entrada) {
+  const T0 = performance.now();
+  const ms = {};
+  const marca = (k, t) => { ms[k] = Math.round((performance.now() - t) * 10) / 10; };
+  const ahora = entrada.ahora ?? Date.now();
+  const zona = entrada.zona || ZONA_MORLA;
+  const conv = entrada.conversacion || {};
+  const msg = entrada.mensaje || {};
+  const pres = { ...PRESUPUESTO, ...(entrada.opciones?.presupuesto || {}) };
+  const estado = structuredClone(entrada.estado || estadoInicial2922({ tenant_id: conv.tenant_id, conversation_id: conv.id, canal: conv.canal, zona }));
+  const proveedor = entrada.proveedor;
+  const salida = { version: VERSION_ORQUESTADOR, motor: VERSION_MOTOR, prompt: VERSION_PROMPT, proveedor: proveedor?.nombre || null, mensaje_id: msg.id };
+  const cerrar = (accion, texto, extra = {}) => {
+    estado.turnos += 1;
+    const total = Math.round((performance.now() - T0) * 10) / 10;
+    return { ...salida, decision: accion, accion, texto: texto || null, ...extra, estado,
+      rendimiento: { ...ms, total_ms: total, consultas: extra.consultas ?? 0, llamadas_modelo: extra.llamadas_modelo ?? 0,
+        tokens_estimados: extra.tokens ?? { entrada: 0, salida: 0 }, costo_usd_estimado: extra.costo ?? 0, medicion: proveedor?.modelo === 'simulado' ? 'simulada (sin modelo real)' : 'real' } };
+  };
+
+  // ── 1. Validaciones técnicas y de seguridad ──────────────────────────────
+  let t = performance.now();
+  if (!conv.tenant_id || (msg.tenant_id && msg.tenant_id !== conv.tenant_id)) return cerrar('omitir', null, { motivo: 'sesión cruzada: el mensaje no es de la empresa de la conversación', bloqueo: 'seguridad' });
+  const texto = String(msg.texto || '').trim();
+  if (!texto && msg.tipo !== 'image') return cerrar('omitir', null, { motivo: 'mensaje vacío' });
+  if (/^\s*\[?\s*unsupported message\s*\]?\s*$/i.test(texto)) return cerrar('derivar', null, { motivo: 'WhatsApp no dejó leer el mensaje', resumen_interno: 'Mensaje ilegible: míralo en el teléfono.' });
+  if (msg.tipo && !['text', 'image', 'comment'].includes(msg.tipo) && !/^🎤/.test(texto)) return cerrar('derivar', null, { motivo: `mandó un ${msg.tipo} que el agente no puede ver ni oír`, resumen_interno: `El cliente mandó un ${msg.tipo}.` });
+  // ── 2. Duplicados ────────────────────────────────────────────────────────
+  if (msg.id && estado.procesados.includes(msg.id)) return cerrar('omitir', null, { motivo: 'mensaje duplicado: ya se procesó', duplicado: true });
+  if (msg.id) estado.procesados = [...estado.procesados, msg.id].slice(-200);
+  marca('validacion_ms', t);
+
+  // ── 3–5. Memoria persistente + compromisos (fechas resueltas con la fecha ORIGINAL) ──
+  t = performance.now();
+  let memoria, errores = {};
+  try {
+    if (entrada.fallos?.memoria) throw new Error('memoria no disponible (simulado)');
+    memoria = new MemoriaComercial({ tenant_id: conv.tenant_id, conversation_id: conv.id, canal: conv.canal, zona, datos: estado.memoria });
+    for (const h of entrada.historial || []) memoria.procesar(h);
+    memoria.procesar({ ...msg, quien: 'cliente' });
+    memoria.evaluar(ahora);
+    estado.memoria = memoria.exportar();
+  } catch (e) { errores.memoria = String(e?.message || e); memoria = null; }
+  marca('memoria_ms', t);
+
+  // Estado del motor: lo que dijo una persona (precios, compromisos) también cuenta.
+  const meta = metaDe(entrada.fuentes?.metadatos);
+  const diccionario = unirDiccionario(entrada.fuentes?.diccionarioEmpresa);
+  let motor = estado.motor ? structuredClone(estado.motor) : estadoInicial();
+  const vistos = new Set(estado.vistos_motor);
+  for (const h of entrada.historial || []) {
+    if (vistos.has(h.id)) continue;
+    vistos.add(h.id);
+    if (h.quien === 'vendedor') { motor = aplicarMensajeHumano(motor, h.texto, h.cuando); motor.ultimo_nuestro = { texto: String(h.texto || '').slice(0, 300), en: h.cuando }; }
+    else if (h.quien === 'luna') motor.ultimo_nuestro = { texto: String(h.texto || '').slice(0, 300), en: h.cuando, luna: true };
+    else if (h.quien === 'cliente' && !estado.procesados.includes(h.id)) {
+      const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
+      motor = aplicarTurno(motor, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, h.cuando);
+    }
+  }
+  estado.vistos_motor = [...vistos].slice(-400);
+
+  // ── 6. Atención humana: Luna no se mete (la pausa NO borra los compromisos). ──
+  const ultimaPersona = (entrada.historial || []).filter((h) => h.quien === 'vendedor').at(-1);
+  const pausa = entrada.opciones?.pausaHumanaMs ?? PAUSA_HUMANA_MS;
+  if (ultimaPersona && ahora - ultimaPersona.cuando < pausa && !(entrada.historial || []).some((h) => h.quien === 'luna' && h.cuando > ultimaPersona.cuando)) {
+    const a = analizarMensaje(texto, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
+    estado.motor = aplicarTurno(motor, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
+    return cerrar('omitir', null, { motivo: 'una persona está atendiendo esta conversación', atencion_humana: true, intencion: { intencion: a.intencion.intencion },
+      compromisos: memoria ? memoria.abiertos().map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, estado: c.estado, fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, requiere_revision: c.requiere_revision })) : null });
+  }
+
+  // ── 7. Mensajes consecutivos del cliente sin contestar: se atienden juntos. ──
+  const hist = entrada.historial || [];
+  const pendientes = [];
+  for (let i = hist.length - 1; i >= 0 && hist[i].quien === 'cliente'; i--) if (!estado.procesados.slice(0, -1).includes(hist[i].id) || entrada.consolidar) pendientes.unshift(hist[i]);
+  const consolidado = entrada.consolidar && pendientes.length ? [...pendientes.map((p) => p.texto), texto].join('\n') : texto;
+
+  // ── 8. Interpretación estructurada (motor, sin buscar) + ficha comercial ──
+  t = performance.now();
+  const analisis = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
+  const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores });
+  ficha.mensaje_actual.texto_completo = consolidado;
+  ficha.intencion_anterior = estado.ultima_intencion || null;
+  ficha.interpretacion_motor = { intencion: analisis.intencion.intencion, secundarias: analisis.intencion.secundarias, piezas: analisis.pedido.items.length,
+    moto: analisis.moto ? analisis.moto.texto : null, normalizacion: (analisis.norm?.traza || []).slice(0, 5).map((n) => `${n.de}→${n.a}`) };
+  marca('contexto_ms', t);
+
+  // ── 9. El agente interpreta y elige herramientas ─────────────────────────
+  if (estado.presupuesto.llamadas_modelo >= pres.llamadasModeloPorConversacion || estado.presupuesto.usd >= pres.usdPorConversacion) {
+    return cerrar('derivar', null, { motivo: 'presupuesto de la conversación agotado: no se responde con datos sin verificar', resumen_interno: resumenInterno(ficha, 'presupuesto agotado'), ficha });
+  }
+  t = performance.now();
+  const llamadasAntes = proveedor.llamadas || 0;
+  let interpretacion;
+  try { interpretacion = await proveedor.interpretar(ficha); }
+  catch (e) { return cerrar('derivar', null, { motivo: 'el agente no pudo interpretar: ' + String(e?.message || e).slice(0, 120), resumen_interno: resumenInterno(ficha, 'falla del agente'), ficha }); }
+  marca('interpretacion_ms', t);
+
+  // ── 10. Política de herramientas (obligatorias / prohibidas) + ejecución ──
+  t = performance.now();
+  const politica = aplicarPolitica(interpretacion.intencion, interpretacion.herramientas || []);
+  const ctx = { tenant: conv.tenant_id, conversacion: { id: conv.id, cliente_id: conv.cliente_id || null }, ficha, memoria, ahora, mensaje: { ...msg, texto: consolidado },
+    motor: { estado: motor, fuente: entrada.fuentes?.inventario, metadatos: entrada.fuentes?.metadatos, opciones: { sinCentavos: entrada.opciones?.sinCentavos ?? false } },
+    sistema: entrada.fuentes?.sistema || null, tienda: entrada.fuentes?.tienda || null, fotos: entrada.fotos || [] };
+  const ej = crearEjecutor(ctx, { maxLlamadas: pres.herramientasPorTurno });
+  for (const h of politica.lista) {
+    if (h.nombre === 'preparar_derivacion') continue; // al final, con todo lo consultado
+    await ej.ejecutar(h.nombre, h.args?.mensaje || h.nombre !== 'motor_comercial' ? h.args || {} : { mensaje: consolidado });
+  }
+  if (politica.lista.some((h) => h.nombre === 'preparar_derivacion')) await ej.ejecutar('preparar_derivacion', { motivo: interpretacion.intencion });
+  marca('herramientas_ms', t);
+  motor = ctx.motor.estado;
+  const usoMotor = ej.evidencias.some((e) => e.herramienta === 'motor_comercial');
+
+  // ── 11. El agente redacta con las evidencias; 12. supervisor (1 regeneración) ──
+  t = performance.now();
+  let redaccion, sup, intentos = 0, bloqueosPrevios = [];
+  try {
+    do {
+      redaccion = await proveedor.redactar(ficha, interpretacion, ej.evidencias, bloqueosPrevios);
+      if (!ACCIONES.has(redaccion?.accion)) redaccion = { accion: 'derivar', respuesta: null, afirmaciones: [], resumen_interno: 'el agente devolvió una acción inválida' };
+      sup = supervisarTurno({ redaccion, interpretacion, ficha, evidencias: ej.evidencias });
+      if (sup.autorizada) break;
+      bloqueosPrevios = sup.bloqueos;
+      intentos++;
+    } while (intentos <= pres.regeneraciones);
+  } catch (e) { redaccion = { accion: 'derivar', respuesta: null, afirmaciones: [], resumen_interno: 'falla del agente: ' + String(e?.message || e).slice(0, 120) }; sup = { autorizada: true, bloqueos: [], comprobaciones: [] }; }
+  marca('redaccion_y_supervision_ms', t);
+  if (!sup.autorizada) {
+    // Persiste el problema: no se envía nada inseguro; se prepara la derivación.
+    redaccion = { accion: 'derivar', respuesta: null, afirmaciones: [], resumen_interno: resumenInterno(ficha, 'el supervisor bloqueó la respuesta: ' + sup.bloqueos.map((b) => b.motivo).join('; ')) };
+  }
+
+  // ── 13. Validación final del contexto ────────────────────────────────────
+  if (typeof entrada.hayMensajeNuevo === 'function' && entrada.hayMensajeNuevo()) {
+    return cerrar('omitir', null, { motivo: 'llegó un mensaje nuevo del cliente antes de autorizar: se atiende con ese', descartada: redaccion.respuesta, ficha, herramientas: ej.usadas });
+  }
+
+  // El motor queda al día aunque esta vez no se usara (moto y piezas recordadas, sin buscar).
+  if (!usoMotor) {
+    motor = aplicarTurno(motor, { moto: analisis.moto, pedido: analisis.pedido, intencion: analisis.intencion.intencion }, ahora);
+    motor.ultimo_cliente = { texto: plano(normalizar(consolidado, diccionario).texto), en: ahora };
+    if (redaccion.respuesta) motor.ultima_respuesta = { en: ahora, texto: redaccion.respuesta };
+  }
+  estado.motor = motor;
+  estado.ultima_intencion = interpretacion.intencion;
+
+  // Consumo (medido si el proveedor es real; estimado si es simulado).
+  const llamadas = (proveedor.llamadas || 0) - llamadasAntes;
+  // Real: lo que reporta la API. Simulado: estimación con el tamaño real de la ficha y de las evidencias.
+  const real = proveedor.modelo !== 'simulado';
+  const est = tokensTurno({ fichaTok: tokensDe({ ...ficha, fragmentos: undefined }) + tokensDe(ficha.fragmentos || []), evidenciasTok: tokensDe(ej.evidencias.map((e) => e.datos)),
+    respuestaTok: Math.ceil(String(redaccion.respuesta || '').length / 4), regeneraciones: intentos > 0 ? Math.min(intentos, pres.regeneraciones) : 0 });
+  const tok = real ? { entrada: proveedor.tokens.entrada - (estado.presupuesto.tokens_entrada || 0), entrada_cache: proveedor.tokens.entrada_cache || 0, salida: proveedor.tokens.salida - (estado.presupuesto.tokens_salida || 0) } : est;
+  const usd = costoUSD(tok);
+  estado.presupuesto.llamadas_modelo += real ? llamadas : est.llamadas;
+  estado.presupuesto.tokens_entrada += tok.entrada; estado.presupuesto.tokens_salida += tok.salida;
+  estado.presupuesto.usd = Math.round((estado.presupuesto.usd + usd) * 1e6) / 1e6;
+  const motorEv = ej.evidencias.filter((e) => e.herramienta === 'motor_comercial').at(-1);
+  const consultas = ej.evidencias.filter((e) => DE_INVENTARIO.has(e.herramienta)).reduce((s, e) => s + (e.datos?.consultas ?? 1), 0);
+  const accion = redaccion.accion;
+  return cerrar(accion, accion === 'omitir' ? null : redaccion.respuesta, {
+    motivo: redaccion.resumen_interno || null, intencion_luna: interpretacion.intencion,
+    intencion: { intencion: analisis.intencion.intencion }, interpretacion: { productos: analisis.pedido.items.map((i) => ({ nombre: i.nombre })), moto_cambio: !!ctx.motor.ultimo?.interpretacion?.moto_cambio || false },
+    herramientas: ej.usadas, herramientas_quitadas: politica.quitadas, herramientas_agregadas: politica.agregadas,
+    evidencias: ej.evidencias.map((e) => ({ id: e.id, herramienta: e.herramienta, estado: e.estado, ms: e.ms })),
+    cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null, supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
+    supervisor: { autorizada: sup.autorizada, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos },
+    resumen_interno: redaccion.resumen_interno ? sinDatosPersonales(redaccion.resumen_interno) : null, afirmaciones: redaccion.afirmaciones || [],
+    compromisos: memoria ? memoria.abiertos().map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, estado: c.estado, fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, requiere_revision: c.requiere_revision })) : null,
+    ficha, consultas, llamadas_modelo: real ? llamadas : est.llamadas,
+    tokens: { entrada: tok.entrada, salida: tok.salida }, costo: Math.round(usd * 1e7) / 1e7,
+    motor_decision: motorEv?.datos?.decision || null,
+  });
+}
