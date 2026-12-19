@@ -363,7 +363,7 @@ begin
     select coalesce(jsonb_agg(to_jsonb(g)), '[]'::jsonb) into r from public.sugerir_equivalentes_disponibles((p->>'id')::uuid) g;
   elsif p_op = 'suplidor' then
     select coalesce(jsonb_agg(distinct q.codigo), '[]'::jsonb) into r from public.productos q join public.producto_suplidor_equivalencias e on e.producto_id = q.id and e.tenant_id = q.tenant_id
-      join public.suplidores_locales s on s.id = e.suplidor_id and s.tenant_id = q.tenant_id
+      join public.suplidores_locales s on s.id = e.suplidor_local_id and s.tenant_id = q.tenant_id
       where q.tenant_id = p_tenant and q.codigo in (select jsonb_array_elements_text(p->'codigos')) and s.activo and e.disponible and e.existencia_suplidor >= 1 and e.actualizado_at > now() - interval '24 hours';
   elsif p_op = 'metadatos' then
     select jsonb_build_object('marcas', (select coalesce(jsonb_agg(nombre), '[]'::jsonb) from public.marcas where tenant_id = p_tenant), 'modelos', (select coalesce(jsonb_agg(nombre), '[]'::jsonb) from public.modelos where tenant_id = p_tenant),

@@ -1,0 +1,46 @@
+{
+ "generado": "2026-12-19T23:11:53.182Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "ejecuciones": [
+  {
+   "codigo": "EX-0001",
+   "ejecuciones": 1,
+   "estado": "COMPLETADO",
+   "motivo": null
+  },
+  {
+   "codigo": "EX-0002",
+   "ejecuciones": 2,
+   "estado": "COMPLETADO",
+   "motivo": null
+  },
+  {
+   "codigo": "EX-0003",
+   "ejecuciones": 25,
+   "estado": "COMPLETADO",
+   "motivo": null
+  },
+  {
+   "codigo": "EX-0004",
+   "ejecuciones": 3,
+   "estado": "COMPLETADO",
+   "motivo": null
+  },
+  {
+   "codigo": "EX-0005",
+   "ejecuciones": 4,
+   "estado": "COMPLETADO",
+   "motivo": null
+  },
+  {
+   "codigo": "EX-0006",
+   "ejecuciones": 53,
+   "estado": "COMPLETADO",
+   "motivo": null
+  }
+ ],
+ "llamadas_repetidas_sin_costo": 91,
+ "peticiones_cobradas_dos_veces": 0,
+ "reservas_abandonadas": 0
+}

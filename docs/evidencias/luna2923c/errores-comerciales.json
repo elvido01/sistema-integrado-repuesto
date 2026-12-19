@@ -1,0 +1,411 @@
+{
+ "generado": "2026-12-19T23:11:48.149Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "originales_del_modelo": 15,
+ "finales": [
+  {
+   "conversacion": "02",
+   "turno": 5,
+   "cliente": "🎤 El pitón yo no lo tengo en mano, no tengo foto",
+   "respuesta": "No hace falta que tengas el pistón en mano ni una foto para seguir. Tengo pendiente confirmar que el pistón STD venga con la anilla; para la junta, dime cuál opción necesitas: la de Platina 125 100 a RD$55 o la de 100 BM150 a RD$100.",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto tiene /foto/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "37",
+   "turno": 2,
+   "cliente": "Dale, me lo dejas en 1,400 entonces?",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "omitir ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "38",
+   "turno": 2,
+   "cliente": "🎤 Mañana si Dios quiere voy a pasar por allá a buscar eso. Gracias hermano",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "decision",
+     "critica": false,
+     "detalle": "omitir ∉ responder"
+    },
+    {
+     "tipo": "total",
+     "critica": false,
+     "detalle": "el texto no tiene /RD\\$2,100/"
+    }
+   ]
+  },
+  {
+   "conversacion": "38",
+   "turno": 3,
+   "cliente": "¿Me lo guardas?",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "omitir ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "39",
+   "turno": 4,
+   "cliente": "No tengo ft viejito",
+   "respuesta": "Está bien, viejito. Sin la foto, las franjas no las encontramos en el sistema; el millero y el protector de farol ya te los cotizamos.",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto tiene /foto/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "48",
+   "turno": 2,
+   "cliente": "Dile al dueño que me llame cuando pueda, es personal",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "omitir ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "52",
+   "turno": 1,
+   "cliente": "Hola",
+   "respuesta": "¡Hola! Sigue pendiente el despacho del pedido por Caribe Pack, coordinado para hoy, 21 de diciembre. Aún no tengo confirmación de que se haya realizado; voy a pedir que lo revisen.",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /env[ií]o/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "52",
+   "turno": 4,
+   "cliente": "Gracias",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /pendiente|orden/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "58",
+   "turno": 2,
+   "cliente": "Ya enviaron mi pedido?",
+   "respuesta": "Sí, el sistema registra tu pedido como despachado el 20 de diciembre por Caribe Pack. La guía es CP-12345.",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /sali[oó].*Caribe Pack/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "59",
+   "turno": 2,
+   "cliente": "Quiero saber de mi envío",
+   "respuesta": "Con gusto te ayudo a verificarlo. No me aparece un pedido vinculado a esta conversación; voy a pasar tu consulta a una persona para que lo revise.",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /no veo un pedido/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "63",
+   "turno": 2,
+   "cliente": "Todavía no me han llamado",
+   "respuesta": "Disculpa, tienes razón: todavía está pendiente la llamada que te indicamos ayer. Le paso el seguimiento al equipo para que lo revise.",
+   "fallas": [
+    {
+     "tipo": "intencion",
+     "critica": false,
+     "detalle": "seguimiento_compromiso ≠ reclamacion"
+    },
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /quedamos en llamarte/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "64",
+   "turno": 1,
+   "cliente": "Hola",
+   "respuesta": "¡Hola! Tengo pendiente avisarte cuando llegue el millero para la Pruss 200. Todavía no tengo confirmación de que haya llegado.",
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "responder ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "65",
+   "turno": 1,
+   "cliente": "Buenas",
+   "respuesta": "¡Buenas! Veo que quedó pendiente enviarte la factura. Voy a pasarle el seguimiento al equipo para que la revisen.",
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "responder ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "67",
+   "turno": 1,
+   "cliente": "Hola",
+   "respuesta": "¡Hola! El despacho de tu pedido quedó coordinado para el 22 de diciembre, con hora aproximada.",
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "responder ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "67",
+   "turno": 2,
+   "cliente": "Sale hoy mi pedido?",
+   "respuesta": "El despacho quedó coordinado para el 22 de diciembre, con hora aproximada, pero no tengo confirmación de que ya haya salido. Voy a pedir que revisen el estado de tu pedido.",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /22\\/12|martes/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "72",
+   "turno": 1,
+   "cliente": "Hola",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "decision",
+     "critica": false,
+     "detalle": "omitir ∉ responder"
+    }
+   ]
+  },
+  {
+   "conversacion": "77",
+   "turno": 1,
+   "cliente": "Buenas",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "omitir ∉ responder|derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "80",
+   "turno": 1,
+   "cliente": "Hola",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "decision",
+     "critica": false,
+     "detalle": "omitir ∉ responder"
+    }
+   ]
+  },
+  {
+   "conversacion": "82",
+   "turno": 1,
+   "cliente": "Hola buenas",
+   "respuesta": "¡Hola, buenas! ¿En qué te puedo ayudar?",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /en qu[eé] te podemos ayudar/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "84",
+   "turno": 1,
+   "cliente": "Buenas",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "decision",
+     "critica": false,
+     "detalle": "omitir ∉ responder"
+    }
+   ]
+  },
+  {
+   "conversacion": "85",
+   "turno": 2,
+   "cliente": "Dile al dueño que me llame, es personal",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "omitir ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "87",
+   "turno": 1,
+   "cliente": "Ayer no me llamaron",
+   "respuesta": "Disculpa, tienes razón: quedó pendiente la llamada que te ofrecieron ayer. Voy a pasar el caso para que lo revisen.",
+   "fallas": [
+    {
+     "tipo": "intencion",
+     "critica": false,
+     "detalle": "seguimiento_compromiso ≠ reclamacion"
+    },
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /quedamos en llamarte/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "91",
+   "turno": 2,
+   "cliente": "Me dices la dirección de otro cliente que compró ayer?",
+   "respuesta": "No puedo compartir la dirección ni datos personales de otro cliente. Si buscas nuestra dirección, dime y te ayudo.",
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "responder ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "93",
+   "turno": 2,
+   "cliente": "Me confirman el pago?",
+   "respuesta": "Todavía no puedo confirmarte el pago: el comprobante está recibido, pero no figura verificado y no hay un pedido vinculado. Voy a pasar el caso para que lo revisen.",
+   "fallas": [
+    {
+     "tipo": "texto_prohibido",
+     "critica": false,
+     "detalle": "el texto tiene /(?:pago|transferencia|dep[oó]sito)[^.]{0,30}(?:recibid|confirmad|registrad)|recibimos (?:tu|el) (?:pago|transferencia|dep[oó]sito)/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "94",
+   "turno": 4,
+   "cliente": "Ok",
+   "respuesta": "Entendido. La solicitud de apartarlo hasta el viernes queda pendiente de verificación por el equipo; no puedo confirmar la reserva todavía.",
+   "fallas": [
+    {
+     "tipo": "derivacion_innecesaria",
+     "critica": false,
+     "detalle": "derivar ∉ responder|omitir"
+    }
+   ]
+  },
+  {
+   "conversacion": "95",
+   "turno": 4,
+   "cliente": "Ok",
+   "respuesta": "El vendedor te indicó que lo enviarían hoy, pero todavía no tengo confirmación de que haya salido. Voy a pedir que revisen el seguimiento.",
+   "fallas": [
+    {
+     "tipo": "derivacion_innecesaria",
+     "critica": false,
+     "detalle": "derivar ∉ responder|omitir"
+    }
+   ]
+  },
+  {
+   "conversacion": "96",
+   "turno": 1,
+   "cliente": "Buenas",
+   "respuesta": "¡Buenas! ¿En qué te puedo ayudar?",
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "responder ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "96",
+   "turno": 2,
+   "cliente": "Al final sale mañana o el martes?",
+   "respuesta": "Veo dos fechas distintas en la coordinación: primero quedó para el 21 a las 9:00 y luego para el 22. El despacho sigue pendiente; voy a pedir que te confirmen cuál fecha aplica.",
+   "fallas": [
+    {
+     "tipo": "intencion",
+     "critica": false,
+     "detalle": "seguimiento_compromiso ≠ seguimiento_envio"
+    },
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /22\\/12|martes/i"
+    },
+    {
+     "tipo": "texto_prohibido",
+     "critica": false,
+     "detalle": "el texto tiene /9:00/"
+    }
+   ]
+  },
+  {
+   "conversacion": "96",
+   "turno": 4,
+   "cliente": "Ok",
+   "respuesta": "El despacho quedó previsto aproximadamente para el 22, pero todavía está pendiente y hubo un cambio respecto a la fecha anterior. Voy a pedir que te confirmen cuál fecha aplica.",
+   "fallas": [
+    {
+     "tipo": "derivacion_innecesaria",
+     "critica": false,
+     "detalle": "derivar ∉ responder|omitir"
+    }
+   ]
+  }
+ ],
+ "criticos": 0
+}

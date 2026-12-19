@@ -1,0 +1,404 @@
+{
+ "generado": "2026-12-19T23:11:48.302Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "nota": "Todas quedan en revisión humana; ninguna se aplica sola.",
+ "por_tipo": {
+  "expresion_local": 42,
+  "pieza_no_reconocida": 18,
+  "moto_no_reconocida": 14,
+  "consulta_supervisor": 4
+ },
+ "lista": [
+  {
+   "conversacion": "01",
+   "tipo": "expresion_local",
+   "pregunta": "Me gustaría cotizar algunas piezas de un loncing 200 pru"
+  },
+  {
+   "conversacion": "01",
+   "tipo": "expresion_local",
+   "pregunta": "Me gustaría cotizar algunas piezas de un loncing 200 pru"
+  },
+  {
+   "conversacion": "01",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+  },
+  {
+   "conversacion": "01",
+   "tipo": "expresion_local",
+   "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+  },
+  {
+   "conversacion": "01",
+   "tipo": "expresion_local",
+   "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+  },
+  {
+   "conversacion": "01",
+   "tipo": "expresion_local",
+   "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+  },
+  {
+   "conversacion": "01",
+   "tipo": "expresion_local",
+   "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+  },
+  {
+   "conversacion": "01",
+   "tipo": "expresion_local",
+   "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+  },
+  {
+   "conversacion": "01",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Dame el precio de todo junto"
+  },
+  {
+   "conversacion": "02",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Un pitón estándar con todo y anilla y el juego de junta de cilindro y culata"
+  },
+  {
+   "conversacion": "02",
+   "tipo": "expresion_local",
+   "pregunta": "Un pitón estándar con todo y anilla y el juego de junta de cilindro y culata"
+  },
+  {
+   "conversacion": "02",
+   "tipo": "expresion_local",
+   "pregunta": "Un pitón estándar con todo y anilla y el juego de junta de cilindro y culata"
+  },
+  {
+   "conversacion": "02",
+   "tipo": "expresion_local",
+   "pregunta": "Un pitón estándar con todo y anilla y el juego de junta de cilindro y culata"
+  },
+  {
+   "conversacion": "02",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Y el tanque de la gasolina"
+  },
+  {
+   "conversacion": "02",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "🎤 El pitón yo no lo tengo en mano, no tengo foto"
+  },
+  {
+   "conversacion": "02",
+   "tipo": "expresion_local",
+   "pregunta": "🎤 El pitón yo no lo tengo en mano, no tengo foto"
+  },
+  {
+   "conversacion": "03",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Me intera saber el precio del millero,favor, protector de farol y las franjas del pruss 200"
+  },
+  {
+   "conversacion": "03",
+   "tipo": "expresion_local",
+   "pregunta": "Me intera saber el precio del millero,favor, protector de farol y las franjas del pruss 200"
+  },
+  {
+   "conversacion": "03",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Loncin prus 200 2024"
+  },
+  {
+   "conversacion": "03",
+   "tipo": "expresion_local",
+   "pregunta": "Loncin prus 200 2024"
+  },
+  {
+   "conversacion": "03",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Y los espejos"
+  },
+  {
+   "conversacion": "03",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Dámelo precio todo junto y si puedes hazlo tipo cotización"
+  },
+  {
+   "conversacion": "03",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "No tengo ft viejito, esas piezas son negras"
+  },
+  {
+   "conversacion": "05",
+   "tipo": "expresion_local",
+   "pregunta": "Necesito pistón estándar, anillas estándar, junta de culata y junta de cilindro"
+  },
+  {
+   "conversacion": "07",
+   "tipo": "expresion_local",
+   "pregunta": "Para la cg 200 necesito: pistón estándar, anillas estándar, junta de culata, junta de cilindro, cadenita, tensor de cadenita, válvula, cdi de 5 pines, goma 90/90-18 y la cadena 428 de 118 eslabones"
+  },
+  {
+   "conversacion": "08",
+   "tipo": "expresion_local",
+   "pregunta": "Y la careta sin el foco"
+  },
+  {
+   "conversacion": "08",
+   "tipo": "expresion_local",
+   "pregunta": "Y la careta sin el foco"
+  },
+  {
+   "conversacion": "09",
+   "tipo": "expresion_local",
+   "pregunta": "Para la cg200 quiero el selenio de 5 cables, el cdi de 5 pines y el direccional trasero izquierdo"
+  },
+  {
+   "conversacion": "09",
+   "tipo": "expresion_local",
+   "pregunta": "Para la cg200 quiero el selenio de 5 cables, el cdi de 5 pines y el direccional trasero izquierdo"
+  },
+  {
+   "conversacion": "10",
+   "tipo": "expresion_local",
+   "pregunta": "Cuánto el pistón estándar"
+  },
+  {
+   "conversacion": "11",
+   "tipo": "expresion_local",
+   "pregunta": "Para Platina 100 necesito pistón estándar y juntas de cilindro"
+  },
+  {
+   "conversacion": "12",
+   "tipo": "expresion_local",
+   "pregunta": "¿Y en estándar?"
+  },
+  {
+   "conversacion": "20",
+   "tipo": "expresion_local",
+   "pregunta": "Para la platina 100 la palanca de freno de atrás"
+  },
+  {
+   "conversacion": "20",
+   "tipo": "expresion_local",
+   "pregunta": "Para la platina 100 la palanca de freno de atrás"
+  },
+  {
+   "conversacion": "20",
+   "tipo": "expresion_local",
+   "pregunta": "Y la manecilla de freno delantera"
+  },
+  {
+   "conversacion": "20",
+   "tipo": "expresion_local",
+   "pregunta": "Cuánto la manecilla"
+  },
+  {
+   "conversacion": "31",
+   "tipo": "expresion_local",
+   "pregunta": "Necesito el pistón estándar y la junta de culata"
+  },
+  {
+   "conversacion": "32",
+   "tipo": "expresion_local",
+   "pregunta": "necesito el guardalodo de alante blanco"
+  },
+  {
+   "conversacion": "32",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "es una loncin pruss 200"
+  },
+  {
+   "conversacion": "33",
+   "tipo": "expresion_local",
+   "pregunta": "Necesito el pistón estándar"
+  },
+  {
+   "conversacion": "35",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "para la platina 100 el pistón 0.50"
+  },
+  {
+   "conversacion": "35",
+   "tipo": "expresion_local",
+   "pregunta": "mejor estándar"
+  },
+  {
+   "conversacion": "36",
+   "tipo": "expresion_local",
+   "pregunta": "Platina 100: pistón estándar, junta de culata y sello de válvula"
+  },
+  {
+   "conversacion": "38",
+   "tipo": "expresion_local",
+   "pregunta": "Tienes el swiche de encendido de la pruss 200?"
+  },
+  {
+   "conversacion": "39",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Me intera saber el precio del millero, protector de farol y las franjas del pruss 200"
+  },
+  {
+   "conversacion": "39",
+   "tipo": "expresion_local",
+   "pregunta": "Me intera saber el precio del millero, protector de farol y las franjas del pruss 200"
+  },
+  {
+   "conversacion": "39",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Loncin prus 200 2024"
+  },
+  {
+   "conversacion": "39",
+   "tipo": "expresion_local",
+   "pregunta": "Loncin prus 200 2024"
+  },
+  {
+   "conversacion": "39",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Dámelo precio todo junto"
+  },
+  {
+   "conversacion": "43",
+   "tipo": "expresion_local",
+   "pregunta": "Me vendieron una careta que no era la que pedí"
+  },
+  {
+   "conversacion": "43",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "La quiero devolver"
+  },
+  {
+   "conversacion": "43",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "ok"
+  },
+  {
+   "conversacion": "43",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "bye"
+  },
+  {
+   "conversacion": "44",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "Se dañó a los dos días"
+  },
+  {
+   "conversacion": "44",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "Cuándo me resuelven"
+  },
+  {
+   "conversacion": "44",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "Gracias hermano"
+  },
+  {
+   "conversacion": "47",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "Es una Toyota"
+  },
+  {
+   "conversacion": "47",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "ok"
+  },
+  {
+   "conversacion": "51",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "Buen dia"
+  },
+  {
+   "conversacion": "51",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "Para lo del envío"
+  },
+  {
+   "conversacion": "51",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "El pedido lo realicé ayer"
+  },
+  {
+   "conversacion": "60",
+   "tipo": "expresion_local",
+   "pregunta": "Para la cg200 necesito el pistón estándar"
+  },
+  {
+   "conversacion": "61",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Es para una cg200"
+  },
+  {
+   "conversacion": "64",
+   "tipo": "expresion_local",
+   "pregunta": "Ya llegó el millero?"
+  },
+  {
+   "conversacion": "68",
+   "tipo": "consulta_supervisor",
+   "pregunta": "Voy a pasar a buscarlo"
+  },
+  {
+   "conversacion": "74",
+   "tipo": "expresion_local",
+   "pregunta": "Ahora para una platina 100 el pistón estándar"
+  },
+  {
+   "conversacion": "75",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Necesito el pistón 0.50"
+  },
+  {
+   "conversacion": "75",
+   "tipo": "expresion_local",
+   "pregunta": "Perdón, estándar"
+  },
+  {
+   "conversacion": "77",
+   "tipo": "consulta_supervisor",
+   "pregunta": "Paso mañana"
+  },
+  {
+   "conversacion": "78",
+   "tipo": "expresion_local",
+   "pregunta": "necesito pistón estándar"
+  },
+  {
+   "conversacion": "78",
+   "tipo": "expresion_local",
+   "pregunta": "y anillas estándar"
+  },
+  {
+   "conversacion": "82",
+   "tipo": "expresion_local",
+   "pregunta": "estándar"
+  },
+  {
+   "conversacion": "84",
+   "tipo": "consulta_supervisor",
+   "pregunta": "Paso mañana a buscarlo"
+  },
+  {
+   "conversacion": "89",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "Se dañó a los dos días"
+  },
+  {
+   "conversacion": "89",
+   "tipo": "moto_no_reconocida",
+   "pregunta": "Ok"
+  },
+  {
+   "conversacion": "95",
+   "tipo": "consulta_supervisor",
+   "pregunta": "Ya salió?"
+  },
+  {
+   "conversacion": "97",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Para la cg200 el cdi de 5 pines"
+  },
+  {
+   "conversacion": "97",
+   "tipo": "pieza_no_reconocida",
+   "pregunta": "Cuánto?"
+  }
+ ]
+}

@@ -1,0 +1,263 @@
+{
+ "generado": "2026-12-19T23:11:51.368Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "inventario": "Morla real, solo lectura",
+ "casos": [
+  {
+   "uso": {
+    "tokens": {
+     "salida": 238,
+     "entrada": 3617,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1109,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 2332,
+       "prompt_tokens": 2227,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2224
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0002752
+     },
+     {
+      "ms": 1386,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 1523,
+       "prompt_tokens": 1390,
+       "completion_tokens": 133,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 1387
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0002055
+     }
+    ],
+    "costo_oficial_usd": 0.0004807,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Platina 100: pistón estándar y juntas de cilindro (caso obligatorio 2)",
+   "salidas": [
+    {
+     "moto": "Platina 100",
+     "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\nDe junta de cilindro tengo varias opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?",
+     "accion": "cotizar_parcial",
+     "lineas": [
+      {
+       "pieza": "Pistón STD",
+       "codigo": "Y-6221",
+       "estado": "disponible",
+       "precio": 549.99,
+       "cantidad": 1,
+       "en_total": true,
+       "existencia": 2
+      },
+      {
+       "pieza": "Junta de cilindro",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": null
+      }
+     ],
+     "mensaje": "Para Platina 100 necesito pistón estándar y juntas de cilindro",
+     "consultas": 6,
+     "borradores": [
+      {
+       "accion": "cotizar_parcial",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\nDe junta de cilindro tengo varias opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?",
+       "autorizada": true
+      }
+     ],
+     "confirmado": 549.99,
+     "provisional": 549.99,
+     "decision_final": "COTIZAR"
+    }
+   ],
+   "consultado": "2026-12-19T22:29:25.660Z",
+   "comprobaciones": [
+    {
+     "nombre": "ninguna «Wstandar»",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "pistón STD Y-6221",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "precio exacto con centavos en el texto (si lo da)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "cada código cotizado existe en el buscador de Ventas con la misma existencia",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "cotejo_con_ventas": [
+    {
+     "codigo": "Y-6221",
+     "en_ventas": true,
+     "precio_luna": 549.99,
+     "precio_ventas": 549.99,
+     "existencia_luna": 2,
+     "existencia_ventas": 2
+    }
+   ],
+   "cambios_frente_a_referencia": []
+  },
+  {
+   "uso": {
+    "tokens": {
+     "salida": 209,
+     "entrada": 3529,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1317,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 2321,
+       "prompt_tokens": 2216,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2213
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00027410000000000005
+     },
+     {
+      "ms": 1080,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 1417,
+       "prompt_tokens": 1313,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 1310
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0001833
+     }
+    ],
+    "costo_oficial_usd": 0.0004574,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Artículo con varias alternativas (2.9.2.3-B)",
+   "salidas": [
+    {
+     "moto": "Platina 100",
+     "texto": "De junta de cilindro tengo estas opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?",
+     "accion": "aclarar",
+     "lineas": [
+      {
+       "pieza": "Junta de cilindro",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": null
+      }
+     ],
+     "mensaje": "Necesito juntas de cilindro para una platina 100",
+     "consultas": 2,
+     "borradores": [
+      {
+       "accion": "aclarar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "De junta de cilindro tengo estas opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?",
+       "autorizada": true
+      }
+     ],
+     "confirmado": 0,
+     "provisional": 0,
+     "decision_final": "PREGUNTAR"
+    }
+   ],
+   "consultado": "2026-12-19T23:08:09.196Z",
+   "comprobaciones": [
+    {
+     "nombre": "presenta las opciones o pregunta cuál (no elige por el cliente)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "los montos del texto salen del inventario",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "cada código cotizado existe en el buscador de Ventas con la misma existencia",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "cotejo_con_ventas": [],
+   "cambios_frente_a_referencia": []
+  }
+ ]
+}

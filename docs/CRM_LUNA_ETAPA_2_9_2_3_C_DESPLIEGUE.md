@@ -1,6 +1,6 @@
 # Luna 2.9.2.3-C — Laboratorio privado en Supabase: arquitectura, despliegue y reversión
 
-19/12/2026 · **Preparado y probado en local. Nada desplegado. 0 llamadas reales, US$0.00.**
+19/12/2026 · **Desplegado y examen ejecutado con autorización del propietario.** Resultado: 76/100, no alcanza la meta. Ver [el informe](CRM_LUNA_ETAPA_2_9_2_3_C_AUDITORIA_CODEX.md). Lo que sigue es el plan tal como se preparó.
 
 El informe de auditoría (`CRM_LUNA_ETAPA_2_9_2_3_C_AUDITORIA_CODEX.md`) se escribe con los resultados reales, después de correr el examen.
 

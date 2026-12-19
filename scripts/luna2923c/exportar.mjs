@@ -22,6 +22,9 @@ export function proyectar({ usdConv, usdTurno, turnosConv }) {
   });
 }
 
+/** Un turno sin llamadas (pausa humana, duplicado) conservaba en el registro el consumo del turno anterior: aquí se quita. No cambia veredictos. */
+const sinArrastre = (t) => (Number(t.llamadas) === 0 ? { ...t, llamadas_modelo_reales: [], ms_modelo: 0, costo_oficial_usd: 0, tokens_reales: { entrada: 0, cache: 0, salida: 0 } } : t);
+
 export async function exportar(sql, { guardar = guardarEvid, real = true } = {}) {
   const uno = async (c) => (await sql(`select (${c}) r`))[0].r;
   const E = await uno(`select coalesce(json_agg(to_jsonb(e) - 'boleto_hash' - 'trabajador' - 'creado_por' order by e.codigo), '[]') from luna_lab.examenes e where tipo <> 'privada'`);
@@ -45,7 +48,7 @@ export async function exportar(sql, { guardar = guardarEvid, real = true } = {})
 
   const ver = (await unidades('verificacion'))[0]?.resultado;
   g('modelo-real.json', { estado: hecho('verificacion'), ...(ver || {}) });
-  const conv = async (tipo) => Object.fromEntries((await unidades(tipo)).filter((u) => u.estado === 'COMPLETADO').map((u) => [u.clave, { ...u.resultado, contacto: u.contacto }]));
+  const conv = async (tipo) => Object.fromEntries((await unidades(tipo)).filter((u) => u.estado === 'COMPLETADO').map((u) => [u.clave, { ...u.resultado, contacto: u.contacto, ...(u.resultado?.turnos ? { turnos: u.resultado.turnos.map(sinArrastre) } : {}) }]));
   const P = await conv('piloto'), R = await conv('examen100');
   g('piloto-real.json', { estado: hecho('piloto'), conversaciones_ejecutadas: Object.keys(P).length, evaluacion: Object.keys(P).length ? evaluarPiloto({ resultados: P }) : null, pedidas: PILOTO,
     intentos: E.filter((e) => e.tipo === 'piloto').map((e) => ({ codigo: e.codigo, estado: e.estado, motivo: e.motivo, huella: e.huella?.slice(0, 12) })), resultados: P });

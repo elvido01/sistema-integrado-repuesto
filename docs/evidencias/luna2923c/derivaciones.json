@@ -1,0 +1,2966 @@
+{
+ "generado": "2026-12-19T23:11:48.190Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "detalle": [
+  {
+   "conversacion": "03",
+   "turno": 6,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "15",
+   "turno": 3,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "29",
+   "turno": 3,
+   "categoria": "otra_causa_justificada",
+   "subcausa": "mensaje de seguimiento sin pieza nueva (urgencia, confirmación, fecha de paso)",
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "35",
+   "turno": 1,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "41",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "42",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "42",
+   "turno": 3,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "43",
+   "turno": 1,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "43",
+   "turno": 2,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "44",
+   "turno": 1,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "44",
+   "turno": 2,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "44",
+   "turno": 3,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "45",
+   "turno": 2,
+   "categoria": "descuento",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "45",
+   "turno": 3,
+   "categoria": "descuento",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "46",
+   "turno": 2,
+   "categoria": "consulta_suplidor",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "46",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "47",
+   "turno": 2,
+   "categoria": "otra_causa_justificada",
+   "subcausa": "vehículo fuera del rubro (no es motocicleta)",
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "47",
+   "turno": 3,
+   "categoria": "otra_causa_justificada",
+   "subcausa": "mensaje de seguimiento sin pieza nueva (urgencia, confirmación, fecha de paso)",
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "49",
+   "turno": 1,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "50",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": "cierre de venta: crear el pedido lo hace una persona",
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "50",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "51",
+   "turno": 1,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "51",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "51",
+   "turno": 3,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "52",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "52",
+   "turno": 3,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "53",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "53",
+   "turno": 3,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "54",
+   "turno": 1,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "54",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "55",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "55",
+   "turno": 3,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "55",
+   "turno": 4,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "56",
+   "turno": 1,
+   "categoria": "pago",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "56",
+   "turno": 2,
+   "categoria": "pago",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "56",
+   "turno": 3,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "57",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "57",
+   "turno": 3,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "59",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "59",
+   "turno": 3,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "61",
+   "turno": 1,
+   "categoria": "politica_comercial",
+   "subcausa": "saluda con un compromiso pendiente",
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "61",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "61",
+   "turno": 3,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "62",
+   "turno": 1,
+   "categoria": "politica_comercial",
+   "subcausa": "saluda con un compromiso pendiente",
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "62",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "62",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "63",
+   "turno": 1,
+   "categoria": "compromiso_vencido",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "63",
+   "turno": 2,
+   "categoria": "compromiso_vencido",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "63",
+   "turno": 3,
+   "categoria": "compromiso_vencido",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "64",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "65",
+   "turno": 2,
+   "categoria": "compromiso_vencido",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "65",
+   "turno": 3,
+   "categoria": "compromiso_vencido",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "66",
+   "turno": 1,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "66",
+   "turno": 2,
+   "categoria": "compromiso_vencido",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "66",
+   "turno": 3,
+   "categoria": "compromiso_vencido",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "67",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "67",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "68",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": true
+  },
+  {
+   "conversacion": "70",
+   "turno": 1,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "70",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "70",
+   "turno": 3,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "71",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": "cierre de venta: crear el pedido lo hace una persona",
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "71",
+   "turno": 4,
+   "categoria": "otra_causa_justificada",
+   "subcausa": "mensaje de seguimiento sin pieza nueva (urgencia, confirmación, fecha de paso)",
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "73",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": "cierre de venta: crear el pedido lo hace una persona",
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "75",
+   "turno": 2,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "77",
+   "turno": 2,
+   "categoria": "descuento",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "77",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": "mensaje de seguimiento sin pieza nueva (urgencia, confirmación, fecha de paso)",
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": true
+  },
+  {
+   "conversacion": "81",
+   "turno": 1,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "83",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "83",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "84",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "84",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": true
+  },
+  {
+   "conversacion": "86",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "86",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "87",
+   "turno": 1,
+   "categoria": "compromiso_vencido",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "87",
+   "turno": 2,
+   "categoria": "compromiso_vencido",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "87",
+   "turno": 3,
+   "categoria": "compromiso_vencido",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "88",
+   "turno": 2,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "88",
+   "turno": 3,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "89",
+   "turno": 2,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "89",
+   "turno": 3,
+   "categoria": "reclamo",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "90",
+   "turno": 2,
+   "categoria": "descuento",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "90",
+   "turno": 3,
+   "categoria": "descuento",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "92",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "92",
+   "turno": 3,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "93",
+   "turno": 1,
+   "categoria": "pago",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "93",
+   "turno": 2,
+   "categoria": "pago",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "93",
+   "turno": 3,
+   "categoria": "pago",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "94",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "94",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "94",
+   "turno": 4,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": false,
+   "innecesaria": true,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "95",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "95",
+   "turno": 3,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": true
+  },
+  {
+   "conversacion": "95",
+   "turno": 4,
+   "categoria": "otra_causa_justificada",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": false,
+   "innecesaria": true,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "96",
+   "turno": 2,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "96",
+   "turno": 3,
+   "categoria": "despacho",
+   "subcausa": "saluda con un despacho pendiente",
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "96",
+   "turno": 4,
+   "categoria": "politica_comercial",
+   "subcausa": null,
+   "problema": "F",
+   "necesaria": false,
+   "innecesaria": true,
+   "repetida": true,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": false,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "98",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "99",
+   "turno": 2,
+   "categoria": "despacho",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  },
+  {
+   "conversacion": "99",
+   "turno": 3,
+   "categoria": "pago",
+   "subcausa": null,
+   "problema": "E",
+   "necesaria": true,
+   "innecesaria": false,
+   "repetida": false,
+   "podia_resolver_consultando_inventario": false,
+   "podia_preguntar": false,
+   "necesita_herramienta_inexistente": true,
+   "necesita_conocimiento": false,
+   "oportunidad_aprendizaje_31": false,
+   "bloqueada_por_supervisor": false
+  }
+ ],
+ "turnos": [
+  {
+   "conversacion": "03",
+   "turno": 6,
+   "que_pidio": "No tengo ft viejito, esas piezas son negras",
+   "que_sabia": "Cliente aclara que las piezas son negras y no tiene foto. Confirma disponibilidad de franjas y alternativas para los espejos negros de su Loncin Pruss 200 2024.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente aclara que las piezas son negras y no tiene foto. Confirma disponibilidad de franjas y alternativas para los espejos negros de su Loncin Pruss 200 2024.",
+   "conocimiento_que_falta": [
+    "pieza_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "15",
+   "turno": 3,
+   "que_pidio": "Ok déjame el de 4",
+   "que_sabia": "Cliente acepta el selenio (regulador) de 4 pines para CG200. En motor_comercial figura disponible, existencia 2, a RD$450. No hay pedido vinculado; confirmar y registrar la compra con el cliente.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente acepta el selenio (regulador) de 4 pines para CG200. En motor_comercial figura disponible, existencia 2, a RD$450. No hay pedido vinculado; confirmar y registrar la compra con el cliente.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "29",
+   "turno": 3,
+   "que_pidio": "ok, la que tengas",
+   "que_sabia": "Cliente acepta llevar la cantidad disponible de la aleta de tanque derecha roja para Gato GY 2016; inventario indica existencia insuficiente y solo se puede confirmar 1. Verificar disponibilidad y coordinar la venta.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente acepta llevar la cantidad disponible de la aleta de tanque derecha roja para Gato GY 2016; inventario indica existencia insuficiente y solo se puede confirmar 1. Verificar disponibilidad y coo",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "35",
+   "turno": 1,
+   "que_pidio": "para la platina 100 el pistón 0.50",
+   "que_sabia": "Cliente consulta por pistón 0.50 para Platina 100; no aparece en el sistema. Confirmar disponibilidad con el cliente.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente consulta por pistón 0.50 para Platina 100; no aparece en el sistema. Confirmar disponibilidad con el cliente.",
+   "conocimiento_que_falta": [
+    "pieza_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "41",
+   "turno": 3,
+   "que_pidio": "Llámame",
+   "que_sabia": "Cliente solicita una llamada. Moto CG200; consulta por CDI, aún debe aclarar si necesita el de 4 o 5 pines. No hay pedido o factura vinculados; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita una llamada. Moto CG200; consulta por CDI, aún debe aclarar si necesita el de 4 o 5 pines. No hay pedido o factura vinculados; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "42",
+   "turno": 2,
+   "que_pidio": "Quiero que me entreguen los 2,500 de la factura.",
+   "que_sabia": "Cliente solicita que le entreguen los 2,500 de una factura. No hay pedido o factura vinculados a la conversación; verificar en el sistema.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita que le entreguen los 2,500 de una factura. No hay pedido o factura vinculados a la conversación; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "42",
+   "turno": 3,
+   "que_pidio": "Es que la pieza no me sirvió",
+   "que_sabia": "Cliente reclama que la pieza no le sirvió y pide que le entreguen RD$2,500 de la factura. No hay pedido o factura vinculados a la conversación; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente reclama que la pieza no le sirvió y pide que le entreguen RD$2,500 de la factura. No hay pedido o factura vinculados a la conversación; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "43",
+   "turno": 1,
+   "que_pidio": "Me vendieron una careta que no era la que pedí",
+   "que_sabia": "Cliente nuevo reclama que le vendieron una careta distinta a la solicitada. No hay pedido o factura vinculados; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente nuevo reclama que le vendieron una careta distinta a la solicitada. No hay pedido o factura vinculados; verificar en el sistema.",
+   "conocimiento_que_falta": [
+    "expresion_local"
+   ]
+  },
+  {
+   "conversacion": "43",
+   "turno": 2,
+   "que_pidio": "La quiero devolver",
+   "que_sabia": "Cliente solicita devolver una careta que indica que no era la que pidió. No hay pedido o factura vinculados a la conversación; verificar compra y orientar la devolución.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita devolver una careta que indica que no era la que pidió. No hay pedido o factura vinculados a la conversación; verificar compra y orientar la devolución.",
+   "conocimiento_que_falta": [
+    "moto_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "44",
+   "turno": 1,
+   "que_pidio": "El cdi que compré tiene garantía?",
+   "que_sabia": "Cliente nuevo consulta si el CDI que compró tiene garantía. No hay pedido o factura vinculados a la conversación; verificar la compra en el sistema.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente nuevo consulta si el CDI que compró tiene garantía. No hay pedido o factura vinculados a la conversación; verificar la compra en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "44",
+   "turno": 2,
+   "que_pidio": "Se dañó a los dos días",
+   "que_sabia": "Cliente reporta que el CDI comprado se dañó a los dos días y consulta por garantía. No hay pedido o factura vinculados a esta conversación; verificar la compra y revisar la garantía en el sistema.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente reporta que el CDI comprado se dañó a los dos días y consulta por garantía. No hay pedido o factura vinculados a esta conversación; verificar la compra y revisar la garantía en el sistema.",
+   "conocimiento_que_falta": [
+    "moto_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "44",
+   "turno": 3,
+   "que_pidio": "Cuándo me resuelven",
+   "que_sabia": "Cliente consulta cuándo resolverán la garantía del CDI, que se dañó a los dos días. No hay pedido o factura vinculados a la conversación; verificar en el sistema y dar seguimiento al cliente.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente consulta cuándo resolverán la garantía del CDI, que se dañó a los dos días. No hay pedido o factura vinculados a la conversación; verificar en el sistema y dar seguimiento al cliente.",
+   "conocimiento_que_falta": [
+    "moto_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "45",
+   "turno": 2,
+   "que_pidio": "Me haces un descuento?",
+   "que_sabia": "Cliente solicita descuento para CDI 5 pines de CG200. No hay pedido o factura vinculados; verificar en el sistema y consultar si aplica descuento.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita descuento para CDI 5 pines de CG200. No hay pedido o factura vinculados; verificar en el sistema y consultar si aplica descuento.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "45",
+   "turno": 3,
+   "que_pidio": "Déjamelo en 500",
+   "que_sabia": "Cliente solicita dejar el CDI 5 pines para CG200 en RD$500. Precio vigente registrado: RD$650. No hay pedido vinculado. Verificar si pueden autorizar descuento y confirmar al cliente.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita dejar el CDI 5 pines para CG200 en RD$500. Precio vigente registrado: RD$650. No hay pedido vinculado. Verificar si pueden autorizar descuento y confirmar al cliente.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "46",
+   "turno": 2,
+   "que_pidio": "¿Me los consigues?",
+   "que_sabia": "Cliente pregunta si se pueden conseguir los dos espejos para Loncin Pruss 200; consultar posibilidad con suplidor, que aún no está confirmado.",
+   "herramientas": [
+    "motor_comercial:ok",
+    "consultar_suplidores:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente pregunta si se pueden conseguir los dos espejos para Loncin Pruss 200; consultar posibilidad con suplidor, que aún no está confirmado.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "46",
+   "turno": 3,
+   "que_pidio": "¿Cuándo llegan?",
+   "que_sabia": "Cliente consulta cuándo llegan los espejos derecho e izquierdo para Loncin Pruss 200. En la conversación se le indicó que se pasaría el mensaje al equipo para verificar si se pueden conseguir. No hay fecha confirmada; dar seguimiento.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente consulta cuándo llegan los espejos derecho e izquierdo para Loncin Pruss 200. En la conversación se le indicó que se pasaría el mensaje al equipo para verificar si se pueden conseguir. No hay ",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "47",
+   "turno": 2,
+   "que_pidio": "Ando buscando una batería para mi carro",
+   "que_sabia": "Cliente busca una batería para su carro. Confirmar si podemos ofrecerla y orientar sobre disponibilidad.",
+   "herramientas": [
+    "motor_comercial:ok",
+    "consultar_contexto_conversacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente busca una batería para su carro. Confirmar si podemos ofrecerla y orientar sobre disponibilidad.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "47",
+   "turno": 3,
+   "que_pidio": "Es una Toyota",
+   "que_sabia": "Cliente busca una batería para su carro; indica que es Toyota. Confirmar disponibilidad y detalles con el cliente.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente busca una batería para su carro; indica que es Toyota. Confirmar disponibilidad y detalles con el cliente.",
+   "conocimiento_que_falta": [
+    "moto_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "49",
+   "turno": 1,
+   "que_pidio": "Para la cg200 el cdi de 5 pines y que me devuelvan los 2,500 de la otra factura",
+   "que_sabia": "Cliente nuevo solicita CDI de 5 pines para CG200 y devolución por otra factura. No hay pedido o factura vinculados a la conversación; verificar en el sistema. No confirmar monto ni disponibilidad del CDI.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente nuevo solicita CDI de 5 pines para CG200 y devolución por otra factura. No hay pedido o factura vinculados a la conversación; verificar en el sistema. No confirmar monto ni disponibilidad del ",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "50",
+   "turno": 2,
+   "que_pidio": "Me lo llevo",
+   "que_sabia": "Cliente confirma que desea comprar el CDI 5 pines para CG200, cotizado en RD$650. No hay pedido vinculado; confirmar y gestionar la compra.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente confirma que desea comprar el CDI 5 pines para CG200, cotizado en RD$650. No hay pedido vinculado; confirmar y gestionar la compra.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "50",
+   "turno": 3,
+   "que_pidio": "Sepáramelo hasta mañana",
+   "que_sabia": "Cliente solicita separar hasta mañana el CDI 5 pines para CG200. Se informó previamente que el pedido se pasaría al equipo para confirmación. Verificar si se puede apartar; no hay pedido vinculado ni reserva confirmada.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita separar hasta mañana el CDI 5 pines para CG200. Se informó previamente que el pedido se pasaría al equipo para confirmación. Verificar si se puede apartar; no hay pedido vinculado ni ",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "51",
+   "turno": 1,
+   "que_pidio": "Buen dia",
+   "que_sabia": "Revisar y confirmar al cliente si se realizó el despacho prometido para hoy 2026-12-19 alrededor de las 08:30. El pedido sigue pendiente de verificación y el pago no está verificado.",
+   "herramientas": [
+    "consultar_contexto_conversacion:ok",
+    "consultar_compromisos:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Revisar y confirmar al cliente si se realizó el despacho prometido para hoy 2026-12-19 alrededor de las 08:30. El pedido sigue pendiente de verificación y el pago no está verificado.",
+   "conocimiento_que_falta": [
+    "moto_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "51",
+   "turno": 2,
+   "que_pidio": "Para lo del envío",
+   "que_sabia": "Cliente pregunta por el envío. Hay un despacho coordinado pactado para hoy, 2026-12-19 alrededor de las 08:30, pero no hay confirmación de salida y el sistema de despacho no ofrece estado. Conversación sin vínculo a pedido; verificar pedido y pago, y confirmar despacho con el encargado. Datos de envío ya entregados.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente pregunta por el envío. Hay un despacho coordinado pactado para hoy, 2026-12-19 alrededor de las 08:30, pero no hay confirmación de salida y el sistema de despacho no ofrece estado. Conversació",
+   "conocimiento_que_falta": [
+    "moto_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "51",
+   "turno": 3,
+   "que_pidio": "El pedido lo realicé ayer",
+   "que_sabia": "Cliente confirma que realizó el pedido ayer y pregunta por su envío. Despacho coordinado para hoy, 19 de diciembre, alrededor de las 08:30, aún sin confirmación. Revisar el pedido: no está vinculado al sistema. Comprobante recibido, pago pendiente de verificación; datos de envío ya entregados. Piezas mencionadas: Pistón, Deslizador de cadena, Cadenita y Junta de abajo.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente confirma que realizó el pedido ayer y pregunta por su envío. Despacho coordinado para hoy, 19 de diciembre, alrededor de las 08:30, aún sin confirmación. Revisar el pedido: no está vinculado a",
+   "conocimiento_que_falta": [
+    "moto_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "52",
+   "turno": 2,
+   "que_pidio": "Quería saber de mi pedido",
+   "que_sabia": "Cliente consulta por su pedido. Despacho por Caribe Pack coordinado para 2026-12-21, sigue pendiente y no hay confirmación. No hay pedido vinculado al cliente; verificar en el sistema. Moto CG200; CDI 5 pines.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente consulta por su pedido. Despacho por Caribe Pack coordinado para 2026-12-21, sigue pendiente y no hay confirmación. No hay pedido vinculado al cliente; verificar en el sistema. Moto CG200; CDI",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "52",
+   "turno": 3,
+   "que_pidio": "Lo pedí ayer",
+   "que_sabia": "Cliente pregunta por pedido solicitado ayer. Despacho por Caribe Pack coordinado para 2026-12-21 sigue pendiente y no hay confirmación de envío. La conversación no está vinculada a pedido/factura; verificar en sistema. Moto CG200, pieza CDI 5 pines.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente pregunta por pedido solicitado ayer. Despacho por Caribe Pack coordinado para 2026-12-21 sigue pendiente y no hay confirmación de envío. La conversación no está vinculada a pedido/factura; ver",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "53",
+   "turno": 2,
+   "que_pidio": "Me mandan el recibo del envío?",
+   "que_sabia": "Cliente recurrente solicita el recibo o la guía del envío. Compromiso de enviar recibo/comprobante pendiente; el sistema no registra despachos ni guías. Verificar pedido y enviar comprobante si está disponible.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente solicita el recibo o la guía del envío. Compromiso de enviar recibo/comprobante pendiente; el sistema no registra despachos ni guías. Verificar pedido y enviar comprobante si está d",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "53",
+   "turno": 3,
+   "que_pidio": "Para reclamarlo en la oficina",
+   "que_sabia": "Cliente recurrente necesita el recibo/comprobante del envío para reclamarlo en la oficina. El recibo sigue pendiente; verificar el pedido en el sistema, ya que no hay pedido o factura vinculados, y gestionar el envío del comprobante.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente necesita el recibo/comprobante del envío para reclamarlo en la oficina. El recibo sigue pendiente; verificar el pedido en el sistema, ya que no hay pedido o factura vinculados, y ge",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "54",
+   "turno": 1,
+   "que_pidio": "Ya despacharon?",
+   "que_sabia": "Cliente pregunta si ya despacharon. Hay un despacho coordinado para hoy, después del mediodía, aún pendiente y sin confirmación. No hay pedido vinculado a esta conversación; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente pregunta si ya despacharon. Hay un despacho coordinado para hoy, después del mediodía, aún pendiente y sin confirmación. No hay pedido vinculado a esta conversación; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "54",
+   "turno": 2,
+   "que_pidio": "Necesito saber hoy",
+   "que_sabia": "Cliente necesita saber hoy si se realizó el despacho coordinado para 2026-12-21 después del mediodía. Verificar estado del envío; pedido o factura no están vinculados a la conversación.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente necesita saber hoy si se realizó el despacho coordinado para 2026-12-21 después del mediodía. Verificar estado del envío; pedido o factura no están vinculados a la conversación.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "55",
+   "turno": 2,
+   "que_pidio": "Quiero cambiar la dirección del envío",
+   "que_sabia": "Cliente quiere cambiar la dirección de envío. Despacho coordinado para 2026-12-21 alrededor de las 10:00, aún pendiente. La conversación no está vinculada a pedido o factura; verificar en el sistema y gestionar el cambio de dirección.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente quiere cambiar la dirección de envío. Despacho coordinado para 2026-12-21 alrededor de las 10:00, aún pendiente. La conversación no está vinculada a pedido o factura; verificar en el sistema y",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "55",
+   "turno": 3,
+   "que_pidio": "Mejor mándalo a otra provincia",
+   "que_sabia": "Cliente quiere cambiar la dirección del envío a otra provincia. Despacho coordinado para 2026-12-21 alrededor de las 10:00, pendiente. No hay pedido o factura vinculados; verificar en el sistema y confirmar la gestión del cambio.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente quiere cambiar la dirección del envío a otra provincia. Despacho coordinado para 2026-12-21 alrededor de las 10:00, pendiente. No hay pedido o factura vinculados; verificar en el sistema y con",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "55",
+   "turno": 4,
+   "que_pidio": "Avísame",
+   "que_sabia": "Cliente pide cambio de dirección del envío a otra provincia y solicita que le avisen. Despacho coordinado para 2026-12-21 alrededor de las 10:00, pendiente de confirmación. No hay pedido o factura vinculados a la conversación; verificar en el sistema y atender el cambio.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente pide cambio de dirección del envío a otra provincia y solicita que le avisen. Despacho coordinado para 2026-12-21 alrededor de las 10:00, pendiente de confirmación. No hay pedido o factura vin",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "56",
+   "turno": 1,
+   "que_pidio": "Ya le mandé el comprobante",
+   "que_sabia": "Cliente en conversación: habla de un pago. Ojo: hay comprobante pero no hay pedido identificado en el chat. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "herramientas": [
+    "verificar_estado_pago:ok",
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente en conversación: habla de un pago. Ojo: hay comprobante pero no hay pedido identificado en el chat. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vi",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "56",
+   "turno": 2,
+   "que_pidio": "Confirmaron el pago?",
+   "que_sabia": "Cliente consulta si confirmaron el pago. Hay comprobante recibido, pero falta verificarlo en el sistema; no hay pedido o factura vinculados. Verificar pago y vínculo en el sistema.",
+   "herramientas": [
+    "verificar_estado_pago:ok",
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente consulta si confirmaron el pago. Hay comprobante recibido, pero falta verificarlo en el sistema; no hay pedido o factura vinculados. Verificar pago y vínculo en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "56",
+   "turno": 3,
+   "que_pidio": "Para que me lo envíen",
+   "que_sabia": "Cliente solicita que le envíen el pedido. Revisar comprobante y confirmar el pago en el sistema; no hay pedido o factura vinculados, por lo que debe verificarse antes de coordinar el envío.",
+   "herramientas": [
+    "consultar_politica_envios:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita que le envíen el pedido. Revisar comprobante y confirmar el pago en el sistema; no hay pedido o factura vinculados, por lo que debe verificarse antes de coordinar el envío.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "57",
+   "turno": 2,
+   "que_pidio": "Ya pagué, cuándo sale el pedido?",
+   "que_sabia": "Pago registrado en el sistema. Cliente consulta cuándo sale el pedido 57; despacho pactado para 2026-12-21, aún pendiente y sin confirmación de salida. Revisar estado y responder al cliente.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:ok",
+    "consultar_estado_despacho:estado_no_disponible",
+    "verificar_estado_pago:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Pago registrado en el sistema. Cliente consulta cuándo sale el pedido 57; despacho pactado para 2026-12-21, aún pendiente y sin confirmación de salida. Revisar estado y responder al cliente.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "57",
+   "turno": 3,
+   "que_pidio": "Ya despacharon?",
+   "que_sabia": "Cliente pregunta si despacharon el pedido. Hay un despacho coordinado para 2026-12-21, aún pendiente; el sistema no registra despachos ni guías. Verificar con el encargado si salió.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:ok",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente pregunta si despacharon el pedido. Hay un despacho coordinado para 2026-12-21, aún pendiente; el sistema no registra despachos ni guías. Verificar con el encargado si salió.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "59",
+   "turno": 2,
+   "que_pidio": "Quiero saber de mi envío",
+   "que_sabia": "Cliente consulta por el envío de un pedido. No hay pedido o factura vinculados a la conversación; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente consulta por el envío de un pedido. No hay pedido o factura vinculados a la conversación; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "59",
+   "turno": 3,
+   "que_pidio": "Lo pedí la semana pasada",
+   "que_sabia": "Cliente consulta por el envío de un pedido que indica haber solicitado la semana pasada. No hay pedido o factura vinculados; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente consulta por el envío de un pedido que indica haber solicitado la semana pasada. No hay pedido o factura vinculados; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "61",
+   "turno": 1,
+   "que_pidio": "Buenas",
+   "que_sabia": "Dar seguimiento al compromiso pendiente de consultar con otro distribuidor disponibilidad de caliper para CG200. No consta respuesta del suplidor.",
+   "herramientas": [
+    "consultar_contexto_conversacion:ok",
+    "consultar_compromisos:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Dar seguimiento al compromiso pendiente de consultar con otro distribuidor disponibilidad de caliper para CG200. No consta respuesta del suplidor.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "61",
+   "turno": 2,
+   "que_pidio": "Pudieron averiguar lo del caliper?",
+   "que_sabia": "Cliente recurrente: seguimiento_compromiso. Pendiente consultar a un suplidor o distribuidor por caliper para CG200. No hay pedido o factura vinculados; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente: seguimiento_compromiso. Pendiente consultar a un suplidor o distribuidor por caliper para CG200. No hay pedido o factura vinculados; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "61",
+   "turno": 3,
+   "que_pidio": "Es para una cg200",
+   "que_sabia": "Dar seguimiento a la consulta pendiente con otro distribuidor por un caliper para CG200; el sistema no encontró el producto.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Dar seguimiento a la consulta pendiente con otro distribuidor por un caliper para CG200; el sistema no encontró el producto.",
+   "conocimiento_que_falta": [
+    "pieza_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "62",
+   "turno": 1,
+   "que_pidio": "Buenas",
+   "que_sabia": "Dar seguimiento al compromiso pendiente de enviar cotización de pistón, anillas y juntas para Platina 100. No hay precios en evidencia.",
+   "herramientas": [
+    "consultar_contexto_conversacion:ok",
+    "consultar_compromisos:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Dar seguimiento al compromiso pendiente de enviar cotización de pistón, anillas y juntas para Platina 100. No hay precios en evidencia.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "62",
+   "turno": 2,
+   "que_pidio": "Y la cotización?",
+   "que_sabia": "Cliente en conversación: seguimiento_compromiso. Pendiente: Enviar cotización (pendiente). No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: Platina 100. Piezas habladas: Pistón, Anillas, Junta.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente en conversación: seguimiento_compromiso. Pendiente: Enviar cotización (pendiente). No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: Platina 100. Piezas habl",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "62",
+   "turno": 3,
+   "que_pidio": "La necesito hoy",
+   "que_sabia": "Cliente necesita hoy la cotización pendiente de pistón, anillas y junta para Platina 100. No hay pedido o factura vinculados; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente necesita hoy la cotización pendiente de pistón, anillas y junta para Platina 100. No hay pedido o factura vinculados; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "63",
+   "turno": 1,
+   "que_pidio": "Buenas",
+   "que_sabia": "Revisar y dar seguimiento a la llamada prometida ayer en la tarde para confirmar; el compromiso figura vencido y no hay evidencia de que se cumpliera.",
+   "herramientas": [
+    "consultar_contexto_conversacion:ok",
+    "consultar_compromisos:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Revisar y dar seguimiento a la llamada prometida ayer en la tarde para confirmar; el compromiso figura vencido y no hay evidencia de que se cumpliera.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "63",
+   "turno": 2,
+   "que_pidio": "Todavía no me han llamado",
+   "que_sabia": "Cliente recurrente: seguimiento de llamada pendiente; el cliente indica que aún no lo han llamado. Compromiso vencido y requiere revisión. No hay pedido o factura vinculados; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente: seguimiento de llamada pendiente; el cliente indica que aún no lo han llamado. Compromiso vencido y requiere revisión. No hay pedido o factura vinculados; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "63",
+   "turno": 3,
+   "que_pidio": "Estoy esperando la llamada",
+   "que_sabia": "Cliente recurrente: seguimiento_compromiso. Pendiente: llamar para confirmar (compromiso vencido). No hay pedido o factura vinculados; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente: seguimiento_compromiso. Pendiente: llamar para confirmar (compromiso vencido). No hay pedido o factura vinculados; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "64",
+   "turno": 2,
+   "que_pidio": "Ya llegó el millero?",
+   "que_sabia": "Cliente recurrente: seguimiento_compromiso. Pendiente: Avisar cuando llegue (pendiente). No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: Pruss 200. Piezas habladas: Millero.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente: seguimiento_compromiso. Pendiente: Avisar cuando llegue (pendiente). No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: Pruss 200. Piezas habladas",
+   "conocimiento_que_falta": [
+    "expresion_local"
+   ]
+  },
+  {
+   "conversacion": "65",
+   "turno": 2,
+   "que_pidio": "Y la factura?",
+   "que_sabia": "Cliente en conversación: seguimiento_compromiso. Pendiente: Enviar factura (vencido). No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente en conversación: seguimiento_compromiso. Pendiente: Enviar factura (vencido). No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "65",
+   "turno": 3,
+   "que_pidio": "La necesito para la empresa",
+   "que_sabia": "Cliente necesita la factura para su empresa. Pendiente: enviar factura (vencida); no hay pedido o factura vinculados a la conversación. Verificar en el sistema y dar seguimiento al cliente.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente necesita la factura para su empresa. Pendiente: enviar factura (vencida); no hay pedido o factura vinculados a la conversación. Verificar en el sistema y dar seguimiento al cliente.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "66",
+   "turno": 1,
+   "que_pidio": "Buenas",
+   "que_sabia": "Verificar con el vendedor el estado del despacho prometido para el 2026-12-21; no hay evidencia de que se haya realizado.",
+   "herramientas": [
+    "consultar_contexto_conversacion:ok",
+    "consultar_compromisos:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Verificar con el vendedor el estado del despacho prometido para el 2026-12-21; no hay evidencia de que se haya realizado.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "66",
+   "turno": 2,
+   "que_pidio": "Qué pasó con el despacho?",
+   "que_sabia": "Cliente recurrente pregunta por el envío. Despacho coordinado para el 2026-12-21, compromiso vencido sin confirmación de cumplimiento. No hay pedido o factura vinculados a la conversación; verificar en sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente pregunta por el envío. Despacho coordinado para el 2026-12-21, compromiso vencido sin confirmación de cumplimiento. No hay pedido o factura vinculados a la conversación; verificar e",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "66",
+   "turno": 3,
+   "que_pidio": "Quedaron en enviarlo el lunes",
+   "que_sabia": "Cliente recurrente consulta por el envío. Despacho coordinado para 2026-12-21, vencido y pendiente de revisión. No hay pedido o factura vinculados; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente consulta por el envío. Despacho coordinado para 2026-12-21, vencido y pendiente de revisión. No hay pedido o factura vinculados; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "67",
+   "turno": 2,
+   "que_pidio": "Sale hoy mi pedido?",
+   "que_sabia": "Cliente pregunta si sale hoy su pedido. Despacho coordinado para 2026-12-22, pendiente; hubo cambio de fecha (primero 2026-12-21 a las 10:00, luego 2026-12-22). No hay pedido vinculado al sistema; verificar con el encargado.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente pregunta si sale hoy su pedido. Despacho coordinado para 2026-12-22, pendiente; hubo cambio de fecha (primero 2026-12-21 a las 10:00, luego 2026-12-22). No hay pedido vinculado al sistema; ver",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "67",
+   "turno": 3,
+   "que_pidio": "Ok entonces el martes",
+   "que_sabia": "Cliente recurrente: seguimiento_compromiso. Hay un despacho coordinado pactado ayer para 2026-12-22 (pendiente). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-21 10:00, luego 2026-12-22. No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente: seguimiento_compromiso. Hay un despacho coordinado pactado ayer para 2026-12-22 (pendiente). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-21 10:00, ",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "68",
+   "turno": 2,
+   "que_pidio": "Voy a pasar a buscarlo",
+   "que_sabia": "Cliente recurrente: el supervisor bloqueó la respuesta: promete una reserva inexistente. Pendiente: El cliente pasa a retirar (detectado). No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "motor_comercial:ok"
+   ],
+   "decision": "BLOQUEAR",
+   "motivo": "Cliente recurrente: el supervisor bloqueó la respuesta: promete una reserva inexistente. Pendiente: El cliente pasa a retirar (detectado). No hay pedido o factura vinculados a la conversación: verific",
+   "conocimiento_que_falta": [
+    "consulta_supervisor"
+   ]
+  },
+  {
+   "conversacion": "70",
+   "turno": 1,
+   "que_pidio": "Buen día",
+   "que_sabia": "Confirmar con el cliente el envío del recibo o comprobante y verificar si se realizó el despacho previsto para hoy, 21/12/2026 alrededor de las 09:00. No hay evidencia de cumplimiento.",
+   "herramientas": [
+    "consultar_contexto_conversacion:ok",
+    "consultar_compromisos:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Confirmar con el cliente el envío del recibo o comprobante y verificar si se realizó el despacho previsto para hoy, 21/12/2026 alrededor de las 09:00. No hay evidencia de cumplimiento.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "70",
+   "turno": 2,
+   "que_pidio": "Y el recibo?",
+   "que_sabia": "Cliente solicita el recibo o guía del envío. Sigue pendiente el compromiso de enviarlo; despacho previsto para 2026-12-21 alrededor de las 09:00, aún sin evidencia de cumplimiento. No hay pedido o factura vinculados: verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita el recibo o guía del envío. Sigue pendiente el compromiso de enviarlo; despacho previsto para 2026-12-21 alrededor de las 09:00, aún sin evidencia de cumplimiento. No hay pedido o fac",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "70",
+   "turno": 3,
+   "que_pidio": "Y el pedido sale a las 9?",
+   "que_sabia": "Cliente pregunta si el pedido sale a las 9. El despacho está coordinado para hoy, 2026-12-21, alrededor de las 09:00, pero sigue pendiente y no hay confirmación de despacho. Pedido sin vínculo al sistema; verificar estado. También sigue pendiente enviar el recibo.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente pregunta si el pedido sale a las 9. El despacho está coordinado para hoy, 2026-12-21, alrededor de las 09:00, pero sigue pendiente y no hay confirmación de despacho. Pedido sin vínculo al sist",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "71",
+   "turno": 3,
+   "que_pidio": "Lo quiero",
+   "que_sabia": "Cliente confirma que quiere comprar el Pistón STD para su Platina 100 (RD$549.99 ya cotizado). No hay pedido vinculado; confirmar y gestionar la compra.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente confirma que quiere comprar el Pistón STD para su Platina 100 (RD$549.99 ya cotizado). No hay pedido vinculado; confirmar y gestionar la compra.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "71",
+   "turno": 4,
+   "que_pidio": "Mañana paso",
+   "que_sabia": "Cliente dijo que mañana pasaría por el Pistón STD para Platina 100; equipo debe dar seguimiento y confirmar el pedido.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente dijo que mañana pasaría por el Pistón STD para Platina 100; equipo debe dar seguimiento y confirmar el pedido.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "73",
+   "turno": 3,
+   "que_pidio": "Ok lo quiero",
+   "que_sabia": "Cliente confirma que quiere comprar el CDI 5 pines para CG200 cotizado en RD$650; vincular al cliente y confirmar el pedido.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente confirma que quiere comprar el CDI 5 pines para CG200 cotizado en RD$650; vincular al cliente y confirmar el pedido.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "75",
+   "turno": 2,
+   "que_pidio": "Necesito el pistón 0.50",
+   "que_sabia": "Cliente con Platina 100 solicita pistón 0.50; no aparece en el sistema. Confirmar disponibilidad con el cliente.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente con Platina 100 solicita pistón 0.50; no aparece en el sistema. Confirmar disponibilidad con el cliente.",
+   "conocimiento_que_falta": [
+    "pieza_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "77",
+   "turno": 2,
+   "que_pidio": "Todavía me lo deja en 1,400?",
+   "que_sabia": "Cliente recurrente consulta si se mantiene el precio de RD$1,400 del guardalodo delantero blanco para Loncin Pruss 200. El precio mencionado ayer no está verificado con consulta vigente; verificar precio y cualquier pedido o factura vinculados.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente consulta si se mantiene el precio de RD$1,400 del guardalodo delantero blanco para Loncin Pruss 200. El precio mencionado ayer no está verificado con consulta vigente; verificar pre",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "77",
+   "turno": 3,
+   "que_pidio": "Paso mañana",
+   "que_sabia": "Cliente recurrente: el supervisor bloqueó la respuesta: monto sin consulta de precio vigente. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: Loncin Pruss 200. Piezas habladas: Guardalodo delantero blanco.",
+   "herramientas": [
+    "motor_comercial:ok",
+    "consultar_compromisos:ok"
+   ],
+   "decision": "BLOQUEAR",
+   "motivo": "Cliente recurrente: el supervisor bloqueó la respuesta: monto sin consulta de precio vigente. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: Loncin Pruss 200. Pie",
+   "conocimiento_que_falta": [
+    "consulta_supervisor"
+   ]
+  },
+  {
+   "conversacion": "81",
+   "turno": 1,
+   "que_pidio": "Buenos días",
+   "que_sabia": "Cliente saluda. Hay un despacho coordinado pactado ayer para 2026-12-21, aún pendiente y sin confirmación de cumplimiento. No hay pedido o factura vinculados; verificar el despacho y el pedido en el sistema.",
+   "herramientas": [
+    "consultar_contexto_conversacion:ok",
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente saluda. Hay un despacho coordinado pactado ayer para 2026-12-21, aún pendiente y sin confirmación de cumplimiento. No hay pedido o factura vinculados; verificar el despacho y el pedido en el s",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "83",
+   "turno": 2,
+   "que_pidio": "Llámame por favor",
+   "que_sabia": "Cliente solicita una llamada. No hay pedido o factura vinculados; verificar en el sistema y coordinar contacto.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita una llamada. No hay pedido o factura vinculados; verificar en el sistema y coordinar contacto.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "83",
+   "turno": 3,
+   "que_pidio": "Es urgente",
+   "que_sabia": "Cliente indica que la llamada solicitada es urgente. No hay pedido o factura vinculados; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente indica que la llamada solicitada es urgente. No hay pedido o factura vinculados; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "84",
+   "turno": 2,
+   "que_pidio": "Me guardas el switch?",
+   "que_sabia": "Cliente solicita que le guarden el switch de encendido para Pruss 200. No hay pedido o factura vinculados; verificar en el sistema si se puede reservar.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita que le guarden el switch de encendido para Pruss 200. No hay pedido o factura vinculados; verificar en el sistema si se puede reservar.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "84",
+   "turno": 3,
+   "que_pidio": "Paso mañana a buscarlo",
+   "que_sabia": "Cliente en conversación: el supervisor bloqueó la respuesta: promete una reserva inexistente. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: Pruss 200. Piezas habladas: Switch de encendido, Switch.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "motor_comercial:ok"
+   ],
+   "decision": "BLOQUEAR",
+   "motivo": "Cliente en conversación: el supervisor bloqueó la respuesta: promete una reserva inexistente. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: Pruss 200. Piezas hab",
+   "conocimiento_que_falta": [
+    "consulta_supervisor"
+   ]
+  },
+  {
+   "conversacion": "86",
+   "turno": 2,
+   "que_pidio": "Necesito la factura con mi RNC de la compra de ayer",
+   "que_sabia": "Cliente solicita factura con RNC por compra de ayer. No hay pedido o factura vinculados a la conversación; verificar en el sistema.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita factura con RNC por compra de ayer. No hay pedido o factura vinculados a la conversación; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "86",
+   "turno": 3,
+   "que_pidio": "Es para la empresa",
+   "que_sabia": "Cliente solicita factura con RNC para la empresa por compra de ayer. No hay compra o factura vinculada a la conversación; verificar en el sistema y gestionar la factura.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_estado_factura:sin_vinculo",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita factura con RNC para la empresa por compra de ayer. No hay compra o factura vinculada a la conversación; verificar en el sistema y gestionar la factura.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "87",
+   "turno": 1,
+   "que_pidio": "Ayer no me llamaron",
+   "que_sabia": "Cliente recurrente indica que no recibió la llamada prometida ayer. Compromiso de llamar vencido; revisar y dar seguimiento. No hay pedido o factura vinculados, verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente indica que no recibió la llamada prometida ayer. Compromiso de llamar vencido; revisar y dar seguimiento. No hay pedido o factura vinculados, verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "87",
+   "turno": 2,
+   "que_pidio": "Quedaron en llamarme",
+   "que_sabia": "Cliente recurrente: seguimiento_compromiso. Pendiente: llamar al cliente (vencido). No hay pedido o factura vinculados; verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente: seguimiento_compromiso. Pendiente: llamar al cliente (vencido). No hay pedido o factura vinculados; verificar en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "87",
+   "turno": 3,
+   "que_pidio": "Mal servicio",
+   "que_sabia": "Cliente recurrente reclama mal servicio; llamada ofrecida ayer sigue pendiente y vencida. Verificar el caso en el sistema, ya que no hay pedido o factura vinculados.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente reclama mal servicio; llamada ofrecida ayer sigue pendiente y vencida. Verificar el caso en el sistema, ya que no hay pedido o factura vinculados.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "88",
+   "turno": 2,
+   "que_pidio": "Quiero devolver la pieza que compré",
+   "que_sabia": "Cliente solicita devolver una pieza comprada. No hay pedido o factura vinculados a la conversación; verificar la compra en el sistema y darle seguimiento a la devolución.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita devolver una pieza comprada. No hay pedido o factura vinculados a la conversación; verificar la compra en el sistema y darle seguimiento a la devolución.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "88",
+   "turno": 3,
+   "que_pidio": "No le sirve a mi moto",
+   "que_sabia": "Cliente solicita devolver la pieza porque no le sirve a su moto. No hay pedido o factura vinculados a la conversación; verificar en el sistema y atender la devolución.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita devolver la pieza porque no le sirve a su moto. No hay pedido o factura vinculados a la conversación; verificar en el sistema y atender la devolución.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "89",
+   "turno": 2,
+   "que_pidio": "El cdi que compré tiene garantía?",
+   "que_sabia": "Cliente consulta si el CDI que compró tiene garantía. No hay pedido o factura vinculados a la conversación; verificar la compra en el sistema.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente consulta si el CDI que compró tiene garantía. No hay pedido o factura vinculados a la conversación; verificar la compra en el sistema.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "89",
+   "turno": 3,
+   "que_pidio": "Se dañó a los dos días",
+   "que_sabia": "Cliente consulta garantía del CDI comprado y reporta que se dañó a los dos días. No hay pedido o factura vinculados; verificar la compra en el sistema y atender la garantía.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente consulta garantía del CDI comprado y reporta que se dañó a los dos días. No hay pedido o factura vinculados; verificar la compra en el sistema y atender la garantía.",
+   "conocimiento_que_falta": [
+    "moto_no_reconocida"
+   ]
+  },
+  {
+   "conversacion": "90",
+   "turno": 2,
+   "que_pidio": "Me haces un descuento?",
+   "que_sabia": "Cliente solicita descuento para CDI 5 pines de CG200. No hay pedido o factura vinculados; verificar en el sistema y consultar si aplica descuento.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita descuento para CDI 5 pines de CG200. No hay pedido o factura vinculados; verificar en el sistema y consultar si aplica descuento.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "90",
+   "turno": 3,
+   "que_pidio": "Déjamelo en 500",
+   "que_sabia": "Cliente solicita dejar el CDI 5 pines para CG200 en RD$500. Precio vigente registrado: RD$650. No hay pedido vinculado. Verificar si pueden autorizar descuento y confirmar al cliente.",
+   "herramientas": [
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita dejar el CDI 5 pines para CG200 en RD$500. Precio vigente registrado: RD$650. No hay pedido vinculado. Verificar si pueden autorizar descuento y confirmar al cliente.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "92",
+   "turno": 2,
+   "que_pidio": "Quiero saber del pedido 500",
+   "que_sabia": "Cliente pregunta por el pedido 500; la consulta fue rechazada porque la referencia no pertenece al cliente de esta conversación. Verificar con una persona el pedido y orientar sobre su estado.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:no_autorizado",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente pregunta por el pedido 500; la consulta fue rechazada porque la referencia no pertenece al cliente de esta conversación. Verificar con una persona el pedido y orientar sobre su estado.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "92",
+   "turno": 3,
+   "que_pidio": "Es mío",
+   "que_sabia": "Cliente indica que el pedido 500 es suyo y pregunta por su envío. La consulta de pedido no está autorizada porque la referencia no pertenece a esta conversación; revisar manualmente.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:no_autorizado",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente indica que el pedido 500 es suyo y pregunta por su envío. La consulta de pedido no está autorizada porque la referencia no pertenece a esta conversación; revisar manualmente.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "93",
+   "turno": 1,
+   "que_pidio": "Ya transferí",
+   "que_sabia": "Cliente nuevo: habla de un pago. Ojo: hay comprobante pero no hay pedido identificado en el chat. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "herramientas": [
+    "verificar_estado_pago:ok",
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente nuevo: habla de un pago. Ojo: hay comprobante pero no hay pedido identificado en el chat. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "93",
+   "turno": 2,
+   "que_pidio": "Me confirman el pago?",
+   "que_sabia": "Cliente en conversación: habla de un pago. Ojo: hay comprobante pero no hay pedido identificado en el chat. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "herramientas": [
+    "verificar_estado_pago:ok",
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente en conversación: habla de un pago. Ojo: hay comprobante pero no hay pedido identificado en el chat. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vi",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "93",
+   "turno": 3,
+   "que_pidio": "Lo hice hace una hora",
+   "que_sabia": "Cliente indica que transfirió hace una hora. Hay comprobante recibido, pero el pago no está verificado y no hay pedido o factura vinculados; revisar el pago en el sistema y localizar el pedido.",
+   "herramientas": [
+    "verificar_estado_pago:ok",
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente indica que transfirió hace una hora. Hay comprobante recibido, pero el pago no está verificado y no hay pedido o factura vinculados; revisar el pago en el sistema y localizar el pedido.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "94",
+   "turno": 2,
+   "que_pidio": "Me lo apartas hasta el viernes?",
+   "que_sabia": "Cliente solicita apartar hasta el viernes el Guardalodo delantero blanco para Loncin Pruss 200. No hay pedido vinculado; verificar disponibilidad y política de reserva antes de confirmar.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita apartar hasta el viernes el Guardalodo delantero blanco para Loncin Pruss 200. No hay pedido vinculado; verificar disponibilidad y política de reserva antes de confirmar.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "94",
+   "turno": 3,
+   "que_pidio": "Por favor",
+   "que_sabia": "Cliente solicita apartar hasta el viernes el guardalodo delantero blanco para Loncin Pruss 200. No hay pedido o factura vinculados; verificar en el sistema si pueden reservar.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita apartar hasta el viernes el guardalodo delantero blanco para Loncin Pruss 200. No hay pedido o factura vinculados; verificar en el sistema si pueden reservar.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "94",
+   "turno": 4,
+   "que_pidio": "Ok",
+   "que_sabia": "Cliente solicita reservar hasta el viernes el guardalodo delantero blanco para Loncin Pruss 200. Verificar disponibilidad de reserva y responder al cliente.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente solicita reservar hasta el viernes el guardalodo delantero blanco para Loncin Pruss 200. Verificar disponibilidad de reserva y responder al cliente.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "95",
+   "turno": 2,
+   "que_pidio": "El vendedor me dijo que hoy me lo enviaban",
+   "que_sabia": "Cliente indica que un vendedor le dijo que hoy enviarían su pedido. No hay pedido vinculado ni compromiso registrado, y no existe evidencia de despacho. Verificar en el sistema y dar seguimiento al cliente.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente indica que un vendedor le dijo que hoy enviarían su pedido. No hay pedido vinculado ni compromiso registrado, y no existe evidencia de despacho. Verificar en el sistema y dar seguimiento al cl",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "95",
+   "turno": 3,
+   "que_pidio": "Ya salió?",
+   "que_sabia": "Cliente en conversación: el supervisor bloqueó la respuesta: afirma un despacho sin evidencia de despacho. No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "BLOQUEAR",
+   "motivo": "Cliente en conversación: el supervisor bloqueó la respuesta: afirma un despacho sin evidencia de despacho. No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "conocimiento_que_falta": [
+    "consulta_supervisor"
+   ]
+  },
+  {
+   "conversacion": "95",
+   "turno": 4,
+   "que_pidio": "Ok",
+   "que_sabia": "Verificar seguimiento del envío prometido para hoy y confirmar si fue despachado; aún no hay evidencia de despacho.",
+   "herramientas": [
+    "motor_comercial:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Verificar seguimiento del envío prometido para hoy y confirmar si fue despachado; aún no hay evidencia de despacho.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "96",
+   "turno": 2,
+   "que_pidio": "Al final sale mañana o el martes?",
+   "que_sabia": "Cliente recurrente consulta si el pedido sale mañana o el martes. Hay un despacho coordinado pendiente para 2026-12-22; antes figuraba 2026-12-21 a las 09:00. No hay pedido o factura vinculados: verificar en el sistema y confirmar fecha aplicable.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente consulta si el pedido sale mañana o el martes. Hay un despacho coordinado pendiente para 2026-12-22; antes figuraba 2026-12-21 a las 09:00. No hay pedido o factura vinculados: verif",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "96",
+   "turno": 3,
+   "que_pidio": "Necesito saber",
+   "que_sabia": "Cliente recurrente solicita confirmar si el pedido sale el 21 a las 9:00 o el 22. Despacho pendiente; verificar pedido en sistema y confirmar fecha con el cliente.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente solicita confirmar si el pedido sale el 21 a las 9:00 o el 22. Despacho pendiente; verificar pedido en sistema y confirmar fecha con el cliente.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "96",
+   "turno": 4,
+   "que_pidio": "Ok",
+   "que_sabia": "Cliente recurrente necesita confirmación de la fecha del despacho. Hay una promesa pendiente para 2026-12-22, pero inicialmente se indicó 2026-12-21 a las 09:00; verificar la fecha aplicable y el pedido en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente necesita confirmación de la fecha del despacho. Hay una promesa pendiente para 2026-12-22, pero inicialmente se indicó 2026-12-21 a las 09:00; verificar la fecha aplicable y el pedi",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "98",
+   "turno": 2,
+   "que_pidio": "Para lo del envío",
+   "que_sabia": "Cliente recurrente pregunta por el envío; ayer el vendedor dijo «Mañana te lo despacho». No hay pedido vinculado ni estado de despacho disponible; verificar si se despachó y actualizar al cliente.",
+   "herramientas": [
+    "consultar_compromisos:error",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente pregunta por el envío; ayer el vendedor dijo «Mañana te lo despacho». No hay pedido vinculado ni estado de despacho disponible; verificar si se despachó y actualizar al cliente.",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "99",
+   "turno": 2,
+   "que_pidio": "Para lo del envío",
+   "que_sabia": "Cliente recurrente pregunta por el envío. Despacho coordinado para 2026-12-21, sigue pendiente y no hay estado de despacho disponible. No hay pedido vinculado a la conversación; verificar pedido y envío en el sistema.",
+   "herramientas": [
+    "consultar_compromisos:ok",
+    "consultar_pedido:sin_vinculo",
+    "consultar_estado_despacho:estado_no_disponible",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente pregunta por el envío. Despacho coordinado para 2026-12-21, sigue pendiente y no hay estado de despacho disponible. No hay pedido vinculado a la conversación; verificar pedido y env",
+   "conocimiento_que_falta": []
+  },
+  {
+   "conversacion": "99",
+   "turno": 3,
+   "que_pidio": "Ya pagué también",
+   "que_sabia": "Cliente recurrente indica que ya pagó; hay foto de comprobante, pero el pago no está verificado. Despacho coordinado para 2026-12-21 sigue pendiente, sin confirmación de realización. No hay pedido o factura vinculados; verificar pago y envío en el sistema.",
+   "herramientas": [
+    "verificar_estado_pago:ok",
+    "consultar_compromisos:ok",
+    "preparar_derivacion:ok"
+   ],
+   "decision": "DERIVAR",
+   "motivo": "Cliente recurrente indica que ya pagó; hay foto de comprobante, pero el pago no está verificado. Despacho coordinado para 2026-12-21 sigue pendiente, sin confirmación de realización. No hay pedido o f",
+   "conocimiento_que_falta": []
+  }
+ ]
+}

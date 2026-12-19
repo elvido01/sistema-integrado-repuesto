@@ -1,0 +1,287 @@
+{
+ "generado": "2026-12-19T23:11:52.563Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "tarifa_usd_por_millon": {
+  "modelo": "gpt-6-luna",
+  "entrada": 0.1,
+  "entrada_cache": 0.01,
+  "escritura_cache": 0.125,
+  "salida": 0.5,
+  "fuente": "https://developers.openai.com/docs/models/gpt-6-luna",
+  "verificada": "2026-12-19"
+ },
+ "computado_desde": "usage devuelto por el proveedor; la factura de OpenAI puede diferir",
+ "presupuesto": {
+  "etapa": "2.9.2.3-C",
+  "limite_usd": 2,
+  "gastado_usd": 0.27809284,
+  "gastado_oficial_usd": 0.2343814,
+  "llamadas": 888,
+  "actualizado_en": "2026-12-19T23:09:58.086074+00:00"
+ },
+ "por_examen_y_estado": [
+  {
+   "codigo": "EX-0001",
+   "tipo": "verificacion",
+   "fase": "verificacion",
+   "estado": "cobrada",
+   "n": 1,
+   "conservador": 0.00001388,
+   "oficial": 0.0000125,
+   "entrada": 55,
+   "cache": 0,
+   "salida": 14,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 1,
+   "con_id_de_solicitud": 1,
+   "desde": "2026-12-19T22:17:35.914953+00:00",
+   "hasta": "2026-12-19T22:17:37.221234+00:00"
+  },
+  {
+   "codigo": "EX-0002",
+   "tipo": "piloto",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.00671905,
+   "oficial": 0.0056438,
+   "entrada": 43008,
+   "cache": 0,
+   "salida": 2686,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-19T22:17:37.514354+00:00",
+   "hasta": "2026-12-19T22:18:08.314342+00:00"
+  },
+  {
+   "codigo": "EX-0002",
+   "tipo": "piloto",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 18,
+   "conservador": 0.00556716,
+   "oficial": 0.0047125,
+   "entrada": 34185,
+   "cache": 0,
+   "salida": 2588,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 18,
+   "con_id_de_solicitud": 18,
+   "desde": "2026-12-19T22:17:39.049035+00:00",
+   "hasta": "2026-12-19T22:18:09.68731+00:00"
+  },
+  {
+   "codigo": "EX-0003",
+   "tipo": "examen100",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 360,
+   "conservador": 0.13359671,
+   "oficial": 0.1121054,
+   "entrada": 859614,
+   "cache": 0,
+   "salida": 52288,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 360,
+   "con_id_de_solicitud": 360,
+   "desde": "2026-12-19T22:18:10.001153+00:00",
+   "hasta": "2026-12-19T22:28:22.75128+00:00"
+  },
+  {
+   "codigo": "EX-0003",
+   "tipo": "examen100",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 372,
+   "conservador": 0.0896275,
+   "oficial": 0.0756721,
+   "entrada": 558176,
+   "cache": 0,
+   "salida": 39709,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 372,
+   "con_id_de_solicitud": 372,
+   "desde": "2026-12-19T22:18:11.325192+00:00",
+   "hasta": "2026-12-19T22:28:23.700816+00:00"
+  },
+  {
+   "codigo": "EX-0004",
+   "tipo": "envio830",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 21,
+   "conservador": 0.01053393,
+   "oficial": 0.0091009,
+   "entrada": 57319,
+   "cache": 0,
+   "salida": 6738,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 21,
+   "con_id_de_solicitud": 21,
+   "desde": "2026-12-19T22:28:24.072449+00:00",
+   "hasta": "2026-12-19T22:29:19.936497+00:00"
+  },
+  {
+   "codigo": "EX-0004",
+   "tipo": "envio830",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 22,
+   "conservador": 0.0092183,
+   "oficial": 0.0078362,
+   "entrada": 55282,
+   "cache": 0,
+   "salida": 4616,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 22,
+   "con_id_de_solicitud": 22,
+   "desde": "2026-12-19T22:28:25.474876+00:00",
+   "hasta": "2026-12-19T22:29:22.378436+00:00"
+  },
+  {
+   "codigo": "EX-0005",
+   "tipo": "morla",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 13,
+   "conservador": 0.00442441,
+   "oficial": 0.0036968,
+   "entrada": 29103,
+   "cache": 0,
+   "salida": 1573,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 13,
+   "con_id_de_solicitud": 13,
+   "desde": "2026-12-19T22:29:22.651566+00:00",
+   "hasta": "2026-12-19T23:08:18.393538+00:00"
+  },
+  {
+   "codigo": "EX-0005",
+   "tipo": "morla",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 13,
+   "conservador": 0.00297967,
+   "oficial": 0.0025356,
+   "entrada": 17761,
+   "cache": 0,
+   "salida": 1519,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 13,
+   "con_id_de_solicitud": 13,
+   "desde": "2026-12-19T22:29:24.086674+00:00",
+   "hasta": "2026-12-19T23:08:20.039177+00:00"
+  },
+  {
+   "codigo": "EX-0006",
+   "tipo": "memoria",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 24,
+   "conservador": 0.00893018,
+   "oficial": 0.0075555,
+   "entrada": 54985,
+   "cache": 0,
+   "salida": 4114,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 24,
+   "con_id_de_solicitud": 24,
+   "desde": "2026-12-19T23:08:20.521848+00:00",
+   "hasta": "2026-12-19T23:09:56.612581+00:00"
+  },
+  {
+   "codigo": "EX-0006",
+   "tipo": "memoria",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 27,
+   "conservador": 0.00648205,
+   "oficial": 0.0055101,
+   "entrada": 38876,
+   "cache": 0,
+   "salida": 3245,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 27,
+   "con_id_de_solicitud": 27,
+   "desde": "2026-12-19T23:08:22.692771+00:00",
+   "hasta": "2026-12-19T23:09:58.08704+00:00"
+  }
+ ],
+ "gastado_total_conservador_usd": 0.278093,
+ "gastado_total_oficial_usd": 0.234381,
+ "solo_examen_y_piloto_usd": 0.198134,
+ "promedio_conversacion_usd": 0.002103,
+ "promedio_turno_usd": 0.0005043,
+ "proyeccion_30_dias": [
+  {
+   "conversaciones_dia": 50,
+   "conversaciones_mes": 1500,
+   "openai_usd": 3.15,
+   "supabase_usd": 0,
+   "otros_usd": 0,
+   "total_usd": 3.15,
+   "costo_turno_usd": 0.0005043
+  },
+  {
+   "conversaciones_dia": 100,
+   "conversaciones_mes": 3000,
+   "openai_usd": 6.31,
+   "supabase_usd": 0,
+   "otros_usd": 0,
+   "total_usd": 6.31,
+   "costo_turno_usd": 0.0005043
+  },
+  {
+   "conversaciones_dia": 300,
+   "conversaciones_mes": 9000,
+   "openai_usd": 18.92,
+   "supabase_usd": 0,
+   "otros_usd": 0,
+   "total_usd": 18.92,
+   "costo_turno_usd": 0.0005043
+  },
+  {
+   "conversaciones_dia": 500,
+   "conversaciones_mes": 15000,
+   "openai_usd": 31.54,
+   "supabase_usd": 0,
+   "otros_usd": 0,
+   "total_usd": 31.54,
+   "costo_turno_usd": 0.0005043
+  },
+  {
+   "conversaciones_dia": 1000,
+   "conversaciones_mes": 30000,
+   "openai_usd": 63.08,
+   "supabase_usd": 0,
+   "otros_usd": 0,
+   "total_usd": 63.08,
+   "costo_turno_usd": 0.0005043
+  }
+ ],
+ "supuestos": "una invocación por mensaje; sin contar WhatsApp/Meta ni el plan base de Supabase"
+}

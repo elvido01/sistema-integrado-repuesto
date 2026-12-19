@@ -15,7 +15,7 @@ insert into usuario_tenant_activo values ('${ADMIN_A}','${A}'), ('${ADMIN_B}','$
 alter table config_empresa add column direccion1 text, add column crm_agente_info text;
 create table marcas(tenant_id uuid, nombre text); create table modelos(tenant_id uuid, nombre text);
 create table presentaciones(producto_id uuid, tipo text, cantidad numeric, precio1 numeric, afecta_ft boolean);
-create table producto_suplidor_equivalencias(producto_id uuid, tenant_id uuid, suplidor_id uuid, disponible boolean, existencia_suplidor numeric, actualizado_at timestamptz);
+create table producto_suplidor_equivalencias(producto_id uuid, tenant_id uuid, suplidor_local_id uuid, disponible boolean, existencia_suplidor numeric, actualizado_at timestamptz);
 create table suplidores_locales(id uuid, tenant_id uuid, activo boolean);
 insert into productos(tenant_id, descripcion, codigo) values ('${A}','PISTON STD PLATINA 100','Y-6221'), ('${B}','PRODUCTO DE OTRA EMPRESA','AJENO-1');
 insert into marcas values ('${A}','BAJAJ'); insert into modelos values ('${A}','PLATINA 100');

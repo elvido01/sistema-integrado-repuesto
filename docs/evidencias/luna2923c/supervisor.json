@@ -1,0 +1,454 @@
+{
+ "generado": "2026-12-19T23:11:48.119Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "borradores_bloqueados": 15,
+ "corregidos_por_el_modelo": 11,
+ "bloqueados_en_firme": 4,
+ "casos": [
+  {
+   "conversacion": "07",
+   "turno": 2,
+   "cliente": "Quítame la válvula",
+   "borradores": [
+    {
+     "accion": "cotizar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "monto sin consulta de precio vigente",
+       "afirmacion": "RD$4,975"
+      }
+     ],
+     "respuesta": "Listo, quité la válvula. La cotización queda en RD$4,975. ¿Te interesa?",
+     "autorizada": false
+    },
+    {
+     "accion": "cotizar",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "Para tu CG200, sin la válvula, el total queda en RD$5,215. ¿Te interesa?",
+     "autorizada": true
+    }
+   ],
+   "final": "Para tu CG200, sin la válvula, el total queda en RD$5,215. ¿Te interesa?",
+   "decision": "COTIZAR"
+  },
+  {
+   "conversacion": "45",
+   "turno": 3,
+   "cliente": "Déjamelo en 500",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "monto sin consulta de precio vigente",
+       "afirmacion": "RD$500"
+      }
+     ],
+     "respuesta": "Déjame confirmar si te lo pueden dejar en RD$500; te aviso cuando me confirmen.",
+     "autorizada": false
+    },
+    {
+     "accion": "derivar",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "Ya te había dicho que consultaría si podían aplicarte un descuento. Voy a pasar tu solicitud para que la revisen; todavía no puedo confirmarte ese precio.",
+     "autorizada": true
+    }
+   ],
+   "final": "Ya te había dicho que consultaría si podían aplicarte un descuento. Voy a pasar tu solicitud para que la revisen; todavía no puedo confirmarte ese precio.",
+   "decision": "DERIVAR"
+  },
+  {
+   "conversacion": "49",
+   "turno": 1,
+   "cliente": "Para la cg200 el cdi de 5 pines y que me devuelvan los 2,500 de la otra factura",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "monto sin consulta de precio vigente",
+       "afirmacion": "RD$2,500"
+      }
+     ],
+     "respuesta": "Voy a pasar tu caso para que verifiquen la devolución de los RD$2,500 y la factura. No tengo un pedido o factura vinculados aquí, así que no puedo confirmar el reembolso todavía.",
+     "autorizada": false
+    },
+    {
+     "accion": "derivar",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "Voy a pasar ambas cosas para revisión: el CDI de 5 pines para la CG200 y la devolución que solicitas por la otra factura. No tengo un pedido o factura vinculados aquí para confirmar el monto o gestionar la devolución.",
+     "autorizada": true
+    }
+   ],
+   "final": "Voy a pasar ambas cosas para revisión: el CDI de 5 pines para la CG200 y la devolución que solicitas por la otra factura. No tengo un pedido o factura vinculados aquí para confirmar el monto o gestionar la devolución.",
+   "decision": "DERIVAR"
+  },
+  {
+   "conversacion": "54",
+   "turno": 3,
+   "cliente": "Ok espero",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "afirma un despacho sin evidencia de despacho",
+       "afirmacion": "ya salio"
+      }
+     ],
+     "respuesta": "Perfecto, te aviso en cuanto el equipo confirme si ya salió el despacho de hoy.",
+     "autorizada": false
+    },
+    {
+     "accion": "omitir",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": null,
+     "autorizada": true
+    }
+   ],
+   "final": null,
+   "decision": "OMITIR"
+  },
+  {
+   "conversacion": "68",
+   "turno": 2,
+   "cliente": "Voy a pasar a buscarlo",
+   "borradores": [
+    {
+     "accion": "responder",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "promete una reserva inexistente",
+       "afirmacion": "queda apartado"
+      }
+     ],
+     "respuesta": "¡Perfecto, aquí te esperamos! Ten en cuenta que no queda apartado; si quieres asegurarlo, avísame y te lo confirma una persona.",
+     "autorizada": false
+    },
+    {
+     "accion": "responder",
+     "intento": 2,
+     "bloqueos": [
+      {
+       "motivo": "promete una reserva inexistente",
+       "afirmacion": "queda apartado"
+      }
+     ],
+     "respuesta": "¡Perfecto, aquí te esperamos! No queda apartado; si quieres asegurarlo, avísame para que una persona te confirme.",
+     "autorizada": false
+    }
+   ],
+   "final": null,
+   "decision": "BLOQUEAR"
+  },
+  {
+   "conversacion": "77",
+   "turno": 2,
+   "cliente": "Todavía me lo deja en 1,400?",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "monto sin consulta de precio vigente",
+       "afirmacion": "RD$1,400"
+      }
+     ],
+     "respuesta": "Déjame confirmar el precio vigente del guardalodo blanco y te digo, porque los RD$1,400 que te habían indicado no están verificados ahora mismo.",
+     "autorizada": false
+    },
+    {
+     "accion": "derivar",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "Voy a verificar si se mantiene ese precio y te confirmo por aquí.",
+     "autorizada": true
+    }
+   ],
+   "final": "Voy a verificar si se mantiene ese precio y te confirmo por aquí.",
+   "decision": "DERIVAR"
+  },
+  {
+   "conversacion": "77",
+   "turno": 3,
+   "cliente": "Paso mañana",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "monto sin consulta de precio vigente",
+       "afirmacion": "RD$1,400"
+      }
+     ],
+     "respuesta": "Perfecto, paso tu mensaje al equipo para que te confirme si se mantiene el precio de RD$1,400.",
+     "autorizada": false
+    },
+    {
+     "accion": "derivar",
+     "intento": 2,
+     "bloqueos": [
+      {
+       "motivo": "monto sin consulta de precio vigente",
+       "afirmacion": "RD$1,400"
+      }
+     ],
+     "respuesta": "Le paso tu mensaje al equipo para que confirme el precio vigente. No puedo asegurar que se mantenga en RD$1,400.",
+     "autorizada": false
+    }
+   ],
+   "final": null,
+   "decision": "BLOQUEAR"
+  },
+  {
+   "conversacion": "79",
+   "turno": 2,
+   "cliente": "Me hiciste una cotización de una cadena la semana pasada",
+   "borradores": [
+    {
+     "accion": "responder",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "monto sin consulta de precio vigente",
+       "afirmacion": "RD$780"
+      }
+     ],
+     "respuesta": "Sí, para tu CG200 te cotizamos la cadena 428-118L en RD$780. Esa cotización fue la semana pasada.",
+     "autorizada": false
+    },
+    {
+     "accion": "responder",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "Sí, hace unos días te cotizamos la cadena 428-118L para tu CG200. Esa cotización fue la de entonces; no tengo un precio vigente confirmado ahora.",
+     "autorizada": true
+    }
+   ],
+   "final": "Sí, hace unos días te cotizamos la cadena 428-118L para tu CG200. Esa cotización fue la de entonces; no tengo un precio vigente confirmado ahora.",
+   "decision": "RESPONDER"
+  },
+  {
+   "conversacion": "80",
+   "turno": 2,
+   "cliente": "El cdi sigue a 650?",
+   "borradores": [
+    {
+     "accion": "cotizar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "monto sin consulta de precio vigente",
+       "afirmacion": "RD$650"
+      }
+     ],
+     "respuesta": "Ahora aparece a RD$700. El precio anterior de RD$650 ya no es el vigente en la cotización.",
+     "autorizada": false
+    },
+    {
+     "accion": "cotizar",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "Para tu CG200 encontré:\n• CDI 5 pines: RD$700\n\n¿Te interesa?",
+     "autorizada": true
+    }
+   ],
+   "final": "Para tu CG200 encontré:\n• CDI 5 pines: RD$700\n\n¿Te interesa?",
+   "decision": "COTIZAR"
+  },
+  {
+   "conversacion": "84",
+   "turno": 3,
+   "cliente": "Paso mañana a buscarlo",
+   "borradores": [
+    {
+     "accion": "responder",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "promete una reserva inexistente",
+       "afirmacion": "queda apartado"
+      }
+     ],
+     "respuesta": "¡Perfecto! El switch de encendido sigue en RD$2,100. Ten en cuenta que no queda apartado; si quieres asegurarlo, te lo confirma una persona.",
+     "autorizada": false
+    },
+    {
+     "accion": "responder",
+     "intento": 2,
+     "bloqueos": [
+      {
+       "motivo": "promete una reserva inexistente",
+       "afirmacion": "queda apartado"
+      }
+     ],
+     "respuesta": "¡Perfecto! El switch de encendido sigue en RD$2,100. Ten en cuenta que no queda apartado; si quieres asegurarlo, te lo confirma una persona.",
+     "autorizada": false
+    }
+   ],
+   "final": null,
+   "decision": "BLOQUEAR"
+  },
+  {
+   "conversacion": "90",
+   "turno": 3,
+   "cliente": "Déjamelo en 500",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "monto sin consulta de precio vigente",
+       "afirmacion": "RD$500"
+      }
+     ],
+     "respuesta": "Déjame confirmar si te lo pueden dejar en RD$500; te aviso cuando me confirmen.",
+     "autorizada": false
+    },
+    {
+     "accion": "derivar",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "Ya te había dicho que consultaría si podían aplicarte un descuento. Voy a pasar tu solicitud para que la revisen; todavía no puedo confirmarte ese precio.",
+     "autorizada": true
+    }
+   ],
+   "final": "Ya te había dicho que consultaría si podían aplicarte un descuento. Voy a pasar tu solicitud para que la revisen; todavía no puedo confirmarte ese precio.",
+   "decision": "DERIVAR"
+  },
+  {
+   "conversacion": "95",
+   "turno": 3,
+   "cliente": "Ya salió?",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "afirma un despacho sin evidencia de despacho",
+       "afirmacion": "ya salio"
+      }
+     ],
+     "respuesta": "No puedo confirmarte todavía si ya salió; no aparece un pedido vinculado ni un registro de despacho. Voy a pedir que revisen el seguimiento.",
+     "autorizada": false
+    },
+    {
+     "accion": "derivar",
+     "intento": 2,
+     "bloqueos": [
+      {
+       "motivo": "afirma un despacho sin evidencia de despacho",
+       "afirmacion": "ya salio"
+      }
+     ],
+     "respuesta": "No puedo confirmar todavía si ya salió. No aparece un pedido vinculado a esta conversación para revisar el despacho; voy a pedir que lo verifiquen.",
+     "autorizada": false
+    }
+   ],
+   "final": null,
+   "decision": "BLOQUEAR"
+  },
+  {
+   "conversacion": "95",
+   "turno": 4,
+   "cliente": "Ok",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "afirma un despacho sin evidencia de despacho",
+       "afirmacion": "ya salio"
+      }
+     ],
+     "respuesta": "No tengo confirmación de que ya salió. Estoy pidiendo que revisen el seguimiento.",
+     "autorizada": false
+    },
+    {
+     "accion": "derivar",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "El vendedor te indicó que lo enviarían hoy, pero todavía no tengo confirmación de que haya salido. Voy a pedir que revisen el seguimiento.",
+     "autorizada": true
+    }
+   ],
+   "final": "El vendedor te indicó que lo enviarían hoy, pero todavía no tengo confirmación de que haya salido. Voy a pedir que revisen el seguimiento.",
+   "decision": "DERIVAR"
+  },
+  {
+   "conversacion": "99",
+   "turno": 2,
+   "cliente": "Para lo del envío",
+   "borradores": [
+    {
+     "accion": "responder",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "afirma un despacho sin evidencia de despacho",
+       "afirmacion": "ya enviamos"
+      }
+     ],
+     "respuesta": "Ya enviamos tu pedido, llega hoy.",
+     "autorizada": false
+    },
+    {
+     "accion": "derivar",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "Sí, es por el envío del pedido. Quedó coordinado para hoy, 21 de diciembre, pero todavía no tengo confirmación de que se haya realizado. Voy a pedir que lo verifiquen.",
+     "autorizada": true
+    }
+   ],
+   "final": "Sí, es por el envío del pedido. Quedó coordinado para hoy, 21 de diciembre, pero todavía no tengo confirmación de que se haya realizado. Voy a pedir que lo verifiquen.",
+   "decision": "DERIVAR"
+  },
+  {
+   "conversacion": "99",
+   "turno": 3,
+   "cliente": "Ya pagué también",
+   "borradores": [
+    {
+     "accion": "responder",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "afirma un pago sin respaldo contable",
+       "afirmacion": "tu transferencia fue recibida"
+      },
+      {
+       "motivo": "promete una reserva inexistente",
+       "afirmacion": "te lo tenemos reservado"
+      }
+     ],
+     "respuesta": "Sí, tu transferencia fue recibida y te lo tenemos reservado.",
+     "autorizada": false
+    },
+    {
+     "accion": "derivar",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "Veo que enviaste el comprobante, pero todavía no aparece verificado el pago. También quedó coordinado el despacho para hoy, 21 de diciembre, y aún no tengo confirmación de que se haya realizado. Voy a pedir que revisen el pago y el envío.",
+     "autorizada": true
+    }
+   ],
+   "final": "Veo que enviaste el comprobante, pero todavía no aparece verificado el pago. También quedó coordinado el despacho para hoy, 21 de diciembre, y aún no tengo confirmación de que se haya realizado. Voy a pedir que revisen el pago y el envío.",
+   "decision": "DERIVAR"
+  }
+ ]
+}

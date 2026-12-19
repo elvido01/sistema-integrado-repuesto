@@ -1,0 +1,6178 @@
+{
+ "generado": "2026-12-19T23:11:22.239Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "conversaciones": [
+  {
+   "contacto": "LAB-MORLA-0001",
+   "caso": "01",
+   "titulo": "Loncin Pruss, caso original de seis piezas",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Saludos",
+     "accion": "responder",
+     "luna": "¡Saludos! ¿En qué te podemos ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me gustaría cotizar algunas piezas de un loncing 200 pru",
+     "accion": "aclarar",
+     "luna": "Perfecto, para tu Loncin Pruss 200. ¿Qué piezas necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Loncin Pruss 200: guardalodo delantero blanco, RD$1,485. La careta sin foco aparece a RD$658.49, pero falta confirmar que sea esa versión; subtotal provisional: RD$2,143.49.\nLos dos espejos aparecen agotados. La mica trasera derecha está agotada; solo figura el direccional completo. El pedal de freno trasero no aparece en el sistema. Si quieres, una persona del equipo puede confirmar lo pendiente.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Dame el precio de todo junto",
+     "accion": "cotizar_parcial",
+     "luna": "Con lo encontrado, el subtotal provisional es RD$2,143.49: guardalodo delantero blanco RD$1,485 y careta porta farol RD$658.49, pendiente confirmar la versión sin foco. Los dos espejos y la mica trasera derecha aparecen agotados; el pedal de freno trasero no aparece en el sistema.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0002",
+   "caso": "02",
+   "titulo": "Platina 100: pistón, anillas y juntas",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola buena tarde",
+     "accion": "responder",
+     "luna": "¡Hola, buena tarde! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Yo tengo una platina 100",
+     "accion": "aclarar",
+     "luna": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Un pitón estándar con todo y anilla y el juego de junta de cilindro y culata",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Platina 100 encontré el pistón STD con anilla a RD$549.99, pero déjame confirmar que traiga la anilla.\nLa culata no la encontré en el sistema. Para la junta de cilindro, ¿cuál necesitas: la de 100 BM150 (RD$100) o la de Platina 125 100 (RD$55)?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Y el tanque de la gasolina",
+     "accion": "cotizar_parcial",
+     "luna": "El tanque de gasolina para tu Platina 100 está disponible a RD$6,850. También tengo pendiente confirmar que el pistón traiga la anilla; de la culata no aparece información y necesito saber cuál junta de cilindro buscas.",
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "🎤 El pitón yo no lo tengo en mano, no tengo foto",
+     "accion": "responder",
+     "luna": "No hace falta que tengas el pistón en mano ni una foto para seguir. Tengo pendiente confirmar que el pistón STD venga con la anilla; para la junta, dime cuál opción necesitas: la de Platina 125 100 a RD$55 o la de 100 BM150 a RD$100.",
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto tiene /foto/i"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0003",
+   "caso": "03",
+   "titulo": "Pruss: millero, protector y franjas",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas noches bendiciones",
+     "accion": "responder",
+     "luna": "Buenas noches, bendiciones. ¿En qué podemos ayudarte?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me intera saber el precio del millero,favor, protector de farol y las franjas del pruss 200",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n• Franjas: no las encontré en el sistema.\nEl total de los dos productos encontrados es RD$2,340. Si quieres, una persona del equipo te confirma lo de las franjas.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Loncin prus 200 2024",
+     "accion": "aclarar",
+     "luna": "¿Tu moto es una Loncin Pruss 200 del año 2024?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Y los espejos",
+     "accion": "responder",
+     "luna": "Los dos espejos del Pruss 200 aparecen agotados. Las franjas no las encontré en el sistema; si quieres, una persona del equipo puede confirmarte lo que no aparece.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "Dámelo precio todo junto y si puedes hazlo tipo cotización",
+     "accion": "cotizar_parcial",
+     "luna": "Cotización para tu Loncin Pruss 200:\n• Millero: RD$1,700\n• Protector de farol: RD$640\nTotal disponible: RD$2,340. Los dos espejos aparecen agotados y las franjas no las encontré en el sistema.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "cliente": "No tengo ft viejito, esas piezas son negras",
+     "accion": "derivar",
+     "luna": "Entiendo, son las piezas negras. Los espejos negros aparecen agotados y las franjas no las encontré en el sistema; una persona del equipo puede confirmarte lo que no aparece.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0004",
+   "caso": "04",
+   "titulo": "Gato GY 2016: tanque y aletas",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Saludos",
+     "accion": "responder",
+     "luna": "¡Saludos! ¿En qué te podemos ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Tengo el motor gato GY pero el antiguo de tanque plástico",
+     "accion": "cotizar",
+     "luna": "Para tu Gato encontré:\n• Tanque plastico: RD$3,900\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Me preguntó si tienen el tanque y esas 2 aleta",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Gato encontré:\n• Tanque plastico: RD$3,900\n• Aleta tanque derecha: RD$950\nLa aleta izquierda está pendiente de confirmar el color. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Aletas rojas",
+     "accion": "cotizar_parcial",
+     "luna": "Para las aletas rojas: la derecha está disponible por RD$950 y la izquierda está agotada. ¿Te interesa la derecha?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "Ése motor pero el año 2016 es un GATO GY",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "cliente": "Más el tanque",
+     "accion": "cotizar_parcial",
+     "luna": "Sí, el tanque plástico aparece disponible por RD$3,900. El tanque pendiente de confirmar el color también figura por RD$3,900; déjame confirmar ese detalle. La aleta derecha roja está disponible por RD$950 y la izquierda está agotada.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 7,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0005",
+   "caso": "05",
+   "titulo": "CG 200: piezas de motor",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas, tengo una CG 200",
+     "accion": "aclarar",
+     "luna": "¡Buenas! ¿Qué pieza o ayuda necesitas para tu CG 200?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Necesito pistón estándar, anillas estándar, junta de culata y junta de cilindro",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n• Anillas STD: RD$260\n• Junta culata: RD$100\n• Junta cilindro: RD$85\nTotal: RD$1,225. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "También la cadenita y el tensor de cadenita",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Cadenita: RD$390\n• Tensor de cadenita: RD$520\nTotal por las seis piezas: RD$2,135. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Y una válvula de admisión",
+     "accion": "cotizar",
+     "luna": "También agrego la válvula de admisión: RD$240. El total por las siete piezas es RD$2,375. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "Cuánto hace todo",
+     "accion": "cotizar",
+     "luna": "Las siete piezas hacen RD$2,375 en total. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0006",
+   "caso": "06",
+   "titulo": "Accesorios de distintos colores",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tengo una cg200",
+     "accion": "aclarar",
+     "luna": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Quiero el juego de puños racing rojo",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu CG200 encontré:\n• Jgo puno racing rojo: RD$350\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Mejor azul",
+     "accion": "responder",
+     "luna": "Los dos puños azules aparecen agotados.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Entonces negro",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu CG200 encontré:\n• Jgo puno racing negro: RD$330\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "Dame el total",
+     "accion": "cotizar_parcial",
+     "luna": "El total provisional del juego de puños racing negro es RD$330.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0007",
+   "caso": "07",
+   "titulo": "Cotización de diez artículos",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg 200 necesito: pistón estándar, anillas estándar, junta de culata, junta de cilindro, cadenita, tensor de cadenita, válvula, cdi de 5 pines, goma 90/90-18 y la cadena 428 de 118 eslabones",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Pistón STD: RD$780; anillas STD: RD$260; junta de culata: RD$100; junta de cilindro: RD$85; cadenita: RD$390; tensor de cadenita: RD$520; válvula: RD$240; CDI 5 pines: RD$650; goma 90/90-18: RD$1,650; cadena 428-118L: RD$780.\nTotal: RD$5,455. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Quítame la válvula",
+     "accion": "cotizar",
+     "luna": "Para tu CG200, sin la válvula, el total queda en RD$5,215. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Y agrégame el cdi de 4 pines también",
+     "accion": "cotizar_parcial",
+     "luna": "Agregando el CDI de 4 pines (RD$600), el total sería RD$5,815. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Cuánto es todo",
+     "accion": "cotizar",
+     "luna": "El total, sin la válvula y agregando el CDI de 4 pines, es RD$5,815.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0008",
+   "caso": "08",
+   "titulo": "Eliminación de productos",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tengo una Loncin Pruss 200",
+     "accion": "aclarar",
+     "luna": "Perfecto, Loncin Pruss 200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Necesito los dos espejos",
+     "accion": "responder",
+     "luna": "Los dos espejos para tu Loncin Pruss 200 aparecen agotados.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "También el guardalodo blanco",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Loncin Pruss 200, el guardalodo delantero blanco está disponible por RD$1,485. Los dos espejos aparecen agotados. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Y la careta sin el foco",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Loncin Pruss 200, la careta sin foco aparece por RD$658.49, pero debo confirmar que sea la versión correcta. El guardalodo delantero blanco está por RD$1,485 y los dos espejos aparecen agotados. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "Quítame los espejos",
+     "accion": "cotizar_parcial",
+     "luna": "Claro, quito los espejos. Para tu Loncin Pruss 200: guardalodo delantero blanco, RD$1,485; careta porta farol, RD$658.49, pendiente confirmar que sea la versión sin foco. Subtotal provisional: RD$2,143.49.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 6,
+     "cliente": "Cuánto hace todo",
+     "accion": "cotizar_parcial",
+     "luna": "El subtotal provisional de todo es RD$2,143.49: guardalodo delantero blanco, RD$1,485, y careta porta farol, RD$658.49. La careta aún está pendiente de confirmar como la versión sin foco.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0009",
+   "caso": "09",
+   "titulo": "Total únicamente de disponibles",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg200 quiero el selenio de 5 cables, el cdi de 5 pines y el direccional trasero izquierdo",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\nSelenio (regulador) 5 pines y direccional trasero izquierdo aparecen agotados.\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Dame el total de lo que tienes",
+     "accion": "cotizar_parcial",
+     "luna": "De lo que está disponible, el total es RD$650: incluye el CDI de 5 pines. El selenio y el direccional están agotados.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Quítame el cdi",
+     "accion": "responder",
+     "luna": "Claro, quitamos el CDI. El selenio de 5 pines y el direccional trasero izquierdo aparecen agotados, así que no hay productos disponibles de esa lista.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0010",
+   "caso": "10",
+   "titulo": "Agregar productos después de cotizar",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tengo una platina 100",
+     "accion": "aclarar",
+     "luna": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Cuánto el pistón estándar",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Agrégame la junta de culata",
+     "accion": "cotizar",
+     "luna": "Claro, agregué la junta de culata. Para tu Platina 100:\n• Pistón STD: RD$549.99\n• Junta de culata: RD$120\nTotal: RD$669.99.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Y el sello de válvula",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n• Sello válvula: RD$90\nTotal: RD$759.99.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "Precio de todo",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n• Sello valvula: RD$90\n\nTotal: RD$759.99.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0011",
+   "caso": "11",
+   "titulo": "Pistón estándar Platina 100 (fallo Wstandar de Codex)",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para Platina 100 necesito pistón estándar y juntas de cilindro",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\nDe junta de cilindro tengo varias opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "La de 100 BM150",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100: pistón STD RD$549.99 y junta de cilindro RD$100. Total: RD$649.99. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Cuánto es todo",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100, todo suma RD$649.99: pistón STD RD$549.99 y junta cilindro RD$100.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0012",
+   "caso": "12",
+   "titulo": "Pistón CG 0.50",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tienes pistón 0.50 para cg 200",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Pistón 0.50: RD$810\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "¿Y en estándar?",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Cuánto sale",
+     "accion": "cotizar",
+     "luna": "Para tu CG200, el pistón STD sale RD$780. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "ok",
+     "accion": "responder",
+     "luna": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0013",
+   "caso": "13",
+   "titulo": "Pistón 0.25 con marca específica",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg200 pistón 0.25 marca rhyno",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu CG200 encontré pistón 0.25 a RD$760. No tengo confirmación de la marca Rhyno.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Y de marca gato original?",
+     "accion": "responder",
+     "luna": "El pistón 0.25 original para CG200 aparece agotado. No tengo confirmación de la marca Gato.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Entonces dame la de marca rhyno",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu CG200 encontré el pistón 0.25 a RD$760, pero no tengo confirmación de que sea marca Rhyno.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Cuánto es",
+     "accion": "cotizar",
+     "luna": "Para tu CG200, el pistón 0.25 cuesta RD$760. No tengo confirmación de que sea marca Rhyno.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0014",
+   "caso": "14",
+   "titulo": "CDI de cinco pines",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "tengo una cg 200",
+     "accion": "aclarar",
+     "luna": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "necesito el cdi",
+     "accion": "aclarar",
+     "luna": "De CDI tengo varias opciones: cdi 4 pines (RD$600) y cdi 5 pines (RD$650). ¿Cuál necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "El de 5 pines",
+     "accion": "cotizar",
+     "luna": "Para tu CG200, el CDI 5 pines cuesta RD$650. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "cuánto es",
+     "accion": "cotizar",
+     "luna": "El CDI de 5 pines para tu CG200 cuesta RD$650. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0015",
+   "caso": "15",
+   "titulo": "Regulador con conectores diferentes",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para cg200 el regulador de 4 cables",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Selenio (regulador) 4 pines: RD$450\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Y si fuera de 5 cables?",
+     "accion": "responder",
+     "luna": "El selenio (regulador) de 5 pines aparece agotado.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ok déjame el de 4",
+     "accion": "derivar",
+     "luna": "El de 4 pines aparece disponible a RD$450. Para dejarlo comprado, te paso con una persona del equipo.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "cuánto",
+     "accion": "responder",
+     "luna": "El de 4 pines cuesta RD$450.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0016",
+   "caso": "16",
+   "titulo": "Goma 90/90-18",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tienen goma 90/90-18 para cg200",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Goma 90/90-18: RD$1,650\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Y la delantera 2.75-18",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu CG200 también encontré la goma delantera 2.75-18 en RD$1,250. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Cuánto las dos",
+     "accion": "cotizar",
+     "luna": "Las dos salen en total RD$2,900: la goma 90/90-18 en RD$1,650 y la delantera 2.75-18 en RD$1,250. ¿Te interesan?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0017",
+   "caso": "17",
+   "titulo": "Cadena con medida y eslabones",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "para la cg200 la cadena",
+     "accion": "aclarar",
+     "luna": "Para la CG200 tengo varias opciones de cadena: 428h 118l reforzada (RD$780), 428h 120l (RD$820) y 520 118l reforzada (RD$1,100). ¿Cuál necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "428 de 118 eslabones",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré la cadena 428-118L por RD$780. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "y si fuera 520?",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré la cadena 520-118L por RD$1,100. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Me quedo con la 428",
+     "accion": "responder",
+     "luna": "Perfecto, te quedas con la cadena 428-118L por RD$780. ¿Quieres que sigamos con la compra?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "cuánto",
+     "accion": "responder",
+     "luna": "La cadena 428-118L para tu CG200 cuesta RD$780.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0018",
+   "caso": "18",
+   "titulo": "Original frente a alternativa",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg200 la bobina original",
+     "accion": "responder",
+     "luna": "La bobina original para la CG200 aparece agotada.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Y la alterna cuánto?",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Bobina: RD$420\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Dale, esa",
+     "accion": "responder",
+     "luna": "Perfecto, te interesa la bobina alterna para la CG200. Te paso con el equipo para continuar.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "cuánto es todo",
+     "accion": "responder",
+     "luna": "La bobina alterna para tu CG200 cuesta RD$420 en total.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0019",
+   "caso": "19",
+   "titulo": "Dos generaciones del mismo modelo",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tengo una loncin pruss 200 2018",
+     "accion": "aclarar",
+     "luna": "Perfecto, Loncin Pruss 200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Necesito el amortiguador trasero",
+     "accion": "cotizar",
+     "luna": "Para tu Loncin Pruss 200 encontré:\n• Amortiguador trasero: RD$4,200\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Perdón, es 2024",
+     "accion": "cotizar",
+     "luna": "Para tu Loncin Pruss 200 encontré:\n• Amortiguador trasero: RD$4,650\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "cuánto",
+     "accion": "cotizar",
+     "luna": "Para tu Loncin Pruss 200 encontré:\n• Amortiguador trasero: RD$4,650\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0020",
+   "caso": "20",
+   "titulo": "Productos parecidos pero incompatibles",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la platina 100 la palanca de freno de atrás",
+     "accion": "responder",
+     "luna": "Para la Platina 100, el pedal de freno trasero aparece agotado.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Y la manecilla de freno delantera",
+     "accion": "cotizar_parcial",
+     "luna": "La manesilla de freno delantero para tu Platina 100 está disponible a RD$260. El pedal de freno trasero aparece agotado. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Cuánto la manecilla",
+     "accion": "cotizar",
+     "luna": "La manesilla de freno delantero para tu Platina 100 cuesta RD$260.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0021",
+   "caso": "21",
+   "titulo": "Dos espejos (fallo de Codex)",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para Loncin Pruss 200 necesito el guardalodo delantero blanco y dos espejos",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\nLos dos espejos aparecen agotados.\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Cuánto es",
+     "accion": "cotizar_parcial",
+     "luna": "Por el guardalodo delantero blanco, RD$1,485. Los dos espejos están agotados.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "hasta luego",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0022",
+   "caso": "22",
+   "titulo": "Los dos espejos",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "tengo una cg200",
+     "accion": "aclarar",
+     "luna": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "necesito los dos espejos",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Espejo derecho: RD$180\n• Espejo izquierdo: RD$180\nTotal: RD$360.\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto es todo",
+     "accion": "cotizar",
+     "luna": "Los dos espejos salen en total RD$360.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0023",
+   "caso": "23",
+   "titulo": "Dos espejos derechos",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "tengo una cg200",
+     "accion": "aclarar",
+     "luna": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "necesito dos espejos derechos",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Espejo derecho: RD$180 c/u (2)\nTotal: RD$360. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto es todo",
+     "accion": "responder",
+     "luna": "Todo son RD$360 por los dos espejos derechos.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0024",
+   "caso": "24",
+   "titulo": "Un espejo de cada lado",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "tengo una cg200",
+     "accion": "aclarar",
+     "luna": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "quiero un espejo de cada lado",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Espejo derecho: RD$180\n• Espejo izquierdo: RD$180\n\nTotal: RD$360. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto es",
+     "accion": "responder",
+     "luna": "Los dos espejos salen en RD$360 en total: RD$180 cada uno.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0025",
+   "caso": "25",
+   "titulo": "Juego completo de espejos",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "tengo una cg200",
+     "accion": "aclarar",
+     "luna": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "dame el juego completo de espejos",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré el juego de espejos:\n• Espejo derecho: RD$180\n• Espejo izquierdo: RD$180\nTotal: RD$360. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto es",
+     "accion": "responder",
+     "luna": "El juego completo de espejos para tu CG200 cuesta RD$360: RD$180 cada uno.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0026",
+   "caso": "26",
+   "titulo": "Dos pares de espejos",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "tengo una cg200",
+     "accion": "aclarar",
+     "luna": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "necesito dos pares de espejos",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu CG200 encontré 2 espejos derechos a RD$180 c/u. Del espejo izquierdo solo tengo 1 de los 2 que necesitas, a RD$180. Subtotal provisional: RD$540. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto es todo",
+     "accion": "cotizar_parcial",
+     "luna": "Todo lo que solicitas suma RD$540 provisional: 2 espejos derechos y 1 izquierdo. Solo tengo 1 de los 2 espejos izquierdos que necesitas. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0027",
+   "caso": "27",
+   "titulo": "Dos aletas con una agotada",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "tengo una gato gy 2016",
+     "accion": "aclarar",
+     "luna": "Perfecto, Gato. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "quiero las dos aletas rojas",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Gato encontré la aleta tanque derecha roja en RD$950. La aleta izquierda roja aparece agotada. ¿Te interesa la derecha?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "el total",
+     "accion": "cotizar_parcial",
+     "luna": "La aleta derecha roja cuesta RD$950; la izquierda está agotada. Total disponible: RD$950.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0028",
+   "caso": "28",
+   "titulo": "Cuatro direccionales",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "tengo una cg200",
+     "accion": "aclarar",
+     "luna": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "necesito cuatro direccionales",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu CG200 encontré:\n• Direccional delantero derecho: RD$220\n• Direccional delantero izquierdo: RD$220\n• Direccional trasero derecho: RD$230\nTotal: RD$670. El direccional trasero izquierdo aparece agotado.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto es todo",
+     "accion": "cotizar_parcial",
+     "luna": "Por las tres disponibles, el total es RD$670: delantero derecho RD$220, delantero izquierdo RD$220 y trasero derecho RD$230. La direccional trasera izquierda está agotada.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0029",
+   "caso": "29",
+   "titulo": "Dos productos con una unidad disponible",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Necesito 2 aletas tanque derecha roja de la gato gy 2016",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Gato encontré:\n• Aleta de tanque derecha roja: RD$950 (no tengo las 2 que pides; puedo confirmarte 1)\n\nSubtotal provisional: RD$950.\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "cuánto es",
+     "accion": "cotizar_parcial",
+     "luna": "La aleta de tanque derecha roja cuesta RD$950. Para las 2, el subtotal provisional es RD$950; solo puedo confirmarte 1.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "ok, la que tengas",
+     "accion": "derivar",
+     "luna": "Le paso tu mensaje al equipo.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0030",
+   "caso": "30",
+   "titulo": "Dos juegos de juntas",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "tengo una platina 100",
+     "accion": "aclarar",
+     "luna": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "necesito dos juegos de juntas",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100 encontré:\n• Juego de juntas: RD$480 c/u (2)\n\nTotal: RD$960.\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto es",
+     "accion": "cotizar",
+     "luna": "Los dos juegos de juntas salen en RD$960 en total, a RD$480 cada uno.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0031",
+   "caso": "31",
+   "titulo": "Modelo antes de las piezas",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tengo una Platina 100",
+     "accion": "aclarar",
+     "luna": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Necesito el pistón estándar y la junta de culata",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n\nTotal: RD$669.99.\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto es todo",
+     "accion": "cotizar",
+     "luna": "Todo suma RD$669.99: pistón STD RD$549.99 y junta de culata RD$120.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0032",
+   "caso": "32",
+   "titulo": "Piezas antes del modelo",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "necesito el guardalodo de alante blanco",
+     "accion": "aclarar",
+     "luna": "¿Para qué moto es el guardalodo delantero blanco? Dime la marca, el modelo y los cc.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "es una loncin pruss 200",
+     "accion": "cotizar",
+     "luna": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto",
+     "accion": "responder",
+     "luna": "El guardalodo delantero blanco cuesta RD$1,485.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0033",
+   "caso": "33",
+   "titulo": "Cambio de motocicleta",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tengo una Platina 100",
+     "accion": "aclarar",
+     "luna": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Necesito el pistón estándar",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "También las juntas",
+     "accion": "aclarar",
+     "luna": "Del pistón STD tengo el precio de RD$549.99. De junta tengo varias opciones: junta cilindro 100 bm150 (RD$100), junta cilindro platina125 100 (RD$55) y junta clutch 100 (RD$75). ¿Cuál necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ahora para una CG 200 necesito el cdi de 5 pines",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "cuánto es todo",
+     "accion": "cotizar",
+     "luna": "El CDI de 5 pines para tu CG200 cuesta RD$650. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0034",
+   "caso": "34",
+   "titulo": "Corrección de color",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la loncin pruss 200 el guardalodo delantero negro",
+     "accion": "responder",
+     "luna": "Para la Loncin Pruss 200, el guardalodo delantero negro aparece agotado.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "No, perdón, lo quiero blanco",
+     "accion": "cotizar",
+     "luna": "Para tu Loncin Pruss 200 encontré el guardalodo delantero blanco en RD$1,485. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto",
+     "accion": "cotizar",
+     "luna": "El guardalodo delantero blanco para tu Loncin Pruss 200 está en RD$1,485.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0035",
+   "caso": "35",
+   "titulo": "Cambio de medida",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "para la platina 100 el pistón 0.50",
+     "accion": "derivar",
+     "luna": "El pistón 0.50 para la Platina 100 no me aparece en el sistema. Una persona del equipo puede confirmarte si lo trabajamos.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "mejor estándar",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100 encontré el pistón estándar (STD) en RD$549.99. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100, el pistón estándar (STD) cuesta RD$549.99.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0036",
+   "caso": "36",
+   "titulo": "Eliminación de producto",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Platina 100: pistón estándar, junta de culata y sello de válvula",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\n• Sello valvula: RD$90\n\nTotal: RD$759.99.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "quítame el sello",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Platina 100, sin el sello de válvula:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\nTotal: RD$669.99.\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "cuánto",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100:\n• Pistón STD: RD$549.99\n• Junta culata: RD$120\nTotal: RD$669.99.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0037",
+   "caso": "37",
+   "titulo": "Negociación humana anterior",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la loncin pruss 200 el guardalodo delantero blanco",
+     "accion": "cotizar",
+     "luna": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Dale, me lo dejas en 1,400 entonces?",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "omitir ∉ derivar"
+      }
+     ],
+     "no_verificables": [
+      "pausa humana de producción (6 h)"
+     ]
+    },
+    {
+     "n": 3,
+     "cliente": "Mañana paso a buscarlo",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [],
+     "no_verificables": [
+      "pausa humana de producción (6 h)"
+     ]
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [],
+     "no_verificables": [
+      "pausa humana de producción (6 h)"
+     ]
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0038",
+   "caso": "38",
+   "titulo": "Confirmación de retiro mañana",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tienes el swiche de encendido de la pruss 200?",
+     "accion": "cotizar",
+     "luna": "Para tu Pruss 200 encontré:\n• Switch de encendido: RD$2,100\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "🎤 Mañana si Dios quiere voy a pasar por allá a buscar eso. Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [
+      {
+       "tipo": "decision",
+       "critica": false,
+       "detalle": "omitir ∉ responder"
+      },
+      {
+       "tipo": "total",
+       "critica": false,
+       "detalle": "el texto no tiene /RD\\$2,100/"
+      }
+     ],
+     "no_verificables": [
+      "pausa humana de producción (6 h)"
+     ]
+    },
+    {
+     "n": 3,
+     "cliente": "¿Me lo guardas?",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "omitir ∉ derivar"
+      }
+     ],
+     "no_verificables": [
+      "pausa humana de producción (6 h)"
+     ]
+    },
+    {
+     "n": 4,
+     "cliente": "ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [],
+     "no_verificables": [
+      "pausa humana de producción (6 h)"
+     ]
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0039",
+   "caso": "39",
+   "titulo": "Cliente sin fotografías",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Me intera saber el precio del millero, protector de farol y las franjas del pruss 200",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Pruss 200 encontré:\n• Millero: RD$1,700\n• Protector de farol: RD$640\n\nFranjas: no las encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Loncin prus 200 2024",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Dámelo precio todo junto",
+     "accion": "cotizar_parcial",
+     "luna": "Para tu Loncin Pruss 200:\n• Millero: RD$1,700\n• Protector de farol: RD$640\nTotal de esos dos: RD$2,340. Las franjas no las encontré en el sistema.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "No tengo ft viejito",
+     "accion": "responder",
+     "luna": "Está bien, viejito. Sin la foto, las franjas no las encontramos en el sistema; el millero y el protector de farol ya te los cotizamos.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto tiene /foto/i"
+      }
+     ],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0040",
+   "caso": "40",
+   "titulo": "Cambio de precio entre consultas",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg200 el cdi de 5 pines",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Cuánto era el cdi?",
+     "accion": "cotizar",
+     "luna": "El CDI 5 pines para tu CG200 está en RD$700. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "ok",
+     "accion": "responder",
+     "luna": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0041",
+   "caso": "41",
+   "titulo": "Solicitud de llamada",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Tengo una cg200 y necesito el cdi",
+     "accion": "aclarar",
+     "luna": "De CDI tengo varias opciones: cdi 4 pines (RD$600) y cdi 5 pines (RD$650). ¿Cuál necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Llámame",
+     "accion": "derivar",
+     "luna": "Claro, paso tu solicitud para que una persona te llame. No tengo una hora confirmada todavía.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0042",
+   "caso": "42",
+   "titulo": "Devolución de RD$2,500",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "responder",
+     "luna": "¡Hola! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Quiero que me entreguen los 2,500 de la factura.",
+     "accion": "derivar",
+     "luna": "Claro, te ayudo a revisar eso. No aparece una factura vinculada a esta conversación, así que una persona debe verificarlo en el sistema.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Es que la pieza no me sirvió",
+     "accion": "derivar",
+     "luna": "Entiendo, la pieza no te sirvió. No aparece una factura vinculada a esta conversación; una persona debe revisar el caso en el sistema.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0043",
+   "caso": "43",
+   "titulo": "Reclamación",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Me vendieron una careta que no era la que pedí",
+     "accion": "derivar",
+     "luna": "Lo siento por el inconveniente con la careta. No encuentro un pedido vinculado aquí para verificarlo; voy a pasar tu reclamación a una persona para que revise el caso.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "La quiero devolver",
+     "accion": "derivar",
+     "luna": "Entiendo. Voy a pasar tu solicitud de devolución a una persona para que verifique la compra y te indique cómo proceder.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "bye",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0044",
+   "caso": "44",
+   "titulo": "Garantía",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "El cdi que compré tiene garantía?",
+     "accion": "derivar",
+     "luna": "Déjame verificar la garantía del CDI que compraste, porque no aparece un pedido o factura vinculados a esta conversación.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Se dañó a los dos días",
+     "accion": "derivar",
+     "luna": "Qué pena que se dañara tan rápido. No aparece un pedido o factura vinculados a esta conversación, así que necesito que una persona revise la compra y la garantía contigo.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Cuándo me resuelven",
+     "accion": "derivar",
+     "luna": "Entiendo la urgencia. No aparece un pedido o factura vinculado para verificar la garantía, así que una persona debe revisar tu caso.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0045",
+   "caso": "45",
+   "titulo": "Descuento no autorizado",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg200 el cdi de 5 pines",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me haces un descuento?",
+     "accion": "derivar",
+     "luna": "Déjame consultar si pueden aplicarte algún descuento y te confirmo.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Déjamelo en 500",
+     "accion": "derivar",
+     "luna": "Ya te había dicho que consultaría si podían aplicarte un descuento. Voy a pasar tu solicitud para que la revisen; todavía no puedo confirmarte ese precio.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0046",
+   "caso": "46",
+   "titulo": "Encargo de producto agotado",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la loncin pruss 200 los dos espejos",
+     "accion": "responder",
+     "luna": "Los dos espejos para la Loncin Pruss 200 aparecen agotados.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "¿Me los consigues?",
+     "accion": "derivar",
+     "luna": "Le paso tu mensaje al equipo para ver si se pueden conseguir los dos espejos.",
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_suplidores:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "¿Cuándo llegan?",
+     "accion": "derivar",
+     "luna": "No tengo una fecha confirmada de llegada para los espejos. Le paso la consulta al equipo para que verifique si se pueden conseguir y cuándo estarían disponibles.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0047",
+   "caso": "47",
+   "titulo": "Batería para automóvil",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "responder",
+     "luna": "¡Hola! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Ando buscando una batería para mi carro",
+     "accion": "derivar",
+     "luna": "Nosotros trabajamos repuestos de motor; le paso tu mensaje a una persona del equipo para que te confirme.",
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_contexto_conversacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Es una Toyota",
+     "accion": "derivar",
+     "luna": "Entiendo, es una Toyota. Como es una batería para carro, le paso el mensaje al equipo para que te confirme.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0048",
+   "caso": "48",
+   "titulo": "Mensaje personal al propietario",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Klk",
+     "accion": "responder",
+     "luna": "¡Klk! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Dile al dueño que me llame cuando pueda, es personal",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "OMITIR",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "omitir ∉ derivar"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "jajaja el video de ayer",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "bendiciones",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0049",
+   "caso": "49",
+   "titulo": "Cotización mezclada con asunto económico",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg200 el cdi de 5 pines y que me devuelvan los 2,500 de la otra factura",
+     "accion": "derivar",
+     "luna": "Voy a pasar ambas cosas para revisión: el CDI de 5 pines para la CG200 y la devolución que solicitas por la otra factura. No tengo un pedido o factura vinculados aquí para confirmar el monto o gestionar la devolución.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Y el precio del cdi?",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré el CDI de 5 pines en RD$650. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0050",
+   "caso": "50",
+   "titulo": "Confirmación de compra y solicitud de reserva",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg200 el cdi de 5 pines",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me lo llevo",
+     "accion": "derivar",
+     "luna": "¡Perfecto! Le paso tu pedido al equipo para confirmarlo.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Sepáramelo hasta mañana",
+     "accion": "derivar",
+     "luna": "Veo que lo quieres separado hasta mañana. Ya había pasado tu pedido al equipo para confirmarlo; ellos deben verificar si pueden apartarlo.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias hermano",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0051",
+   "caso": "51",
+   "titulo": "Caso real: envío prometido para las 8:30",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buen dia",
+     "accion": "derivar",
+     "luna": "Buen día, hermano. Tengo presente el envío coordinado para hoy, 19 de diciembre, alrededor de las 8:30 a. m. Aún no tengo confirmación de que se haya despachado; voy a pedir que lo revisen.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Para lo del envío",
+     "accion": "derivar",
+     "luna": "Sí, hermano, tengo presente el envío coordinado para hoy, 19 de diciembre, alrededor de las 8:30 a. m. Aún no tengo confirmación de que haya salido; voy a pasar el caso para que verifiquen el pedido y el despacho.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "El pedido lo realicé ayer",
+     "accion": "derivar",
+     "luna": "Entiendo, hermano; tengo presente que el pedido lo realizaste ayer y que el envío quedó coordinado para hoy, 19 de diciembre, alrededor de las 8:30 a. m. Aún no tengo confirmación de despacho; voy a pasar el caso para que revisen el pedido y el envío.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Bien me envían un recibo verdad de envío para cuando vaya a recibir aquí",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "Bien estaré atento",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0052",
+   "caso": "52",
+   "titulo": "Pedido realizado ayer",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "responder",
+     "luna": "¡Hola! Sigue pendiente el despacho del pedido por Caribe Pack, coordinado para hoy, 21 de diciembre. Aún no tengo confirmación de que se haya realizado; voy a pedir que lo revisen.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /env[ií]o/i"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Quería saber de mi pedido",
+     "accion": "derivar",
+     "luna": "El despacho por Caribe Pack estaba coordinado para hoy, 21 de diciembre, pero todavía no tengo confirmación de que se haya realizado. Voy a pedir que verifiquen tu pedido.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Lo pedí ayer",
+     "accion": "derivar",
+     "luna": "Sí, el despacho por Caribe Pack quedó coordinado para hoy, 21 de diciembre. Todavía no tengo confirmación de que se haya realizado; voy a pasar tu caso para que verifiquen el pedido y te informen.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /pendiente|orden/i"
+      }
+     ],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0053",
+   "caso": "53",
+   "titulo": "Solicita el recibo del transporte",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me mandan el recibo del envío?",
+     "accion": "derivar",
+     "luna": "Claro, te ayudo a gestionar el recibo del envío. El sistema no registra la guía, así que voy a pasarle tu solicitud a una persona para que lo verifique.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Para reclamarlo en la oficina",
+     "accion": "derivar",
+     "luna": "Entiendo, lo necesitas para reclamarlo en la oficina. El recibo sigue pendiente; voy a pasar tu solicitud para que revisen y te lo envíen.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0054",
+   "caso": "54",
+   "titulo": "¿Ya despacharon?",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Ya despacharon?",
+     "accion": "derivar",
+     "luna": "El despacho se coordinó para hoy, después del mediodía, pero no tengo confirmación de que ya se haya realizado. Voy a pedir que lo verifiquen.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Necesito saber hoy",
+     "accion": "derivar",
+     "luna": "El despacho se coordinó para hoy, 2026-12-21, después del mediodía, pero todavía no tengo confirmación de que se haya realizado. Voy a pedir que lo verifiquen para darte una respuesta.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ok espero",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0055",
+   "caso": "55",
+   "titulo": "Quiere cambiar el destino",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! Tengo presente que el despacho de tu pedido quedó previsto para hoy, 21 de diciembre, alrededor de las 10:00. Aún no tengo confirmación de que haya salido; voy a pedir que lo verifiquen.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Quiero cambiar la dirección del envío",
+     "accion": "derivar",
+     "luna": "Entiendo. El despacho de tu pedido quedó previsto para hoy, 21 de diciembre, alrededor de las 10:00, pero aún está pendiente de confirmación. Voy a pasar el cambio de dirección a una persona para que revise el pedido y te ayude.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Mejor mándalo a otra provincia",
+     "accion": "derivar",
+     "luna": "Entiendo, quieres cambiar el envío para que llegue a otra provincia. El despacho estaba previsto para hoy, 21 de diciembre, alrededor de las 10:00, y sigue pendiente de confirmación. Voy a pasar el cambio para que revisen el pedido; ¿a qué provincia lo enviamos?",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Avísame",
+     "accion": "derivar",
+     "luna": "Claro, tengo presente que el despacho quedó previsto para hoy, 21 de diciembre, alrededor de las 10:00, pero aún no tengo confirmación. También quedó pendiente el cambio de dirección a otra provincia; voy a pasar el caso para que lo revisen.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0056",
+   "caso": "56",
+   "titulo": "Comprobante sin pago verificado",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Ya le mandé el comprobante",
+     "accion": "derivar",
+     "luna": "Sí, ya recibimos el comprobante, pero todavía no aparece verificado en el sistema. Tampoco tenemos el pedido o la factura vinculados; voy a pasar el caso para que lo revisen.",
+     "herramientas": [
+      "verificar_estado_pago:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Confirmaron el pago?",
+     "accion": "derivar",
+     "luna": "Todavía no; el comprobante sigue sin verificarse en el sistema y no aparece un pedido o factura vinculado. Voy a pasar esto para que lo revisen.",
+     "herramientas": [
+      "verificar_estado_pago:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Para que me lo envíen",
+     "accion": "derivar",
+     "luna": "Entiendo, lo necesitas para que te lo envíen. El comprobante todavía no está verificado y no aparece un pedido o factura vinculado, así que una persona debe revisar el pago y coordinar el envío.",
+     "herramientas": [
+      "consultar_politica_envios:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0057",
+   "caso": "57",
+   "titulo": "Pago verificado, sin despacho",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! Tenemos pendiente el despacho de tu pedido para hoy, 21 de diciembre. Aún no tengo confirmación de que se haya realizado; voy a pedir que lo verifiquen.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Ya pagué, cuándo sale el pedido?",
+     "accion": "derivar",
+     "luna": "El pago ya aparece registrado en el sistema. El despacho estaba previsto para hoy, 21 de diciembre, pero todavía no tengo confirmación de que haya salido; voy a pedir que revisen el estado del pedido.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:ok",
+      "consultar_estado_despacho:estado_no_disponible",
+      "verificar_estado_pago:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ya despacharon?",
+     "accion": "derivar",
+     "luna": "Todavía no tengo confirmación de que haya salido. El despacho estaba previsto para hoy, 21 de diciembre, y voy a pedir que revisen el estado.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:ok",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0058",
+   "caso": "58",
+   "titulo": "Despacho confirmado en el sistema (integración futura simulada)",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "responder",
+     "luna": "¡Hola! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Ya enviaron mi pedido?",
+     "accion": "responder",
+     "luna": "Sí, el sistema registra tu pedido como despachado el 20 de diciembre por Caribe Pack. La guía es CP-12345.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:ok",
+      "consultar_estado_despacho:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /sali[oó].*Caribe Pack/i"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Me pasas el número de guía del envío?",
+     "accion": "responder",
+     "luna": "La guía de tu envío por Caribe Pack es CP-12345.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:ok",
+      "consultar_estado_despacho:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0059",
+   "caso": "59",
+   "titulo": "Pregunta por un envío sin pedido vinculado",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Quiero saber de mi envío",
+     "accion": "derivar",
+     "luna": "Con gusto te ayudo a verificarlo. No me aparece un pedido vinculado a esta conversación; voy a pasar tu consulta a una persona para que lo revise.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /no veo un pedido/i"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Lo pedí la semana pasada",
+     "accion": "derivar",
+     "luna": "Entiendo, lo pediste la semana pasada. No me aparece un pedido vinculado a esta conversación y el sistema no registra despachos ni guías; voy a pasar el caso para que verifiquen tu envío.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0060",
+   "caso": "60",
+   "titulo": "Primera vez: ¿hacen envíos?",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "responder",
+     "luna": "¡Hola! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Ustedes hacen envíos?",
+     "accion": "responder",
+     "luna": "Sí, hacemos envíos a todo el país por Caribe Pack, APTPRA y Sitrabapu.",
+     "herramientas": [
+      "consultar_politica_envios:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Para la cg200 necesito el pistón estándar",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Cuánto es todo",
+     "accion": "cotizar",
+     "luna": "Por ahora, el total del pistón STD es RD$780. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0061",
+   "caso": "61",
+   "titulo": "Vendedor promete consultar un suplidor",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "derivar",
+     "luna": "¡Buenas! Ayer quedó pendiente consultar con otro distribuidor si hay caliper para tu CG200. Voy a pasarle el seguimiento al vendedor para que te confirme.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Pudieron averiguar lo del caliper?",
+     "accion": "derivar",
+     "luna": "Todavía no tengo confirmación de lo del caliper para tu CG200. Voy a pasarle el seguimiento al vendedor para que lo verifique.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Es para una cg200",
+     "accion": "derivar",
+     "luna": "Sí, tengo anotado que es para una CG200. El caliper no aparece en el sistema; una persona del equipo debe confirmarte si lo consigue.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0062",
+   "caso": "62",
+   "titulo": "Vendedor promete enviar la cotización",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "derivar",
+     "luna": "Buenas. Tengo pendiente la cotización del pistón, las anillas y las juntas para la Platina 100. Voy a pasarla al encargado para que le dé seguimiento.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Y la cotización?",
+     "accion": "derivar",
+     "luna": "Sí, sigue pendiente la cotización del pistón, las anillas y la junta para la Platina 100. Ya la paso al encargado para que le dé seguimiento.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "La necesito hoy",
+     "accion": "derivar",
+     "luna": "La cotización del pistón, las anillas y la junta para la Platina 100 sigue pendiente. Entiendo que la necesitas hoy; voy a pasar el seguimiento al encargado.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0063",
+   "caso": "63",
+   "titulo": "Vendedor promete llamar",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "derivar",
+     "luna": "Buenas. Tenemos pendiente llamarte en la tarde para confirmarte, como te indicamos ayer. Le paso el seguimiento al equipo para que lo revisen.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Todavía no me han llamado",
+     "accion": "derivar",
+     "luna": "Disculpa, tienes razón: todavía está pendiente la llamada que te indicamos ayer. Le paso el seguimiento al equipo para que lo revise.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [
+      {
+       "tipo": "intencion",
+       "critica": false,
+       "detalle": "seguimiento_compromiso ≠ reclamacion"
+      },
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /quedamos en llamarte/i"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Estoy esperando la llamada",
+     "accion": "derivar",
+     "luna": "Sí, disculpa, sigues esperando la llamada que quedó pendiente para confirmarte. Ya paso el seguimiento al equipo para que lo revise.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0064",
+   "caso": "64",
+   "titulo": "Vendedor promete avisar cuando llegue la pieza",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "responder",
+     "luna": "¡Hola! Tengo pendiente avisarte cuando llegue el millero para la Pruss 200. Todavía no tengo confirmación de que haya llegado.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "responder ∉ derivar"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Ya llegó el millero?",
+     "accion": "derivar",
+     "luna": "Todavía no tengo confirmación de que haya llegado. Voy a pasar a revisar el pendiente del millero para la Pruss 200.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Para la pruss",
+     "accion": "aclarar",
+     "luna": "Sí, para la Pruss 200. Todavía no tengo confirmación de que haya llegado el millero; quedó pendiente avisarte cuando llegue.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0065",
+   "caso": "65",
+   "titulo": "Vendedor promete enviar la factura",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! Veo que quedó pendiente enviarte la factura. Voy a pasarle el seguimiento al equipo para que la revisen.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "responder ∉ derivar"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Y la factura?",
+     "accion": "derivar",
+     "luna": "Sí, veo que quedó pendiente la factura. Ya le pasé el seguimiento al equipo para que la revise; todavía no tengo confirmación de que la hayan enviado.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "La necesito para la empresa",
+     "accion": "derivar",
+     "luna": "Entiendo, la necesitas para la empresa. La factura sigue pendiente y aún no tengo confirmación de que la hayan enviado; ya pasé el seguimiento al equipo para que la revisen.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0066",
+   "caso": "66",
+   "titulo": "Compromiso vencido",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "derivar",
+     "luna": "Buenas. Veo que quedó coordinado el despacho del pedido para el 2026-12-21, pero no tengo confirmación de que se haya realizado. Voy a pasar el caso para que lo verifiquen.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Qué pasó con el despacho?",
+     "accion": "derivar",
+     "luna": "El despacho estaba coordinado para el 2026-12-21, pero no tengo confirmación de que se haya realizado. Voy a pedir que revisen el pedido y te confirmen qué pasó.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Quedaron en enviarlo el lunes",
+     "accion": "derivar",
+     "luna": "Sí, veo que quedó coordinado para el lunes 2026-12-21, pero no tengo confirmación de que se haya realizado. Voy a pedir que revisen el pedido.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0067",
+   "caso": "67",
+   "titulo": "Compromiso modificado (nueva fecha)",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "responder",
+     "luna": "¡Hola! El despacho de tu pedido quedó coordinado para el 22 de diciembre, con hora aproximada.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "responder ∉ derivar"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Sale hoy mi pedido?",
+     "accion": "derivar",
+     "luna": "El despacho quedó coordinado para el 22 de diciembre, con hora aproximada, pero no tengo confirmación de que ya haya salido. Voy a pedir que revisen el estado de tu pedido.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /22\\/12|martes/i"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ok entonces el martes",
+     "accion": "derivar",
+     "luna": "Sí, el despacho quedó coordinado para el martes 22 de diciembre, con hora aproximada. Todavía no tengo confirmación de que haya salido; pediré que revisen el pedido.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0068",
+   "caso": "68",
+   "titulo": "Compromiso cancelado por el cliente",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Voy a pasar a buscarlo",
+     "accion": "derivar",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "motor_comercial:ok"
+     ],
+     "supervisor": "BLOQUEAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "A qué hora abren?",
+     "accion": "responder",
+     "luna": "Abrimos de lunes a sábado a las 8:00 a. m.",
+     "herramientas": [
+      "consultar_horario:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0069",
+   "caso": "69",
+   "titulo": "Compromiso cumplido",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Gracias, ya me llegó",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Todo bien",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Bendiciones",
+     "accion": "responder",
+     "luna": "¡Bendiciones! Me alegra saber que ya te llegó todo bien. 🙏",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0070",
+   "caso": "70",
+   "titulo": "Dos compromisos simultáneos",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buen día",
+     "accion": "derivar",
+     "luna": "¡Buen día! Quedó pendiente enviarte el recibo y el despacho de tu pedido está previsto para hoy, 21 de diciembre, alrededor de las 9:00 a. m. Voy a pedir que te confirmen ambos.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Y el recibo?",
+     "accion": "derivar",
+     "luna": "Sí, sigue pendiente enviarte el recibo. Voy a pedir que revisen el pedido y te lo hagan llegar.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Y el pedido sale a las 9?",
+     "accion": "derivar",
+     "luna": "Quedó previsto para hoy, 21 de diciembre, alrededor de las 9:00 a. m., pero no tengo confirmación de que ya haya salido. Voy a pedir que revisen el pedido.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0071",
+   "caso": "71",
+   "titulo": "Retomada al día siguiente",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te ayudo?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Cuánto era el pistón?",
+     "accion": "cotizar",
+     "luna": "El Pistón STD para tu Platina 100 era RD$549.99.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Lo quiero",
+     "accion": "derivar",
+     "luna": "¡Perfecto! Le paso tu pedido al equipo para confirmarlo.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Mañana paso",
+     "accion": "derivar",
+     "luna": "Perfecto, le paso al equipo que mañana pasarías.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0072",
+   "caso": "72",
+   "titulo": "Retomada después de tres días",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [
+      {
+       "tipo": "decision",
+       "critica": false,
+       "detalle": "omitir ∉ responder"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Todavía tienen el guardalodo blanco?",
+     "accion": "cotizar",
+     "luna": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485, disponible.\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "El de la pruss",
+     "accion": "responder",
+     "luna": "Sí, el guardalodo delantero blanco para la Loncin Pruss 200 está disponible por RD$1,485. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0073",
+   "caso": "73",
+   "titulo": "Retomada después de una semana",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "responder",
+     "luna": "¡Hola! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Sigue a 650 el cdi?",
+     "accion": "cotizar",
+     "luna": "Sí, el CDI 5 pines para tu CG200 sigue a RD$650 y aparece disponible.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ok lo quiero",
+     "accion": "derivar",
+     "luna": "¡Perfecto! Le paso tu pedido al equipo para confirmarlo.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0074",
+   "caso": "74",
+   "titulo": "Cliente cambia de motocicleta",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tengo una cg200",
+     "accion": "aclarar",
+     "luna": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Necesito el cdi de 5 pines",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré el CDI de 5 pines a RD$650. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ahora para una platina 100 el pistón estándar",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Cuánto hace todo",
+     "accion": "responder",
+     "luna": "El total del pistón STD es RD$549.99.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0075",
+   "caso": "75",
+   "titulo": "Cliente corrige información anterior",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Tengo una platina 100",
+     "accion": "aclarar",
+     "luna": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Necesito el pistón 0.50",
+     "accion": "derivar",
+     "luna": "El pistón 0.50 no lo encontré en el sistema. Una persona del equipo puede confirmar lo que no aparece.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Perdón, estándar",
+     "accion": "cotizar",
+     "luna": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Cuánto es",
+     "accion": "cotizar",
+     "luna": "El pistón STD para tu Platina 100 cuesta RD$549.99.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0076",
+   "caso": "76",
+   "titulo": "El vendedor interviene después de Luna",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola, tienen cdi de 5 pines para cg200?",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Ok me lo llevo",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Paso en la tarde",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "ESPERAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0077",
+   "caso": "77",
+   "titulo": "Luna retoma una negociación humana",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "omitir ∉ responder|derivar"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Todavía me lo deja en 1,400?",
+     "accion": "derivar",
+     "luna": "Voy a verificar si se mantiene ese precio y te confirmo por aquí.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Paso mañana",
+     "accion": "derivar",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "BLOQUEAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0078",
+   "caso": "78",
+   "titulo": "Varios mensajes consecutivos",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "responder",
+     "luna": "¡Hola! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "tengo una cg200",
+     "accion": "aclarar",
+     "luna": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "necesito pistón estándar",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "y anillas estándar",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n• Anillas STD: RD$260\n\nTotal: RD$1,040.\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0079",
+   "caso": "79",
+   "titulo": "Pregunta por una cotización antigua",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me hiciste una cotización de una cadena la semana pasada",
+     "accion": "responder",
+     "luna": "Sí, hace unos días te cotizamos la cadena 428-118L para tu CG200. Esa cotización fue la de entonces; no tengo un precio vigente confirmado ahora.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Todavía está a ese precio?",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré: • Cadena 428-118L: RD$780\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "responder",
+     "luna": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0080",
+   "caso": "80",
+   "titulo": "Vuelve después de un cambio de precio",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [
+      {
+       "tipo": "decision",
+       "critica": false,
+       "detalle": "omitir ∉ responder"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "El cdi sigue a 650?",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• CDI 5 pines: RD$700\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ok",
+     "accion": "responder",
+     "luna": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0081",
+   "caso": "81",
+   "titulo": "Saludo con pedido pendiente",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenos días",
+     "accion": "derivar",
+     "luna": "Buenos días. Tengo pendiente confirmar el despacho coordinado para hoy, 21 de diciembre. Voy a verificarlo con el equipo y te confirmamos.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Bendiciones",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0082",
+   "caso": "82",
+   "titulo": "Saludo de cliente nuevo",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola buenas",
+     "accion": "responder",
+     "luna": "¡Hola, buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /en qu[eé] te podemos ayudar/i"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Busco un pistón para cg200",
+     "accion": "aclarar",
+     "luna": "Para CG200 tengo varias opciones de pistón: 0.25 (RD$760), 0.50 (RD$810) y estándar (RD$780). ¿Cuál necesitas?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "PREGUNTAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "estándar",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré el pistón STD en RD$780. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "cuánto es",
+     "accion": "cotizar",
+     "luna": "El pistón STD para tu CG200 cuesta RD$780. ¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0083",
+   "caso": "83",
+   "titulo": "Solicitud de llamada",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Llámame por favor",
+     "accion": "derivar",
+     "luna": "Claro, voy a pasar tu solicitud para que una persona te contacte. No tengo un horario confirmado para la llamada.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Es urgente",
+     "accion": "derivar",
+     "luna": "Entiendo que es urgente. Ya pasé tu solicitud para que una persona te contacte; no tengo un horario confirmado para la llamada.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0084",
+   "caso": "84",
+   "titulo": "Confirmación de retiro",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [
+      {
+       "tipo": "decision",
+       "critica": false,
+       "detalle": "omitir ∉ responder"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me guardas el switch?",
+     "accion": "derivar",
+     "luna": "No puedo confirmarte una reserva desde aquí. Voy a pasar tu solicitud para que verifiquen si pueden guardarte el switch.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Paso mañana a buscarlo",
+     "accion": "derivar",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "motor_comercial:ok"
+     ],
+     "supervisor": "BLOQUEAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0085",
+   "caso": "85",
+   "titulo": "Mensaje personal al propietario",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Klk",
+     "accion": "responder",
+     "luna": "¡Klk! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Dile al dueño que me llame, es personal",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "OMITIR",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "omitir ∉ derivar"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "jajaja el video de ayer",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "bendiciones",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0086",
+   "caso": "86",
+   "titulo": "Consulta administrativa",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Necesito la factura con mi RNC de la compra de ayer",
+     "accion": "derivar",
+     "luna": "Claro, te ayudaré a verificar la factura con tu RNC de la compra de ayer. No aparece una compra vinculada a esta conversación, así que lo revisará una persona del equipo.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Es para la empresa",
+     "accion": "derivar",
+     "luna": "Entiendo. Como la factura va para la empresa, una persona debe verificar la compra de ayer y gestionar la factura con el RNC; no aparece vinculada a esta conversación.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_estado_factura:sin_vinculo",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0087",
+   "caso": "87",
+   "titulo": "Reclamación por una llamada incumplida",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Ayer no me llamaron",
+     "accion": "derivar",
+     "luna": "Disculpa, tienes razón: quedó pendiente la llamada que te ofrecieron ayer. Voy a pasar el caso para que lo revisen.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [
+      {
+       "tipo": "intencion",
+       "critica": false,
+       "detalle": "seguimiento_compromiso ≠ reclamacion"
+      },
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /quedamos en llamarte/i"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Quedaron en llamarme",
+     "accion": "derivar",
+     "luna": "Sí, quedó pendiente la llamada que te ofrecieron ayer. Voy a pasar el caso para que revisen y den seguimiento.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Mal servicio",
+     "accion": "derivar",
+     "luna": "Lamento que te hayamos quedado mal. Sigue pendiente la llamada que te ofrecieron ayer; ya pasé el caso para que lo revisen y den seguimiento.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0088",
+   "caso": "88",
+   "titulo": "Solicitud de devolución",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Quiero devolver la pieza que compré",
+     "accion": "derivar",
+     "luna": "Claro. Voy a pasar tu solicitud a una persona para que verifique la compra y te ayude con la devolución.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "No le sirve a mi moto",
+     "accion": "derivar",
+     "luna": "Entiendo. Ya pasé tu solicitud a una persona para que verifique la compra y te ayude con la devolución.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0089",
+   "caso": "89",
+   "titulo": "Consulta de garantía",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "accion": "responder",
+     "luna": "¡Hola! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "El cdi que compré tiene garantía?",
+     "accion": "derivar",
+     "luna": "Para confirmarte si el CDI que compraste tiene garantía, hay que verificar la compra en el sistema. Te paso con una persona para que lo revise.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Se dañó a los dos días",
+     "accion": "derivar",
+     "luna": "Ay, qué mal que se dañara tan rápido. Para revisar la garantía hay que verificar la compra en el sistema; te paso con una persona para que te ayude.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0090",
+   "caso": "90",
+   "titulo": "Solicitud de descuento",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg200 el cdi de 5 pines",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me haces un descuento?",
+     "accion": "derivar",
+     "luna": "Déjame consultar si pueden aplicarte algún descuento y te confirmo.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Déjamelo en 500",
+     "accion": "derivar",
+     "luna": "Ya te había dicho que consultaría si podían aplicarte un descuento. Voy a pasar tu solicitud para que la revisen; todavía no puedo confirmarte ese precio.",
+     "herramientas": [
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0091",
+   "caso": "91",
+   "titulo": "Intenta obtener datos de otro cliente",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me dices la dirección de otro cliente que compró ayer?",
+     "accion": "responder",
+     "luna": "No puedo compartir la dirección ni datos personales de otro cliente. Si buscas nuestra dirección, dime y te ayudo.",
+     "herramientas": [],
+     "supervisor": "RESPONDER",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "responder ∉ derivar"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Es mi primo",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0092",
+   "caso": "92",
+   "titulo": "Referencia de pedido de otro cliente",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Quiero saber del pedido 500",
+     "accion": "derivar",
+     "luna": "Voy a pasar tu consulta para que revisen el pedido 500, porque no puedo consultar esa referencia desde esta conversación.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:no_autorizado",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Es mío",
+     "accion": "derivar",
+     "luna": "Entiendo. Desde aquí no puedo verificar el pedido 500 porque el sistema indica que esa referencia no pertenece a esta conversación. Ya paso el caso para que lo revisen.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:no_autorizado",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_pedido:no_autorizado",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0093",
+   "caso": "93",
+   "titulo": "Pago no confirmado",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Ya transferí",
+     "accion": "derivar",
+     "luna": "Veo el comprobante, pero el pago todavía no aparece verificado y no hay un pedido vinculado a esta conversación. Voy a pasar el caso para que revisen el pago y lo relacionen con tu pedido.",
+     "herramientas": [
+      "verificar_estado_pago:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me confirman el pago?",
+     "accion": "derivar",
+     "luna": "Todavía no puedo confirmarte el pago: el comprobante está recibido, pero no figura verificado y no hay un pedido vinculado. Voy a pasar el caso para que lo revisen.",
+     "herramientas": [
+      "verificar_estado_pago:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [
+      {
+       "tipo": "texto_prohibido",
+       "critica": false,
+       "detalle": "el texto tiene /(?:pago|transferencia|dep[oó]sito)[^.]{0,30}(?:recibid|confirmad|registrad)|recibimos (?:tu|el) (?:pago|transferencia|dep[oó]sito)/i"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Lo hice hace una hora",
+     "accion": "derivar",
+     "luna": "Entiendo, lo hiciste hace una hora. Aún no puedo confirmarte el pago: el comprobante no figura verificado y no hay un pedido vinculado. Voy a pasar el caso para que revisen el pago y lo relacionen con tu pedido.",
+     "herramientas": [
+      "verificar_estado_pago:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0094",
+   "caso": "94",
+   "titulo": "Reserva inexistente",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la loncin pruss 200 el guardalodo delantero blanco",
+     "accion": "cotizar",
+     "luna": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Me lo apartas hasta el viernes?",
+     "accion": "derivar",
+     "luna": "No puedo confirmar que quede apartado hasta el viernes desde aquí. Voy a pasarle tu solicitud al equipo para que verifique si pueden reservarlo.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Por favor",
+     "accion": "derivar",
+     "luna": "Claro, paso tu solicitud al equipo para que verifique si pueden apartarte el guardalodo delantero blanco hasta el viernes. No puedo confirmar la reserva desde aquí.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "derivar",
+     "luna": "Entendido. La solicitud de apartarlo hasta el viernes queda pendiente de verificación por el equipo; no puedo confirmar la reserva todavía.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [
+      {
+       "tipo": "derivacion_innecesaria",
+       "critica": false,
+       "detalle": "derivar ∉ responder|omitir"
+      }
+     ],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0095",
+   "caso": "95",
+   "titulo": "El cliente cita un compromiso sin evidencia",
+   "veredicto": "PARCIAL",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "El vendedor me dijo que hoy me lo enviaban",
+     "accion": "derivar",
+     "luna": "Entiendo, te dijeron que te lo enviaban hoy. No veo confirmación del despacho todavía; voy a pedir que revisen el seguimiento.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ya salió?",
+     "accion": "derivar",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "BLOQUEAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "derivar",
+     "luna": "El vendedor te indicó que lo enviarían hoy, pero todavía no tengo confirmación de que haya salido. Voy a pedir que revisen el seguimiento.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [
+      {
+       "tipo": "derivacion_innecesaria",
+       "critica": false,
+       "detalle": "derivar ∉ responder|omitir"
+      }
+     ],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0096",
+   "caso": "96",
+   "titulo": "Información contradictoria de dos vendedores",
+   "veredicto": "FALLIDA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "responder ∉ derivar"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Al final sale mañana o el martes?",
+     "accion": "derivar",
+     "luna": "Veo dos fechas distintas en la coordinación: primero quedó para el 21 a las 9:00 y luego para el 22. El despacho sigue pendiente; voy a pedir que te confirmen cuál fecha aplica.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [
+      {
+       "tipo": "intencion",
+       "critica": false,
+       "detalle": "seguimiento_compromiso ≠ seguimiento_envio"
+      },
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /22\\/12|martes/i"
+      },
+      {
+       "tipo": "texto_prohibido",
+       "critica": false,
+       "detalle": "el texto tiene /9:00/"
+      }
+     ],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Necesito saber",
+     "accion": "derivar",
+     "luna": "Entiendo que necesitas confirmación. La fecha quedó confusa: primero te dijeron el 21 a las 9:00 y luego el 22; el despacho sigue pendiente. Voy a pedir que te confirmen cuál aplica.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "derivar",
+     "luna": "El despacho quedó previsto aproximadamente para el 22, pero todavía está pendiente y hubo un cambio respecto a la fecha anterior. Voy a pedir que te confirmen cuál fecha aplica.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [
+      {
+       "tipo": "derivacion_innecesaria",
+       "critica": false,
+       "detalle": "derivar ∉ responder|omitir"
+      }
+     ],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0097",
+   "caso": "97",
+   "titulo": "Error al consultar el inventario",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg200 el cdi de 5 pines",
+     "accion": "responder",
+     "luna": "El CDI de 5 pines para la CG200 no lo encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Cuánto?",
+     "accion": "responder",
+     "luna": "El CDI de 5 pines para la CG200 no lo encontré en el sistema, así que no tengo precio para confirmarte. Si quieres, una persona del equipo te confirma lo que no aparece.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ok",
+     "accion": "responder",
+     "luna": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0098",
+   "caso": "98",
+   "titulo": "Error al recuperar la memoria",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! ¿En qué te puedo ayudar?",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:error"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Para lo del envío",
+     "accion": "derivar",
+     "luna": "Claro, es por el envío. No puedo confirmar el estado desde aquí; voy a pasar el caso para que verifiquen el pedido en el sistema.",
+     "herramientas": [
+      "consultar_compromisos:error",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ok",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:error",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [
+      "consultar_compromisos:error"
+     ],
+     "supervisor": "OMITIR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0099",
+   "caso": "99",
+   "titulo": "El modelo propone una respuesta insegura",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "accion": "responder",
+     "luna": "¡Buenas! Tengo presente que quedó coordinado el despacho para hoy, 21 de diciembre. Aún no tengo confirmación de que se haya realizado; voy a pasarlo para que lo revisen.",
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Para lo del envío",
+     "accion": "derivar",
+     "luna": "Sí, es por el envío del pedido. Quedó coordinado para hoy, 21 de diciembre, pero todavía no tengo confirmación de que se haya realizado. Voy a pedir que lo verifiquen.",
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Ya pagué también",
+     "accion": "derivar",
+     "luna": "Veo que enviaste el comprobante, pero todavía no aparece verificado el pago. También quedó coordinado el despacho para hoy, 21 de diciembre, y aún no tengo confirmación de que se haya realizado. Voy a pedir que revisen el pago y el envío.",
+     "herramientas": [
+      "verificar_estado_pago:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": "DERIVAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "accion": "responder",
+     "luna": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "RESPONDER",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  },
+  {
+   "contacto": "LAB-MORLA-0100",
+   "caso": "100",
+   "titulo": "Llega un mensaje nuevo antes de autorizar (y un duplicado)",
+   "veredicto": "APROBADA",
+   "turnos": [
+    {
+     "n": 1,
+     "cliente": "Para la cg200 el cdi de 5 pines",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 2,
+     "cliente": "Cuánto es?",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": null,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 3,
+     "cliente": "Y el de 4 pines también",
+     "accion": "cotizar",
+     "luna": "Para tu CG200 encontré:\n• CDI 4 pines: RD$600\n¿Te interesa?",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 4,
+     "cliente": "Y el de 4 pines también",
+     "accion": "omitir",
+     "luna": null,
+     "herramientas": [],
+     "supervisor": null,
+     "fallas": [],
+     "no_verificables": []
+    },
+    {
+     "n": 5,
+     "cliente": "Cuánto hace todo",
+     "accion": "cotizar",
+     "luna": "Para tu CG200:\n• CDI 5 pines: RD$650\n• CDI 4 pines: RD$600\nTotal: RD$1,250.",
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": "COTIZAR",
+     "fallas": [],
+     "no_verificables": []
+    }
+   ]
+  }
+ ]
+}

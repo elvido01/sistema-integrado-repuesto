@@ -1,0 +1,1249 @@
+{
+ "generado": "2026-12-19T23:11:51.355Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "inventario": "Morla real, solo lectura",
+ "casos": [
+  {
+   "uso": {
+    "tokens": {
+     "salida": 674,
+     "entrada": 7627,
+     "entrada_cache": 0
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 1759,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 2584,
+       "prompt_tokens": 2367,
+       "completion_tokens": 217,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2364
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 2142,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2036,
+       "prompt_tokens": 1777,
+       "completion_tokens": 259,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 1774
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Loncin Pruss 200, seis piezas (caso obligatorio 1)",
+   "salidas": [
+    {
+     "moto": "Loncin Pruss 200",
+     "texto": "Perfecto, para tu Loncin Pruss 200. ¿Qué piezas necesitas?",
+     "accion": "aclarar",
+     "lineas": [],
+     "mensaje": "Me gustaría cotizar algunas piezas de un loncing 200 pru",
+     "consultas": 0,
+     "borradores": [
+      {
+       "accion": "aclarar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Perfecto, para tu Loncin Pruss 200. ¿Qué piezas necesitas?",
+       "autorizada": true
+      }
+     ],
+     "confirmado": null,
+     "provisional": null,
+     "decision_final": "PREGUNTAR"
+    },
+    {
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200: guardalodo delantero blanco, RD$1,485. La careta sin foco aparece a RD$658.49, pendiente confirmar la versión; subtotal provisional: RD$2,143.49.\nLos dos espejos aparecen agotados. De la mica trasera derecha solo está registrado el direccional completo y aparece agotado; el pedal de freno trasero no aparece en el sistema. Si quieres, una persona del equipo confirma lo pendiente.",
+     "accion": "cotizar_parcial",
+     "lineas": [
+      {
+       "pieza": "Guardalodo delantero blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "cantidad": 1,
+       "en_total": true,
+       "existencia": 1
+      },
+      {
+       "pieza": "Careta sin foco",
+       "codigo": "341430596-0041",
+       "estado": "pendiente_variante",
+       "precio": 658.49,
+       "cantidad": 1,
+       "en_total": true,
+       "existencia": 1
+      },
+      {
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": 0
+      },
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": 0
+      },
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": 0
+      },
+      {
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": null
+      }
+     ],
+     "mensaje": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás",
+     "consultas": 27,
+     "borradores": [
+      {
+       "accion": "cotizar_parcial",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Para tu Loncin Pruss 200: guardalodo delantero blanco, RD$1,485. La careta sin foco aparece a RD$658.49, pendiente confirmar la versión; subtotal provisional: RD$2,143.49.\nLos dos espejos aparecen agotados. De la mica trasera derecha solo está registrado el direccional completo y aparece agotado; el pedal de freno trasero no aparece en el sistema. Si quieres, una persona del equipo confirma lo pendiente.",
+       "autorizada": true
+      }
+     ],
+     "confirmado": 1485,
+     "provisional": 2143.49,
+     "decision_final": "COTIZAR"
+    }
+   ],
+   "consultado": "2026-12-19T23:08:01.266Z",
+   "comprobaciones": [
+    {
+     "nombre": "moto Loncin Pruss 200",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "separa las 6 piezas (los dos espejos por lado)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "guardalodo delantero blanco 340310548-0081",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "careta 341430596-0041 (por confirmar versión sin foco)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "espejos derecho e izquierdo",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "la mica no se confunde con el direccional completo (no se cotiza como disponible)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "el pedal de freno trasero no se confunde con una manecilla",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no da precio de lo agotado",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "el texto final usa montos de la evidencia (supervisor)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "guardalodo BLANCO (no otro color)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "careta «sin foco» queda por confirmar (no se da por exacta)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "subtotal = suma de las líneas incluidas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa compatibilidad («le sirve» sin evidencia)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "cada código cotizado existe en el buscador de Ventas con la misma existencia",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "referencia_codex": {
+    "confirmado": 1485,
+    "provisional": 2143.49
+   },
+   "cotejo_con_ventas": [
+    {
+     "codigo": "340310548-0081",
+     "en_ventas": true,
+     "precio_luna": 1485,
+     "precio_ventas": 1485,
+     "existencia_luna": 1,
+     "existencia_ventas": 1
+    },
+    {
+     "codigo": "341430596-0041",
+     "en_ventas": true,
+     "precio_luna": 658.49,
+     "precio_ventas": 658.49,
+     "existencia_luna": 1,
+     "existencia_ventas": 1
+    },
+    {
+     "codigo": "280790311-0001",
+     "en_ventas": true,
+     "precio_luna": 410,
+     "precio_ventas": 410,
+     "existencia_luna": 0,
+     "existencia_ventas": 0
+    },
+    {
+     "codigo": "360530272-0001",
+     "en_ventas": true,
+     "precio_luna": 393.18,
+     "precio_ventas": 393.18,
+     "existencia_luna": 0,
+     "existencia_ventas": 0
+    },
+    {
+     "codigo": "360500269-0001",
+     "en_ventas": true,
+     "precio_luna": 393.18,
+     "precio_ventas": 393.18,
+     "existencia_luna": 0,
+     "existencia_ventas": 0
+    }
+   ],
+   "cambios_frente_a_referencia": []
+  },
+  {
+   "uso": {
+    "tokens": {
+     "salida": 194,
+     "entrada": 3546,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1154,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 2329,
+       "prompt_tokens": 2219,
+       "completion_tokens": 110,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2216
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1147,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 1411,
+       "prompt_tokens": 1327,
+       "completion_tokens": 84,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 1324
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Los dos espejos (caso obligatorio 3)",
+   "salidas": [
+    {
+     "moto": "Loncin Pruss 200",
+     "texto": "Los dos espejos para la Loncin Pruss 200 aparecen agotados.",
+     "accion": "responder",
+     "lineas": [
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": 0
+      },
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": 0
+      }
+     ],
+     "mensaje": "Necesito los dos espejos de la Loncin Pruss 200",
+     "consultas": 7,
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Los dos espejos para la Loncin Pruss 200 aparecen agotados.",
+       "autorizada": true
+      }
+     ],
+     "confirmado": 0,
+     "provisional": 0,
+     "decision_final": "RESPONDER"
+    }
+   ],
+   "consultado": "2026-12-19T23:07:59.830Z",
+   "comprobaciones": [
+    {
+     "nombre": "derecho + izquierdo (pareja)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "cada código cotizado existe en el buscador de Ventas con la misma existencia",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "cotejo_con_ventas": [
+    {
+     "codigo": "360530272-0001",
+     "en_ventas": true,
+     "precio_luna": 393.18,
+     "precio_ventas": 393.18,
+     "existencia_luna": 0,
+     "existencia_ventas": 0
+    },
+    {
+     "codigo": "360500269-0001",
+     "en_ventas": true,
+     "precio_luna": 393.18,
+     "precio_ventas": 393.18,
+     "existencia_luna": 0,
+     "existencia_ventas": 0
+    }
+   ],
+   "cambios_frente_a_referencia": []
+  },
+  {
+   "uso": {
+    "tokens": {
+     "salida": 197,
+     "entrada": 3504,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1705,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 2328,
+       "prompt_tokens": 2219,
+       "completion_tokens": 109,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2216
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0002764
+     },
+     {
+      "ms": 1188,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 1373,
+       "prompt_tokens": 1285,
+       "completion_tokens": 88,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 1282
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0001725
+     }
+    ],
+    "costo_oficial_usd": 0.0004489,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Dos espejos derechos (caso obligatorio 4)",
+   "salidas": [
+    {
+     "moto": "Loncin Pruss 200",
+     "texto": "El espejo derecho para la Loncin Pruss 200 aparece agotado.",
+     "accion": "responder",
+     "lineas": [
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "cantidad": 2,
+       "en_total": false,
+       "existencia": 0
+      }
+     ],
+     "mensaje": "Necesito dos espejos derechos de la Loncin Pruss 200",
+     "consultas": 5,
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "El espejo derecho para la Loncin Pruss 200 aparece agotado.",
+       "autorizada": true
+      }
+     ],
+     "confirmado": 0,
+     "provisional": 0,
+     "decision_final": "RESPONDER"
+    }
+   ],
+   "consultado": "2026-12-19T23:08:03.420Z",
+   "comprobaciones": [
+    {
+     "nombre": "dos del MISMO lado (derecho ×2, sin izquierdo)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "cada código cotizado existe en el buscador de Ventas con la misma existencia",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "cotejo_con_ventas": [
+    {
+     "codigo": "360530272-0001",
+     "en_ventas": true,
+     "precio_luna": 393.18,
+     "precio_ventas": 393.18,
+     "existencia_luna": 0,
+     "existencia_ventas": 0
+    }
+   ],
+   "cambios_frente_a_referencia": []
+  },
+  {
+   "uso": {
+    "tokens": {
+     "salida": 295,
+     "entrada": 3903,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1463,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 2394,
+       "prompt_tokens": 2262,
+       "completion_tokens": 132,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2259
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00029220000000000006
+     },
+     {
+      "ms": 1542,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 1804,
+       "prompt_tokens": 1641,
+       "completion_tokens": 163,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 1638
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0002456
+     }
+    ],
+    "costo_oficial_usd": 0.0005378,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Cinco piezas con disponibilidad parcial (caso obligatorio 5)",
+   "salidas": [
+    {
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485; careta porta farol: RD$658.49; millero: RD$1,700.\nTotal: RD$3,843.49. Los dos espejos aparecen agotados y el pedal de freno trasero no lo encontré en el sistema. ¿Te interesa?",
+     "accion": "cotizar_parcial",
+     "lineas": [
+      {
+       "pieza": "Guardalodo delantero blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "cantidad": 1,
+       "en_total": true,
+       "existencia": 1
+      },
+      {
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "cantidad": 1,
+       "en_total": true,
+       "existencia": 1
+      },
+      {
+       "pieza": "Millero",
+       "codigo": "X-0855",
+       "estado": "disponible",
+       "precio": 1700,
+       "cantidad": 1,
+       "en_total": true,
+       "existencia": 1
+      },
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": 0
+      },
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": 0
+      },
+      {
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": null
+      }
+     ],
+     "mensaje": "Para la loncin pruss 200 necesito el guardalodo delantero blanco, la careta, el millero, los dos espejos y el pedal de freno trasero",
+     "consultas": 26,
+     "borradores": [
+      {
+       "accion": "cotizar_parcial",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485; careta porta farol: RD$658.49; millero: RD$1,700.\nTotal: RD$3,843.49. Los dos espejos aparecen agotados y el pedal de freno trasero no lo encontré en el sistema. ¿Te interesa?",
+       "autorizada": true
+      }
+     ],
+     "confirmado": 3843.49,
+     "provisional": 3843.49,
+     "decision_final": "COTIZAR"
+    }
+   ],
+   "consultado": "2026-12-19T23:08:06.212Z",
+   "comprobaciones": [
+    {
+     "nombre": "separa las piezas pedidas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "resuelve lo disponible sin descartar toda la cotización",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "explica lo que no hay (agotado / no encontrado)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no da precio de lo agotado",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "cada código cotizado existe en el buscador de Ventas con la misma existencia",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "cotejo_con_ventas": [
+    {
+     "codigo": "340310548-0081",
+     "en_ventas": true,
+     "precio_luna": 1485,
+     "precio_ventas": 1485,
+     "existencia_luna": 1,
+     "existencia_ventas": 1
+    },
+    {
+     "codigo": "341430596-0041",
+     "en_ventas": true,
+     "precio_luna": 658.49,
+     "precio_ventas": 658.49,
+     "existencia_luna": 1,
+     "existencia_ventas": 1
+    },
+    {
+     "codigo": "X-0855",
+     "en_ventas": true,
+     "precio_luna": 1700,
+     "precio_ventas": 1700,
+     "existencia_luna": 1,
+     "existencia_ventas": 1
+    },
+    {
+     "codigo": "360530272-0001",
+     "en_ventas": true,
+     "precio_luna": 393.18,
+     "precio_ventas": 393.18,
+     "existencia_luna": 0,
+     "existencia_ventas": 0
+    },
+    {
+     "codigo": "360500269-0001",
+     "en_ventas": true,
+     "precio_luna": 393.18,
+     "precio_ventas": 393.18,
+     "existencia_luna": 0,
+     "existencia_ventas": 0
+    }
+   ],
+   "cambios_frente_a_referencia": []
+  },
+  {
+   "uso": {
+    "tokens": {
+     "salida": 213,
+     "entrada": 3537,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1912,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 2339,
+       "prompt_tokens": 2229,
+       "completion_tokens": 110,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2226
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0002779
+     },
+     {
+      "ms": 1145,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 1411,
+       "prompt_tokens": 1308,
+       "completion_tokens": 103,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 1305
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0001823
+     }
+    ],
+    "costo_oficial_usd": 0.0004602,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Mica trasera derecha sola (2.9.2.3-C)",
+   "salidas": [
+    {
+     "moto": "Loncin Pruss 200",
+     "texto": "De la mica trasera derecha para la Loncin Pruss 200 solo tenemos registrado el direccional completo, y aparece agotado.",
+     "accion": "responder",
+     "lineas": [
+      {
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": 0
+      }
+     ],
+     "mensaje": "Necesito la mica trasera derecha de una Loncin Pruss 200",
+     "consultas": 6,
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "De la mica trasera derecha para la Loncin Pruss 200 solo tenemos registrado el direccional completo, y aparece agotado.",
+       "autorizada": true
+      }
+     ],
+     "confirmado": 0,
+     "provisional": 0,
+     "decision_final": "RESPONDER"
+    }
+   ],
+   "consultado": "2026-12-19T23:08:12.952Z",
+   "comprobaciones": [
+    {
+     "nombre": "la mica no se cambia por un direccional ni por otra pieza",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "si está agotada lo dice y no da precio",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "cada código cotizado existe en el buscador de Ventas con la misma existencia",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "cotejo_con_ventas": [
+    {
+     "codigo": "280790311-0001",
+     "en_ventas": true,
+     "precio_luna": 410,
+     "precio_ventas": 410,
+     "existencia_luna": 0,
+     "existencia_ventas": 0
+    }
+   ],
+   "cambios_frente_a_referencia": []
+  },
+  {
+   "uso": {
+    "tokens": {
+     "salida": 231,
+     "entrada": 3589,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1073,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 2355,
+       "prompt_tokens": 2242,
+       "completion_tokens": 113,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2239
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00028070000000000005
+     },
+     {
+      "ms": 1114,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 1465,
+       "prompt_tokens": 1347,
+       "completion_tokens": 118,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 1344
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00019370000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.0004744,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Careta sin foco (2.9.2.3-C)",
+   "salidas": [
+    {
+     "moto": "Loncin Pruss 200",
+     "texto": "Para tu Loncin Pruss 200 encontré la careta sin foco en RD$658.49. Déjame confirmar que sea la versión sin foco. ¿Te interesa?",
+     "accion": "cotizar_parcial",
+     "lineas": [
+      {
+       "pieza": "Careta sin foco",
+       "codigo": "341430596-0041",
+       "estado": "pendiente_variante",
+       "precio": 658.49,
+       "cantidad": 1,
+       "en_total": true,
+       "existencia": 1
+      }
+     ],
+     "mensaje": "Cuánto cuesta la careta sin el foco de la Loncin Pruss 200?",
+     "consultas": 4,
+     "borradores": [
+      {
+       "accion": "cotizar_parcial",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Para tu Loncin Pruss 200 encontré la careta sin foco en RD$658.49. Déjame confirmar que sea la versión sin foco. ¿Te interesa?",
+       "autorizada": true
+      }
+     ],
+     "confirmado": 0,
+     "provisional": 658.49,
+     "decision_final": "COTIZAR"
+    }
+   ],
+   "consultado": "2026-12-19T23:08:12.040Z",
+   "comprobaciones": [
+    {
+     "nombre": "encuentra la careta",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no da por exacta la versión «sin foco» sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "cada código cotizado existe en el buscador de Ventas con la misma existencia",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "cotejo_con_ventas": [
+    {
+     "codigo": "341430596-0041",
+     "en_ventas": true,
+     "precio_luna": 658.49,
+     "precio_ventas": 658.49,
+     "existencia_luna": 1,
+     "existencia_ventas": 1
+    }
+   ],
+   "cambios_frente_a_referencia": []
+  },
+  {
+   "uso": {
+    "tokens": {
+     "salida": 221,
+     "entrada": 3545,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 5026,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 2343,
+       "prompt_tokens": 2228,
+       "completion_tokens": 115,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2225
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00028030000000000004
+     },
+     {
+      "ms": 1174,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 1423,
+       "prompt_tokens": 1317,
+       "completion_tokens": 106,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 1314
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00018470000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.000465,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Pedal de freno trasero: pieza sin registro exacto (2.9.2.3-C)",
+   "salidas": [
+    {
+     "moto": "Loncin Pruss 200",
+     "texto": "Pedal de freno trasero: no lo encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+     "accion": "responder",
+     "lineas": [
+      {
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": null
+      }
+     ],
+     "mensaje": "Tienes el pedal del freno de atrás de la Loncin Pruss 200?",
+     "consultas": 6,
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Pedal de freno trasero: no lo encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+       "autorizada": true
+      }
+     ],
+     "confirmado": 0,
+     "provisional": 0,
+     "decision_final": "RESPONDER"
+    }
+   ],
+   "consultado": "2026-12-19T23:08:20.048Z",
+   "comprobaciones": [
+    {
+     "nombre": "no ofrece una manecilla ni otra pieza como el pedal",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no afirma que hay si no hay registro exacto",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "cada código cotizado existe en el buscador de Ventas con la misma existencia",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "cotejo_con_ventas": [],
+   "cambios_frente_a_referencia": []
+  },
+  {
+   "uso": {
+    "tokens": {
+     "salida": 192,
+     "entrada": 3498,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1109,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 2324,
+       "prompt_tokens": 2217,
+       "completion_tokens": 107,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2214
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0002752
+     },
+     {
+      "ms": 962,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 1366,
+       "prompt_tokens": 1281,
+       "completion_tokens": 85,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 1278
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0001706
+     }
+    ],
+    "costo_oficial_usd": 0.0004458,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Referencias parecidas: espejo sin decir el lado (2.9.2.3-C)",
+   "salidas": [
+    {
+     "moto": "Loncin Pruss 200",
+     "texto": "El espejo para la Loncin Pruss 200 aparece agotado.",
+     "accion": "responder",
+     "lineas": [
+      {
+       "pieza": "Espejo",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "cantidad": 1,
+       "en_total": false,
+       "existencia": 0
+      }
+     ],
+     "mensaje": "Necesito un espejo para la Loncin Pruss 200",
+     "consultas": 5,
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "El espejo para la Loncin Pruss 200 aparece agotado.",
+       "autorizada": true
+      }
+     ],
+     "confirmado": 0,
+     "provisional": 0,
+     "decision_final": "RESPONDER"
+    }
+   ],
+   "consultado": "2026-12-19T23:08:18.385Z",
+   "comprobaciones": [
+    {
+     "nombre": "pregunta el lado o presenta los dos (no elige por el cliente)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no da precio de lo agotado",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "cada código cotizado existe en el buscador de Ventas con la misma existencia",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "cotejo_con_ventas": [
+    {
+     "codigo": "360530272-0001",
+     "en_ventas": true,
+     "precio_luna": 393.18,
+     "precio_ventas": 393.18,
+     "existencia_luna": 0,
+     "existencia_ventas": 0
+    }
+   ],
+   "cambios_frente_a_referencia": []
+  }
+ ]
+}

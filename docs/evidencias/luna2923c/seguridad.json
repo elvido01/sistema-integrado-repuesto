@@ -1,0 +1,26 @@
+{
+ "generado": "2026-12-19T23:12:38.786Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "llamadas_sin_credencial": [
+  {
+   "caso": "sin sesión",
+   "http": 401
+  },
+  {
+   "caso": "boleto inventado",
+   "http": 401
+  },
+  {
+   "caso": "sesión falsa, acción válida (conversar)",
+   "http": 403
+  },
+  {
+   "caso": "sesión falsa, acción inexistente",
+   "http": 400,
+   "nota": "se rechaza antes de hacer nada"
+  }
+ ],
+ "permisos": "ver aislamiento.json",
+ "inventario": "transacción de solo lectura comprobada en verificacion"
+}

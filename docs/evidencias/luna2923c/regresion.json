@@ -1,0 +1,20 @@
+{
+ "generado": "2026-12-19T23:12:38.790Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "EJECUTADA",
+ "pruebas_luna": {
+  "archivos": 4,
+  "pasaron": 204,
+  "fallaron": 0
+ },
+ "base_postgresql17": {
+  "pasaron": 68,
+  "fallaron": 0,
+  "nota": "repetida con la columna corregida"
+ },
+ "suite_completa_del_repositorio": {
+  "pasaron": 2217,
+  "fallaron": 0,
+  "nota": "corrida antes de instalar el laboratorio, el mismo 19/12/2026"
+ }
+}

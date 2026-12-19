@@ -1,0 +1,66 @@
+{
+ "generado": "2026-12-19T23:11:19.485Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "ms": 1265,
+ "usage": {
+  "total_tokens": 69,
+  "prompt_tokens": 55,
+  "completion_tokens": 14,
+  "prompt_tokens_details": {
+   "audio_tokens": 0,
+   "cached_tokens": 0,
+   "cache_write_tokens": 0
+  },
+  "completion_tokens_details": {
+   "audio_tokens": 0,
+   "reasoning_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ },
+ "creado": 1789406102,
+ "id_devuelto": "gpt-6-luna",
+ "propietario": "system",
+ "alias_interno": "LUNA (crmModelos.mjs)",
+ "id_solicitado": "gpt-6-luna",
+ "comprobaciones": [
+  {
+   "nombre": "existe la credencial en el servidor (valor nunca mostrado)",
+   "detalle": "",
+   "resultado": "PASS"
+  },
+  {
+   "nombre": "la credencial es aceptada",
+   "detalle": "",
+   "resultado": "PASS"
+  },
+  {
+   "nombre": "el modelo gpt-6-luna está disponible para el proyecto",
+   "detalle": "",
+   "resultado": "PASS"
+  },
+  {
+   "nombre": "el inventario responde en transacción de solo lectura",
+   "detalle": "",
+   "resultado": "PASS"
+  },
+  {
+   "nombre": "respondió el modelo autorizado",
+   "detalle": "",
+   "resultado": "PASS"
+  },
+  {
+   "nombre": "admite respuestas estructuradas",
+   "detalle": "",
+   "resultado": "PASS"
+  },
+  {
+   "nombre": "informa el consumo",
+   "detalle": "",
+   "resultado": "PASS"
+  }
+ ],
+ "nota_herramientas": "las herramientas se piden dentro del JSON estructurado y las ejecuta el orquestador en el servidor; el modelo no recibe ninguna directamente",
+ "nombre_en_motoflow": "GPT-6 Luna"
+}

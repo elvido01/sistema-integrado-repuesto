@@ -1,0 +1,53 @@
+{
+ "generado": "2026-12-19T23:11:52.665Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "ms_llamada": {
+  "p50": 1354,
+  "p95": 2100,
+  "maximo": 5169
+ },
+ "ms_modelo_por_turno": {
+  "p50": 2709,
+  "p95": 4291,
+  "maximo": 6320
+ },
+ "examenes": [
+  {
+   "codigo": "EX-0001",
+   "tipo": "verificacion",
+   "ejecuciones": 1,
+   "minutos": 0
+  },
+  {
+   "codigo": "EX-0002",
+   "tipo": "piloto",
+   "ejecuciones": 2,
+   "minutos": 0.5
+  },
+  {
+   "codigo": "EX-0003",
+   "tipo": "examen100",
+   "ejecuciones": 25,
+   "minutos": 10.2
+  },
+  {
+   "codigo": "EX-0004",
+   "tipo": "envio830",
+   "ejecuciones": 3,
+   "minutos": 1
+  },
+  {
+   "codigo": "EX-0005",
+   "tipo": "morla",
+   "ejecuciones": 4,
+   "minutos": 39
+  },
+  {
+   "codigo": "EX-0006",
+   "tipo": "memoria",
+   "ejecuciones": 53,
+   "minutos": 1.6
+  }
+ ]
+}
