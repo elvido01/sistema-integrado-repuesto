@@ -88,3 +88,9 @@ sql/dgii_cron_revisar_pendientes.sql
 
 # Archivos de la publicación anterior (scripts/conservar-assets.mjs)
 .assets-anteriores/
+
+# Luna 2.9.2.3-B: clave privada del laboratorio (se crea con scripts/luna2923/configurar-clave.ps1)
+scripts/luna2923/laboratorio.env
+# bloqueo y temporales del presupuesto del laboratorio
+docs/evidencias/luna2923b/ejecucion/*.lock
+docs/evidencias/luna2923b/ejecucion/*.tmp

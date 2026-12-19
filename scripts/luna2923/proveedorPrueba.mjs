@@ -7,21 +7,22 @@ import { proveedorGPT6LunaReal } from '../../supabase/functions/_shared/luna2923
 import { crearTransporte, Presupuesto, CacheRespuestas } from '../../supabase/functions/_shared/luna2923/transporte.mjs';
 import { guardiaRed } from '../../supabase/functions/_shared/luna2923/aislamiento.mjs';
 import { proveedorSimulado } from '../../supabase/functions/_shared/luna2922/proveedores.mjs';
-import { huellas, claveOpenAI, CONFIG, EJEC, LIMITE_USD } from './comun.mjs';
+import { claveOpenAI, leerJSON, CONFIG, EJEC, EVID, LIMITE_USD } from './comun.mjs';
 
 export function modoReal() { return process.argv.includes('--real-gpt6') && process.argv.includes('--autorizo-pago'); }
 
 export function crearProveedores(etiqueta) {
   if (!modoReal()) return { real: false, nuevo: () => proveedorSimulado(), cerrar: () => {}, resumen: () => ({ modo: 'simulado' }) };
   const apiKey = claveOpenAI();
-  if (!apiKey) throw new Error('falta OPENAI_API_KEY (variable o scripts/migracion-siif/.env)');
+  if (!apiKey) throw new Error('falta OPENAI_API_KEY: ejecuta scripts/luna2923/configurar-clave.ps1');
+  const seg = leerJSON(join(EVID, 'seguridad.json'));
+  if (!seg || seg.resumen?.FAIL !== 0) throw new Error('aislamiento sin comprobar: corre probar-seguridad.mjs antes de gastar');
   mkdirSync(EJEC, { recursive: true });
-  const H = huellas();
-  const presupuesto = new Presupuesto({ limiteUSD: LIMITE_USD, archivo: join(EJEC, 'presupuesto.json') });
+  const presupuesto = new Presupuesto({ limiteUSD: LIMITE_USD, archivo: join(EJEC, 'presupuesto.json'), modalidad: etiqueta });
   const cache = new CacheRespuestas(join(EJEC, 'cache-respuestas.jsonl'));
   const registro = [];
   const guardia = guardiaRed();
-  const transporte = crearTransporte({ apiKey, presupuesto, cache, registro, fetchImpl: guardia.fetch, espacioNombres: `${H.codigo}:${H.configuracion}`, maxSalida: CONFIG.max_salida });
+  const transporte = crearTransporte({ apiKey, presupuesto, cache, registro, fetchImpl: guardia.fetch, espacioNombres: CONFIG.modelo, maxSalida: CONFIG.max_salida });
   const creados = [];
   return {
     real: true, guardia, presupuesto,

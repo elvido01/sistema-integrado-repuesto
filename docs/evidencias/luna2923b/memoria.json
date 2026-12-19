@@ -1,0 +1,8 @@
+{
+ "generado": "2026-12-19T17:50:05.200Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "estado": "NO EJECUTADO",
+ "modalidad": "D (GPT-6 Luna real)",
+ "motivo": "no hay OPENAI_API_KEY local; 0 llamadas reales, US$0.00",
+ "referencia_simulada": "memoria-simulado.json"
+}

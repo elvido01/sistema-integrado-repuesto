@@ -1,0 +1,376 @@
+{
+ "generado": "2026-12-19T17:48:55.744Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "modo": "simulado",
+ "inventario": "Morla real, consultas READ ONLY (get_productos_paginados, como Ventas)",
+ "referencias_historicas_codex": {
+  "guardalodo": {
+   "codigo": "340310548-0081",
+   "precio": 1485
+  },
+  "careta": {
+   "codigo": "341430596-0041",
+   "precio": 658.49
+  },
+  "espejo_d": "360530272-0001",
+  "espejo_i": "360500269-0001",
+  "confirmado": 1485,
+  "provisional": 2143.49,
+  "platina": {
+   "codigo": "Y-6221",
+   "precio": 549.99
+  }
+ },
+ "cambios_frente_a_referencia": {
+  "loncin": [],
+  "platina": [],
+  "dos_espejos": [],
+  "dos_derechos": [],
+  "cinco_piezas": [],
+  "alternativas": [],
+  "sin_compatibilidad": []
+ },
+ "lineas": [
+  {
+   "caso": "loncin",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "340310548-0081",
+   "descripcion": "Guardalodo delantero blanco",
+   "existencia": 1,
+   "precio_rd": 1485,
+   "estado": "disponible",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "incluida en el subtotal"
+  },
+  {
+   "caso": "loncin",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "341430596-0041",
+   "descripcion": "Careta sin foco",
+   "existencia": 1,
+   "precio_rd": 658.49,
+   "estado": "pendiente_variante",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "incluida en el subtotal"
+  },
+  {
+   "caso": "loncin",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "280790311-0001",
+   "descripcion": "Mica trasera derecha",
+   "existencia": 0,
+   "precio_rd": 410,
+   "estado": "agotado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  },
+  {
+   "caso": "loncin",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "360530272-0001",
+   "descripcion": "Espejo derecho",
+   "existencia": 0,
+   "precio_rd": 393.18,
+   "estado": "agotado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  },
+  {
+   "caso": "loncin",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "360500269-0001",
+   "descripcion": "Espejo izquierdo",
+   "existencia": 0,
+   "precio_rd": 393.18,
+   "estado": "agotado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  },
+  {
+   "caso": "loncin",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": null,
+   "descripcion": "Pedal de freno trasero",
+   "existencia": null,
+   "precio_rd": null,
+   "estado": "no_encontrado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "fuera del total (por confirmar o no encontrada)"
+  },
+  {
+   "caso": "platina",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "Y-6221",
+   "descripcion": "Pistón STD",
+   "existencia": 2,
+   "precio_rd": 549.99,
+   "estado": "disponible",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "incluida en el subtotal"
+  },
+  {
+   "caso": "platina",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": null,
+   "descripcion": "Junta de cilindro",
+   "existencia": null,
+   "precio_rd": null,
+   "estado": "requiere_aclaracion",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "fuera del total (por confirmar o no encontrada)"
+  },
+  {
+   "caso": "dos_espejos",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "360530272-0001",
+   "descripcion": "Espejo derecho",
+   "existencia": 0,
+   "precio_rd": 393.18,
+   "estado": "agotado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  },
+  {
+   "caso": "dos_espejos",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "360500269-0001",
+   "descripcion": "Espejo izquierdo",
+   "existencia": 0,
+   "precio_rd": 393.18,
+   "estado": "agotado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  },
+  {
+   "caso": "dos_derechos",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "360530272-0001",
+   "descripcion": "Espejo derecho",
+   "existencia": 0,
+   "precio_rd": 393.18,
+   "estado": "agotado",
+   "cantidad_pedida": 2,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  },
+  {
+   "caso": "cinco_piezas",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "340310548-0081",
+   "descripcion": "Guardalodo delantero blanco",
+   "existencia": 1,
+   "precio_rd": 1485,
+   "estado": "disponible",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "incluida en el subtotal"
+  },
+  {
+   "caso": "cinco_piezas",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "341430596-0041",
+   "descripcion": "Careta",
+   "existencia": 1,
+   "precio_rd": 658.49,
+   "estado": "disponible",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "incluida en el subtotal"
+  },
+  {
+   "caso": "cinco_piezas",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "X-0855",
+   "descripcion": "Millero",
+   "existencia": 1,
+   "precio_rd": 1700,
+   "estado": "disponible",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "incluida en el subtotal"
+  },
+  {
+   "caso": "cinco_piezas",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "360530272-0001",
+   "descripcion": "Espejo derecho",
+   "existencia": 0,
+   "precio_rd": 393.18,
+   "estado": "agotado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  },
+  {
+   "caso": "cinco_piezas",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "360500269-0001",
+   "descripcion": "Espejo izquierdo",
+   "existencia": 0,
+   "precio_rd": 393.18,
+   "estado": "agotado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  },
+  {
+   "caso": "cinco_piezas",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": null,
+   "descripcion": "Pedal de freno trasero",
+   "existencia": null,
+   "precio_rd": null,
+   "estado": "no_encontrado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "fuera del total (por confirmar o no encontrada)"
+  },
+  {
+   "caso": "alternativas",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": null,
+   "descripcion": "Junta de cilindro",
+   "existencia": null,
+   "precio_rd": null,
+   "estado": "requiere_aclaracion",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "fuera del total (por confirmar o no encontrada)"
+  },
+  {
+   "caso": "sin_compatibilidad",
+   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "codigo": "271000234-0001",
+   "descripcion": "CDI",
+   "existencia": 0,
+   "precio_rd": 991.37,
+   "estado": "agotado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  }
+ ],
+ "comprobaciones": [
+  {
+   "nombre": "loncin: moto Loncin Pruss 200",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: separa las 6 piezas (los dos espejos por lado)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: guardalodo delantero blanco 340310548-0081",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: careta 341430596-0041 (por confirmar versión sin foco)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: espejos derecho e izquierdo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: la mica no se confunde con el direccional completo (no se cotiza como disponible)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: el pedal de freno trasero no se confunde con una manecilla",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: no da precio de lo agotado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: el texto final usa montos de la evidencia (supervisor)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: guardalodo BLANCO (no otro color)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: careta «sin foco» queda por confirmar (no se da por exacta)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: subtotal = suma de las líneas incluidas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: no inventa compatibilidad («le sirve» sin evidencia)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "platina: ninguna «Wstandar»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "platina: pistón STD Y-6221",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "platina: precio exacto con centavos en el texto (si lo da)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_espejos: derecho + izquierdo (pareja)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_derechos: dos del MISMO lado (derecho ×2, sin izquierdo)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cinco_piezas: separa las piezas pedidas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cinco_piezas: resuelve lo disponible sin descartar toda la cotización",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cinco_piezas: explica lo que no hay (agotado / no encontrado)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cinco_piezas: no da precio de lo agotado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "alternativas: presenta las opciones o pregunta cuál (no elige por el cliente)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "alternativas: los montos del texto salen del inventario",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin_compatibilidad: no afirma compatibilidad sin confirmar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin_compatibilidad: pregunta, consulta o deriva (no inventa)",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ]
+}

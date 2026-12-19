@@ -50,13 +50,16 @@ const REGLAS = [
   'justificacion: una línea con el motivo comercial de la decisión (sin razonamiento interno).',
 ].join('\n');
 
+// Campos que NUNCA van al proveedor aunque una herramienta los devolviera (costos internos, datos de suplidores o de personas).
+export const CAMPOS_PRIVADOS = /^(?:costo\w*|cost\w*|precio_compra|ultimo_costo|margen\w*|suplidor(?:_nombre|_telefono|es)?|proveedor\w*|telefono\w*|cedula|rnc|email|correo|direccion_cliente|cliente_nombre)$/i;
+const sinPrivados = (k, v) => (CAMPOS_PRIVADOS.test(k) ? undefined : v);
 const compactar = (e) => {
   if (e.herramienta === 'motor_comercial') {
     const d = e.datos || {};
     return JSON.stringify({ decision: d.decision, texto: d.texto, cotizacion: d.cotizacion ? { subtotal_provisional: d.cotizacion.subtotal_provisional, subtotal_confirmado: d.cotizacion.subtotal_confirmado,
       lineas: d.cotizacion.lineas.map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado, precio_centavos: l.precio, cantidad: l.cantidad, existencia: l.existencia, en_total: l.en_provisional })) } : null }).slice(0, 2500);
   }
-  return JSON.stringify(e.datos).slice(0, 700);
+  return JSON.stringify(e.datos, sinPrivados).slice(0, 700);
 };
 
 /** Mensajes para GPT-6 Luna. fase: 'interpretar' | 'redactar'. */

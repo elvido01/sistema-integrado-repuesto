@@ -1,0 +1,36 @@
+{
+ "generado": "2026-12-19T17:50:05.240Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "vitest": {
+  "luna29": "130/130",
+  "lunaPrivada": "2/2",
+  "lunaFuenteVentas": "4/4",
+  "luna2921": "122/122",
+  "luna2922": "22/22",
+  "luna2923": "23/23",
+  "luna2923b": "30/30",
+  "total": "333/333"
+ },
+ "scripts_2922": {
+  "compromisos": "35/35",
+  "memoria": "10/10",
+  "herramientas": "16/16",
+  "supervisor": "13/13",
+  "envio830": "17/17"
+ },
+ "scripts_2923b": {
+  "seguridad": "44/44",
+  "supervisor_15_categorias": "30/30",
+  "memoria_persistente_simulado": "28/28",
+  "envio830_simulado": "64/64",
+  "morla_inventario_real_proveedor_simulado": "26/26"
+ },
+ "examen": {
+  "A": "66/17/3 (+14 NV)",
+  "B": "74/19/7",
+  "C": "98/2/0",
+  "D": "NO EJECUTADO"
+ },
+ "revisor": "sin errores nuevos",
+ "candado_sensible": "bloquea publicar: falta /code-review high (no se publica en esta etapa)"
+}

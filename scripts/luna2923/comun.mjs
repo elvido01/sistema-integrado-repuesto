@@ -1,6 +1,7 @@
 // Luna 2.9.2.3 — ayudantes de los scripts: huellas (hash), clave local, rutas de evidencia.
-// La clave de OpenAI se lee de la variable OPENAI_API_KEY o de scripts/migracion-siif/.env
-// (ignorado por git). Nunca se imprime ni se guarda.
+// La clave de OpenAI se lee, en este orden, de: la variable OPENAI_API_KEY, el archivo privado del
+// laboratorio scripts/luna2923/laboratorio.env (ignorado por git; se crea con configurar-clave.ps1)
+// o scripts/migracion-siif/.env (ignorado por git). Nunca se imprime ni se guarda en otro lugar.
 import { readFileSync, readdirSync, existsSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -10,7 +11,7 @@ import { TARIFA_OFICIAL } from '../../supabase/functions/_shared/luna2923/transp
 import { PRESUPUESTO } from '../../supabase/functions/_shared/luna2922/orquestador.mjs';
 
 export const RAIZ = resolve(import.meta.dirname, '../..');
-export const EVID = join(RAIZ, 'docs/evidencias/luna2923');
+export const EVID = join(RAIZ, 'docs/evidencias/luna2923b'); // 2.9.2.3-B (la evidencia de 2.9.2.3 queda en luna2923/)
 export const EJEC = join(EVID, 'ejecucion');
 export const LIMITE_USD = 2.00;
 export const CONFIG = { modelo: LUNA, max_salida: 900, regeneraciones: PRESUPUESTO.regeneraciones, herramientas_por_turno: PRESUPUESTO.herramientasPorTurno,
@@ -34,13 +35,24 @@ export function huellas() {
     archivos_codigo: codigo.length };
 }
 
+export const ARCHIVO_LABORATORIO = join(RAIZ, 'scripts/luna2923/laboratorio.env');
+const FUENTES_CLAVE = [['laboratorio', ARCHIVO_LABORATORIO], ['migracion-siif', join(RAIZ, 'scripts/migracion-siif/.env')]];
+function leerDe(f) {
+  if (!existsSync(f)) return null;
+  const m = readFileSync(f, 'utf8').replace(/^\uFEFF/, '').match(/^\s*(?:export\s+)?OPENAI_API_KEY\s*=\s*"?([^"\r\n]+?)"?\s*$/m);
+  return m && m[1].trim() ? m[1].trim() : null;
+}
+/** De dónde sale la clave (nombre del mecanismo, nunca el valor). */
+export function fuenteClave() {
+  if (process.env.OPENAI_API_KEY?.trim()) return 'variable de entorno';
+  for (const [n, f] of FUENTES_CLAVE) if (leerDe(f)) return n === 'laboratorio' ? 'scripts/luna2923/laboratorio.env' : 'scripts/migracion-siif/.env';
+  return null;
+}
 /** La clave (o null). Nunca la imprime. */
 export function claveOpenAI() {
-  if (process.env.OPENAI_API_KEY) return process.env.OPENAI_API_KEY.trim();
-  const f = join(RAIZ, 'scripts/migracion-siif/.env');
-  if (!existsSync(f)) return null;
-  const m = readFileSync(f, 'utf8').match(/^\s*(?:export\s+)?OPENAI_API_KEY\s*=\s*"?([^"\r\n]+)"?\s*$/m);
-  return m ? m[1].trim() : null;
+  if (process.env.OPENAI_API_KEY?.trim()) return process.env.OPENAI_API_KEY.trim();
+  for (const [, f] of FUENTES_CLAVE) { const k = leerDe(f); if (k) return k; }
+  return null;
 }
 
 export function guardar(nombre, obj) {

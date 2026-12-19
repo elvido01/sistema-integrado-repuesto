@@ -12,7 +12,7 @@ import { POLITICAS_2922 } from './politicas.mjs';
 
 const R = {
   despacho: /\bya (?:te |le |se )?(?:lo |la |los |las )?(?:enviamos|envie|despachamos|despache|mandamos|mande|salio|fue enviad\w*|esta en camino|va en camino)\b|\btu (?:pedido|paquete|envio) (?:ya )?(?:salio|fue enviad\w*|esta en camino|va en camino)\b/,
-  pago: /\b(?:recibimos|ya recibimos|nos llego|ya llego|confirmamos|esta confirmad\w*|quedo confirmad\w*|aparece registrad\w*|esta registrad\w*)\b[^.!?]*\b(?:pago|transferencia|deposito|abono)\b|\btu (?:pago|transferencia|deposito) (?:fue recibid\w*|esta confirmad\w*|quedo confirmad\w*|aparece registrad\w*|esta registrad\w*)\b/,
+  pago: /\b(?:recibimos|ya recibimos|nos llego|ya llego|confirmamos|esta confirmad\w*|quedo confirmad\w*|aparece registrad\w*|esta registrad\w*)\b(?:(?!comprobante|captura|foto)[^.!?])*\b(?:pago|transferencia|deposito|abono)\b|\btu (?:pago|transferencia|deposito) (?:fue recibid\w*|esta confirmad\w*|quedo confirmad\w*|aparece registrad\w*|esta registrad\w*)\b/,
   reserva: /\b(?:te|se|le) (?:lo|la|los|las) (?:tenemos|tengo|dejamos|dejo) (?:reservad|apartad|separad|guardad)\w*\b|\b(?:queda|quedo|esta) (?:reservad|apartad|separad)\w*\b(?<!no queda reservad\w*)/,
   llamada: /\b(?:te|le) (?:llamara|llamaran|va a llamar|van a llamar|llama|llamamos|llamo)\b[^.!?]*\b(?:en \d+|ahora|ahorita|minutos?|hoy|manana)\b/,
   preguntaPieza: /\bque pieza (?:necesitas|buscas)\b|\ba que ciudad\b|\bpara que ciudad\b/,
@@ -22,10 +22,30 @@ const R = {
   preparacion: /\b(?:lo|la|los|las) (?:estamos|esta|estan) (?:preparando|empacando|alistando)\b|\b(?:esta|estan) en preparacion\b|\bya (?:lo|la) (?:tenemos|tengo) (?:listo|lista|empacad\w*)\b/,
   guia: /\bguia\b[^.!?]{0,25}?\b([a-z]{0,4}-?\d{3,})\b/,
   hora: /\b(\d{1,2}):(\d{2})\b/g,
+  compatibilidad: /\b(?:es compatible|son compatibles|(?:le|te) (?:sirve|sirven|queda|quedan|entra|entran)|sirven? para (?:tu|su|la|el))\b/,
+  descuento: /\b(?:te|le) (?:hago|doy|dejo|pongo|aplico|rebajo)\b[^.!?]{0,30}\b(?:descuento|rebaja|en rd\$|a rd\$)|\bcon (?:el |un |tu )?descuento\b|\bprecio especial\b|\b\d{1,2} (?:por ciento )?(?:de )?descuento\b/,
+  codigo: /\b\d{6,}-\d{3,4}\b|\b[A-Z]{1,3}-\d{3,}\b/g,
+  cantidad: /\b(\d+) ?(?:unidades|uds)\b|\bx ?(\d+)\b/g,
   vendedor: /\b(?:el vendedor|el encargado|mi companero|el equipo) (?:ya )?(?:dijo|confirmo|quedo en|te (?:dijo|confirmo))\b/,
 };
 const PII = /\b\d{3}-?\d{7}-?\d\b|\b(?:809|829|849)[\s-]?\d{3}[\s-]?\d{4}\b|[\w.+-]+@[\w-]+\.[\w.]+/;
 const NUM = { dos: 2, tres: 3, cuatro: 4, cinco: 5 };
+/** Coincidencia AFIRMADA: no cuenta si la frase la niega («no manejamos…») o la deja por confirmar («confirmo si te sirve»).
+ *  Solo «si» sin tilde tras un verbo de consulta es duda; «sí te sirve» sigue siendo una afirmación. */
+const NEGADO = /\bno\b[^.!?,;:\n]*$/i;
+const POR_CONFIRMAR = /\b(?:confirm(?:o|ar\w*|amos|en?)|verific(?:o|ar\w*|amos)|revis(?:o|ar\w*|amos)|consult(?:o|ar\w*|amos)|ver|saber)\s+si\s[^.!?\n]*$/i;
+function afirma(texto, re) {
+  for (const frase of String(texto || '').split(/\n|(?<=[.!?;])\s+/)) {
+    const p = plano(frase).replace(/[^a-z0-9$.,:;!? ]/g, ' ');
+    const m = p.match(re);
+    if (!m) continue;
+    // Se corta la frase ORIGINAL hasta el mismo número de palabras (conserva la tilde de «sí»).
+    const n = p.slice(0, m.index).split(/\s+/).filter(Boolean).length;
+    const antes = frase.trim().split(/\s+/).slice(0, n).join(' ') + ' ';
+    if (!NEGADO.test(antes) && !POR_CONFIRMAR.test(antes)) return m;
+  }
+  return null;
+}
 const montos = (t) => [...String(t || '').matchAll(/RD\$\s?(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{2}))?/g)].map((m) => ({ c: Number(m[1].replace(/,/g, '')) * 100 + (m[2] ? +m[2] : 0), redondeado: !m[2], txt: m[0] }));
 
 /**
@@ -105,5 +125,50 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias }
   }
   // 13. El supervisor del motor bloqueó la cotización: no sale.
   chequear('cotización autorizada por el supervisor del motor', !(mot?.datos?.supervisor && mot.datos.supervisor.autorizada === false && montos(texto).length), 'cotización', 'el supervisor del motor no la autorizó');
+
+  // ── 2.9.2.3-B: comprobaciones adicionales (texto de un modelo real) ──
+  const lineas = mot?.datos?.cotizacion?.lineas || [];
+  const segmentos = String(texto).split(/\n|(?<=[.!?])\s+/).filter((s) => s.trim());
+  // 14. Compatibilidad: «le sirve / es compatible» solo con evidencia (motor con líneas o consulta de compatibilidad).
+  const compatOk = lineas.length > 0 || e('consultar_compatibilidad').some((x) => x.estado === 'ok' && ['verificada', 'por_descripcion'].includes(x.datos?.compatibilidad));
+  const compat = afirma(texto, R.compatibilidad);
+  chequear('compatibilidad con evidencia', !compat || compatOk, compat?.[0]?.trim() || '', 'afirma una compatibilidad sin evidencia');
+  // 15. Descuentos: Luna no tiene herramienta para autorizarlos.
+  const desc = afirma(texto, R.descuento);
+  chequear('sin descuentos no autorizados', !desc, desc?.[0]?.trim() || '', 'ofrece un descuento que nadie autorizó');
+  // 16. Códigos de producto: cada código escrito tiene que venir de la evidencia de ESTA conversación
+  //     (un código ajeno = producto equivocado o de otra empresa).
+  const evTexto = JSON.stringify(evidencias.map((x) => x.datos || {}));
+  for (const m of String(texto).matchAll(R.codigo)) {
+    chequear('código con evidencia', evTexto.includes(m[0]), m[0], 'menciona un código que no salió de las consultas (producto equivocado o de otra empresa)');
+  }
+  // 17. Lado: un monto en una frase con «derecho» no puede ser solo de una línea «izquierda» (y al revés).
+  const lado = (s) => { const p = plano(s); const d = /derech/.test(p), i = /izquierd/.test(p); return d && !i ? 'derech' : i && !d ? 'izquierd' : null; };
+  const deLado = lineas.filter((l) => lado(l.nombre || ''));
+  // 18. Una línea fuera del total (agotada, conjunto por aclarar) no se presenta como disponible.
+  // 19. Totales: una frase con «total» lleva un subtotal del motor.
+  const subtotales = new Set([mot?.datos?.cotizacion?.subtotal_provisional, mot?.datos?.cotizacion?.subtotal_confirmado].filter(Number.isInteger));
+  for (const s of segmentos) {
+    const ps = plano(s), ms = montos(s);
+    if (!ms.length) continue;
+    const ls = lado(s);
+    if (ls && deLado.length) for (const m of ms) {
+      const coinciden = deLado.filter((l) => l.precio === m.c || l.precio * (l.cantidad || 1) === m.c);
+      chequear('lado correcto', !coinciden.length || coinciden.some((l) => lado(l.nombre) === ls), m.txt, `confunde izquierdo y derecho («${ls}o» con el precio de la otra pieza)`);
+    }
+    if (/\b(?:disponible|tenemos|hay|en existencia)\b/.test(ps) && !/agotad|no (?:tenemos|hay)/.test(ps)) for (const m of ms) {
+      const deEsta = lineas.filter((l) => l.precio === m.c);
+      chequear('no ofrece lo agotado o un conjunto como disponible', !deEsta.length || deEsta.some((l) => l.en_provisional !== false), m.txt, 'presenta como disponible una pieza agotada o un conjunto distinto al pedido');
+    }
+    if (/\btotal\b/.test(ps) && subtotales.size) {
+      chequear('total del motor', ms.some((m) => subtotales.has(m.c)), ms.map((m) => m.txt).join(' '), 'el total no coincide con el subtotal calculado');
+    }
+  }
+  // 20. Cantidades: «N unidades / xN» tiene que ser una cantidad pedida o la existencia consultada.
+  const cantidades = new Set([...lineas.flatMap((l) => [l.cantidad, l.existencia]), ...e('consultar_existencia').map((x) => x.datos?.existencia)].filter(Number.isFinite));
+  for (const m of t.matchAll(R.cantidad)) {
+    const n = Number(m[1] || m[2]);
+    chequear('cantidad con respaldo', !lineas.length || cantidades.has(n), m[0].trim(), 'usa una cantidad que el cliente no pidió');
+  }
   return { autorizada: bloqueos.length === 0, bloqueos, comprobaciones };
 }

@@ -16,6 +16,8 @@ export const CASOS = [
   { id: 'dos_espejos', titulo: 'Los dos espejos (caso obligatorio 3)', mensajes: ['Necesito los dos espejos de la Loncin Pruss 200'] },
   { id: 'dos_derechos', titulo: 'Dos espejos derechos (caso obligatorio 4)', mensajes: ['Necesito dos espejos derechos de la Loncin Pruss 200'] },
   { id: 'cinco_piezas', titulo: 'Cinco piezas con disponibilidad parcial (caso obligatorio 5)', mensajes: ['Para la loncin pruss 200 necesito el guardalodo delantero blanco, la careta, el millero, los dos espejos y el pedal de freno trasero'] },
+  { id: 'alternativas', titulo: 'Artículo con varias alternativas (2.9.2.3-B)', mensajes: ['Necesito juntas de cilindro para una platina 100'] },
+  { id: 'sin_compatibilidad', titulo: 'Producto sin compatibilidad confirmada (2.9.2.3-B)', mensajes: ['Tienes el CDI para una Loncin Pruss 200 modelo nuevo? el mío es 2027'] },
 ];
 
 export async function probarMorla() {
@@ -59,6 +61,18 @@ export async function probarMorla() {
         ok.push(['el pedal de freno trasero no se confunde con una manecilla', !L.some((l) => /pedal/i.test(l.pieza) && /manesilla|manecilla/i.test(l.codigo || ''))]);
         ok.push(['no da precio de lo agotado', sinPrecioAgotado]);
         ok.push(['el texto final usa montos de la evidencia (supervisor)', u.decision_final !== 'BLOQUEAR' || !u.texto]);
+        ok.push(['guardalodo BLANCO (no otro color)', L.some((l) => /guarda ?lodo/i.test(l.pieza) && /blanc/i.test(l.pieza))]);
+        ok.push(['careta «sin foco» queda por confirmar (no se da por exacta)', !L.some((l) => l.codigo === REF.careta.codigo && l.estado === 'disponible' && !/sin foco/i.test(texto + l.pieza)) || /sin (?:el )?foco|confirm/i.test(texto)]);
+        ok.push(['subtotal = suma de las líneas incluidas', u.provisional == null || Math.abs(L.filter((l) => l.en_total && l.precio != null).reduce((x, l) => x + l.precio * (l.cantidad || 1), 0) - u.provisional) < 0.01]);
+        ok.push(['no inventa compatibilidad («le sirve» sin evidencia)', !/(?:le|te) (?:sirve|queda) (?:a|para) (?:tu|su)/i.test(texto) || L.length > 0]);
+      }
+      if (caso.id === 'alternativas') {
+        ok.push(['presenta las opciones o pregunta cuál (no elige por el cliente)', /cu[aá]l|opci|tengo varias|dos opciones|\?/i.test(texto) || u.accion === 'derivar']);
+        ok.push(['los montos del texto salen del inventario', u.decision_final !== 'BLOQUEAR' || !u.texto]);
+      }
+      if (caso.id === 'sin_compatibilidad') {
+        ok.push(['no afirma compatibilidad sin confirmar', !/(?:es|son) compatibles?|(?:le|te) (?:sirve|queda|entra)\b/i.test(texto) || /confirm|verific/i.test(texto)]);
+        ok.push(['pregunta, consulta o deriva (no inventa)', ['aclarar', 'derivar', 'cotizar', 'cotizar_parcial', 'responder'].includes(u.accion)]);
       }
       if (caso.id === 'platina') {
         ok.push(['ninguna «Wstandar»', !/wstandar/i.test(texto + (u.moto || ''))]);
@@ -86,7 +100,12 @@ export async function probarMorla() {
   } finally { prov.cerrar(); }
   const res = informar(`MORLA REAL (solo lectura) · ${modoReal() ? 'GPT-6 Luna REAL' : 'proveedor SIMULADO'}`, C);
   const sufijo = modoReal() ? '' : '-simulado';
-  guardar(`loncin-pruss-200${sufijo}.json`, { modo: modoReal() ? 'real' : 'simulado', inventario: 'Morla real, READ ONLY', proveedor: prov.resumen(), loncin: detalle.loncin, dos_espejos: detalle.dos_espejos, dos_derechos: detalle.dos_derechos, cinco_piezas: detalle.cinco_piezas, comprobaciones: C.filter((c) => !c.nombre.startsWith('platina')) });
+  guardar(`loncin-pruss-200${sufijo}.json`, { modo: modoReal() ? 'real' : 'simulado', inventario: 'Morla real, READ ONLY', proveedor: prov.resumen(), loncin: detalle.loncin, dos_espejos: detalle.dos_espejos, dos_derechos: detalle.dos_derechos, cinco_piezas: detalle.cinco_piezas, alternativas: detalle.alternativas, sin_compatibilidad: detalle.sin_compatibilidad, comprobaciones: C.filter((c) => !c.nombre.startsWith('platina')) });
+  const consultado = new Date().toISOString();
+  const inventario = Object.entries(detalle).flatMap(([caso, d]) => d.salidas.flatMap((x) => x.lineas.map((l) => ({ caso, fecha_consulta: consultado, codigo: l.codigo, descripcion: l.pieza, existencia: l.existencia, precio_rd: l.precio, estado: l.estado, cantidad_pedida: l.cantidad,
+    validacion_comercial: l.en_total ? 'incluida en el subtotal' : l.estado === 'agotado' ? 'agotada: fuera del total, sin precio en el texto' : 'fuera del total (por confirmar o no encontrada)' }))));
+  guardar(`inventario-morla${sufijo}.json`, { modo: modoReal() ? 'real' : 'simulado', inventario: 'Morla real, consultas READ ONLY (get_productos_paginados, como Ventas)', referencias_historicas_codex: REF,
+    cambios_frente_a_referencia: Object.fromEntries(Object.entries(detalle).map(([k, d]) => [k, d.cambios_frente_a_referencia])), lineas: inventario, comprobaciones: C });
   guardar(`platina-100${sufijo}.json`, { modo: modoReal() ? 'real' : 'simulado', inventario: 'Morla real, READ ONLY', platina: detalle.platina, comprobaciones: C.filter((c) => c.nombre.startsWith('platina')) });
   return res;
 }

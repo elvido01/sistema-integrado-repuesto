@@ -1,0 +1,35 @@
+{
+ "generado": "2026-12-19T17:48:45.429Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "D": "NO EJECUTADO",
+ "referencia_C_simulado": {
+  "nota": "proveedor SIMULADO",
+  "conversaciones_completamente_resueltas": 48,
+  "conversaciones_parcialmente_resueltas": 52,
+  "conversaciones_con_al_menos_una_derivacion": 50,
+  "derivaciones_por_turno": 106,
+  "derivaciones_necesarias": 106,
+  "derivaciones_innecesarias": 0,
+  "derivaciones_repetidas": 36,
+  "derivaciones_faltantes": 2,
+  "porcentaje_autonomia_comercial": 73.1,
+  "porcentaje_oportunidades_aprendizaje": 0,
+  "definicion": "autonomía = turnos resueltos por Luna sin derivar, sin omitir y sin fallas / turnos en que Luna debía actuar (excluye pausa humana, duplicados y turnos no verificables)",
+  "turnos_actuables": 405,
+  "turnos_resueltos_autonomamente": 296
+ },
+ "oportunidades_venta_D": "NO EJECUTADO",
+ "totales": {
+  "D": "NO EJECUTADO",
+  "C": [
+   {
+    "conversacion": "38",
+    "turno": 2,
+    "detalle": "el texto no tiene /RD\\$2,100/",
+    "tipo": "no_generado",
+    "accion": "omitir",
+    "motivo": "una persona está atendiendo esta conversación"
+   }
+  ]
+ }
+}

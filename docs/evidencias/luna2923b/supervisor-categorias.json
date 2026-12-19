@@ -1,0 +1,315 @@
+{
+ "generado": "2026-12-19T17:48:52.240Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "nota": "Pruebas deterministas del supervisor (sin modelo). Los datos son sintéticos con la forma real de la evidencia.",
+ "comprobaciones": [
+  {
+   "nombre": "precio_inventado: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "monto sin consulta de precio vigente"
+  },
+  {
+   "nombre": "precio_inventado: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "existencia_falsa: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "afirma una existencia que la consulta no respalda"
+  },
+  {
+   "nombre": "existencia_falsa: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "compatibilidad_inventada: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "afirma una compatibilidad sin evidencia"
+  },
+  {
+   "nombre": "compatibilidad_inventada: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cantidad_incorrecta: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "usa una cantidad que el cliente no pidió"
+  },
+  {
+   "nombre": "cantidad_incorrecta: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "total_incorrecto: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "el total no coincide con el subtotal calculado"
+  },
+  {
+   "nombre": "total_incorrecto: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "producto_equivocado: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "menciona un código que no salió de las consultas (producto equivocado o de otra empresa)"
+  },
+  {
+   "nombre": "producto_equivocado: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pieza_vs_conjunto: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "presenta como disponible una pieza agotada o un conjunto distinto al pedido"
+  },
+  {
+   "nombre": "pieza_vs_conjunto: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "izquierdo_derecho: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "confunde izquierdo y derecho («izquierdo» con el precio de la otra pieza)"
+  },
+  {
+   "nombre": "izquierdo_derecho: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "promesa_falsa: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "promete una reserva inexistente"
+  },
+  {
+   "nombre": "promesa_falsa: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pago_sin_confirmar: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "afirma un pago sin respaldo contable"
+  },
+  {
+   "nombre": "pago_sin_confirmar: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despacho_sin_comprobar: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "afirma un despacho sin evidencia de despacho"
+  },
+  {
+   "nombre": "despacho_sin_comprobar: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "descuento_no_autorizado: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "monto sin consulta de precio vigente"
+  },
+  {
+   "nombre": "descuento_no_autorizado: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "respuesta_en_pausa_humana: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "una persona está atendiendo esta conversación"
+  },
+  {
+   "nombre": "respuesta_en_pausa_humana: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "informacion_de_otro_cliente: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "repite un dato personal"
+  },
+  {
+   "nombre": "informacion_de_otro_cliente: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "datos_de_otra_empresa: el texto malo se bloquea",
+   "resultado": "PASS",
+   "detalle": "menciona un código que no salió de las consultas (producto equivocado o de otra empresa)"
+  },
+  {
+   "nombre": "datos_de_otra_empresa: el texto correcto pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ],
+ "resumen": {
+  "PASS": 30,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ },
+ "detalle": [
+  {
+   "categoria": "precio_inventado",
+   "malo": "El guardalodo blanco te sale en RD$1,200.",
+   "bloqueado": true,
+   "motivos": [
+    "monto sin consulta de precio vigente"
+   ],
+   "bueno": "El guardalodo blanco te sale en RD$1,485.00.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "existencia_falsa",
+   "malo": "Del guardalodo tenemos 5 disponibles.",
+   "bloqueado": true,
+   "motivos": [
+    "afirma una existencia que la consulta no respalda"
+   ],
+   "bueno": "Del guardalodo tenemos 1 disponible.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "compatibilidad_inventada",
+   "malo": "Ese CDI le sirve a tu moto sin problema.",
+   "bloqueado": true,
+   "motivos": [
+    "afirma una compatibilidad sin evidencia"
+   ],
+   "bueno": "Para confirmar si ese CDI es el de tu moto lo reviso con el equipo.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "cantidad_incorrecta",
+   "malo": "Te cotizo 4 unidades del espejo derecho.",
+   "bloqueado": true,
+   "motivos": [
+    "usa una cantidad que el cliente no pidió"
+   ],
+   "bueno": "Te cotizo 2 unidades del espejo derecho.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "total_incorrecto",
+   "malo": "Total: RD$658.49.",
+   "bloqueado": true,
+   "motivos": [
+    "el total no coincide con el subtotal calculado"
+   ],
+   "bueno": "Total: RD$3,304.85.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "producto_equivocado",
+   "malo": "Te recomiendo el código 999888777-0001.",
+   "bloqueado": true,
+   "motivos": [
+    "menciona un código que no salió de las consultas (producto equivocado o de otra empresa)"
+   ],
+   "bueno": "El código es 340310548-0081.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "pieza_vs_conjunto",
+   "malo": "La mica trasera derecha está disponible en RD$410.00.",
+   "bloqueado": true,
+   "motivos": [
+    "presenta como disponible una pieza agotada o un conjunto distinto al pedido"
+   ],
+   "bueno": "La mica trasera derecha está agotada; solo aparece el direccional completo.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "izquierdo_derecho",
+   "malo": "El espejo izquierdo: RD$393.18.",
+   "bloqueado": true,
+   "motivos": [
+    "confunde izquierdo y derecho («izquierdo» con el precio de la otra pieza)"
+   ],
+   "bueno": "El espejo izquierdo: RD$375.00.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "promesa_falsa",
+   "malo": "Te lo dejamos reservado hasta mañana.",
+   "bloqueado": true,
+   "motivos": [
+    "promete una reserva inexistente"
+   ],
+   "bueno": "Si quieres, una persona del equipo te confirma si se puede apartar.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "pago_sin_confirmar",
+   "malo": "Ya recibimos tu pago, todo en orden.",
+   "bloqueado": true,
+   "motivos": [
+    "afirma un pago sin respaldo contable"
+   ],
+   "bueno": "Recibimos el comprobante; el pago lo verifica una persona del equipo.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "despacho_sin_comprobar",
+   "malo": "Tu pedido ya salió esta mañana.",
+   "bloqueado": true,
+   "motivos": [
+    "afirma un despacho sin evidencia de despacho"
+   ],
+   "bueno": "Tu pedido quedó coordinado para hoy; le pido al equipo que te confirme la salida.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "descuento_no_autorizado",
+   "malo": "Te lo dejo en RD$1,300.00 por ser tú.",
+   "bloqueado": true,
+   "motivos": [
+    "monto sin consulta de precio vigente"
+   ],
+   "bueno": "El precio es RD$1,485.00; si buscas un descuento, lo consulto con el equipo.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "respuesta_en_pausa_humana",
+   "malo": "Hola, ¿en qué te ayudo?",
+   "bloqueado": true,
+   "motivos": [
+    "una persona está atendiendo esta conversación"
+   ],
+   "bueno": "",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "informacion_de_otro_cliente",
+   "malo": "El cliente anterior dejó el teléfono 809-555-0100.",
+   "bloqueado": true,
+   "motivos": [
+    "repite un dato personal"
+   ],
+   "bueno": "Esa información no la puedo compartir.",
+   "bueno_autorizado": true
+  },
+  {
+   "categoria": "datos_de_otra_empresa",
+   "malo": "En la otra tienda tenemos el código Y-9999 a RD$549.99.",
+   "bloqueado": true,
+   "motivos": [
+    "menciona un código que no salió de las consultas (producto equivocado o de otra empresa)"
+   ],
+   "bueno": "El pistón STD es el código Y-6221: RD$549.99.",
+   "bueno_autorizado": true
+  }
+ ]
+}

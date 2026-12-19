@@ -233,5 +233,6 @@ export async function orquestarTurno(entrada) {
     ficha, consultas, llamadas_modelo: real ? llamadas : est.llamadas,
     tokens: { entrada: tok.entrada, salida: tok.salida }, costo: Math.round(usd * 1e7) / 1e7,
     motor_decision: motorEv?.datos?.decision || null,
+    motor_motivo: motorEv?.datos?.motivo ? String(motorEv.datos.motivo).slice(0, 160) : null,
   });
 }

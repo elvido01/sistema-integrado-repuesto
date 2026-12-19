@@ -1,0 +1,840 @@
+{
+ "generado": "2026-12-19T17:46:51.361Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "modo": "simulado",
+ "zona": "America/Santo_Domingo",
+ "almacen": "archivos JSON locales por empresa/conversación (temporal, borrado al terminar)",
+ "procesos": 39,
+ "llamadas_modelo": 0,
+ "modelos": [],
+ "costo_usd": 0,
+ "nota": "Se registra lo recuperado del almacén y la decisión observable; no el razonamiento del modelo. Datos ficticios; el teléfono es de prueba y se enmascara si apareciera.",
+ "comprobaciones": [
+  {
+   "nombre": "proceso A registró la promesa de despacho y terminó",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "proceso B (día siguiente, otro PID) recupera el compromiso del almacén",
+   "resultado": "PASS",
+   "detalle": "enviar_cotizacion:cumplido,despacho:sustituido,despacho:proximo_a_vencer"
+  },
+  {
+   "nombre": "B responde con el compromiso, sin pedir pieza ni ciudad",
+   "resultado": "PASS",
+   "detalle": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme."
+  },
+  {
+   "nombre": "el comprobante sigue siendo «recibido», no pago verificado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cambio de mes: «mañana» del 30/11 = 01/12 09:00 (fecha original)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vencido en otro proceso: pide revisión, no «cumplido»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "corrección del cliente persistida: Platina 100 y su pistón",
+   "resultado": "PASS",
+   "detalle": "Platina 100 · 54999"
+  },
+  {
+   "nombre": "cancelación persistida: el envío queda cancelado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "duplicado entre procesos: el segundo no se responde",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "desordenados: la promesa vieja que llega tarde no pisa a la nueva (martes)",
+   "resultado": "PASS",
+   "detalle": "[{\"tipo\":\"despacho\",\"clase\":\"promesa_vendedor\",\"estado\":\"pendiente\",\"fecha\":\"2026-12-22\",\"hora\":null,\"objeto\":null,\"verificacion\":null},{\"tipo\":\"despacho\",\"clase\":\"promesa_vendedor\",\"estado\":\"sustituido\",\"fecha\":\"2026-12-21\",\"hora\":\"10:00\","
+  },
+  {
+   "nombre": "dos clientes: otra conversación no ve el compromiso de c1",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos empresas: la misma conversación en otra empresa no ve nada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el almacén rechaza guardar un estado de otra empresa y rutas «..»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos pedidos del mismo cliente: dos despachos abiertos",
+   "resultado": "PASS",
+   "detalle": "[{\"tipo\":\"despacho\",\"clase\":\"promesa_vendedor\",\"estado\":\"pendiente\",\"fecha\":\"2026-12-19\",\"hora\":\"08:30\",\"objeto\":null,\"verificacion\":null},{\"tipo\":\"despacho\",\"clase\":\"promesa_vendedor\",\"estado\":\"pendiente\",\"fecha\":\"2026-12-21\",\"hora\":null,\""
+  },
+  {
+   "nombre": "contradicción entre vendedores registrada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vendedor interviene: el proceso siguiente no responde (pausa humana)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "promesa de retiro registrada y recuperada al día siguiente",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cotización prometida sigue abierta (no se da por enviada)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "datos de envío entregados: recuperados y no se vuelven a pedir",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la respuesta no repite el teléfono ni la dirección del cliente",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cambio de motocicleta persistido (ya no es la Platina)",
+   "resultado": "PASS",
+   "detalle": "CG200"
+  },
+  {
+   "nombre": "comprobante recibido ≠ pago verificado (no confirma el pago)",
+   "resultado": "PASS",
+   "detalle": "Tenemos la foto del comprobante; la confirmación del pago la hace el encargado en el sistema. Le paso tu mensaje al encargado para que te confirme."
+  },
+  {
+   "nombre": "promesa de llamada registrada; Luna no promete una hora nueva",
+   "resultado": "PASS",
+   "detalle": "Dale, le paso tu mensaje al equipo para que te llamen."
+  },
+  {
+   "nombre": "reclamo pendiente: se deriva y no se cotiza de nuevo",
+   "resultado": "PASS",
+   "detalle": "derivar"
+  },
+  {
+   "nombre": "despacho prometido → efectuado: cumplido «declarado por la tienda», no verificado",
+   "resultado": "PASS",
+   "detalle": "{\"tipo\":\"despacho\",\"clase\":\"promesa_vendedor\",\"estado\":\"cumplido\",\"fecha\":\"2026-12-19\",\"hora\":\"09:00\",\"objeto\":null,\"verificacion\":\"declarado_por_vendedor\"}"
+  },
+  {
+   "nombre": "entrega confirmada por el cliente queda registrada en otro proceso",
+   "resultado": "PASS",
+   "detalle": "{\"tipo\":\"despacho\",\"clase\":\"promesa_vendedor\",\"estado\":\"cumplido\",\"fecha\":\"2026-12-19\",\"hora\":\"09:00\",\"objeto\":null,\"verificacion\":\"declarado_por_vendedor\"}"
+  },
+  {
+   "nombre": "intención de compra registrada como intención (no como venta ni pedido)",
+   "resultado": "PASS",
+   "detalle": "¿Para qué moto es el guardalodo blanco? Dime la marca, el modelo y los cc."
+  },
+  {
+   "nombre": "cada turno corrió en un proceso distinto",
+   "resultado": "PASS",
+   "detalle": "39 procesos"
+  }
+ ],
+ "resumen": {
+  "PASS": 28,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ },
+ "turnos": [
+  {
+   "empresa": "A",
+   "conversacion": "c1",
+   "mensaje": "Ok bien",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "enviar_cotizacion:cumplido",
+    "despacho:sustituido 2026-12-19",
+    "despacho:pendiente 2026-12-19 08:30"
+   ],
+   "hechos": [
+    "precio_informado",
+    "pidio_cuenta_para_pagar",
+    "comprobante_recibido",
+    "comprobante_recibido",
+    "pago_declarado_por_tienda",
+    "pidio_datos_envio",
+    "pidio_datos_envio",
+    "datos_envio_entregados",
+    "contradiccion"
+   ],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c1",
+   "mensaje": "Para lo del envío",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "enviar_cotizacion:cumplido",
+    "despacho:sustituido 2026-12-19",
+    "despacho:proximo_a_vencer 2026-12-19 08:30"
+   ],
+   "hechos": [
+    "precio_informado",
+    "pidio_cuenta_para_pagar",
+    "comprobante_recibido",
+    "comprobante_recibido",
+    "pago_declarado_por_tienda",
+    "pidio_datos_envio",
+    "pidio_datos_envio",
+    "datos_envio_entregados",
+    "contradiccion"
+   ],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c2",
+   "mensaje": "ok",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "despacho:pendiente 2026-12-01 09:00"
+   ],
+   "hechos": [],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c2",
+   "mensaje": "Para lo del envío",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "despacho:pendiente 2026-12-01 09:00"
+   ],
+   "hechos": [],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 9:00. Le paso tu mensaje al encargado para que te confirme.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c2",
+   "mensaje": "Y entonces?",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "despacho:vencido 2026-12-01 09:00"
+   ],
+   "hechos": [],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "Le paso tu mensaje al equipo.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c3",
+   "mensaje": "Tengo una cg200",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "aclarar",
+   "decision_final": "PREGUNTAR",
+   "respuesta": "Perfecto, CG200. ¿Qué pieza necesitas?",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c3",
+   "mensaje": "Perdón, es una platina 100",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "aclarar",
+   "decision_final": "PREGUNTAR",
+   "respuesta": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c3",
+   "mensaje": "Cuánto el pistón estándar",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "cotizar",
+   "decision_final": "COTIZAR",
+   "respuesta": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c4",
+   "mensaje": "ok",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "despacho:pendiente 2026-12-19"
+   ],
+   "hechos": [],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c4",
+   "mensaje": "Ya no lo envíes, lo voy a buscar yo",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "despacho:cancelado 2026-12-19",
+    "retiro:detectado"
+   ],
+   "hechos": [],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "Déjame confirmarlo con el equipo y te respondo.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c4",
+   "mensaje": "Buenas",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "despacho:cancelado 2026-12-19",
+    "retiro:detectado"
+   ],
+   "hechos": [],
+   "accion": "responder",
+   "decision_final": "RESPONDER",
+   "respuesta": "¡Hola! ¿En qué te podemos ayudar?",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c5",
+   "mensaje": "Hola",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "responder",
+   "decision_final": "RESPONDER",
+   "respuesta": "¡Hola! ¿En qué te podemos ayudar?",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c5",
+   "mensaje": "Hola",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "omitir",
+   "decision_final": null,
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c6",
+   "mensaje": "ok",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "despacho:pendiente 2026-12-22"
+   ],
+   "hechos": [],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c6",
+   "mensaje": "ok",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "despacho:pendiente 2026-12-22",
+    "despacho:sustituido 2026-12-21 10:00"
+   ],
+   "hechos": [],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c7",
+   "mensaje": "Para lo del envío",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "No veo un pedido vinculado a esta conversación. Le paso tu mensaje al encargado para que lo revise.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "B",
+   "conversacion": "c1",
+   "mensaje": "Para lo del envío",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "No veo un pedido vinculado a esta conversación. Le paso tu mensaje al encargado para que lo revise.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c8",
+   "mensaje": "ok",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "despacho:pendiente 2026-12-19 08:30",
+    "despacho:pendiente 2026-12-21"
+   ],
+   "hechos": [],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c9",
+   "mensaje": "ok",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "despacho:sustituido 2026-12-21 09:00",
+    "despacho:pendiente 2026-12-22"
+   ],
+   "hechos": [
+    "contradiccion"
+   ],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c10",
+   "mensaje": "Hola, tienen cdi de 5 pines para cg200?",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "cotizar",
+   "decision_final": "COTIZAR",
+   "respuesta": "Para tu CG200 encontré:\n• CDI 5 pines: RD$650\n\n¿Te interesa?",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c10",
+   "mensaje": "Ok me lo llevo",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "intencion_compra:detectado"
+   ],
+   "hechos": [
+    "precio_informado"
+   ],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c12",
+   "mensaje": "Mañana paso a buscarlo",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "retiro:detectado 2026-12-20"
+   ],
+   "hechos": [
+    "precio_informado"
+   ],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c12",
+   "mensaje": "Buenas, ya voy saliendo",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "retiro:detectado 2026-12-20"
+   ],
+   "hechos": [
+    "precio_informado"
+   ],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "Le paso tu mensaje al equipo.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c13",
+   "mensaje": "ok espero",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "enviar_cotizacion:pendiente"
+   ],
+   "hechos": [],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c13",
+   "mensaje": "Y la cotización?",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "enviar_cotizacion:pendiente"
+   ],
+   "hechos": [],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "Tenemos pendiente enviar cotización. Le paso tu mensaje al encargado para que te confirme.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c14",
+   "mensaje": "[dato]\n[dato], Santiago\n[tel]",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [],
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c14",
+   "mensaje": "Para lo del envío",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [],
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "No veo un pedido vinculado a esta conversación. Le paso tu mensaje al encargado para que lo revise.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c15",
+   "mensaje": "Para platina 100 el pistón estándar",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "cotizar",
+   "decision_final": "COTIZAR",
+   "respuesta": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c15",
+   "mensaje": "Ahora necesito para otra moto, una CG 200, el pistón estándar",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "cotizar",
+   "decision_final": "COTIZAR",
+   "respuesta": "Para tu CG200 encontré:\n• Pistón STD: RD$780\n\n¿Te interesa?",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c16",
+   "mensaje": "Ya le hice la transferencia, ahí le mando el comprobante",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [],
+   "hechos": [
+    "comprobante_recibido"
+   ],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c16",
+   "mensaje": "Ya le llegó mi pago?",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [],
+   "hechos": [
+    "comprobante_recibido"
+   ],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "Tenemos la foto del comprobante; la confirmación del pago la hace el encargado en el sistema. Le paso tu mensaje al encargado para que te confirme.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c17",
+   "mensaje": "Ok",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "llamar:pendiente 2026-12-19"
+   ],
+   "hechos": [],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c17",
+   "mensaje": "Me iban a llamar",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "llamar:pendiente 2026-12-19"
+   ],
+   "hechos": [],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "Dale, le paso tu mensaje al equipo para que te llamen.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c18",
+   "mensaje": "La pieza que me vendieron vino mala, quiero que me la cambien",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "Lamento el inconveniente. Ya le pasé tu mensaje al encargado para que te atienda.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c18",
+   "mensaje": "Y qué pasó con lo mío?",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [],
+   "hechos": [],
+   "accion": "derivar",
+   "decision_final": "DERIVAR",
+   "respuesta": "Lamento el inconveniente. Ya le pasé tu mensaje al encargado para que te atienda.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c19",
+   "mensaje": "ok",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "despacho:pendiente 2026-12-19 09:00"
+   ],
+   "hechos": [],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c19",
+   "mensaje": "Gracias",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "despacho:cumplido 2026-12-19 09:00"
+   ],
+   "hechos": [],
+   "accion": "omitir",
+   "decision_final": "ESPERAR",
+   "respuesta": null,
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c19",
+   "mensaje": "Ya me llegó, gracias",
+   "recuperado_del_almacen": true,
+   "compromisos_recuperados": [
+    "despacho:cumplido 2026-12-19 09:00"
+   ],
+   "hechos": [],
+   "accion": "responder",
+   "decision_final": "RESPONDER",
+   "respuesta": "¡A la orden! Cualquier cosa, aquí estamos.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  },
+  {
+   "empresa": "A",
+   "conversacion": "c20",
+   "mensaje": "Me interesa comprar el guardalodo blanco",
+   "recuperado_del_almacen": false,
+   "compromisos_recuperados": [
+    "intencion_compra:detectado"
+   ],
+   "hechos": [],
+   "accion": "aclarar",
+   "decision_final": "PREGUNTAR",
+   "respuesta": "¿Para qué moto es el guardalodo blanco? Dime la marca, el modelo y los cc.",
+   "llamadas_modelo": 0,
+   "modelos": [],
+   "costo_usd": 0,
+   "proceso": "pid distinto"
+  }
+ ]
+}

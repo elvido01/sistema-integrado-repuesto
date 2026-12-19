@@ -3,7 +3,8 @@
 // guardiaRed(): reemplaza globalThis.fetch por una versión que SOLO deja salir a:
 //   · api.openai.com  POST /v1/chat/completions (modelo autorizado) y GET /v1/models/<modelo>
 //   · api.supabase.com POST /v1/projects/<ref>/database/query (consultas de solo lectura del
-//     inventario; la transacción READ ONLY la impone lecturaMorla) y GET de funciones/secretos
+//     inventario; la transacción READ ONLY la impone lecturaMorla). Nada más de Supabase
+//     (2.9.2.3-B: se quitó la lectura de funciones/secretos: el laboratorio no la necesita)
 // Todo lo demás se BLOQUEA y se registra: graph.facebook.com (WhatsApp/Instagram/Messenger),
 // Zernio, correo, la API REST/Edge Functions de Supabase (escrituras en CRM, pedidos, productos,
 // seguimientos), cualquier otro host. Los canales de salida son adaptadores simulados.
@@ -12,7 +13,6 @@ export const PERMITIDOS_POR_DEFECTO = [
   { host: 'api.openai.com', metodo: 'POST', ruta: /^\/v1\/chat\/completions$/ },
   { host: 'api.openai.com', metodo: 'GET', ruta: /^\/v1\/models\/[a-z0-9.-]+$/ },
   { host: 'api.supabase.com', metodo: 'POST', ruta: /^\/v1\/projects\/[a-z0-9]+\/database\/query$/ },
-  { host: 'api.supabase.com', metodo: 'GET', ruta: /^\/v1\/projects\/[a-z0-9]+\/(?:functions|secrets)$/ },
 ];
 
 export function guardiaRed({ permitidos = PERMITIDOS_POR_DEFECTO, fetchOriginal = globalThis.fetch, instalar = true } = {}) {

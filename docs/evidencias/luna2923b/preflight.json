@@ -1,0 +1,98 @@
+{
+ "generado": "2026-12-19T17:50:06.129Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "comprobaciones": [
+  {
+   "nombre": "credencial de OpenAI disponible (no se muestra)",
+   "resultado": "FAIL",
+   "detalle": "falta: ejecuta scripts/luna2923/configurar-clave.ps1"
+  },
+  {
+   "nombre": "modelo configurado = GPT-6 Luna de producción (crmModelos.LUNA)",
+   "resultado": "PASS",
+   "detalle": "gpt-6-luna"
+  },
+  {
+   "nombre": "tarifa oficial verificada",
+   "resultado": "PASS",
+   "detalle": "https://developers.openai.com/docs/models/gpt-6-luna (2026-12-19)"
+  },
+  {
+   "nombre": "pruebas de aislamiento",
+   "resultado": "PASS",
+   "detalle": "{\"PASS\":43,\"FAIL\":0,\"NO VERIFICABLE\":0,\"OMITIDO\":1}"
+  },
+  {
+   "nombre": "conjunto congelado y sin cambios",
+   "resultado": "PASS",
+   "detalle": "casos 880a727556d9…"
+  },
+  {
+   "nombre": "estimación dentro del límite de US$2.00",
+   "resultado": "PASS",
+   "detalle": "piloto ≈US$0.0192 (máx. 0.0293) · 100 ≈US$0.3649 (máx. 0.5557) · ya gastado US$0.0000"
+  },
+  {
+   "nombre": "piloto real aprobado con las huellas actuales (requisito del examen)",
+   "resultado": "OMITIDO",
+   "detalle": "todavía no hay piloto"
+  }
+ ],
+ "resumen": {
+  "PASS": 5,
+  "FAIL": 1,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 1
+ },
+ "huellas": {
+  "conjunto_casos": "880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd",
+  "evaluador": "e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d",
+  "codigo": "8fdfe404d8a484d4c4a34a73db305f17283b412cea5dc1dac7082ea72b09f42e",
+  "configuracion": "473b5cdd8d029c51e2f6c0fe2bde040dc187698a0fe5870c96283246f4ae2837",
+  "archivos_codigo": 36
+ },
+ "estimacion": {
+  "piloto": {
+   "conversaciones": 5,
+   "turnos": 22,
+   "llamadas": 45,
+   "usd_oficial": 0.0192,
+   "usd_maximo_conservador": 0.0293
+  },
+  "completo": {
+   "conversaciones": 100,
+   "turnos": 417,
+   "llamadas": 855,
+   "usd_oficial": 0.3649,
+   "usd_maximo_conservador": 0.5557
+  }
+ },
+ "config": {
+  "modelo": "gpt-6-luna",
+  "max_salida": 900,
+  "regeneraciones": 1,
+  "herramientas_por_turno": 12,
+  "prompt": "luna-prompt-2923.1",
+  "tarifa": {
+   "modelo": "gpt-6-luna",
+   "entrada": 0.1,
+   "entrada_cache": 0.01,
+   "escritura_cache": 0.125,
+   "salida": 0.5,
+   "fuente": "https://developers.openai.com/docs/models/gpt-6-luna",
+   "verificada": "2026-12-19"
+  },
+  "limite_usd": 2,
+  "reasoning_effort": "none",
+  "zona": "America/Santo_Domingo"
+ },
+ "presupuesto": {
+  "limite_usd": 2,
+  "gastado_conservador_usd": 0,
+  "gastado_oficial_usd": 0,
+  "llamadas_pagadas": 0,
+  "reservas_abiertas": 0,
+  "abandonadas_cobradas": 0,
+  "por_modalidad": {}
+ }
+}

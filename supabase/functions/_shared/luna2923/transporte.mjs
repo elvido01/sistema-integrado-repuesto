@@ -8,8 +8,8 @@
 // - Registro SANITIZADO: sin clave, sin datos personales; usage real informado por la API.
 // - Nunca cambia de modelo en silencio: si la API responde con otro modelo, se marca.
 
-import { createHash } from 'node:crypto';
-import { readFileSync, appendFileSync, writeFileSync, existsSync, mkdirSync, renameSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFileSync, appendFileSync, writeFileSync, existsSync, mkdirSync, renameSync, openSync, closeSync, statSync, unlinkSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { sinDatosPersonales } from '../luna2922/contexto.mjs';
 
@@ -32,23 +32,77 @@ function escribirAtomico(ruta, contenido) {
   mkdirSync(dirname(ruta), { recursive: true });
   const tmp = ruta + '.tmp';
   writeFileSync(tmp, contenido);
-  renameSync(tmp, ruta);
+  for (let i = 0; ; i++) { // Windows: un lector puede tener el archivo abierto un instante (EPERM/EBUSY)
+    try { renameSync(tmp, ruta); return; } catch (e) { if (i >= 20 || !['EPERM', 'EBUSY', 'EACCES'].includes(e.code)) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20); }
+  }
 }
 
-/** Presupuesto acumulado persistente (sobrevive a reinicios). */
+/** Bloqueo entre procesos (archivo .lock creado en exclusiva). Un bloqueo de más de 30 s se
+ *  considera abandonado (proceso muerto) y se retira. */
+function conBloqueo(ruta, fn) {
+  if (!ruta) return fn();
+  const lock = ruta + '.lock';
+  mkdirSync(dirname(ruta), { recursive: true });
+  const t0 = Date.now();
+  for (;;) {
+    try { closeSync(openSync(lock, 'wx')); break; }
+    catch (e) {
+      if (!['EEXIST', 'EPERM', 'EBUSY', 'EACCES'].includes(e.code)) throw e; // Windows: un .lock que otro proceso está borrando da EPERM
+      try { if (Date.now() - statSync(lock).mtimeMs > 30000) { unlinkSync(lock); continue; } } catch { /* otro proceso lo quitó */ }
+      if (Date.now() - t0 > 20000) throw Object.assign(new Error('presupuesto_bloqueado: no se pudo tomar el bloqueo del presupuesto'), { presupuesto: true });
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+  }
+  try { return fn(); } finally { try { unlinkSync(lock); } catch { /* ya no está */ } }
+}
+
+/**
+ * Presupuesto acumulado PERSISTENTE y seguro entre procesos.
+ * - Cada llamada RESERVA su costo máximo (escrito en el archivo, bajo bloqueo) antes de salir;
+ *   dos procesos a la vez no pueden pasarse del límite.
+ * - Al terminar, la reserva se cambia por el costo real (conservador). Una reserva abandonada
+ *   (proceso muerto, más de 10 min) se cobra entera: nunca se «devuelve» dinero que pudo gastarse.
+ * - Libro por modalidad (verificacion / piloto / examen / morla / envio / memoria).
+ * - No hay forma de reiniciar el contador desde el código: el archivo solo crece.
+ */
 export class Presupuesto {
-  constructor({ limiteUSD = 2, archivo = null } = {}) {
-    this.limite = limiteUSD; this.archivo = archivo;
-    const d = archivo && existsSync(archivo) ? JSON.parse(readFileSync(archivo, 'utf8')) : {};
-    this.gastado = d.gastado_usd || 0; this.gastado_oficial = d.gastado_oficial_usd || 0; this.llamadas = d.llamadas || 0; this.reservado = 0;
+  constructor({ limiteUSD = 2, archivo = null, modalidad = 'sin_modalidad' } = {}) {
+    this.limite = limiteUSD; this.archivo = archivo; this.modalidad = modalidad;
+    this.mem = { limite_usd: limiteUSD, gastado_usd: 0, gastado_oficial_usd: 0, llamadas: 0, reservas: {}, por_modalidad: {}, abandonadas_cobradas: 0 };
+    this.#leer();
   }
-  guardar() { if (this.archivo) escribirAtomico(this.archivo, JSON.stringify({ limite_usd: this.limite, gastado_usd: +this.gastado.toFixed(6), gastado_oficial_usd: +this.gastado_oficial.toFixed(6), llamadas: this.llamadas, actualizado: new Date().toISOString() }, null, 1)); }
+  #leer() {
+    if (this.archivo && existsSync(this.archivo)) { const d = JSON.parse(readFileSync(this.archivo, 'utf8')); this.mem = { reservas: {}, por_modalidad: {}, abandonadas_cobradas: 0, ...d, limite_usd: this.limite }; }
+    return this.mem;
+  }
+  #escribir() { this.mem.actualizado = new Date().toISOString(); if (this.archivo) escribirAtomico(this.archivo, JSON.stringify(this.mem, null, 1)); }
+  #transaccion(fn) { return conBloqueo(this.archivo, () => { this.#leer(); const r = fn(this.mem); this.#escribir(); return r; }); }
+  #ver() { return conBloqueo(this.archivo, () => this.#leer()); }
+  get gastado() { return this.#ver().gastado_usd; }
+  get gastado_oficial() { return this.#ver().gastado_oficial_usd; }
+  get llamadas() { return this.#ver().llamadas; }
+  get reservado() { return Object.values(this.#ver().reservas || {}).reduce((s, r) => s + r.usd, 0); }
+  resumen() { const m = this.#ver(); return { limite_usd: this.limite, gastado_conservador_usd: +m.gastado_usd.toFixed(6), gastado_oficial_usd: +m.gastado_oficial_usd.toFixed(6), llamadas_pagadas: m.llamadas, reservas_abiertas: Object.keys(m.reservas || {}).length, abandonadas_cobradas: m.abandonadas_cobradas, por_modalidad: m.por_modalidad }; }
+  /** Reserva el máximo; devuelve la función que libera (sin cobrar). Lanza presupuesto_agotado. */
   reservar(maximo) {
-    if (this.gastado + this.reservado + maximo > this.limite) { const e = new Error(`presupuesto_agotado: gastado US$${this.gastado.toFixed(4)} + esta llamada (máx. US$${maximo.toFixed(4)}) supera el límite US$${this.limite}`); e.presupuesto = true; throw e; }
-    this.reservado += maximo;
-    return () => { this.reservado -= maximo; };
+    const id = randomUUID();
+    this.#transaccion((m) => {
+      for (const [k, r] of Object.entries(m.reservas)) if (Date.now() - Date.parse(r.en) > 600000) { m.gastado_usd += r.usd; m.gastado_oficial_usd += r.usd; m.abandonadas_cobradas++; delete m.reservas[k]; }
+      const comprometido = m.gastado_usd + Object.values(m.reservas).reduce((s, r) => s + r.usd, 0);
+      if (comprometido + maximo > this.limite) { const e = new Error(`presupuesto_agotado: gastado US$${m.gastado_usd.toFixed(4)} + reservado + esta llamada (máx. US$${maximo.toFixed(4)}) supera el límite US$${this.limite}`); e.presupuesto = true; throw e; }
+      m.reservas[id] = { usd: maximo, pid: process.pid, modalidad: this.modalidad, en: new Date().toISOString() };
+    });
+    let liberada = false;
+    return () => { if (liberada) return; liberada = true; this.#transaccion((m) => { delete m.reservas[id]; }); };
   }
-  cargar(costo) { this.gastado += costo.conservador; this.gastado_oficial += costo.oficial; this.llamadas++; this.guardar(); }
+  /** Cobra un costo real. */
+  cargar(costo) {
+    this.#transaccion((m) => {
+      m.gastado_usd += costo.conservador; m.gastado_oficial_usd += costo.oficial; m.llamadas++;
+      const pm = m.por_modalidad[this.modalidad] ||= { llamadas: 0, oficial_usd: 0, conservador_usd: 0 };
+      pm.llamadas++; pm.oficial_usd = +(pm.oficial_usd + costo.oficial).toFixed(7); pm.conservador_usd = +(pm.conservador_usd + costo.conservador).toFixed(7);
+    });
+  }
 }
 
 /** Caché persistente de respuestas pagadas (JSONL). */
@@ -65,13 +119,29 @@ export class CacheRespuestas {
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * crearTransporte({ apiKey, presupuesto, cache, registro, fetchImpl, base, timeoutMs, reintentos, maxSalida, espacioNombres })
+ * crearTransporte({ apiKey, presupuesto, cache, registro, fetchImpl, base, timeoutMs, reintentos, maxSalida, espacioNombres, maxErroresSeguidos })
  * → async (peticion) → { json, modelo, usage, costo, ms, reutilizada, intentos }
+ *
+ * Caché: la clave es la PETICIÓN EXACTA (modelo, mensajes, esquema, límite de salida) + espacioNombres.
+ * Si cambia el código o el contexto, cambian solo las peticiones afectadas: las demás se reutilizan
+ * (una respuesta guardada es la respuesta genuina a esa petición exacta). Cambiar el modelo invalida todo.
+ * Errores repetidos: maxErroresSeguidos llamadas seguidas sin respuesta válida → error fatal (no gasta en vano).
  */
 export function crearTransporte({ apiKey, presupuesto, cache = new CacheRespuestas(), registro = [], fetchImpl = globalThis.fetch, base = 'https://api.openai.com/v1',
-  timeoutMs = 45000, reintentos = 2, maxSalida = 900, espacioNombres = '' } = {}) {
+  timeoutMs = 45000, reintentos = 2, maxSalida = 900, espacioNombres = '', maxErroresSeguidos = 3 } = {}) {
   if (!presupuesto) throw new Error('transporte sin presupuesto');
-  return async function transporte(peticion) {
+  let erroresSeguidos = 0;
+  const transporte = async function transporte(peticion) {
+    try { const r = await llamada(peticion); erroresSeguidos = 0; return r; }
+    catch (e) {
+      if (e.fatal || e.presupuesto) throw e;
+      if (++erroresSeguidos >= maxErroresSeguidos) throw Object.assign(new Error(`errores_repetidos: ${erroresSeguidos} llamadas seguidas sin respuesta válida (último: ${String(e.message).slice(0, 160)})`), { fatal: true });
+      throw e;
+    }
+  };
+  transporte.erroresSeguidos = () => erroresSeguidos;
+  return transporte;
+  async function llamada(peticion) {
     const clave = hash({ ns: espacioNombres, peticion });
     const previa = cache.get(clave);
     if (previa) { registro.push({ ...previa.registro, reutilizada: true, en: new Date().toISOString() }); return { ...previa.resultado, reutilizada: true, costo: { ...previa.resultado.costo, oficial: 0, conservador: 0 } }; }
@@ -106,7 +176,8 @@ export function crearTransporte({ apiKey, presupuesto, cache = new CacheRespuest
           const costo = costoUsage(json.usage);
           presupuesto.cargar(costo);
           const contenido = json.choices?.[0]?.message?.content || '';
-          const reg = { en: new Date().toISOString(), modelo_pedido: peticion.model, modelo_respuesta: json.model, ms, intento, usage: json.usage,
+          const reg = { en: new Date().toISOString(), modalidad: presupuesto.modalidad, modelo_pedido: peticion.model, modelo_respuesta: json.model, ms, intento, reintentos: intento - 1, usage: json.usage,
+            id_solicitud: idSeguro(r.headers?.get?.('x-request-id')), id_respuesta: idSeguro(json.id),
             costo_oficial_usd: +costo.oficial.toFixed(7), costo_conservador_usd: +costo.conservador.toFixed(7),
             esquema: peticion.response_format?.json_schema?.name || null, finish: json.choices?.[0]?.finish_reason || null,
             solicitud: peticion.messages.map((m) => ({ rol: m.role, caracteres: m.content.length, extracto: sinDatosPersonales(m.content.slice(-600)) })),
@@ -117,11 +188,14 @@ export function crearTransporte({ apiKey, presupuesto, cache = new CacheRespuest
           return { ...resultado, reutilizada: false };
         } catch (e) {
           // Un tiempo agotado pudo haberse cobrado: se carga el máximo (conservador).
-          if (e.name === 'AbortError') { presupuesto.cargar({ oficial: maximo, conservador: maximo }); ultimoError = 'tiempo de espera agotado'; registro.push({ en: new Date().toISOString(), error: ultimoError, intento }); if (intento <= reintentos) { await esperar(1500 * intento); continue; } break; }
+          if (e.name === 'AbortError') { presupuesto.cargar({ oficial: maximo, conservador: maximo }); ultimoError = 'tiempo de espera agotado'; registro.push({ en: new Date().toISOString(), error: ultimoError, intento, cobrado_por_precaucion: true, modalidad: presupuesto.modalidad, costo_oficial_usd: +maximo.toFixed(7) }); if (intento <= reintentos) { await esperar(1500 * intento); continue; } break; }
           throw e;
         } finally { clearTimeout(reloj); }
       }
       throw new Error('OpenAI no respondió: ' + ultimoError);
     } finally { liberar(); }
-  };
+  }
 }
+
+/** Identificador sanitizado: huella corta (permite cruzar con el panel del proveedor sin exponer el id). */
+function idSeguro(x) { return x ? 'h:' + hash(String(x)).slice(0, 16) : null; }

@@ -1,0 +1,36 @@
+{
+ "generado": "2026-12-19T17:45:58.878Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "proveedor_efectivo": "OpenAI (API directa desde el laboratorio; producción usa crm-agente → AI Gateway de Cloudflare si está configurado, si no directo)",
+ "endpoint": "https://api.openai.com/v1/chat/completions",
+ "autenticacion": "Authorization: Bearer <clave> (la clave no se registra)",
+ "fuente_credencial": null,
+ "nombre_comercial": "GPT-6 Luna",
+ "id_api": "gpt-6-luna",
+ "tarifa": {
+  "modelo": "gpt-6-luna",
+  "entrada": 0.1,
+  "entrada_cache": 0.01,
+  "escritura_cache": 0.125,
+  "salida": 0.5,
+  "fuente": "https://developers.openai.com/docs/models/gpt-6-luna",
+  "verificada": "2026-12-19"
+ },
+ "cache_entrada": "automática del proveedor (prefijos repetidos ≥1,024 tokens); se informa en usage.prompt_tokens_details.cached_tokens",
+ "herramientas": "compatible con function calling (en Chat Completions solo con reasoning_effort none, que es el que usa producción)",
+ "respuestas_estructuradas": "json_schema estricto",
+ "comprobaciones": [
+  {
+   "nombre": "credencial disponible por un mecanismo autorizado (valor nunca mostrado)",
+   "resultado": "FAIL",
+   "detalle": "no hay OPENAI_API_KEY en el entorno ni en scripts/luna2923/laboratorio.env"
+  }
+ ],
+ "resumen": {
+  "PASS": 0,
+  "FAIL": 1,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ },
+ "estado": "SIN CREDENCIAL"
+}

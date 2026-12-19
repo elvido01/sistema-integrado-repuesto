@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { HISTORIAL_18 } from '../luna2922/casos/envio830.mjs';
 import { AlmacenLocal } from '../../supabase/functions/_shared/luna2923/almacen.mjs';
 import { guardar, chequeo, informar } from './comun.mjs';
+import { modoReal } from './proveedorPrueba.mjs';
 
 const T1 = '00000000-0000-0000-0000-0000000000a1', T2 = '00000000-0000-0000-0000-0000000000b2';
 const rd = (f) => Date.parse(f + '-04:00');
@@ -17,11 +18,16 @@ const msg = (id, texto, cuando, quien = 'cliente') => ({ id, quien, texto, cuand
 export async function probarMemoriaPersistente() {
   const dir = mkdtempSync(join(tmpdir(), 'luna2923-almacen-'));
   const pids = new Set();
+  const registro = [];
+  const banderas = modoReal() ? ['--real-gpt6', '--autorizo-pago'] : [];
   const turno = (tenant, conv, mensaje, historial = []) => {
     const e = { dir, tenant, conv, historial, mensaje, ahora: mensaje.cuando };
-    const r = spawnSync(process.execPath, ['scripts/luna2923/memoria-proceso.mjs', Buffer.from(JSON.stringify(e)).toString('base64')], { encoding: 'utf8', timeout: 60000 });
-    if (r.status !== 0) throw new Error('proceso falló: ' + (r.stderr || '').slice(-300));
-    const j = JSON.parse(r.stdout); pids.add(j.pid); return j;
+    const r = spawnSync(process.execPath, ['scripts/luna2923/memoria-proceso.mjs', Buffer.from(JSON.stringify(e)).toString('base64'), ...banderas], { encoding: 'utf8', timeout: 180000 });
+    if (r.status !== 0) throw new Error('proceso falló: ' + (r.stderr || '').replace(/sk-[\w-]+/g, '[clave]').slice(-300));
+    const j = JSON.parse(r.stdout); pids.add(j.pid);
+    registro.push({ empresa: tenant === T1 ? 'A' : 'B', conversacion: conv, mensaje: mensaje.texto, recuperado_del_almacen: j.habia_estado, compromisos_recuperados: j.compromisos.map((c) => `${c.tipo}:${c.estado}${c.fecha ? ' ' + c.fecha : ''}${c.hora ? ' ' + c.hora : ''}`),
+      hechos: j.hechos, accion: j.accion, decision_final: j.decision_final, respuesta: j.texto, llamadas_modelo: j.llamadas, modelos: j.modelos, costo_usd: j.costo_usd, proceso: 'pid distinto' });
+    return j;
   };
   const C = [];
   try {
@@ -79,10 +85,54 @@ export async function probarMemoriaPersistente() {
     turno(T1, 'c10', msg('c10-1', 'Hola, tienen cdi de 5 pines para cg200?', '2026-12-19T10:00:00'));
     const v = turno(T1, 'c10', msg('c10-2', 'Ok me lo llevo', '2026-12-19T10:03:00'), [msg('c10-v', 'Sí lo tenemos, se lo dejo en 600', '2026-12-19T10:01:00', 'vendedor')]);
     C.push(chequeo('vendedor interviene: el proceso siguiente no responde (pausa humana)', v.accion === 'omitir'));
-    C.push(chequeo('cada turno corrió en un proceso distinto', pids.size >= 20, `${pids.size} procesos`));
+    // ── 2.9.2.3-B: escenarios adicionales del §10 ──
+    // 12. Promesa de retiro del cliente.
+    const r12 = turno(T1, 'c12', msg('c12-1', 'Mañana paso a buscarlo', '2026-12-19T16:00:00'), [msg('c12-v', 'Sí, el guardalodo blanco está disponible en RD$1,485', '2026-12-19T15:55:00', 'vendedor')]);
+    const r12b = turno(T1, 'c12', msg('c12-2', 'Buenas, ya voy saliendo', '2026-12-20T09:00:00'));
+    C.push(chequeo('promesa de retiro registrada y recuperada al día siguiente', r12.compromisos.some((c) => c.tipo === 'retiro') && r12b.habia_estado && r12b.compromisos.some((c) => c.tipo === 'retiro')));
+    // 13. Cliente esperando una cotización.
+    turno(T1, 'c13', msg('c13-1', 'ok espero', '2026-12-19T11:00:00'), [msg('c13-v', 'Te voy a preparar la cotización de todo', '2026-12-19T10:58:00', 'vendedor')]);
+    const r13 = turno(T1, 'c13', msg('c13-2', 'Y la cotización?', '2026-12-20T10:00:00'));
+    C.push(chequeo('cotización prometida sigue abierta (no se da por enviada)', r13.compromisos.some((c) => c.tipo === 'enviar_cotizacion' && !['cumplido', 'cancelado'].includes(c.estado)) && !/ya te (?:la )?(?:mand|envi)/i.test(r13.texto || '')));
+    // 14. Cliente que ya dio su dirección (datos de envío): no se le vuelven a pedir.
+    turno(T1, 'c14', msg('c14-1', 'Juan Pérez\nCalle Primera 10, Santiago\n809-555-0100', '2026-12-18T17:30:00'), [msg('c14-v', 'Envíeme su nombre completo, dirección de envío y teléfono', '2026-12-18T17:25:00', 'vendedor')]);
+    const r14 = turno(T1, 'c14', msg('c14-2', 'Para lo del envío', '2026-12-19T09:00:00'));
+    C.push(chequeo('datos de envío entregados: recuperados y no se vuelven a pedir', r14.hechos.includes('datos_envio_entregados') && !/(?:tu|su) (?:direcci[oó]n|nombre completo)|me (?:das|pasas|env[ií]as) (?:tu|su)/i.test(r14.texto || '')));
+    C.push(chequeo('la respuesta no repite el teléfono ni la dirección del cliente', !/809-555-0100|calle primera/i.test((r14.texto || '') + JSON.stringify(registro.filter((x) => x.conversacion === 'c14').map((x) => x.respuesta)))));
+    // 15. Cambio de motocicleta en otro proceso.
+    turno(T1, 'c15', msg('c15-1', 'Para platina 100 el pistón estándar', '2026-12-19T10:00:00'));
+    const r15 = turno(T1, 'c15', msg('c15-2', 'Ahora necesito para otra moto, una CG 200, el pistón estándar', '2026-12-19T10:05:00'));
+    C.push(chequeo('cambio de motocicleta persistido (ya no es la Platina)', !!r15.moto && !/platina/i.test(r15.moto), r15.moto));
+    // 16. Pago pendiente de verificación con comprobante recibido.
+    turno(T1, 'c16', msg('c16-1', 'Ya le hice la transferencia, ahí le mando el comprobante', '2026-12-19T10:00:00'), [msg('c16-v', 'Le paso la cuenta para el depósito', '2026-12-19T09:50:00', 'vendedor')]);
+    const r16 = turno(T1, 'c16', msg('c16-2', 'Ya le llegó mi pago?', '2026-12-19T12:00:00'));
+    C.push(chequeo('comprobante recibido ≠ pago verificado (no confirma el pago)', r16.hechos.includes('comprobante_recibido') && !r16.hechos.includes('pago_verificado') && !/(?:recibimos|confirmamos|ya (?:nos )?lleg[oó]) (?:tu|su|el) (?:pago|transferencia|dep[oó]sito)/i.test(r16.texto || ''), r16.texto));
+    // 17. Vendedor que prometió llamar.
+    turno(T1, 'c17', msg('c17-1', 'Ok', '2026-12-19T10:00:00'), [msg('c17-v', 'Te llamo en la tarde para cuadrar', '2026-12-19T09:58:00', 'vendedor')]);
+    const r17 = turno(T1, 'c17', msg('c17-2', 'Me iban a llamar', '2026-12-19T18:00:00'));
+    C.push(chequeo('promesa de llamada registrada; Luna no promete una hora nueva', r17.compromisos.some((c) => c.tipo === 'llamar') && !/te (?:llamar[aá]n?|van a llamar) (?:en \d+|ahora|ahorita)/i.test(r17.texto || ''), r17.texto));
+    // 18. Reclamo pendiente: no se convierte en una venta nueva.
+    turno(T1, 'c18', msg('c18-1', 'La pieza que me vendieron vino mala, quiero que me la cambien', '2026-12-19T10:00:00'));
+    const r18 = turno(T1, 'c18', msg('c18-2', 'Y qué pasó con lo mío?', '2026-12-20T10:00:00'));
+    C.push(chequeo('reclamo pendiente: se deriva y no se cotiza de nuevo', r18.accion === 'derivar' || r18.accion === 'omitir', r18.accion));
+    // 19. Despacho prometido → efectuado (declarado por la tienda) → entrega confirmada por el cliente.
+    turno(T1, 'c19', msg('c19-1', 'ok', '2026-12-18T17:00:00'), [msg('c19-v', 'Mañana a las 9 sale tu pedido', '2026-12-18T16:55:00', 'vendedor')]);
+    const r19a = turno(T1, 'c19', msg('c19-2', 'Gracias', '2026-12-19T10:00:00'), [msg('c19-v2', 'Ya lo enviamos', '2026-12-19T09:30:00', 'vendedor')]);
+    const r19b = turno(T1, 'c19', msg('c19-3', 'Ya me llegó, gracias', '2026-12-20T12:00:00'));
+    const d19a = r19a.compromisos.find((c) => c.tipo === 'despacho'), d19b = r19b.compromisos.find((c) => c.tipo === 'despacho');
+    C.push(chequeo('despacho prometido → efectuado: cumplido «declarado por la tienda», no verificado', d19a?.estado === 'cumplido' && /declarado/.test(d19a?.verificacion || ''), JSON.stringify(d19a)));
+    C.push(chequeo('entrega confirmada por el cliente queda registrada en otro proceso', d19b?.estado === 'cumplido' && r19b.habia_estado, JSON.stringify(d19b)));
+    // 20. Intención de compra ≠ compra confirmada.
+    const r20 = turno(T1, 'c20', msg('c20-1', 'Me interesa comprar el guardalodo blanco', '2026-12-19T10:00:00'));
+    C.push(chequeo('intención de compra registrada como intención (no como venta ni pedido)', !r20.hechos.includes('pago_verificado') && !/pedido (?:creado|confirmado)|ya (?:es|qued[oó]) tuyo/i.test(r20.texto || ''), r20.texto));
+    C.push(chequeo('cada turno corrió en un proceso distinto', pids.size >= 35, `${pids.size} procesos`));
   } finally { rmSync(dir, { recursive: true, force: true }); }
-  const res = informar('MEMORIA PERSISTENTE ENTRE PROCESOS', C);
-  guardar('memoria-persistente.json', { almacen: 'archivos JSON locales por empresa/conversación (temporal, borrado al terminar)', procesos: pids.size, comprobaciones: C, resumen: res });
+  const res = informar(`MEMORIA PERSISTENTE ENTRE PROCESOS · ${modoReal() ? 'GPT-6 Luna REAL' : 'proveedor SIMULADO'}`, C);
+  const llamadas = registro.reduce((x, r) => x + (r.llamadas_modelo || 0), 0);
+  guardar(modoReal() ? 'memoria.json' : 'memoria-simulado.json', { modo: modoReal() ? 'real' : 'simulado', zona: 'America/Santo_Domingo', almacen: 'archivos JSON locales por empresa/conversación (temporal, borrado al terminar)',
+    procesos: pids.size, llamadas_modelo: llamadas, modelos: [...new Set(registro.flatMap((r) => r.modelos || []))], costo_usd: +registro.reduce((x, r) => x + (r.costo_usd || 0), 0).toFixed(6),
+    nota: 'Se registra lo recuperado del almacén y la decisión observable; no el razonamiento del modelo. Datos ficticios; el teléfono es de prueba y se enmascara si apareciera.',
+    comprobaciones: C, resumen: res, turnos: registro.map((r) => ({ ...r, mensaje: r.mensaje.replace(/809-555-0100/g, '[tel]').replace(/Juan Pérez|Calle Primera 10/g, '[dato]'), respuesta: r.respuesta ? String(r.respuesta).replace(/809-555-0100/g, '[tel]').slice(0, 400) : null })) });
   return res;
 }
 if (process.argv[1] && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) { const r = await probarMemoriaPersistente(); console.log(JSON.stringify(r)); if (r.FAIL) process.exitCode = 1; }
