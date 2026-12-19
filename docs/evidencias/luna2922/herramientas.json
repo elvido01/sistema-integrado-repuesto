@@ -1,0 +1,92 @@
+{
+ "generado": "2026-12-19T14:47:16.273Z",
+ "privacidad": "anonimizado: sin nombres, cédulas ni teléfonos",
+ "comprobaciones": [
+  {
+   "nombre": "las 21 herramientas del encargo existen (buscar/calcular = motor_comercial)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "ninguna herramienta escribe ni ejecuta SQL libre",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "esquema estricto para el modelo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despacho: «estado_no_disponible» (MotoFlow no registra despachos)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedido sin cliente vinculado: «sin_vinculo»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "referencia de otro cliente: «no_autorizado» y sin datos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "referencia propia: ok",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pago sin recibo: no verificado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "política de envíos y horario: lo que escribió la empresa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "precio vigente del inventario (como Ventas)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "herramienta no autorizada: rechazada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "caché por turno: la misma consulta no se repite",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "presupuesto de herramientas por turno",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "saludo: se quita el inventario y se agregan contexto y compromisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "seguimiento de envío: compromisos + pedido + despacho obligatorios",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "devolución: sin búsqueda de productos",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ],
+ "resumen": {
+  "PASS": 16,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ }
+}

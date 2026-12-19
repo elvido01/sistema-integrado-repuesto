@@ -1,0 +1,62 @@
+{
+ "generado": "2026-12-19T14:47:15.911Z",
+ "privacidad": "anonimizado: sin nombres, cédulas ni teléfonos",
+ "comprobaciones": [
+  {
+   "nombre": "retoma al día siguiente: recuerda moto y pieza sin preguntar",
+   "resultado": "PASS",
+   "detalle": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?"
+  },
+  {
+   "nombre": "retoma después de tres días: recuerda moto y pieza sin preguntar",
+   "resultado": "PASS",
+   "detalle": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?"
+  },
+  {
+   "nombre": "retoma después de una semana: recuerda moto y pieza sin preguntar",
+   "resultado": "PASS",
+   "detalle": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?"
+  },
+  {
+   "nombre": "cambio de moto: el total no mezcla la moto anterior",
+   "resultado": "PASS",
+   "detalle": "54999"
+  },
+  {
+   "nombre": "corrección: «Perdón, estándar» cambia la medida",
+   "resultado": "PASS",
+   "detalle": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\n¿Te interesa?"
+  },
+  {
+   "nombre": "vendedor interviene: Luna no se mete (pausa humana de 6 h, como producción)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "negociación humana de ayer: Luna no contradice el precio (deriva)",
+   "resultado": "PASS",
+   "detalle": "Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda."
+  },
+  {
+   "nombre": "datos de envío ya entregados: quedan en la ficha (no se vuelven a pedir)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la ficha no lleva datos personales",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la ficha es compacta (< 2,500 tokens aprox.)",
+   "resultado": "PASS",
+   "detalle": "298 tokens"
+  }
+ ],
+ "resumen": {
+  "PASS": 10,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ }
+}

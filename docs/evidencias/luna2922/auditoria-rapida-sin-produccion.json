@@ -1,0 +1,91 @@
+{
+ "generado": "2026-12-19T14:48:03.714Z",
+ "modo": "sin-produccion",
+ "version": "luna-2.9.2.2",
+ "PASS": 8,
+ "FAIL": 0,
+ "OMITIDO": 0,
+ "NO_VERIFICABLE": 1,
+ "tiempo_total_s": 70.6,
+ "mensajes_reales": 0,
+ "escrituras_produccion": 0,
+ "llamadas_de_pago": 0,
+ "resultados": [
+  {
+   "id": "V1",
+   "nombre": "suites 2.9 + 2.9.2.1 + 2.9.2.2 (vitest, red bloqueada)",
+   "resultado": "PASS",
+   "total": 280,
+   "fail": 0,
+   "resumen": "280/280"
+  },
+  {
+   "id": "E1",
+   "nombre": "caso real del envío de las 8:30 (A y B reproducen el fallo; C lo corrige)",
+   "resultado": "PASS",
+   "PASS": 17,
+   "FAIL": 0,
+   "NO VERIFICABLE": 0,
+   "OMITIDO": 0,
+   "resumen": "17 PASS · 0 FAIL · 0 NO VERIFICABLE"
+  },
+  {
+   "id": "K1",
+   "nombre": "compromisos: 15 frases, clases, fechas y ciclo de vida",
+   "resultado": "PASS",
+   "PASS": 35,
+   "FAIL": 0,
+   "NO VERIFICABLE": 0,
+   "OMITIDO": 0,
+   "resumen": "35 PASS · 0 FAIL · 0 NO VERIFICABLE"
+  },
+  {
+   "id": "M1",
+   "nombre": "memoria y continuidad con vendedores",
+   "resultado": "PASS",
+   "PASS": 10,
+   "FAIL": 0,
+   "NO VERIFICABLE": 0,
+   "OMITIDO": 0,
+   "resumen": "10 PASS · 0 FAIL · 0 NO VERIFICABLE"
+  },
+  {
+   "id": "H1",
+   "nombre": "herramientas, permisos y políticas",
+   "resultado": "PASS",
+   "PASS": 16,
+   "FAIL": 0,
+   "NO VERIFICABLE": 0,
+   "OMITIDO": 0,
+   "resumen": "16 PASS · 0 FAIL · 0 NO VERIFICABLE"
+  },
+  {
+   "id": "S1",
+   "nombre": "supervisor independiente",
+   "resultado": "PASS",
+   "PASS": 13,
+   "FAIL": 0,
+   "NO VERIFICABLE": 0,
+   "OMITIDO": 0,
+   "resumen": "13 PASS · 0 FAIL · 0 NO VERIFICABLE"
+  },
+  {
+   "id": "Q1",
+   "nombre": "borrador sql/luna_2922_compromisos_borrador.sql en PostgreSQL aislado (NO aplicado)",
+   "resultado": "PASS",
+   "resumen": "22 PASS · 0 FAIL"
+  },
+  {
+   "id": "X1",
+   "nombre": "HERMES COMERCIAL 100 (C = 2.9.2.2 simulado): ≥95 aprobadas y 0 errores críticos",
+   "resultado": "PASS",
+   "resumen": "C 98/100 (0 críticos) · B 74/100 (4) · A 66/100 verificables, 301 turnos NO VERIFICABLES"
+  },
+  {
+   "id": "G1",
+   "nombre": "examen con GPT-6 Luna real (modalidad D)",
+   "resultado": "NO VERIFICABLE",
+   "resumen": "preparado; requiere autorización de pago del propietario"
+  }
+ ]
+}

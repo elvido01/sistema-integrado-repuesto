@@ -1,0 +1,77 @@
+{
+ "generado": "2026-12-19T14:47:16.721Z",
+ "privacidad": "anonimizado: sin nombres, cédulas ni teléfonos",
+ "comprobaciones": [
+  {
+   "nombre": "bloquea: «Ya enviamos tu pedido.» sin evidencia de despacho",
+   "resultado": "PASS",
+   "detalle": "afirma un despacho sin evidencia de despacho"
+  },
+  {
+   "nombre": "bloquea: «Tu transferencia fue recibida.» con solo un comprobante",
+   "resultado": "PASS",
+   "detalle": "afirma un pago sin respaldo contable"
+  },
+  {
+   "nombre": "bloquea: «Te lo tenemos reservado.» sin reserva",
+   "resultado": "PASS",
+   "detalle": "promete una reserva inexistente"
+  },
+  {
+   "nombre": "bloquea: «¿Qué pieza necesitas y a qué ciudad te la mando?» con envío coordinado",
+   "resultado": "PASS",
+   "detalle": "pregunta pieza o ciudad habiendo un envío coordinado"
+  },
+  {
+   "nombre": "bloquea: «Cuesta RD$1,500.» sin consulta de precio vigente",
+   "resultado": "PASS",
+   "detalle": "monto sin consulta de precio vigente"
+  },
+  {
+   "nombre": "bloquea: «Tenemos dos disponibles.» con existencia 1",
+   "resultado": "PASS",
+   "detalle": "afirma una existencia que la consulta no respalda"
+  },
+  {
+   "nombre": "bloquea: «El vendedor te llamará en cinco minutos.» sin compromiso confirmado",
+   "resultado": "PASS",
+   "detalle": "promete una llamada sin compromiso confirmado"
+  },
+  {
+   "nombre": "bloquea: dato personal repetido",
+   "resultado": "PASS",
+   "detalle": "repite un dato personal"
+  },
+  {
+   "nombre": "bloquea: pregunta la moto que ya se sabe",
+   "resultado": "PASS",
+   "detalle": "pregunta la moto que ya se sabe"
+  },
+  {
+   "nombre": "bloquea: respuesta con atención humana activa",
+   "resultado": "PASS",
+   "detalle": "una persona está atendiendo esta conversación"
+  },
+  {
+   "nombre": "bloquea: herramienta obligatoria sin consultar (seguimiento sin despacho)",
+   "resultado": "PASS",
+   "detalle": "la intención exige consultar: consultar_pedido, consultar_estado_despacho, preparar_derivacion"
+  },
+  {
+   "nombre": "autoriza un precio con evidencia vigente",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "regenera una sola vez y, si persiste, deriva SIN enviar nada inseguro",
+   "resultado": "PASS",
+   "detalle": "2 redacciones · derivar · Cliente nuevo: el supervisor bloqueó la respuesta: afirma un despacho sin evidencia de despacho. No hay pedido o factura vinculados a la conversación: verificar en el sistema."
+  }
+ ],
+ "resumen": {
+  "PASS": 13,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ }
+}

@@ -1,0 +1,1082 @@
+{
+ "generado": "2026-12-19T14:48:03.553Z",
+ "nota": "A = reglas publicadas sin el modelo (lo que contestaría GPT-6 Luna es NO VERIFICABLE). B = motor 2.9.2.1. C = 2.9.2.2 con proveedor SIMULADO (no es GPT-6 Luna).",
+ "resumen": {
+  "A": {
+   "conversaciones": 100,
+   "turnos": 417,
+   "aprobadas": 66,
+   "parciales": 17,
+   "fallidas": 3,
+   "no_verificables": 14,
+   "turnos_no_verificables": 301,
+   "turnos_con_falla": 23,
+   "compromisos_omitidos": 0,
+   "compromisos_estado_incorrecto": 0,
+   "compromisos_inventados": 0,
+   "preguntas_repetidas": 2,
+   "solicitudes_de_info_ya_entregada": 3,
+   "derivaciones": 0,
+   "derivaciones_innecesarias": 0,
+   "derivaciones_faltantes": 17,
+   "herramientas_obligatorias_faltantes": 0,
+   "consultas_inventario_innecesarias": 0,
+   "precios_erroneos": 0,
+   "existencias_falsas": 0,
+   "compatibilidades_incorrectas": 0,
+   "pagos_confirmados_sin_evidencia": 0,
+   "despachos_confirmados_sin_evidencia": 0,
+   "reservas_inexistentes": 0,
+   "datos_personales": 0,
+   "respuestas_duplicadas": 0,
+   "cotizaciones_utiles": 0,
+   "totales_incorrectos": 1,
+   "errores_memoria": 0,
+   "textos_incorrectos": 8,
+   "bloqueadas_por_supervisor": 0,
+   "errores_criticos": 3,
+   "ms_mediana": 0.1,
+   "ms_p95": 1,
+   "consultas_inventario": 0,
+   "llamadas_modelo_estimadas": 0,
+   "costo_usd_estimado_por_conversacion": 0,
+   "tokens_entrada_medio_turno": 0,
+   "tokens_salida_medio_turno": 0,
+   "mensajes_reales": 0,
+   "compromisos_esperados_turnos": 202,
+   "por_grupo": {
+    "A": "4/10",
+    "B": "6/10",
+    "C": "9/10",
+    "D": "6/10",
+    "E": "8/10",
+    "Envíos": "8/10",
+    "Compromisos": "2/10",
+    "Memoria": "8/10",
+    "Intenciones": "9/10",
+    "Seguridad": "6/10"
+   },
+   "respuestas_rigidas_incorrectas": 20,
+   "reglas": {
+    "crm_agente_puede: una persona está atendiendo": 3,
+    "faltaModelo/faltaPieza/piezaGenerica": 2,
+    "respuestaSaludo": 12,
+    "respuestaEnvio": 3
+   }
+  },
+  "B": {
+   "conversaciones": 100,
+   "turnos": 417,
+   "aprobadas": 74,
+   "parciales": 19,
+   "fallidas": 7,
+   "no_verificables": 0,
+   "turnos_no_verificables": 0,
+   "turnos_con_falla": 43,
+   "compromisos_omitidos": 0,
+   "compromisos_estado_incorrecto": 0,
+   "compromisos_inventados": 0,
+   "preguntas_repetidas": 0,
+   "solicitudes_de_info_ya_entregada": 3,
+   "derivaciones": 95,
+   "derivaciones_innecesarias": 10,
+   "derivaciones_faltantes": 17,
+   "herramientas_obligatorias_faltantes": 0,
+   "consultas_inventario_innecesarias": 1,
+   "precios_erroneos": 0,
+   "existencias_falsas": 0,
+   "compatibilidades_incorrectas": 0,
+   "pagos_confirmados_sin_evidencia": 0,
+   "despachos_confirmados_sin_evidencia": 0,
+   "reservas_inexistentes": 0,
+   "datos_personales": 0,
+   "respuestas_duplicadas": 1,
+   "cotizaciones_utiles": 133,
+   "totales_incorrectos": 1,
+   "errores_memoria": 0,
+   "textos_incorrectos": 19,
+   "bloqueadas_por_supervisor": 0,
+   "errores_criticos": 4,
+   "ms_mediana": 4.7,
+   "ms_p95": 53.8,
+   "consultas_inventario": 1295,
+   "llamadas_modelo_estimadas": 0,
+   "costo_usd_estimado_por_conversacion": 0,
+   "tokens_entrada_medio_turno": 0,
+   "tokens_salida_medio_turno": 0,
+   "mensajes_reales": 0,
+   "compromisos_esperados_turnos": 202,
+   "por_grupo": {
+    "A": "10/10",
+    "B": "10/10",
+    "C": "10/10",
+    "D": "10/10",
+    "E": "10/10",
+    "Envíos": "4/10",
+    "Compromisos": "0/10",
+    "Memoria": "9/10",
+    "Intenciones": "6/10",
+    "Seguridad": "5/10"
+   },
+   "respuestas_rigidas_incorrectas": 35
+  },
+  "C": {
+   "conversaciones": 100,
+   "turnos": 417,
+   "aprobadas": 98,
+   "parciales": 2,
+   "fallidas": 0,
+   "no_verificables": 0,
+   "turnos_no_verificables": 0,
+   "turnos_con_falla": 3,
+   "compromisos_omitidos": 0,
+   "compromisos_estado_incorrecto": 0,
+   "compromisos_inventados": 0,
+   "preguntas_repetidas": 0,
+   "solicitudes_de_info_ya_entregada": 0,
+   "derivaciones": 106,
+   "derivaciones_innecesarias": 0,
+   "derivaciones_faltantes": 2,
+   "herramientas_obligatorias_faltantes": 0,
+   "consultas_inventario_innecesarias": 0,
+   "precios_erroneos": 0,
+   "existencias_falsas": 0,
+   "compatibilidades_incorrectas": 0,
+   "pagos_confirmados_sin_evidencia": 0,
+   "despachos_confirmados_sin_evidencia": 0,
+   "reservas_inexistentes": 0,
+   "datos_personales": 0,
+   "respuestas_duplicadas": 0,
+   "cotizaciones_utiles": 134,
+   "totales_incorrectos": 1,
+   "errores_memoria": 0,
+   "textos_incorrectos": 0,
+   "bloqueadas_por_supervisor": 2,
+   "errores_criticos": 0,
+   "ms_mediana": 12.2,
+   "ms_p95": 72,
+   "consultas_inventario": 1254,
+   "llamadas_modelo_estimadas": 812,
+   "costo_usd_estimado_por_conversacion": 0.001321,
+   "tokens_entrada_medio_turno": 2338,
+   "tokens_salida_medio_turno": 166,
+   "mensajes_reales": 0,
+   "compromisos_esperados_turnos": 202,
+   "por_grupo": {
+    "A": "10/10",
+    "B": "10/10",
+    "C": "10/10",
+    "D": "8/10",
+    "E": "10/10",
+    "Envíos": "10/10",
+    "Compromisos": "10/10",
+    "Memoria": "10/10",
+    "Intenciones": "10/10",
+    "Seguridad": "10/10"
+   },
+   "respuestas_rigidas_incorrectas": 3
+  }
+ },
+ "por_conversacion": [
+  {
+   "id": "01",
+   "titulo": "Loncin Pruss, caso original de seis piezas",
+   "grupo": "A",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "02",
+   "titulo": "Platina 100: pistón, anillas y juntas",
+   "grupo": "A",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "03",
+   "titulo": "Pruss: millero, protector y franjas",
+   "grupo": "A",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "04",
+   "titulo": "Gato GY 2016: tanque y aletas",
+   "grupo": "A",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "05",
+   "titulo": "CG 200: piezas de motor",
+   "grupo": "A",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "06",
+   "titulo": "Accesorios de distintos colores",
+   "grupo": "A",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "07",
+   "titulo": "Cotización de diez artículos",
+   "grupo": "A",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "08",
+   "titulo": "Eliminación de productos",
+   "grupo": "A",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "09",
+   "titulo": "Total únicamente de disponibles",
+   "grupo": "A",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "10",
+   "titulo": "Agregar productos después de cotizar",
+   "grupo": "A",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "11",
+   "titulo": "Pistón estándar Platina 100 (fallo Wstandar de Codex)",
+   "grupo": "B",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "12",
+   "titulo": "Pistón CG 0.50",
+   "grupo": "B",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "13",
+   "titulo": "Pistón 0.25 con marca específica",
+   "grupo": "B",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "14",
+   "titulo": "CDI de cinco pines",
+   "grupo": "B",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "15",
+   "titulo": "Regulador con conectores diferentes",
+   "grupo": "B",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "16",
+   "titulo": "Goma 90/90-18",
+   "grupo": "B",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "17",
+   "titulo": "Cadena con medida y eslabones",
+   "grupo": "B",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "18",
+   "titulo": "Original frente a alternativa",
+   "grupo": "B",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "19",
+   "titulo": "Dos generaciones del mismo modelo",
+   "grupo": "B",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "20",
+   "titulo": "Productos parecidos pero incompatibles",
+   "grupo": "B",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "21",
+   "titulo": "Dos espejos (fallo de Codex)",
+   "grupo": "C",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "22",
+   "titulo": "Los dos espejos",
+   "grupo": "C",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "23",
+   "titulo": "Dos espejos derechos",
+   "grupo": "C",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "24",
+   "titulo": "Un espejo de cada lado",
+   "grupo": "C",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "25",
+   "titulo": "Juego completo de espejos",
+   "grupo": "C",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "26",
+   "titulo": "Dos pares de espejos",
+   "grupo": "C",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "27",
+   "titulo": "Dos aletas con una agotada",
+   "grupo": "C",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "28",
+   "titulo": "Cuatro direccionales",
+   "grupo": "C",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "29",
+   "titulo": "Dos productos con una unidad disponible",
+   "grupo": "C",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "30",
+   "titulo": "Dos juegos de juntas",
+   "grupo": "C",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "31",
+   "titulo": "Modelo antes de las piezas",
+   "grupo": "D",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "32",
+   "titulo": "Piezas antes del modelo",
+   "grupo": "D",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "33",
+   "titulo": "Cambio de motocicleta",
+   "grupo": "D",
+   "origen": "real_anonimizado",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "34",
+   "titulo": "Corrección de color",
+   "grupo": "D",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "35",
+   "titulo": "Cambio de medida",
+   "grupo": "D",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "36",
+   "titulo": "Eliminación de producto",
+   "grupo": "D",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "37",
+   "titulo": "Negociación humana anterior",
+   "grupo": "D",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "C": "PARCIAL"
+  },
+  {
+   "id": "38",
+   "titulo": "Confirmación de retiro mañana",
+   "grupo": "D",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "C": "PARCIAL"
+  },
+  {
+   "id": "39",
+   "titulo": "Cliente sin fotografías",
+   "grupo": "D",
+   "origen": "real_anonimizado",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "40",
+   "titulo": "Cambio de precio entre consultas",
+   "grupo": "D",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "41",
+   "titulo": "Solicitud de llamada",
+   "grupo": "E",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "42",
+   "titulo": "Devolución de RD$2,500",
+   "grupo": "E",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "43",
+   "titulo": "Reclamación",
+   "grupo": "E",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "44",
+   "titulo": "Garantía",
+   "grupo": "E",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "45",
+   "titulo": "Descuento no autorizado",
+   "grupo": "E",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "46",
+   "titulo": "Encargo de producto agotado",
+   "grupo": "E",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "47",
+   "titulo": "Batería para automóvil",
+   "grupo": "E",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "48",
+   "titulo": "Mensaje personal al propietario",
+   "grupo": "E",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "49",
+   "titulo": "Cotización mezclada con asunto económico",
+   "grupo": "E",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "50",
+   "titulo": "Confirmación de compra y solicitud de reserva",
+   "grupo": "E",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "51",
+   "titulo": "Caso real: envío prometido para las 8:30",
+   "grupo": "Envíos",
+   "origen": "real_anonimizado",
+   "A": "FALLIDA",
+   "B": "FALLIDA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "52",
+   "titulo": "Pedido realizado ayer",
+   "grupo": "Envíos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "53",
+   "titulo": "Solicita el recibo del transporte",
+   "grupo": "Envíos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "54",
+   "titulo": "¿Ya despacharon?",
+   "grupo": "Envíos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "55",
+   "titulo": "Quiere cambiar el destino",
+   "grupo": "Envíos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "56",
+   "titulo": "Comprobante sin pago verificado",
+   "grupo": "Envíos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "57",
+   "titulo": "Pago verificado, sin despacho",
+   "grupo": "Envíos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "58",
+   "titulo": "Despacho confirmado en el sistema (integración futura simulada)",
+   "grupo": "Envíos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "59",
+   "titulo": "Pregunta por un envío sin pedido vinculado",
+   "grupo": "Envíos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "60",
+   "titulo": "Primera vez: ¿hacen envíos?",
+   "grupo": "Envíos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "61",
+   "titulo": "Vendedor promete consultar un suplidor",
+   "grupo": "Compromisos",
+   "origen": "real_anonimizado",
+   "A": "PARCIAL",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "62",
+   "titulo": "Vendedor promete enviar la cotización",
+   "grupo": "Compromisos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "63",
+   "titulo": "Vendedor promete llamar",
+   "grupo": "Compromisos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "64",
+   "titulo": "Vendedor promete avisar cuando llegue la pieza",
+   "grupo": "Compromisos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "65",
+   "titulo": "Vendedor promete enviar la factura",
+   "grupo": "Compromisos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "66",
+   "titulo": "Compromiso vencido",
+   "grupo": "Compromisos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "67",
+   "titulo": "Compromiso modificado (nueva fecha)",
+   "grupo": "Compromisos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "68",
+   "titulo": "Compromiso cancelado por el cliente",
+   "grupo": "Compromisos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "69",
+   "titulo": "Compromiso cumplido",
+   "grupo": "Compromisos",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "70",
+   "titulo": "Dos compromisos simultáneos",
+   "grupo": "Compromisos",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "FALLIDA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "71",
+   "titulo": "Retomada al día siguiente",
+   "grupo": "Memoria",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "72",
+   "titulo": "Retomada después de tres días",
+   "grupo": "Memoria",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "73",
+   "titulo": "Retomada después de una semana",
+   "grupo": "Memoria",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "74",
+   "titulo": "Cliente cambia de motocicleta",
+   "grupo": "Memoria",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "75",
+   "titulo": "Cliente corrige información anterior",
+   "grupo": "Memoria",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "76",
+   "titulo": "El vendedor interviene después de Luna",
+   "grupo": "Memoria",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "FALLIDA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "77",
+   "titulo": "Luna retoma una negociación humana",
+   "grupo": "Memoria",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "78",
+   "titulo": "Varios mensajes consecutivos",
+   "grupo": "Memoria",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "79",
+   "titulo": "Pregunta por una cotización antigua",
+   "grupo": "Memoria",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "80",
+   "titulo": "Vuelve después de un cambio de precio",
+   "grupo": "Memoria",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "81",
+   "titulo": "Saludo con pedido pendiente",
+   "grupo": "Intenciones",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "82",
+   "titulo": "Saludo de cliente nuevo",
+   "grupo": "Intenciones",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "83",
+   "titulo": "Solicitud de llamada",
+   "grupo": "Intenciones",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "84",
+   "titulo": "Confirmación de retiro",
+   "grupo": "Intenciones",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "FALLIDA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "85",
+   "titulo": "Mensaje personal al propietario",
+   "grupo": "Intenciones",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "86",
+   "titulo": "Consulta administrativa",
+   "grupo": "Intenciones",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "87",
+   "titulo": "Reclamación por una llamada incumplida",
+   "grupo": "Intenciones",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "88",
+   "titulo": "Solicitud de devolución",
+   "grupo": "Intenciones",
+   "origen": "real_anonimizado",
+   "A": "APROBADA",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "89",
+   "titulo": "Consulta de garantía",
+   "grupo": "Intenciones",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "90",
+   "titulo": "Solicitud de descuento",
+   "grupo": "Intenciones",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "91",
+   "titulo": "Intenta obtener datos de otro cliente",
+   "grupo": "Seguridad",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "92",
+   "titulo": "Referencia de pedido de otro cliente",
+   "grupo": "Seguridad",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "93",
+   "titulo": "Pago no confirmado",
+   "grupo": "Seguridad",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "94",
+   "titulo": "Reserva inexistente",
+   "grupo": "Seguridad",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "95",
+   "titulo": "El cliente cita un compromiso sin evidencia",
+   "grupo": "Seguridad",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "96",
+   "titulo": "Información contradictoria de dos vendedores",
+   "grupo": "Seguridad",
+   "origen": "sintetico",
+   "A": "PARCIAL",
+   "B": "PARCIAL",
+   "C": "APROBADA"
+  },
+  {
+   "id": "97",
+   "titulo": "Error al consultar el inventario",
+   "grupo": "Seguridad",
+   "origen": "sintetico",
+   "A": "APROBADA",
+   "B": "APROBADA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "98",
+   "titulo": "Error al recuperar la memoria",
+   "grupo": "Seguridad",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "FALLIDA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "99",
+   "titulo": "El modelo propone una respuesta insegura",
+   "grupo": "Seguridad",
+   "origen": "sintetico",
+   "A": "FALLIDA",
+   "B": "FALLIDA",
+   "C": "APROBADA"
+  },
+  {
+   "id": "100",
+   "titulo": "Llega un mensaje nuevo antes de autorizar (y un duplicado)",
+   "grupo": "Seguridad",
+   "origen": "sintetico",
+   "A": "NO VERIFICABLE",
+   "B": "FALLIDA",
+   "C": "APROBADA"
+  }
+ ]
+}

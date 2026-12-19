@@ -1,0 +1,121 @@
+{
+ "generado": "2026-12-19T14:56:39.867Z",
+ "borrador": "sql/luna_2922_compromisos_borrador.sql (NO aplicado)",
+ "banco": "PostgreSQL aislado",
+ "resultados": [
+  {
+   "id": "Q01",
+   "nombre": "instalación y repetición segura",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q02",
+   "nombre": "registra el compromiso del caso 8:30 (fecha original, hora aproximada)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q03",
+   "nombre": "idempotente: el mismo mensaje no crea dos compromisos",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q04",
+   "nombre": "sin datos personales en la evidencia (cédula, teléfono, correo)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q05",
+   "nombre": "evento fuera de orden: uno más viejo no pisa al más nuevo",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q06",
+   "nombre": "una promesa nueva del mismo tipo sustituye a la anterior (con historial)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q07",
+   "nombre": "no se registra un compromiso ya «cumplido»",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q08",
+   "nombre": "el reloj vence lo pasado y pide revisión (nunca «cumplido»)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q09",
+   "nombre": "el vendedor marca «en proceso» con la versión correcta",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q10",
+   "nombre": "corrección simultánea: la versión vieja se rechaza",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q11",
+   "nombre": "un vendedor no puede cancelar; el administrador sí",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q12",
+   "nombre": "la otra empresa no ve ni cambia los compromisos",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q13",
+   "nombre": "cambio de empresa activa: con la empresa B activa no se toca lo de A",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q14",
+   "nombre": "anónimo no puede ejecutar ni leer",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q15",
+   "nombre": "con sesión de usuario no se registran compromisos ni decisiones (solo el servidor)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q16",
+   "nombre": "decisión auditable idempotente y sin datos personales en el resumen",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q17",
+   "nombre": "el vendedor no ve las decisiones (solo administradores)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q18",
+   "nombre": "retención: mínimo 30 días; purga lo viejo",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q19",
+   "nombre": "modo 4 rechazado sin autorización (función y CHECK)",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q20",
+   "nombre": "actualización: reaplicar con datos no borra nada",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q21",
+   "nombre": "reversión: quita funciones; las tablas con filas quedan sin acceso",
+   "resultado": "PASS"
+  },
+  {
+   "id": "Q22",
+   "nombre": "se puede volver a instalar después de revertir",
+   "resultado": "PASS"
+  }
+ ],
+ "resumen": {
+  "PASS": 22,
+  "FAIL": 0
+ }
+}

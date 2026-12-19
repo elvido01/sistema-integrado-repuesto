@@ -1,0 +1,187 @@
+{
+ "generado": "2026-12-19T14:47:14.269Z",
+ "privacidad": "anonimizado: sin nombres, cédulas ni teléfonos",
+ "comprobaciones": [
+  {
+   "nombre": "«Mañana te lo envío.» → despacho",
+   "resultado": "PASS",
+   "detalle": "despacho/promesa_vendedor 2026-12-19  aproximada"
+  },
+  {
+   "nombre": "«Alrededor de las 8:30 sale tu pedido.» → despacho",
+   "resultado": "PASS",
+   "detalle": "despacho/promesa_vendedor 2026-12-19 08:30 aproximada"
+  },
+  {
+   "nombre": "«Te voy a mandar el recibo.» → enviar_recibo",
+   "resultado": "PASS",
+   "detalle": "enviar_recibo/promesa_vendedor   sin_fecha"
+  },
+  {
+   "nombre": "«Cuando llegue el suplidor te aviso.» → avisar_llegada",
+   "resultado": "PASS",
+   "detalle": "avisar_llegada/promesa_vendedor   sin_fecha"
+  },
+  {
+   "nombre": "«Déjame investigar con otro distribuidor.» → consultar_suplidor",
+   "resultado": "PASS",
+   "detalle": "consultar_suplidor/promesa_vendedor   sin_fecha"
+  },
+  {
+   "nombre": "«Te tengo pendiente el caliper.» → pieza_pendiente",
+   "resultado": "PASS",
+   "detalle": "pieza_pendiente/promesa_vendedor   sin_fecha"
+  },
+  {
+   "nombre": "«Te voy a preparar la cotización.» → enviar_cotizacion",
+   "resultado": "PASS",
+   "detalle": "enviar_cotizacion/promesa_vendedor   sin_fecha"
+  },
+  {
+   "nombre": "«Te envío la factura en un momento.» → enviar_factura",
+   "resultado": "PASS",
+   "detalle": "enviar_factura/promesa_vendedor 2026-12-18  ambigua"
+  },
+  {
+   "nombre": "«Te guardamos esa pieza hasta mañana.» → reserva",
+   "resultado": "PASS",
+   "detalle": "reserva/promesa_vendedor 2026-12-19  aproximada"
+  },
+  {
+   "nombre": "«El millero llega en enero.» → llegada_mercancia",
+   "resultado": "PASS",
+   "detalle": "llegada_mercancia/estimacion_llegada 2027-01-01  ambigua"
+  },
+  {
+   "nombre": "«Voy a consultar si lo conseguimos.» → consultar_suplidor",
+   "resultado": "PASS",
+   "detalle": "consultar_suplidor/promesa_vendedor   sin_fecha"
+  },
+  {
+   "nombre": "«Mañana paso a buscarlo.» → retiro",
+   "resultado": "PASS",
+   "detalle": "retiro/intencion_cliente 2026-12-19  aproximada"
+  },
+  {
+   "nombre": "«Te llamo cuando llegue.» → llamar",
+   "resultado": "PASS",
+   "detalle": "llamar/promesa_vendedor   sin_fecha"
+  },
+  {
+   "nombre": "«Después del mediodía hacemos el despacho.» → despacho",
+   "resultado": "PASS",
+   "detalle": "despacho/promesa_vendedor 2026-12-18  aproximada"
+  },
+  {
+   "nombre": "«El lunes me llega la mercancía.» → llegada_mercancia",
+   "resultado": "PASS",
+   "detalle": "llegada_mercancia/estimacion_llegada 2026-12-21  aproximada"
+  },
+  {
+   "nombre": "tiempo: cambio de día",
+   "resultado": "PASS",
+   "detalle": "2026-12-19 09:00 aproximada"
+  },
+  {
+   "nombre": "tiempo: cambio de semana",
+   "resultado": "PASS",
+   "detalle": "2026-12-21 null aproximada"
+  },
+  {
+   "nombre": "tiempo: cambio de mes",
+   "resultado": "PASS",
+   "detalle": "2026-12-01 null aproximada"
+  },
+  {
+   "nombre": "tiempo: cambio de año",
+   "resultado": "PASS",
+   "detalle": "2027-01-01 null aproximada"
+  },
+  {
+   "nombre": "tiempo: fin de semana",
+   "resultado": "PASS",
+   "detalle": "2026-12-19 null aproximada"
+  },
+  {
+   "nombre": "tiempo: hora ambigua sin a.m./p.m.",
+   "resultado": "PASS",
+   "detalle": "2026-12-18 15:00 aproximada"
+  },
+  {
+   "nombre": "tiempo: «ahorita» no inventa hora",
+   "resultado": "PASS",
+   "detalle": "2026-12-18 null ambigua"
+  },
+  {
+   "nombre": "tiempo: «en un ratico»",
+   "resultado": "PASS",
+   "detalle": "2026-12-18 null ambigua"
+  },
+  {
+   "nombre": "tiempo: «mañana temprano»",
+   "resultado": "PASS",
+   "detalle": "2026-12-19 null aproximada"
+  },
+  {
+   "nombre": "tiempo: «en la tarde»",
+   "resultado": "PASS",
+   "detalle": "2026-12-18 null aproximada"
+  },
+  {
+   "nombre": "tiempo: «el martes en la mañana» (mañana = franja)",
+   "resultado": "PASS",
+   "detalle": "2026-12-22 null aproximada"
+  },
+  {
+   "nombre": "tiempo: sin fecha",
+   "resultado": "PASS",
+   "detalle": "null null sin_fecha"
+  },
+  {
+   "nombre": "compromiso modificado: el anterior queda «sustituido» y se anota la contradicción",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "idempotente: reprocesar el mismo mensaje no duplica",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vencido: pide revisión y NUNCA se marca cumplido por la fecha",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "acción con versión vieja: rechazada (concurrencia)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "acción de una persona: «cumplido» confirmado por persona",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cancelado por el cliente: se cancela el envío (no su intención de retiro)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "intención de compra ≠ compra confirmada (queda «detectado», baja prioridad)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto después de pedir la cuenta = comprobante recibido (no pago verificado)",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ],
+ "resumen": {
+  "PASS": 35,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ }
+}
