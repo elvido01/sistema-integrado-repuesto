@@ -1,7 +1,7 @@
 // Laboratorio de Luna (2.9.2.3-C): exámenes SIMULADOS con GPT-6 Luna real, dentro de Supabase.
 // Esta pantalla solo pide y mira: los exámenes corren en el servidor aunque se cierre el navegador.
 // No elige modelo, instrucciones ni direcciones; la base comprueba sesión, rol y empresa en cada acción.
-// NO PUBLICADA: CrmAgentePage la muestra solo si se compila con VITE_LUNA_LAB=si (nunca en producción).
+// NO PUBLICADA: CrmAgentePage la muestra solo con «vite --mode laboratorio» (la web normal ni siquiera genera este archivo).
 import React, { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/customSupabaseClient'
 import { invocarConSesion } from '@/lib/edgeInvoke'

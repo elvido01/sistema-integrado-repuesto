@@ -22,8 +22,8 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { AdministradorIA } from '@/components/whatsapp/AdministradorIA';
 import LunaPrivada from '@/components/whatsapp/LunaPrivada';
 import LunaDecisiones from '@/components/whatsapp/LunaDecisiones';
-// (19/12/2026) Laboratorio 2.9.2.3-C: solo entra al paquete si se compila con VITE_LUNA_LAB=si (sin publicar).
-const LaboratorioLuna = import.meta.env.VITE_LUNA_LAB === 'si' ? React.lazy(() => import('@/components/whatsapp/LaboratorioLuna')) : null;
+// (19/12/2026) Laboratorio 2.9.2.3-C: solo existe con «vite --mode laboratorio»; en la web normal no se genera.
+const LaboratorioLuna = import.meta.env.MODE === 'laboratorio' ? React.lazy(() => import('@/components/whatsapp/LaboratorioLuna')) : null;
 import { ExistenciasSuplidor } from '@/components/whatsapp/ExistenciasSuplidor';
 import { LunaSeguimiento } from '@/components/whatsapp/LunaSeguimiento';
 

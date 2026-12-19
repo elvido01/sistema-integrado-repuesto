@@ -93,4 +93,4 @@ Además, al preparar el examen aparecieron dos defectos del motor, también corr
 
 ## Pantalla
 
-`src/components/whatsapp/LaboratorioLuna.jsx`, dentro del Administrador de IA. Solo aparece si la web se compila con `VITE_LUNA_LAB=si`. No está publicada.
+`src/components/whatsapp/LaboratorioLuna.jsx`, dentro del Administrador de IA. Solo existe con `npx vite --mode laboratorio`; la compilación normal no genera ese archivo. No está publicada.

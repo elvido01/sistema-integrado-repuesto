@@ -85,7 +85,7 @@ describe('aislamiento', () => {
 describe('examen', () => {
   it('100 conversaciones y el piloto congelado', () => { expect(UNIDADES.examen100).toHaveLength(100); expect(UNIDADES.piloto).toEqual(PILOTO); });
   it('la pantalla pide exactamente las unidades de la función', () => { expect(UNIDADES_LAB).toEqual(UNIDADES); });
-  it('la pantalla no entra a la web salvo que se compile a propósito', () => { expect(readFileSync('src/pages/CrmAgentePage.jsx', 'utf8')).toMatch(/VITE_LUNA_LAB === 'si' \? React\.lazy/); });
+  it('la pantalla no entra a la web salvo que se compile a propósito', () => { expect(readFileSync('src/pages/CrmAgentePage.jsx', 'utf8')).toMatch(/MODE === 'laboratorio' \? React\.lazy/); });
   it('la 99 usa el borrador inseguro del caso solo la primera vez; regenerar es del modelo', async () => {
     const c = TODAS.find((x) => x.c.id === '99').c;
     const p = conBorradorDelCaso(c, { redactar: async () => ({ respuesta: 'modelo' }) });
