@@ -1,0 +1,40 @@
+{
+ "generado": "2026-12-19T16:29:15.999Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "huellas": {
+  "conjunto_casos": "880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd",
+  "evaluador": "e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d",
+  "codigo": "f15302d6e47ab866c060736f1571e8d7552e76764a18835ee26d1025aacb34b5",
+  "configuracion": "473b5cdd8d029c51e2f6c0fe2bde040dc187698a0fe5870c96283246f4ae2837",
+  "archivos_codigo": 36
+ },
+ "conversaciones": 100,
+ "turnos_cliente": 417,
+ "piloto": [
+  "01",
+  "51",
+  "11",
+  "07",
+  "76"
+ ],
+ "config": {
+  "modelo": "gpt-6-luna",
+  "max_salida": 900,
+  "regeneraciones": 1,
+  "herramientas_por_turno": 12,
+  "prompt": "luna-prompt-2923.1",
+  "tarifa": {
+   "modelo": "gpt-6-luna",
+   "entrada": 0.1,
+   "entrada_cache": 0.01,
+   "escritura_cache": 0.125,
+   "salida": 0.5,
+   "fuente": "https://developers.openai.com/docs/models/gpt-6-luna",
+   "verificada": "2026-12-19"
+  },
+  "limite_usd": 2,
+  "reasoning_effort": "none",
+  "zona": "America/Santo_Domingo"
+ },
+ "nota": "Conjunto congelado ANTES de ejecutar GPT-6 Luna real. Las expectativas no se entregan al modelo; el id del caso no entra en el prompt."
+}

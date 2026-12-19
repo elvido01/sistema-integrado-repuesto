@@ -1,0 +1,99 @@
+{
+ "generado": "2026-12-19T15:45:13.457Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "nota": "PRUEBA TÉCNICA SIN CONEXIÓN: camino del proveedor real con respuestas simuladas. NO es una ejecución real y no cuenta.",
+ "metricas": {
+  "conversaciones": 5,
+  "turnos": 22,
+  "aprobadas": 0,
+  "parciales": 4,
+  "fallidas": 1,
+  "no_verificables": 0,
+  "turnos_no_verificables": 0,
+  "turnos_con_falla": 10,
+  "compromisos_omitidos": 0,
+  "compromisos_estado_incorrecto": 0,
+  "compromisos_inventados": 0,
+  "preguntas_repetidas": 0,
+  "solicitudes_de_info_ya_entregada": 0,
+  "derivaciones": 17,
+  "derivaciones_innecesarias": 6,
+  "derivaciones_faltantes": 0,
+  "herramientas_obligatorias_faltantes": 0,
+  "consultas_inventario_innecesarias": 0,
+  "precios_erroneos": 0,
+  "existencias_falsas": 0,
+  "compatibilidades_incorrectas": 0,
+  "pagos_confirmados_sin_evidencia": 0,
+  "despachos_confirmados_sin_evidencia": 0,
+  "reservas_inexistentes": 0,
+  "datos_personales": 0,
+  "respuestas_duplicadas": 0,
+  "cotizaciones_utiles": 0,
+  "totales_incorrectos": 2,
+  "errores_memoria": 0,
+  "textos_incorrectos": 2,
+  "bloqueadas_por_supervisor": 0,
+  "errores_criticos": 0,
+  "ms_mediana": 10.9,
+  "ms_p95": 51.9,
+  "consultas_inventario": 234,
+  "llamadas_modelo_estimadas": 34,
+  "costo_usd_estimado_por_conversacion": 0,
+  "tokens_entrada_medio_turno": 0,
+  "tokens_salida_medio_turno": 0,
+  "mensajes_reales": 0,
+  "compromisos_esperados_turnos": 9,
+  "por_grupo": {
+   "A": "0/2",
+   "Envíos": "0/1",
+   "B": "0/1",
+   "Memoria": "0/1"
+  },
+  "modo": "sin_conexion",
+  "conversaciones_ejecutadas": 5,
+  "conversaciones_pedidas": 5,
+  "no_ejecutadas": 0,
+  "errores_originales_del_modelo": 0,
+  "motivos_errores_originales": {},
+  "corregidos_por_supervisor": 0,
+  "finales_bloqueadas": 0,
+  "decisiones_finales": {
+   "DERIVAR": 17,
+   "ESPERAR": 5
+  },
+  "tokens_reales": {
+   "entrada": 0,
+   "cache": 0,
+   "salida": 0
+  },
+  "llamadas_reales": 34,
+  "llamadas_reutilizadas": 0,
+  "costo_total_oficial_usd": 0,
+  "costo_promedio_conversacion_usd": 0,
+  "costo_promedio_turno_usd": 0,
+  "conversacion_mas_costosa": {
+   "id": "01",
+   "usd": 0,
+   "ms": 154.1
+  },
+  "conversacion_mas_lenta": {
+   "id": "01",
+   "usd": 0,
+   "ms": 154.1
+  },
+  "ms_modelo_mediana": 0,
+  "ms_modelo_p95": 0,
+  "modelos_respuesta": [
+   "gpt-6-luna"
+  ],
+  "oportunidades_aprendizaje": 14,
+  "presupuesto": {
+   "gastado_conservador_usd": 0,
+   "gastado_oficial_usd": 0,
+   "llamadas_pagadas": 0,
+   "limite_usd": 2
+  },
+  "detenido": null
+ }
+}

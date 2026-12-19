@@ -1,0 +1,89 @@
+{
+ "generado": "2026-12-19T15:45:12.863Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "comprobaciones": [
+  {
+   "nombre": "clave de OpenAI disponible localmente (no se muestra)",
+   "resultado": "FAIL",
+   "detalle": "falta OPENAI_API_KEY (variable o scripts/migracion-siif/.env, ignorado por git)"
+  },
+  {
+   "nombre": "modelo configurado = GPT-6 Luna de producción (crmModelos.LUNA)",
+   "resultado": "PASS",
+   "detalle": "gpt-6-luna"
+  },
+  {
+   "nombre": "tarifa oficial verificada (developers.openai.com, 19/12/2026)",
+   "resultado": "PASS",
+   "detalle": "entrada US$0.1 · caché US$0.01 · escritura caché US$0.125 · salida US$0.5 por millón"
+  },
+  {
+   "nombre": "el modelo existe y está disponible (GET /v1/models)",
+   "resultado": "OMITIDO",
+   "detalle": "sin clave"
+  },
+  {
+   "nombre": "aislamiento: la guardia bloquea WhatsApp/Meta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "conjunto de pruebas congelado y sin cambios",
+   "resultado": "PASS",
+   "detalle": "casos 880a727556d9…"
+  },
+  {
+   "nombre": "estimación dentro del límite de US$2.00",
+   "resultado": "PASS",
+   "detalle": "piloto ≈US$0.0254 (máx. 0.0386) · 100 ≈US$0.3649 (máx. 0.5557) · ya gastado US$0.0000"
+  }
+ ],
+ "resumen": {
+  "PASS": 5,
+  "FAIL": 1,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 1
+ },
+ "huellas": {
+  "conjunto_casos": "880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd",
+  "evaluador": "e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d",
+  "codigo": "e9c77078c1221abfe3d2e606d2dc43ca3bcbe4151acfae6e3203f2329a44e06c",
+  "configuracion": "473b5cdd8d029c51e2f6c0fe2bde040dc187698a0fe5870c96283246f4ae2837",
+  "archivos_codigo": 36
+ },
+ "estimacion": {
+  "piloto": {
+   "conversaciones": 5,
+   "turnos": 29,
+   "llamadas": 59,
+   "usd_oficial": 0.0254,
+   "usd_maximo_conservador": 0.0386
+  },
+  "completo": {
+   "conversaciones": 100,
+   "turnos": 417,
+   "llamadas": 855,
+   "usd_oficial": 0.3649,
+   "usd_maximo_conservador": 0.5557
+  }
+ },
+ "config": {
+  "modelo": "gpt-6-luna",
+  "max_salida": 900,
+  "regeneraciones": 1,
+  "herramientas_por_turno": 12,
+  "prompt": "luna-prompt-2923.1",
+  "tarifa": {
+   "modelo": "gpt-6-luna",
+   "entrada": 0.1,
+   "entrada_cache": 0.01,
+   "escritura_cache": 0.125,
+   "salida": 0.5,
+   "fuente": "https://developers.openai.com/docs/models/gpt-6-luna",
+   "verificada": "2026-12-19"
+  },
+  "limite_usd": 2,
+  "reasoning_effort": "none",
+  "zona": "America/Santo_Domingo"
+ }
+}

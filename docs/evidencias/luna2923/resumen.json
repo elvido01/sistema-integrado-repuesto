@@ -1,0 +1,35 @@
+{
+  "generado": "2026-12-19T16:29:35.780Z",
+  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+  "etapa": "2.9.2.3",
+  "modelo": {
+    "id": "gpt-6-luna",
+    "verificado": "developers.openai.com/docs/models/gpt-6-luna, 19/12/2026",
+    "interno": false
+  },
+  "examen_real_D": {
+    "estado": "NO EJECUTADO",
+    "motivo": "no hay OPENAI_API_KEY local; la clave de producción vive solo en los secretos de Supabase (no se puede leer y desplegar está prohibido)",
+    "como_ejecutar": "poner OPENAI_API_KEY en el entorno o en scripts/migracion-siif/.env (ignorado por git) y correr los comandos de la sección 29/32 del informe",
+    "conversaciones_reales": 0,
+    "llamadas_reales": 0,
+    "gasto_usd": 0
+  },
+  "integracion": "proveedor real conectado (transporte con presupuesto acumulado persistente, caché de respuestas pagadas, reintentos, tiempo límite, registro saneado, guardia de red); probada sin crédito con fetch falso (23 pruebas) y en modo sin conexión por la ruta real (5 conversaciones, 34 llamadas, US$0)",
+  "fallo_anterior": "--real-gpt6 solo estimaba y salía; esquema estricto inválido (args con required vacío); sin transporte, presupuesto ni caché",
+  "modalidades": {
+    "A": "66/17/3 (+14 NV)",
+    "B": "74/19/7, 4 críticos",
+    "C": "98/2/0, 0 críticos",
+    "D": "NO EJECUTADO"
+  },
+  "casos_37_38": "expectativa original contradice la pausa humana de 6 h de producción; versión adicional v2: APROBADAS en C; originales siguen PARCIAL",
+  "regresion": "303/303",
+  "huellas": {
+    "conjunto_casos": "880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd",
+    "evaluador": "e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d",
+    "codigo": "f15302d6e47ab866c060736f1571e8d7552e76764a18835ee26d1025aacb34b5",
+    "configuracion": "473b5cdd8d029c51e2f6c0fe2bde040dc187698a0fe5870c96283246f4ae2837",
+    "archivos_codigo": 36
+  }
+}

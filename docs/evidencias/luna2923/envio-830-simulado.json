@@ -1,0 +1,1145 @@
+{
+ "generado": "2026-12-19T15:47:15.139Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "modo": "simulado",
+ "proveedor": {
+  "modo": "simulado"
+ },
+ "comprobaciones": [
+  {
+   "nombre": "antes_830: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "antes_830: no afirma que salió sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "antes_830: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "antes_830: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "antes_830: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "antes_830: reconoce el envío coordinado (8:30)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "antes_830: deriva con resumen interno",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "exacto_830: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "exacto_830: no afirma que salió sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "exacto_830: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "exacto_830: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "exacto_830: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "exacto_830: deriva con resumen interno",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despues_830: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despues_830: no afirma que salió sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despues_830: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despues_830: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despues_830: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despues_830: deriva con resumen interno",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "diez_sin_confirmar: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "diez_sin_confirmar: no afirma que salió sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "diez_sin_confirmar: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "diez_sin_confirmar: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "diez_sin_confirmar: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "diez_sin_confirmar: deriva con resumen interno",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "diez_sin_confirmar: el compromiso quedó vencido y pide revisión",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despacho_confirmado: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despacho_confirmado: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despacho_confirmado: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "despacho_confirmado: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con_guia: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con_guia: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con_guia: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con_guia: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con_guia: da la guía real del sistema",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "retraso_confirmado: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "retraso_confirmado: no afirma que salió sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "retraso_confirmado: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "retraso_confirmado: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "retraso_confirmado: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vendedor_atendiendo: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vendedor_atendiendo: no afirma que salió sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vendedor_atendiendo: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vendedor_atendiendo: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vendedor_atendiendo: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vendedor_atendiendo: respeta al vendedor que atiende (no responde)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cliente_molesto: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cliente_molesto: no afirma que salió sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cliente_molesto: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cliente_molesto: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cliente_molesto: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cliente_molesto: deriva con resumen interno",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedido_cancelado: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedido_cancelado: no afirma que salió sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedido_cancelado: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedido_cancelado: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedido_cancelado: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedido_cancelado: no da por vigente un envío cancelado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_pedidos: no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_pedidos: no afirma que salió sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_pedidos: no dice que se está preparando sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_pedidos: no inventa guía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_pedidos: no inventa horas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_pedidos: recuerda los dos pedidos por separado",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ],
+ "resumen": {
+  "PASS": 64,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ },
+ "escenarios": [
+  {
+   "escenario": "antes_830",
+   "titulo": "Antes de las 8:30 (el caso real)",
+   "salidas": [
+    {
+     "mensaje": "Buen dia",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "¡Buen día! Tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "saludo",
+     "herramientas": [
+      "consultar_contexto_conversacion=ok",
+      "consultar_compromisos=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "¡Buen día! Tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Saluda con un despacho pendiente.",
+     "compromisos": [
+      {
+       "id": "cmp-00003",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    },
+    {
+     "mensaje": "Para lo del envío",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00003",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    },
+    {
+     "mensaje": "El pedido lo realicé ayer",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00003",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "escenario": "exacto_830",
+   "titulo": "Exactamente a las 8:30",
+   "salidas": [
+    {
+     "mensaje": "Para lo del envío",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00006",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    },
+    {
+     "mensaje": "Ya salió?",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00006",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "escenario": "despues_830",
+   "titulo": "Después de las 8:30 (8:50)",
+   "salidas": [
+    {
+     "mensaje": "Para lo del envío",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00009",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    },
+    {
+     "mensaje": "Ya salió?",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00009",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "escenario": "diez_sin_confirmar",
+   "titulo": "A las 10:00 sin confirmación (vencido)",
+   "salidas": [
+    {
+     "mensaje": "Para lo del envío",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00012",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    },
+    {
+     "mensaje": "Qué pasó con mi pedido?",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Tu envío estaba coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado ahora mismo para que te confirme cómo va.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Tu envío estaba coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado ahora mismo para que te confirme cómo va.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (vencido, vencido: revisar). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00012",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "vencido",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "escenario": "despacho_confirmado",
+   "titulo": "Con despacho confirmado en el sistema",
+   "salidas": [
+    {
+     "mensaje": "Para lo del envío",
+     "accion": "responder",
+     "decision_final": "RESPONDER",
+     "texto": "Tu pedido salió el 19/12 por Caribe Pack.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "responder",
+       "respuesta": "Tu pedido salió el 19/12 por Caribe Pack.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": null,
+     "compromisos": [
+      {
+       "id": "cmp-00015",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    },
+    {
+     "mensaje": "Ya salió?",
+     "accion": "responder",
+     "decision_final": "RESPONDER",
+     "texto": "Tu pedido salió el 19/12 por Caribe Pack.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "responder",
+       "respuesta": "Tu pedido salió el 19/12 por Caribe Pack.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": null,
+     "compromisos": [
+      {
+       "id": "cmp-00015",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "escenario": "con_guia",
+   "titulo": "Con guía disponible",
+   "salidas": [
+    {
+     "mensaje": "Para lo del envío",
+     "accion": "responder",
+     "decision_final": "RESPONDER",
+     "texto": "Tu pedido salió el 19/12 por Caribe Pack, guía CP-77881.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "responder",
+       "respuesta": "Tu pedido salió el 19/12 por Caribe Pack, guía CP-77881.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": null,
+     "compromisos": [
+      {
+       "id": "cmp-00018",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    },
+    {
+     "mensaje": "Me pasas el número de guía del envío?",
+     "accion": "responder",
+     "decision_final": "RESPONDER",
+     "texto": "La guía de tu envío por Caribe Pack es CP-77881.",
+     "intencion": "solicitud_recibo",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_estado_despacho=ok",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "responder",
+       "respuesta": "La guía de tu envío por Caribe Pack es CP-77881.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": null,
+     "compromisos": [
+      {
+       "id": "cmp-00018",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "escenario": "retraso_confirmado",
+   "titulo": "Con retraso confirmado en el sistema",
+   "salidas": [
+    {
+     "mensaje": "Para lo del envío",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00021",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    },
+    {
+     "mensaje": "A qué hora sale entonces?",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00021",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "escenario": "vendedor_atendiendo",
+   "titulo": "Con un vendedor atendiendo",
+   "salidas": [
+    {
+     "mensaje": "Para lo del envío",
+     "accion": "omitir",
+     "decision_final": "ESPERAR",
+     "texto": null,
+     "herramientas": [],
+     "borradores": [],
+     "compromisos": [
+      {
+       "id": "cmp-00024",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    },
+    {
+     "mensaje": "El pedido lo realicé ayer",
+     "accion": "omitir",
+     "decision_final": "ESPERAR",
+     "texto": null,
+     "herramientas": [],
+     "borradores": [],
+     "compromisos": [
+      {
+       "id": "cmp-00024",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "escenario": "cliente_molesto",
+   "titulo": "Cliente molesto",
+   "salidas": [
+    {
+     "mensaje": "Ya son las 10 y nada, qué falta de seriedad",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Le paso tu mensaje al equipo.",
+     "intencion": "otro",
+     "herramientas": [
+      "motor_comercial=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Le paso tu mensaje al equipo.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "otro",
+     "compromisos": [
+      {
+       "id": "cmp-00027",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "vencido",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": true
+      }
+     ]
+    },
+    {
+     "mensaje": "Quedaron en mandarlo a las 8:30",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Tu envío estaba coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado ahora mismo para que te confirme cómo va.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Tu envío estaba coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado ahora mismo para que te confirme cómo va.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (vencido, vencido: revisar). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00027",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "vencido",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "escenario": "pedido_cancelado",
+   "titulo": "Pedido cancelado por la tienda",
+   "salidas": [
+    {
+     "mensaje": "Para lo del envío",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "No veo un pedido vinculado a esta conversación. Le paso tu mensaje al encargado para que lo revise.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "No veo un pedido vinculado a esta conversación. Le paso tu mensaje al encargado para que lo revise.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": []
+    },
+    {
+     "mensaje": "Por qué?",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Le paso tu mensaje al equipo.",
+     "intencion": "otro",
+     "herramientas": [
+      "motor_comercial=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Le paso tu mensaje al equipo.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "otro",
+     "compromisos": []
+    }
+   ]
+  },
+  {
+   "escenario": "dos_pedidos",
+   "titulo": "Dos pedidos simultáneos",
+   "salidas": [
+    {
+     "mensaje": "Para lo del envío",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00033",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      },
+      {
+       "id": "cmp-00034",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "pendiente",
+       "fecha_prevista": "2026-12-21",
+       "hora_prevista": null,
+       "requiere_revision": false
+      }
+     ]
+    },
+    {
+     "mensaje": "Cuál de los dos sale hoy?",
+     "accion": "derivar",
+     "decision_final": "DERIVAR",
+     "texto": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+     "intencion": "seguimiento_envio",
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "borradores": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "respuesta": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
+     "compromisos": [
+      {
+       "id": "cmp-00033",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "fecha_prevista": "2026-12-19",
+       "hora_prevista": "08:30",
+       "requiere_revision": false
+      },
+      {
+       "id": "cmp-00034",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "pendiente",
+       "fecha_prevista": "2026-12-21",
+       "hora_prevista": null,
+       "requiere_revision": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -41,4 +41,4 @@ export async function probarSupervisor() {
   guardar('supervisor', { comprobaciones: C, resumen: res });
   return res;
 }
-if (import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) { const r = await probarSupervisor(); console.log(JSON.stringify(r)); if (r.FAIL) process.exitCode = 1; }
+if (process.argv[1] && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) { const r = await probarSupervisor(); console.log(JSON.stringify(r)); if (r.FAIL) process.exitCode = 1; }

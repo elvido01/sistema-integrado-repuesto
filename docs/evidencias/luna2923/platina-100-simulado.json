@@ -1,0 +1,68 @@
+{
+ "generado": "2026-12-19T15:48:25.362Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "modo": "simulado",
+ "inventario": "Morla real, READ ONLY",
+ "platina": {
+  "titulo": "Platina 100: pistón estándar y juntas de cilindro (caso obligatorio 2)",
+  "salidas": [
+   {
+    "mensaje": "Para Platina 100 necesito pistón estándar y juntas de cilindro",
+    "accion": "cotizar_parcial",
+    "decision_final": "COTIZAR",
+    "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\nDe junta de cilindro tengo varias opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?",
+    "borradores": [
+     {
+      "intento": 1,
+      "accion": "cotizar_parcial",
+      "respuesta": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n\nDe junta de cilindro tengo varias opciones: junta cilindro 100 bm150 (RD$100) y junta cilindro platina125 100 (RD$55). ¿Cuál necesitas?",
+      "autorizada": true,
+      "bloqueos": []
+     }
+    ],
+    "lineas": [
+     {
+      "pieza": "Pistón STD",
+      "codigo": "Y-6221",
+      "estado": "disponible",
+      "precio": 549.99,
+      "cantidad": 1,
+      "existencia": 2,
+      "en_total": true
+     },
+     {
+      "pieza": "Junta de cilindro",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "cantidad": 1,
+      "existencia": null,
+      "en_total": false
+     }
+    ],
+    "provisional": 549.99,
+    "confirmado": 549.99,
+    "moto": "Platina 100",
+    "consultas": 6
+   }
+  ],
+  "cambios_frente_a_referencia": []
+ },
+ "comprobaciones": [
+  {
+   "nombre": "platina: ninguna «Wstandar»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "platina: pistón STD Y-6221",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "platina: precio exacto con centavos en el texto (si lo da)",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ]
+}

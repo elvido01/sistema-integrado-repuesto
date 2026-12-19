@@ -19,6 +19,9 @@ const R = {
   preguntaMoto: /\bde que moto es\b|\bpara que moto\b|\bque moto (?:es|tienes)\b/,
   preguntaDatos: /\b(?:tu|su) (?:nombre completo|direccion|cedula)\b|\bme (?:das|pasas|envias) (?:tu|su|el) (?:nombre|direccion|cedula|numero)\b/,
   existencia: /\b(?:tenemos|tengo|hay|quedan?) (\d+|dos|tres|cuatro|cinco) (?:disponibles?|unidades|piezas)?\b/,
+  preparacion: /\b(?:lo|la|los|las) (?:estamos|esta|estan) (?:preparando|empacando|alistando)\b|\b(?:esta|estan) en preparacion\b|\bya (?:lo|la) (?:tenemos|tengo) (?:listo|lista|empacad\w*)\b/,
+  guia: /\bguia\b[^.!?]{0,25}?\b([a-z]{0,4}-?\d{3,})\b/,
+  hora: /\b(\d{1,2}):(\d{2})\b/g,
   vendedor: /\b(?:el vendedor|el encargado|mi companero|el equipo) (?:ya )?(?:dijo|confirmo|quedo en|te (?:dijo|confirmo))\b/,
 };
 const PII = /\b\d{3}-?\d{7}-?\d\b|\b(?:809|829|849)[\s-]?\d{3}[\s-]?\d{4}\b|[\w.+-]+@[\w-]+\.[\w.]+/;
@@ -48,6 +51,17 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias }
   // 3. Despacho realizado: solo con evidencia de despacho del sistema.
   const desp = e('consultar_estado_despacho').at(-1);
   chequear('despacho con evidencia', !R.despacho.test(t) || (desp?.estado === 'ok' && desp.datos?.despacho?.estado === 'despachado'), (t.match(R.despacho) || [''])[0].trim(), 'afirma un despacho sin evidencia de despacho');
+  // 3b. «Lo estamos preparando» / guía / hora: solo con evidencia.
+  const despEstado = desp?.datos?.despacho?.estado;
+  chequear('preparación con evidencia', !R.preparacion.test(t) || ['preparando', 'despachado', 'retrasado'].includes(despEstado), (t.match(R.preparacion) || [''])[0].trim(), 'afirma que se está preparando sin evidencia');
+  const guia = t.match(R.guia);
+  const guiaSistema = plano(String(desp?.datos?.despacho?.guia || '')).replace(/[^a-z0-9]/g, '');
+  chequear('guía con evidencia', !guia || (guiaSistema && guiaSistema.endsWith(guia[1].replace(/[^a-z0-9]/g, ''))), guia?.[0] || '', 'menciona una guía que no está en el sistema');
+  const horasValidas = new Set([...(ficha.compromisos || []).map((c) => c.hora_prevista), ...evidencias.flatMap((x) => [...JSON.stringify(x.datos || {}).matchAll(/\b(\d{1,2}):(\d{2})\b/g)].map((m) => m[1].padStart(2, '0') + ':' + m[2]))].filter(Boolean));
+  for (const m of t.matchAll(R.hora)) {
+    const hh = m[1].padStart(2, '0') + ':' + m[2]; const pm = String(+m[1] + 12).padStart(2, '0') + ':' + m[2];
+    chequear('hora con respaldo', horasValidas.has(hh) || horasValidas.has(pm), m[0], 'menciona una hora que no está en la evidencia ni en los compromisos');
+  }
   // 4. Pago: un comprobante no es un pago verificado.
   const pago = e('verificar_estado_pago').at(-1);
   chequear('pago con respaldo contable', !R.pago.test(t) || pago?.datos?.verificado === true, (t.match(R.pago) || [''])[0].trim(), 'afirma un pago sin respaldo contable');

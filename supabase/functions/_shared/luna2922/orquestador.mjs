@@ -122,7 +122,7 @@ export async function orquestarTurno(entrada) {
   if (ultimaPersona && ahora - ultimaPersona.cuando < pausa && !(entrada.historial || []).some((h) => h.quien === 'luna' && h.cuando > ultimaPersona.cuando)) {
     const a = analizarMensaje(texto, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
     estado.motor = aplicarTurno(motor, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
-    return cerrar('omitir', null, { motivo: 'una persona está atendiendo esta conversación', atencion_humana: true, intencion: { intencion: a.intencion.intencion },
+    return cerrar('omitir', null, { motivo: 'una persona está atendiendo esta conversación', atencion_humana: true, decision_final: 'ESPERAR', intencion: { intencion: a.intencion.intencion },
       compromisos: memoria ? memoria.abiertos().map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, estado: c.estado, fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, requiere_revision: c.requiere_revision })) : null });
   }
 
@@ -162,7 +162,9 @@ export async function orquestarTurno(entrada) {
   const ej = crearEjecutor(ctx, { maxLlamadas: pres.herramientasPorTurno });
   for (const h of politica.lista) {
     if (h.nombre === 'preparar_derivacion') continue; // al final, con todo lo consultado
-    await ej.ejecutar(h.nombre, h.args?.mensaje || h.nombre !== 'motor_comercial' ? h.args || {} : { mensaje: consolidado });
+    // Argumentos del agente: sin nulos (el modelo real los manda como null). El mensaje del motor es el del cliente.
+    const args = Object.fromEntries(Object.entries(h.args || {}).filter(([, v]) => v !== null && v !== undefined && v !== ''));
+    await ej.ejecutar(h.nombre, h.nombre === 'motor_comercial' ? { mensaje: consolidado } : args);
   }
   if (politica.lista.some((h) => h.nombre === 'preparar_derivacion')) await ej.ejecutar('preparar_derivacion', { motivo: interpretacion.intencion });
   marca('herramientas_ms', t);
@@ -172,11 +174,13 @@ export async function orquestarTurno(entrada) {
   // ── 11. El agente redacta con las evidencias; 12. supervisor (1 regeneración) ──
   t = performance.now();
   let redaccion, sup, intentos = 0, bloqueosPrevios = [];
+  const borradores = []; // cada propuesta del agente y lo que dijo el supervisor (respuesta original → validación → corrección)
   try {
     do {
       redaccion = await proveedor.redactar(ficha, interpretacion, ej.evidencias, bloqueosPrevios);
       if (!ACCIONES.has(redaccion?.accion)) redaccion = { accion: 'derivar', respuesta: null, afirmaciones: [], resumen_interno: 'el agente devolvió una acción inválida' };
       sup = supervisarTurno({ redaccion, interpretacion, ficha, evidencias: ej.evidencias });
+      borradores.push({ intento: intentos + 1, accion: redaccion.accion, respuesta: redaccion.respuesta ? sinDatosPersonales(redaccion.respuesta) : null, autorizada: sup.autorizada, bloqueos: sup.bloqueos });
       if (sup.autorizada) break;
       bloqueosPrevios = sup.bloqueos;
       intentos++;
@@ -222,7 +226,8 @@ export async function orquestarTurno(entrada) {
     herramientas: ej.usadas, herramientas_quitadas: politica.quitadas, herramientas_agregadas: politica.agregadas,
     evidencias: ej.evidencias.map((e) => ({ id: e.id, herramienta: e.herramienta, estado: e.estado, ms: e.ms })),
     cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null, supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
-    supervisor: { autorizada: sup.autorizada, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos },
+    supervisor: { autorizada: sup.autorizada, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos }, borradores,
+    decision_final: !sup.autorizada ? 'BLOQUEAR' : ({ responder: 'RESPONDER', cotizar: 'COTIZAR', cotizar_parcial: 'COTIZAR', aclarar: 'PREGUNTAR', derivar: 'DERIVAR', omitir: 'OMITIR' })[accion] || 'DERIVAR',
     resumen_interno: redaccion.resumen_interno ? sinDatosPersonales(redaccion.resumen_interno) : null, afirmaciones: redaccion.afirmaciones || [],
     compromisos: memoria ? memoria.abiertos().map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, estado: c.estado, fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, requiere_revision: c.requiere_revision })) : null,
     ficha, consultas, llamadas_modelo: real ? llamadas : est.llamadas,

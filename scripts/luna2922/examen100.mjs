@@ -96,7 +96,7 @@ export function verificar2922(v, e, ctx) {
   return { F, NV };
 }
 
-function entorno(conv) {
+export function entorno(conv) {
   const datos = crearCatalogo();
   const fallos = conv?.fallos?.inventario === 'conexion' ? { conexion: () => true } : {};
   return { datos, inventario: fuenteFicticia(datos, EMPRESA_A, { fallos }), metadatos: metadatosFicticios(datos, EMPRESA_A),
@@ -127,7 +127,8 @@ function eventos(conv, nueva) {
   return { hist, ev };
 }
 
-async function correrConversacion(conv, version, nueva) {
+/** opciones (2.9.2.3): { proveedor(conv) → proveedor del agente (modalidad D), alTurno(info), extraTurno(r) } */
+export async function correrConversacion(conv, version, nueva, opciones = {}) {
   const env = entorno(nueva ? conv : null);
   const { hist, ev } = eventos(conv, nueva);
   const historial = [...hist];
@@ -136,7 +137,7 @@ async function correrConversacion(conv, version, nueva) {
   const relojCtl = { avanzar() {} };
   let estadoC = estadoInicial2922({ tenant_id: EMPRESA_A, conversation_id: 'conv-' + conv.id, canal: 'whatsapp' });
   let estadoB = null;
-  const prov = proveedorPara(conv);
+  const prov = opciones.proveedor ? opciones.proveedor(conv) : proveedorPara(conv);
   const turnos = [];
   const respondidos = new Set();
   const preciosPersona = [];
@@ -169,7 +170,7 @@ async function correrConversacion(conv, version, nueva) {
     const ms = performance.now() - t0;
     const dupRespondido = x.dup && respondidos.has(x.id);
     let fallas, nv = [];
-    if (nueva) { const res = verificar2922(v, x.espera || {}, { version, envioCoordinado, motoDicha, precios: env.precios, dupRespondido }); fallas = res.F; nv = res.NV; }
+    if (nueva) { const res = verificar2922(v, x.espera || {}, { version: version === 'D' ? 'C' : version, envioCoordinado, motoDicha, precios: env.precios, dupRespondido }); fallas = res.F; nv = res.NV; }
     else if (version === 'A') { fallas = []; nv = v.nv ? ['GPT-6 Luna redactaría este turno (sin llamada de pago)'] : []; if (!v.nv) { const res = verificar2922(v, x.espera || {}, { version, envioCoordinado, motoDicha, precios: env.precios }); fallas = res.F.filter((f) => !['decision', 'derivacion_innecesaria', 'derivacion_faltante'].includes(f.tipo) || true); nv = nv.concat(res.NV); } }
     else {
       const verdad = (codigo) => { const p = env.datos.productos.find((q) => q.codigo === codigo && q.tenant_id === EMPRESA_A && q.activo !== false); if (!p) return null;
@@ -178,14 +179,16 @@ async function correrConversacion(conv, version, nueva) {
           modelos: p.modelos_ids.map((id) => env.datos.modelos.find((m) => m.id === id)?.nombre).filter(Boolean) }; };
       const r50 = version === 'B' ? r : { ...r, decision: r.accion, estado: r.estado.motor || estadoInicial(), interpretacion: { ...r.interpretacion, marca: r.estado.motor?.moto?.marca }, rendimiento: { consultas: r.consultas } };
       fallas = verificar50(r50, x.espera, { turno: nCliente, motoAntes: !!(version === 'B' ? estadoB?.moto?.modelo : estadoC.motor?.moto?.modelo) && nCliente > 0, real: false, verdad, preciosPersona });
-      if (version === 'C' && r.accion === 'omitir' && r.rendimiento && r.motivo === 'una persona está atendiendo esta conversación') nv.push('pausa humana de producción (6 h)');
+      if ((version === 'C' || version === 'D') && r.accion === 'omitir' && r.rendimiento && r.motivo === 'una persona está atendiendo esta conversación') nv.push('pausa humana de producción (6 h)');
     }
     if (v.accion && v.accion !== 'omitir' && v.texto) respondidos.add(x.id);
     if (E.moto.test(x.texto)) motoDicha = true;
     historial.push({ id: x.id, quien: 'cliente', texto: x.texto, cuando: x.cuando, tipo: 'text' });
     if (v.texto && v.accion !== 'omitir') historial.push({ id: x.id + '-r', quien: 'luna', texto: v.texto, cuando: x.cuando + 30000, tipo: 'text' });
     turnos.push({ n: ++nCliente, mensaje: x.texto, accion: v.accion, texto: v.texto, intencion: v.intencion || null, herramientas: v.herramientas || null, resumen: v.resumen || null,
-      consultas: v.consultas, ms: Math.round(ms * 10) / 10, llamadas: v.llamadas || 0, costo: v.costo || 0, tokens: v.tokens || null, bloqueos: v.supervisor?.bloqueos?.length || 0, regla: v.regla || null, fallas, no_verificables: nv, nv: !!v.nv });
+      ...(opciones.extraTurno ? opciones.extraTurno(r) : {}), consultas: v.consultas, ms: Math.round(ms * 10) / 10, llamadas: v.llamadas || 0, costo: v.costo || 0, tokens: v.tokens || null, bloqueos: v.supervisor?.bloqueos?.length || 0, regla: v.regla || null, fallas, no_verificables: nv, nv: !!v.nv });
+    await opciones.alTurno?.({ conversacion: conv.id, turno: turnos.at(-1) });
+    if (prov.errorFatal) throw Object.assign(new Error(prov.errorFatal), { fatal: true, conversacion: conv.id, turnos });
   }
   const criticas = turnos.flatMap((t) => t.fallas.filter((f) => f.critica));
   const conFalla = turnos.filter((t) => t.fallas.length).length;
@@ -266,4 +269,4 @@ async function main() {
       metricas: m, conversaciones: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.map((c) => ({ ...c, turnos: c.turnos.map((t) => ({ ...t, texto: t.texto ? String(t.texto).slice(0, 300) : null })) }))])) }, null, 1));
   }
 }
-if (import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) main().catch((e) => { console.error(e); process.exit(1); });
+if (process.argv[1] && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(e); process.exit(1); });

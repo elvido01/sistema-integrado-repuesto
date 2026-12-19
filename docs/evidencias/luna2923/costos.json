@@ -1,0 +1,16 @@
+{
+  "generado": "2026-12-19T16:29:35.780Z",
+  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+  "estado": "NO EJECUTADO",
+  "motivo": "no hay OPENAI_API_KEY local; la clave de producción vive solo en los secretos de Supabase (no se puede leer y desplegar está prohibido)",
+  "como_ejecutar": "poner OPENAI_API_KEY en el entorno o en scripts/migracion-siif/.env (ignorado por git) y correr los comandos de la sección 29/32 del informe",
+  "modalidad": "D (GPT-6 Luna real)",
+  "referencia_sin_credito": null,
+  "estimacion_sin_gasto": {
+    "tarifa": "gpt-6-luna US$0.10 entrada · 0.01 caché · 0.50 salida por millón",
+    "piloto_5": "≈US$0.0254 (máx. 0.0386)",
+    "examen_100": "≈US$0.3649 (máx. 0.5557)",
+    "limite": "US$2.00",
+    "gastado": "US$0.00"
+  }
+}

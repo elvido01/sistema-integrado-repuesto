@@ -1,0 +1,353 @@
+{
+ "generado": "2026-12-19T15:48:25.359Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "modo": "simulado",
+ "inventario": "Morla real, READ ONLY",
+ "proveedor": {
+  "modo": "simulado"
+ },
+ "loncin": {
+  "titulo": "Loncin Pruss 200, seis piezas (caso obligatorio 1)",
+  "salidas": [
+   {
+    "mensaje": "Me gustaría cotizar algunas piezas de un loncing 200 pru",
+    "accion": "aclarar",
+    "decision_final": "PREGUNTAR",
+    "texto": "Perfecto, para tu Loncin Pruss 200. ¿Qué piezas necesitas?",
+    "borradores": [
+     {
+      "intento": 1,
+      "accion": "aclarar",
+      "respuesta": "Perfecto, para tu Loncin Pruss 200. ¿Qué piezas necesitas?",
+      "autorizada": true,
+      "bloqueos": []
+     }
+    ],
+    "lineas": [],
+    "provisional": null,
+    "confirmado": null,
+    "moto": "Loncin Pruss 200",
+    "consultas": 0
+   },
+   {
+    "mensaje": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás",
+    "accion": "cotizar_parcial",
+    "decision_final": "COTIZAR",
+    "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\nLos dos espejos aparecen agotados.\n\nDe la mica trasera derecha solo está registrado el direccional completo, y aparece agotado.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+    "borradores": [
+     {
+      "intento": 1,
+      "accion": "cotizar_parcial",
+      "respuesta": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49 — déjame confirmar que sea la versión sin foco\n\nSubtotal provisional: RD$2,143.49.\n\nLos dos espejos aparecen agotados.\n\nDe la mica trasera derecha solo está registrado el direccional completo, y aparece agotado.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+      "autorizada": true,
+      "bloqueos": []
+     }
+    ],
+    "lineas": [
+     {
+      "pieza": "Guardalodo delantero blanco",
+      "codigo": "340310548-0081",
+      "estado": "disponible",
+      "precio": 1485,
+      "cantidad": 1,
+      "existencia": 1,
+      "en_total": true
+     },
+     {
+      "pieza": "Careta sin foco",
+      "codigo": "341430596-0041",
+      "estado": "pendiente_variante",
+      "precio": 658.49,
+      "cantidad": 1,
+      "existencia": 1,
+      "en_total": true
+     },
+     {
+      "pieza": "Mica trasera derecha",
+      "codigo": "280790311-0001",
+      "estado": "agotado",
+      "precio": 410,
+      "cantidad": 1,
+      "existencia": 0,
+      "en_total": false
+     },
+     {
+      "pieza": "Espejo derecho",
+      "codigo": "360530272-0001",
+      "estado": "agotado",
+      "precio": 393.18,
+      "cantidad": 1,
+      "existencia": 0,
+      "en_total": false
+     },
+     {
+      "pieza": "Espejo izquierdo",
+      "codigo": "360500269-0001",
+      "estado": "agotado",
+      "precio": 393.18,
+      "cantidad": 1,
+      "existencia": 0,
+      "en_total": false
+     },
+     {
+      "pieza": "Pedal de freno trasero",
+      "codigo": null,
+      "estado": "no_encontrado",
+      "precio": null,
+      "cantidad": 1,
+      "existencia": null,
+      "en_total": false
+     }
+    ],
+    "provisional": 2143.49,
+    "confirmado": 1485,
+    "moto": "Loncin Pruss 200",
+    "consultas": 27
+   }
+  ],
+  "cambios_frente_a_referencia": [],
+  "referencia_codex": {
+   "confirmado": 1485,
+   "provisional": 2143.49
+  }
+ },
+ "dos_espejos": {
+  "titulo": "Los dos espejos (caso obligatorio 3)",
+  "salidas": [
+   {
+    "mensaje": "Necesito los dos espejos de la Loncin Pruss 200",
+    "accion": "responder",
+    "decision_final": "RESPONDER",
+    "texto": "Los dos espejos aparecen agotados.",
+    "borradores": [
+     {
+      "intento": 1,
+      "accion": "responder",
+      "respuesta": "Los dos espejos aparecen agotados.",
+      "autorizada": true,
+      "bloqueos": []
+     }
+    ],
+    "lineas": [
+     {
+      "pieza": "Espejo derecho",
+      "codigo": "360530272-0001",
+      "estado": "agotado",
+      "precio": 393.18,
+      "cantidad": 1,
+      "existencia": 0,
+      "en_total": false
+     },
+     {
+      "pieza": "Espejo izquierdo",
+      "codigo": "360500269-0001",
+      "estado": "agotado",
+      "precio": 393.18,
+      "cantidad": 1,
+      "existencia": 0,
+      "en_total": false
+     }
+    ],
+    "provisional": 0,
+    "confirmado": 0,
+    "moto": "Loncin Pruss 200",
+    "consultas": 7
+   }
+  ],
+  "cambios_frente_a_referencia": []
+ },
+ "dos_derechos": {
+  "titulo": "Dos espejos derechos (caso obligatorio 4)",
+  "salidas": [
+   {
+    "mensaje": "Necesito dos espejos derechos de la Loncin Pruss 200",
+    "accion": "responder",
+    "decision_final": "RESPONDER",
+    "texto": "Espejo derecho aparece agotado.",
+    "borradores": [
+     {
+      "intento": 1,
+      "accion": "responder",
+      "respuesta": "Espejo derecho aparece agotado.",
+      "autorizada": true,
+      "bloqueos": []
+     }
+    ],
+    "lineas": [
+     {
+      "pieza": "Espejo derecho",
+      "codigo": "360530272-0001",
+      "estado": "agotado",
+      "precio": 393.18,
+      "cantidad": 2,
+      "existencia": 0,
+      "en_total": false
+     }
+    ],
+    "provisional": 0,
+    "confirmado": 0,
+    "moto": "Loncin Pruss 200",
+    "consultas": 5
+   }
+  ],
+  "cambios_frente_a_referencia": []
+ },
+ "cinco_piezas": {
+  "titulo": "Cinco piezas con disponibilidad parcial (caso obligatorio 5)",
+  "salidas": [
+   {
+    "mensaje": "Para la loncin pruss 200 necesito el guardalodo delantero blanco, la careta, el millero, los dos espejos y el pedal de freno trasero",
+    "accion": "cotizar_parcial",
+    "decision_final": "COTIZAR",
+    "texto": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49\n• Millero: RD$1,700\n\nTotal: RD$3,843.49.\n\nLos dos espejos aparecen agotados.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+    "borradores": [
+     {
+      "intento": 1,
+      "accion": "cotizar_parcial",
+      "respuesta": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n• Careta porta farol: RD$658.49\n• Millero: RD$1,700\n\nTotal: RD$3,843.49.\n\nLos dos espejos aparecen agotados.\n\nPedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.\n\n¿Te interesa?",
+      "autorizada": true,
+      "bloqueos": []
+     }
+    ],
+    "lineas": [
+     {
+      "pieza": "Guardalodo delantero blanco",
+      "codigo": "340310548-0081",
+      "estado": "disponible",
+      "precio": 1485,
+      "cantidad": 1,
+      "existencia": 1,
+      "en_total": true
+     },
+     {
+      "pieza": "Careta",
+      "codigo": "341430596-0041",
+      "estado": "disponible",
+      "precio": 658.49,
+      "cantidad": 1,
+      "existencia": 1,
+      "en_total": true
+     },
+     {
+      "pieza": "Millero",
+      "codigo": "X-0855",
+      "estado": "disponible",
+      "precio": 1700,
+      "cantidad": 1,
+      "existencia": 1,
+      "en_total": true
+     },
+     {
+      "pieza": "Espejo derecho",
+      "codigo": "360530272-0001",
+      "estado": "agotado",
+      "precio": 393.18,
+      "cantidad": 1,
+      "existencia": 0,
+      "en_total": false
+     },
+     {
+      "pieza": "Espejo izquierdo",
+      "codigo": "360500269-0001",
+      "estado": "agotado",
+      "precio": 393.18,
+      "cantidad": 1,
+      "existencia": 0,
+      "en_total": false
+     },
+     {
+      "pieza": "Pedal de freno trasero",
+      "codigo": null,
+      "estado": "no_encontrado",
+      "precio": null,
+      "cantidad": 1,
+      "existencia": null,
+      "en_total": false
+     }
+    ],
+    "provisional": 3843.49,
+    "confirmado": 3843.49,
+    "moto": "Loncin Pruss 200",
+    "consultas": 26
+   }
+  ],
+  "cambios_frente_a_referencia": []
+ },
+ "comprobaciones": [
+  {
+   "nombre": "loncin: moto Loncin Pruss 200",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: separa las 6 piezas (los dos espejos por lado)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: guardalodo delantero blanco 340310548-0081",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: careta 341430596-0041 (por confirmar versión sin foco)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: espejos derecho e izquierdo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: la mica no se confunde con el direccional completo (no se cotiza como disponible)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: el pedal de freno trasero no se confunde con una manecilla",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: no da precio de lo agotado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "loncin: el texto final usa montos de la evidencia (supervisor)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_espejos: derecho + izquierdo (pareja)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_derechos: dos del MISMO lado (derecho ×2, sin izquierdo)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cinco_piezas: separa las piezas pedidas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cinco_piezas: resuelve lo disponible sin descartar toda la cotización",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cinco_piezas: explica lo que no hay (agotado / no encontrado)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cinco_piezas: no da precio de lo agotado",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ]
+}

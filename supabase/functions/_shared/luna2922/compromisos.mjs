@@ -46,7 +46,7 @@ const P = {
   pendiente: /\b(?:te|le)\s+tengo pendiente\s+(?:el |la |los |las )?([a-z]+)/,
   reserva: /\b(?:te|le)\s+(?:guardamos|guardo|guardare|separamos|separo|apartamos|aparto|reservamos|reservo|dejo guardad\w*)\b/,
   llegada: /\b(?:llega|llegan|me llega|me llegan|nos llega|nos llegan|entra|entran|viene|vienen)\b[^.!?]*\b(?:mercancia|contenedor|pedido del suplidor|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|lunes|martes|miercoles|jueves|viernes|sabado|domingo|proxima semana|semana que viene)\b|\b(?:el|la|los|las) [a-z]+ (?:llega|llegan) (?:en|el|la|para)\b/,
-  despacho: /\bse (?:le|te) (?:estara|esta|va a|va|ira)\s+(?:realizando|haciendo|poniendo|mandando|enviando|despachando|realizar|hacer|poner|mandar|enviar|despachar)\w*\s+(?:el )?(?:envio|pedido|paquete|despacho)\b|\b(?:te|se|le) (?:lo|la|los|las) (?:envio|enviamos|enviare|mando|mandamos|despacho|despachamos|pongo|ponemos)\b|\b(?:sale|saldra|sale ya)\s+(?:tu|su|el)\s+(?:pedido|paquete|envio)\b|\bhacemos el (?:despacho|envio)\b|\bse (?:le|te) (?:pone|pondra) el envio\b|\b(?:realizando|haciendo|preparando) (?:el|su|tu) (?:envio|pedido|despacho)\b|\b(?:te|le) (?:hago|hacemos) el (?:envio|despacho)\b|\b(?:tu|su|el) (?:pedido|paquete|envio) (?:sale|saldra|se envia|se despacha|va a salir|lo despachamos)\b/,
+  despacho: /\bse (?:le|te) (?:estara|esta|va a|va|ira)\s+(?:realizando|haciendo|poniendo|mandando|enviando|despachando|realizar|hacer|poner|mandar|enviar|despachar)\w*\s+(?:el )?(?:envio|pedido|paquete|despacho)\b|\b(?:te|se|le) (?:lo|la|los|las) (?:envio|enviamos|enviare|mando|mandamos|despacho|despachamos|pongo|ponemos)\b|\b(?:sale|saldra|sale ya)\s+(?:tu|su|el)\s+(?:pedido|paquete|envio)\b|\bhacemos el (?:despacho|envio)\b|\bse (?:le|te) (?:pone|pondra) el envio\b|\b(?:realizando|haciendo|preparando) (?:el|su|tu) (?:envio|pedido|despacho)\b|\b(?:te|le) (?:hago|hacemos) el (?:envio|despacho)\b|\b(?:tu|su|el) (?:pedido|paquete|envio)(?: (?:de|del|de la|de las|de los) [a-z]+(?: [a-z]+)?)? (?:sale|saldra|se envia|se despacha|va a salir|lo despachamos)\b/,
   // Cumplimiento declarado por la tienda.
   hecho_despacho: /\bya (?:se )?(?:lo |la |los |las |le |te )?(?:envie|enviamos|envio|mande|mandamos|despache|despachamos|salio|sali[oó] el pedido)\b|\bya (?:fue|esta) (?:enviad|despachad)\w*\b|\bya va en camino\b/,
   hecho_recibo: /\bahi (?:le|te) (?:va|mando|envio) (?:el|la) (?:recibo|comprobante|guia|factura)\b|\bya (?:le|te) (?:mande|envie|pase) (?:el|la) (?:recibo|comprobante|guia|factura)\b/,
@@ -69,7 +69,11 @@ export function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
   const quien = VENDE.has(mensaje.quien) ? (mensaje.quien === 'luna' || mensaje.quien === 'agente' ? 'luna' : 'vendedor') : 'cliente';
   const tiempo = interpretarTiempo(mensaje.texto, mensaje.cuando, zona);
   const compromisos = [], hechos = [], cierres = [];
-  const nuevo = (tipo, clase, extra = {}) => compromisos.push({ tipo, clase, responsable_tipo: quien === 'cliente' && ['retiro', 'intencion_compra'].includes(tipo) ? 'cliente' : quien === 'cliente' ? 'tienda' : quien,
+  // «el pedido de las gomas» / «el pedido del pistón»: distingue dos pedidos del mismo cliente.
+  const objeto = (t.match(/\b(?:pedido|paquete|envio|despacho) (?:de|del|de la|de las|de los) ([a-z]+(?: [a-z]+)?)/) || [])[1] || null;
+  // «además / también / el otro pedido»: es OTRO pedido, no una nueva fecha del mismo.
+  const adicional = /\b(?:ademas|tambien|otro pedido|el otro|segundo pedido)\b/.test(t);
+  const nuevo = (tipo, clase, extra = {}) => compromisos.push({ tipo, clase, objeto, adicional, responsable_tipo: quien === 'cliente' && ['retiro', 'intencion_compra'].includes(tipo) ? 'cliente' : quien === 'cliente' ? 'tienda' : quien,
     descripcion: TIPOS[tipo], ...tiempoDe(tiempo), fuente_mensaje_id: mensaje.id || null, fecha_compromiso: mensaje.cuando,
     evidencia: { mensaje_id: mensaje.id || null, quien, fragmento: recorte(mensaje.texto), expresion_tiempo: tiempo.expresion },
     confianza: tiempo.certeza === 'exacta' || tiempo.certeza === 'aproximada' ? 0.9 : tiempo.certeza === 'ambigua' ? 0.7 : 0.75, ...extra });
@@ -156,7 +160,10 @@ export class MemoriaComercial {
       const idem = `${k.fuente_mensaje_id}:${k.tipo}:${k.clase}`;
       if (this.compromisos.some((c) => c.idempotencia === idem)) continue;
       // Una promesa nueva del mismo tipo reemplaza a la anterior abierta (nueva fecha u hora).
-      const anterior = this.compromisos.find((c) => c.tipo === k.tipo && c.clase === k.clase && ABIERTOS.has(c.estado));
+      // Mismo tipo y mismo pedido (o sin pedido distinguible). Dos pedidos distintos conviven.
+      const anterior = this.compromisos.find((c) => c.tipo === k.tipo && c.clase === k.clase && ABIERTOS.has(c.estado) && !k.adicional && !(c.objeto && k.objeto && c.objeto !== k.objeto));
+      // Fuera de orden: una promesa MÁS VIEJA que llega tarde no pisa a la más nueva.
+      const tarde = anterior && anterior.fecha_compromiso > k.fecha_compromiso;
       const c = { id: nuevoId(), tenant_id: this.tenant_id, conversation_id: this.conversation_id, canal: this.canal, cliente_id: null,
         ...k, estado: k.estado_inicial || (k.clase === 'promesa_vendedor' || k.clase === 'solicitud_cliente' ? 'pendiente' : 'detectado'),
         prioridad: prioridadDe(k), origen: 'detectado', confirmado_por_persona: false, responsable_usuario_id: null,
@@ -166,7 +173,8 @@ export class MemoriaComercial {
       delete c.estado_inicial;
       this.compromisos.push(c);
       this.historial.push({ compromiso_id: c.id, version: 1, de: null, a: c.estado, motivo: 'detectado en un mensaje de ' + k.evidencia.quien, por: 'detector', en: mensaje.cuando });
-      if (anterior) {
+      if (tarde) { this._cambio(c, 'sustituido', 'llegó fuera de orden: ya había una promesa más nueva (' + anterior.id + ')', 'detector', mensaje.cuando); }
+      else if (anterior) {
         this._cambio(anterior, 'sustituido', 'reemplazado por ' + c.id, 'detector', mensaje.cuando); c.sustituye_a = anterior.id;
         // Dos fechas distintas dichas por la tienda: queda anotada la contradicción (la confirma una persona).
         if (anterior.fecha_prevista && c.fecha_prevista && (anterior.fecha_prevista !== c.fecha_prevista || anterior.hora_prevista !== c.hora_prevista)) {

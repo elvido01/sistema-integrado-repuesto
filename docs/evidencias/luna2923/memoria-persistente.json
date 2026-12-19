@@ -1,0 +1,99 @@
+{
+ "generado": "2026-12-19T16:23:12.289Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "almacen": "archivos JSON locales por empresa/conversación (temporal, borrado al terminar)",
+ "procesos": 21,
+ "comprobaciones": [
+  {
+   "nombre": "proceso A registró la promesa de despacho y terminó",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "proceso B (día siguiente, otro PID) recupera el compromiso del almacén",
+   "resultado": "PASS",
+   "detalle": "enviar_cotizacion:cumplido,despacho:sustituido,despacho:proximo_a_vencer"
+  },
+  {
+   "nombre": "B responde con el compromiso, sin pedir pieza ni ciudad",
+   "resultado": "PASS",
+   "detalle": "Sí, tu envío quedó coordinado hoy alrededor de las 8:30. Le paso tu mensaje al encargado para que te confirme."
+  },
+  {
+   "nombre": "el comprobante sigue siendo «recibido», no pago verificado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cambio de mes: «mañana» del 30/11 = 01/12 09:00 (fecha original)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vencido en otro proceso: pide revisión, no «cumplido»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "corrección del cliente persistida: Platina 100 y su pistón",
+   "resultado": "PASS",
+   "detalle": "Platina 100 · 54999"
+  },
+  {
+   "nombre": "cancelación persistida: el envío queda cancelado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "duplicado entre procesos: el segundo no se responde",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "desordenados: la promesa vieja que llega tarde no pisa a la nueva (martes)",
+   "resultado": "PASS",
+   "detalle": "[{\"tipo\":\"despacho\",\"estado\":\"pendiente\",\"fecha\":\"2026-12-22\",\"hora\":null,\"objeto\":null},{\"tipo\":\"despacho\",\"estado\":\"sustituido\",\"fecha\":\"2026-12-21\",\"hora\":\"10:00\",\"objeto\":null}]"
+  },
+  {
+   "nombre": "dos clientes: otra conversación no ve el compromiso de c1",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos empresas: la misma conversación en otra empresa no ve nada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el almacén rechaza guardar un estado de otra empresa y rutas «..»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos pedidos del mismo cliente: dos despachos abiertos",
+   "resultado": "PASS",
+   "detalle": "[{\"tipo\":\"despacho\",\"estado\":\"pendiente\",\"fecha\":\"2026-12-19\",\"hora\":\"08:30\",\"objeto\":null},{\"tipo\":\"despacho\",\"estado\":\"pendiente\",\"fecha\":\"2026-12-21\",\"hora\":null,\"objeto\":\"las gomas\"}]"
+  },
+  {
+   "nombre": "contradicción entre vendedores registrada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vendedor interviene: el proceso siguiente no responde (pausa humana)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cada turno corrió en un proceso distinto",
+   "resultado": "PASS",
+   "detalle": "21 procesos"
+  }
+ ],
+ "resumen": {
+  "PASS": 17,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ }
+}

@@ -44,4 +44,4 @@ export async function probarHerramientas() {
   guardar('herramientas', { comprobaciones: C, resumen: res });
   return res;
 }
-if (import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) { const r = await probarHerramientas(); console.log(JSON.stringify(r)); if (r.FAIL) process.exitCode = 1; }
+if (process.argv[1] && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) { const r = await probarHerramientas(); console.log(JSON.stringify(r)); if (r.FAIL) process.exitCode = 1; }

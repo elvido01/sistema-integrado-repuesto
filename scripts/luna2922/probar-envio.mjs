@@ -63,7 +63,7 @@ export async function probarEnvio() {
     vencido_11am: { texto: tarde.salidas[0].texto, compromiso: dt }, comprobaciones: C, resumen: res, fecha_local: fechaLocal(TURNOS_19[0].cuando) });
   return res;
 }
-if (import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) {
+if (process.argv[1] && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) {
   const r = await probarEnvio();
   console.log(JSON.stringify(r));
   if (r.FAIL) process.exitCode = 1;

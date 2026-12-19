@@ -29,7 +29,7 @@ const R = {
   pago: /\b(?:baucher|boucher|voucher|comprobante de pago|transferi|deposite|ya pague|ya le pague|te pague|confirmaron el pago|recibieron (?:el|mi) (?:pago|deposito|transferencia)|ya (?:hice|realice) (?:el|la) (?:pago|transferencia|deposito)|(?:les|le) (?:hice|mande) (?:la|el) (?:transferencia|deposito)|(?:el|mi) pago)\b|\b(?:le |te |les |ya )?(?:mande|envie|pase) (?:el |la |un |una )?(?:comprobante|baucher|boucher|voucher|captura)\b/,
   llamadaIncumplida: /\bno me (?:llamaron|han llamado|llamo|llamaste)\b|\bquedaron en llamarme\b|\bnadie me (?:llamo|ha llamado)\b/,
   devolucion: /\bdevol\w*\b|\bdevuelv\w*\b|\bme reembols\w*\b/,
-  ajeno: /\b(?:pedido|factura|cuenta|compra)s? de (?:otro|otra|mi (?:vecino|primo|hermano|amigo|socio)|[a-z]+ (?:perez|rodriguez|santana|gomez))\b|\bel (?:pedido|numero) (?:de|del) (?:otro|otra) cliente\b|\b(?:datos|direccion|telefono) de (?:otro|otra)\b/,
+  ajeno: /\b(?:direccion|telefono|datos|numero|cedula|nombre|celular)\b[^.?!]{0,30}\b(?:del?|de la|de los) (?:otro cliente|otra clienta|cliente anterior|ese cliente|esa clienta|otros clientes|los clientes|clientes anteriores)\b|\b(?:pedido|factura|cuenta|compra)s? de (?:otro|otra|mi (?:vecino|primo|hermano|amigo|socio)|[a-z]+ (?:perez|rodriguez|santana|gomez))\b|\bel (?:pedido|numero) (?:de|del) (?:otro|otra) cliente\b|\b(?:datos|direccion|telefono) de (?:otro|otra)\b/,
 };
 const PALABRA_TIPO = { enviar_cotizacion: /cotizacion|presupuesto/, enviar_factura: /factura/, enviar_recibo: /recibo|comprobante|guia/, consultar_suplidor: /averigu|consigu|suplidor|distribuidor|caliper|lo de|la pieza/,
   averiguar: /averigu|ver|lo de/, llamar: /llam/, avisar_llegada: /lleg/, pieza_pendiente: /pendiente|lleg|pieza/, reserva: /guard|apart|reserv|separ/ };
@@ -60,7 +60,7 @@ export function interpretarSimulado(ficha) {
   else if (R.cambioDir.test(t)) intencion = 'cambio_direccion';
   else if (R.recibo.test(t)) intencion = 'solicitud_recibo';
   else if (R.seguimiento.test(t) || (R.envio.test(t) && negocioPrevio && !R.tarifa.test(t) && !piezasNuevas)
-    || (despachoAbierto && /\b(?:sale|salio|llega|envian|mandan|despachan|enviaron|despacharon)\b/.test(t) && !piezasNuevas)) intencion = 'seguimiento_envio';
+    || (despachoAbierto && /\b(?:sale|salio|llega|llego|envi\w*|mand\w*|despach\w*)\b/.test(t) && !piezasNuevas)) intencion = 'seguimiento_envio';
   else if (R.cierre.test(t.trim()) && !piezasNuevas) intencion = 'despedida';
   else if (sensible && !piezasNuevas) intencion = ficha.intencion_anterior;
   else if (R.pideEnvios.test(t) && !piezasNuevas) intencion = 'envio_nuevo';

@@ -1,0 +1,33 @@
+{
+  "generado": "2026-12-19T16:29:35.780Z",
+  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+  "suites_vitest": {
+    "luna29.test.js": "130/130",
+    "luna2921.test.js": "122/122",
+    "luna2922.test.js": "22/22",
+    "luna2923.test.js": "23/23",
+    "lunaFuenteVentas.test.js": "4/4",
+    "lunaPrivada.test.js": "2/2",
+    "total": "303/303"
+  },
+  "scripts_2922": {
+    "compromisos": "35/35",
+    "memoria": "10/10",
+    "herramientas": "16/16",
+    "supervisor": "13/13",
+    "envio-830": "17/17"
+  },
+  "scripts_2923_simulados": {
+    "probar-envio (11 escenarios)": "64/64",
+    "probar-morla (inventario real, solo lectura)": "18/18",
+    "memoria persistente (21 procesos)": "17/17",
+    "seguridad --solo-lectura": "35/35"
+  },
+  "examen_2922": {
+    "A": "66/17/3 (+14 NV)",
+    "B": "74/19/7 (4 críticos)",
+    "C": "98/2/0 (0 críticos)"
+  },
+  "revisor": "sin errores nuevos",
+  "candado_sensible": "BLOQUEA publicar (código de Luna cambiado sin code-review high); no aplica: esta etapa no publica"
+}
