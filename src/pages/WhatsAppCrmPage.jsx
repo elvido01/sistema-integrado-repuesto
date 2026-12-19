@@ -25,6 +25,7 @@ import { usePanels } from '@/contexts/PanelContext';
 import { useFacturacion } from '@/contexts/FacturacionContext';
 import { useLayout } from '@/contexts/LayoutContext';
 import { ID_GENERICO_FINAL } from '@/lib/clienteGenerico';
+import { precioDeVenta, firmaDelBorrador, partirMensaje } from '@/lib/cotizacionChat';
 import { explicarFalloEnvio } from '../../supabase/functions/_shared/whatsappCloud.mjs';
 
 const scoreStyles = {
@@ -625,8 +626,10 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
 
   const fetchDetail = useCallback(async (conversationId, { silent = false } = {}) => {
     if (!conversationId) return;
-    if (!silent) setDetailLoading(true);
+    // Solo se carga el chat que está abierto: si ya se cambió, lo pedido es de otro cliente.
     const activeConversation = selectedRef.current;
+    if (activeConversation?.id !== conversationId) return;
+    if (!silent) setDetailLoading(true);
     const loadSalesDetail = activeConversation?.source_table === 'sales' && !isWhatsAppConversation(activeConversation);
     const [{ data: msgData, error: msgError }, { data: itemData, error: itemError }] = loadSalesDetail
       ? await Promise.all([
@@ -656,6 +659,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
           .order('created_at', { ascending: false }),
       ]);
 
+    if (selectedRef.current?.id !== conversationId) return; // llegó tarde: ya hay otro chat abierto
     if (msgError || itemError) {
       if (!silent) toast({ variant: 'destructive', title: 'Error', description: 'No se pudo cargar la conversacion.' });
     } else {
@@ -692,6 +696,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
 
   useEffect(() => {
     setActiveConversationId?.(selected?.id || null);
+    setQuoteItems([]); // el borrador del chat anterior no se queda a la vista
     fetchDetail(selected?.id);
     markConversationRead(selected?.id);
     setCreatedQuote(null);
@@ -1328,7 +1333,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
       toast({ variant: 'destructive', title: 'Cotizaciones solo por WhatsApp', description: 'En esta red no se puede cotizar desde el chat.' });
       return;
     }
-    const price = Number(product.precio || product.precio1 || 0);
+    const price = precioDeVenta(product);
     const row = {
       tenant_id: tenantId,
       conversation_id: selected.id,
@@ -1353,7 +1358,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
       return;
     }
 
-    setQuoteItems(prev => [data, ...prev]);
+    if (selectedRef.current?.id === row.conversation_id) setQuoteItems(prev => [data, ...prev]);
     setIsProductSearchOpen(false);
   };
 
@@ -1732,13 +1737,31 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
   };
 
   // WhatsApp oficial/Zernio: la cotización sale como mensaje. Si no sale (por ejemplo,
-  // pasaron las 24 h), la cotización ya quedó creada y el borrador se conserva.
-  const enviarCotizacionPorTexto = async (quote) => {
-    let envio;
-    try {
-      envio = await sendTextToConversation(buildQuoteMessage(quote), { silencioso: true });
-    } catch (error) {
-      envio = { status: 'failed', motivo: error.message };
+  // pasaron las 24 h), la cotización ya quedó creada y el borrador se conserva; volver a
+  // pulsar con el mismo borrador reenvía esa misma (desde la parte que faltó), no crea otra.
+  const cotizacionSinEnviarRef = useRef(null);
+  const enviarCotizacionPorTexto = async (quote, firma, desde = 0) => {
+    const chatId = selected.id;
+    const partes = partirMensaje(buildQuoteMessage(quote));
+    let envio = { status: 'sent', motivo: null };
+    let enviadas = desde;
+    while (enviadas < partes.length) {
+      try {
+        envio = await sendTextToConversation(partes[enviadas], { silencioso: true });
+      } catch (error) {
+        envio = { status: 'failed', motivo: error.message };
+      }
+      if (envio.status !== 'sent') break;
+      enviadas += 1;
+    }
+    cotizacionSinEnviarRef.current = envio.status === 'sent' ? null : { chatId, firma, quote, enviadas, dudosa: envio.status !== 'failed' };
+    if (envio.status !== 'sent' && envio.status !== 'failed') {
+      toast({
+        variant: 'destructive',
+        title: `Cotizacion #${quote.numero} creada; no se sabe si salio`,
+        description: 'Se corto la respuesta del envio. Mira el chat en el telefono antes de repetir.',
+      });
+      return;
     }
     if (envio.status !== 'sent') {
       toast({
@@ -1755,9 +1778,24 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
 
   const handleCreateQuote = async ({ shareImage = false } = {}) => {
     if (!selected || !selectedItems.length || creatingQuote) return null;
+    if (selectedItems.some(item => !(Number(item.cantidad) > 0))) {
+      toast({ variant: 'destructive', title: 'Falta la cantidad', description: 'Hay un articulo marcado con cantidad 0. Ponle cantidad o quitalo.' });
+      return null;
+    }
+    const chatId = selected.id;
+    const firma = firmaDelBorrador(selectedItems);
+    const sinEnviar = cotizacionSinEnviarRef.current;
+    const reenviar = shareImage && esWhatsAppOficial(selected) && sinEnviar?.chatId === chatId && sinEnviar.firma === firma ? sinEnviar : null;
+    if (reenviar?.dudosa && !window.confirm(`La cotizacion #${reenviar.quote.numero} pudo haberle llegado al cliente. ¿Mandarla otra vez?`)) return null;
     setCreatingQuote(true);
 
     try {
+      if (reenviar) {
+        await enviarCotizacionPorTexto(reenviar.quote, firma, reenviar.enviadas);
+        await fetchConversations();
+        await fetchDetail(chatId);
+        return reenviar.quote;
+      }
       const manualClienteNombre = (selected.cliente_nombre || selected.contact_name || selected.phone || 'Cliente WhatsApp').trim();
       const quoteCustomer = selected.cliente_id
         ? { cliente_id: selected.cliente_id, manual_cliente_nombre: null }
@@ -1834,13 +1872,14 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
         itbis_total: totals.itbis_total,
         detalles,
       };
-      setCreatedQuote(quoteForChat);
-      setQuoteDraftMode('active');
-      setSelected(prev => prev ? { ...prev, status: 'cotizando', cotizacion_id: cotizacion.id } : prev);
-      setConversations(prev => prev.map(c => c.id === selected.id ? { ...c, status: 'cotizando', cotizacion_id: cotizacion.id } : c));
+      if (selectedRef.current?.id === chatId) {
+        setCreatedQuote(quoteForChat);
+        setQuoteDraftMode('active');
+      }
+      updateConversationLocal(chatId, { status: 'cotizando', cotizacion_id: cotizacion.id });
 
       if (shareImage && esWhatsAppOficial(selected)) {
-        await enviarCotizacionPorTexto(quoteForChat);
+        await enviarCotizacionPorTexto(quoteForChat, firma);
       } else if (shareImage) {
         await handleShareQuoteImage({ quoteOverride: quoteForChat });
       } else {
@@ -1981,6 +2020,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
       return;
     }
 
+    if (selectedRef.current?.id !== selected.id) return;
     setQuoteItems([]);
     setCreatedQuote(null);
     setQuoteImageSnapshot(null);
@@ -2064,7 +2104,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
 
   const buildQuoteMessage = (quote = createdQuote) => {
     const quoteNumber = quote?.numero || selected?.cotizacion_numero || selected?.cotizacion_id || '';
-    const items = (quote?.detalles?.length ? quote.detalles : selectedItems).slice(0, 12);
+    const items = (quote?.detalles?.length ? quote.detalles : selectedItems);
     const lines = [
       `Cotizacion #${quoteNumber}`,
       empresa?.nombre ? `${empresa.nombre}` : null,
@@ -2076,10 +2116,6 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
         return `${index + 1}. ${item.descripcion}\n   Cant: ${qty} x ${formatMoney(price)} = ${formatMoney(total)}`;
       }),
     ].filter(line => line !== null);
-
-    if ((quote?.detalles?.length || selectedItems.length) > 12) {
-      lines.push(`...y ${(quote?.detalles?.length || selectedItems.length) - 12} articulo(s) mas.`);
-    }
 
     lines.push('', `Total: ${formatMoney(quote?.total_cotizacion || selectedTotal)}`);
     lines.push('Quedo atento para confirmar disponibilidad y despacho.');

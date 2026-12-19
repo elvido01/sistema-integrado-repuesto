@@ -286,7 +286,7 @@
     "src/components/common/pdf/comisionPDF.js": "9670fced39020a00",
     "src/components/common/pdf/compraPDF.js": "ebd11dd79e94430a",
     "src/components/common/pdf/devolucionPDF.js": "9787b475fee694e8",
-    "src/components/common/pdf/facturaCartaPDF.js": "9268cebc44ed6364",
+    "src/components/common/pdf/facturaCartaPDF.js": "9154efb69e7d6acf",
     "src/components/common/pdf/facturaPDF.js": "43171a4cdf6579ba",
     "src/components/common/pdf/pagoCompromisoPDF.js": "a72bd506ffd4865d",
     "src/components/common/pdf/pagoSuplidorPDF.js": "b04402ad4e3de5f5",
@@ -544,17 +544,10 @@
     "sql/luna_piloto_283_caja1_activar.sql": "5d6e54ef5b9e8408",
     "src/lib/reciboDevuelta.js": "a3748f5392e18da4",
     "supabase/functions/_shared/luna29/inventarioFicticio.mjs": "4655ea461913f254",
-    "supabase/functions/_shared/luna2923/almacen.mjs": "e2f42ed814201146"
+    "supabase/functions/_shared/luna2923/almacen.mjs": "e2f42ed814201146",
+    "src/lib/lunaFuenteVentas.js": "435ec6c546b7ef19"
   },
   "historial": [
-    {
-      "fecha": "2026-11-25",
-      "nota": "code-review high: 9 hallazgos (4 importantes) corregidos: aviso app no se borra si falla la red + turno + sin consultar en segundo plano + limpia sin sesion; panel se refresca al volver/cada minuto solo en su pestaña; etiqueta neutra sin dato; bool_or prefiere pendiente; prueba SQL con lista inventada; listas abiertas todas",
-      "archivos": [
-        "sql/inventario_sin_movimiento_estado_lista.sql",
-        "src/components/inventario/SinMovimientoPanel.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-26",
       "nota": "code-review high: 10 hallazgos; corregidos los de la app/producto (ITBIS 0/16/18 respetado, permiso por empresa activa, precio 2/3 auto bajo costo se apaga, costo sin redondear si no se toca, tenant NULL, carrito con try/catch). Anulaciones verificadas en datos (un solo pago por número, bueno intacto). Versión de 9 args del blindaje: inalcanzable, mensaje sin empresa activa queda así",
@@ -1050,6 +1043,14 @@
       "archivos": [
         "supabase/functions/_shared/luna29/inventarioFicticio.mjs",
         "supabase/functions/_shared/luna2923/almacen.mjs"
+      ]
+    },
+    {
+      "fecha": "2026-12-19",
+      "nota": "code-review high (19/12/2026): sin hallazgos en facturaCartaPDF.js ni lunaFuenteVentas.js; 6 hallazgos en WhatsAppCrmPage.jsx corregidos",
+      "archivos": [
+        "src/components/common/pdf/facturaCartaPDF.js",
+        "src/lib/lunaFuenteVentas.js"
       ]
     }
   ]

@@ -181,6 +181,7 @@ export function motivoFalloEnvio(body, status = 0) {
 /** Frase para la pantalla según el motivo. */
 export function explicarFalloEnvio(motivo) {
   switch (motivo) {
+    case 'ventana_24h_whatsapp': // el mismo caso cuando sale por Zernio
     case 'ventana_24h_cerrada': return 'Pasaron más de 24 horas desde el último mensaje del cliente: WhatsApp solo deja escribirle con una plantilla aprobada, o contestar desde la app del teléfono.';
     case 'no_se_puede_entregar': return 'WhatsApp no lo pudo entregar: el número no tiene WhatsApp o bloqueó a la empresa.';
     case 'demasiados_seguidos': return 'Demasiados mensajes seguidos a ese cliente. Espera un momento y vuelve a enviar.';
@@ -188,6 +189,7 @@ export function explicarFalloEnvio(motivo) {
     case 'whatsapp_desconectado': return 'El WhatsApp de la empresa está desconectado. Ve a Perfil Empresa → Conexiones.';
     case 'cuenta_bloqueada': return 'Meta bloqueó la cuenta de WhatsApp de la empresa. Revisa el administrador de WhatsApp de Meta.';
     case 'sin_permiso': return 'MotoFlow no tiene permiso para enviar por ese número. Reconecta WhatsApp en Perfil Empresa → Conexiones.';
+    case 'zernio_whatsapp': return 'WhatsApp no aceptó el mensaje. Espera un momento y vuelve a enviar, o contesta desde el teléfono de la tienda.';
     default: return null;
   }
 }
