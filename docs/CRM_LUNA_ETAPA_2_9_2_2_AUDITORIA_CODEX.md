@@ -435,4 +435,11 @@ Todos los comandos son seguros por defecto y dan PASS / FAIL / OMITIDO / NO VERI
 
 ## 28. Commits verificables
 
-COMMITS
+| Hash | Commit |
+|---|---|
+| `d1efdcdafb222035b6a4768dfd54d45cf36df332` | Luna 2.9.2.2: orquestador con GPT-6 Luna como agente principal, herramientas controladas, memoria de compromisos y supervisor (todo apagado) |
+| `78c6878185f7da9b1ae15a6a6ac901bcf69c71bf` | Luna 2.9.2.2: laboratorio «Ver decisiones de Luna» (A/B/C) y panel COMPROMISOS COMERCIALES DE LUNA (solo simulación) |
+| `39bdf73e835e9eb907b0d9d02cf7754e35101597` | Luna 2.9.2.2: borrador SQL de compromisos (NO aplicado), HERMES COMERCIAL 100, scripts de auditoría y pruebas |
+| `89c3d89e25f0cb4d2f59d9ed8a1c28bfad8a75d5` | Luna 2.9.2.2: informe para Codex, arquitectura, compromisos, examen 100, costos, publicación y evidencia |
+
+Además, el commit que agrega esta tabla al informe. La factura carta (`86ac13120`) es un cambio anterior, ajeno a Luna, que tampoco está publicado.
