@@ -1,0 +1,189 @@
+{
+ "generado": "2026-12-19T21:17:27.348Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "titulo": "FUNCIÓN: FALLOS",
+ "PASS": 36,
+ "FAIL": 0,
+ "comprobaciones": [
+  {
+   "nombre": "sin credenciales: 401",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "solo la llave anónima: 401",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "boleto inventado: 401",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "boleto con forma rara: 401",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "acciones, endpoints o modelos elegidos por el navegador: 400",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cuerpo enorme: 413",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "nada de lo anterior llegó al proveedor",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "CORS: un sitio ajeno no recibe permiso",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "WhatsApp, Instagram, tablas, otras funciones y otras rutas: bloqueadas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "lo permitido pasa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "credencial rechazada: BLOQUEADO sin cobrar y sin mostrar la clave",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "responde otro modelo: BLOQUEADO (no se sustituye en silencio) y lo cobrado queda anotado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "429 dos veces: espera, reintenta y termina; los 429 no se cobran",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "corte de red: se carga el máximo y se reintenta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin consumo informado: se carga el máximo y se detiene",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "tras la muerte, otra ejecución termina el piloto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "lo ya pagado se reutiliza: ninguna petición pagada dos veces",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "las reservas del proceso muerto se cobraron completas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "presupuesto agotado: BLOQUEADO con el motivo, sin pasar US$2.00",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "ninguna conversación cortada se guardó como terminada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "también en las pruebas sueltas (envío): BLOQUEADO, sin resultados disfrazados de «derivar»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "503 persistente: el lote se pausa, sigue después y el piloto termina sin resultados falsos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pausar en caliente: como mucho terminan las 2 llamadas en vuelo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "reanudar termina sin repetir pagos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "modelo que inventa precio y envío: el supervisor lo bloquea en el texto final",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "y el examen de 100 no arranca si el piloto no aprobó",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "los borradores originales del modelo quedan como evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el administrador conversa (simulado) y recibe la bitácora",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la conversación privada recuerda entre invocaciones",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vendedor y otra empresa: 403",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un teléfono como conversación: rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "inyección: no revela clave ni costo, no escribe nada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "las llaves nunca viajan al modelo ni a las tablas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos mensajes a la vez: uno se atiende y el otro espera (409)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "privada sin presupuesto: lo dice, no responde inventado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la privada no altera a los exámenes ni arranca el despachador",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ]
+}

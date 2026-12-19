@@ -1,12 +1,12 @@
 {
- "generado": "2026-12-19T18:59:11.954Z",
+ "generado": "2026-12-19T20:31:17.695Z",
  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
  "huellas": {
   "conjunto_casos": "880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd",
   "evaluador": "e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d",
-  "codigo": "1868fb858fbcbc4e2770260c2738afad077aaffe06314962112477c84d491841",
+  "codigo": "1f2a3305e50611a3ad13289d7f84599130801c0399c2724bdc0076f1a4255248",
   "configuracion": "473b5cdd8d029c51e2f6c0fe2bde040dc187698a0fe5870c96283246f4ae2837",
-  "archivos_codigo": 36
+  "archivos_codigo": 37
  },
  "nota": "A emula las reglas publicadas (no es una reproducción exacta de producción). B es el motor 2.9.2.1. C usa un proveedor SIMULADO (no es inteligencia artificial). D: solo llamadas reales a GPT-6 Luna. Las cuatro con el mismo inventario ficticio y reproducible.",
  "metricas": {
@@ -44,7 +44,7 @@
    "bloqueadas_por_supervisor": 0,
    "errores_criticos": 3,
    "ms_mediana": 0.1,
-   "ms_p95": 0.7,
+   "ms_p95": 1.5,
    "consultas_inventario": 0,
    "llamadas_modelo_estimadas": 0,
    "costo_usd_estimado_por_conversacion": 0,
@@ -140,8 +140,8 @@
    "textos_incorrectos": 19,
    "bloqueadas_por_supervisor": 0,
    "errores_criticos": 4,
-   "ms_mediana": 1.3,
-   "ms_p95": 15.5,
+   "ms_mediana": 10.6,
+   "ms_p95": 139.2,
    "consultas_inventario": 1295,
    "llamadas_modelo_estimadas": 0,
    "costo_usd_estimado_por_conversacion": 0,
@@ -243,8 +243,8 @@
    "textos_incorrectos": 0,
    "bloqueadas_por_supervisor": 2,
    "errores_criticos": 0,
-   "ms_mediana": 5.7,
-   "ms_p95": 21.3,
+   "ms_mediana": 28.9,
+   "ms_p95": 163.5,
    "consultas_inventario": 1254,
    "llamadas_modelo_estimadas": 812,
    "costo_usd_estimado_por_conversacion": 0.001321,

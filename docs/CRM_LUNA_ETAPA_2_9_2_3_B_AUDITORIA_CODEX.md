@@ -2,6 +2,8 @@
 
 19/12/2026 · Rama `feat/mercancias-filtros` · Sin push, sin despliegue, sin publicar.
 
+> **Reemplazado en parte (2.9.2.3-C):** la pasarela del §2.1 y la clave local del §2 se descartaron y su código se retiró. El examen real va por el laboratorio en Supabase: [CRM_LUNA_ETAPA_2_9_2_3_C_DESPLIEGUE.md](CRM_LUNA_ETAPA_2_9_2_3_C_DESPLIEGUE.md).
+
 ## 1. Resumen ejecutivo
 
 **La etapa NO está completa: el piloto y el examen real no se ejecutaron.** Hubo 0 llamadas reales y US$0.00 de gasto, porque no hay una clave de OpenAI en ningún mecanismo local autorizado. Todo lo independiente de la clave está hecho y probado.

@@ -73,6 +73,7 @@ const SIN_JWT = new Set([
   'meta-add-ig-tester', 'meta-messages-webhook', 'meta-subscribe-pages',
   'product-image-upload-bridge', 'social-oauth', 'tiktok-legal', 'tiktok-webhook', 'whatsapp-crm-webhook',
   'zernio-webhook', 'whatsapp-oficial',
+  'luna-laboratorio', // la llama la base con un boleto de un solo uso; adentro valida boleto o sesión (Luna 2.9.2.3-C)
   'luna-seguimiento', // la llama pg_cron con la llave x-luna-cron (Luna 2.7)
 ]);
 if (SIN_JWT.has(funcion) && !extras.includes('--no-verify-jwt')) {

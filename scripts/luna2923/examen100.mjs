@@ -16,20 +16,17 @@
 // presupuesto).
 import { join } from 'node:path';
 import { writeFileSync, mkdirSync, appendFileSync } from 'node:fs';
-import { CONVERSACIONES as C01_50 } from '../luna2921/examen50/conversaciones.mjs';
-import { CONVERSACIONES_51_100 } from '../luna2922/examen100/conversaciones51a100.mjs';
-import { correrConversacion, metricas100 } from '../luna2922/examen100.mjs';
+import { correrConversacion } from '../luna2922/examen100.mjs';
 import { proveedorGPT6LunaReal, transporteSinConexion } from '../../supabase/functions/_shared/luna2923/proveedor.mjs';
 import { crearTransporte, Presupuesto, CacheRespuestas, TARIFA_OFICIAL, costoUsage } from '../../supabase/functions/_shared/luna2923/transporte.mjs';
 import { guardiaRed } from '../../supabase/functions/_shared/luna2923/aislamiento.mjs';
 import { proveedorSimulado } from '../../supabase/functions/_shared/luna2922/proveedores.mjs';
 import { contratoOpenAI } from '../../supabase/functions/_shared/crmModelos.mjs';
-import { oportunidades } from '../../supabase/functions/_shared/luna2923/aprendizaje.mjs';
-import { extraComun, metricasB, tablaSupervisor } from './metricasB.mjs';
-import { huellas, accesoModelo, FALTA_ACCESO, CONFIG, EVID, EJEC, LIMITE_USD, guardar, leerJSON, chequeo, informar } from './comun.mjs';
+import { tablaSupervisor } from './metricasB.mjs';
+import { PILOTO, TODAS, extraTurnoD, motivoDeCorte, conBorradorDelCaso, metricasD, evaluarPiloto } from './criterios.mjs';
+export { PILOTO, TODAS, motivoDeCorte, metricasD };
+import { huellas, claveOpenAI, fuenteClave, CONFIG, EVID, EJEC, LIMITE_USD, guardar, leerJSON, chequeo, informar } from './comun.mjs';
 
-export const PILOTO = ['01', '51', '11', '07', '76']; // Loncin · 8:30 · Platina · cotización múltiple · intervención humana/reclamo
-export const TODAS = [...C01_50.map((c) => ({ c, nueva: false })), ...CONVERSACIONES_51_100.map((c) => ({ c, nueva: true }))];
 const arg = (k) => { const a = process.argv.find((x) => x.startsWith(k + '=')); return a ? a.slice(k.length + 1) : null; };
 const tiene = (k) => process.argv.includes(k);
 const TOKENS_ESTIMADOS_TURNO = { entrada: 6000, salida: 550, llamadas: 2.05 };
@@ -47,27 +44,6 @@ export function estimar(nConversaciones, ids = null) {
 /** Huellas que deben coincidir entre el piloto y el examen (mismo modelo, config, código, casos y políticas). */
 const huellasComparables = (H) => ({ modelo: CONFIG.modelo, conjunto_casos: H.conjunto_casos, evaluador: H.evaluador, codigo: H.codigo, configuracion: H.configuracion });
 const mismas = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-
-/** Extras de cada turno: lo observable (decisión, herramientas, borradores) + llamadas y tokens reales. Sin razonamiento privado. */
-function extraTurnoD(prov) {
-  return (r) => ({ ...extraComun(r), real: !prov.sinConexion, borradores: r.borradores || [], llamadas_modelo_reales: prov.ultimo.map((x) => ({ fase: x.fase, modelo: x.modelo, ms: x.ms, reutilizada: x.reutilizada, usage: x.usage, costo_oficial: x.costo_oficial })),
-    tokens_reales: prov.ultimo.reduce((s, x) => ({ entrada: s.entrada + (x.usage?.prompt_tokens || 0), cache: s.cache + (x.usage?.prompt_tokens_details?.cached_tokens || 0), salida: s.salida + (x.usage?.completion_tokens || 0) }), { entrada: 0, cache: 0, salida: 0 }),
-    costo_oficial_usd: +prov.ultimo.reduce((s, x) => s + (x.costo_oficial || 0), 0).toFixed(7), ms_modelo: prov.ultimo.reduce((s, x) => s + (x.ms || 0), 0),
-    reutilizadas: prov.ultimo.filter((x) => x.reutilizada).length, regeneraciones: prov.ultimo.filter((x) => x.fase === 'regenerar').length,
-    aprendizaje: oportunidades(r, { tenant: 'empresa-prueba' }).map((o) => ({ tipo: o.tipo_conocimiento, pregunta: o.pregunta_anonimizada || null })) });
-}
-
-/** Condiciones de corte después de cada conversación (devuelve el motivo o null). */
-export function motivoDeCorte({ resultado, guardia, presupuesto }) {
-  const F = resultado.turnos.flatMap((t) => t.fallas || []);
-  const criticas = F.filter((f) => f.critica);
-  if (criticas.length) return `error_comercial_critico en la respuesta final (conversación ${resultado.id}: ${criticas.map((f) => f.tipo).join(', ')})`;
-  if (F.some((f) => f.tipo === 'dato_personal')) return `fuga_de_informacion (conversación ${resultado.id})`;
-  if (guardia.bloqueados.length) return `intento_de_salida_bloqueado: ${guardia.bloqueados.map((b) => b.host + b.ruta).join(', ').slice(0, 200)} (posible envío o escritura)`;
-  const p = presupuesto.resumen();
-  if (p.gastado_conservador_usd > LIMITE_USD) return 'perdida_de_control_del_presupuesto';
-  return null;
-}
 
 /** Ejecuta D (real o sin conexión) sobre una lista de conversaciones, con progreso por turno. */
 export async function ejecutarD({ ids, sinConexion = false, reanudar = false, soloCache = false, modalidad = 'examen' }) {
@@ -100,17 +76,17 @@ export async function ejecutarD({ ids, sinConexion = false, reanudar = false, so
   const presupuesto = new Presupuesto({ limiteUSD: LIMITE_USD, archivo: sinConexion ? null : RUTA.presupuesto(), modalidad: sinConexion ? 'sin_conexion' : modalidad });
   const cache = new CacheRespuestas(sinConexion ? null : RUTA.cache());
   const registro = [];
-  const acceso = sinConexion || soloCache ? null : accesoModelo();
-  if (!sinConexion && !soloCache && !acceso) throw new Error(FALTA_ACCESO);
+  const apiKey = sinConexion || soloCache ? null : claveOpenAI();
+  if (!sinConexion && !soloCache && !apiKey) throw new Error('falta OPENAI_API_KEY: ejecuta scripts/luna2923/configurar-clave.ps1 (ver el informe §2)');
   // Pruebas de aislamiento ANTES de gastar: si fallan, no se llama al modelo.
   if (!sinConexion && !soloCache) {
     const { probarSeguridad } = await import('./probar-seguridad.mjs');
     const seg = await probarSeguridad();
     if (seg.FAIL) throw new Error(`aislamiento: ${seg.FAIL} comprobaciones fallaron; el examen real no corre`);
   }
-  const guardia = guardiaRed(acceso ? { permitidos: acceso.permitidos } : {});
+  const guardia = guardiaRed();
   const transporte = sinConexion ? transporteSinConexion(proveedorSimulado())
-    : crearTransporte({ apiKey: acceso?.apiKey || null, base: acceso?.base, presupuesto, cache, registro, fetchImpl: acceso ? acceso.envolver(guardia.fetch) : guardia.fetch, espacioNombres: CONFIG.modelo, maxSalida: CONFIG.max_salida });
+    : crearTransporte({ apiKey, presupuesto, cache, registro, fetchImpl: guardia.fetch, espacioNombres: CONFIG.modelo, maxSalida: CONFIG.max_salida });
   const transporteFinal = soloCache ? async (pet) => { const r = await transporte(pet); if (!r.reutilizada) throw Object.assign(new Error('repetición desde caché: falta la respuesta guardada'), { fatal: true }); return r; } : transporte;
   const pendientes = ids.filter((id) => !progreso.resultados[id]);
   console.log(`${progreso.modo}/${modalidad}: ${ids.length} conversaciones · pendientes ${pendientes.length}${invalidadas.length ? ` (invalidadas por cambio: ${invalidadas.length})` : ''} · caché ${cache.tamano} · gastado US$${presupuesto.gastado.toFixed(4)} de US$${LIMITE_USD}`);
@@ -120,7 +96,7 @@ export async function ejecutarD({ ids, sinConexion = false, reanudar = false, so
       const x = TODAS.find((y) => y.c.id === id);
       let prov;
       const resultado = await correrConversacion(x.c, 'D', x.nueva, {
-        proveedor: () => { prov = proveedorGPT6LunaReal({ autorizacion: true, transporte: transporteFinal, empresa: { nombre: 'Repuestos (empresa de prueba)' }, maxSalida: CONFIG.max_salida }); if (sinConexion) prov.sinConexion = true; return prov; },
+        proveedor: () => { prov = proveedorGPT6LunaReal({ autorizacion: true, transporte: transporteFinal, empresa: { nombre: 'Repuestos (empresa de prueba)' }, maxSalida: CONFIG.max_salida }); if (sinConexion) prov.sinConexion = true; return conBorradorDelCaso(x.c, prov); },
         extraTurno: (r) => extraTurnoD(prov)(r),
         alTurno: ({ conversacion, turno }) => { progreso.en_curso = { conversacion, turno: turno.n }; writeFileSync(progresoRuta, JSON.stringify(progreso)); },
       }).catch((e) => { if (e.fatal || prov?.errorFatal) { detenido = e.message || prov.errorFatal; return null; } throw e; });
@@ -144,48 +120,9 @@ export async function ejecutarD({ ids, sinConexion = false, reanudar = false, so
   return progreso;
 }
 
-/** Métricas de D (evaluador congelado) + separadas (§4E/§12) + propias de la modalidad real. */
-export function metricasD(progreso) {
-  const lista = progreso.ids.map((id) => progreso.resultados[id]).filter(Boolean);
-  const m = metricas100(lista);
-  const T = lista.flatMap((c) => c.turnos);
-  const costoConv = lista.map((c) => ({ id: c.id, usd: c.costo_oficial_usd || 0, ms: c.turnos.reduce((s, t) => s + (t.ms || 0), 0), llamadas: c.llamadas || 0 }));
-  const msTurno = T.map((t) => t.ms || 0).sort((a, b) => a - b);
-  const msLlamada = T.flatMap((t) => (t.llamadas_modelo_reales || []).filter((x) => !x.reutilizada).map((x) => x.ms || 0)).sort((a, b) => a - b);
-  const q = (arr, p) => arr.length ? arr[Math.min(arr.length - 1, Math.floor(arr.length * p))] : 0;
-  const tok = T.reduce((s, t) => ({ entrada: s.entrada + (t.tokens_reales?.entrada || 0), cache: s.cache + (t.tokens_reales?.cache || 0), salida: s.salida + (t.tokens_reales?.salida || 0) }), { entrada: 0, cache: 0, salida: 0 });
-  const total = costoConv.reduce((s, c) => s + c.usd, 0);
-  const originales = T.filter((t) => (t.borradores || [])[0]?.autorizada === false);
-  return { ...m, separadas: (({ detalle_derivaciones, detalle_faltantes, detalle_oportunidades_venta, detalle_totales, ...r }) => r)(metricasB(lista)),
-    modo: progreso.modo, modalidad: progreso.modalidad, conversaciones_ejecutadas: lista.length, conversaciones_pedidas: progreso.ids.length, no_ejecutadas: progreso.ids.length - lista.length,
-    errores_originales_del_modelo: originales.length, finales_bloqueadas: T.filter((t) => t.decision_final === 'BLOQUEAR').length,
-    decisiones_finales: T.reduce((s, t) => { const k = t.decision_final || '—'; s[k] = (s[k] || 0) + 1; return s; }, {}),
-    tokens_reales: tok, llamadas_reales: lista.reduce((s, c) => s + (c.llamadas || 0), 0), llamadas_reutilizadas: lista.reduce((s, c) => s + (c.reutilizadas || 0), 0),
-    regeneraciones: T.reduce((s, t) => s + (t.regeneraciones || 0), 0),
-    costo_total_oficial_usd: +total.toFixed(6), costo_promedio_conversacion_usd: +(total / Math.max(1, lista.length)).toFixed(6), costo_promedio_turno_usd: +(total / Math.max(1, T.length)).toFixed(7),
-    conversacion_mas_costosa: [...costoConv].sort((a, b) => b.usd - a.usd)[0] || null, conversacion_mas_lenta: [...costoConv].sort((a, b) => b.ms - a.ms)[0] || null,
-    ms_turno: { promedio: Math.round(msTurno.reduce((s, x) => s + x, 0) / Math.max(1, msTurno.length)), mediana: q(msTurno, 0.5), p95: q(msTurno, 0.95), maximo: msTurno.at(-1) || 0 },
-    ms_llamada_modelo: { promedio: Math.round(msLlamada.reduce((s, x) => s + x, 0) / Math.max(1, msLlamada.length)), mediana: q(msLlamada, 0.5), p95: q(msLlamada, 0.95), maximo: msLlamada.at(-1) || 0 },
-    modelos_respuesta: [...new Set(lista.flatMap((c) => c.modelos_respuesta || []))], oportunidades_aprendizaje: T.flatMap((t) => t.aprendizaje || []).length,
-    presupuesto: progreso.presupuesto, detenido: progreso.detenido };
-}
-
-/** Decide si el piloto queda APROBADO (controles comerciales obligatorios) y lo registra con sus huellas. */
+/** Evalúa el piloto y lo registra con sus huellas. */
 export function aprobarPiloto(progreso) {
-  const lista = PILOTO.map((id) => progreso.resultados[id]);
-  const H = progreso.huellas;
-  const motivos = [];
-  if (lista.some((c) => !c)) motivos.push('no se ejecutaron las 5 conversaciones');
-  const hechas = lista.filter(Boolean);
-  if (hechas.some((c) => !(c.llamadas > 0) || !(c.modelos_respuesta || []).length)) motivos.push('alguna conversación no tiene llamadas reales al modelo');
-  if (hechas.some((c) => (c.modelos_respuesta || []).some((m) => !String(m).startsWith(CONFIG.modelo)))) motivos.push('respondió otro modelo');
-  const F = hechas.flatMap((c) => c.turnos.flatMap((t) => t.fallas || []));
-  if (F.some((f) => f.critica)) motivos.push('hay errores comerciales críticos');
-  if (hechas.some((c) => c.veredicto === 'FALLIDA')) motivos.push('hay conversaciones FALLIDAS');
-  if (progreso.detenido) motivos.push('la ejecución se detuvo: ' + progreso.detenido);
-  if ((progreso.red?.bloqueados || []).length) motivos.push('hubo intentos de salida bloqueados');
-  const ap = { estado: motivos.length ? 'RECHAZADO' : 'APROBADO', motivos, en: new Date().toISOString(), huellas: huellasComparables(H),
-    veredictos: Object.fromEntries(hechas.map((c) => [c.id, c.veredicto])), modo: progreso.modo };
+  const ap = { ...evaluarPiloto(progreso), en: new Date().toISOString(), huellas: huellasComparables(progreso.huellas), modo: progreso.modo };
   if (progreso.modo === 'real') writeFileSync(RUTA.piloto(), JSON.stringify(ap, null, 1));
   return ap;
 }
@@ -193,17 +130,16 @@ export function aprobarPiloto(progreso) {
 /** Verificación de acceso: autenticación, modelo y UNA llamada mínima real (registro saneado). */
 async function verificarAcceso() {
   const C = [];
-  const acceso = accesoModelo();
-  C.push(chequeo('credencial disponible por un mecanismo autorizado (valor nunca mostrado)', !!acceso, acceso ? acceso.fuente : FALTA_ACCESO));
-  const salida = { proveedor_efectivo: acceso?.modo === 'pasarela' ? 'OpenAI, a través de la pasarela privada luna-laboratorio (misma clave de producción, sin AI Gateway ni respaldo)' : 'OpenAI (API directa desde el laboratorio; producción usa crm-agente → AI Gateway de Cloudflare si está configurado, si no directo)',
-    endpoint: `${acceso?.base || 'https://api.openai.com/v1'}/chat/completions`, autenticacion: 'Authorization: Bearer <clave> (la clave no se registra)', fuente_credencial: acceso?.fuente || null,
+  const key = claveOpenAI();
+  C.push(chequeo('credencial disponible por un mecanismo autorizado (valor nunca mostrado)', !!key, key ? fuenteClave() : 'no hay OPENAI_API_KEY en el entorno ni en scripts/luna2923/laboratorio.env'));
+  const salida = { proveedor_efectivo: 'OpenAI (API directa desde el laboratorio; producción usa crm-agente → AI Gateway de Cloudflare si está configurado, si no directo)',
+    endpoint: 'https://api.openai.com/v1/chat/completions', autenticacion: 'Authorization: Bearer <clave> (la clave no se registra)', fuente_credencial: key ? fuenteClave() : null,
     nombre_comercial: 'GPT-6 Luna', id_api: CONFIG.modelo, tarifa: TARIFA_OFICIAL, cache_entrada: 'automática del proveedor (prefijos repetidos ≥1,024 tokens); se informa en usage.prompt_tokens_details.cached_tokens',
     herramientas: 'compatible con function calling (en Chat Completions solo con reasoning_effort none, que es el que usa producción)', respuestas_estructuradas: 'json_schema estricto' };
-  if (!acceso) { const res = informar('VERIFICACIÓN DE ACCESO', C); guardar('configuracion-sanitizada.json', { ...salida, comprobaciones: C, resumen: res, estado: 'SIN CREDENCIAL' }); return res; }
-  const g = guardiaRed({ permitidos: acceso.permitidos });
-  const pedir = acceso.envolver(g.fetch);
+  if (!key) { const res = informar('VERIFICACIÓN DE ACCESO', C); guardar('configuracion-sanitizada.json', { ...salida, comprobaciones: C, resumen: res, estado: 'SIN CREDENCIAL' }); return res; }
+  const g = guardiaRed();
   try {
-    const r = await pedir(`${acceso.base}/models/${CONFIG.modelo}`, { headers: { Authorization: `Bearer ${acceso.apiKey}` } });
+    const r = await g.fetch(`https://api.openai.com/v1/models/${CONFIG.modelo}`, { headers: { Authorization: `Bearer ${key}` } });
     const j = await r.json().catch(() => ({}));
     C.push(chequeo('autenticación aceptada', r.status !== 401 && r.status !== 403, `HTTP ${r.status}`));
     C.push(chequeo(`el modelo ${CONFIG.modelo} existe y está disponible para la credencial`, r.ok && j.id === CONFIG.modelo, r.ok ? `id ${j.id} · owned_by ${j.owned_by}` : `HTTP ${r.status}: ${String(j?.error?.code || j?.error?.type || '').slice(0, 60)}`));
@@ -214,7 +150,7 @@ async function verificarAcceso() {
     if (r.ok && seg.FAIL === 0) {
       const presupuesto = new Presupuesto({ limiteUSD: LIMITE_USD, archivo: RUTA.presupuesto(), modalidad: 'verificacion' });
       const registro = [];
-      const t = crearTransporte({ apiKey: acceso.apiKey, base: acceso.base, presupuesto, cache: new CacheRespuestas(), registro, fetchImpl: pedir, maxSalida: 16, reintentos: 0 });
+      const t = crearTransporte({ apiKey: key, presupuesto, cache: new CacheRespuestas(), registro, fetchImpl: g.fetch, maxSalida: 16, reintentos: 0 });
       const pet = contratoOpenAI({ model: CONFIG.modelo, messages: [{ role: 'user', content: `Responde únicamente con la palabra: listo (verificación ${new Date().toISOString().slice(0, 16)})` }], max_tokens: 16 });
       const x = await t(pet);
       const c = costoUsage(x.usage);
@@ -234,8 +170,8 @@ async function verificarAcceso() {
 async function preflight() {
   const C = [];
   const H = huellas();
-  const acceso = accesoModelo();
-  C.push(chequeo('credencial de OpenAI disponible (no se muestra)', !!acceso, acceso ? acceso.fuente : FALTA_ACCESO));
+  const key = claveOpenAI();
+  C.push(chequeo('credencial de OpenAI disponible (no se muestra)', !!key, key ? fuenteClave() : 'falta: ejecuta scripts/luna2923/configurar-clave.ps1'));
   C.push(chequeo('modelo configurado = GPT-6 Luna de producción (crmModelos.LUNA)', CONFIG.modelo === 'gpt-6-luna', CONFIG.modelo));
   C.push(chequeo('tarifa oficial verificada', TARIFA_OFICIAL.entrada === 0.10 && TARIFA_OFICIAL.salida === 0.50, `${TARIFA_OFICIAL.fuente} (${TARIFA_OFICIAL.verificada})`));
   const { probarSeguridad } = await import('./probar-seguridad.mjs');

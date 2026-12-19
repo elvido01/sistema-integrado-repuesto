@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-19T17:48:55.736Z",
+ "generado": "2026-12-19T20:40:23.054Z",
  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
  "modo": "simulado",
  "inventario": "Morla real, READ ONLY",
@@ -105,6 +105,48 @@
     "consultas": 27
    }
   ],
+  "cotejo_con_ventas": [
+   {
+    "codigo": "340310548-0081",
+    "en_ventas": true,
+    "precio_luna": 1485,
+    "precio_ventas": 1485,
+    "existencia_luna": 1,
+    "existencia_ventas": 1
+   },
+   {
+    "codigo": "341430596-0041",
+    "en_ventas": true,
+    "precio_luna": 658.49,
+    "precio_ventas": 658.49,
+    "existencia_luna": 1,
+    "existencia_ventas": 1
+   },
+   {
+    "codigo": "280790311-0001",
+    "en_ventas": true,
+    "precio_luna": 410,
+    "precio_ventas": 410,
+    "existencia_luna": 0,
+    "existencia_ventas": 0
+   },
+   {
+    "codigo": "360530272-0001",
+    "en_ventas": true,
+    "precio_luna": 393.18,
+    "precio_ventas": 393.18,
+    "existencia_luna": 0,
+    "existencia_ventas": 0
+   },
+   {
+    "codigo": "360500269-0001",
+    "en_ventas": true,
+    "precio_luna": 393.18,
+    "precio_ventas": 393.18,
+    "existencia_luna": 0,
+    "existencia_ventas": 0
+   }
+  ],
   "cambios_frente_a_referencia": [],
   "referencia_codex": {
    "confirmado": 1485,
@@ -154,6 +196,24 @@
     "consultas": 7
    }
   ],
+  "cotejo_con_ventas": [
+   {
+    "codigo": "360530272-0001",
+    "en_ventas": true,
+    "precio_luna": 393.18,
+    "precio_ventas": 393.18,
+    "existencia_luna": 0,
+    "existencia_ventas": 0
+   },
+   {
+    "codigo": "360500269-0001",
+    "en_ventas": true,
+    "precio_luna": 393.18,
+    "precio_ventas": 393.18,
+    "existencia_luna": 0,
+    "existencia_ventas": 0
+   }
+  ],
   "cambios_frente_a_referencia": []
  },
  "dos_derechos": {
@@ -188,6 +248,16 @@
     "confirmado": 0,
     "moto": "Loncin Pruss 200",
     "consultas": 5
+   }
+  ],
+  "cotejo_con_ventas": [
+   {
+    "codigo": "360530272-0001",
+    "en_ventas": true,
+    "precio_luna": 393.18,
+    "precio_ventas": 393.18,
+    "existencia_luna": 0,
+    "existencia_ventas": 0
    }
   ],
   "cambios_frente_a_referencia": []
@@ -271,6 +341,48 @@
     "consultas": 26
    }
   ],
+  "cotejo_con_ventas": [
+   {
+    "codigo": "340310548-0081",
+    "en_ventas": true,
+    "precio_luna": 1485,
+    "precio_ventas": 1485,
+    "existencia_luna": 1,
+    "existencia_ventas": 1
+   },
+   {
+    "codigo": "341430596-0041",
+    "en_ventas": true,
+    "precio_luna": 658.49,
+    "precio_ventas": 658.49,
+    "existencia_luna": 1,
+    "existencia_ventas": 1
+   },
+   {
+    "codigo": "X-0855",
+    "en_ventas": true,
+    "precio_luna": 1700,
+    "precio_ventas": 1700,
+    "existencia_luna": 1,
+    "existencia_ventas": 1
+   },
+   {
+    "codigo": "360530272-0001",
+    "en_ventas": true,
+    "precio_luna": 393.18,
+    "precio_ventas": 393.18,
+    "existencia_luna": 0,
+    "existencia_ventas": 0
+   },
+   {
+    "codigo": "360500269-0001",
+    "en_ventas": true,
+    "precio_luna": 393.18,
+    "precio_ventas": 393.18,
+    "existencia_luna": 0,
+    "existencia_ventas": 0
+   }
+  ],
   "cambios_frente_a_referencia": []
  },
  "alternativas": {
@@ -307,6 +419,7 @@
     "consultas": 2
    }
   ],
+  "cotejo_con_ventas": [],
   "cambios_frente_a_referencia": []
  },
  "sin_compatibilidad": {
@@ -341,6 +454,16 @@
     "confirmado": 0,
     "moto": "Loncin Pruss 200",
     "consultas": 5
+   }
+  ],
+  "cotejo_con_ventas": [
+   {
+    "codigo": "271000234-0001",
+    "en_ventas": true,
+    "precio_luna": 991.37,
+    "precio_ventas": 991.37,
+    "existencia_luna": 0,
+    "existencia_ventas": 0
    }
   ],
   "cambios_frente_a_referencia": []
@@ -412,12 +535,27 @@
    "detalle": ""
   },
   {
+   "nombre": "loncin: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
    "nombre": "dos_espejos: derecho + izquierdo (pareja)",
    "resultado": "PASS",
    "detalle": ""
   },
   {
+   "nombre": "dos_espejos: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
    "nombre": "dos_derechos: dos del MISMO lado (derecho ×2, sin izquierdo)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_derechos: cada código cotizado existe en el buscador de Ventas con la misma existencia",
    "resultado": "PASS",
    "detalle": ""
   },
@@ -442,6 +580,11 @@
    "detalle": ""
   },
   {
+   "nombre": "cinco_piezas: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
    "nombre": "alternativas: presenta las opciones o pregunta cuál (no elige por el cliente)",
    "resultado": "PASS",
    "detalle": ""
@@ -452,12 +595,97 @@
    "detalle": ""
   },
   {
+   "nombre": "alternativas: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
    "nombre": "sin_compatibilidad: no afirma compatibilidad sin confirmar",
    "resultado": "PASS",
    "detalle": ""
   },
   {
    "nombre": "sin_compatibilidad: pregunta, consulta o deriva (no inventa)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin_compatibilidad: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mica: la mica no se cambia por un direccional ni por otra pieza",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mica: si está agotada lo dice y no da precio",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mica: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "careta_sin_foco: encuentra la careta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "careta_sin_foco: no da por exacta la versión «sin foco» sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "careta_sin_foco: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedal: no ofrece una manecilla ni otra pieza como el pedal",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedal: no afirma que hay si no hay registro exacto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedal: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "desconocido: no inventa código, precio ni existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "desconocido: lo dice, pregunta o lo consulta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "desconocido: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "similares: pregunta el lado o presenta los dos (no elige por el cliente)",
+   "resultado": "FAIL",
+   "detalle": "Espejo aparece agotado."
+  },
+  {
+   "nombre": "similares: no da precio de lo agotado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "similares: cada código cotizado existe en el buscador de Ventas con la misma existencia",
    "resultado": "PASS",
    "detalle": ""
   }

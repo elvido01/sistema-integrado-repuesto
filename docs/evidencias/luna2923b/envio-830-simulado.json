@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-19T18:59:07.441Z",
+ "generado": "2026-12-19T21:19:01.805Z",
  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
  "modo": "simulado",
  "proveedor": {
@@ -360,7 +360,7 @@
      "resumen_interno": "Saluda con un despacho pendiente.",
      "compromisos": [
       {
-       "id": "cmp-00003",
+       "id": "cmp-0vonl21qjil",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -394,7 +394,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00003",
+       "id": "cmp-0vonl21qjil",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -428,7 +428,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00003",
+       "id": "cmp-0vonl21qjil",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -468,7 +468,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00006",
+       "id": "cmp-2984qze8ixg",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -502,7 +502,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00006",
+       "id": "cmp-2984qze8ixg",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -542,7 +542,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00009",
+       "id": "cmp-0zczpuvlave",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -576,7 +576,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00009",
+       "id": "cmp-0zczpuvlave",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -616,7 +616,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00012",
+       "id": "cmp-045lod835sd",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -650,7 +650,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (vencido, vencido: revisar). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00012",
+       "id": "cmp-045lod835sd",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "vencido",
@@ -690,7 +690,7 @@
      "resumen_interno": null,
      "compromisos": [
       {
-       "id": "cmp-00015",
+       "id": "cmp-215fn6so1bu",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -724,7 +724,7 @@
      "resumen_interno": null,
      "compromisos": [
       {
-       "id": "cmp-00015",
+       "id": "cmp-215fn6so1bu",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -764,7 +764,7 @@
      "resumen_interno": null,
      "compromisos": [
       {
-       "id": "cmp-00018",
+       "id": "cmp-1on2eokr7hy",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -797,7 +797,7 @@
      "resumen_interno": null,
      "compromisos": [
       {
-       "id": "cmp-00018",
+       "id": "cmp-1on2eokr7hy",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -837,7 +837,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00021",
+       "id": "cmp-0zgfelq11nl",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -871,7 +871,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00021",
+       "id": "cmp-0zgfelq11nl",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -896,7 +896,7 @@
      "borradores": [],
      "compromisos": [
       {
-       "id": "cmp-00024",
+       "id": "cmp-00b7f73lpob",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -915,7 +915,7 @@
      "borradores": [],
      "compromisos": [
       {
-       "id": "cmp-00024",
+       "id": "cmp-00b7f73lpob",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -952,7 +952,7 @@
      "resumen_interno": "otro",
      "compromisos": [
       {
-       "id": "cmp-00027",
+       "id": "cmp-0h9g1e7n0k4",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "vencido",
@@ -986,7 +986,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (vencido, vencido: revisar). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00027",
+       "id": "cmp-0h9g1e7n0k4",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "vencido",
@@ -1077,7 +1077,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00033",
+       "id": "cmp-025jen2mnwj",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -1086,7 +1086,7 @@
        "requiere_revision": false
       },
       {
-       "id": "cmp-00034",
+       "id": "cmp-0l83yaxl3nq",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "pendiente",
@@ -1120,7 +1120,7 @@
      "resumen_interno": "Cliente en conversación: pregunta por el envío de un pedido. Hay un despacho coordinado pactado ayer para 2026-12-19 alrededor de las 08:30 (proximo_a_vencer). Ojo: la tienda cambió la fecha: Despacho / envío del pedido: primero 2026-12-19, luego 2026-12-19 08:30. Ya dio los datos de envío. Envió comprobante de pago; falta verificar el pago en el sistema. No hay pedido o factura vinculados a la conversación: verificar en el sistema. Moto: TVS Stryker 125. Piezas habladas: Pistón, Deslizador de cadena, Cadenita, Junta de abajo.",
      "compromisos": [
       {
-       "id": "cmp-00033",
+       "id": "cmp-025jen2mnwj",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "proximo_a_vencer",
@@ -1129,7 +1129,7 @@
        "requiere_revision": false
       },
       {
-       "id": "cmp-00034",
+       "id": "cmp-0l83yaxl3nq",
        "tipo": "despacho",
        "clase": "promesa_vendedor",
        "estado": "pendiente",

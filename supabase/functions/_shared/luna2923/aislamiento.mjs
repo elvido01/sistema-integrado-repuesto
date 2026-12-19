@@ -15,13 +15,6 @@ export const PERMITIDOS_POR_DEFECTO = [
   { host: 'api.supabase.com', metodo: 'POST', ruta: /^\/v1\/projects\/[a-z0-9]+\/database\/query$/ },
 ];
 
-/** Con la pasarela del laboratorio: OpenAI directo queda BLOQUEADO y solo se abre esa función (2 rutas). */
-export const permitidosPasarela = (host) => [
-  { host, metodo: 'POST', ruta: /^\/functions\/v1\/luna-laboratorio\/chat\/completions$/ },
-  { host, metodo: 'GET', ruta: /^\/functions\/v1\/luna-laboratorio\/models\/gpt-6-luna$/ },
-  ...PERMITIDOS_POR_DEFECTO.filter((p) => p.host !== 'api.openai.com'),
-];
-
 export function guardiaRed({ permitidos = PERMITIDOS_POR_DEFECTO, fetchOriginal = globalThis.fetch, instalar = true } = {}) {
   const bloqueados = [], permitidas = [];
   const previo = globalThis.fetch; // se restaura ESTE (no el fetch envuelto)

@@ -45,6 +45,8 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
   const comprobante = memoria?.hecho('comprobante_recibido');
   const pagoDeclarado = memoria?.hecho('pago_declarado_por_tienda');
   const datosEnvio = memoria?.hecho('datos_envio_entregados');
+  const datosParciales = datosEnvio ? null : memoria?.hecho('datos_envio_parciales');
+  const datosCorregidos = memoria?.hecho('datos_envio_corregidos');
   const precios = (memoria?.hechos || []).filter((h) => h.tipo === 'precio_informado').slice(-3).map((h) => ({ monto: h.valor, quien: h.quien, mensaje_id: h.mensaje_id, fuente: 'chat (no verificado)' }));
 
   const em = estadoMotor || {};
@@ -84,7 +86,8 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
     pago: { comprobante_recibido: !!comprobante, verificado: false, declarado_por_tienda: !!pagoDeclarado, fuente: comprobante ? 'mensaje ' + comprobante.mensaje_id : null,
       nota: 'verificado solo con registro contable (herramienta verificar_estado_pago)' },
     envio: { coordinado: !!despacho, fecha_prevista: despacho?.fecha_prevista || null, hora_aproximada: despacho?.hora_prevista || null, certeza: despacho?.certeza || null,
-      despachado_confirmado: false, declarado_cumplido: !!cerradoDespacho, datos_entregados: !!datosEnvio, evidencia: despacho ? 'mensaje ' + despacho.fuente_mensaje_id : null },
+      despachado_confirmado: false, declarado_cumplido: !!cerradoDespacho, datos_entregados: !!datosEnvio,
+      ...(datosParciales ? { datos_recibidos: datosParciales.valor, datos_que_faltan: datosParciales.faltan } : {}), ...(datosCorregidos ? { datos_corregidos: datosCorregidos.valor } : {}), evidencia: despacho ? 'mensaje ' + despacho.fuente_mensaje_id : null },
     compromisos, precios_informados: precios,
     negociacion: precios.some((p) => p.quien === 'vendedor'),
     contradicciones, faltantes,

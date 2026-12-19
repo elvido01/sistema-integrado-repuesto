@@ -1,0 +1,99 @@
+{
+ "generado": "2026-12-19T21:16:50.570Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "titulo": "FUNCIÓN: CADENA COMPLETA",
+ "PASS": 16,
+ "FAIL": 0,
+ "comprobaciones": [
+  {
+   "nombre": "cadena creada por el administrador",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "los seis exámenes terminan solos, en orden",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "100 conversaciones terminadas y ninguna perdida",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "417 turnos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cada llamada al proveedor quedó registrada una vez",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el presupuesto es la suma exacta del libro",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el piloto no se vuelve a pagar dentro de las 100",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "memoria: cada paso en una invocación distinta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "memoria: todos los criterios con el estado venido de la base",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "envío de las 8:30: todos los criterios",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "ninguna salida fuera de OpenAI y la base",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el despachador se apagó solo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "ninguna expectativa ni identificador del examen viaja al modelo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el modelo es siempre gpt-6-luna y ninguna petición trae herramientas abiertas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "ninguna tabla comercial cambió",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la exportación genera la evidencia marcada como SIMULADA y sin datos privados",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ],
+ "veredictos_simulados": {
+  "APROBADA": 98,
+  "PARCIAL": 2
+ },
+ "invocaciones": 87,
+ "llamadas_simuladas": 877,
+ "rpc": 2864,
+ "ms": 26486,
+ "bytes_en_base": 1802240,
+ "gasto_simulado_usd": 0.28290212
+}

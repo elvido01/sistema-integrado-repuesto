@@ -1,7 +1,14 @@
-// Luna 2.9.2.3-B — pasarela privada y temporal del laboratorio (ver pasarela.mjs).
-// Se despliega CON verificación de JWT. No la llama ninguna pantalla, webhook ni cron de MotoFlow.
+// Luna 2.9.2.3-C — LABORATORIO PRIVADO (simulación, sin contacto con clientes).
+// La lógica está en fuente/laboratorio.mjs; lo que se despliega es paquete.mjs, generado por
+// scripts/luna2923c/empaquetar.mjs (incluye motor, casos y evaluador congelados, con su huella).
+// Se despliega con --no-verify-jwt: la base la llama con un boleto de un solo uso y el administrador
+// con su sesión; ambos se validan adentro. Cualquier otra llamada recibe 401.
+// Secretos que lee: OPENAI_API_KEY (para llamar al modelo) y los que Supabase pone solos. No imprime ninguno.
 // @ts-nocheck
-import { crearPasarela } from './pasarela.mjs';
-import { PERMISO } from './permiso.mjs';
+import { crearLaboratorio, HUELLA } from './paquete.mjs';
 
-Deno.serve(crearPasarela({ permiso: PERMISO, leerClave: () => Deno.env.get('OPENAI_API_KEY') }));
+Deno.serve(crearLaboratorio({
+  urlBase: Deno.env.get('SUPABASE_URL'), llaveServicio: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), llaveAnon: Deno.env.get('SUPABASE_ANON_KEY'),
+  leerClave: () => Deno.env.get('OPENAI_API_KEY') || '', huella: HUELLA,
+  enSegundoPlano: (p: Promise<unknown>) => EdgeRuntime.waitUntil(p),
+}));

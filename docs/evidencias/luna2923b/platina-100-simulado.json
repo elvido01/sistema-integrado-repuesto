@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-19T17:48:55.747Z",
+ "generado": "2026-12-19T20:40:23.066Z",
  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
  "modo": "simulado",
  "inventario": "Morla real, READ ONLY",
@@ -46,6 +46,16 @@
     "consultas": 6
    }
   ],
+  "cotejo_con_ventas": [
+   {
+    "codigo": "Y-6221",
+    "en_ventas": true,
+    "precio_luna": 549.99,
+    "precio_ventas": 549.99,
+    "existencia_luna": 2,
+    "existencia_ventas": 2
+   }
+  ],
   "cambios_frente_a_referencia": []
  },
  "comprobaciones": [
@@ -61,6 +71,11 @@
   },
   {
    "nombre": "platina: precio exacto con centavos en el texto (si lo da)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "platina: cada código cotizado existe en el buscador de Ventas con la misma existencia",
    "resultado": "PASS",
    "detalle": ""
   }

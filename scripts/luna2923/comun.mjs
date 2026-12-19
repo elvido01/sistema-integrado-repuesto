@@ -8,7 +8,6 @@ import { createHash } from 'node:crypto';
 import { LUNA } from '../../supabase/functions/_shared/crmModelos.mjs';
 import { VERSION_PROMPT_2923 } from '../../supabase/functions/_shared/luna2923/prompt.mjs';
 import { TARIFA_OFICIAL } from '../../supabase/functions/_shared/luna2923/transporte.mjs';
-import { PERMITIDOS_POR_DEFECTO, permitidosPasarela } from '../../supabase/functions/_shared/luna2923/aislamiento.mjs';
 import { PRESUPUESTO } from '../../supabase/functions/_shared/luna2922/orquestador.mjs';
 
 export const RAIZ = resolve(import.meta.dirname, '../..');
@@ -55,39 +54,6 @@ export function claveOpenAI() {
   for (const [, f] of FUENTES_CLAVE) { const k = leerDe(f); if (k) return k; }
   return null;
 }
-
-export const ARCHIVO_PASARELA = join(RAIZ, 'scripts/luna2923/pasarela.env');
-const PROYECTO = 'zdvxowpuklbypweyqqki.supabase.co';
-const valorDe = (f, k) => (existsSync(f) ? (readFileSync(f, 'utf8').match(new RegExp('^\\s*' + k + '\\s*=\\s*"?([^"\\r\\n]+?)"?\\s*$', 'm')) || [])[1] || null : null);
-
-/** fetch hacia la pasarela: agrega la llave temporal y trata como «posible cobro» todo final incierto. */
-export function fetchPasarela(fetchImpl, llave) {
-  const incierto = (m) => Object.assign(new Error(m), { name: 'AbortError' }); // el transporte lo carga por el máximo
-  return async (url, init = {}) => {
-    let r;
-    try { r = await fetchImpl(url, { ...init, headers: { ...(init.headers || {}), 'x-luna-lab-llave': llave } }); }
-    catch (e) { if (/^aislamiento:/.test(e.message)) throw e; throw incierto('red: ' + e.name); }
-    const marca = r.headers.get('x-luna-lab');
-    if (marca === 'incierto' || (!marca && r.status >= 500)) throw incierto(`pasarela HTTP ${r.status}`);
-    return r;
-  };
-}
-
-/**
- * Cómo se llega al modelo: clave local (directo a OpenAI) o la pasarela privada de Supabase (la clave
- * de producción no sale de allá). null si no hay ninguna. Los valores nunca se imprimen.
- */
-export function accesoModelo() {
-  const local = claveOpenAI();
-  if (local) return { modo: 'directo', fuente: fuenteClave(), apiKey: local, base: 'https://api.openai.com/v1', permitidos: PERMITIDOS_POR_DEFECTO, envolver: (f) => f };
-  const llave = valorDe(ARCHIVO_PASARELA, 'LUNA_LAB_LLAVE'), vence = Date.parse(valorDe(ARCHIVO_PASARELA, 'LUNA_LAB_VENCE') || '');
-  const env = join(RAIZ, '.env.production');
-  const anon = (valorDe(env, 'VITE_SUPABASE_URL') || '').includes(PROYECTO) ? valorDe(env, 'VITE_SUPABASE_ANON_KEY') : null; // llave pública de la web
-  if (!llave || !anon || !(vence > Date.now())) return null;
-  return { modo: 'pasarela', fuente: 'pasarela privada luna-laboratorio (clave en Supabase, nunca visible aquí)', apiKey: anon, base: `https://${PROYECTO}/functions/v1/luna-laboratorio`,
-    permitidos: permitidosPasarela(PROYECTO), envolver: (f) => fetchPasarela(f, llave) };
-}
-export const FALTA_ACCESO = 'falta el acceso al modelo: clave local (configurar-clave.ps1) o pasarela abierta y desplegada (pasarela.mjs --abrir; ver el informe §2)';
 
 export function guardar(nombre, obj) {
   mkdirSync(EVID, { recursive: true });

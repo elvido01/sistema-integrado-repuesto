@@ -542,16 +542,11 @@
     "sql/zernio_cuentas_youtube.sql": "8d2c48d7f8d232b9",
     "src/components/whatsapp/LunaPilotoCaja.jsx": "5f93b4716407867a",
     "sql/luna_piloto_283_caja1_activar.sql": "5d6e54ef5b9e8408",
-    "src/lib/reciboDevuelta.js": "a3748f5392e18da4"
+    "src/lib/reciboDevuelta.js": "a3748f5392e18da4",
+    "supabase/functions/_shared/luna29/inventarioFicticio.mjs": "4655ea461913f254",
+    "supabase/functions/_shared/luna2923/almacen.mjs": "e2f42ed814201146"
   },
   "historial": [
-    {
-      "fecha": "2026-11-25",
-      "nota": "code-review high: 9 hallazgos (2 importantes) corregidos: servidor fija monto del mes (cuadra exacto), caja en centavos enteros igual que la base, descuento_base sobre mensualidades, estudiantes de la familia, NULLS FIRST, % historico desde datos, mascara, variable sobrante",
-      "archivos": [
-        "src/pages/colegio/CajaColegioPage.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-25",
       "nota": "code-review high: 9 hallazgos (4 importantes) corregidos: aviso app no se borra si falla la red + turno + sin consultar en segundo plano + limpia sin sesion; panel se refresca al volver/cada minuto solo en su pestaña; etiqueta neutra sin dato; bool_or prefiere pendiente; prueba SQL con lista inventada; listas abiertas todas",
@@ -1047,6 +1042,14 @@
         "src/components/common/pdf/reciboPDF.js",
         "src/lib/reciboDevuelta.js",
         "src/pages/ReciboIngresoPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-19",
+      "nota": "code-review high (19/12): inventarioFicticio.mjs y almacen.mjs sin hallazgos (solo laboratorio); 16 hallazgos en el laboratorio 2.9.2.3-C y datosEnvio, todos corregidos y probados",
+      "archivos": [
+        "supabase/functions/_shared/luna29/inventarioFicticio.mjs",
+        "supabase/functions/_shared/luna2923/almacen.mjs"
       ]
     }
   ]

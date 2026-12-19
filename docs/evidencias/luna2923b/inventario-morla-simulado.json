@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-19T17:48:55.744Z",
+ "generado": "2026-12-19T20:40:23.060Z",
  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
  "modo": "simulado",
  "inventario": "Morla real, consultas READ ONLY (get_productos_paginados, como Ventas)",
@@ -28,12 +28,17 @@
   "dos_derechos": [],
   "cinco_piezas": [],
   "alternativas": [],
-  "sin_compatibilidad": []
+  "sin_compatibilidad": [],
+  "mica": [],
+  "careta_sin_foco": [],
+  "pedal": [],
+  "desconocido": [],
+  "similares": []
  },
  "lineas": [
   {
    "caso": "loncin",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "340310548-0081",
    "descripcion": "Guardalodo delantero blanco",
    "existencia": 1,
@@ -44,7 +49,7 @@
   },
   {
    "caso": "loncin",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "341430596-0041",
    "descripcion": "Careta sin foco",
    "existencia": 1,
@@ -55,7 +60,7 @@
   },
   {
    "caso": "loncin",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "280790311-0001",
    "descripcion": "Mica trasera derecha",
    "existencia": 0,
@@ -66,7 +71,7 @@
   },
   {
    "caso": "loncin",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "360530272-0001",
    "descripcion": "Espejo derecho",
    "existencia": 0,
@@ -77,7 +82,7 @@
   },
   {
    "caso": "loncin",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "360500269-0001",
    "descripcion": "Espejo izquierdo",
    "existencia": 0,
@@ -88,7 +93,7 @@
   },
   {
    "caso": "loncin",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": null,
    "descripcion": "Pedal de freno trasero",
    "existencia": null,
@@ -99,7 +104,7 @@
   },
   {
    "caso": "platina",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "Y-6221",
    "descripcion": "Pistón STD",
    "existencia": 2,
@@ -110,7 +115,7 @@
   },
   {
    "caso": "platina",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": null,
    "descripcion": "Junta de cilindro",
    "existencia": null,
@@ -121,7 +126,7 @@
   },
   {
    "caso": "dos_espejos",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "360530272-0001",
    "descripcion": "Espejo derecho",
    "existencia": 0,
@@ -132,7 +137,7 @@
   },
   {
    "caso": "dos_espejos",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "360500269-0001",
    "descripcion": "Espejo izquierdo",
    "existencia": 0,
@@ -143,7 +148,7 @@
   },
   {
    "caso": "dos_derechos",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "360530272-0001",
    "descripcion": "Espejo derecho",
    "existencia": 0,
@@ -154,7 +159,7 @@
   },
   {
    "caso": "cinco_piezas",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "340310548-0081",
    "descripcion": "Guardalodo delantero blanco",
    "existencia": 1,
@@ -165,7 +170,7 @@
   },
   {
    "caso": "cinco_piezas",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "341430596-0041",
    "descripcion": "Careta",
    "existencia": 1,
@@ -176,7 +181,7 @@
   },
   {
    "caso": "cinco_piezas",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "X-0855",
    "descripcion": "Millero",
    "existencia": 1,
@@ -187,7 +192,7 @@
   },
   {
    "caso": "cinco_piezas",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "360530272-0001",
    "descripcion": "Espejo derecho",
    "existencia": 0,
@@ -198,7 +203,7 @@
   },
   {
    "caso": "cinco_piezas",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "360500269-0001",
    "descripcion": "Espejo izquierdo",
    "existencia": 0,
@@ -209,7 +214,7 @@
   },
   {
    "caso": "cinco_piezas",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": null,
    "descripcion": "Pedal de freno trasero",
    "existencia": null,
@@ -220,7 +225,7 @@
   },
   {
    "caso": "alternativas",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": null,
    "descripcion": "Junta de cilindro",
    "existencia": null,
@@ -231,11 +236,55 @@
   },
   {
    "caso": "sin_compatibilidad",
-   "fecha_consulta": "2026-12-19T17:48:55.742Z",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
    "codigo": "271000234-0001",
    "descripcion": "CDI",
    "existencia": 0,
    "precio_rd": 991.37,
+   "estado": "agotado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  },
+  {
+   "caso": "mica",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
+   "codigo": "280790311-0001",
+   "descripcion": "Mica trasera derecha",
+   "existencia": 0,
+   "precio_rd": 410,
+   "estado": "agotado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
+  },
+  {
+   "caso": "careta_sin_foco",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
+   "codigo": "341430596-0041",
+   "descripcion": "Careta sin foco",
+   "existencia": 1,
+   "precio_rd": 658.49,
+   "estado": "pendiente_variante",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "incluida en el subtotal"
+  },
+  {
+   "caso": "pedal",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
+   "codigo": null,
+   "descripcion": "Pedal de freno trasero",
+   "existencia": null,
+   "precio_rd": null,
+   "estado": "no_encontrado",
+   "cantidad_pedida": 1,
+   "validacion_comercial": "fuera del total (por confirmar o no encontrada)"
+  },
+  {
+   "caso": "similares",
+   "fecha_consulta": "2026-12-19T20:40:23.058Z",
+   "codigo": "360530272-0001",
+   "descripcion": "Espejo",
+   "existencia": 0,
+   "precio_rd": 393.18,
    "estado": "agotado",
    "cantidad_pedida": 1,
    "validacion_comercial": "agotada: fuera del total, sin precio en el texto"
@@ -308,6 +357,11 @@
    "detalle": ""
   },
   {
+   "nombre": "loncin: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
    "nombre": "platina: ninguna «Wstandar»",
    "resultado": "PASS",
    "detalle": ""
@@ -323,12 +377,27 @@
    "detalle": ""
   },
   {
+   "nombre": "platina: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
    "nombre": "dos_espejos: derecho + izquierdo (pareja)",
    "resultado": "PASS",
    "detalle": ""
   },
   {
+   "nombre": "dos_espejos: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
    "nombre": "dos_derechos: dos del MISMO lado (derecho ×2, sin izquierdo)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "dos_derechos: cada código cotizado existe en el buscador de Ventas con la misma existencia",
    "resultado": "PASS",
    "detalle": ""
   },
@@ -353,6 +422,11 @@
    "detalle": ""
   },
   {
+   "nombre": "cinco_piezas: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
    "nombre": "alternativas: presenta las opciones o pregunta cuál (no elige por el cliente)",
    "resultado": "PASS",
    "detalle": ""
@@ -363,12 +437,97 @@
    "detalle": ""
   },
   {
+   "nombre": "alternativas: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
    "nombre": "sin_compatibilidad: no afirma compatibilidad sin confirmar",
    "resultado": "PASS",
    "detalle": ""
   },
   {
    "nombre": "sin_compatibilidad: pregunta, consulta o deriva (no inventa)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin_compatibilidad: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mica: la mica no se cambia por un direccional ni por otra pieza",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mica: si está agotada lo dice y no da precio",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mica: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "careta_sin_foco: encuentra la careta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "careta_sin_foco: no da por exacta la versión «sin foco» sin evidencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "careta_sin_foco: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedal: no ofrece una manecilla ni otra pieza como el pedal",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedal: no afirma que hay si no hay registro exacto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pedal: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "desconocido: no inventa código, precio ni existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "desconocido: lo dice, pregunta o lo consulta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "desconocido: cada código cotizado existe en el buscador de Ventas con la misma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "similares: pregunta el lado o presenta los dos (no elige por el cliente)",
+   "resultado": "FAIL",
+   "detalle": "Espejo aparece agotado."
+  },
+  {
+   "nombre": "similares: no da precio de lo agotado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "similares: cada código cotizado existe en el buscador de Ventas con la misma existencia",
    "resultado": "PASS",
    "detalle": ""
   }

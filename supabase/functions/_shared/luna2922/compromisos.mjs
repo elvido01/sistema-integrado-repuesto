@@ -16,6 +16,7 @@
 // sql/luna_2922_compromisos_borrador.sql es el mismo contrato en la base (NO aplicado).
 
 import { interpretarTiempo, vencimiento, plano, ZONA_MORLA } from './tiempo.mjs';
+import { datosDeEnvio, datosPedidos, datosFaltantes, datosCorregidos } from './datosEnvio.mjs';
 
 export const ESTADOS = ['detectado', 'propuesto', 'confirmado', 'pendiente', 'en_proceso', 'proximo_a_vencer', 'vencido',
   'cumplido', 'cancelado', 'sustituido', 'en_disputa', 'pendiente_verificacion'];
@@ -86,7 +87,7 @@ export function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
     if (P.hecho_recibo.test(t)) cierres.push({ tipo: 'enviar_recibo', a: 'cumplido', motivo: 'la tienda dice que mandó el recibo', verificacion: 'declarado_por_' + quien });
     if (P.cancela.test(t) && previo) cierres.push({ tipo: '*', a: 'cancelado', motivo: 'la tienda lo canceló' });
     if (P.pago_declarado.test(t)) hechos.push({ tipo: 'pago_declarado_por_tienda', valor: true, verificacion: 'declarado (sin respaldo contable)' });
-    if (P.pide_datos_envio.test(t) || P.pide_datos_envio_lista.test(t)) hechos.push({ tipo: 'pidio_datos_envio', valor: true });
+    if (P.pide_datos_envio.test(t) || P.pide_datos_envio_lista.test(t)) hechos.push({ tipo: 'pidio_datos_envio', valor: true, campos: datosPedidos(mensaje.texto) });
     const precio = String(mensaje.texto || '').match(/\b(\d{1,3}(?:,\d{3})+|\d{3,6})(?:\.\d{2})?\b(?!\s*(?:am|pm|de la))/);
     if (precio && /\b(?:mas|cuesta|vale|sale|en|precio|total|son)\b/.test(t) && !/:\d{2}/.test(precio[0])) hechos.push({ tipo: 'precio_informado', valor: Number(precio[1].replace(/,/g, '')), verificacion: 'dicho por ' + quien });
     if (!cierres.some((c) => c.a === 'cumplido')) {
@@ -112,7 +113,19 @@ export function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
     if (P.comprobante.test(t) || (mensaje.tipo === 'image' && previo?.esperaComprobante)) hechos.push({ tipo: 'comprobante_recibido', valor: true, verificacion: 'foto o mensaje del cliente (no es pago verificado)' });
     if (P.cancela.test(t)) cierres.push({ tipo: '*', a: 'cancelado', motivo: 'el cliente lo canceló' });
     if (/\bya (?:me )?llego\b|\bya (?:lo|la) recibi\b/.test(t)) cierres.push({ tipo: 'despacho', a: 'cumplido', motivo: 'el cliente dice que le llegó', verificacion: 'declarado_por_cliente' });
-    if (previo?.pidioDatosEnvio && (mensaje.texto || '').split(/\n/).length >= 2) hechos.push({ tipo: 'datos_envio_entregados', valor: true, verificacion: 'dados por el cliente (no se repiten)' });
+    // Datos de envío: en una línea, en varias, por partes o con correcciones. Solo se anota QUÉ dio, nunca el valor.
+    if (previo?.pidioDatosEnvio) {
+      const tiene = datosDeEnvio(mensaje.texto);
+      if (tiene.size) {
+        for (const k of previo.datosParciales || []) tiene.add(k);
+        const faltan = datosFaltantes(previo.camposPedidos?.length ? previo.camposPedidos : ['nombre', 'direccion'], tiene);
+        hechos.push(faltan.length ? { tipo: 'datos_envio_parciales', valor: [...tiene], faltan, verificacion: 'dados por el cliente (incompletos)' }
+          : { tipo: 'datos_envio_entregados', valor: true, campos: [...tiene], verificacion: 'dados por el cliente (no se repiten)' });
+      }
+    } else if (previo?.datosEntregados) {
+      const campos = datosCorregidos(mensaje.texto);
+      if (campos.length) hechos.push({ tipo: 'datos_envio_corregidos', valor: campos, verificacion: 'el cliente corrigió un dato: vale el último mensaje' });
+    }
   }
   return { compromisos, hechos: hechos.map((h) => ({ ...h, mensaje_id: mensaje.id || null, en: mensaje.cuando, quien })), cierres };
 }
@@ -122,8 +135,15 @@ function tiempoDe(t) {
     hora_inferida: t.hora_inferida, franja: t.franja, certeza: t.certeza, condicion: t.condicion };
 }
 
-let secuencia = 0;
-const nuevoId = () => 'cmp-' + (++secuencia).toString().padStart(5, '0');
+/** Identificador estable: sale de la empresa, la conversación y el hecho que lo originó (no de un contador del
+ *  proceso, que se reinicia en cada instancia y podría repetir el de otro compromiso ya guardado). */
+function idEstable(texto) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < texto.length; i++) { const c = texto.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return 'cmp-' + ((4294967296 * (2097151 & b)) + (a >>> 0)).toString(36).padStart(11, '0');
+}
 
 /** Memoria comercial de UNA conversación: compromisos, historial e hechos. Serializable. */
 export class MemoriaComercial {
@@ -155,6 +175,9 @@ export class MemoriaComercial {
     const previo = {
       esperaComprobante: this.hechos.some((h) => h.tipo === 'pidio_cuenta_para_pagar') || /cuenta|deposit|transfer/.test(plano(this._ultimoTexto || '')),
       pidioDatosEnvio: this.hechos.some((h) => h.tipo === 'pidio_datos_envio' && mensaje.cuando - h.en < 6 * 3600000) && !this.hechos.some((h) => h.tipo === 'datos_envio_entregados'),
+      datosEntregados: this.hechos.some((h) => h.tipo === 'datos_envio_entregados'),
+      camposPedidos: [...new Set(this.hechos.filter((h) => h.tipo === 'pidio_datos_envio').flatMap((h) => h.campos || []))], // todo lo pedido, aunque fuera en varios mensajes
+      datosParciales: this.hecho('datos_envio_parciales')?.valor || [],
     };
     const d = detectar({ ...mensaje, id: clave }, { zona: this.zona, previo: { ...previo, ...(this.abiertos().length ? {} : null) } });
     this._ultimoTexto = mensaje.texto;
@@ -167,7 +190,7 @@ export class MemoriaComercial {
       const anterior = this.compromisos.find((c) => c.tipo === k.tipo && c.clase === k.clase && ABIERTOS.has(c.estado) && !k.adicional && !(c.objeto && k.objeto && c.objeto !== k.objeto));
       // Fuera de orden: una promesa MÁS VIEJA que llega tarde no pisa a la más nueva.
       const tarde = anterior && anterior.fecha_compromiso > k.fecha_compromiso;
-      const c = { id: nuevoId(), tenant_id: this.tenant_id, conversation_id: this.conversation_id, canal: this.canal, cliente_id: null,
+      const c = { id: idEstable(`${this.tenant_id}|${this.conversation_id}|${idem}`), tenant_id: this.tenant_id, conversation_id: this.conversation_id, canal: this.canal, cliente_id: null,
         ...k, estado: k.estado_inicial || (k.clase === 'promesa_vendedor' || k.clase === 'solicitud_cliente' ? 'pendiente' : 'detectado'),
         prioridad: prioridadDe(k), origen: 'detectado', confirmado_por_persona: false, responsable_usuario_id: null,
         producto_id: null, cotizacion_id: null, pedido_id: null, factura_id: null, despacho_id: null,

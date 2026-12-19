@@ -1,0 +1,349 @@
+{
+ "generado": "2026-12-19T21:17:57.431Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "titulo": "BASE DEL LABORATORIO",
+ "PASS": 68,
+ "FAIL": 0,
+ "comprobaciones": [
+  {
+   "nombre": "7 tablas con RLS encendida",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon: ninguna tabla del laboratorio es legible directamente",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated: ninguna tabla del laboratorio es legible directamente",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "service_role: ninguna tabla del laboratorio es legible directamente",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anónimo no puede ejecutar ninguna función",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el usuario con sesión solo ejecuta panel y conversación privada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "las funciones internas no las ejecuta ningún rol de la API",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "todas con search_path vacío",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "vendedor: rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "administrador de otra empresa: rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "administrador de Morla con otra empresa activa: rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin usuario: rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "administrador de Morla: entra",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "service_role no puede usar el panel (no hay persona detrás)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "tipo y acción arbitrarios: rechazados",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "crear examen para una empresa sin laboratorio: rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un teléfono nunca entra como contacto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la base guarda solo el hash del boleto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "boleto inventado: rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el mismo boleto usado dos veces a la vez: lo toma uno solo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la empresa la pone la base",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el panel no devuelve el hash del boleto ni el trabajador",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "reserva y cobro",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la misma petición se sirve guardada, sin otra reserva",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "petición en curso: la segunda espera",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cerrar tres veces a la vez cobra una sola (el máximo)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "liberada no cobra",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cobrar sin consumo informado: rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "costo máximo fuera de rango: rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "tras tres cobros sin respuesta no insiste con la misma petición",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "80 reservas simultáneas: solo pasan las que caben (5 de US$0.01 en US$0.05)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "reservas abandonadas se cobran completas (no se devuelven)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "reanudar no reinicia el presupuesto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "lote de 2 unidades",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pausado: la siguiente llamada pagada ya no sale",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pausado: lo que estaba terminando se guarda (ya se pagó)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un trabajador ajeno no puede guardar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "soltar respeta la pausa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "reanuda donde quedó (no repite la 01)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "trabajador muerto: otro recupera sus unidades",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el trabajador muerto, si revive, ya no puede gastar ni guardar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mientras alguien trabaja, el despachador no manda a otro",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "error crítico: BLOQUEADO con su motivo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "reanudar con el mismo código: sigue bloqueado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con código corregido se repite el piloto completo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "reserva de un trabajador muerto: se cobra completa y la petición sigue",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cancelado: ni gasta ni se puede reanudar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin nada activo el despachador se borra solo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el examen espera al piloto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mismo examen pedido dos veces: nunca corren dos a la vez",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "piloto aprobado: el examen arranca solo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con otro código que el del piloto: BLOQUEADO",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "y conserva los resultados que ya tenía",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cancelar el primero cancela toda la cadena y apaga el despachador",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "cinco despachos sin avanzar: BLOQUEADO y apagado (no insiste)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "tiempo máximo: ERROR y apagado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "inventario: responde con los productos de Morla y ninguno ajeno",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "inventario en transacción de solo lectura",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "si la función de Ventas intentara escribir, PostgreSQL lo rechaza",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la comprobación falla si la función se llama fuera de READ ONLY",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "inventario de otra empresa: rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "operación inventada: rechazada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "equivalentes de un producto ajeno: vacío",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "purgar exige 30 días o más",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "después de purgar, repetir la petición se puede cobrar y guardar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la reversión no deja nada del laboratorio",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la reversión no toca las tablas comerciales",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "se puede volver a instalar después de revertir",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ]
+}

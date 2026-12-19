@@ -1,4 +1,4 @@
-// Luna 2.9.2.3 — prompt para GPT-6 Luna REAL (versión luna-prompt-2923.1).
+// Luna 2.9.2.3 — prompt para GPT-6 Luna REAL (versión luna-prompt-2923.2).
 //
 // Corrige el contrato de 2.9.2.2 para el modo estricto de OpenAI (structured outputs):
 // en modo estricto TODAS las propiedades deben ser obligatorias (los opcionales se expresan
@@ -11,7 +11,7 @@ import { PERMANENTES } from '../luna2922/prompt.mjs';
 import { HERRAMIENTAS } from '../luna2922/herramientas.mjs';
 import { POLITICAS_2922, INTENCIONES_2922 } from '../luna2922/politicas.mjs';
 
-export const VERSION_PROMPT_2923 = 'luna-prompt-2923.1';
+export const VERSION_PROMPT_2923 = 'luna-prompt-2923.2';
 const NULO = (t = 'string') => ({ type: [t, 'null'] });
 
 export const ESQUEMA_INTERPRETACION_2923 = {
@@ -52,14 +52,16 @@ const REGLAS = [
 
 // Campos que NUNCA van al proveedor aunque una herramienta los devolviera (costos internos, datos de suplidores o de personas).
 export const CAMPOS_PRIVADOS = /^(?:costo\w*|cost\w*|precio_compra|ultimo_costo|margen\w*|suplidor(?:_nombre|_telefono|es)?|proveedor\w*|telefono\w*|cedula|rnc|email|correo|direccion_cliente|cliente_nombre)$/i;
-const sinPrivados = (k, v) => (CAMPOS_PRIVADOS.test(k) ? undefined : v);
+const sinPrivados = (k, v) => (CAMPOS_PRIVADOS.test(k) || v === null ? undefined : v); // lo vacío no aporta y gasta
 const compactar = (e) => {
   if (e.herramienta === 'motor_comercial') {
     const d = e.datos || {};
     return JSON.stringify({ decision: d.decision, texto: d.texto, cotizacion: d.cotizacion ? { subtotal_provisional: d.cotizacion.subtotal_provisional, subtotal_confirmado: d.cotizacion.subtotal_confirmado,
       lineas: d.cotizacion.lineas.map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado, precio_centavos: l.precio, cantidad: l.cantidad, existencia: l.existencia, en_total: l.en_provisional })) } : null }).slice(0, 2500);
   }
-  return JSON.stringify(e.datos, sinPrivados).slice(0, 700);
+  // La ficha ya va completa arriba: no se repite (ni se corta a la mitad).
+  if (e.herramienta === 'consultar_contexto_conversacion' && e.datos?.ficha) return JSON.stringify({ ...e.datos, ficha: 'la misma FICHA COMERCIAL de arriba' }, sinPrivados).slice(0, 700);
+  return JSON.stringify(e.datos, sinPrivados).slice(0, 3000);
 };
 
 /** Mensajes para GPT-6 Luna. fase: 'interpretar' | 'redactar'. */
