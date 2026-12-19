@@ -346,6 +346,11 @@ const normalizeSalesConversation = (conv) => ({
 const isWhatsAppConversation = (conversation) => (conversation?.platform || 'whatsapp') === 'whatsapp'
   && conversation?.source_table !== 'sales';
 const esWhatsAppOficial = (conversation) => conversation?.platform === 'whatsapp' && conversation?.source_table === 'sales';
+// (19/12/2026) Se cotiza en los dos WhatsApp. En el viejo sale como imagen por el
+// servicio local; en el oficial/Zernio sale como mensaje de texto (ese canal solo
+// acepta texto). En las demás redes no: podría salir como comentario público.
+const puedeCotizar = (conversation) => isWhatsAppConversation(conversation) || esWhatsAppOficial(conversation);
+const tablaDelChat = (conversation) => (isWhatsAppConversation(conversation) ? 'crm_whatsapp_conversations' : 'sales_conversations');
 
 // URL del servicio del canal manual (WhatsApp Web / Baileys).
 // En local apunta al servidor que corre en tu PC; en produccion al VPS.
@@ -630,7 +635,13 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
           .select('*')
           .eq('conversation_id', conversationId)
           .order('created_at', { ascending: true }),
-        Promise.resolve({ data: [], error: null }),
+        puedeCotizar(activeConversation)
+          ? supabase
+            .from('crm_whatsapp_quote_items')
+            .select('*, productos(imagen_url, ubicacion)')
+            .eq('conversation_id', conversationId)
+            .order('created_at', { ascending: false })
+          : Promise.resolve({ data: [], error: null }),
       ])
       : await Promise.all([
         supabase
@@ -1191,8 +1202,8 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
   };
 
   const handleOpenQuotePanel = () => {
-    if (!isWhatsAppConversation(selected)) {
-      toast({ variant: 'destructive', title: 'Cotizaciones solo por WhatsApp', description: 'En beta, las cotizaciones se mantienen en el flujo de WhatsApp.' });
+    if (!puedeCotizar(selected)) {
+      toast({ variant: 'destructive', title: 'Cotizaciones solo por WhatsApp', description: 'En esta red no se puede cotizar desde el chat.' });
       return;
     }
     setShowRightPanel(true);
@@ -1246,8 +1257,8 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
         .eq('id', quoteId);
 
       await supabase
-        .from('crm_whatsapp_conversations')
-        .update({ status: 'listo_facturar' })
+        .from(tablaDelChat(selected))
+        .update({ status: isWhatsAppConversation(selected) ? 'listo_facturar' : toSalesStatus('listo_facturar') })
         .eq('id', selected.id);
 
       updateConversationLocal(selected.id, { status: 'listo_facturar' });
@@ -1313,6 +1324,10 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
 
   const handleSelectQuoteProduct = async (product) => {
     if (!selected || !tenantId) return;
+    if (!puedeCotizar(selected)) {
+      toast({ variant: 'destructive', title: 'Cotizaciones solo por WhatsApp', description: 'En esta red no se puede cotizar desde el chat.' });
+      return;
+    }
     const price = Number(product.precio || product.precio1 || 0);
     const row = {
       tenant_id: tenantId,
@@ -1509,8 +1524,9 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
   useEffect(() => { setModoComentarioElegido(null); }, [selected?.id]);
   const modoComentario = modoComentarioElegido ?? (Boolean(comentarioPendiente) && !privadaDisponible);
 
-  const sendTextToConversation = async (content) => {
-    if (!selected || !content?.trim()) return;
+  // Devuelve { status, motivo }: 'sent' es que salió. Con silencioso no avisa: avisa quien llama.
+  const sendTextToConversation = async (content, { silencioso = false } = {}) => {
+    if (!selected || !content?.trim()) return { status: 'failed', motivo: 'Mensaje vacio.' };
     const text = content.trim();
     const activeConversation = selected;
     const tempId = addOptimisticOutgoingMessage(activeConversation, text);
@@ -1545,6 +1561,8 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
           const dispatched = await invocarConSesion('meta-send-queued', { message_id: queuedMessage.id });
           const status = dispatched?.message?.status || (dispatched?.ok ? 'sent' : 'failed');
           finishOptimisticMessage(tempId, status);
+          const fallo = dispatched?.message?.raw_data?.dispatch_error;
+          if (silencioso) return { status, motivo: explicarFalloEnvio(fallo) || fallo || null };
           if (status === 'sent') {
             if (esComentario) {
               toast({ title: 'Comentario publicado', description: 'Tu respuesta ya se ve debajo de la publicacion.' });
@@ -1555,18 +1573,18 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
               toast({ title: 'Mensaje enviado', description: `Respuesta enviada por ${canal}.` });
             }
           } else {
-            const motivo = dispatched?.message?.raw_data?.dispatch_error;
             toast({
               variant: 'destructive',
               title: esWhatsAppOficial(activeConversation) ? 'No salió por WhatsApp' : 'No se envio por Meta',
-              description: explicarFalloEnvio(motivo) || motivo || 'El mensaje quedo marcado como fallido.',
+              description: explicarFalloEnvio(fallo) || fallo || 'El mensaje quedo marcado como fallido.',
             });
           }
+          return { status, motivo: fallo || null };
         } catch (dispatchError) {
           finishOptimisticMessage(tempId, 'queued');
-          toast({ variant: 'destructive', title: 'Mensaje en cola', description: dispatchError?.message || 'No se pudo contactar el despachador Meta.' });
+          if (!silencioso) toast({ variant: 'destructive', title: 'Mensaje en cola', description: dispatchError?.message || 'No se pudo contactar el despachador Meta.' });
+          return { status: 'queued', motivo: dispatchError?.message || null };
         }
-        return;
       }
 
       if (waStatus.connected) {
@@ -1584,6 +1602,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
         if (error || data?.ok === false) throw new Error(data?.error || error?.message || 'Revise la configuracion de WhatsApp.');
       }
       finishOptimisticMessage(tempId, 'sent');
+      return { status: 'sent', motivo: null };
     } catch (error) {
       removeOptimisticMessage(tempId);
       throw error;
@@ -1712,6 +1731,28 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
     }
   };
 
+  // WhatsApp oficial/Zernio: la cotización sale como mensaje. Si no sale (por ejemplo,
+  // pasaron las 24 h), la cotización ya quedó creada y el borrador se conserva.
+  const enviarCotizacionPorTexto = async (quote) => {
+    let envio;
+    try {
+      envio = await sendTextToConversation(buildQuoteMessage(quote), { silencioso: true });
+    } catch (error) {
+      envio = { status: 'failed', motivo: error.message };
+    }
+    if (envio.status !== 'sent') {
+      toast({
+        variant: 'destructive',
+        title: `Cotizacion #${quote.numero} creada, pero no se envio`,
+        description: envio.motivo || 'El mensaje no salio. La cotizacion esta guardada en Cotizaciones.',
+      });
+      return;
+    }
+    await handleMarkQuoteSent({ silent: true, quoteId: quote.id });
+    await resetQuotePanelForNewQuote();
+    toast({ title: 'Cotizacion enviada', description: `Se creo la #${quote.numero} y se mando en el chat.` });
+  };
+
   const handleCreateQuote = async ({ shareImage = false } = {}) => {
     if (!selected || !selectedItems.length || creatingQuote) return null;
     setCreatingQuote(true);
@@ -1779,10 +1820,12 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
       const { error: detailError } = await supabase.from('cotizaciones_detalle').insert(detalles);
       if (detailError) throw detailError;
 
-      await supabase
-        .from('crm_whatsapp_conversations')
+      const { data: chatLigado, error: chatError } = await supabase
+        .from(tablaDelChat(selected))
         .update({ status: 'cotizando', cotizacion_id: cotizacion.id })
-        .eq('id', selected.id);
+        .eq('id', selected.id)
+        .select('id');
+      if (chatError || !chatLigado?.length) console.warn('[Sales Hub] La cotizacion no quedo ligada al chat:', chatError?.message || 'sin filas');
 
       const quoteForChat = {
         ...cotizacion,
@@ -1796,7 +1839,9 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
       setSelected(prev => prev ? { ...prev, status: 'cotizando', cotizacion_id: cotizacion.id } : prev);
       setConversations(prev => prev.map(c => c.id === selected.id ? { ...c, status: 'cotizando', cotizacion_id: cotizacion.id } : c));
 
-      if (shareImage) {
+      if (shareImage && esWhatsAppOficial(selected)) {
+        await enviarCotizacionPorTexto(quoteForChat);
+      } else if (shareImage) {
         await handleShareQuoteImage({ quoteOverride: quoteForChat });
       } else {
         toast({ title: 'Cotizacion creada', description: `Se genero la cotizacion #${cotizacion.numero}.` });
@@ -2529,7 +2574,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                       {selected.bot_enabled ? <Power className="h-4 w-4 2xl:mr-2 text-emerald-600" /> : <PowerOff className="h-4 w-4 2xl:mr-2 text-red-600" />}
                       <span className="hidden 2xl:inline">Bot {selected.bot_enabled ? 'ON' : 'OFF'}</span>
                     </Button>
-                    <Button variant="outline" size="sm" className="h-9 px-2 2xl:h-10 2xl:px-3" onClick={handleOpenQuotePanel} disabled={!isWhatsAppConversation(selected)} title="Cotizacion">
+                    <Button variant="outline" size="sm" className="h-9 px-2 2xl:h-10 2xl:px-3" onClick={handleOpenQuotePanel} disabled={!puedeCotizar(selected)} title="Cotizacion">
                       <FileText className="h-4 w-4 2xl:mr-2" />
                       <span className="hidden 2xl:inline">Cotizacion</span>
                     </Button>
@@ -3002,7 +3047,9 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                         disabled={!selectedItems.length || creatingQuote || sendingQuoteImage}
                       >
                         {(creatingQuote || sendingQuoteImage) ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ImageIcon className="h-4 w-4 mr-2" />}
-                        {selected.cotizacion_id || quoteDraftMode === 'new' ? 'Crear nueva cotizacion JPG' : 'Crear y enviar cotizacion JPG'}
+                        {esWhatsAppOficial(selected)
+                          ? 'Crear y enviar cotizacion'
+                          : selected.cotizacion_id || quoteDraftMode === 'new' ? 'Crear nueva cotizacion JPG' : 'Crear y enviar cotizacion JPG'}
                       </Button>
                     </div>
                     </>

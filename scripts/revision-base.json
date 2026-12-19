@@ -45,7 +45,7 @@
       "src/pages/SuplidorVirtualPage.jsx": 2,
       "src/pages/UsuariosPage.jsx": 2,
       "src/pages/VendedoresPage.jsx": 1,
-      "src/pages/WhatsAppCrmPage.jsx": 19,
+      "src/pages/WhatsAppCrmPage.jsx": 18,
       "src/repositories/compras/ordenesCompraRepository.js": 2,
       "src/services/captutProService.js": 1,
       "src/services/designProService.js": 1,
@@ -116,5 +116,5 @@
       "registrar_pago_prestamo"
     ]
   },
-  "actualizado": "2026-12-14"
+  "actualizado": "2026-12-19"
 }
