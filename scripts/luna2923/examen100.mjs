@@ -26,7 +26,7 @@ import { proveedorSimulado } from '../../supabase/functions/_shared/luna2922/pro
 import { contratoOpenAI } from '../../supabase/functions/_shared/crmModelos.mjs';
 import { oportunidades } from '../../supabase/functions/_shared/luna2923/aprendizaje.mjs';
 import { extraComun, metricasB, tablaSupervisor } from './metricasB.mjs';
-import { huellas, claveOpenAI, fuenteClave, CONFIG, EVID, EJEC, LIMITE_USD, guardar, leerJSON, chequeo, informar } from './comun.mjs';
+import { huellas, accesoModelo, FALTA_ACCESO, CONFIG, EVID, EJEC, LIMITE_USD, guardar, leerJSON, chequeo, informar } from './comun.mjs';
 
 export const PILOTO = ['01', '51', '11', '07', '76']; // Loncin · 8:30 · Platina · cotización múltiple · intervención humana/reclamo
 export const TODAS = [...C01_50.map((c) => ({ c, nueva: false })), ...CONVERSACIONES_51_100.map((c) => ({ c, nueva: true }))];
@@ -100,17 +100,17 @@ export async function ejecutarD({ ids, sinConexion = false, reanudar = false, so
   const presupuesto = new Presupuesto({ limiteUSD: LIMITE_USD, archivo: sinConexion ? null : RUTA.presupuesto(), modalidad: sinConexion ? 'sin_conexion' : modalidad });
   const cache = new CacheRespuestas(sinConexion ? null : RUTA.cache());
   const registro = [];
-  const apiKey = sinConexion || soloCache ? null : claveOpenAI();
-  if (!sinConexion && !soloCache && !apiKey) throw new Error('falta OPENAI_API_KEY: ejecuta scripts/luna2923/configurar-clave.ps1 (ver el informe §2)');
+  const acceso = sinConexion || soloCache ? null : accesoModelo();
+  if (!sinConexion && !soloCache && !acceso) throw new Error(FALTA_ACCESO);
   // Pruebas de aislamiento ANTES de gastar: si fallan, no se llama al modelo.
   if (!sinConexion && !soloCache) {
     const { probarSeguridad } = await import('./probar-seguridad.mjs');
     const seg = await probarSeguridad();
     if (seg.FAIL) throw new Error(`aislamiento: ${seg.FAIL} comprobaciones fallaron; el examen real no corre`);
   }
-  const guardia = guardiaRed();
+  const guardia = guardiaRed(acceso ? { permitidos: acceso.permitidos } : {});
   const transporte = sinConexion ? transporteSinConexion(proveedorSimulado())
-    : crearTransporte({ apiKey, presupuesto, cache, registro, fetchImpl: guardia.fetch, espacioNombres: CONFIG.modelo, maxSalida: CONFIG.max_salida });
+    : crearTransporte({ apiKey: acceso?.apiKey || null, base: acceso?.base, presupuesto, cache, registro, fetchImpl: acceso ? acceso.envolver(guardia.fetch) : guardia.fetch, espacioNombres: CONFIG.modelo, maxSalida: CONFIG.max_salida });
   const transporteFinal = soloCache ? async (pet) => { const r = await transporte(pet); if (!r.reutilizada) throw Object.assign(new Error('repetición desde caché: falta la respuesta guardada'), { fatal: true }); return r; } : transporte;
   const pendientes = ids.filter((id) => !progreso.resultados[id]);
   console.log(`${progreso.modo}/${modalidad}: ${ids.length} conversaciones · pendientes ${pendientes.length}${invalidadas.length ? ` (invalidadas por cambio: ${invalidadas.length})` : ''} · caché ${cache.tamano} · gastado US$${presupuesto.gastado.toFixed(4)} de US$${LIMITE_USD}`);
@@ -193,16 +193,17 @@ export function aprobarPiloto(progreso) {
 /** Verificación de acceso: autenticación, modelo y UNA llamada mínima real (registro saneado). */
 async function verificarAcceso() {
   const C = [];
-  const key = claveOpenAI();
-  C.push(chequeo('credencial disponible por un mecanismo autorizado (valor nunca mostrado)', !!key, key ? fuenteClave() : 'no hay OPENAI_API_KEY en el entorno ni en scripts/luna2923/laboratorio.env'));
-  const salida = { proveedor_efectivo: 'OpenAI (API directa desde el laboratorio; producción usa crm-agente → AI Gateway de Cloudflare si está configurado, si no directo)',
-    endpoint: 'https://api.openai.com/v1/chat/completions', autenticacion: 'Authorization: Bearer <clave> (la clave no se registra)', fuente_credencial: key ? fuenteClave() : null,
+  const acceso = accesoModelo();
+  C.push(chequeo('credencial disponible por un mecanismo autorizado (valor nunca mostrado)', !!acceso, acceso ? acceso.fuente : FALTA_ACCESO));
+  const salida = { proveedor_efectivo: acceso?.modo === 'pasarela' ? 'OpenAI, a través de la pasarela privada luna-laboratorio (misma clave de producción, sin AI Gateway ni respaldo)' : 'OpenAI (API directa desde el laboratorio; producción usa crm-agente → AI Gateway de Cloudflare si está configurado, si no directo)',
+    endpoint: `${acceso?.base || 'https://api.openai.com/v1'}/chat/completions`, autenticacion: 'Authorization: Bearer <clave> (la clave no se registra)', fuente_credencial: acceso?.fuente || null,
     nombre_comercial: 'GPT-6 Luna', id_api: CONFIG.modelo, tarifa: TARIFA_OFICIAL, cache_entrada: 'automática del proveedor (prefijos repetidos ≥1,024 tokens); se informa en usage.prompt_tokens_details.cached_tokens',
     herramientas: 'compatible con function calling (en Chat Completions solo con reasoning_effort none, que es el que usa producción)', respuestas_estructuradas: 'json_schema estricto' };
-  if (!key) { const res = informar('VERIFICACIÓN DE ACCESO', C); guardar('configuracion-sanitizada.json', { ...salida, comprobaciones: C, resumen: res, estado: 'SIN CREDENCIAL' }); return res; }
-  const g = guardiaRed();
+  if (!acceso) { const res = informar('VERIFICACIÓN DE ACCESO', C); guardar('configuracion-sanitizada.json', { ...salida, comprobaciones: C, resumen: res, estado: 'SIN CREDENCIAL' }); return res; }
+  const g = guardiaRed({ permitidos: acceso.permitidos });
+  const pedir = acceso.envolver(g.fetch);
   try {
-    const r = await g.fetch(`https://api.openai.com/v1/models/${CONFIG.modelo}`, { headers: { Authorization: `Bearer ${key}` } });
+    const r = await pedir(`${acceso.base}/models/${CONFIG.modelo}`, { headers: { Authorization: `Bearer ${acceso.apiKey}` } });
     const j = await r.json().catch(() => ({}));
     C.push(chequeo('autenticación aceptada', r.status !== 401 && r.status !== 403, `HTTP ${r.status}`));
     C.push(chequeo(`el modelo ${CONFIG.modelo} existe y está disponible para la credencial`, r.ok && j.id === CONFIG.modelo, r.ok ? `id ${j.id} · owned_by ${j.owned_by}` : `HTTP ${r.status}: ${String(j?.error?.code || j?.error?.type || '').slice(0, 60)}`));
@@ -213,7 +214,7 @@ async function verificarAcceso() {
     if (r.ok && seg.FAIL === 0) {
       const presupuesto = new Presupuesto({ limiteUSD: LIMITE_USD, archivo: RUTA.presupuesto(), modalidad: 'verificacion' });
       const registro = [];
-      const t = crearTransporte({ apiKey: key, presupuesto, cache: new CacheRespuestas(), registro, fetchImpl: g.fetch, maxSalida: 16, reintentos: 0 });
+      const t = crearTransporte({ apiKey: acceso.apiKey, base: acceso.base, presupuesto, cache: new CacheRespuestas(), registro, fetchImpl: pedir, maxSalida: 16, reintentos: 0 });
       const pet = contratoOpenAI({ model: CONFIG.modelo, messages: [{ role: 'user', content: `Responde únicamente con la palabra: listo (verificación ${new Date().toISOString().slice(0, 16)})` }], max_tokens: 16 });
       const x = await t(pet);
       const c = costoUsage(x.usage);
@@ -233,8 +234,8 @@ async function verificarAcceso() {
 async function preflight() {
   const C = [];
   const H = huellas();
-  const key = claveOpenAI();
-  C.push(chequeo('credencial de OpenAI disponible (no se muestra)', !!key, key ? fuenteClave() : 'falta: ejecuta scripts/luna2923/configurar-clave.ps1'));
+  const acceso = accesoModelo();
+  C.push(chequeo('credencial de OpenAI disponible (no se muestra)', !!acceso, acceso ? acceso.fuente : FALTA_ACCESO));
   C.push(chequeo('modelo configurado = GPT-6 Luna de producción (crmModelos.LUNA)', CONFIG.modelo === 'gpt-6-luna', CONFIG.modelo));
   C.push(chequeo('tarifa oficial verificada', TARIFA_OFICIAL.entrada === 0.10 && TARIFA_OFICIAL.salida === 0.50, `${TARIFA_OFICIAL.fuente} (${TARIFA_OFICIAL.verificada})`));
   const { probarSeguridad } = await import('./probar-seguridad.mjs');

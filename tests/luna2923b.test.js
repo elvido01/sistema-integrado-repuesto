@@ -204,3 +204,10 @@ describe('2.9.2.3-B · la memoria reconoce cuando la tienda pide los datos de en
     expect(hechos(x)).not.toContain('pidio_datos_envio');
   });
 });
+
+describe('2.9.2.3-B · pasarela privada del laboratorio (sin desplegar)', () => {
+  it('cerrada por defecto, lista cerrada de peticiones, sin filtrar la clave y las 100 conversaciones la recorren', async () => {
+    const { probarPasarela } = await import('../scripts/luna2923/probar-pasarela.mjs');
+    expect((await probarPasarela()).FAIL).toBe(0);
+  }, 60000);
+});

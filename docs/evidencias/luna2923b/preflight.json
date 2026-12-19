@@ -1,11 +1,11 @@
 {
- "generado": "2026-12-19T17:50:06.129Z",
+ "generado": "2026-12-19T20:19:54.756Z",
  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
  "comprobaciones": [
   {
    "nombre": "credencial de OpenAI disponible (no se muestra)",
    "resultado": "FAIL",
-   "detalle": "falta: ejecuta scripts/luna2923/configurar-clave.ps1"
+   "detalle": "falta el acceso al modelo: clave local (configurar-clave.ps1) o pasarela abierta y desplegada (pasarela.mjs --abrir; ver el informe §2)"
   },
   {
    "nombre": "modelo configurado = GPT-6 Luna de producción (crmModelos.LUNA)",
@@ -47,7 +47,7 @@
  "huellas": {
   "conjunto_casos": "880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd",
   "evaluador": "e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d",
-  "codigo": "8fdfe404d8a484d4c4a34a73db305f17283b412cea5dc1dac7082ea72b09f42e",
+  "codigo": "9040944b5eb6a5f71dfc5733292ffedbb0ee638d0e991b8d84be8690b32f11d6",
   "configuracion": "473b5cdd8d029c51e2f6c0fe2bde040dc187698a0fe5870c96283246f4ae2837",
   "archivos_codigo": 36
  },

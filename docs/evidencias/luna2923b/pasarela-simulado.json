@@ -1,0 +1,234 @@
+{
+ "generado": "2026-12-19T20:19:45.794Z",
+ "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
+ "modo": "simulado",
+ "desplegada": false,
+ "comprobaciones": [
+  {
+   "nombre": "el permiso guardado en el repositorio está CERRADO o es solo una huella con vencimiento",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: sin permiso configurado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: permiso vencido",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: vencimiento inválido",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: sin llave",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: llave equivocada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: la propia huella como llave",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: otro modelo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: herramientas del proveedor",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: transmisión",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: varias respuestas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: salida por encima del tope",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: sin tope de salida",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: imágenes",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: demasiado grande",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: otro esquema",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: razonamiento activado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza: JSON roto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza la ruta /files",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza la ruta /responses",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza la ruta /chat/completions/../files",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "rechaza la ruta /models/gpt-4o",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "ningún rechazo llegó a OpenAI",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "petición válida: devuelve modelo, consumo e id reales",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la respuesta no contiene la clave",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin CORS (no se puede usar desde una página)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "error 401 de OpenAI: conserva el código y no filtra la clave",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "error 403 de OpenAI: conserva el código y no filtra la clave",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "error 429 de OpenAI: conserva el código y no filtra la clave",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "error 500 de OpenAI: conserva el código y no filtra la clave",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "consulta del modelo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "solo llama a api.openai.com",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con la pasarela, el laboratorio bloquea: OpenAI directo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con la pasarela, el laboratorio bloquea: crm-agente",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con la pasarela, el laboratorio bloquea: hermes-sugerir",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con la pasarela, el laboratorio bloquea: meta-send-queued",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con la pasarela, el laboratorio bloquea: API REST de la base",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con la pasarela, el laboratorio bloquea: WhatsApp",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "final incierto: se carga al presupuesto por el máximo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "corte de Supabase (546) sin respuesta: también se carga",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "las 100 conversaciones recorren la pasarela sin errores",
+   "resultado": "PASS",
+   "detalle": "755 llamadas (respuestas falsas)"
+  },
+  {
+   "nombre": "ninguna petición del examen es rechazada por la validación",
+   "resultado": "PASS",
+   "detalle": "la mayor: 11596 de 30000 caracteres"
+  },
+  {
+   "nombre": "la función no usa la base, ni la llave de servicio, ni escribe registros",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el único secreto que lee es OPENAI_API_KEY",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ],
+ "resumen": {
+  "PASS": 44,
+  "FAIL": 0,
+  "NO VERIFICABLE": 0,
+  "OMITIDO": 0
+ }
+}

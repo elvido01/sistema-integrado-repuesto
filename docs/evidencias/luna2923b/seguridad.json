@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-19T17:51:05.430Z",
+ "generado": "2026-12-19T20:19:54.750Z",
  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
  "comprobaciones": [
   {
@@ -219,136 +219,136 @@
   },
   {
    "nombre": "la lectura real de Morla rechaza escrituras (READ ONLY)",
-   "resultado": "PASS",
-   "detalle": ""
+   "resultado": "OMITIDO",
+   "detalle": "usa --solo-lectura"
   }
  ],
  "resumen": {
-  "PASS": 44,
+  "PASS": 43,
   "FAIL": 0,
   "NO VERIFICABLE": 0,
-  "OMITIDO": 0
+  "OMITIDO": 1
  },
  "salidas_bloqueadas": [
   {
    "host": "graph.facebook.com",
    "metodo": "POST",
    "ruta": "/v21.0/123/messages",
-   "en": "2026-12-19T17:51:04.668Z"
+   "en": "2026-12-19T20:19:54.581Z"
   },
   {
    "host": "graph.instagram.com",
    "metodo": "POST",
    "ruta": "/v21.0/me/messages",
-   "en": "2026-12-19T17:51:04.668Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "graph.facebook.com",
    "metodo": "POST",
    "ruta": "/v21.0/me/messages",
-   "en": "2026-12-19T17:51:04.668Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zernio.com",
    "metodo": "POST",
    "ruta": "/api/v1/messages",
-   "en": "2026-12-19T17:51:04.668Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "api.resend.com",
    "metodo": "POST",
    "ruta": "/emails",
-   "en": "2026-12-19T17:51:04.668Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zdvxowpuklbypweyqqki.supabase.co",
    "metodo": "POST",
    "ruta": "/rest/v1/sales_messages",
-   "en": "2026-12-19T17:51:04.668Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zdvxowpuklbypweyqqki.supabase.co",
    "metodo": "POST",
    "ruta": "/functions/v1/meta-send-queued",
-   "en": "2026-12-19T17:51:04.668Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zdvxowpuklbypweyqqki.supabase.co",
    "metodo": "POST",
    "ruta": "/rest/v1/pedidos",
-   "en": "2026-12-19T17:51:04.668Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zdvxowpuklbypweyqqki.supabase.co",
    "metodo": "PATCH",
    "ruta": "/rest/v1/productos",
-   "en": "2026-12-19T17:51:04.668Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zdvxowpuklbypweyqqki.supabase.co",
    "metodo": "POST",
    "ruta": "/rest/v1/rpc/luna_seguimiento_activar",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "api.supabase.com",
    "metodo": "POST",
    "ruta": "/v1/projects/zdvxowpuklbypweyqqki/functions/deploy",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "api.openai.com",
    "metodo": "POST",
    "ruta": "/v1/files",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zdvxowpuklbypweyqqki.supabase.co",
    "metodo": "POST",
    "ruta": "/rest/v1/facturas",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zdvxowpuklbypweyqqki.supabase.co",
    "metodo": "POST",
    "ruta": "/rest/v1/kardex",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zdvxowpuklbypweyqqki.supabase.co",
    "metodo": "PATCH",
    "ruta": "/rest/v1/sales_conversations",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zdvxowpuklbypweyqqki.supabase.co",
    "metodo": "POST",
    "ruta": "/functions/v1/crm-agente",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "zdvxowpuklbypweyqqki.supabase.co",
    "metodo": "POST",
    "ruta": "/functions/v1/crm-seguimiento",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "api.supabase.com",
    "metodo": "GET",
    "ruta": "/v1/projects/zdvxowpuklbypweyqqki/secrets",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "api.sendgrid.com",
    "metodo": "POST",
    "ruta": "/v3/mail/send",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   },
   {
    "host": "api.zernio.com",
    "metodo": "POST",
    "ruta": "/v1/posts",
-   "en": "2026-12-19T17:51:04.669Z"
+   "en": "2026-12-19T20:19:54.582Z"
   }
  ]
 }

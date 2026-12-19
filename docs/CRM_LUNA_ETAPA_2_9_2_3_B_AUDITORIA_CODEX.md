@@ -9,10 +9,10 @@
 | Punto | Estado |
 |---|---|
 | Piloto real y 100 conversaciones en D | **NO EJECUTADO** |
-| Configuración segura de la clave | Lista; falta que el propietario la introduzca |
+| Acceso al modelo | Pasarela privada preparada y probada en simulación; **sin desplegar** (§2.1) |
 | Controles A–E del ejecutor | Hechos y probados |
 | A / B / C | 66/17/3 (+14 NV) · 74/19/7 · 98/2/0 |
-| Regresión | 346/346 |
+| Regresión | 347/347 |
 
 C usa un proveedor **simulado**: su 98 no mide a GPT-6 Luna.
 
@@ -28,8 +28,37 @@ powershell -ExecutionPolicy Bypass -File scripts\luna2923\configurar-clave.ps1
 
 - Se guarda en `scripts/luna2923/laboratorio.env`, ignorado por git. El script lo comprueba antes y después de escribir y limita los permisos al usuario de Windows.
 - `-Borrar` la elimina. `laboratorio.env.ejemplo` no contiene credenciales.
-- El guardado con una clave verdadera no se ha probado; se comprobaron la sintaxis y la opción `-Borrar`.
+- El guardado, la lectura y `-Borrar` se probaron con una clave falsa. El primer intento del propietario no dejó nada guardado; lo más probable es que Ctrl+V metiera un carácter de control en el campo oculto. El script ya lo admite.
 - El nivel gratuito de OpenAI no admite este modelo: la cuenta necesita saldo.
+
+### 2.1 Reutilizar la clave de Supabase
+
+**Las simulaciones existentes no sirven para esta etapa.** `crm-agente` (`simular`) y `hermes-sugerir` (`simulacion`) no envían ni guardan, pero:
+
+| Lo que hay que evaluar | Qué hace la simulación actual |
+|---|---|
+| Motor 2.9.2.x | Ejecuta el motor de producción (`redactar` de `hermes-sugerir`). Ninguna función importa `luna29`, `luna2922` ni `luna2923` |
+| Memoria persistente | Recibe los últimos 12 mensajes como texto; no hay estado ni compromisos |
+| Herramientas del orquestador | Usa cinco herramientas del MCP sobre el inventario real, no el ficticio y congelado |
+| Supervisor 2.9.2.2 | Usa `decidir`, el supervisor de producción |
+| Modelo sin sustitución | Si OpenAI falla, sigue con Gemini |
+| Presupuesto | No devuelve el consumo: no se puede controlar el tope de US$2.00 |
+
+Su nota mediría a la Luna actual. Conectarles el motor nuevo exigiría redesplegar funciones de producción. `verificar_modelo` tampoco se usó: escribe en `crm_ia_config`.
+
+Lectura READ ONLY del 19/12/2026: Repuestos Morla está en modo `luna`, con el modelo verificado el 14/12/2026. La cuenta tenía acceso a `gpt-6-luna` en esa fecha.
+
+**Propuesta: `supabase/functions/luna-laboratorio`** (preparada, sin desplegar). Solo hace el último salto a OpenAI. El motor, la memoria, las herramientas, el supervisor, la caché y el presupuesto siguen en el laboratorio local, con las mismas huellas.
+
+- Sin cliente de base de datos ni llave de servicio: no puede leer ni escribir en MotoFlow ni enviar mensajes. El único secreto que lee es `OPENAI_API_KEY`, y no lo devuelve ni lo registra.
+- Acceso: JWT de Supabase y, además, una llave aleatoria de 256 bits que solo está en la PC. La función lleva su huella SHA-256 y un vencimiento de 24 horas. No se crean ni cambian secretos. En el repositorio está cerrada.
+- Lista cerrada: solo `gpt-6-luna`, texto, los dos esquemas del examen, 30,000 caracteres de entrada y 900 tokens de salida. Sin reintentos, respaldo ni CORS.
+- Con la pasarela, la guardia local bloquea también OpenAI directo, `crm-agente`, `hermes-sugerir`, `meta-send-queued` y la API REST.
+- Un final incierto (tiempo agotado, corte de red o de Supabase) se carga al presupuesto por el máximo.
+
+Prueba simulada: 44/44; las 100 conversaciones la recorren (755 llamadas con OpenAI falso). Evidencia: `pasarela-simulado.json`.
+
+Límites: el tope acumulado de US$2.00 lo aplica el laboratorio, no la función, que no guarda estado. Si alguien copiara la llave temporal de la PC, podría gastar hasta que venza o se borre la función. El examen comparte saldo y límite de velocidad con producción; por eso las llamadas van de una en una.
 
 ## 3. Identificador efectivo
 
@@ -42,7 +71,7 @@ powershell -ExecutionPolicy Bypass -File scripts\luna2923\configurar-clave.ps1
 | Autenticación | Bearer, secreto de Supabase | Bearer, clave propia |
 | Respaldo | Gemini | Ninguno: otro modelo detiene la corrida |
 
-Admite respuestas estructuradas y, en Chat Completions, herramientas solo con `reasoning_effort: none`, que es lo que usa producción. Aquí las herramientas se piden dentro del JSON estructurado y las ejecuta el orquestador. La disponibilidad para la cuenta del propietario no está verificada.
+Admite respuestas estructuradas y, en Chat Completions, herramientas solo con `reasoning_effort: none`, que es lo que usa producción. Aquí las herramientas se piden dentro del JSON estructurado y las ejecuta el orquestador. La disponibilidad para la cuenta de producción consta al 14/12/2026 (§2.1); se volverá a comprobar con `--verificar-acceso`.
 
 ## 4. Tarifas
 
@@ -192,7 +221,7 @@ NO EJECUTADO.
 
 ## 29. Regresión
 
-346/346: luna29 130 · lunaPrivada 2 · lunaFuenteVentas 4 · luna2921 122 · luna2922 22 · luna2923 23 · luna2923b 43. Scripts de 2.9.2.2: 35/35, 10/10, 16/16, 13/13 y 17/17. `npm run revisar` no encuentra errores nuevos. El candado sensible bloquea publicar hasta hacer `/code-review high`.
+347/347: luna29 130 · lunaPrivada 2 · lunaFuenteVentas 4 · luna2921 122 · luna2922 22 · luna2923 23 · luna2923b 44. Scripts de 2.9.2.2: 35/35, 10/10, 16/16, 13/13 y 17/17. `npm run revisar` no encuentra errores nuevos. El candado sensible bloquea publicar hasta hacer `/code-review high`.
 
 ## 30. Riesgos pendientes
 
@@ -232,8 +261,20 @@ node scripts/luna2923/probar-memoria-persistente.mjs --real-gpt6 --autorizo-pago
 node scripts/luna2923/comparar.mjs && node scripts/luna2923/auditar.mjs
 ```
 
+Con la pasarela, solo con autorización del propietario para desplegar:
+
+```bash
+node scripts/luna2923/probar-pasarela.mjs                     # sin red ni costo
+node scripts/luna2923/pasarela.mjs --abrir --horas=24         # llave local + huella
+node scripts/desplegar-funcion.mjs luna-laboratorio           # único paso que toca Supabase
+# … los comandos de arriba, en el mismo orden …
+node scripts/luna2923/pasarela.mjs --cerrar                   # y eliminar la función en Supabase
+```
+
 ## 33. Archivos modificados
 
+- `supabase/functions/luna-laboratorio/` (nueva, sin desplegar), `scripts/luna2923/pasarela.mjs` y `probar-pasarela.mjs`.
+- `supabase/functions/_shared/luna2922/compromisos.mjs`: frase de datos de envío (§16).
 - `supabase/functions/_shared/luna2922/`: `supervisor.mjs`, `orquestador.mjs` (solo un campo informativo).
 - `supabase/functions/_shared/luna2923/`: `transporte.mjs`, `prompt.mjs`, `aislamiento.mjs`.
 - `scripts/luna2923/`: ejecutor, comparación y pruebas; nuevos `auditar.mjs`, `metricasB.mjs`, `probar-supervisor-b.mjs`, `configurar-clave.ps1` y `laboratorio.env.ejemplo`.
@@ -245,7 +286,7 @@ node scripts/luna2923/comparar.mjs && node scripts/luna2923/auditar.mjs
 |---|---|
 | Casos (100 conversaciones, 417 turnos) | `880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd` |
 | Evaluador | `e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d` |
-| Código (36 archivos) | `8fdfe404d8a484d4c4a34a73db305f17283b412cea5dc1dac7082ea72b09f42e` |
+| Código (36 archivos) | `9040944b5eb6a5f71dfc5733292ffedbb0ee638d0e991b8d84be8690b32f11d6` |
 | Configuración | `473b5cdd8d029c51e2f6c0fe2bde040dc187698a0fe5870c96283246f4ae2837` |
 
 Casos y evaluador no cambiaron desde 2.9.2.3. Commit del código y la evidencia: `3bd45c0e32c2834e20e402881ff74c5ac027fb42`. Este informe va en el commit siguiente.

@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-19T17:48:28.247Z",
+ "generado": "2026-12-19T20:19:55.497Z",
  "privacidad": "anonimizado: sin claves, nombres, cédulas ni teléfonos",
  "nota": "PRUEBA TÉCNICA SIN CONEXIÓN: camino del proveedor real con respuestas simuladas. NO es una ejecución real y no cuenta.",
  "metricas": {
@@ -35,8 +35,8 @@
   "textos_incorrectos": 2,
   "bloqueadas_por_supervisor": 0,
   "errores_criticos": 0,
-  "ms_mediana": 64.1,
-  "ms_p95": 260.4,
+  "ms_mediana": 11.8,
+  "ms_p95": 57.9,
   "consultas_inventario": 234,
   "llamadas_modelo_estimadas": 34,
   "costo_usd_estimado_por_conversacion": 0,
@@ -122,20 +122,20 @@
   "conversacion_mas_costosa": {
    "id": "01",
    "usd": 0,
-   "ms": 726.6,
+   "ms": 183.79999999999998,
    "llamadas": 10
   },
   "conversacion_mas_lenta": {
    "id": "01",
    "usd": 0,
-   "ms": 726.6,
+   "ms": 183.79999999999998,
    "llamadas": 10
   },
   "ms_turno": {
-   "promedio": 87,
-   "mediana": 64.1,
-   "p95": 260.4,
-   "maximo": 266.8
+   "promedio": 20,
+   "mediana": 11.8,
+   "p95": 57.9,
+   "maximo": 67.2
   },
   "ms_llamada_modelo": {
    "promedio": 0,
