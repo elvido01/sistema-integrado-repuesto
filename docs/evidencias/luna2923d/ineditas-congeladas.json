@@ -1,0 +1,9 @@
+{
+ "generado": "2026-12-20T01:11:12.415Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "archivo": "scripts/luna2923d/ineditas20.mjs",
+ "sha256": "045bdec5c4b9bbe2284e8158e45c076999f32581b4fc7fba43e8ca5678057316",
+ "conversaciones": 20,
+ "turnos": 66,
+ "congelado_antes_de": "cualquier corrección de 2.9.2.3-D"
+}
