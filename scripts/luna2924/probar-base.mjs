@@ -254,6 +254,25 @@ try {
     && (await q(`select to_regprocedure('luna_privada.resumen_2924_html(date)') r`)).rows[0].r === null);
   await q(leer('luna_2924_auditoria.sql'));
 
+  // ── Repaso en sombra: la base elige los mensajes; boleto de un solo uso; nunca para anon ──
+  await q(`alter table crm_agente_acciones add column if not exists message_id uuid, add column if not exists motivo text, add column if not exists respuesta text, add column if not exists created_at timestamptz default now();
+    create or replace function omni_avisos_ventana_llamar() returns int language sql as $f$ select length('eyJprueba.publica.anon') $f$`);
+  const CR = await conv(), MR1 = await msg(CR, A, 'tienen bujia'), MR2 = await msg(CR, A, 'y aceite');
+  await q(`insert into crm_agente_acciones(tenant_id, conversation_id, message_id, decision, respuesta) values ($1,$2,$3,'respondio','Sí, la tenemos'), ($1,$2,$4,'omitido',null)`, [A, CR, MR1, MR2]);
+  await q(leer('luna_2924_repaso.sql'));
+  const lz = (await q(`select luna_prod_repaso_lanzar(8, 72) r`)).rows[0].r;
+  ok('repaso: elige solo lo que el anterior atendió', lz.ok && lz.mensajes === 1, JSON.stringify(lz));
+  const bol = (await q(`select body->>'luna_repaso' b, headers->>'Authorization' a from net.llamadas where body ? 'luna_repaso' order by id desc limit 1`)).rows[0];
+  ok('repaso: llama a crm-agente con la llave pública que ya usa la base', bol?.a === 'Bearer eyJprueba.publica.anon' && bol.b?.length === 64);
+  await leerFirmas();
+  ok('repaso: anon y authenticated no lo lanzan ni lo canjean', (await rpc('luna_prod_repaso_tomar', { p_boleto: bol.b }, { rol: 'anon' })).status === 403 && (await rpc('luna_prod_repaso_tomar', { p_boleto: bol.b }, { rol: 'authenticated', uid: ADMIN_A })).status === 403);
+  const tk = await rpc('luna_prod_repaso_tomar', { p_boleto: bol.b });
+  ok('repaso: el boleto entrega la lista elegida', tk.cuerpo.ok && tk.cuerpo.mensajes.length === 1 && tk.cuerpo.mensajes[0].message_id === MR1 && tk.cuerpo.mensajes[0].anterior.decision === 'respondio');
+  ok('repaso: el boleto sirve una sola vez', (await rpc('luna_prod_repaso_tomar', { p_boleto: bol.b })).cuerpo.ok === false);
+  ok('repaso: un boleto inventado no sirve', (await rpc('luna_prod_repaso_tomar', { p_boleto: 'x'.repeat(64) })).cuerpo.ok === false);
+  ok('repaso: no repite el mismo mensaje enseguida', (await q(`select luna_prod_repaso_lanzar(8, 72) r`)).rows[0].r.mensajes === 0);
+  ok('repaso: la conversación queda lista para la memoria de sombra', (await q(`select count(*)::int n from luna_prod.conversaciones where conversation_id = $1`, [CR])).rows[0].n === 1);
+
   // ── Desinstalar: el selector desaparece (crm-agente cae al anterior) y los datos quedan ──
   await rpc('luna_prod_cambiar', { p_tenant: A, p_motor: 'sombra' });
   await q(leer('luna_2924_produccion_revertir.sql'));

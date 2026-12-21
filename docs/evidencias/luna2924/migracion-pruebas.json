@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-21T21:54:57.019Z",
+ "generado": "2026-12-21T22:08:03.985Z",
  "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
  "titulo": "MIGRACIÓN 2.9.2.4",
- "PASS": 125,
+ "PASS": 133,
  "FAIL": 0,
  "comprobaciones": [
   {
@@ -612,6 +612,46 @@
   },
   {
    "nombre": "la reversión de la auditoría la deja como estaba",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "repaso: elige solo lo que el anterior atendió",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "repaso: llama a crm-agente con la llave pública que ya usa la base",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "repaso: anon y authenticated no lo lanzan ni lo canjean",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "repaso: el boleto entrega la lista elegida",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "repaso: el boleto sirve una sola vez",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "repaso: un boleto inventado no sirve",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "repaso: no repite el mismo mensaje enseguida",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "repaso: la conversación queda lista para la memoria de sombra",
    "resultado": "PASS",
    "detalle": ""
   },

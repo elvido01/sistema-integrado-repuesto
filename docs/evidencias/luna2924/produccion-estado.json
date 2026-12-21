@@ -1,0 +1,106 @@
+{
+ "generado": "2026-12-21T22:02:30.408Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "avisos": 0,
+ "config": {
+  "motor": "sombra",
+  "motivo": "fase C: sombra (el anterior contesta, el nuevo propone sin enviar)",
+  "canales": [
+   "whatsapp"
+  ],
+  "tenant_id": "00000000-0000-0000-0000-000000000001",
+  "porcentaje": 0,
+  "tope_usd_dia": 3,
+  "actualizado_en": "2026-12-21T21:55:48.788312+00:00",
+  "max_errores_30min": 3,
+  "ventana_agrupar_s": 20
+ },
+ "consumo": null,
+ "errores": null,
+ "eventos": [
+  {
+   "a": "anterior",
+   "de": null,
+   "tipo": "instalacion",
+   "motivo": "migración 2.9.2.4 instalada",
+   "detalle": null,
+   "creado_en": "2026-12-21T21:28:24.597068+00:00",
+   "porcentaje": null
+  },
+  {
+   "a": "anterior",
+   "de": "activo",
+   "tipo": "prueba_reversion",
+   "motivo": "prueba de reversión superada",
+   "detalle": {
+    "ms": 11.4,
+    "tras_revertir": "anterior",
+    "con_motor_nuevo": "nuevo",
+    "config_restaurada": "anterior"
+   },
+   "creado_en": "2026-12-21T21:28:42.890679+00:00",
+   "porcentaje": null
+  },
+  {
+   "a": "anterior",
+   "de": "activo",
+   "tipo": "prueba_reversion",
+   "motivo": "prueba de reversión superada",
+   "detalle": {
+    "ms": 14.3,
+    "tras_revertir": "anterior",
+    "con_motor_nuevo": "nuevo",
+    "config_restaurada": "anterior"
+   },
+   "creado_en": "2026-12-21T21:50:44.250893+00:00",
+   "porcentaje": null
+  },
+  {
+   "a": "sombra",
+   "de": "anterior",
+   "tipo": "cambio",
+   "motivo": "fase C: sombra (el anterior contesta, el nuevo propone sin enviar)",
+   "detalle": null,
+   "creado_en": "2026-12-21T21:55:48.788312+00:00",
+   "porcentaje": 0
+  }
+ ],
+ "muestra": [],
+ "decisiones": {
+  "total": 0,
+  "ms_p90": null,
+  "ultima": null,
+  "errores": 0,
+  "primera": null,
+  "con_foto": 0,
+  "enviadas": 0,
+  "por_modo": null,
+  "ms_mediana": null,
+  "por_accion": null,
+  "con_busqueda": 0,
+  "conversaciones": 0,
+  "con_compromisos": 0,
+  "no_enviadas_nuevo": 0,
+  "supervisor_bloqueo": 0,
+  "supervisor_sustituyo": 0
+ },
+ "aprendizaje": null,
+ "conversaciones": {
+  "nuevo": 0,
+  "total": 0,
+  "anterior": 0,
+  "pendientes": 0,
+  "con_memoria": 0,
+  "candados_vivos": 0,
+  "con_memoria_sombra": 0
+ },
+ "avisos_repetidos": 0,
+ "mensajes_enviados_nuevo": 0,
+ "mensajes_duplicados_nuevo": 0,
+ "otras_empresas_habilitadas": 0,
+ "agente_anterior_mismo_periodo": {
+  "omitido": 1
+ },
+ "consultado": "2026-12-21T22:02:30.406Z",
+ "fuente": "producción (luna_prod), lectura en transacción READ ONLY"
+}

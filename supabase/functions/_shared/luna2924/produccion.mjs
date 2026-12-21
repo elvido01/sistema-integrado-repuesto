@@ -199,7 +199,8 @@ export function aprendizajeDe(r, fotos) {
  * deps = { admin (cliente service_role), fetchOpenAI, apiKey }
  * → { ok, accion, texto, resumen_interno, aviso_nuevo, decision_id, error?, ocupado? }
  */
-export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nuevo', motorAnterior = null, ahora = Date.now() }, deps) {
+export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nuevo', motorAnterior = null, ahora = Date.now(), repaso = false }, deps) {
+  if (repaso && modo !== 'sombra') throw new Error('el repaso solo corre en sombra');
   const { admin, fetchOpenAI, apiKey, zernioKey, fetchImpl } = deps;
   const T0 = Date.now();
   const rpc = async (n, p) => { const { data, error } = await admin.rpc(n, p); if (error) throw new Error(`${n}: ${error.message}`); return data; };
@@ -240,7 +241,8 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     // ¿Escribió otra vez el cliente mientras Luna pensaba? (se consulta cada 3 s; el orquestador lo mira antes de autorizar)
     let llegoOtro = false;
     const desde = actual.created_at;
-    vigia = setInterval(() => {
+    // En el repaso (mensajes ya atendidos) siempre hay mensajes posteriores: no se vigila.
+    if (!repaso) vigia = setInterval(() => {
       try {
         Promise.resolve(admin.from('sales_messages').select('id').eq('conversation_id', conversationId).eq('sender_type', 'user').gt('created_at', desde).order('created_at', { ascending: false }).limit(1))
           .then(({ data }) => { if (data?.length) llegoOtro = true; }, () => {});

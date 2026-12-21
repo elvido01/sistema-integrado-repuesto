@@ -103,6 +103,19 @@ Deno.serve(async (req: Request) => {
   }
   if (body?.simular) return simular(token, body.simular);
 
+  // (21/12/2026) Luna 2.9.2.4: repaso EN SOMBRA de mensajes reales ya atendidos por el anterior (los elige
+  // la base; boleto de un solo uso). Nunca envía ni avisa: solo deja la propuesta para comparar.
+  if (body?.luna_repaso) {
+    const admin = createClient(URL_BASE, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: lote, error } = await admin.rpc('luna_prod_repaso_tomar', { p_boleto: String(body.luna_repaso).slice(0, 100) });
+    if (error || !lote?.ok) return json({ ok: false, error: 'no_autorizado' }, 403);
+    const trabajo = repasoSombra(admin, lote.mensajes || []).catch((e) => console.error('[crm-agente] repaso', e?.message || e));
+    // @ts-ignore EdgeRuntime existe en Supabase
+    if (typeof EdgeRuntime !== 'undefined' && EdgeRuntime.waitUntil) { EdgeRuntime.waitUntil(trabajo); return json({ ok: true, aceptado: (lote.mensajes || []).length }, 202); }
+    await trabajo;
+    return json({ ok: true });
+  }
+
   // Automático: solo con la llave de servicio (lo llama zernio-webhook).
   if (!SERVICE || token !== SERVICE) return json({ ok: false, error: 'no_autorizado' }, 401);
   const conversationId = String(body?.conversation_id || '');
@@ -427,6 +440,18 @@ async function enviarDelAgente(admin: any, p: any, conversationId: string, accio
     const ej = await env.json().catch(() => null);
     return ej?.ok ? { ok: true, message_id: msg.id } : { ok: false, message_id: msg.id, error: String(ej?.message?.error || ej?.error || env.status).slice(0, 200) };
   } catch (e) { return { ok: false, error: String(e?.message || e).slice(0, 200) }; }
+}
+
+async function repasoSombra(admin: any, mensajes: any[]) {
+  for (const m of mensajes.slice(0, 10)) {
+    try {
+      const r: any = await atenderMotorNuevo({ conversationId: m.conversation_id, messageId: m.message_id, modo: 'sombra', motorAnterior: m.anterior || null,
+        ahora: Date.parse(m.cuando) + 20_000, repaso: true }, depsNuevo(admin));
+      if (!r.ok && r.error) console.error('[crm-agente] repaso', r.error);
+    } catch (e) { console.error('[crm-agente] repaso', e?.message || e); }
+  }
+  const { data: c } = await admin.from('sales_conversations').select('tenant_id').eq('id', mensajes[0]?.conversation_id).maybeSingle();
+  if (c?.tenant_id) await salud(admin, c.tenant_id);
 }
 
 async function sombraNueva(admin: any, conversationId: string, messageId: string, accionId: string) {

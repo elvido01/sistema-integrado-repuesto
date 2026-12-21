@@ -26,5 +26,7 @@ drop function if exists public.luna_motor_cambiar(text, int, text);
 drop function if exists public.luna_motor_regresar(text);
 drop function if exists public.luna_prod_revertir(uuid, text, boolean, jsonb, uuid);
 drop function if exists public._luna_motor_admin();
+drop function if exists public.luna_prod_repaso_lanzar(int, int);
+drop function if exists public.luna_prod_repaso_tomar(text);
 
 SELECT public.registrar_migracion('luna_2924_produccion_revertir.sql');
