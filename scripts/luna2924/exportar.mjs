@@ -47,7 +47,14 @@ const r = await leer(`select jsonb_build_object(
 const anterior = (m) => (m ? { decision: m.decision, respuesta: limpio(m.respuesta, 300) } : null);
 const muestra = (r.muestra || []).map((d) => ({ cuando: d.creado_en, modo: d.modo, canal: d.canal, accion: d.accion, enviado: d.enviado, cliente: limpio(d.pregunta, 220), luna: limpio(d.texto, 400),
   resumen: limpio(d.resumen_interno, 220), anterior: anterior(d.motor_anterior), costo_usd: d.costo_usd, ms: d.ms, correcciones: d.correcciones, busquedas: (d.busquedas || []).map((b) => ({ pieza: limpio(b.pieza, 60), estado: b.estado })) }));
-const salida = { ...r, muestra, consultado: new Date().toISOString(), fuente: 'producción (luna_prod), lectura en transacción READ ONLY' };
+// Versiones publicadas de las funciones (API de administración, solo lectura).
+let funciones = null;
+try {
+  const rf = await fetch(`https://api.supabase.com/v1/projects/${REF}/functions`, { headers: { Authorization: `Bearer ${token}` } });
+  if (rf.ok) funciones = (await rf.json()).filter((x) => ['crm-agente', 'luna-laboratorio', 'zernio-webhook'].includes(x.slug))
+    .map((x) => ({ slug: x.slug, version: x.version, estado: x.status, verify_jwt: x.verify_jwt, actualizada: new Date(x.updated_at).toISOString() }));
+} catch { funciones = null; }
+const salida = { ...r, muestra, funciones, consultado: new Date().toISOString(), fuente: 'producción (luna_prod), lectura en transacción READ ONLY' };
 guardar('produccion-estado.json', salida);
 const d = r.decisiones || {};
 console.log(JSON.stringify({ motor: r.config?.motor, porcentaje: r.config?.porcentaje, decisiones: d.total, por_modo: d.por_modo, por_accion: d.por_accion, errores: d.errores, enviadas: d.enviadas, avisos: r.avisos,

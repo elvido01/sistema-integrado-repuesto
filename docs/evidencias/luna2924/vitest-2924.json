@@ -1,0 +1,109 @@
+{
+ "generado": "2026-12-21T22:21:40.941Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "titulo": "VITEST 2.9.2.4 (tests/luna2924.test.js)",
+ "PASS": 25,
+ "FAIL": 0,
+ "comprobaciones": [
+  {
+   "nombre": "TVS Stryker 125 — centro suelto y conjunto completo › encuentra las dos opciones y pregunta cuál busca",
+   "ok": true
+  },
+  {
+   "nombre": "TVS Stryker 125 — centro suelto y conjunto completo › no vuelve a preguntar la moto ni la pieza, ni pide otra foto",
+   "ok": true
+  },
+  {
+   "nombre": "TVS Stryker 125 — centro suelto y conjunto completo › «el completo» elige el conjunto completo",
+   "ok": true
+  },
+  {
+   "nombre": "TVS Stryker 125 — centro suelto y conjunto completo › «solo el centro» elige el centro suelto",
+   "ok": true
+  },
+  {
+   "nombre": "TVS Stryker 125 — centro suelto y conjunto completo › pedir el completo desde el principio no pregunta",
+   "ok": true
+  },
+  {
+   "nombre": "TVS Stryker 125 — centro suelto y conjunto completo › otra empresa no ve estos productos",
+   "ok": true
+  },
+  {
+   "nombre": "TVS Stryker 125 — centro suelto y conjunto completo › el motor no tiene códigos de producto escritos a mano",
+   "ok": true
+  },
+  {
+   "nombre": "Supervisor 2.9.2.4 — lo ya dicho, fotos y despedidas › bloquea volver a preguntar la moto",
+   "ok": true
+  },
+  {
+   "nombre": "Supervisor 2.9.2.4 — lo ya dicho, fotos y despedidas › bloquea pedir otra foto teniendo moto y pieza",
+   "ok": true
+  },
+  {
+   "nombre": "Supervisor 2.9.2.4 — lo ya dicho, fotos y despedidas › tras una despedida no pregunta",
+   "ok": true
+  },
+  {
+   "nombre": "Supervisor 2.9.2.4 — lo ya dicho, fotos y despedidas › tras una despedida, una línea amable pasa",
+   "ok": true
+  },
+  {
+   "nombre": "Supervisor 2.9.2.4 — lo ya dicho, fotos y despedidas › despedidas dominicanas se reconocen",
+   "ok": true
+  },
+  {
+   "nombre": "Adaptador de producción (piezas sin red) › historial: cliente, Luna y vendedor; los automáticos no cuentan como persona",
+   "ok": true
+  },
+  {
+   "nombre": "Adaptador de producción (piezas sin red) › horario: fuera de hora, con la próxima apertura",
+   "ok": true
+  },
+  {
+   "nombre": "Adaptador de producción (piezas sin red) › pagos, reclamos y comprobantes siempre pasan a una persona",
+   "ok": true
+  },
+  {
+   "nombre": "Adaptador de producción (piezas sin red) › fotos: http y Zernio sin llave no se abren",
+   "ok": true
+  },
+  {
+   "nombre": "Adaptador de producción (piezas sin red) › costo con la tarifa oficial de GPT-6 Luna",
+   "ok": true
+  },
+  {
+   "nombre": "Adaptador de producción (piezas sin red) › aprendizaje: producto no encontrado y foto no reconocida quedan para revisión",
+   "ok": true
+  },
+  {
+   "nombre": "Integración en crm-agente y migración (lectura del código) › el motor nuevo vuelve a mirar los frenos justo antes de enviar",
+   "ok": true
+  },
+  {
+   "nombre": "Integración en crm-agente y migración (lectura del código) › la sombra nunca envía ni avisa",
+   "ok": true
+  },
+  {
+   "nombre": "Integración en crm-agente y migración (lectura del código) › si el selector falla, contesta el motor anterior",
+   "ok": true
+  },
+  {
+   "nombre": "Integración en crm-agente y migración (lectura del código) › los comentarios públicos siguen con el anterior",
+   "ok": true
+  },
+  {
+   "nombre": "Integración en crm-agente y migración (lectura del código) › solo Morla queda habilitada y arranca en el anterior",
+   "ok": true
+  },
+  {
+   "nombre": "Integración en crm-agente y migración (lectura del código) › nada para anon y la migración se registra",
+   "ok": true
+  },
+  {
+   "nombre": "Memoria en frío: la moto que nombró la tienda › el vendedor dijo la moto y el cliente no: Luna no vuelve a pedir marca y modelo",
+   "ok": true
+  }
+ ]
+}
