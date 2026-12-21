@@ -1,0 +1,271 @@
+{
+ "generado": "2026-12-21T21:54:26.790Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "titulo": "ADAPTADOR 2.9.2.4",
+ "PASS": 52,
+ "FAIL": 0,
+ "comprobaciones": [
+  {
+   "nombre": "historial: cliente, Luna y vendedor bien separados",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "historial: el aviso automático de cerrado no cuenta como persona",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "historial: la foto queda marcada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "horario: domingo 14:30 cerrado, abre mañana a las 08:00",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "horario: lunes 11:00 abierto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "horario: lunes 21:30 cerrado, abre mañana",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el transporte solo acepta GPT-6 Luna",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "si la API contesta con otro modelo, se corta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "costo con la tarifa del laboratorio",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto de Zernio sin llave: no se descarga",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto por http: no",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto pública: va directa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto de Zernio con llave: data URL",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "turno 1: decide y redacta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "turno 1: el adaptador no escribe mensajes (eso lo hace crm-agente)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "turno 1: decisión con versión, consumo y búsqueda",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "turno 1: antes de enviar, la memoria está pendiente",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "turno 1: memoria guardada (moto recordada)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "turno 1: el candado quedó libre",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "turno 2: atiende con la memoria del turno 1",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "turno 2: no vuelve a preguntar la moto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mismo mensaje dos veces: la segunda no se procesa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "frenado antes de enviar: la memoria queda como estaba",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con otro proceso atendiendo, no entra (ni gasta)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto que no llegó: queda «no_descargada» y no se inventa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto que no llegó: no pide otra foto sin necesidad o deriva",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto pública: analizada con GPT-6 Luna",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la visión mandó la imagen",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la misma foto no se vuelve a pagar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la foto queda en la memoria de la conversación",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto de Zernio que no se pudo bajar: «no_descargada»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sombra: propone y queda registrada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sombra: nunca registra avisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "nuevo: pedir una persona deriva con aviso",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "«ok gracias» después: no avisa otra vez",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "escribió otra vez a mitad del turno: no contesta ese turno",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "ese turno no deja memoria",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "si la visión falla, el turno no cuenta como error",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la foto que no se pudo analizar queda «no_descargada»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pago con respuesta: pasa a una persona",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "reclamación con cotización: pasa a una persona",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto que no es pieza (comprobante): pasa a una persona",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "pregunta de producto normal: no se fuerza",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "lo ya derivado no se toca",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "tiempo agotado: no contesta y queda como error",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "error 1: no contesta y lo registra",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "error 2: no contesta y lo registra",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "error 3: no contesta y lo registra",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "los errores no dejan el candado tomado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "3 errores → regresa solo al motor anterior",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la clave nunca queda en la base",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "otra empresa: el inventario no responde",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ],
+ "llamadas_simuladas": 36,
+ "pago": 0
+}

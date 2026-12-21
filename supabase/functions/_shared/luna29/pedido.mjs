@@ -114,6 +114,9 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
   if (/\b(?:la|el) (?:izquierda|izquierdo) (?:solamente|solo|nada mas)\b/.test(t)) operaciones.push({ tipo: 'solo_lado', lado: 'izquierdo' });
   if (/\b(?:precio de todo|todo junto|el total|cuanto (?:es|seria|sale|saldria|me sale|hace|hacen|me hace|da|suma) todo|cuanto (?:es|seria) (?:el|en) total|en total|de todo eso|todo eso)\b/.test(t)) operaciones.push({ tipo: 'total' });
   if (/\btodo el juego\b|\bel juego completo\b/.test(t)) operaciones.push({ tipo: 'juego' });
+  // Respuesta a «¿solamente el centro o el conjunto completo?» (sin nombrar otra pieza).
+  else if (!hits.length && /\bcomplet[oa]s?\b/.test(t) && !/\bno (?:el|la|lo)? ?complet/.test(t)) operaciones.push({ tipo: 'variante', completo: true });
+  else if (!hits.length && /\b(?:solo|solamente|nada mas)\b/.test(t)) operaciones.push({ tipo: 'variante', completo: false });
   const colorSuelto = t.match(/\b(?:la|lo|los|las) quiero (?:en )?(\w+)\b|\b(?:que sea|mejor) (?:en )?(\w+)\b/);
   if (colorSuelto && !hits.length) {
     const w = colorSuelto[1] || colorSuelto[2];
@@ -200,6 +203,7 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
   }
 
   // Atributos: lo que sigue a cada pieza hasta la siguiente (sin los encabezados).
+  const finSegAnterior = (i) => (i ? items[i - 1].fin : 0);
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
     const sig = items[i + 1];
@@ -230,6 +234,8 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     if (/\b(?:de|a) cada lado\b|\buno? (?:de|por) cada lado\b/.test(s)) { it.par = true; it.pares = it.pares || 1; it.cantidad = 1; }
     if (/\b(?:original|de fabrica|genuin[oa])\b/.test(s)) it.original = true;
     if (/\b(?:altern[oa]s?|alternativ[oa]s?|generic[oa]s?)\b/.test(s)) it.alterno = true;
+    if (/\bcomplet[oa]s?\b/.test(s)) it.completo = true;
+    else if (/\b(?:solo|solamente|nada mas)\b/.test(t.slice(Math.max(finSegAnterior(i), it.ini - 25), it.ini))) it.solo_pieza = true;
     const mm = s.match(MARCA_PIEZA);
     if (mm) it.marca_pieza = mm[1];
     const anio = s.match(/\b(19[89]\d|20[0-3]\d)\b/);

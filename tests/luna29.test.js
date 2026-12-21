@@ -467,7 +467,11 @@ describe('H. Aislamiento y costo', () => {
   });
   it('el agente publicado no importa el motor 2.9 (comportamiento comercial sin cambios)', async () => {
     const { readFileSync } = await import('node:fs');
-    for (const f of ['supabase/functions/hermes-sugerir/index.ts', 'supabase/functions/crm-agente/index.ts']) expect(readFileSync(f, 'utf8')).not.toMatch(/luna29/);
+    expect(readFileSync('supabase/functions/hermes-sugerir/index.ts', 'utf8')).not.toMatch(/luna29/);
+    // 2.9.2.4 (autorizado 21/12/2026): crm-agente entra al motor nuevo SOLO por el adaptador de producción,
+    // que gobierna la base (luna_prod.config: anterior | sombra | controlado | activo).
+    const agente = readFileSync('supabase/functions/crm-agente/index.ts', 'utf8');
+    expect([...agente.matchAll(/from '([^']*luna29[^']*)'/g)].map((m) => m[1])).toEqual(['../_shared/luna2924/produccion.mjs']);
   });
   it('ninguna prueba hizo llamadas de red', () => expect(llamadasRed).toBe(0));
 });

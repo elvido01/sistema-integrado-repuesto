@@ -1,0 +1,299 @@
+// Luna 2.9.2.4 — el motor comercial nuevo (orquestador 2.9.2.3-D + GPT-6 Luna) atendiendo conversaciones REALES.
+//
+// Lo llama crm-agente (con la llave de servicio) cuando luna_prod_motor_para() dice «nuevo» (contesta) o
+// «sombra» (propone sin enviar, para comparar con el motor anterior). Este módulo NUNCA envía mensajes:
+// devuelve la decisión y crm-agente la envía por el mismo camino de siempre (frenos, Zernio, bitácora).
+//
+// Por turno: candado de la conversación → historial real (sales_messages) → memoria persistente
+// (luna_prod.conversaciones.estado) → fotos (visión, una vez por foto) → horario de la tienda →
+// orquestador (GPT-6 Luna interpreta, usa herramientas de SOLO LECTURA, redacta; supervisor) →
+// se guarda decisión + memoria + consumo + aviso (sin duplicar) + oportunidades de aprendizaje.
+import { orquestarTurno, estadoInicial2922, VERSION_ORQUESTADOR } from '../luna2922/orquestador.mjs';
+import { proveedorGPT6LunaReal } from '../luna2923/proveedor.mjs';
+// Misma tarifa que el laboratorio (luna2923/transporte.mjs, verificada 19/12/2026); copiada para no arrastrar el caché de disco del laboratorio.
+export const TARIFA = { entrada: 0.10, entrada_cache: 0.01, escritura_cache: 0.125, salida: 0.50 };
+export function costoUsage(u, t = TARIFA) {
+  const entrada = u?.prompt_tokens || 0, cache = u?.prompt_tokens_details?.cached_tokens || 0, salida = u?.completion_tokens || 0;
+  return { entrada, cache, salida, oficial: ((entrada - cache) * t.entrada + cache * t.entrada_cache + salida * t.salida) / 1e6,
+    conservador: ((entrada - cache) * t.escritura_cache + cache * t.entrada_cache + salida * t.salida) / 1e6 };
+}
+import { VERSION_PROMPT_2923 } from '../luna2923/prompt.mjs';
+import { VERSION_MOTOR } from '../luna29/motor.mjs';
+import { reconocerFoto } from '../fotoHermes.mjs';
+import { contratoOpenAI, LUNA } from '../crmModelos.mjs';
+
+export const VERSION_PRODUCCION = 'luna-2.9.2.4';
+export const ZONA = 'America/Santo_Domingo';
+const HISTORIAL = 40;              // mensajes de la conversación que ve el orquestador
+const FOTOS_POR_TURNO = 2;         // fotos nuevas que se analizan por turno (las ya vistas se reutilizan)
+const ESPERA_OPENAI_MS = 25_000;
+// Mismos textos automáticos que public._crm_msg_automatico (no son una persona atendiendo).
+const AUTOMATICO = /^\s*(gracias por comunicarte con|gracias por tu mensaje\. en este momento|se aceptó la solicitud de envío de mensajes|gracias por escribirnos\. ahora estamos cerrados|¡hola! 👋\s+gracias por tu interés\.\s+escríbenos directamente por whatsapp)/i;
+
+/** Quién dijo cada mensaje: el cliente, Luna/el agente, o una persona de la tienda. */
+export function quienDe(m) {
+  if (m.sender_type === 'user') return 'cliente';
+  if (m.raw_data?.autor === 'agente') return 'luna';
+  return 'vendedor';
+}
+
+/** sales_messages → historial del orquestador (orden real; adjuntos marcados). */
+export function historialDe(filas) {
+  return (filas || []).map((m) => {
+    const tipo = m.message_type || 'text';
+    const vacio = !String(m.message_text || '').trim();
+    const marca = { image: '[mandó una foto]', audio: '[mandó un audio]', video: '[mandó un video]', document: '[mandó un documento]', sticker: '[mandó un sticker]' }[tipo];
+    return { id: m.id, quien: quienDe(m), texto: vacio ? (marca || '') : String(m.message_text), cuando: Date.parse(m.enviado_en || m.created_at), tipo,
+      automatico: m.sender_type !== 'user' && AUTOMATICO.test(String(m.message_text || '')), media: !!m.media_url };
+  }).filter((h) => h.texto && !h.automatico);
+}
+
+/** ¿Está abierta la tienda ahora? Usa config_empresa.crm_agente_horario ({ "0": ["08:00","13:00"], … }, 0 = domingo). */
+export function estadoTienda(horario, ahora = Date.now(), zona = ZONA) {
+  if (!horario || typeof horario !== 'object') return null;
+  const partes = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zona, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
+    .formatToParts(new Date(ahora)).map((p) => [p.type, p.value]));
+  const dia = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(partes.weekday);
+  const min = (Number(partes.hour) % 24) * 60 + Number(partes.minute);
+  const aMin = (s) => { const [h, m] = String(s || '').split(':').map(Number); return Number.isFinite(h) ? h * 60 + (m || 0) : null; };
+  const hoy = horario[String(dia)];
+  const abierta = Array.isArray(hoy) && aMin(hoy[0]) !== null && min >= aMin(hoy[0]) && min < aMin(hoy[1]);
+  const nombres = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  let proxima = null;
+  for (let k = 0; k < 8 && !abierta; k++) {
+    const d = (dia + k) % 7, h = horario[String(d)];
+    if (!Array.isArray(h) || aMin(h[0]) === null) continue;
+    if (k === 0 && min >= aMin(h[0])) continue;
+    proxima = `${k === 0 ? 'hoy' : k === 1 ? 'mañana' : 'el ' + nombres[d]} a las ${h[0]}`;
+    break;
+  }
+  return { abierta_ahora: abierta, horario_hoy: Array.isArray(hoy) ? `${hoy[0]} a ${hoy[1]}` : 'cerrado', proxima_apertura: proxima };
+}
+
+/** Inventario real en solo lectura por la base (mismo contrato que el del laboratorio). */
+export function inventarioProduccion(rpc, tenant) {
+  const inv = (p_op, p = {}) => rpc('luna_prod_inventario', { p_tenant: tenant, p_op, p });
+  const uuid = (id) => /^[0-9a-f-]{36}$/i.test(id);
+  return {
+    nombre: 'ventas_solo_lectura', inv,
+    buscar: async ({ termino, marca, modelo, incluirCero = true, limite = 50 }) => (await inv('buscar', { termino: termino ?? null, marca: marca ?? null, modelo: modelo ?? null, incluirCero, limite })) || [],
+    async presentaciones(ids) {
+      const lista = ids.filter(uuid), m = new Map(lista.map((id) => [id, []]));
+      if (lista.length) for (const f of await inv('presentaciones', { ids: lista })) m.get(f.producto_id)?.push({ tipo: f.tipo, cantidad: f.cantidad, precio1: f.precio1, afecta_ft: !!f.afecta_ft });
+      return m;
+    },
+    equivalentes: async (id) => (uuid(id) ? await inv('equivalentes', { id }) : []),
+    async suplidor(lineas) { const c = lineas.map((l) => l.codigo).filter(Boolean); return new Map((c.length ? await inv('suplidor', { codigos: c }).catch(() => []) : []).map((x) => [x, { confirmado: true }])); },
+  };
+}
+
+/** Transporte a OpenAI para producción: solo GPT-6 Luna, con tiempo de espera, reintento corto y consumo medido. */
+export function transporteProduccion({ fetchOpenAI, apiKey, registro = [], fallos = [] }) {
+  if (!apiKey) throw new Error('falta OPENAI_API_KEY');
+  return async (peticion) => {
+    if (peticion.model !== LUNA) throw new Error('modelo no autorizado');
+    for (let intento = 1; ; intento++) {
+      const t0 = Date.now();
+      let r, j;
+      try {
+        r = await fetchOpenAI('chat/completions', 'luna-2924', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify(peticion), signal: AbortSignal.timeout(ESPERA_OPENAI_MS) });
+        j = await r.json().catch(() => null);
+      } catch (e) {
+        // Tiempo agotado o red caída: un reintento; si vuelve a fallar, cuenta como falla del motor.
+        if (intento < 2) continue;
+        const m = /abort|timeout/i.test(String(e?.name) + String(e?.message)) ? 'OpenAI no respondió a tiempo' : 'OpenAI inalcanzable: ' + String(e?.message || e).slice(0, 60);
+        fallos.push(m); throw new Error(m);
+      }
+      if (!r.ok) {
+        if ((r.status === 429 || r.status >= 500) && intento < 2) { await new Promise((ok) => setTimeout(ok, 1500)); continue; }
+        const e = new Error(`OpenAI HTTP ${r.status}: ${String(j?.error?.code || j?.error?.type || '').slice(0, 60)}`);
+        fallos.push(e.message); throw e;
+      }
+      if (!j?.usage?.prompt_tokens) { fallos.push('sin consumo informado'); throw new Error('el proveedor no informó el consumo'); }
+      try { JSON.parse(j?.choices?.[0]?.message?.content || ''); } catch { fallos.push('respuesta que no es JSON'); throw new Error('respuesta del modelo no es JSON válido'); }
+      if (!String(j.model).startsWith(LUNA)) { const e = new Error(`la API respondió con otro modelo (${String(j.model).slice(0, 40)})`); fallos.push(e.message); throw e; }
+      const costo = costoUsage(j.usage);
+      registro.push({ fase: peticion.response_format?.json_schema?.name || 'vision', ms: Date.now() - t0, usage: j.usage, costo: costo.conservador });
+      return { json: j, modelo: j.model, usage: j.usage, costo, ms: Date.now() - t0, reutilizada: false };
+    }
+  };
+}
+
+/** Fotos del cliente (últimas 24 h): se analizan una sola vez; la interpretación queda en la memoria. */
+export async function fotosDelTurno({ filas, estado, ahora, analizar }) {
+  const vistas = { ...(estado?.fotos_produccion || {}) };
+  const recientes = (filas || []).filter((m) => m.sender_type === 'user' && m.message_type === 'image' && ahora - Date.parse(m.enviado_en || m.created_at) < 24 * 3600000);
+  const salida = [];
+  let analizadas = 0;
+  for (const m of recientes.slice(-3)) {
+    if (vistas[m.id]) { salida.push({ mensaje_id: m.id, ...vistas[m.id], reutilizada: true }); continue; }
+    if (!m.media_url) { vistas[m.id] = { estado: 'no_descargada', resumen: 'la foto no llegó (el canal no la entregó): no se pudo ver' }; salida.push({ mensaje_id: m.id, ...vistas[m.id] }); continue; }
+    if (analizadas >= FOTOS_POR_TURNO || !analizar) { salida.push({ mensaje_id: m.id, estado: 'pendiente' }); continue; }
+    analizadas++;
+    try {
+      const v = await analizar(m.media_url, m.message_text || '');
+      const resumen = v.es_pieza ? `pieza: ${[v.pieza, v.familia && `(${v.familia})`].filter(Boolean).join(' ')}${v.marca || v.modelo ? `; moto visible: ${[v.marca, v.modelo].filter(Boolean).join(' ')}` : ''}${v.referencia ? `; referencia: ${v.referencia}` : ''}; certeza ${v.certeza}`
+        : `no es una pieza suelta (moto completa, documento o comprobante)${v.marca || v.modelo ? `; se ve: ${[v.marca, v.modelo].filter(Boolean).join(' ')}` : ''}`;
+      vistas[m.id] = { estado: 'analizada', resumen, interpretacion: v };
+    } catch (e) {
+      vistas[m.id] = { estado: 'no_descargada', resumen: 'no se pudo analizar la foto: ' + String(e?.message || e).slice(0, 80) };
+    }
+    salida.push({ mensaje_id: m.id, ...vistas[m.id] });
+  }
+  return { fotos: salida, vistas };
+}
+
+const MAX_FOTO = 5 * 1024 * 1024;
+/**
+ * Deja la foto lista para el modelo (como hermes-sugerir): las de Zernio necesitan la llave y se pasan como
+ * data URL; las demás (Meta, nuestro almacén) el modelo las abre. null = no se pudo descargar.
+ */
+export async function abrirFoto(url, { zernioKey, fetchImpl = fetch } = {}) {
+  let u; try { u = new URL(url); } catch { return null; }
+  if (u.protocol !== 'https:') return null;
+  if (!(u.hostname === 'zernio.com' || u.hostname.endsWith('.zernio.com'))) return u.toString();
+  if (!zernioKey) return null;
+  try {
+    const r = await fetchImpl(u.toString(), { headers: { Authorization: `Bearer ${zernioKey}` }, signal: AbortSignal.timeout(10_000) });
+    const mime = String(r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!r.ok || !['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'].includes(mime)) return null;
+    if (Number(r.headers.get('content-length') || 0) > MAX_FOTO) return null;
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    if (!bytes.length || bytes.length > MAX_FOTO) return null;
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return `data:${mime === 'image/jpg' ? 'image/jpeg' : mime};base64,${btoa(bin)}`;
+  } catch { return null; }
+}
+
+// Asuntos que SIEMPRE ve una persona aunque Luna conteste (regla determinista: pagos, reclamos,
+// devoluciones, garantías, rebajas y trámites; equivale a SIEMPRE_PERSONA del motor anterior).
+export const SIEMPRE_PERSONA = new Set(['pago', 'reclamacion', 'devolucion', 'garantia', 'descuento', 'administrativo']);
+/** Si hace falta una persona aunque el orquestador no derivó: devuelve el motivo (o null). */
+export function personaObligatoria(r, fotosTurno = []) {
+  if (!r || r.accion === 'derivar' || r.accion === 'omitir') return null;
+  const i = r.intencion_luna || r.intencion?.intencion;
+  if (SIEMPRE_PERSONA.has(i)) return `${i}: lo revisa una persona`;
+  // Foto de este turno que no es una pieza (comprobante, documento, captura): la revisa una persona.
+  if (fotosTurno.some((f) => f.estado === 'analizada' && f.interpretacion && f.interpretacion.es_pieza === false)) return 'mandó una foto que no es una pieza (posible comprobante o documento)';
+  return null;
+}
+
+/** Oportunidades de aprendizaje para la etapa 3.1 (quedan en revisión humana; nada se incorpora solo). */
+export function aprendizajeDe(r, fotos) {
+  const a = [];
+  for (const l of r?.cotizacion?.lineas || []) {
+    if (l.estado === 'no_encontrado') a.push({ tipo: 'producto_no_encontrado', detalle: { pieza: l.nombre, moto: r.estado?.motor?.moto?.texto || null } });
+    if (l.estado === 'posible_alternativa') a.push({ tipo: 'compatibilidad_pendiente', detalle: { pieza: l.nombre, codigo: l.codigo } });
+  }
+  const moto = r?.estado?.motor?.moto;
+  if (moto?.estado === 'no_registrada') a.push({ tipo: 'modelo_desconocido', detalle: { texto: moto.modelo_texto || moto.texto || null } });
+  for (const f of fotos || []) if (f.estado === 'analizada' && f.interpretacion && (!f.interpretacion.es_pieza || f.interpretacion.certeza === 'baja')) a.push({ tipo: 'foto_no_reconocida', detalle: { resumen: f.resumen } });
+  if (r?.accion === 'derivar' && r?.motor_decision && ['cotizar', 'cotizar_parcial'].includes(r.motor_decision)) a.push({ tipo: 'derivacion_evitable', detalle: { motivo: String(r.motivo || '').slice(0, 160) } });
+  return a.slice(0, 6);
+}
+
+/**
+ * Atiende UN mensaje real con el motor nuevo. No envía nada.
+ * deps = { admin (cliente service_role), fetchOpenAI, apiKey }
+ * → { ok, accion, texto, resumen_interno, aviso_nuevo, decision_id, error?, ocupado? }
+ */
+export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nuevo', motorAnterior = null, ahora = Date.now() }, deps) {
+  const { admin, fetchOpenAI, apiKey, zernioKey, fetchImpl } = deps;
+  const T0 = Date.now();
+  const rpc = async (n, p) => { const { data, error } = await admin.rpc(n, p); if (error) throw new Error(`${n}: ${error.message}`); return data; };
+  const lease = await rpc('luna_prod_tomar', { p_conversation_id: conversationId, p_message_id: messageId });
+  if (!lease?.ok) return { ok: false, ocupado: true, accion: 'omitir', motivo: 'otro proceso está atendiendo esta conversación' };
+  const registro = [], fallos = [], fallosVision = [];
+  let vigia = null;
+  let estado = null;
+  try {
+    const { data: conv, error: ec } = await admin.from('sales_conversations').select('id, tenant_id, platform, cliente_id').eq('id', conversationId).single();
+    if (ec || !conv) throw new Error('conversación: ' + (ec?.message || 'no existe'));
+    const { data: filas, error: eh } = await admin.from('sales_messages')
+      .select('id, sender_type, message_text, message_type, media_url, raw_data, enviado_en, created_at')
+      .eq('conversation_id', conversationId).order('created_at', { ascending: false }).limit(HISTORIAL);
+    if (eh) throw new Error('historial: ' + eh.message);
+    const orden = (filas || []).slice().sort((a, b) => Date.parse(a.enviado_en || a.created_at) - Date.parse(b.enviado_en || b.created_at) || Date.parse(a.created_at) - Date.parse(b.created_at));
+    const actual = orden.find((m) => m.id === messageId);
+    if (!actual) throw new Error('el mensaje no está en la conversación');
+    const hist = historialDe(orden.filter((m) => m.id !== messageId && Date.parse(m.enviado_en || m.created_at) <= Date.parse(actual.enviado_en || actual.created_at)));
+    // La sombra tiene su propia memoria: lo que propuso (y no se envió) nunca contamina la conversación real.
+    estado = (modo === 'sombra' ? lease.estado_sombra : lease.estado) || estadoInicial2922({ tenant_id: conv.tenant_id, conversation_id: conversationId, canal: conv.platform });
+
+    const fuente = inventarioProduccion(rpc, conv.tenant_id);
+    const meta = await fuente.inv('metadatos');
+    const transporte = transporteProduccion({ fetchOpenAI, apiKey, registro, fallos });
+    const transporteVision = transporteProduccion({ fetchOpenAI, apiKey, registro, fallos: fallosVision });
+    // Visión con GPT-6 Luna (modelo autorizado); la interpretación se guarda y no se vuelve a pagar.
+    const analizar = async (url, pie) => {
+      const lista = await abrirFoto(url, { zernioKey, fetchImpl });
+      if (!lista) throw new Error('no se pudo descargar la foto');
+      return reconocerFoto(LUNA, [{ url: lista }], pie, async (body) => {
+      const r = await transporteVision(contratoOpenAI({ ...body, model: LUNA }));
+      return { ok: true, status: 200, json: async () => r.json };
+      });
+    };
+    const { fotos, vistas } = await fotosDelTurno({ filas: orden, estado, ahora, analizar });
+    const proveedor = proveedorGPT6LunaReal({ autorizacion: true, transporte, empresa: { nombre: meta?.tienda?.nombre || 'la tienda' }, maxSalida: 900 });
+    // ¿Escribió otra vez el cliente mientras Luna pensaba? (se consulta cada 3 s; el orquestador lo mira antes de autorizar)
+    let llegoOtro = false;
+    const desde = actual.created_at;
+    vigia = setInterval(() => {
+      try {
+        Promise.resolve(admin.from('sales_messages').select('id').eq('conversation_id', conversationId).eq('sender_type', 'user').gt('created_at', desde).order('created_at', { ascending: false }).limit(1))
+          .then(({ data }) => { if (data?.length) llegoOtro = true; }, () => {});
+      } catch { /* sin consulta: el freno de crm-agente antes de enviar sigue */ }
+    }, 3000);
+    const tipo = actual.message_type === 'audio' && /^🎤/.test(actual.message_text || '') ? 'text' : (actual.message_type || 'text');
+    const r = await orquestarTurno({
+      mensaje: { id: messageId, texto: actual.message_text || (tipo === 'image' ? '[mandó una foto]' : ''), cuando: Date.parse(actual.enviado_en || actual.created_at), tipo, tenant_id: conv.tenant_id },
+      historial: hist, conversacion: { id: conversationId, tenant_id: conv.tenant_id, cliente_id: conv.cliente_id || null, canal: conv.platform },
+      estado, ahora, consolidar: true,
+      fuentes: { inventario: fuente, metadatos: { marcas: meta?.marcas || [], modelos: meta?.modelos || [] }, sistema: null, tienda: meta?.tienda || null },
+      estadoTienda: estadoTienda(meta?.tienda?.horario, ahora),
+      fotos: fotos.map((f) => ({ mensaje_id: f.mensaje_id, estado: f.estado, resumen: f.resumen, interpretacion: f.estado === 'analizada' ? f.resumen : null })),
+      proveedor,
+      // crm_agente_puede ya frena por persona atendiendo (2 h); aquí no se duplica esa regla.
+      opciones: { pausaHumanaMs: 0, sinCentavos: false },
+      hayMensajeNuevo: () => llegoOtro,
+    });
+    clearInterval(vigia); vigia = null;
+    const forzado = personaObligatoria(r, fotos.filter((f) => f.mensaje_id === messageId));
+    if (forzado) { r.correcciones_orquestador = [...(r.correcciones_orquestador || []), 'persona obligatoria: ' + forzado]; r.accion = 'derivar'; r.resumen_interno = [r.resumen_interno, forzado].filter(Boolean).join(' · '); }
+    // Turno descartado porque escribió otra vez: no se guarda su memoria (lo atiende la llamada del mensaje nuevo).
+    const nuevoEstado = llegoOtro && r.accion === 'omitir' ? null : { ...r.estado, fotos_produccion: vistas };
+    const usd = registro.reduce((s, x) => s + (x.costo || 0), 0);
+    const tokens = registro.reduce((t, x) => ({ entrada: t.entrada + (x.usage?.prompt_tokens || 0), cache: t.cache + (x.usage?.prompt_tokens_details?.cached_tokens || 0), salida: t.salida + (x.usage?.completion_tokens || 0) }), { entrada: 0, cache: 0, salida: 0 });
+    const busquedas = (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, estado: l.estado, codigo: l.codigo || null, opciones: (l.opciones || []).map((o) => o.codigo).slice(0, 4), precio: l.precio_unitario ?? null }));
+    const decision = {
+      modo, version: `${VERSION_PRODUCCION} (${VERSION_ORQUESTADOR}, ${VERSION_PROMPT_2923}, ${VERSION_MOTOR})`, accion: r.accion, texto: r.texto,
+      motivo: r.motivo, resumen_interno: r.resumen_interno, intencion: r.intencion_luna || r.intencion?.intencion || null,
+      supervisor: r.supervisor ? { propuesta_autorizada: r.supervisor.propuesta_autorizada, texto_sustituido: r.supervisor.texto_sustituido, rechazadas: r.supervisor.rechazadas, regeneraciones: r.supervisor.regeneraciones } : null,
+      herramientas: r.herramientas || [], busquedas, fotos: fotos.map((f) => ({ estado: f.estado, resumen: f.resumen })), intervencion: r.intervencion || null,
+      aviso: r.aviso ? { id: r.aviso.id, intervencion: r.aviso.intervencion || r.intervencion?.id || null, evento: r.aviso.evento || null } : null,
+      correcciones: r.correcciones_orquestador || [], compromisos: r.compromisos || [], motor_anterior: motorAnterior,
+      tokens, costo_usd: Math.round(usd * 1e7) / 1e7, llamadas: registro.length, ms: Date.now() - T0,
+      aprendizaje: aprendizajeDe(r, fotos),
+    };
+    // GPT-6 Luna no respondió y el orquestador cayó a su salida segura (derivar sin texto): es un ERROR
+    // del motor (cuenta para la reversión automática) y crm-agente avisa a la tienda como siempre.
+    const fallo = fallos.length && !r.texto ? fallos[0] : null;
+    if (fallo) decision.error = 'GPT-6 Luna: ' + fallo;
+    const g = await rpc('luna_prod_guardar', { p_conversation_id: conversationId, p_message_id: messageId, p_estado: nuevoEstado, p_decision: decision });
+    if (g?.duplicado) return { ok: false, duplicado: true, accion: 'omitir', motivo: g.motivo };
+    if (g?.sin_candado) return { ok: false, ocupado: true, accion: 'omitir', motivo: g.motivo, decision_id: g.decision_id };
+    if (fallo) return { ok: false, error: decision.error, accion: null, decision_id: g?.decision_id };
+    return { ok: true, accion: r.accion, texto: r.texto, resumen_interno: r.resumen_interno, motivo: r.motivo, aviso_nuevo: !!g?.aviso_nuevo, decision_id: g?.decision_id,
+      forzado_humano: forzado, llego_otro: llegoOtro,
+      intervencion: r.intervencion || null, costo_usd: decision.costo_usd, version: decision.version };
+  } catch (e) {
+    if (vigia) clearInterval(vigia);
+    const error = String(e?.message || e).replace(/sk-[\w*-]+/g, '[clave]').slice(0, 400);
+    const usd = registro.reduce((s, x) => s + (x.costo || 0), 0);
+    await admin.rpc('luna_prod_guardar', { p_conversation_id: conversationId, p_message_id: messageId, p_estado: null,
+      p_decision: { modo, version: VERSION_PRODUCCION, accion: null, error, costo_usd: usd, llamadas: registro.length, ms: Date.now() - T0, motor_anterior: motorAnterior } }).then(() => {}, () => {});
+    return { ok: false, error, accion: null };
+  }
+}

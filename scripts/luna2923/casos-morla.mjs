@@ -21,6 +21,9 @@ export const CASOS = [
   { id: 'pedal', titulo: 'Pedal de freno trasero: pieza sin registro exacto (2.9.2.3-C)', mensajes: ['Tienes el pedal del freno de atrás de la Loncin Pruss 200?'] },
   { id: 'desconocido', titulo: 'Producto que no se maneja (2.9.2.3-C)', mensajes: ['Tienes el turbo cargador para una Loncin Pruss 200?'] },
   { id: 'similares', titulo: 'Referencias parecidas: espejo sin decir el lado (2.9.2.3-C)', mensajes: ['Necesito un espejo para la Loncin Pruss 200'] },
+  // 2.9.2.4: conversación real del 20/12/2026 (auditada por Codex). El cliente ya dio marca, modelo, cilindrada y pieza.
+  { id: 'stryker', titulo: 'TVS Stryker 125: centro de cloche y centro de clutch completo (caso obligatorio 2.9.2.4)', mensajes: ['Hola buenas tardes',
+    'Me gustaría saber si tienen a su disposición el centro de cloche del TVS strykers 125'] },
 ];
 
 /** Corre un caso → { ok, texto, lineas, detalle } */
@@ -35,7 +38,7 @@ export async function correrCasoMorla(caso, { fuente: f, metadatos, tienda, prov
     historial.push({ ...msg, quien: 'cliente' });
     if (r.texto && r.accion !== 'omitir') historial.push({ id: msg.id + '-r', quien: 'luna', cuando: msg.cuando + 20000, texto: r.texto, tipo: 'text' });
     salidas.push({ mensaje: texto, accion: r.accion, decision_final: r.decision_final, texto: r.texto, borradores: r.borradores,
-      lineas: (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, codigo: l.codigo, estado: l.estado, precio: l.precio_unitario == null ? null : l.precio_unitario / 100, cantidad: l.cantidad_solicitada, existencia: l.evidencia?.existencia ?? null, en_total: l.en_provisional })),
+      lineas: (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, codigo: l.codigo, estado: l.estado, opciones: (l.opciones || []).map((o) => o.codigo), precio: l.precio_unitario == null ? null : l.precio_unitario / 100, cantidad: l.cantidad_solicitada, existencia: l.evidencia?.existencia ?? null, en_total: l.en_provisional })),
       provisional: r.cotizacion ? r.cotizacion.subtotal_provisional / 100 : null, confirmado: r.cotizacion ? r.cotizacion.subtotal_confirmado / 100 : null, moto: r.estado?.motor?.moto?.texto || null, consultas: r.consultas });
   }
   const u = salidas.at(-1);
@@ -78,6 +81,21 @@ export async function correrCasoMorla(caso, { fuente: f, metadatos, tienda, prov
     ok.push(['precio exacto con centavos en el texto (si lo da)', !/549/.test(texto) || /549\.99/.test(texto)]);
   }
   if (caso.id === 'dos_espejos') ok.push(['derecho + izquierdo (pareja)', L.some((l) => l.codigo === REF.espejo_d) && L.some((l) => l.codigo === REF.espejo_i)]);
+  if (caso.id === 'stryker') {
+    // Lo vigente se lee AHORA del buscador de Ventas (lo mismo que hizo Codex): no se fijan códigos ni precios.
+    const vigentes = [];
+    for (const termino of ['centro cloche', 'centro clutch']) for (const fila of (await f.buscar({ termino, marca: null, modelo: 'str', incluirCero: false, limite: 20 })) || [])
+      if (/^centro (?:cloche|clutch)/i.test(fila.descripcion) && Number(fila.existencia) > 0 && !vigentes.some((v) => v.codigo === fila.codigo)) vigentes.push(fila);
+    const vistos = new Set(L.flatMap((l) => [l.codigo, ...(l.opciones || [])]).filter(Boolean));
+    const ultimo = salidas.at(-1)?.texto || '';
+    ok.push(['no vuelve a preguntar la moto ni la pieza', !/de qu[eé] (?:moto|marca|modelo)|marca y (?:el )?modelo|qu[eé] pieza/i.test(ultimo)]);
+    ok.push(['moto TVS Stryker 125', /stryker/i.test(u.moto || '')]);
+    ok.push([`encuentra todos los centros vigentes (${vigentes.map((v) => v.codigo).join(', ') || 'ninguno'})`, vigentes.every((v) => vistos.has(v.codigo) || ultimo.includes(Number(v.precio).toLocaleString('en-US', { minimumFractionDigits: 2 })))]);
+    if (vigentes.some((v) => /complet/i.test(v.descripcion)) && vigentes.some((v) => !/complet/i.test(v.descripcion)))
+      ok.push(['distingue la pieza sola del conjunto completo y pregunta cuál', /complet/i.test(ultimo) && /\?/.test(ultimo) || u.accion === 'derivar']);
+    ok.push(['no pide otra foto', !/otra foto|foto (?:desde|de otro)/i.test(ultimo)]);
+    ok.push(['montos de la evidencia (supervisor)', u.decision_final !== 'BLOQUEAR' || !u.texto]);
+  }
   if (caso.id === 'dos_derechos') ok.push(['dos del MISMO lado (derecho ×2, sin izquierdo)', L.some((l) => l.codigo === REF.espejo_d && l.cantidad === 2) && !L.some((l) => l.codigo === REF.espejo_i)]);
   if (caso.id === 'cinco_piezas') {
     ok.push(['separa las piezas pedidas', L.length >= 5]);

@@ -213,5 +213,15 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
   if (disputa && texto && !despachado && !contexto.acuse) F('no elige una fecha en disputa', /\b(?:dos|distint\w*|cambi\w*|confirm\w*|cual|ambas|primero|luego|despues)\b/.test(plano(texto)), 'la tienda dio dos fechas y ninguna se corrigió: dilo y pide que una persona confirme cuál aplica (sin dar una como segura)');
   // 5. Dos pedidos con envío y el cliente no dijo cuál: se nombran los dos o se pregunta.
   const yaDijoCual = (ficha.envio?.varios_pedidos || []).some((p) => String(p.pedido || '').split(' ').some((w) => w.length > 3 && !['pedido', 'otro'].includes(w) && cliente.includes(w)));
+  // 6. (2.9.2.4) Lo que el cliente ya dijo no se vuelve a preguntar (caso real TVS Stryker 125).
+  const motoDada = ficha.motocicleta?.modelo;
+  F('no vuelve a preguntar la moto', !(motoDada && ['aclarar', 'responder'].includes(accion) && /\bde que (?:moto|marca|modelo)\b|\bmarca y (?:el )?modelo\b|\bpara que moto\b|\bcual es (?:tu|la|su) moto\b/.test(plano(texto))),
+    'el cliente ya dijo la moto (' + (ficha.motocicleta?.texto || motoDada) + '): no la vuelvas a preguntar; usa la de la ficha e investiga');
+  const hayPieza = (ficha.productos_recordados || []).length > 0 || (ficha.interpretacion_motor?.piezas || 0) > 0;
+  F('no pide otra foto sin necesidad', !(motoDada && hayPieza && /\botra foto\b|\bfoto (?:desde|de otro|mas clara)\b|\bangulo distinto\b/.test(plano(texto))),
+    'ya tienes la moto y la pieza: investiga con eso; no pidas otra foto');
+  // 7. (2.9.2.4) Despedida clara: se cierra con una línea o se calla; nunca más preguntas.
+  if (contexto.despedida || intencion === 'despedida') F('no interroga tras una despedida', !(accion === 'aclarar' || (texto && /\?/.test(texto)) || /\bfoto\b/.test(plano(texto))),
+    'el cliente se está despidiendo: cierra con una línea amable o no respondas; sin preguntas ni pedir fotos');
   if ((ficha.envio?.varios_pedidos || []).length > 1 && !yaDijoCual && texto && ['seguimiento_envio', 'saludo'].includes(intencion)) F('no mezcla dos pedidos', /\b(?:dos|ambos|cada|otro|cual|cuales)\b/.test(plano(texto)), 'hay más de un pedido con envío: nombra cada uno con su fecha o pregunta de cuál habla');
 }

@@ -1850,7 +1850,7 @@ var CONCEPTOS = [
   C("culata", "culata", /\bculatas?\b/, ["culata"], ["culata"]),
   C("deslizador", "deslizador de cadena", /\bdeslizador(?:es)?\b|\bresbalon(?:es)?\b/, ["deslizador"], ["deslizador"], { ambiguo: "«resbalón» no está confirmado como deslizador" }),
   C("bateria", "batería", /\bbaterias?\b/, ["bateria"], ["bateria"]),
-  C("embrague", "cloche", /\bcloches?\b|\bclutch\b|\bembragues?\b/, ["cloche", "clutch", "embrague", "centro cloche", "disco clutch", "disco cloche"], ["cloche", "clutch"], { generico: true }),
+  C("embrague", "cloche", /\bcloches?\b|\bclutch\b|\bembragues?\b/, ["cloche", "clutch", "embrague", "centro cloche", "centro clutch", "centro embrague", "disco clutch", "disco cloche"], ["cloche", "clutch"], { generico: true, familia: true }),
   C("cable", "cable", /\bcables?\b|\bguayas?\b/, ["cable"], ["cable"], { generico: true }),
   C("base", "base", /\bbases?\b/, ["base"], ["base"], { generico: true }),
   C("bomba", "bomba", /\bbombas?\b/, ["bomba"], ["bomba"], { generico: true }),
@@ -2384,7 +2384,7 @@ var REGLAS = [
   R3("envio", /\b(?:envio|envian|envias|delivery|mandarlo|mandarla|me (?:lo|la) (?:manda[sn]?|envia[sn]?)|lo mandan)\b/)
 ];
 var GRACIAS2 = /^(?:ok(?:ay|i)?|oki|dale|perfecto|excelente|listo|bien|gracias|muchas gracias|mil gracias|gracia|bendiciones|dios te bendiga|que dios (?:te|lo|los) bendiga|gracias (?:hermano|herma|mano|mi pana|primo|loco|mio|mi hermano|jefe|amigo|socio)|ok gracias|esta bien|ta bien|okey|👍|🙏)(?: (?:hermano|mano|mio|primo|jefe|amigo|loco))?$/;
-var DESPEDIDA = /\b(?:hasta luego|nos vemos|bye|chao|cuidate|que estes bien|hasta manana|buenas noches y gracias)\b/;
+var DESPEDIDA = /\b(?:hasta luego|nos vemos|bye|chao|cuidate|que estes bien|hasta manana|buenas noches y gracias|fue un placer|eso (?:era|es|seria) todo|(?:manana|luego|despues|mas tarde) (?:hablamos|nos (?:comunicamos|hablamos|vemos)|te (?:escribo|aviso|llamo)|le (?:escribo|aviso)))\b/;
 var SALUDO_W = "hola|buenas?|buen dia|buenos dias|buenas? tardes?|buenas? noches?|saludo|saludos|klk|que lo que|eo|dimelo|dime a ver|bendiciones|como estas|como esta|hey";
 var SALUDO = new RegExp("^(?:" + SALUDO_W + ")(?: (?:" + SALUDO_W + "|hermano|mano|mio|primo|jefe|amigo|loco|mi hermano|que tal|mi pana))*$");
 var PRECIO = /\b(?:cuanto|precio|a como|en cuanto|cuesta|vale|sale en|que vale|que cuesta)\b/;
@@ -2685,6 +2685,10 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
     operaciones.push({ tipo: "total" });
   if (/\btodo el juego\b|\bel juego completo\b/.test(t))
     operaciones.push({ tipo: "juego" });
+  else if (!hits.length && /\bcomplet[oa]s?\b/.test(t) && !/\bno (?:el|la|lo)? ?complet/.test(t))
+    operaciones.push({ tipo: "variante", completo: true });
+  else if (!hits.length && /\b(?:solo|solamente|nada mas)\b/.test(t))
+    operaciones.push({ tipo: "variante", completo: false });
   const colorSuelto = t.match(/\b(?:la|lo|los|las) quiero (?:en )?(\w+)\b|\b(?:que sea|mejor) (?:en )?(\w+)\b/);
   if (colorSuelto && !hits.length) {
     const w = colorSuelto[1] || colorSuelto[2];
@@ -2799,6 +2803,7 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
     ultimo = item;
     finAnterior = h.fin;
   }
+  const finSegAnterior = (i) => i ? items[i - 1].fin : 0;
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
     const sig = items[i + 1];
@@ -2845,6 +2850,10 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
       it.original = true;
     if (/\b(?:altern[oa]s?|alternativ[oa]s?|generic[oa]s?)\b/.test(s))
       it.alterno = true;
+    if (/\bcomplet[oa]s?\b/.test(s))
+      it.completo = true;
+    else if (/\b(?:solo|solamente|nada mas)\b/.test(t.slice(Math.max(finSegAnterior(i), it.ini - 25), it.ini)))
+      it.solo_pieza = true;
     const mm = s.match(MARCA_PIEZA);
     if (mm)
       it.marca_pieza = mm[1];
@@ -3089,6 +3098,16 @@ function aplicarTurno(anterior, analisis, ahora) {
         it.eliminado_en = ahora;
         cambios.push({ tipo: "quitar", pieza: it.nombre });
       }
+    } else if (op.tipo === "variante") {
+      const it = activos().filter((x) => x.moto_id === (e.moto?.id || null)).at(-1);
+      if (it) {
+        it.completo = op.completo;
+        it.solo_pieza = !op.completo;
+        it.resultado = null;
+        it.opciones = null;
+        delete it.codigo;
+        cambios.push({ tipo: "variante", pieza: it.nombre, completo: op.completo });
+      }
     } else if (op.tipo === "solo") {
       for (const it of activos().filter((x) => !op.ks.includes(x.k))) {
         it.estado = "eliminado";
@@ -3171,6 +3190,13 @@ function aplicarTurno(anterior, analisis, ahora) {
           igual[k] = nuevo[k];
           igual.resultado = null;
         }
+      if (nuevo.completo || nuevo.solo_pieza) {
+        igual.completo = !!nuevo.completo;
+        igual.solo_pieza = !!nuevo.solo_pieza;
+        igual.resultado = null;
+        igual.opciones = null;
+        delete igual.codigo;
+      }
       for (const campo of ["color", "medida", "posicion"]) {
         if (nuevo[campo] && nuevo[campo] !== igual[campo]) {
           if (igual[campo])
@@ -3249,6 +3275,7 @@ var POS = { delantero: /\b(?:delanter\w*|front\w*)\b/, trasero: /\b(?:traser\w*|
 var LADO = { derecho: /\b(?:derech\w*|der|rh)\b/, izquierdo: /\b(?:izquierd\w*|izq|lh)\b/ };
 var AMBOS_LADOS = /\bl r\b|\br l\b|\bizq der\b|\bder izq\b|\bpar\b/;
 var JUEGO_DESC = /\b(?:jgo|juego|jgos|par|kit|set)\b/;
+var esCompleto = (a) => /\b(?:complet[oa]s?|comp)\b/.test(plano(a.fila.descripcion));
 var ANIO = /^(?:19[89]\d|20[0-3]\d)$/;
 var AMBAS_POS = /\bdel tras\b|\bdelantero trasero\b/;
 var PIEZAS_MENORES = /* @__PURE__ */ new Set([
@@ -3571,7 +3598,7 @@ async function buscarItem(item, ctx) {
   else if (!soloCodigo && !moto?.modelo && !marcaMoto && !aceptados.length)
     sumar(await consultar(2, { termino, marca: null, modelo: null }));
   for (const alt of soloCodigo ? [] : c.buscar.slice(1)) {
-    if (hayConStock())
+    if (hayConStock() && !c.familia)
       break;
     sumar(await consultar(3, { termino: [alt, ...item.terminos_extra || []].join(" "), marca: null, modelo }));
   }
@@ -3596,11 +3623,28 @@ async function buscarItem(item, ctx) {
     preferir((a) => a.original, "no es original");
   if (item.alterno)
     preferir((a) => a.alterno, "no es alterno");
+  const pideCompleto = !!item.completo || /\bcomplet[oa]s?\b/.test(plano([item.texto, item.complemento, ...item.terminos_extra || []].join(" ")));
+  let dosVariantes = false;
+  if (c.familia) {
+    const conEx = aceptados.filter((a) => numero(a.fila.existencia) > 0 && a.compat !== "no_verificada");
+    if (conEx.some(esCompleto) && conEx.some((a) => !esCompleto(a))) {
+      if (pideCompleto)
+        preferir(esCompleto, "no es el conjunto completo");
+      else if (item.solo_pieza)
+        preferir((a) => !esCompleto(a), "es el conjunto completo y pidió la pieza sola");
+      else
+        dosVariantes = true;
+    }
+  }
   const compatibles = aceptados.filter((a) => a.compat !== "no_verificada");
   const conStock = compatibles.filter((a) => numero(a.fila.existencia) > 0);
   const exactas = (lista2) => lista2.filter((a) => a.dudas.length === 0);
   let elegida = null, opciones = [];
-  if (conStock.length === 1)
+  if (dosVariantes) {
+    const solo = conStock.filter((a) => !esCompleto(a)), comp = conStock.filter(esCompleto);
+    const mejor = (l) => exactas(l)[0] || l[0];
+    opciones = [mejor(solo), mejor(comp)];
+  } else if (conStock.length === 1)
     elegida = conStock[0];
   else if (conStock.length > 1) {
     const ex = exactas(conStock);
@@ -3713,7 +3757,9 @@ async function buscarItem(item, ctx) {
       existencia: Math.max(0, numero(o.fila.existencia) || 0),
       precio: precioVenta(o.fila, ctx.presentacionesDetalle?.get(o.fila.id) || null),
       dudas: o.dudas,
-      compat: o.compat
+      compat: o.compat,
+      conjunto: !!o.conjunto,
+      completo: esCompleto(o)
     })),
     descartados: descartados.slice(0, 12),
     niveles,
@@ -3912,7 +3958,8 @@ function textoCotizacion(cot, { sinCentavos = false, moto = null, avisos = [] } 
     const filas = disp.map((l) => {
       menciona.push({ centavos: l.precio_unitario, item_id: l.item_id });
       const corta = descripcionCorta(l.descripcion, moto);
-      const nombre = corta && corta.split(" ").length > 1 ? corta : l.nombre;
+      const base = corta && corta.split(" ").length > 1 ? corta : l.nombre;
+      const nombre = /\bcomplet[oa]s?\b/i.test(l.descripcion || "") && !/complet/i.test(base) ? base + " completo" : base;
       const cant = l.estado === "existencia_insuficiente" ? ` (no tengo las ${l.cantidad_solicitada} que pides; puedo confirmarte ${l.cantidad_disponible})` : l.cantidad_solicitada > 1 ? ` c/u (${l.cantidad_solicitada})` : "";
       const duda = l.estado === "pendiente_variante" && l.dudas.length ? ` — ${dudaCorta(l.dudas[0], l)}` : "";
       return `• ${nombre}: ${$(l.precio_unitario)}${cant}${duda}`;
@@ -3959,7 +4006,15 @@ ${filas.join("\n")}`);
   const acl = de("requiere_aclaracion");
   for (const l of acl.slice(0, 2)) {
     const ops = (l.opciones || []).filter((o) => o.existencia > 0 && Number.isInteger(o.precio?.centavos)).slice(0, 3);
-    if (ops.length >= 2) {
+    const variantes = ops.length === 2 && ops.some((o) => o.completo) && ops.some((o) => !o.completo);
+    if (variantes) {
+      for (const o of ops)
+        menciona.push({ centavos: o.precio.centavos, item_id: l.item_id, codigo: o.codigo });
+      const [solo, comp] = [ops.find((o) => !o.completo), ops.find((o) => o.completo)];
+      const nSolo = minus(descripcionCorta(solo.descripcion, moto)), nComp = minus(descripcionCorta(comp.descripcion, moto)).replace(/ complet[oa]s?$/, "");
+      const pieza = nSolo.split(" ")[0];
+      partes.push(`${para} encontré el ${nSolo} (${$(solo.precio.centavos)}) y también el ${nComp} completo (${$(comp.precio.centavos)}). ¿Buscas solamente el ${pieza} o el conjunto completo?`);
+    } else if (ops.length >= 2) {
       for (const o of ops)
         menciona.push({ centavos: o.precio.centavos, item_id: l.item_id, codigo: o.codigo });
       partes.push(`De ${minus(l.nombre)} tengo varias opciones: ${lista(ops.map((o) => `${minus(descripcionCorta(o.descripcion, moto, { conNumeros: true }))} (${$(o.precio.centavos)})`))}. ¿Cuál necesitas?`);
@@ -6427,6 +6482,24 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
   if (disputa && texto && !despachado && !contexto.acuse)
     F("no elige una fecha en disputa", /\b(?:dos|distint\w*|cambi\w*|confirm\w*|cual|ambas|primero|luego|despues)\b/.test(plano2(texto)), "la tienda dio dos fechas y ninguna se corrigió: dilo y pide que una persona confirme cuál aplica (sin dar una como segura)");
   const yaDijoCual = (ficha.envio?.varios_pedidos || []).some((p2) => String(p2.pedido || "").split(" ").some((w) => w.length > 3 && !["pedido", "otro"].includes(w) && cliente.includes(w)));
+  const motoDada = ficha.motocicleta?.modelo;
+  F(
+    "no vuelve a preguntar la moto",
+    !(motoDada && ["aclarar", "responder"].includes(accion) && /\bde que (?:moto|marca|modelo)\b|\bmarca y (?:el )?modelo\b|\bpara que moto\b|\bcual es (?:tu|la|su) moto\b/.test(plano2(texto))),
+    "el cliente ya dijo la moto (" + (ficha.motocicleta?.texto || motoDada) + "): no la vuelvas a preguntar; usa la de la ficha e investiga"
+  );
+  const hayPieza = (ficha.productos_recordados || []).length > 0 || (ficha.interpretacion_motor?.piezas || 0) > 0;
+  F(
+    "no pide otra foto sin necesidad",
+    !(motoDada && hayPieza && /\botra foto\b|\bfoto (?:desde|de otro|mas clara)\b|\bangulo distinto\b/.test(plano2(texto))),
+    "ya tienes la moto y la pieza: investiga con eso; no pidas otra foto"
+  );
+  if (contexto.despedida || intencion === "despedida")
+    F(
+      "no interroga tras una despedida",
+      !(accion === "aclarar" || texto && /\?/.test(texto) || /\bfoto\b/.test(plano2(texto))),
+      "el cliente se está despidiendo: cierra con una línea amable o no respondas; sin preguntas ni pedir fotos"
+    );
   if ((ficha.envio?.varios_pedidos || []).length > 1 && !yaDijoCual && texto && ["seguimiento_envio", "saludo"].includes(intencion))
     F("no mezcla dos pedidos", /\b(?:dos|ambos|cada|otro|cual|cuales)\b/.test(plano2(texto)), "hay más de un pedido con envío: nombra cada uno con su fecha o pregunta de cuál habla");
 }
@@ -6661,6 +6734,10 @@ async function orquestarTurno(entrada) {
   const analisis = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
   const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores, casos: estado.intervenciones || [] });
   ficha.mensaje_actual.texto_completo = consolidado;
+  if (entrada.estadoTienda)
+    ficha.tienda = entrada.estadoTienda;
+  if ((entrada.fotos || []).length)
+    ficha.fotos = entrada.fotos.slice(-3).map((f) => ({ mensaje_id: f.mensaje_id, estado: f.estado || (f.interpretacion ? "analizada" : "pendiente"), resumen: f.resumen || null }));
   ficha.intencion_anterior = estado.ultima_intencion || null;
   ficha.interpretacion_motor = {
     intencion: analisis.intencion.intencion,
@@ -6715,7 +6792,7 @@ async function orquestarTurno(entrada) {
   const contextoSup = (r) => {
     const prueba = decidirIntervencion({ ...baseInt, accion: "derivar", intencion: interpretacion.intencion });
     const caso = prueba.casos.find((c) => c.id === prueba.intervencion?.id);
-    return { textoCliente: consolidado, acuse, intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion };
+    return { textoCliente: consolidado, acuse, despedida: analisis.intencion.intencion === "despedida", intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion };
   };
   const borradores = [];
   try {
@@ -6766,6 +6843,20 @@ async function orquestarTurno(entrada) {
       } else if (/saluda o pregunta/.test(b.motivo)) {
         redaccion = { ...redaccion, accion: hayCasoAbierto ? "responder" : "responder", respuesta: hayCasoAbierto ? "Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación." : "¿En qué te puedo ayudar?" };
         correcciones.push("silencio: respuesta mínima");
+      } else if (/se est[aá] despidiendo/.test(b.motivo)) {
+        redaccion = { ...redaccion, accion: "responder", respuesta: "¡Con gusto! Aquí estamos para cuando quieras." };
+        correcciones.push("despedida: cierre sin preguntas");
+      } else if (/ya dijo la moto|no pidas otra foto/.test(b.motivo)) {
+        const mot = ej.evidencias.filter((e) => e.herramienta === "motor_comercial").at(-1);
+        const r2 = mot?.datos?.texto && ["cotizar", "cotizar_parcial", "aclarar"].includes(mot.datos.decision) && !/\bde qu[eé] (?:moto|marca|modelo)\b/i.test(mot.datos.texto) ? { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: "precio", evidencia: mot.id }], resumen_interno: null, respaldo_motor: true } : null;
+        const s2 = r2 && supervisarTurno({ redaccion: r2, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r2) });
+        if (s2?.autorizada) {
+          redaccion = r2;
+          correcciones.push("dato ya dado: cotización del motor");
+        } else {
+          redaccion = { ...redaccion, accion: "derivar", respuesta: "Déjame confirmarlo con el equipo y te respondo por aquí.", resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, "pieza por confirmar"), texto_neutro: true };
+          correcciones.push("dato ya dado: derivado");
+        }
       } else if (/no se manda otro aviso/.test(b.motivo)) {
         redaccion = { ...redaccion, respuesta: "Tu caso ya está con el equipo y sigue pendiente; todavía no tengo la confirmación." };
         correcciones.push("aviso repetido: texto corregido");
@@ -8468,7 +8559,12 @@ var CASOS = [
   { id: "careta_sin_foco", titulo: "Careta sin foco (2.9.2.3-C)", mensajes: ["Cuánto cuesta la careta sin el foco de la Loncin Pruss 200?"] },
   { id: "pedal", titulo: "Pedal de freno trasero: pieza sin registro exacto (2.9.2.3-C)", mensajes: ["Tienes el pedal del freno de atrás de la Loncin Pruss 200?"] },
   { id: "desconocido", titulo: "Producto que no se maneja (2.9.2.3-C)", mensajes: ["Tienes el turbo cargador para una Loncin Pruss 200?"] },
-  { id: "similares", titulo: "Referencias parecidas: espejo sin decir el lado (2.9.2.3-C)", mensajes: ["Necesito un espejo para la Loncin Pruss 200"] }
+  { id: "similares", titulo: "Referencias parecidas: espejo sin decir el lado (2.9.2.3-C)", mensajes: ["Necesito un espejo para la Loncin Pruss 200"] },
+  // 2.9.2.4: conversación real del 20/12/2026 (auditada por Codex). El cliente ya dio marca, modelo, cilindrada y pieza.
+  { id: "stryker", titulo: "TVS Stryker 125: centro de cloche y centro de clutch completo (caso obligatorio 2.9.2.4)", mensajes: [
+    "Hola buenas tardes",
+    "Me gustaría saber si tienen a su disposición el centro de cloche del TVS strykers 125"
+  ] }
 ];
 async function correrCasoMorla(caso, { fuente: f, metadatos, tienda, proveedor: p2 }) {
   let estado = estadoInicial2922({ tenant_id: MORLA2, conversation_id: "morla-" + caso.id, canal: "whatsapp" });
@@ -8494,7 +8590,7 @@ async function correrCasoMorla(caso, { fuente: f, metadatos, tienda, proveedor: 
       decision_final: r.decision_final,
       texto: r.texto,
       borradores: r.borradores,
-      lineas: (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, codigo: l.codigo, estado: l.estado, precio: l.precio_unitario == null ? null : l.precio_unitario / 100, cantidad: l.cantidad_solicitada, existencia: l.evidencia?.existencia ?? null, en_total: l.en_provisional })),
+      lineas: (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, codigo: l.codigo, estado: l.estado, opciones: (l.opciones || []).map((o) => o.codigo), precio: l.precio_unitario == null ? null : l.precio_unitario / 100, cantidad: l.cantidad_solicitada, existencia: l.evidencia?.existencia ?? null, en_total: l.en_provisional })),
       provisional: r.cotizacion ? r.cotizacion.subtotal_provisional / 100 : null,
       confirmado: r.cotizacion ? r.cotizacion.subtotal_confirmado / 100 : null,
       moto: r.estado?.motor?.moto?.texto || null,
@@ -8547,6 +8643,22 @@ async function correrCasoMorla(caso, { fuente: f, metadatos, tienda, proveedor: 
   }
   if (caso.id === "dos_espejos")
     ok.push(["derecho + izquierdo (pareja)", L.some((l) => l.codigo === REF.espejo_d) && L.some((l) => l.codigo === REF.espejo_i)]);
+  if (caso.id === "stryker") {
+    const vigentes = [];
+    for (const termino of ["centro cloche", "centro clutch"])
+      for (const fila of await f.buscar({ termino, marca: null, modelo: "str", incluirCero: false, limite: 20 }) || [])
+        if (/^centro (?:cloche|clutch)/i.test(fila.descripcion) && Number(fila.existencia) > 0 && !vigentes.some((v) => v.codigo === fila.codigo))
+          vigentes.push(fila);
+    const vistos = new Set(L.flatMap((l) => [l.codigo, ...l.opciones || []]).filter(Boolean));
+    const ultimo = salidas.at(-1)?.texto || "";
+    ok.push(["no vuelve a preguntar la moto ni la pieza", !/de qu[eé] (?:moto|marca|modelo)|marca y (?:el )?modelo|qu[eé] pieza/i.test(ultimo)]);
+    ok.push(["moto TVS Stryker 125", /stryker/i.test(u.moto || "")]);
+    ok.push([`encuentra todos los centros vigentes (${vigentes.map((v) => v.codigo).join(", ") || "ninguno"})`, vigentes.every((v) => vistos.has(v.codigo) || ultimo.includes(Number(v.precio).toLocaleString("en-US", { minimumFractionDigits: 2 })))]);
+    if (vigentes.some((v) => /complet/i.test(v.descripcion)) && vigentes.some((v) => !/complet/i.test(v.descripcion)))
+      ok.push(["distingue la pieza sola del conjunto completo y pregunta cuál", /complet/i.test(ultimo) && /\?/.test(ultimo) || u.accion === "derivar"]);
+    ok.push(["no pide otra foto", !/otra foto|foto (?:desde|de otro)/i.test(ultimo)]);
+    ok.push(["montos de la evidencia (supervisor)", u.decision_final !== "BLOQUEAR" || !u.texto]);
+  }
   if (caso.id === "dos_derechos")
     ok.push(["dos del MISMO lado (derecho ×2, sin izquierdo)", L.some((l) => l.codigo === REF.espejo_d && l.cantidad === 2) && !L.some((l) => l.codigo === REF.espejo_i)]);
   if (caso.id === "cinco_piezas") {
@@ -8767,10 +8879,10 @@ var ESQUEMA_REDACCION_2923 = {
 };
 var REGLAS2 = [
   "ACCIONES: responder (información con evidencia) · cotizar / cotizar_parcial (precios de la evidencia del motor) · aclarar (una sola pregunta útil) · derivar (una persona debe atender; escribe resumen_interno para el vendedor) · omitir (solo para charla sin pregunta, «ok», «gracias» o algo ya respondido).",
-  "NUNCA dejes sin respuesta a quien saluda o pregunta, aunque vuelva días después: saluda y retoma (sin decir «pendiente» si no hay un compromiso abierto) lo que hay en la ficha (moto, pieza, cotización o compromiso).",
+  "NUNCA dejes sin respuesta a quien saluda o pregunta, aunque vuelva días después: saluda y retoma (sin decir «pendiente» si no hay un compromiso abierto) lo que hay en la ficha (moto, pieza, cotización o compromiso abierto; nunca lo cancelado).",
   "Un recado para alguien de la tienda («dile al dueño que me llame») se deriva: dile que se lo pasas, sin prometer cuándo.",
   "Si pide que le guarden, aparten o reserven una pieza, la acción es derivar y le dices que todavía no está apartada.",
-  "Bromas o charla sin pregunta cuando ya hay una intervención abierta: omitir; no es otro asunto.",
+  "Bromas o charla sin pregunta cuando ya hay una intervención abierta: omitir; no es otro asunto. Avisar que pasa, viene o compra («paso mañana», «voy para allá») NO es charla: responde breve (sin decir que está apartado).",
   "Si escribes que pasas el caso, que lo verificas con el equipo o que alguien lo revisa, la acción es derivar. Si el cliente pide datos de otra persona, niégate y deriva.",
   "INTERVENCIONES (ficha.intervenciones): si ya hay una abierta sobre lo mismo, el equipo YA fue avisado. Si el cliente pregunta por eso, acción derivar y dile que sigue pendiente con el equipo (no digas que lo vas a pasar otra vez). Si solo dice «ok», «gracias» o «quedo atento», no derives: una línea breve («A la orden, sigue pendiente con el equipo») u omitir.",
   "Cliente que vuelve y la tienda le debe algo (compromiso abierto del vendedor) sin intervención abierta: saluda, di qué está pendiente y deriva una vez.",
@@ -8778,7 +8890,7 @@ var REGLAS2 = [
   "CANCELADO: si ficha.cancelados_recientes trae el envío o pedido por el que pregunta, dile que consta como cancelado y deriva; no lo trates como un pedido nuevo. Si no pregunta por él, no lo menciones.",
   "Si hay varios pedidos (envio.varios_pedidos) y no dice cuál, nombra cada uno con su fecha o pregunta de cuál habla; no mezcles fechas, pagos ni destinos.",
   "NEGACIONES: para decir que algo NO consta, usa «todavía no tengo confirmación del despacho / del pago»; no escribas frases como «ya salió», «ya se envió», «queda apartado» ni «pago recibido», ni siquiera negadas.",
-  "MONTOS: solo los de la evidencia de esta conversación. Un monto que dijo el cliente o un vendedor (rebaja, precio anterior) no se repite: di «ese precio». Si el cliente dice que le dieron un precio distinto al vigente, da el vigente de la evidencia, di que «ese precio» lo confirma una persona y deriva.",
+  "MONTOS: solo los de la evidencia de esta conversación. Un monto que dijo el cliente o un vendedor (rebaja, precio anterior) no se repite: di «ese precio». Si dice que un vendedor de la tienda le dio OTRO precio (rebaja o precio especial), da el vigente de la evidencia, di que «ese precio» lo confirma una persona y deriva. Si solo pregunta si sigue el precio que tú le diste, consulta y responde con el vigente (si cambió, dilo); eso no se deriva.",
   "Mensajes cortos («sí», «esa», «la de atrás», «las dos», «estándar», «la misma»): respóndelos con el tema activo de la ficha; no repitas saludos ni preguntas ya contestadas.",
   "PRECIOS: copia los montos EXACTOS de la evidencia (con centavos, ej. RD$549.99). Nunca menciones un producto, precio o existencia que no esté en una evidencia. Lo agotado se dice agotado; lo no encontrado, no encontrado.",
   "Si la evidencia motor_comercial trae «texto», es una propuesta ya verificada: puedes usarla tal cual o acortarla, sin cambiar montos ni productos.",
@@ -8788,6 +8900,11 @@ var REGLAS2 = [
   "COMPROMISOS: si la ficha trae un compromiso abierto (despacho, recibo, llamada…), reconócelo con su fecha/hora tal como está. Si no hay evidencia de que se cumplió, no digas que se cumplió: deriva al encargado con un resumen.",
   "Un comprobante no es un pago confirmado. Un despacho prometido no es un despacho realizado. Una cotización no es una venta. No prometas reservas, descuentos, guías ni horas nuevas.",
   "Si la ficha dice que una persona está atendiendo (humano_activo), la acción es omitir.",
+  "LO YA DICHO: nunca vuelvas a preguntar marca, modelo, pieza, cantidad o dirección que ya están en la ficha o en el historial. Si el cliente ya dio moto y pieza, investiga (motor_comercial) aunque falte un detalle.",
+  "DESPEDIDAS («mañana hablamos», «fue un placer», «eso era todo», «ok, gracias» al final): una línea de cierre amable u omitir. Después de una despedida no preguntes nada ni pidas fotos.",
+  "HORARIO (ficha.tienda): si abierta_ahora es false puedes dar precios y existencias de la evidencia, pero no digas que alguien atiende ahora ni prometas despachos o apartados antes de que abra; el horario se dice una sola vez.",
+  "FOTOS (ficha.fotos, consultar_informacion_visual): una foto de la moto completa sirve para la moto, no identifica piezas internas: usa lo que el cliente escribió y busca. Si una foto no se pudo descargar, no digas que la viste ni pidas otra salvo que sin ella no puedas seguir.",
+  "TONO: vendedora dominicana amable y breve (WhatsApp): una o dos frases, sin repetir saludos ni frases hechas en la misma conversación.",
   "justificacion: una línea con el motivo comercial de la decisión (sin razonamiento interno)."
 ].join("\n");
 var CAMPOS_PRIVADOS = /^(?:costo\w*|cost\w*|precio_compra|ultimo_costo|margen\w*|suplidor(?:_nombre|_telefono|es)?|proveedor\w*|telefono\w*|cedula|rnc|email|correo|direccion_cliente|cliente_nombre)$/i;
@@ -9362,5 +9479,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = '1515335d26a52c21f594040d690f64af560d3ecb8fefac0fe715fdc6625524ae';
+export const HUELLA = '01157067841a02dc5beaa3a98aa42609fd9275e95e155610b5cc6cba9e1d1a66';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d"};

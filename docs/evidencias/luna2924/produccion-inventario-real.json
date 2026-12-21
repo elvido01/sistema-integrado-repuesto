@@ -1,0 +1,145 @@
+{
+ "generado": "2026-12-21T21:53:20.938Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "titulo": "PRODUCCIÓN, INVENTARIO REAL (SOLO LECTURA)",
+ "PASS": 14,
+ "FAIL": 0,
+ "comprobaciones": [
+  {
+   "nombre": "la lectura de producción está en solo lectura",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "metadatos con marcas, modelos y horario",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el buscador de producción no devuelve costo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Stryker: hay en inventario el centro suelto y el conjunto completo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Stryker: no vuelve a preguntar la moto ni la pieza",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Stryker: reconoce la moto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Stryker: encuentra las dos opciones (precio de cada una en el texto)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Stryker: pregunta si busca el centro o el conjunto completo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Stryker: no pide otra foto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Stryker: «el completo» elige el conjunto completo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Stryker: «solo el centro» elige el centro suelto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Loncin: identifica la moto",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Loncin: arma varias líneas",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Platina: reconoce la moto y busca el pistón",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ],
+ "consultas": 45,
+ "evidencia": {
+  "stryker": {
+   "vigentes": [
+    {
+     "codigo": "005972",
+     "descripcion": "CENTRO CLOCHE STRYKER125 TVS",
+     "precio": 569.97,
+     "existencia": 2
+    },
+    {
+     "codigo": "004022",
+     "descripcion": "CENTRO CLUTCH TVS 100/125 COMPLETO ",
+     "precio": 2430.85,
+     "existencia": 1
+    }
+   ],
+   "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "ms": 1251
+  },
+  "stryker_seguimiento": {
+   "completo": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85\n\n¿Te interesa?",
+   "solo": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+  },
+  "loncin": {
+   "lineas": [
+    {
+     "pieza": "Careta",
+     "estado": "disponible",
+     "codigo": "341430596-0041",
+     "precio": 65849
+    },
+    {
+     "pieza": "Guardalodo delantero",
+     "estado": "pendiente_variante",
+     "codigo": "340310548-0081",
+     "precio": 148500
+    },
+    {
+     "pieza": "Mica derecha",
+     "estado": "pendiente_variante",
+     "codigo": "280780413-0001",
+     "precio": 41000
+    },
+    {
+     "pieza": "Mica izquierda",
+     "estado": "agotado",
+     "codigo": "280760422-0001",
+     "precio": 41000
+    }
+   ],
+   "texto": "Para tu Loncin Pruss 200 encontré:\n• Careta porta farol: RD$658.49\n• Guardalodo delantero blanco: RD$1,485 — déjame confirmar el color\n• Farol direccional delantero derecho: RD$410 — es el direccional completo, no solo la mica\n\nSubtotal provisional: RD$2,553.49.\n\nDe la mica izquierda solo está registrado el direccional completo, y aparece agotado.\n\n¿Te interesa?",
+   "ms": 7037
+  },
+  "platina": {
+   "texto": "Para tu Platina 100 encontré:\n• Pistón: RD$549.99\n\n¿Te interesa?",
+   "lineas": [
+    {
+     "pieza": "Pistón",
+     "estado": "disponible",
+     "opciones": 0
+    }
+   ]
+  }
+ },
+ "pago": 0
+}

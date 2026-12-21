@@ -545,18 +545,10 @@
     "src/lib/reciboDevuelta.js": "a3748f5392e18da4",
     "supabase/functions/_shared/luna29/inventarioFicticio.mjs": "4655ea461913f254",
     "supabase/functions/_shared/luna2923/almacen.mjs": "e2f42ed814201146",
-    "src/lib/lunaFuenteVentas.js": "435ec6c546b7ef19"
+    "src/lib/lunaFuenteVentas.js": "435ec6c546b7ef19",
+    "sql/luna_lab_2923c_arreglo_inventario.sql": "d97bc57452bfdb7c"
   },
   "historial": [
-    {
-      "fecha": "2026-11-26",
-      "nota": "code-review high: 10 hallazgos; corregidos los de la app/producto (ITBIS 0/16/18 respetado, permiso por empresa activa, precio 2/3 auto bajo costo se apaga, costo sin redondear si no se toca, tenant NULL, carrito con try/catch). Anulaciones verificadas en datos (un solo pago por número, bueno intacto). Versión de 9 args del blindaje: inalcanzable, mensaje sin empresa activa queda así",
-      "archivos": [
-        "sql/anular_cobro_prestamo_caido_en_caminero_1311.sql",
-        "sql/anular_cobro_prestamo_caido_en_motoprestamos_2511.sql",
-        "sql/blindaje_cobro_prestamo_otra_empresa.sql"
-      ]
-    },
     {
       "fecha": "2026-11-26",
       "nota": "code-review high (2 pasadas): pie de página compartido (pieEmpresa) en 6 comprobantes, sin repetir; total/firmas/título de formas de pago no caen en el pie (espacioPara); tablas con margen inferior; fecha pelada sin día de menos; ITBIS 0 en compra ya no sale 18%; raya del encabezado solo en página 1; empresa null",
@@ -1051,6 +1043,13 @@
       "archivos": [
         "src/components/common/pdf/facturaCartaPDF.js",
         "src/lib/lunaFuenteVentas.js"
+      ]
+    },
+    {
+      "fecha": "2026-12-21",
+      "nota": "code-review high 21/12/2026 sobre luna_lab_2923c_arreglo_inventario.sql + 2.9.2.4 (luna_2924_produccion.sql, luna_2924_auditoria.sql, luna2924/produccion.mjs, crm-agente, MotorComercialLuna.jsx): 0 hallazgos en el archivo del candado; 13 en producción (memoria pendiente hasta enviar, aviso solo si salió, candado en duplicados y turnos largos, costo en presentaciones, identidad Hermes, sombra sin pago en controlado, tope también en sombra, timeouts como error, visión aparte, persona obligatoria en pago/reclamo/comprobante, reasignación tras revertir, escape HTML) corregidos; base 125/0, adaptador 52/0, inventario real 14/0",
+      "archivos": [
+        "sql/luna_lab_2923c_arreglo_inventario.sql"
       ]
     }
   ]

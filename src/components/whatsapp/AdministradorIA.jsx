@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { invocarConSesion } from '@/lib/edgeInvoke';
 import { Button } from '@/components/ui/button';
+import { MotorComercialLuna } from '@/components/whatsapp/MotorComercialLuna';
 
 const nombres = { anterior: 'Configuración anterior', prueba: 'Luna solo en el simulador', luna: 'Luna en atención real' };
 
@@ -63,5 +64,6 @@ export function AdministradorIA({ tenantId }) {
       {cfg && cfg.modo !== 'anterior' && <Button variant="outline" disabled={ocupado} onClick={() => ejecutar('anterior')}>Volver a la configuración anterior</Button>}
     </div>
     <p role="status">{ocupado ? 'Procesando…' : mensaje}</p>
+    <MotorComercialLuna />
   </section>;
 }

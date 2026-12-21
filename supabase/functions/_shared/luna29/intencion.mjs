@@ -84,7 +84,7 @@ const REGLAS = [
   R('envio', /\b(?:envio|envian|envias|delivery|mandarlo|mandarla|me (?:lo|la) (?:manda[sn]?|envia[sn]?)|lo mandan)\b/),
 ];
 const GRACIAS = /^(?:ok(?:ay|i)?|oki|dale|perfecto|excelente|listo|bien|gracias|muchas gracias|mil gracias|gracia|bendiciones|dios te bendiga|que dios (?:te|lo|los) bendiga|gracias (?:hermano|herma|mano|mi pana|primo|loco|mio|mi hermano|jefe|amigo|socio)|ok gracias|esta bien|ta bien|okey|👍|🙏)(?: (?:hermano|mano|mio|primo|jefe|amigo|loco))?$/;
-const DESPEDIDA = /\b(?:hasta luego|nos vemos|bye|chao|cuidate|que estes bien|hasta manana|buenas noches y gracias)\b/;
+const DESPEDIDA = /\b(?:hasta luego|nos vemos|bye|chao|cuidate|que estes bien|hasta manana|buenas noches y gracias|fue un placer|eso (?:era|es|seria) todo|(?:manana|luego|despues|mas tarde) (?:hablamos|nos (?:comunicamos|hablamos|vemos)|te (?:escribo|aviso|llamo)|le (?:escribo|aviso)))\b/;
 // 2.9.2.1: «hola buena tarde», «buenas tarde», «buen dia mi hermano» (varios saludos seguidos, singular o plural).
 const SALUDO_W = 'hola|buenas?|buen dia|buenos dias|buenas? tardes?|buenas? noches?|saludo|saludos|klk|que lo que|eo|dimelo|dime a ver|bendiciones|como estas|como esta|hey';
 const SALUDO = new RegExp('^(?:' + SALUDO_W + ')(?: (?:' + SALUDO_W + '|hermano|mano|mio|primo|jefe|amigo|loco|mi hermano|que tal|mi pana))*$');

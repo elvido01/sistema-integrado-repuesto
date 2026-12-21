@@ -79,7 +79,8 @@ export function textoCotizacion(cot, { sinCentavos = false, moto = null, avisos 
     const filas = disp.map((l) => {
       menciona.push({ centavos: l.precio_unitario, item_id: l.item_id });
       const corta = descripcionCorta(l.descripcion, moto);
-      const nombre = corta && corta.split(' ').length > 1 ? corta : l.nombre;
+      const base = corta && corta.split(' ').length > 1 ? corta : l.nombre;
+      const nombre = /\bcomplet[oa]s?\b/i.test(l.descripcion || '') && !/complet/i.test(base) ? base + ' completo' : base;
       const cant = l.estado === 'existencia_insuficiente'
         ? ` (no tengo las ${l.cantidad_solicitada} que pides; puedo confirmarte ${l.cantidad_disponible})`
         : l.cantidad_solicitada > 1 ? ` c/u (${l.cantidad_solicitada})` : '';
@@ -123,7 +124,14 @@ export function textoCotizacion(cot, { sinCentavos = false, moto = null, avisos 
   const acl = de('requiere_aclaracion');
   for (const l of acl.slice(0, 2)) {
     const ops = (l.opciones || []).filter((o) => o.existencia > 0 && Number.isInteger(o.precio?.centavos)).slice(0, 3);
-    if (ops.length >= 2) {
+    const variantes = ops.length === 2 && ops.some((o) => o.completo) && ops.some((o) => !o.completo);
+    if (variantes) {
+      for (const o of ops) menciona.push({ centavos: o.precio.centavos, item_id: l.item_id, codigo: o.codigo });
+      const [solo, comp] = [ops.find((o) => !o.completo), ops.find((o) => o.completo)];
+      const nSolo = minus(descripcionCorta(solo.descripcion, moto)), nComp = minus(descripcionCorta(comp.descripcion, moto)).replace(/ complet[oa]s?$/, '');
+      const pieza = nSolo.split(' ')[0];
+      partes.push(`${para} encontré el ${nSolo} (${$(solo.precio.centavos)}) y también el ${nComp} completo (${$(comp.precio.centavos)}). ¿Buscas solamente el ${pieza} o el conjunto completo?`);
+    } else if (ops.length >= 2) {
       for (const o of ops) menciona.push({ centavos: o.precio.centavos, item_id: l.item_id, codigo: o.codigo });
       partes.push(`De ${minus(l.nombre)} tengo varias opciones: ${lista(ops.map((o) => `${minus(descripcionCorta(o.descripcion, moto, { conNumeros: true }))} (${$(o.precio.centavos)})`))}. ¿Cuál necesitas?`);
     } else {

@@ -122,6 +122,13 @@ export function aplicarTurno(anterior, analisis, ahora) {
       if (op.complemento) afina((x) => (x.complemento || '').includes(op.complemento));
       if (op.lado) afina((x) => x.lado === op.lado);
       for (const it of lista) { it.estado = 'eliminado'; it.eliminado_en = ahora; cambios.push({ tipo: 'quitar', pieza: it.nombre }); }
+    } else if (op.tipo === 'variante') {
+      // «el completo» / «solo el centro»: la última pieza que quedó con la pieza sola Y el conjunto completo.
+      const it = activos().filter((x) => x.moto_id === (e.moto?.id || null)).at(-1);
+      if (it) {
+        it.completo = op.completo; it.solo_pieza = !op.completo; it.resultado = null; it.opciones = null; delete it.codigo;
+        cambios.push({ tipo: 'variante', pieza: it.nombre, completo: op.completo });
+      }
     } else if (op.tipo === 'solo') {
       for (const it of activos().filter((x) => !op.ks.includes(x.k))) { it.estado = 'eliminado'; it.eliminado_en = ahora; cambios.push({ tipo: 'quitar', pieza: it.nombre }); }
     } else if (op.tipo === 'solo_lado') {
@@ -178,6 +185,8 @@ export function aplicarTurno(anterior, analisis, ahora) {
     if (igual && !otraSpec) {
       if (Object.keys(nuevo.specs || {}).length) { igual.specs = { ...(igual.specs || {}), ...nuevo.specs }; igual.resultado = null; }
       for (const k of ['original', 'alterno', 'marca_pieza', 'juego']) if (nuevo[k] && nuevo[k] !== igual[k]) { igual[k] = nuevo[k]; igual.resultado = null; }
+      // «el centro clutch completo» / «solo el centro»: la variante que nombra ahora reemplaza a la anterior.
+      if (nuevo.completo || nuevo.solo_pieza) { igual.completo = !!nuevo.completo; igual.solo_pieza = !!nuevo.solo_pieza; igual.resultado = null; igual.opciones = null; delete igual.codigo; }
       for (const campo of ['color', 'medida', 'posicion']) {
         if (nuevo[campo] && nuevo[campo] !== igual[campo]) {
           if (igual[campo]) cambios.push({ tipo: campo, pieza: igual.nombre, de: igual[campo], a: nuevo[campo] });

@@ -140,6 +140,9 @@ export async function orquestarTurno(entrada) {
   const analisis = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
   const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores, casos: estado.intervenciones || [] });
   ficha.mensaje_actual.texto_completo = consolidado;
+  // 2.9.2.4: estado de la tienda (abierta/cerrada según el horario de la empresa) y de las fotos (analizada / no se pudo descargar).
+  if (entrada.estadoTienda) ficha.tienda = entrada.estadoTienda;
+  if ((entrada.fotos || []).length) ficha.fotos = entrada.fotos.slice(-3).map((f) => ({ mensaje_id: f.mensaje_id, estado: f.estado || (f.interpretacion ? 'analizada' : 'pendiente'), resumen: f.resumen || null }));
   ficha.intencion_anterior = estado.ultima_intencion || null;
   ficha.interpretacion_motor = { intencion: analisis.intencion.intencion, secundarias: analisis.intencion.secundarias, piezas: analisis.pedido.items.length,
     moto: analisis.moto ? analisis.moto.texto : null, normalizacion: (analisis.norm?.traza || []).slice(0, 5).map((n) => `${n.de}→${n.a}`) };
@@ -182,7 +185,7 @@ export async function orquestarTurno(entrada) {
   const contextoSup = (r) => {
     const prueba = decidirIntervencion({ ...baseInt, accion: 'derivar', intencion: interpretacion.intencion });
     const caso = prueba.casos.find((c) => c.id === prueba.intervencion?.id);
-    return { textoCliente: consolidado, acuse, intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion };
+    return { textoCliente: consolidado, acuse, despedida: analisis.intencion.intencion === 'despedida', intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion };
   };
   const borradores = []; // cada propuesta del agente y lo que dijo el supervisor (respuesta original → validación → corrección)
   try {
@@ -217,6 +220,15 @@ export async function orquestarTurno(entrada) {
       else if (/le guarden la pieza/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'derivar', respuesta: 'Todavía no está apartado: eso lo confirma una persona. Le paso tu solicitud al equipo.', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, 'reserva') }; correcciones.push('reserva: derivada'); }
       else if (/recado/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'derivar', respuesta: redaccion.respuesta || 'Con gusto, le paso tu mensaje.', resumen_interno: redaccion.resumen_interno || 'El cliente deja un recado personal para alguien de la tienda.' }; correcciones.push('recado: derivado'); }
       else if (/saluda o pregunta/.test(b.motivo)) { redaccion = { ...redaccion, accion: hayCasoAbierto ? 'responder' : 'responder', respuesta: hayCasoAbierto ? 'Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación.' : '¿En qué te puedo ayudar?' }; correcciones.push('silencio: respuesta mínima'); }
+      else if (/se est[aá] despidiendo/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'responder', respuesta: '¡Con gusto! Aquí estamos para cuando quieras.' }; correcciones.push('despedida: cierre sin preguntas'); }
+      else if (/ya dijo la moto|no pidas otra foto/.test(b.motivo)) {
+        // Se investiga con lo que ya dio: la cotización del motor (verificada) si la hay; si no, una persona.
+        const mot = ej.evidencias.filter((e) => e.herramienta === 'motor_comercial').at(-1);
+        const r2 = mot?.datos?.texto && ['cotizar', 'cotizar_parcial', 'aclarar'].includes(mot.datos.decision) && !/\bde qu[eé] (?:moto|marca|modelo)\b/i.test(mot.datos.texto) ? { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: 'precio', evidencia: mot.id }], resumen_interno: null, respaldo_motor: true } : null;
+        const s2 = r2 && supervisarTurno({ redaccion: r2, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r2) });
+        if (s2?.autorizada) { redaccion = r2; correcciones.push('dato ya dado: cotización del motor'); }
+        else { redaccion = { ...redaccion, accion: 'derivar', respuesta: 'Déjame confirmarlo con el equipo y te respondo por aquí.', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, 'pieza por confirmar'), texto_neutro: true }; correcciones.push('dato ya dado: derivado'); }
+      }
       else if (/no se manda otro aviso/.test(b.motivo)) { redaccion = { ...redaccion, respuesta: 'Tu caso ya está con el equipo y sigue pendiente; todavía no tengo la confirmación.' }; correcciones.push('aviso repetido: texto corregido'); }
       else correcciones.push('flujo aceptado: ' + b.motivo.slice(0, 60));
     }

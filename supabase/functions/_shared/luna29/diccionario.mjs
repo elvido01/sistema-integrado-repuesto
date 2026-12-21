@@ -131,6 +131,8 @@ const CONSERVAR = new Set(['cloche', 'direccional', 'manecilla', 'guardafango'])
 // descripción en el catálogo. buscar: términos para el buscador, en orden.
 // lados/posicion/color: si esa pieza suele venir por lado, posición o color.
 // generico: palabra que casi siempre va con complemento («junta de culata»).
+// familia: el catálogo usa varios nombres para la misma familia (CLOCHE / CLUTCH) y bajo cada uno puede
+// haber la pieza sola o el conjunto completo: se consultan TODOS los nombres aunque el primero ya tenga existencia.
 const C = (k, nombre, patron, nucleo, buscar, extra = {}) => ({ k, nombre, patron, nucleo, buscar, ...extra });
 export const CONCEPTOS = [
   C('guardalodo', 'guardalodo', /\bguardalodos?\b|\bguardafangos?\b/, ['guardalodo', 'guardafango'], ['guardalodo', 'guardafango'], { posicion: true, color: true }),
@@ -167,7 +169,7 @@ export const CONCEPTOS = [
   C('culata', 'culata', /\bculatas?\b/, ['culata'], ['culata']),
   C('deslizador', 'deslizador de cadena', /\bdeslizador(?:es)?\b|\bresbalon(?:es)?\b/, ['deslizador'], ['deslizador'], { ambiguo: '«resbalón» no está confirmado como deslizador' }),
   C('bateria', 'batería', /\bbaterias?\b/, ['bateria'], ['bateria']),
-  C('embrague', 'cloche', /\bcloches?\b|\bclutch\b|\bembragues?\b/, ['cloche', 'clutch', 'embrague', 'centro cloche', 'disco clutch', 'disco cloche'], ['cloche', 'clutch'], { generico: true }),
+  C('embrague', 'cloche', /\bcloches?\b|\bclutch\b|\bembragues?\b/, ['cloche', 'clutch', 'embrague', 'centro cloche', 'centro clutch', 'centro embrague', 'disco clutch', 'disco cloche'], ['cloche', 'clutch'], { generico: true, familia: true }),
   C('cable', 'cable', /\bcables?\b|\bguayas?\b/, ['cable'], ['cable'], { generico: true }),
   C('base', 'base', /\bbases?\b/, ['base'], ['base'], { generico: true }),
   C('bomba', 'bomba', /\bbombas?\b/, ['bomba'], ['bomba'], { generico: true }),

@@ -31,6 +31,8 @@ import { validarComercio } from '../_shared/validacionComercial.mjs';
 import { aclaracionSegura } from '../_shared/aclaracionSegura.mjs';
 import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar, enlaceInventado } from '../_shared/agenteRespuesta.mjs';
+// (21/12/2026) Luna 2.9.2.4: motor comercial nuevo (orquestador + GPT-6 Luna) por empresa y por conversación.
+import { atenderMotorNuevo } from '../_shared/luna2924/produccion.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -158,6 +160,8 @@ async function atender(conversationId: string, messageId: string) {
     if (error || !data?.length) console.error('[crm-agente] no se cerró la acción', accionId, error?.message);
   };
 
+  // (21/12/2026) Luna 2.9.2.4: en «sombra» el motor anterior contesta y el nuevo propone después, sin enviar.
+  let sombra = false;
   try {
     // (28/11/2026) Nota de voz YA transcrita (zernio-webhook la deja como
     // "🎤 texto" antes de despertar al agente): se atiende como texto.
@@ -195,6 +199,12 @@ async function atender(conversationId: string, messageId: string) {
       return;
     }
     if (esOfertaDeSuplidor(p.pregunta)) { await cerrar({ decision: 'no_responder', motivo: 'un suplidor que nos ofrece o avisa sus entregas' }); return; }
+    // (21/12/2026) Luna 2.9.2.4: ¿qué motor atiende esta conversación? Lo decide la base (luna_prod.config,
+    // asignación estable por conversación). Los comentarios siguen siempre con el anterior. Si el selector
+    // falla, contesta el anterior (nunca se queda sin atender por esto).
+    const sel = p.tipo_mensaje === 'comment' ? { motor: 'anterior' } : await motorPara(admin, conversationId);
+    if (sel.motor === 'nuevo') { await atenderNuevo({ admin, conversationId, messageId, p, accionId, cerrar, ventana: sel.ventana_agrupar_s }); return; }
+    sombra = sel.motor === 'sombra';
     const tokenHermes = await sesionDe(admin, p.hermes_user_id);
     const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
       method: 'POST',
@@ -303,7 +313,132 @@ async function atender(conversationId: string, messageId: string) {
     await cerrar({ decision: 'error', motivo: m });
     await avisar(admin, conversationId, p.cliente, 'el agente tuvo un error y no contestó');
     await avisarCerrado(admin, conversationId, p);
+  } finally {
+    // Sombra: DESPUÉS de que el anterior terminó (no lo demora). Nunca envía ni avisa a nadie.
+    if (sombra) await sombraNueva(admin, conversationId, messageId, accionId);
   }
+}
+
+// ── Luna 2.9.2.4: motor comercial nuevo ──────────────────────
+async function motorPara(admin: any, conversationId: string) {
+  const { data, error } = await admin.rpc('luna_prod_motor_para', { p_conversation_id: conversationId });
+  if (error) { console.error('[crm-agente] selector de motor', error.message); return { motor: 'anterior' }; }
+  return data || { motor: 'anterior' };
+}
+
+const depsNuevo = (admin: any) => ({ admin, fetchOpenAI, apiKey: Deno.env.get('OPENAI_API_KEY'), zernioKey: Deno.env.get('ZERNIO_API_KEY') });
+
+async function salud(admin: any, tenantId: string) {
+  const { data, error } = await admin.rpc('luna_prod_salud', { p_tenant: tenantId });
+  if (error) console.error('[crm-agente] salud del motor nuevo', error.message);
+  else if (data?.reversion?.cambio) console.error('[crm-agente] REVERSIÓN AUTOMÁTICA al motor anterior', JSON.stringify(data));
+}
+
+async function atenderNuevo({ admin, conversationId, messageId, p, accionId, cerrar, ventana }: any) {
+  // Ventana de agrupación configurable: si es mayor que la espera general, se espera el resto y se
+  // vuelve a comprobar que este siga siendo el último mensaje (si escribió otra vez, atiende esa llamada).
+  const extra = Math.min(40, Math.max(0, Number(ventana || 0) - ESPERA_MS / 1000)) * 1000;
+  if (extra > 0) {
+    await new Promise((r) => setTimeout(r, extra));
+    const { data: p1 } = await admin.rpc('crm_agente_puede', { p_conversation_id: conversationId, p_message_id: messageId, p_accion_id: accionId });
+    if (!p1?.actuar) { await cerrar({ decision: 'omitido', motivo: `motor nuevo: ${p1?.motivo || 'frenado'}` }); return; }
+  }
+  // Otro mensaje de esta conversación todavía en proceso (o enviándose): se espera en vez de omitir; si mientras
+  // tanto el cliente escribió otra vez, la llamada de ese mensaje lo atiende.
+  let r: any = await atenderMotorNuevo({ conversationId, messageId, modo: 'nuevo' }, depsNuevo(admin));
+  for (let vuelta = 0; r.ocupado && !r.decision_id && vuelta < 12; vuelta++) {
+    await new Promise((ok) => setTimeout(ok, 5000));
+    const { data: pe } = await admin.rpc('crm_agente_puede', { p_conversation_id: conversationId, p_message_id: messageId, p_accion_id: accionId });
+    if (!pe?.actuar) { await cerrar({ decision: 'omitido', motivo: `motor nuevo: ${pe?.motivo || 'frenado'}` }); return; }
+    r = await atenderMotorNuevo({ conversationId, messageId, modo: 'nuevo' }, depsNuevo(admin));
+  }
+  const base = { intencion: 'luna_2924', respuesta: r.texto || null, modelo: 'gpt-6-luna' };
+  // Confirma (o descarta) la memoria pendiente y registra el aviso SOLO si de verdad salió.
+  const marcar = (ok: boolean, msgId: string | null, err: string | null, avisado = false) => r.decision_id
+    ? admin.rpc('luna_prod_marcar_envio', { p_decision_id: r.decision_id, p_enviado: ok, p_message_id: msgId, p_error: err, p_avisado: avisado })
+      .then(({ error }: any) => { if (error) console.error('[crm-agente] marcar envío', error.message); }, () => {}) : Promise.resolve();
+  if (r.ocupado || r.duplicado) { await cerrar({ decision: 'omitido', motivo: `motor nuevo: ${r.motivo}` }); return; }
+  if (!r.ok) {
+    await cerrar({ ...base, decision: 'error', motivo: `motor nuevo: ${r.error}` });
+    await avisar(admin, conversationId, p.cliente, 'el agente tuvo un error y no contestó');
+    await avisarCerrado(admin, conversationId, p);
+    await salud(admin, p.tenant_id);
+    return;
+  }
+  if (r.accion === 'omitir' || (!r.texto && r.accion !== 'derivar')) {
+    await cerrar({ ...base, decision: r.llego_otro ? 'omitido' : 'no_responder', motivo: `motor nuevo: ${r.motivo || 'no hace falta contestar'}` });
+    await marcar(false, null, null);
+    return;
+  }
+  let enviado: any = null;
+  if (r.texto) {
+    // Otra vez los frenos: pudo contestar una persona o escribir el cliente mientras Luna pensaba.
+    const { data: p2, error: ep2 } = await admin.rpc('crm_agente_puede', { p_conversation_id: conversationId, p_message_id: messageId, p_accion_id: accionId });
+    if (ep2 || !p2?.actuar) {
+      await cerrar({ ...base, decision: 'omitido', motivo: `motor nuevo, al enviar: ${ep2?.message || p2?.motivo}` });
+      await marcar(false, null, 'frenado antes de enviar: ' + (ep2?.message || p2?.motivo));
+      return;
+    }
+    enviado = await enviarDelAgente(admin, p, conversationId, accionId, r.texto, { motor: 'luna-2924', decision_id: r.decision_id, accion: r.accion });
+    if (!enviado.ok) {
+      await marcar(false, enviado.message_id || null, enviado.error || null);
+      await cerrar({ ...base, decision: 'error', motivo: `motor nuevo: no salió: ${enviado.error}`, enviado_message_id: enviado.message_id || null });
+      await avisar(admin, conversationId, p.cliente, 'el agente contestó pero el mensaje NO SALIÓ: contéstale tú', r.texto);
+      await salud(admin, p.tenant_id);
+      return;
+    }
+  }
+  if (r.accion === 'derivar') {
+    await cerrar({ ...base, decision: 'escalo', motivo: `motor nuevo: ${String(r.resumen_interno || r.motivo || 'necesita una persona').slice(0, 300)}`, enviado_message_id: enviado?.message_id || null });
+    // Un aviso por intervención y evento: «ok», «gracias», «alguna novedad» no avisan de nuevo. Lo que SIEMPRE
+    // ve una persona (pago, reclamo, comprobante…) avisa aunque el caso ya estuviera avisado.
+    let avisado = false;
+    if (r.aviso_nuevo || r.forzado_humano) {
+      const { error: ea } = await admin.rpc('crm_agente_avisar', {
+        p_conversation_id: conversationId, p_titulo: `🤖 Luna pasa el caso: ${p.cliente || 'un cliente'}`,
+        p_mensaje: `${String(r.resumen_interno || r.motivo || 'Necesita una persona.').slice(0, 400)}${r.texto ? ` Luna le dijo: «${String(r.texto).slice(0, 200)}»` : ''} Ábrelo en el Sales Hub.`,
+      });
+      avisado = !ea;
+      if (ea) console.error('[crm-agente] aviso de Luna no salió', ea.message);
+    }
+    await marcar(!!enviado?.ok, enviado?.message_id || null, null, avisado);
+    if (!r.texto) await avisarCerrado(admin, conversationId, p);
+  } else {
+    await marcar(true, enviado?.message_id || null, null);
+    await cerrar({ ...base, decision: 'respondio', motivo: `motor nuevo: ${r.accion}`, enviado_message_id: enviado?.message_id || null });
+  }
+  await salud(admin, p.tenant_id);
+}
+
+async function enviarDelAgente(admin: any, p: any, conversationId: string, accionId: string, texto: string, extra: any) {
+  try {
+    const token = await sesionDe(admin, p.hermes_user_id);
+    const { data: msg, error: em } = await admin.from('sales_messages').insert({
+      tenant_id: p.tenant_id, conversation_id: conversationId, platform: p.platform,
+      sender_type: 'agent', message_type: 'text', message_text: texto, status: 'queued',
+      external_message_id: `agente:${accionId}`,
+      raw_data: { autor: 'agente', accion_id: accionId, intencion: 'luna_2924', ...extra },
+    }).select('id').single();
+    if (em) return { ok: false, error: `mensaje: ${em.message}` };
+    const env = await fetch(`${URL_BASE}/functions/v1/meta-send-queued`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, apikey: ANON },
+      body: JSON.stringify({ message_id: msg.id }),
+    });
+    const ej = await env.json().catch(() => null);
+    return ej?.ok ? { ok: true, message_id: msg.id } : { ok: false, message_id: msg.id, error: String(ej?.message?.error || ej?.error || env.status).slice(0, 200) };
+  } catch (e) { return { ok: false, error: String(e?.message || e).slice(0, 200) }; }
+}
+
+async function sombraNueva(admin: any, conversationId: string, messageId: string, accionId: string) {
+  try {
+    const { data: a } = await admin.from('crm_agente_acciones').select('decision, motivo, respuesta').eq('id', accionId).maybeSingle();
+    const r: any = await atenderMotorNuevo({ conversationId, messageId, modo: 'sombra',
+      motorAnterior: a ? { decision: a.decision, motivo: String(a.motivo || '').slice(0, 200), respuesta: a.respuesta ? String(a.respuesta).slice(0, 600) : null } : null }, depsNuevo(admin));
+    if (!r.ok && r.error) console.error('[crm-agente] sombra', r.error);
+    // El tope de gasto también vigila la sombra.
+    const { data: c } = await admin.from('sales_conversations').select('tenant_id').eq('id', conversationId).maybeSingle();
+    if (c?.tenant_id) await salud(admin, c.tenant_id);
+  } catch (e) { console.error('[crm-agente] sombra', e?.message || e); }
 }
 
 // ── Comentario: aviso corto en público ───────────────────────

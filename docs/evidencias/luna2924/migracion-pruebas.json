@@ -1,0 +1,634 @@
+{
+ "generado": "2026-12-21T21:54:57.019Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "titulo": "MIGRACIÓN 2.9.2.4",
+ "PASS": 125,
+ "FAIL": 0,
+ "comprobaciones": [
+  {
+   "nombre": "se aplica dos veces sin error (idempotente)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "no crea ni cambia otras funciones",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "una sola versión de cada función",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "Morla arranca en el motor anterior",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "solo Morla queda habilitada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "una sola marca de instalación",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "funciones STABLE solo leen",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no puede llamar luna_prod_motor_para",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no puede llamar luna_prod_tomar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no puede llamar luna_prod_revertir",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no puede llamar luna_prod_cambiar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no puede llamar luna_prod_probar_reversion",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no puede llamar luna_prod_inventario",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no puede llamar luna_prod_resumen_dia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no puede llamar luna_prod_motor_para",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no puede llamar luna_prod_tomar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no puede llamar luna_prod_revertir",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no puede llamar luna_prod_cambiar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no puede llamar luna_prod_probar_reversion",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no puede llamar luna_prod_inventario",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no puede llamar luna_prod_resumen_dia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no lee luna_prod.config",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no lee luna_prod.conversaciones",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no lee luna_prod.decisiones",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no lee luna_prod.avisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no lee luna_prod.consumo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no lee luna_prod.eventos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no lee luna_prod.aprendizaje",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no lee luna_prod.config",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no lee luna_prod.conversaciones",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no lee luna_prod.decisiones",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no lee luna_prod.avisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no lee luna_prod.consumo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no lee luna_prod.eventos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no lee luna_prod.aprendizaje",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un vendedor no ve el panel",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un vendedor no puede cambiar el motor",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un vendedor no puede pulsar el botón de regreso",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el administrador de otra empresa ve «no habilitada»",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el administrador de otra empresa no puede activarlo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el administrador de Morla ve el panel (solo lectura)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "en «anterior» todo va al motor anterior",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin motor nuevo no se crea asignación",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "no se activa sin una prueba de reversión",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "tampoco por servicio",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el administrador pone la sombra",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "en sombra contesta el anterior y el nuevo solo propone",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un canal no habilitado sigue con el anterior",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "otra empresa siempre con el anterior",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "prueba de reversión superada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la prueba deja la configuración como estaba",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la prueba queda registrada (y no como reversión real)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la prueba no se puede hacer con una conversación de otra empresa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "porcentaje fuera de rango rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "motor inventado rechazado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "controlado al 10 %",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "~10 % al motor nuevo (400 conversaciones)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "los demás van al anterior sin sombra (no pagan)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la misma conversación siempre con el mismo motor",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "25 %: las que ya estaban en el nuevo siguen en el nuevo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "al subir el porcentaje ninguna sale del nuevo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "al subir, las asignadas al anterior se quedan (estables 12 h)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "tras 12 h sin actividad se reasigna con el porcentaje nuevo (~25 %)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "baldes 0-99",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "activo = todas al nuevo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "botón REGRESAR AL MOTOR ANTERIOR",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "tras el botón, la conversación siguiente ya va al anterior",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la reversión borra las asignaciones (al reactivar se reparte de nuevo)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con el motor activo la prueba de reversión no se hace",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "regresar dos veces no falla",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la reversión no borra la memoria",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "toma el candado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "otro mensaje no entra mientras se atiende",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el mismo mensaje (reintento) sí entra",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "10 a la vez: ninguno del otro mensaje entra",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "guarda la decisión; el aviso sería nuevo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con texto por enviar la memoria queda PENDIENTE y el candado sigue",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el aviso no se registra antes de mandarlo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mientras se envía, otro mensaje espera",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el mismo mensaje no se registra dos veces",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el duplicado no toca la memoria",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el duplicado no suelta el candado de un envío pendiente",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "salió: la memoria pendiente pasa a ser la memoria, se libera el candado y cuenta el aviso",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un aprendizaje de tipo inventado se rechaza (todo el guardado)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mismo aviso en otro mensaje: no avisa de nuevo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el duplicado sin envío pendiente suelta el candado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "frenado antes de enviar: se descarta la memoria del turno",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la memoria (la que sí salió) se lee en el siguiente turno",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "aviso frenado: el turno siguiente sigue avisando",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "derivar sin texto: el mismo id de aviso en otra conversación sí avisa",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "derivar sin texto: memoria guardada y candado libre",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "derivar sin texto: el aviso se registra al mandarlo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin el candado: no envía ni pisa la memoria",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "en sombra nunca hay avisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la sombra guarda su memoria aparte (no contamina la real)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el candado entrega las dos memorias",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "consumo por modo acumulado",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "aprendizaje en revisión (no se aplica solo)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sano: no revierte",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "3 errores en 30 min → regresa solo al anterior",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "queda registrada como automática",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "gasto del día sobre el tope → regresa solo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mensaje repetido del motor nuevo → regresa solo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "busca en el inventario de Morla",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin costo dentro de las presentaciones",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin nadie con Morla activa y sin Hermes: no lee (falla cerrado)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "con el usuario Hermes lee aunque nadie tenga Morla abierta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la búsqueda corre en solo lectura",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "no puede escribir aunque se lo pidan",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "otra empresa no tiene inventario por aquí",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "operación inventada rechazada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "metadatos con horario de la tienda",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "presentaciones solo de Morla",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "panel con conteos del día",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "lista de decisiones filtrada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el administrador de otra empresa no ve decisiones de Morla",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "resumen para la auditoría de las 8:00",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el resumen no lleva nombres ni textos de clientes",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el correo de las 8:00 lleva el bloque del motor nuevo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el bloque no lleva textos ni nombres de clientes",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "encolar suma el bloque sin cambiar destinatario",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la reversión de la auditoría la deja como estaba",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "desinstalado: sin funciones",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "desinstalado: config en anterior y datos conservados",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "se puede volver a instalar y sigue en anterior",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ]
+}

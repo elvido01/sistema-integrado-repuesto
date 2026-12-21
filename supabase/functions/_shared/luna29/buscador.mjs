@@ -33,6 +33,8 @@ const LADO = { derecho: /\b(?:derech\w*|der|rh)\b/, izquierdo: /\b(?:izquierd\w*
 const AMBOS_LADOS = /\bl r\b|\br l\b|\bizq der\b|\bder izq\b|\bpar\b/;
 // Presentación que ya trae los dos lados (juego, par, kit, set).
 const JUEGO_DESC = /\b(?:jgo|juego|jgos|par|kit|set)\b/;
+/** «CENTRO CLUTCH TVS 100/125 COMPLETO»: el conjunto armado, no la pieza sola. */
+const esCompleto = (a) => /\b(?:complet[oa]s?|comp)\b/.test(plano(a.fila.descripcion));
 const ANIO = /^(?:19[89]\d|20[0-3]\d)$/;
 const AMBAS_POS = /\bdel tras\b|\bdelantero trasero\b/;
 
@@ -264,7 +266,7 @@ export async function buscarItem(item, ctx) {
   else if (!soloCodigo && !moto?.modelo && !marcaMoto && !aceptados.length) sumar(await consultar(2, { termino, marca: null, modelo: null }));
   // Nivel 3: otros nombres confirmados de la misma pieza.
   for (const alt of soloCodigo ? [] : c.buscar.slice(1)) {
-    if (hayConStock()) break;
+    if (hayConStock() && !c.familia) break;
     sumar(await consultar(3, { termino: [alt, ...(item.terminos_extra || [])].join(' '), marca: null, modelo }));
   }
   // Nivel 4: palabra parcial (errores de escritura del catálogo).
@@ -287,13 +289,29 @@ export async function buscarItem(item, ctx) {
   if (item.juego) preferir((a) => a.conjunto, 'no es un juego');
   if (item.original) preferir((a) => a.original, 'no es original');
   if (item.alterno) preferir((a) => a.alterno, 'no es alterno');
+  // Familia con la pieza sola y el conjunto COMPLETO (centro de cloche / centro clutch completo): si el cliente
+  // no dijo cuál, no se elige por él: se le dan las dos con su precio y se le pregunta.
+  const pideCompleto = !!item.completo || /\bcomplet[oa]s?\b/.test(plano([item.texto, item.complemento, ...(item.terminos_extra || [])].join(' ')));
+  let dosVariantes = false;
+  if (c.familia) {
+    const conEx = aceptados.filter((a) => numero(a.fila.existencia) > 0 && a.compat !== 'no_verificada');
+    if (conEx.some(esCompleto) && conEx.some((a) => !esCompleto(a))) {
+      if (pideCompleto) preferir(esCompleto, 'no es el conjunto completo');
+      else if (item.solo_pieza) preferir((a) => !esCompleto(a), 'es el conjunto completo y pidió la pieza sola');
+      else dosVariantes = true;
+    }
+  }
 
   // Elegir.
   const compatibles = aceptados.filter((a) => a.compat !== 'no_verificada');
   const conStock = compatibles.filter((a) => numero(a.fila.existencia) > 0);
   const exactas = (lista) => lista.filter((a) => a.dudas.length === 0);
   let elegida = null, opciones = [];
-  if (conStock.length === 1) elegida = conStock[0];
+  if (dosVariantes) {
+    const solo = conStock.filter((a) => !esCompleto(a)), comp = conStock.filter(esCompleto);
+    const mejor = (l) => exactas(l)[0] || l[0];
+    opciones = [mejor(solo), mejor(comp)];
+  } else if (conStock.length === 1) elegida = conStock[0];
   else if (conStock.length > 1) {
     const ex = exactas(conStock);
     if (ex.length === 1) elegida = ex[0];
@@ -376,7 +394,7 @@ export async function buscarItem(item, ctx) {
   return {
     estado, resultado,
     opciones: opciones.map((o) => ({ codigo: o.fila.codigo, descripcion: o.fila.descripcion, existencia: Math.max(0, numero(o.fila.existencia) || 0),
-      precio: precioVenta(o.fila, ctx.presentacionesDetalle?.get(o.fila.id) || null), dudas: o.dudas, compat: o.compat })),
+      precio: precioVenta(o.fila, ctx.presentacionesDetalle?.get(o.fila.id) || null), dudas: o.dudas, compat: o.compat, conjunto: !!o.conjunto, completo: esCompleto(o) })),
     descartados: descartados.slice(0, 12), niveles, consultas: usadas,
   };
 }
