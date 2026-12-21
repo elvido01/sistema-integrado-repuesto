@@ -38,7 +38,7 @@ for (const [t, e] of Object.entries(R?.por_prueba || {})) ok(`${t}: ejecución r
 // 3. Recalcular las notas con los dos evaluadores, desde los textos guardados
 const X = leer('examen100-real.json'), N = leer('examen20-generalizacion.json'), V = leer('examen100-real.json') && leer('envio830.json'), K = leer('comparacion-evaluadores.json');
 const revisar = (l) => l.map((c) => ({ id: c.id, original: (() => { const f = c.turnos.filter((t) => t.fallas?.length).length, k = c.turnos.some((t) => (t.fallas || []).some((x) => x.critica)); return !f ? 'APROBADA' : !k && f <= Math.floor(c.turnos.length / 2) ? 'PARCIAL' : 'FALLIDA'; })(),
-  corregido: rejuzgarConversacion({ id: c.id, turnos: c.turnos.map((t) => ({ n: t.n, mensaje: t.cliente, accion: t.accion, texto: t.luna, fallas: t.fallas, intencion_luna: t.intencion, herramientas_usadas: t.herramientas, atencion_humana: t.atencion_humana, decision_final: t.decision, despacho_registrado: t.despacho_registrado })) }, esperasDe(c.id), { despachoDeclarado: declaraDespacho(c.id) }).veredicto }));
+  corregido: rejuzgarConversacion({ id: c.id, turnos: c.turnos.map((t) => ({ n: t.n, mensaje: t.cliente, accion: t.accion, texto: t.luna, fallas: t.fallas, intencion_luna: t.intencion, herramientas_usadas: t.herramientas, atencion_humana: t.atencion_humana, duplicado: t.duplicado, motivo: t.motivo, decision_final: t.decision, despacho_registrado: t.despacho_registrado })) }, esperasDe(c.id), { despachoDeclarado: declaraDespacho(c.id) }).veredicto }));
 if (X?.estado === 'REAL') {
   const r = revisar(X.conversaciones);
   ok('100 conversaciones y 417 turnos', r.length === 100 && suma(X.conversaciones.map((c) => c.turnos.length)) === 417 && TODAS.every((x) => r.some((y) => y.id === x.c.id)));

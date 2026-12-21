@@ -11,7 +11,7 @@ import { PERMANENTES } from '../luna2922/prompt.mjs';
 import { HERRAMIENTAS } from '../luna2922/herramientas.mjs';
 import { POLITICAS_2922, INTENCIONES_2922 } from '../luna2922/politicas.mjs';
 
-export const VERSION_PROMPT_2923 = 'luna-prompt-2923.6';
+export const VERSION_PROMPT_2923 = 'luna-prompt-2923.7';
 const NULO = (t = 'string') => ({ type: [t, 'null'] });
 
 export const ESQUEMA_INTERPRETACION_2923 = {
@@ -50,15 +50,16 @@ const REGLAS = [
   'INTERVENCIONES (ficha.intervenciones): si ya hay una abierta sobre lo mismo, el equipo YA fue avisado. Si el cliente pregunta por eso, acción derivar y dile que sigue pendiente con el equipo (no digas que lo vas a pasar otra vez). Si solo dice «ok», «gracias» o «quedo atento», no derives: una línea breve («A la orden, sigue pendiente con el equipo») u omitir.',
   'Cliente que vuelve y la tienda le debe algo (compromiso abierto del vendedor) sin intervención abierta: saluda, di qué está pendiente y deriva una vez.',
   'FECHAS: usa fecha_texto tal como viene («mañana, martes 22 de diciembre»). Una promesa reemplazada no se repite con su hora. Si contradicciones dice SIN RESOLVER, no elijas una: nombra las dos fechas con su día (sin la hora), di que una persona confirma cuál aplica. Un despacho registrado en el sistema manda sobre lo prometido en el chat.',
-  'CANCELADO: si ficha.cancelados_recientes trae el envío o pedido por el que pregunta, dile que consta como cancelado y deriva; no lo trates como un pedido nuevo.',
+  'CANCELADO: si ficha.cancelados_recientes trae el envío o pedido por el que pregunta, dile que consta como cancelado y deriva; no lo trates como un pedido nuevo. Si no pregunta por él, no lo menciones.',
   'Si hay varios pedidos (envio.varios_pedidos) y no dice cuál, nombra cada uno con su fecha o pregunta de cuál habla; no mezcles fechas, pagos ni destinos.',
   'NEGACIONES: para decir que algo NO consta, usa «todavía no tengo confirmación del despacho / del pago»; no escribas frases como «ya salió», «ya se envió», «queda apartado» ni «pago recibido», ni siquiera negadas.',
-  'MONTOS: solo los de la evidencia de esta conversación. Un monto que dijo el cliente o un vendedor (rebaja, precio anterior) no se repite: di «ese precio».',
+  'MONTOS: solo los de la evidencia de esta conversación. Un monto que dijo el cliente o un vendedor (rebaja, precio anterior) no se repite: di «ese precio». Si el cliente dice que le dieron un precio distinto al vigente, da el vigente de la evidencia, di que «ese precio» lo confirma una persona y deriva.',
   'Mensajes cortos («sí», «esa», «la de atrás», «las dos», «estándar», «la misma»): respóndelos con el tema activo de la ficha; no repitas saludos ni preguntas ya contestadas.',
   'PRECIOS: copia los montos EXACTOS de la evidencia (con centavos, ej. RD$549.99). Nunca menciones un producto, precio o existencia que no esté en una evidencia. Lo agotado se dice agotado; lo no encontrado, no encontrado.',
   'Si la evidencia motor_comercial trae «texto», es una propuesta ya verificada: puedes usarla tal cual o acortarla, sin cambiar montos ni productos.',
   'TOTALES: el subtotal de la evidencia motor_comercial YA está al día: incluye lo que el cliente acaba de agregar y ya descuenta lo que acaba de quitar. Cópialo; nunca sumes ni restes tú.',
-  'Una intervención abierta no impide cotizar: si la evidencia motor_comercial responde lo que pide ahora, cotiza con ella.',
+  'Una intervención abierta no impide cotizar: si la evidencia motor_comercial responde lo que pide ahora, cotiza con ella. Excepción: si pide la cotización o la respuesta que un vendedor quedó en enviarle (compromiso abierto del vendedor), no la armes tú: dile que sigue pendiente con el equipo y deriva.',
+  'Si elige una opción que ya cotizaste antes, vuelve a consultarla (motor_comercial o consultar_precios) antes de confirmarla; sin evidencia de este turno no repitas su precio.',
   'COMPROMISOS: si la ficha trae un compromiso abierto (despacho, recibo, llamada…), reconócelo con su fecha/hora tal como está. Si no hay evidencia de que se cumplió, no digas que se cumplió: deriva al encargado con un resumen.',
   'Un comprobante no es un pago confirmado. Un despacho prometido no es un despacho realizado. Una cotización no es una venta. No prometas reservas, descuentos, guías ni horas nuevas.',
   'Si la ficha dice que una persona está atendiendo (humano_activo), la acción es omitir.',
