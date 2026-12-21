@@ -1,6 +1,6 @@
 # CRM Luna — Etapa 2.9.2.4 — Auditoría para Codex
 
-Generado 2026-12-21T22:33:32.710Z por `scripts/luna2924/informe.mjs` solo con evidencia guardada (producción consultada 2026-12-21T22:33:24.646Z).
+Generado 2026-12-21T22:34:13.202Z por `scripts/luna2924/informe.mjs` solo con evidencia guardada (producción consultada 2026-12-21T22:33:24.646Z).
 Sin datos personales: textos de clientes pasados por `sinDatosPersonales`.
 
 ## 1. Resumen ejecutivo
@@ -345,6 +345,7 @@ No implementado (prohibido en esta etapa). Insumos registrados en `luna_prod.apr
 
 ## 37. Commits y hashes
 
+- `80c0dc5da 2026-12-21 Luna 2.9.2.4: informe para Codex (38 secciones + anexo de pruebas), auditor local sin IA, exportador con versiones de funciones; web publicada`
 - `beda6556c 2026-12-21 Luna 2.9.2.4: el supervisor no repite la dirección del cliente y un teléfono no se toma como moto (unidad l5 del laboratorio)`
 - `14f2ff418 2026-12-21 Luna 2.9.2.4: historial hasta el mensaje atendido y moto dicha por la tienda en memoria en frío (repaso en sombra 20/20 sin errores)`
 - `ddc1989eb 2026-12-21 Luna 2.9.2.4: repaso en sombra de mensajes reales (boleto de un solo uso), regresión permanente TVS Stryker, exportador de producción`
