@@ -32,12 +32,12 @@ const admin = {
   from(tabla) {
     const s = { tabla, cols: '*', eqs: [], gts: [], orden: null, lim: null };
     const correr = async (uno) => {
-      const conds = [...s.eqs.map(([k]) => [k, '=']), ...s.gts.map(([k]) => [k, '>'])], vals = [...s.eqs, ...s.gts].map(([, v]) => v);
+      const conds = [...s.eqs.map(([k]) => [k, '=']), ...s.gts.map(([k, , op]) => [k, op])], vals = [...s.eqs, ...s.gts].map(([, v]) => v);
       const w = conds.map(([k, op], i) => `${k} ${op} $${i + 1}`).join(' and ');
       const r = await q(`select ${s.cols} from ${tabla}${w ? ' where ' + w : ''}${s.orden ? ` order by ${s.orden[0]} ${s.orden[1] ? 'asc' : 'desc'}` : ''}${s.lim ? ' limit ' + s.lim : ''}`, vals);
       return uno ? (r.rows[0] ? { data: r.rows[0], error: null } : { data: null, error: { message: 'no rows' } }) : { data: r.rows, error: null };
     };
-    const api = { select: (c) => { s.cols = c; return api; }, eq: (k, v) => { s.eqs.push([k, v]); return api; }, gt: (k, v) => { s.gts.push([k, v]); return api; }, order: (k, o) => { s.orden = [k, o?.ascending !== false]; return api; },
+    const api = { select: (c) => { s.cols = c; return api; }, eq: (k, v) => { s.eqs.push([k, v]); return api; }, gt: (k, v) => { s.gts.push([k, v, '>']); return api; }, lte: (k, v) => { s.gts.push([k, v, '<=']); return api; }, order: (k, o) => { s.orden = [k, o?.ascending !== false]; return api; },
       limit: (n) => { s.lim = n; return api; }, single: () => correr(true), then: (ok2, mal) => correr(false).then(ok2, mal) };
     return api;
   },

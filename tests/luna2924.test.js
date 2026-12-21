@@ -135,3 +135,21 @@ describe('Integración en crm-agente y migración (lectura del código)', () => 
     expect(sql.trim()).toMatch(/SELECT public\.registrar_migracion\('luna_2924_produccion\.sql'\);$/);
   });
 });
+
+// Repaso en sombra 21/12: «Recuerde enviarme el guardalodos trasero y el filtro» con la moto dicha SOLO por la tienda.
+import { orquestarTurno as orq2924, estadoInicial2922 as ini2924 } from '../supabase/functions/_shared/luna2922/orquestador.mjs';
+import { entorno as ent2924, EMPRESA_A as EA2924 } from '../scripts/luna2922/comun.mjs';
+describe('Memoria en frío: la moto que nombró la tienda', () => {
+  it('el vendedor dijo la moto y el cliente no: Luna no vuelve a pedir marca y modelo', async () => {
+    const e = ent2924(); const t0 = Date.now() - 3600e3;
+    const historial = [
+      { id: 'h1', quien: 'cliente', texto: 'Buenas, necesito el guardalodo', cuando: t0 },
+      { id: 'h2', quien: 'vendedor', texto: 'El guardalodo de la Honda CG 150 está en 700', cuando: t0 + 60e3 },
+      { id: 'm1', quien: 'cliente', texto: 'Recuerde enviarme el guardalodos trasero y el filtro', cuando: t0 + 120e3 },
+    ];
+    const r = await orq2924({ mensaje: { id: 'm1', texto: historial[2].texto, cuando: historial[2].cuando, tipo: 'text', tenant_id: EA2924 }, historial,
+      conversacion: { id: 'c', tenant_id: EA2924 }, estado: ini2924({ tenant_id: EA2924, conversation_id: 'c' }), ahora: t0 + 125e3, fuentes: e.fuentes, proveedor: e.proveedor, opciones: { pausaHumanaMs: 0 } });
+    expect(r.estado.motor?.moto?.modelo || r.estado.moto?.modelo, JSON.stringify(r.estado.motor?.moto || r.estado.moto)).toBeTruthy();
+    expect(String(r.texto || '')).not.toMatch(/marca|modelo|cc de la moto/i);
+  }, 30000);
+});

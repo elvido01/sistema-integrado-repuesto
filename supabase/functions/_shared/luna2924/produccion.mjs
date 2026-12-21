@@ -24,7 +24,7 @@ import { contratoOpenAI, LUNA } from '../crmModelos.mjs';
 
 export const VERSION_PRODUCCION = 'luna-2.9.2.4';
 export const ZONA = 'America/Santo_Domingo';
-const HISTORIAL = 40;              // mensajes de la conversación que ve el orquestador
+const HISTORIAL = 120;             // mensajes con los que se reconstruye la memoria (el prompt usa los últimos 6 + los de la evidencia)
 const FOTOS_POR_TURNO = 2;         // fotos nuevas que se analizan por turno (las ya vistas se reutilizan)
 const ESPERA_OPENAI_MS = 25_000;
 // Mismos textos automáticos que public._crm_msg_automatico (no son una persona atendiendo).
@@ -212,9 +212,12 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
   try {
     const { data: conv, error: ec } = await admin.from('sales_conversations').select('id, tenant_id, platform, cliente_id').eq('id', conversationId).single();
     if (ec || !conv) throw new Error('conversación: ' + (ec?.message || 'no existe'));
+    // El historial se lee HASTA el mensaje que se atiende (en el repaso puede ser uno viejo de una conversación larga).
+    const { data: este, error: e0 } = await admin.from('sales_messages').select('id, created_at').eq('id', messageId).eq('conversation_id', conversationId).single();
+    if (e0 || !este) throw new Error('el mensaje no está en la conversación');
     const { data: filas, error: eh } = await admin.from('sales_messages')
       .select('id, sender_type, message_text, message_type, media_url, raw_data, enviado_en, created_at')
-      .eq('conversation_id', conversationId).order('created_at', { ascending: false }).limit(HISTORIAL);
+      .eq('conversation_id', conversationId).lte('created_at', este.created_at).order('created_at', { ascending: false }).limit(HISTORIAL);
     if (eh) throw new Error('historial: ' + eh.message);
     const orden = (filas || []).slice().sort((a, b) => Date.parse(a.enviado_en || a.created_at) - Date.parse(b.enviado_en || b.created_at) || Date.parse(a.created_at) - Date.parse(b.created_at));
     const actual = orden.find((m) => m.id === messageId);

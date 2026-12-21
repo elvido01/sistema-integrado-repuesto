@@ -109,7 +109,15 @@ export async function orquestarTurno(entrada) {
   for (const h of entrada.historial || []) {
     if (vistos.has(h.id)) continue;
     vistos.add(h.id);
-    if (h.quien === 'vendedor') { motor = aplicarMensajeHumano(motor, h.texto, h.cuando); motor.ultimo_nuestro = { texto: String(h.texto || '').slice(0, 300), en: h.cuando }; }
+    if (h.quien === 'vendedor') {
+      motor = aplicarMensajeHumano(motor, h.texto, h.cuando); motor.ultimo_nuestro = { texto: String(h.texto || '').slice(0, 300), en: h.cuando };
+      // 2.9.2.4: si el cliente nunca nombró la moto pero la tienda sí («el guardalodo de la Navi»), esa es la moto
+      // de la conversación (solo si nombra UNA y no había ninguna). Lo que diga el cliente después manda.
+      if (!motor.moto) {
+        const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: true } });
+        if (a.moto?.modelo && a.moto.estado !== 'solo_marca') motor.moto = { ...a.moto, id: a.moto.id || null, desde: h.cuando, evidencias: [...(a.moto.evidencias || []), 'dicha por la tienda'] };
+      }
+    }
     else if (h.quien === 'luna') motor.ultimo_nuestro = { texto: String(h.texto || '').slice(0, 300), en: h.cuando, luna: true };
     else if (h.quien === 'cliente' && !estado.procesados.includes(h.id)) {
       const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
