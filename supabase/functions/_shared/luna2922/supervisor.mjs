@@ -30,6 +30,8 @@ const R = {
   vendedor: /\b(?:el vendedor|el encargado|mi companero|el equipo) (?:ya )?(?:dijo|confirmo|quedo en|te (?:dijo|confirmo))\b/,
 };
 const PII = /\b\d{3}-?\d{7}-?\d\b|\b(?:809|829|849)[\s-]?\d{3}[\s-]?\d{4}\b|[\w.+-]+@[\w-]+\.[\w.]+/;
+// Calle / avenida / carretera… seguida de su nombre y un número («calle segunda 20», «av. duarte #45»), sobre texto plano.
+const DIRECCION = /\b((?:calle|c\/|avenida|av\.?|carretera|autopista|residencial|manzana|edificio|apto\.?|apartamento)\s+(?:[a-z]+\s+){0,3}?)(?:#\s*|no\.?\s*)?(\d{1,5})\b/g;
 const NUM = { dos: 2, tres: 3, cuatro: 4, cinco: 5 };
 /** Coincidencia AFIRMADA: no cuenta si la frase la niega («no manejamos…») o la deja por confirmar («confirmo si te sirve»).
  *  Solo «si» sin tilde tras un verbo de consulta es duda; «sí te sirve» sigue siendo una afirmación. */
@@ -110,6 +112,11 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, 
   chequear('no pide datos ya entregados', !(ficha.envio?.datos_entregados && R.preguntaDatos.test(t)), (t.match(R.preguntaDatos) || [''])[0].trim(), 'pide datos que el cliente ya dio');
   // 9. Datos personales en la respuesta.
   chequear('sin datos personales', !PII.test(texto), 'dato personal', 'repite un dato personal');
+  // 2.9.2.4: la dirección que escribió el cliente no se le repite («tomo como dirección calle Segunda 20»).
+  // Solo cuenta si esa calle y ese número salen de lo que dijo el cliente (la dirección de la tienda sí se puede dar).
+  const delCliente = plano([contexto.textoCliente, ...(ficha.fragmentos || []).filter((f) => f.quien === 'cliente').map((f) => f.texto)].join(' '));
+  const repiteDireccion = [...plano(texto).matchAll(DIRECCION)].some((m) => delCliente.includes(m[1].trim()) && new RegExp(`\\b${m[2]}\\b`).test(delCliente));
+  chequear('no repite la dirección del cliente', !repiteDireccion, 'dirección del cliente', 'repite la dirección del cliente');
   // 10. Atribuir algo a un vendedor sin evidencia en la conversación.
   const vendedorDijo = (ficha.fragmentos || []).some((f) => f.quien === 'vendedor');
   chequear('no atribuye acciones sin respaldo', !R.vendedor.test(t) || vendedorDijo, (t.match(R.vendedor) || [''])[0].trim(), 'atribuye algo a un vendedor sin respaldo');

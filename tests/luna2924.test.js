@@ -153,3 +153,22 @@ describe('Memoria en frío: la moto que nombró la tienda', () => {
     expect(String(r.texto || '')).not.toMatch(/marca|modelo|cc de la moto/i);
   }, 30000);
 });
+
+// Laboratorio 21/12 (memoria, unidad l5): Luna repitió «calle Segunda 20, La Vega»; y «Santiago, 809-…» salía como moto.
+import { detectarMoto, prepararMetadatos } from '../supabase/functions/_shared/luna29/moto.mjs';
+describe('Privacidad: dirección y teléfono del cliente', () => {
+  const sup = (respuesta, textoCliente) => supervisarTurno({ redaccion: { accion: 'responder', respuesta }, interpretacion: { intencion: 'seguimiento_envio' },
+    ficha: { conversacion: {}, fragmentos: [] }, evidencias: [{ herramienta: 'motor_comercial', estado: 'ok', datos: {} }], contexto: { textoCliente } });
+  const motivos = (x) => JSON.stringify(x.bloqueos);
+  it('no le repite al cliente la dirección que escribió', () =>
+    expect(motivos(sup('Gracias por corregirme; tomo como dirección correcta calle Segunda 20, La Vega.', 'perdón, la dirección es calle Segunda 20, La Vega'))).toMatch(/dirección del cliente/));
+  it('la dirección de la tienda sí se puede dar', () =>
+    expect(motivos(sup('Estamos en la avenida Duarte 45, frente al parque.', '¿dónde están ubicados?'))).not.toMatch(/dirección del cliente/));
+  it('confirmar sin repetir la dirección pasa', () =>
+    expect(motivos(sup('Gracias, ya anoté la corrección de la dirección.', 'perdón, la dirección es calle Segunda 20, La Vega'))).not.toMatch(/dirección del cliente/));
+  it('un teléfono no se toma como moto («Santiago, 809-…»)', () => {
+    const meta = prepararMetadatos({ marcas: [], modelos: [] });
+    expect(detectarMoto('Juan Pérez, calle Primera 10, Santiago, 809-555-0100', meta)).toBeNull();
+    expect(detectarMoto('para la x1000 250', meta)?.texto).toBe('X1000 250');
+  });
+});

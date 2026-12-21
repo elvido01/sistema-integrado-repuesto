@@ -48,7 +48,9 @@ export function prepararMetadatos({ marcas = [], modelos = [] } = {}) {
  */
 export function detectarMoto(texto, meta, dic = []) {
   if (!meta) return null;
-  const ws = plano(texto).split(' ').filter(Boolean);
+  // Teléfonos fuera antes de buscar la moto: «Santiago, 809-555-0100» no es la moto «Santiago 809».
+  const sinTelefonos = String(texto || '').replace(/(?:\+?1[\s.-]?)?\(?(?:809|829|849)\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, ' ');
+  const ws = plano(sinTelefonos).split(' ').filter(Boolean);
   const alias = new Map(dic.filter((e) => ['marca', 'modelo'].includes(e.ambito) && e.estado !== 'desactivada')
     .map((e) => [plano(e.expresion), e]));
   const evid = [];
