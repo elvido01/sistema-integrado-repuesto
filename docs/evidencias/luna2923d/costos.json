@@ -1,0 +1,1680 @@
+{
+ "generado": "2026-12-21T22:22:43.304Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "tarifa_usd_por_millon": {
+  "modelo": "gpt-6-luna",
+  "entrada": 0.1,
+  "entrada_cache": 0.01,
+  "escritura_cache": 0.125,
+  "salida": 0.5,
+  "fuente": "https://developers.openai.com/docs/models/gpt-6-luna",
+  "verificada": "2026-12-19"
+ },
+ "tarifa_fuente": "página oficial de precios de OpenAI, registrada en la etapa C (supabase/functions/_shared/luna2923/transporte.mjs)",
+ "estimado": "calculado con el usage que devolvió OpenAI en cada llamada",
+ "facturado": "NO VERIFICABLE desde aquí: la factura solo la ve el dueño en su cuenta de OpenAI",
+ "presupuesto": {
+  "limite_usd": 2,
+  "etapa_c_usd": 0.234381,
+  "etapa_d_usd": 0.670827,
+  "acumulado_oficial_usd": 0.905208,
+  "acumulado_conservador_usd": 1.026678,
+  "restante_conservador_usd": 0.973322,
+  "llamadas": 4975
+ },
+ "por_examen": [
+  {
+   "codigo": "EX-0001",
+   "tipo": "verificacion",
+   "llamadas_nuevas": 1,
+   "usd": 0.000013
+  },
+  {
+   "codigo": "EX-0002",
+   "tipo": "piloto",
+   "llamadas_nuevas": 35,
+   "usd": 0.010356
+  },
+  {
+   "codigo": "EX-0003",
+   "tipo": "examen100",
+   "llamadas_nuevas": 732,
+   "usd": 0.187777
+  },
+  {
+   "codigo": "EX-0004",
+   "tipo": "envio830",
+   "llamadas_nuevas": 43,
+   "usd": 0.016937
+  },
+  {
+   "codigo": "EX-0005",
+   "tipo": "morla",
+   "llamadas_nuevas": 26,
+   "usd": 0.006233
+  },
+  {
+   "codigo": "EX-0006",
+   "tipo": "memoria",
+   "llamadas_nuevas": 51,
+   "usd": 0.013065
+  },
+  {
+   "codigo": "EX-0007",
+   "tipo": "verificacion",
+   "llamadas_nuevas": 1,
+   "usd": 0.000013
+  },
+  {
+   "codigo": "EX-0008",
+   "tipo": "piloto",
+   "llamadas_nuevas": 35,
+   "usd": 0.007177
+  },
+  {
+   "codigo": "EX-0009",
+   "tipo": "piloto",
+   "llamadas_nuevas": 34,
+   "usd": 0.007008
+  },
+  {
+   "codigo": "EX-0010",
+   "tipo": "memoria",
+   "llamadas_nuevas": 53,
+   "usd": 0.00816
+  },
+  {
+   "codigo": "EX-0011",
+   "tipo": "morla",
+   "llamadas_nuevas": 26,
+   "usd": 0.003437
+  },
+  {
+   "codigo": "EX-0012",
+   "tipo": "envio830",
+   "llamadas_nuevas": 44,
+   "usd": 0.012774
+  },
+  {
+   "codigo": "EX-0013",
+   "tipo": "variantes",
+   "llamadas_nuevas": 90,
+   "usd": 0.015703
+  },
+  {
+   "codigo": "EX-0015",
+   "tipo": "examen100",
+   "llamadas_nuevas": 725,
+   "usd": 0.111104
+  },
+  {
+   "codigo": "EX-0019",
+   "tipo": "variantes",
+   "llamadas_nuevas": 13,
+   "usd": 0.0023
+  },
+  {
+   "codigo": "EX-0020",
+   "tipo": "piloto",
+   "llamadas_nuevas": 34,
+   "usd": 0.007074
+  },
+  {
+   "codigo": "EX-0021",
+   "tipo": "examen100",
+   "llamadas_nuevas": 737,
+   "usd": 0.112624
+  },
+  {
+   "codigo": "EX-0022",
+   "tipo": "memoria",
+   "llamadas_nuevas": 49,
+   "usd": 0.007513
+  },
+  {
+   "codigo": "EX-0023",
+   "tipo": "morla",
+   "llamadas_nuevas": 26,
+   "usd": 0.003502
+  },
+  {
+   "codigo": "EX-0024",
+   "tipo": "envio830",
+   "llamadas_nuevas": 44,
+   "usd": 0.012796
+  },
+  {
+   "codigo": "EX-0025",
+   "tipo": "variantes",
+   "llamadas_nuevas": 89,
+   "usd": 0.015253
+  },
+  {
+   "codigo": "EX-0026",
+   "tipo": "piloto",
+   "llamadas_nuevas": 34,
+   "usd": 0.007035
+  },
+  {
+   "codigo": "EX-0027",
+   "tipo": "examen100",
+   "llamadas_nuevas": 733,
+   "usd": 0.11329
+  },
+  {
+   "codigo": "EX-0028",
+   "tipo": "memoria",
+   "llamadas_nuevas": 49,
+   "usd": 0.007828
+  },
+  {
+   "codigo": "EX-0029",
+   "tipo": "morla",
+   "llamadas_nuevas": 26,
+   "usd": 0.003449
+  },
+  {
+   "codigo": "EX-0030",
+   "tipo": "envio830",
+   "llamadas_nuevas": 44,
+   "usd": 0.013008
+  },
+  {
+   "codigo": "EX-0031",
+   "tipo": "variantes",
+   "llamadas_nuevas": 87,
+   "usd": 0.015428
+  },
+  {
+   "codigo": "EX-0032",
+   "tipo": "piloto",
+   "llamadas_nuevas": 34,
+   "usd": 0.007046
+  },
+  {
+   "codigo": "EX-0033",
+   "tipo": "examen100",
+   "llamadas_nuevas": 735,
+   "usd": 0.11605
+  },
+  {
+   "codigo": "EX-0034",
+   "tipo": "memoria",
+   "llamadas_nuevas": 49,
+   "usd": 0.007704
+  },
+  {
+   "codigo": "EX-0035",
+   "tipo": "morla",
+   "llamadas_nuevas": 30,
+   "usd": 0.004206
+  },
+  {
+   "codigo": "EX-0036",
+   "tipo": "envio830",
+   "llamadas_nuevas": 44,
+   "usd": 0.012751
+  },
+  {
+   "codigo": "EX-0037",
+   "tipo": "variantes",
+   "llamadas_nuevas": 88,
+   "usd": 0.015767
+  },
+  {
+   "codigo": "EX-0038",
+   "tipo": "examen20",
+   "llamadas_nuevas": 134,
+   "usd": 0.020828
+  }
+ ],
+ "examen100": {
+  "C": {
+   "conversaciones": 100,
+   "turnos": 417,
+   "llamadas": 821,
+   "total_usd": 0.249931,
+   "por_conversacion_usd": 0.002499,
+   "por_turno_usd": 0.0005994,
+   "mas_costosa": {
+    "id": "04",
+    "usd": 0.004466825,
+    "llamadas": 14
+   }
+  },
+  "D": {
+   "conversaciones": 100,
+   "turnos": 417,
+   "llamadas": 826,
+   "total_usd": 0.145823,
+   "por_conversacion_usd": 0.001458,
+   "por_turno_usd": 0.0003497,
+   "mas_costosa": {
+    "id": "04",
+    "usd": 0.003360895,
+    "llamadas": 14
+   }
+  },
+  "nota": "costo completo: incluye lo reutilizado, como si se pagara de nuevo"
+ },
+ "llamadas_por_fase": {
+  "C": {
+   "interpretar": {
+    "llamadas": 404,
+    "entrada": 962381,
+    "cache": 0,
+    "salida": 58413,
+    "usd": 0.149472
+   },
+   "redactar": {
+    "llamadas": 402,
+    "entrada": 602875,
+    "cache": 0,
+    "salida": 42353,
+    "usd": 0.0965
+   },
+   "regenerar": {
+    "llamadas": 15,
+    "entrada": 23477,
+    "cache": 0,
+    "salida": 2036,
+    "usd": 0.00395
+   }
+  },
+  "D": {
+   "interpretar": {
+    "llamadas": 405,
+    "entrada": 1448123,
+    "cache": 1187238,
+    "salida": 56345,
+    "usd": 0.072641
+   },
+   "redactar": {
+    "llamadas": 403,
+    "entrada": 1087039,
+    "cache": 762301,
+    "salida": 43911,
+    "usd": 0.070144
+   },
+   "regenerar": {
+    "llamadas": 18,
+    "entrada": 47863,
+    "cache": 34218,
+    "salida": 2022,
+    "usd": 0.003056
+   }
+  }
+ },
+ "reutilizadas_en_D": 91,
+ "supervisar": 0,
+ "proyeccion_30_dias": [
+  {
+   "conversaciones_dia": 50,
+   "conversaciones_mes": 1500,
+   "openai_usd": 2.19,
+   "supabase_usd": 0,
+   "otros_usd": 0,
+   "total_usd": 2.19,
+   "costo_turno_usd": 0.0003497
+  },
+  {
+   "conversaciones_dia": 100,
+   "conversaciones_mes": 3000,
+   "openai_usd": 4.37,
+   "supabase_usd": 0,
+   "otros_usd": 0,
+   "total_usd": 4.37,
+   "costo_turno_usd": 0.0003497
+  },
+  {
+   "conversaciones_dia": 300,
+   "conversaciones_mes": 9000,
+   "openai_usd": 13.12,
+   "supabase_usd": 0,
+   "otros_usd": 0,
+   "total_usd": 13.12,
+   "costo_turno_usd": 0.0003497
+  },
+  {
+   "conversaciones_dia": 500,
+   "conversaciones_mes": 15000,
+   "openai_usd": 21.87,
+   "supabase_usd": 0,
+   "otros_usd": 0,
+   "total_usd": 21.87,
+   "costo_turno_usd": 0.0003497
+  },
+  {
+   "conversaciones_dia": 1000,
+   "conversaciones_mes": 30000,
+   "openai_usd": 43.74,
+   "supabase_usd": 0,
+   "otros_usd": 0,
+   "total_usd": 43.74,
+   "costo_turno_usd": 0.0003497
+  }
+ ],
+ "libro": [
+  {
+   "codigo": "EX-0001",
+   "tipo": "verificacion",
+   "fase": "verificacion",
+   "estado": "cobrada",
+   "n": 1,
+   "conservador": 0.00001388,
+   "oficial": 0.0000125,
+   "entrada": 55,
+   "cache": 0,
+   "escritura_cache": 0,
+   "salida": 14,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 1,
+   "con_id_de_solicitud": 1,
+   "desde": "2026-12-19T22:17:35.914953+00:00",
+   "hasta": "2026-12-19T22:17:37.221234+00:00"
+  },
+  {
+   "codigo": "EX-0002",
+   "tipo": "piloto",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.00671905,
+   "oficial": 0.0056438,
+   "entrada": 43008,
+   "cache": 0,
+   "escritura_cache": 42957,
+   "salida": 2686,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-19T22:17:37.514354+00:00",
+   "hasta": "2026-12-19T22:18:08.314342+00:00"
+  },
+  {
+   "codigo": "EX-0002",
+   "tipo": "piloto",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 18,
+   "conservador": 0.00556716,
+   "oficial": 0.0047125,
+   "entrada": 34185,
+   "cache": 0,
+   "escritura_cache": 34131,
+   "salida": 2588,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 18,
+   "con_id_de_solicitud": 18,
+   "desde": "2026-12-19T22:17:39.049035+00:00",
+   "hasta": "2026-12-19T22:18:09.68731+00:00"
+  },
+  {
+   "codigo": "EX-0003",
+   "tipo": "examen100",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 360,
+   "conservador": 0.13359671,
+   "oficial": 0.1121054,
+   "entrada": 859614,
+   "cache": 0,
+   "escritura_cache": 858534,
+   "salida": 52288,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 360,
+   "con_id_de_solicitud": 360,
+   "desde": "2026-12-19T22:18:10.001153+00:00",
+   "hasta": "2026-12-19T22:28:22.75128+00:00"
+  },
+  {
+   "codigo": "EX-0003",
+   "tipo": "examen100",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 372,
+   "conservador": 0.0896275,
+   "oficial": 0.0756721,
+   "entrada": 558176,
+   "cache": 0,
+   "escritura_cache": 557060,
+   "salida": 39709,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 372,
+   "con_id_de_solicitud": 372,
+   "desde": "2026-12-19T22:18:11.325192+00:00",
+   "hasta": "2026-12-19T22:28:23.700816+00:00"
+  },
+  {
+   "codigo": "EX-0004",
+   "tipo": "envio830",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 21,
+   "conservador": 0.01053393,
+   "oficial": 0.0091009,
+   "entrada": 57319,
+   "cache": 0,
+   "escritura_cache": 57256,
+   "salida": 6738,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 21,
+   "con_id_de_solicitud": 21,
+   "desde": "2026-12-19T22:28:24.072449+00:00",
+   "hasta": "2026-12-19T22:29:19.936497+00:00"
+  },
+  {
+   "codigo": "EX-0004",
+   "tipo": "envio830",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 22,
+   "conservador": 0.0092183,
+   "oficial": 0.0078362,
+   "entrada": 55282,
+   "cache": 0,
+   "escritura_cache": 55216,
+   "salida": 4616,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 22,
+   "con_id_de_solicitud": 22,
+   "desde": "2026-12-19T22:28:25.474876+00:00",
+   "hasta": "2026-12-19T22:29:22.378436+00:00"
+  },
+  {
+   "codigo": "EX-0005",
+   "tipo": "morla",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 13,
+   "conservador": 0.00442441,
+   "oficial": 0.0036968,
+   "entrada": 29103,
+   "cache": 0,
+   "escritura_cache": 29064,
+   "salida": 1573,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 13,
+   "con_id_de_solicitud": 13,
+   "desde": "2026-12-19T22:29:22.651566+00:00",
+   "hasta": "2026-12-19T23:08:18.393538+00:00"
+  },
+  {
+   "codigo": "EX-0005",
+   "tipo": "morla",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 13,
+   "conservador": 0.00297967,
+   "oficial": 0.0025356,
+   "entrada": 17761,
+   "cache": 0,
+   "escritura_cache": 17722,
+   "salida": 1519,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 13,
+   "con_id_de_solicitud": 13,
+   "desde": "2026-12-19T22:29:24.086674+00:00",
+   "hasta": "2026-12-19T23:08:20.039177+00:00"
+  },
+  {
+   "codigo": "EX-0006",
+   "tipo": "memoria",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 24,
+   "conservador": 0.00893018,
+   "oficial": 0.0075555,
+   "entrada": 54985,
+   "cache": 0,
+   "escritura_cache": 54913,
+   "salida": 4114,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 24,
+   "con_id_de_solicitud": 24,
+   "desde": "2026-12-19T23:08:20.521848+00:00",
+   "hasta": "2026-12-19T23:09:56.612581+00:00"
+  },
+  {
+   "codigo": "EX-0006",
+   "tipo": "memoria",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 27,
+   "conservador": 0.00648205,
+   "oficial": 0.0055101,
+   "entrada": 38876,
+   "cache": 0,
+   "escritura_cache": 38795,
+   "salida": 3245,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 27,
+   "con_id_de_solicitud": 27,
+   "desde": "2026-12-19T23:08:22.692771+00:00",
+   "hasta": "2026-12-19T23:09:58.08704+00:00"
+  },
+  {
+   "codigo": "EX-0007",
+   "tipo": "verificacion",
+   "fase": "verificacion",
+   "estado": "cobrada",
+   "n": 1,
+   "conservador": 0.00001388,
+   "oficial": 0.0000125,
+   "entrada": 55,
+   "cache": 0,
+   "escritura_cache": 0,
+   "salida": 14,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 1,
+   "con_id_de_solicitud": 1,
+   "desde": "2026-12-21T19:58:36.730515+00:00",
+   "hasta": "2026-12-21T19:58:46.398767+00:00"
+  },
+  {
+   "codigo": "EX-0008",
+   "tipo": "piloto",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.00369236,
+   "oficial": 0.00331188,
+   "entrada": 52626,
+   "cache": 37408,
+   "escritura_cache": 15167,
+   "salida": 2832,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-21T19:58:46.800247+00:00",
+   "hasta": "2026-12-21T19:59:21.128279+00:00"
+  },
+  {
+   "codigo": "EX-0008",
+   "tipo": "piloto",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 18,
+   "conservador": 0.00442573,
+   "oficial": 0.00386471,
+   "entrada": 44420,
+   "cache": 21981,
+   "escritura_cache": 22385,
+   "salida": 2802,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 18,
+   "con_id_de_solicitud": 18,
+   "desde": "2026-12-21T19:58:48.62935+00:00",
+   "hasta": "2026-12-21T19:59:22.392176+00:00"
+  },
+  {
+   "codigo": "EX-0009",
+   "tipo": "piloto",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.00379135,
+   "oficial": 0.00339872,
+   "entrada": 54295,
+   "cache": 38592,
+   "escritura_cache": 15652,
+   "salida": 2885,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-21T20:09:27.38236+00:00",
+   "hasta": "2026-12-21T20:09:59.212461+00:00"
+  },
+  {
+   "codigo": "EX-0009",
+   "tipo": "piloto",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.00414348,
+   "oficial": 0.00360872,
+   "entrada": 43262,
+   "cache": 21872,
+   "escritura_cache": 21339,
+   "salida": 2502,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-21T20:09:28.966116+00:00",
+   "hasta": "2026-12-21T20:10:00.728683+00:00"
+  },
+  {
+   "codigo": "EX-0010",
+   "tipo": "memoria",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 26,
+   "conservador": 0.00452794,
+   "oficial": 0.00419182,
+   "entrada": 76154,
+   "cache": 62712,
+   "escritura_cache": 13364,
+   "salida": 4441,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 26,
+   "con_id_de_solicitud": 26,
+   "desde": "2026-12-21T20:10:06.208828+00:00",
+   "hasta": "2026-12-21T20:12:02.864887+00:00"
+  },
+  {
+   "codigo": "EX-0010",
+   "tipo": "memoria",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 27,
+   "conservador": 0.00444154,
+   "oficial": 0.00396839,
+   "entrada": 55832,
+   "cache": 36909,
+   "escritura_cache": 18842,
+   "salida": 3414,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 27,
+   "con_id_de_solicitud": 27,
+   "desde": "2026-12-21T20:10:09.36672+00:00",
+   "hasta": "2026-12-21T20:12:04.667301+00:00"
+  },
+  {
+   "codigo": "EX-0011",
+   "tipo": "morla",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 13,
+   "conservador": 0.00183247,
+   "oficial": 0.00168206,
+   "entrada": 37371,
+   "cache": 31356,
+   "escritura_cache": 5976,
+   "salida": 1534,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 13,
+   "con_id_de_solicitud": 13,
+   "desde": "2026-12-21T20:12:06.829649+00:00",
+   "hasta": "2026-12-21T20:12:34.654643+00:00"
+  },
+  {
+   "codigo": "EX-0011",
+   "tipo": "morla",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 13,
+   "conservador": 0.00196098,
+   "oficial": 0.00175451,
+   "entrada": 26029,
+   "cache": 17771,
+   "escritura_cache": 8219,
+   "salida": 1502,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 13,
+   "con_id_de_solicitud": 13,
+   "desde": "2026-12-21T20:12:08.361425+00:00",
+   "hasta": "2026-12-21T20:12:36.533381+00:00"
+  },
+  {
+   "codigo": "EX-0012",
+   "tipo": "envio830",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 21,
+   "conservador": 0.00655307,
+   "oficial": 0.00604442,
+   "entrada": 70996,
+   "cache": 50652,
+   "escritura_cache": 20281,
+   "salida": 7007,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 21,
+   "con_id_de_solicitud": 21,
+   "desde": "2026-12-21T20:12:36.969297+00:00",
+   "hasta": "2026-12-21T20:13:39.618823+00:00"
+  },
+  {
+   "codigo": "EX-0012",
+   "tipo": "envio830",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 23,
+   "conservador": 0.00775765,
+   "oficial": 0.00672971,
+   "entrada": 72559,
+   "cache": 31441,
+   "escritura_cache": 41049,
+   "salida": 4607,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 23,
+   "con_id_de_solicitud": 23,
+   "desde": "2026-12-21T20:12:38.764658+00:00",
+   "hasta": "2026-12-21T20:13:42.663268+00:00"
+  },
+  {
+   "codigo": "EX-0013",
+   "tipo": "variantes",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 43,
+   "conservador": 0.00856189,
+   "oficial": 0.00784276,
+   "entrada": 132477,
+   "cache": 103716,
+   "escritura_cache": 28632,
+   "salida": 7859,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 43,
+   "con_id_de_solicitud": 43,
+   "desde": "2026-12-21T20:13:42.905534+00:00",
+   "hasta": "2026-12-21T20:15:15.566613+00:00"
+  },
+  {
+   "codigo": "EX-0013",
+   "tipo": "variantes",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 47,
+   "conservador": 0.00890205,
+   "oficial": 0.00786049,
+   "entrada": 105909,
+   "cache": 64249,
+   "escritura_cache": 41519,
+   "salida": 6104,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 47,
+   "con_id_de_solicitud": 47,
+   "desde": "2026-12-21T20:13:44.991461+00:00",
+   "hasta": "2026-12-21T20:15:16.661406+00:00"
+  },
+  {
+   "codigo": "EX-0015",
+   "tipo": "examen100",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 358,
+   "conservador": 0.06199735,
+   "oficial": 0.05627366,
+   "entrada": 1092408,
+   "cache": 863496,
+   "escritura_cache": 227838,
+   "salida": 49495,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 358,
+   "con_id_de_solicitud": 358,
+   "desde": "2026-12-21T20:18:20.285681+00:00",
+   "hasta": "2026-12-21T20:28:58.937511+00:00"
+  },
+  {
+   "codigo": "EX-0015",
+   "tipo": "examen100",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 367,
+   "conservador": 0.06218774,
+   "oficial": 0.05483009,
+   "entrada": 795966,
+   "cache": 501689,
+   "escritura_cache": 293176,
+   "salida": 40771,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 367,
+   "con_id_de_solicitud": 367,
+   "desde": "2026-12-21T20:18:22.084152+00:00",
+   "hasta": "2026-12-21T20:29:00.056762+00:00"
+  },
+  {
+   "codigo": "EX-0019",
+   "tipo": "variantes",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 6,
+   "conservador": 0.00119922,
+   "oficial": 0.00109042,
+   "entrada": 18824,
+   "cache": 14472,
+   "escritura_cache": 4334,
+   "salida": 1021,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 6,
+   "con_id_de_solicitud": 6,
+   "desde": "2026-12-21T20:30:10.604176+00:00",
+   "hasta": "2026-12-21T20:30:31.250692+00:00"
+  },
+  {
+   "codigo": "EX-0019",
+   "tipo": "variantes",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 7,
+   "conservador": 0.0013962,
+   "oficial": 0.00121009,
+   "entrada": 17013,
+   "cache": 9569,
+   "escritura_cache": 7423,
+   "salida": 740,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 7,
+   "con_id_de_solicitud": 7,
+   "desde": "2026-12-21T20:30:12.658371+00:00",
+   "hasta": "2026-12-21T20:30:33.937119+00:00"
+  },
+  {
+   "codigo": "EX-0020",
+   "tipo": "piloto",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.0038631,
+   "oficial": 0.00346898,
+   "entrada": 55572,
+   "cache": 39808,
+   "escritura_cache": 15713,
+   "salida": 2989,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-21T20:33:04.921893+00:00",
+   "hasta": "2026-12-21T20:33:38.422478+00:00"
+  },
+  {
+   "codigo": "EX-0020",
+   "tipo": "piloto",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.00414517,
+   "oficial": 0.00360548,
+   "entrada": 44674,
+   "cache": 23088,
+   "escritura_cache": 21535,
+   "salida": 2432,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-21T20:33:06.837934+00:00",
+   "hasta": "2026-12-21T20:33:40.222189+00:00"
+  },
+  {
+   "codigo": "EX-0021",
+   "tipo": "examen100",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 360,
+   "conservador": 0.06171272,
+   "oficial": 0.0559532,
+   "entrada": 1126034,
+   "cache": 895680,
+   "escritura_cache": 229274,
+   "salida": 47922,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 360,
+   "con_id_de_solicitud": 360,
+   "desde": "2026-12-21T20:33:40.695217+00:00",
+   "hasta": "2026-12-21T20:45:16.516704+00:00"
+  },
+  {
+   "codigo": "EX-0021",
+   "tipo": "examen100",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 377,
+   "conservador": 0.06424403,
+   "oficial": 0.05667051,
+   "entrada": 846915,
+   "cache": 544011,
+   "escritura_cache": 301773,
+   "salida": 41880,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 377,
+   "con_id_de_solicitud": 377,
+   "desde": "2026-12-21T20:33:42.151008+00:00",
+   "hasta": "2026-12-21T20:45:17.579061+00:00"
+  },
+  {
+   "codigo": "EX-0022",
+   "tipo": "memoria",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 24,
+   "conservador": 0.00417453,
+   "oficial": 0.00385892,
+   "entrada": 72335,
+   "cache": 59712,
+   "escritura_cache": 12551,
+   "salida": 3999,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 24,
+   "con_id_de_solicitud": 24,
+   "desde": "2026-12-21T20:45:18.742635+00:00",
+   "hasta": "2026-12-21T20:47:06.082305+00:00"
+  },
+  {
+   "codigo": "EX-0022",
+   "tipo": "memoria",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 25,
+   "conservador": 0.00410444,
+   "oficial": 0.00365415,
+   "entrada": 54084,
+   "cache": 36075,
+   "escritura_cache": 17934,
+   "salida": 2985,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 25,
+   "con_id_de_solicitud": 25,
+   "desde": "2026-12-21T20:45:21.518915+00:00",
+   "hasta": "2026-12-21T20:47:07.615255+00:00"
+  },
+  {
+   "codigo": "EX-0023",
+   "tipo": "morla",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 13,
+   "conservador": 0.00184932,
+   "oficial": 0.00169894,
+   "entrada": 38359,
+   "cache": 32344,
+   "escritura_cache": 5976,
+   "salida": 1548,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 13,
+   "con_id_de_solicitud": 13,
+   "desde": "2026-12-21T20:47:07.941795+00:00",
+   "hasta": "2026-12-21T20:47:32.750974+00:00"
+  },
+  {
+   "codigo": "EX-0023",
+   "tipo": "morla",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 13,
+   "conservador": 0.00201124,
+   "oficial": 0.00180329,
+   "entrada": 27076,
+   "cache": 18759,
+   "escritura_cache": 8278,
+   "salida": 1568,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 13,
+   "con_id_de_solicitud": 13,
+   "desde": "2026-12-21T20:47:09.784316+00:00",
+   "hasta": "2026-12-21T20:47:34.13009+00:00"
+  },
+  {
+   "codigo": "EX-0024",
+   "tipo": "envio830",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 21,
+   "conservador": 0.00655476,
+   "oficial": 0.00604658,
+   "entrada": 72574,
+   "cache": 52248,
+   "escritura_cache": 20263,
+   "salida": 6983,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 21,
+   "con_id_de_solicitud": 21,
+   "desde": "2026-12-21T20:47:34.541828+00:00",
+   "hasta": "2026-12-21T20:48:38.431213+00:00"
+  },
+  {
+   "codigo": "EX-0024",
+   "tipo": "envio830",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 23,
+   "conservador": 0.00777856,
+   "oficial": 0.00674939,
+   "entrada": 74354,
+   "cache": 33189,
+   "escritura_cache": 41096,
+   "salida": 4602,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 23,
+   "con_id_de_solicitud": 23,
+   "desde": "2026-12-21T20:47:36.590294+00:00",
+   "hasta": "2026-12-21T20:48:41.801775+00:00"
+  },
+  {
+   "codigo": "EX-0025",
+   "tipo": "variantes",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 43,
+   "conservador": 0.00840767,
+   "oficial": 0.00769144,
+   "entrada": 135630,
+   "cache": 106984,
+   "escritura_cache": 28517,
+   "salida": 7514,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 43,
+   "con_id_de_solicitud": 43,
+   "desde": "2026-12-21T20:48:42.022801+00:00",
+   "hasta": "2026-12-21T20:50:12.90702+00:00"
+  },
+  {
+   "codigo": "EX-0025",
+   "tipo": "variantes",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 46,
+   "conservador": 0.00859215,
+   "oficial": 0.00756238,
+   "entrada": 107564,
+   "cache": 66378,
+   "escritura_cache": 41048,
+   "salida": 5560,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 46,
+   "con_id_de_solicitud": 46,
+   "desde": "2026-12-21T20:48:43.584569+00:00",
+   "hasta": "2026-12-21T20:50:14.298027+00:00"
+  },
+  {
+   "codigo": "EX-0026",
+   "tipo": "piloto",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.00381669,
+   "oficial": 0.0034249,
+   "entrada": 57510,
+   "cache": 41840,
+   "escritura_cache": 15619,
+   "salida": 2879,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-21T20:51:04.506885+00:00",
+   "hasta": "2026-12-21T20:51:38.672856+00:00"
+  },
+  {
+   "codigo": "EX-0026",
+   "tipo": "piloto",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.00414483,
+   "oficial": 0.0036099,
+   "entrada": 46517,
+   "cache": 25120,
+   "escritura_cache": 21346,
+   "salida": 2438,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-21T20:51:06.908144+00:00",
+   "hasta": "2026-12-21T20:51:40.124831+00:00"
+  },
+  {
+   "codigo": "EX-0027",
+   "tipo": "examen100",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 360,
+   "conservador": 0.06290013,
+   "oficial": 0.0571634,
+   "entrada": 1170834,
+   "cache": 941400,
+   "escritura_cache": 228354,
+   "salida": 49612,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 360,
+   "con_id_de_solicitud": 360,
+   "desde": "2026-12-21T20:51:40.570759+00:00",
+   "hasta": "2026-12-21T21:03:13.824914+00:00"
+  },
+  {
+   "codigo": "EX-0027",
+   "tipo": "examen100",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 373,
+   "conservador": 0.06357307,
+   "oficial": 0.0561269,
+   "entrada": 883448,
+   "cache": 585610,
+   "escritura_cache": 296719,
+   "salida": 40974,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 373,
+   "con_id_de_solicitud": 373,
+   "desde": "2026-12-21T20:51:42.394457+00:00",
+   "hasta": "2026-12-21T21:03:14.913603+00:00"
+  },
+  {
+   "codigo": "EX-0028",
+   "tipo": "memoria",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 24,
+   "conservador": 0.00435514,
+   "oficial": 0.0040405,
+   "entrada": 75344,
+   "cache": 62760,
+   "escritura_cache": 12512,
+   "salida": 4309,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 24,
+   "con_id_de_solicitud": 24,
+   "desde": "2026-12-21T21:03:15.726131+00:00",
+   "hasta": "2026-12-21T21:05:09.631488+00:00"
+  },
+  {
+   "codigo": "EX-0028",
+   "tipo": "memoria",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 25,
+   "conservador": 0.00424154,
+   "oficial": 0.0037878,
+   "entrada": 57398,
+   "cache": 39250,
+   "escritura_cache": 18073,
+   "salida": 3161,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 25,
+   "con_id_de_solicitud": 25,
+   "desde": "2026-12-21T21:03:18.347413+00:00",
+   "hasta": "2026-12-21T21:05:11.417531+00:00"
+  },
+  {
+   "codigo": "EX-0029",
+   "tipo": "morla",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 13,
+   "conservador": 0.00184611,
+   "oficial": 0.00169565,
+   "entrada": 40012,
+   "cache": 33995,
+   "escritura_cache": 5978,
+   "salida": 1508,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 13,
+   "con_id_de_solicitud": 13,
+   "desde": "2026-12-21T21:05:11.886305+00:00",
+   "hasta": "2026-12-21T21:05:39.808823+00:00"
+  },
+  {
+   "codigo": "EX-0029",
+   "tipo": "morla",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 13,
+   "conservador": 0.00195961,
+   "oficial": 0.0017531,
+   "entrada": 28670,
+   "cache": 20410,
+   "escritura_cache": 8221,
+   "salida": 1446,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 13,
+   "con_id_de_solicitud": 13,
+   "desde": "2026-12-21T21:05:13.432719+00:00",
+   "hasta": "2026-12-21T21:05:41.231685+00:00"
+  },
+  {
+   "codigo": "EX-0030",
+   "tipo": "envio830",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 21,
+   "conservador": 0.00675491,
+   "oficial": 0.00624725,
+   "entrada": 75221,
+   "cache": 54915,
+   "escritura_cache": 20243,
+   "salida": 7335,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 21,
+   "con_id_de_solicitud": 21,
+   "desde": "2026-12-21T21:05:41.695328+00:00",
+   "hasta": "2026-12-21T21:06:45.887273+00:00"
+  },
+  {
+   "codigo": "EX-0030",
+   "tipo": "envio830",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 23,
+   "conservador": 0.00779137,
+   "oficial": 0.0067609,
+   "entrada": 77328,
+   "cache": 36110,
+   "escritura_cache": 41149,
+   "salida": 4556,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 23,
+   "con_id_de_solicitud": 23,
+   "desde": "2026-12-21T21:05:43.412916+00:00",
+   "hasta": "2026-12-21T21:06:49.534027+00:00"
+  },
+  {
+   "codigo": "EX-0031",
+   "tipo": "variantes",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 43,
+   "conservador": 0.00877089,
+   "oficial": 0.00804725,
+   "entrada": 141388,
+   "cache": 112445,
+   "escritura_cache": 28814,
+   "salida": 8057,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 43,
+   "con_id_de_solicitud": 43,
+   "desde": "2026-12-21T21:06:49.830789+00:00",
+   "hasta": "2026-12-21T21:08:21.460056+00:00"
+  },
+  {
+   "codigo": "EX-0031",
+   "tipo": "variantes",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 44,
+   "conservador": 0.00837657,
+   "oficial": 0.0073813,
+   "entrada": 108890,
+   "cache": 69080,
+   "escritura_cache": 39678,
+   "salida": 5419,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 44,
+   "con_id_de_solicitud": 44,
+   "desde": "2026-12-21T21:06:51.994454+00:00",
+   "hasta": "2026-12-21T21:08:22.544082+00:00"
+  },
+  {
+   "codigo": "EX-0032",
+   "tipo": "piloto",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.00383789,
+   "oficial": 0.00343906,
+   "entrada": 63088,
+   "cache": 47136,
+   "escritura_cache": 15901,
+   "salida": 2745,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-21T21:56:18.60021+00:00",
+   "hasta": "2026-12-21T21:56:53.574831+00:00"
+  },
+  {
+   "codigo": "EX-0032",
+   "tipo": "piloto",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 17,
+   "conservador": 0.0041482,
+   "oficial": 0.00360686,
+   "entrada": 52068,
+   "cache": 30416,
+   "escritura_cache": 21601,
+   "salida": 2275,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 17,
+   "con_id_de_solicitud": 17,
+   "desde": "2026-12-21T21:56:20.722039+00:00",
+   "hasta": "2026-12-21T21:56:55.064824+00:00"
+  },
+  {
+   "codigo": "EX-0033",
+   "tipo": "examen100",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 360,
+   "conservador": 0.06411769,
+   "oficial": 0.0583776,
+   "entrada": 1290125,
+   "cache": 1060560,
+   "escritura_cache": 228485,
+   "salida": 49631,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 360,
+   "con_id_de_solicitud": 360,
+   "desde": "2026-12-21T21:56:55.546256+00:00",
+   "hasta": "2026-12-21T22:09:29.73569+00:00"
+  },
+  {
+   "codigo": "EX-0033",
+   "tipo": "examen100",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 375,
+   "conservador": 0.06514115,
+   "oficial": 0.05767195,
+   "entrada": 1011622,
+   "cache": 712875,
+   "escritura_cache": 297622,
+   "salida": 41337,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 375,
+   "con_id_de_solicitud": 375,
+   "desde": "2026-12-21T21:56:57.164673+00:00",
+   "hasta": "2026-12-21T22:09:30.785144+00:00"
+  },
+  {
+   "codigo": "EX-0034",
+   "tipo": "memoria",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 24,
+   "conservador": 0.0042596,
+   "oficial": 0.00394494,
+   "entrada": 83288,
+   "cache": 70704,
+   "escritura_cache": 12512,
+   "salida": 3959,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 24,
+   "con_id_de_solicitud": 24,
+   "desde": "2026-12-21T22:09:31.808762+00:00",
+   "hasta": "2026-12-21T22:11:30.778713+00:00"
+  },
+  {
+   "codigo": "EX-0034",
+   "tipo": "memoria",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 25,
+   "conservador": 0.00420967,
+   "oficial": 0.00375885,
+   "entrada": 65556,
+   "cache": 47525,
+   "escritura_cache": 17956,
+   "salida": 2961,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 25,
+   "con_id_de_solicitud": 25,
+   "desde": "2026-12-21T22:09:35.400751+00:00",
+   "hasta": "2026-12-21T22:11:32.719682+00:00"
+  },
+  {
+   "codigo": "EX-0035",
+   "tipo": "morla",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 15,
+   "conservador": 0.00222444,
+   "oficial": 0.0020511,
+   "entrada": 51122,
+   "cache": 44190,
+   "escritura_cache": 6887,
+   "salida": 1832,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 15,
+   "con_id_de_solicitud": 15,
+   "desde": "2026-12-21T22:11:33.080609+00:00",
+   "hasta": "2026-12-21T22:12:07.88873+00:00"
+  },
+  {
+   "codigo": "EX-0035",
+   "tipo": "morla",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 15,
+   "conservador": 0.00239042,
+   "oficial": 0.00215455,
+   "entrada": 37949,
+   "cache": 28515,
+   "escritura_cache": 9389,
+   "salida": 1852,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 15,
+   "con_id_de_solicitud": 15,
+   "desde": "2026-12-21T22:11:35.166497+00:00",
+   "hasta": "2026-12-21T22:12:10.028776+00:00"
+  },
+  {
+   "codigo": "EX-0036",
+   "tipo": "envio830",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 21,
+   "conservador": 0.00652107,
+   "oficial": 0.00601356,
+   "entrada": 82165,
+   "cache": 61866,
+   "escritura_cache": 20236,
+   "salida": 6730,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 21,
+   "con_id_de_solicitud": 21,
+   "desde": "2026-12-21T22:12:10.580735+00:00",
+   "hasta": "2026-12-21T22:13:15.908143+00:00"
+  },
+  {
+   "codigo": "EX-0036",
+   "tipo": "envio830",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 23,
+   "conservador": 0.00776551,
+   "oficial": 0.00673673,
+   "entrada": 84873,
+   "cache": 43723,
+   "escritura_cache": 41081,
+   "salida": 4369,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 23,
+   "con_id_de_solicitud": 23,
+   "desde": "2026-12-21T22:12:13.141851+00:00",
+   "hasta": "2026-12-21T22:13:19.299469+00:00"
+  },
+  {
+   "codigo": "EX-0037",
+   "tipo": "variantes",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 43,
+   "conservador": 0.00873598,
+   "oficial": 0.00801328,
+   "entrada": 155583,
+   "cache": 126678,
+   "escritura_cache": 28776,
+   "salida": 7712,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 43,
+   "con_id_de_solicitud": 43,
+   "desde": "2026-12-21T22:13:19.790205+00:00",
+   "hasta": "2026-12-21T22:14:51.866273+00:00"
+  },
+  {
+   "codigo": "EX-0037",
+   "tipo": "variantes",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 45,
+   "conservador": 0.00877389,
+   "oficial": 0.00775405,
+   "entrada": 126336,
+   "cache": 85545,
+   "escritura_cache": 40656,
+   "salida": 5639,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 45,
+   "con_id_de_solicitud": 45,
+   "desde": "2026-12-21T22:13:21.775034+00:00",
+   "hasta": "2026-12-21T22:14:52.915714+00:00"
+  },
+  {
+   "codigo": "EX-0038",
+   "tipo": "examen20",
+   "fase": "interpretar",
+   "estado": "cobrada",
+   "n": 64,
+   "conservador": 0.01125725,
+   "oficial": 0.01030454,
+   "entrada": 226645,
+   "cache": 188544,
+   "escritura_cache": 37909,
+   "salida": 9218,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 64,
+   "con_id_de_solicitud": 64,
+   "desde": "2026-12-21T22:14:53.501117+00:00",
+   "hasta": "2026-12-21T22:17:01.213879+00:00"
+  },
+  {
+   "codigo": "EX-0038",
+   "tipo": "examen20",
+   "fase": "redactar",
+   "estado": "cobrada",
+   "n": 70,
+   "conservador": 0.01184857,
+   "oficial": 0.0105226,
+   "entrada": 186109,
+   "cache": 133070,
+   "escritura_cache": 52829,
+   "salida": 7776,
+   "modelos": [
+    "gpt-6-luna"
+   ],
+   "respuestas_distintas": 70,
+   "con_id_de_solicitud": 70,
+   "desde": "2026-12-21T22:14:54.996586+00:00",
+   "hasta": "2026-12-21T22:17:03.354841+00:00"
+  }
+ ]
+}

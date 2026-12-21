@@ -1,0 +1,52 @@
+{
+ "generado": "2026-12-21T22:22:51.710Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "llamadas_sin_permiso": [
+  {
+   "caso": "sin sesión",
+   "http": 401,
+   "resultado": "PASS"
+  },
+  {
+   "caso": "boleto inventado",
+   "http": 401,
+   "resultado": "PASS"
+  },
+  {
+   "caso": "sesión falsa",
+   "http": 403,
+   "resultado": "PASS"
+  },
+  {
+   "caso": "acción inexistente",
+   "http": 400,
+   "resultado": "PASS"
+  }
+ ],
+ "filas_comerciales_con_marca_del_laboratorio": {
+  "sales_messages": 0,
+  "sales_conversations": 0,
+  "crm_whatsapp_messages": 0,
+  "crm_whatsapp_conversations": 0,
+  "crm_whatsapp_contacts": 0,
+  "crm_seguimiento": 0,
+  "crm_agente_acciones": 0,
+  "facturas": 0,
+  "pedidos": 0,
+  "cotizaciones": 0,
+  "inventario_movimientos": 0
+ },
+ "desde": "2026-12-21 19:58:35.751312+00",
+ "direcciones_en_el_paquete": [
+  "developers.openai.com",
+  "api.openai.com",
+  "motoflow.com.do"
+ ],
+ "escrituras_comerciales_en_el_paquete": "ninguna dirección de WhatsApp, Meta ni Zernio",
+ "permisos": "aislamiento.json",
+ "antes_y_despues": "produccion-antes.json, produccion-despues.json, produccion-diferencias.json",
+ "no_verificable": [
+  "Lo que ocurre dentro de Meta, WhatsApp o Zernio no se puede mirar desde aquí; lo verificable es que el laboratorio no tiene sus direcciones ni sus llaves y que no dejó filas.",
+  "La factura de OpenAI."
+ ]
+}

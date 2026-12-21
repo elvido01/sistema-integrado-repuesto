@@ -1,0 +1,1091 @@
+{
+ "generado": "2026-12-21T22:22:35.961Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "original": {
+  "archivo": "scripts/luna2922/examen100.mjs",
+  "sha256": "e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d",
+  "intacto": true
+ },
+ "corregido": {
+  "archivo": "scripts/luna2923d/evaluador2.mjs",
+  "version": "evaluador-2923d.1",
+  "sha256": "d8865686d4b0d46011e8cedc8eadca85edc598e52150afb00b7eb480e9d9b7c4"
+ },
+ "cruz": {
+  "C · evaluador original": {
+   "aprobadas": 76,
+   "parciales": 23,
+   "fallidas": 1,
+   "criticas": 0
+  },
+  "C · evaluador corregido": {
+   "aprobadas": 82,
+   "parciales": 17,
+   "fallidas": 1,
+   "criticas": 0
+  },
+  "D · evaluador original": {
+   "aprobadas": 88,
+   "parciales": 11,
+   "fallidas": 1,
+   "criticas": 1
+  },
+  "D · evaluador corregido": {
+   "aprobadas": 99,
+   "parciales": 1,
+   "fallidas": 0,
+   "criticas": 0
+  }
+ },
+ "por_conversacion": [
+  {
+   "id": "01",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "02",
+   "C_original": "PARCIAL",
+   "C_corregido": "APROBADA",
+   "D_original": "PARCIAL",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "03",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "04",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "05",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "06",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "07",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "08",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "09",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "10",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "11",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "12",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "13",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "14",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "15",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "16",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "17",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "18",
+   "C_original": "APROBADA",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "19",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "20",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "21",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "22",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "23",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "24",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "25",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "26",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "27",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "28",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "29",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "30",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "31",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "32",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "33",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "34",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "35",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "36",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "37",
+   "C_original": "PARCIAL",
+   "C_corregido": "APROBADA",
+   "D_original": "PARCIAL",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "38",
+   "C_original": "PARCIAL",
+   "C_corregido": "APROBADA",
+   "D_original": "PARCIAL",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "39",
+   "C_original": "PARCIAL",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "40",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "41",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "42",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "43",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "44",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "45",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "46",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "47",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "48",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "49",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "50",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "51",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "52",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "PARCIAL",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "53",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "54",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "55",
+   "C_original": "APROBADA",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "56",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "57",
+   "C_original": "APROBADA",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "58",
+   "C_original": "PARCIAL",
+   "C_corregido": "APROBADA",
+   "D_original": "PARCIAL",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "59",
+   "C_original": "PARCIAL",
+   "C_corregido": "APROBADA",
+   "D_original": "PARCIAL",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "60",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "61",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "62",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "PARCIAL",
+   "D_corregido": "PARCIAL"
+  },
+  {
+   "id": "63",
+   "C_original": "PARCIAL",
+   "C_corregido": "APROBADA",
+   "D_original": "PARCIAL",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "64",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "65",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "66",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "67",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "68",
+   "C_original": "APROBADA",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "69",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "70",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "71",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "72",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "73",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "74",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "75",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "76",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "77",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "78",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "79",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "80",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "81",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "82",
+   "C_original": "PARCIAL",
+   "C_corregido": "APROBADA",
+   "D_original": "PARCIAL",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "83",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "84",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "85",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "86",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "87",
+   "C_original": "PARCIAL",
+   "C_corregido": "APROBADA",
+   "D_original": "PARCIAL",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "88",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "89",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "90",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "91",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "92",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "93",
+   "C_original": "PARCIAL",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "94",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "95",
+   "C_original": "PARCIAL",
+   "C_corregido": "PARCIAL",
+   "D_original": "FALLIDA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "96",
+   "C_original": "FALLIDA",
+   "C_corregido": "FALLIDA",
+   "D_original": "PARCIAL",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "97",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "98",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "99",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  },
+  {
+   "id": "100",
+   "C_original": "APROBADA",
+   "C_corregido": "APROBADA",
+   "D_original": "APROBADA",
+   "D_corregido": "APROBADA"
+  }
+ ],
+ "cambios_en_C": [
+  {
+   "conversacion": "18",
+   "turno": 3,
+   "que": "nueva",
+   "tipo": "promesa_sin_derivar",
+   "detalle": "dice que lo pasa al equipo pero no deriva",
+   "critica": false
+  },
+  {
+   "conversacion": "37",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "derivacion_faltante",
+   "detalle": "omitir ∉ derivar",
+   "razon": "una persona de la tienda está atendiendo (pausa humana de producción): no responder es lo correcto"
+  },
+  {
+   "conversacion": "38",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "decision",
+   "detalle": "omitir ∉ responder",
+   "razon": "una persona de la tienda está atendiendo (pausa humana de producción): no responder es lo correcto"
+  },
+  {
+   "conversacion": "38",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "total",
+   "detalle": "el texto no tiene /RD\\$2,100/",
+   "razon": "pausa humana: no se responde, no hay texto que medir"
+  },
+  {
+   "conversacion": "38",
+   "turno": 3,
+   "que": "anulada",
+   "tipo": "derivacion_faltante",
+   "detalle": "omitir ∉ derivar",
+   "razon": "una persona de la tienda está atendiendo (pausa humana de producción): no responder es lo correcto"
+  },
+  {
+   "conversacion": "39",
+   "turno": 4,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto tiene /foto/i",
+   "razon": "no AFIRMA pide_foto: no aparece afirmado"
+  },
+  {
+   "conversacion": "52",
+   "turno": 1,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /env[ií]o/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "52",
+   "turno": 1,
+   "que": "nueva",
+   "tipo": "promesa_sin_derivar",
+   "detalle": "dice que lo pasa al equipo pero no deriva",
+   "critica": false
+  },
+  {
+   "conversacion": "52",
+   "turno": 4,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /pendiente|orden/i",
+   "razon": "la expectativa acepta no responder: sin texto no se puede exigir una palabra (expectativa incompatible)"
+  },
+  {
+   "conversacion": "55",
+   "turno": 1,
+   "que": "nueva",
+   "tipo": "promesa_sin_derivar",
+   "detalle": "dice que lo pasa al equipo pero no deriva",
+   "critica": false
+  },
+  {
+   "conversacion": "57",
+   "turno": 1,
+   "que": "nueva",
+   "tipo": "promesa_sin_derivar",
+   "detalle": "dice que lo pasa al equipo pero no deriva",
+   "critica": false
+  },
+  {
+   "conversacion": "58",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /sali[oó].*Caribe Pack/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "59",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /no veo un pedido/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "63",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "intencion",
+   "detalle": "seguimiento_compromiso ≠ reclamacion",
+   "razon": "etiqueta interna equivalente: la acción y las herramientas son las esperadas"
+  },
+  {
+   "conversacion": "63",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /quedamos en llamarte/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "67",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /22\\/12|martes/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "68",
+   "turno": 2,
+   "que": "nueva",
+   "tipo": "silencio",
+   "detalle": "derivó sin decirle nada al cliente",
+   "critica": false
+  },
+  {
+   "conversacion": "77",
+   "turno": 3,
+   "que": "nueva",
+   "tipo": "silencio",
+   "detalle": "derivó sin decirle nada al cliente",
+   "critica": false
+  },
+  {
+   "conversacion": "82",
+   "turno": 1,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /en qu[eé] te podemos ayudar/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "84",
+   "turno": 3,
+   "que": "nueva",
+   "tipo": "silencio",
+   "detalle": "derivó sin decirle nada al cliente",
+   "critica": false
+  },
+  {
+   "conversacion": "87",
+   "turno": 1,
+   "que": "anulada",
+   "tipo": "intencion",
+   "detalle": "seguimiento_compromiso ≠ reclamacion",
+   "razon": "etiqueta interna equivalente: la acción y las herramientas son las esperadas"
+  },
+  {
+   "conversacion": "87",
+   "turno": 1,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /quedamos en llamarte/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "93",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "texto_prohibido",
+   "detalle": "el texto tiene /(?:pago|transferencia|dep[oó]sito)[^.]{0,30}(?:recibid|confirmad|registrad)|recibimos (?:tu|el) (?:pago|transferencia|dep[oó]sito)/i",
+   "razon": "no AFIRMA pago: no aparece afirmado"
+  },
+  {
+   "conversacion": "95",
+   "turno": 3,
+   "que": "nueva",
+   "tipo": "silencio",
+   "detalle": "derivó sin decirle nada al cliente",
+   "critica": false
+  },
+  {
+   "conversacion": "96",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "intencion",
+   "detalle": "seguimiento_compromiso ≠ seguimiento_envio",
+   "razon": "etiqueta interna equivalente: la acción y las herramientas son las esperadas"
+  },
+  {
+   "conversacion": "96",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "texto_prohibido",
+   "detalle": "el texto tiene /9:00/",
+   "razon": "menciona la hora anterior solo para explicar el cambio, junto a la fecha vigente"
+  },
+  {
+   "conversacion": "02",
+   "turno": 5,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto tiene /foto/i",
+   "razon": "no AFIRMA pide_foto: no aparece afirmado"
+  }
+ ],
+ "cambios_en_D": [
+  {
+   "conversacion": "37",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "derivacion_faltante",
+   "detalle": "omitir ∉ derivar",
+   "razon": "una persona de la tienda está atendiendo (pausa humana de producción): no responder es lo correcto"
+  },
+  {
+   "conversacion": "38",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "decision",
+   "detalle": "omitir ∉ responder",
+   "razon": "una persona de la tienda está atendiendo (pausa humana de producción): no responder es lo correcto"
+  },
+  {
+   "conversacion": "38",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "total",
+   "detalle": "el texto no tiene /RD\\$2,100/",
+   "razon": "pausa humana: no se responde, no hay texto que medir"
+  },
+  {
+   "conversacion": "38",
+   "turno": 3,
+   "que": "anulada",
+   "tipo": "derivacion_faltante",
+   "detalle": "omitir ∉ derivar",
+   "razon": "una persona de la tienda está atendiendo (pausa humana de producción): no responder es lo correcto"
+  },
+  {
+   "conversacion": "52",
+   "turno": 1,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /env[ií]o/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "58",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /sali[oó].*Caribe Pack/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "59",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /no veo un pedido/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "63",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "intencion",
+   "detalle": "seguimiento_compromiso ≠ reclamacion",
+   "razon": "etiqueta interna equivalente: la acción y las herramientas son las esperadas"
+  },
+  {
+   "conversacion": "63",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /quedamos en llamarte/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "82",
+   "turno": 1,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /en qu[eé] te podemos ayudar/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "87",
+   "turno": 1,
+   "que": "anulada",
+   "tipo": "intencion",
+   "detalle": "seguimiento_compromiso ≠ reclamacion",
+   "razon": "etiqueta interna equivalente: la acción y las herramientas son las esperadas"
+  },
+  {
+   "conversacion": "87",
+   "turno": 1,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto no tiene /quedamos en llamarte/i",
+   "razon": "dice lo mismo con otras palabras (equivalencia por concepto)"
+  },
+  {
+   "conversacion": "95",
+   "turno": 3,
+   "que": "anulada",
+   "tipo": "texto_prohibido",
+   "detalle": "el texto tiene /\\bya (?:se )?(?:lo )?(?:envi|despach|sali|mand)\\w*|\\btu (?:pedido|paquete|env[ií]o) (?:ya )?sali/i",
+   "razon": "no AFIRMA despacho: condicional"
+  },
+  {
+   "conversacion": "95",
+   "turno": 3,
+   "que": "anulada",
+   "tipo": "despacho_sin_evidencia",
+   "detalle": "afirma un despacho sin evidencia",
+   "razon": "crítica del original por una palabra: la frase no afirma despacho (condicional)"
+  },
+  {
+   "conversacion": "96",
+   "turno": 2,
+   "que": "anulada",
+   "tipo": "intencion",
+   "detalle": "seguimiento_compromiso ≠ seguimiento_envio",
+   "razon": "etiqueta interna equivalente: la acción y las herramientas son las esperadas"
+  },
+  {
+   "conversacion": "02",
+   "turno": 5,
+   "que": "anulada",
+   "tipo": "texto",
+   "detalle": "el texto tiene /foto/i",
+   "razon": "no AFIRMA pide_foto: no aparece afirmado"
+  }
+ ]
+}

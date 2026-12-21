@@ -1,0 +1,191 @@
+{
+ "generado": "2026-12-21T22:22:44.952Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "fuente": "producción, consulta de solo lectura",
+ "tablas_con_rls": [
+  {
+   "t": "llamadas",
+   "rls": true
+  },
+  {
+   "t": "memoria",
+   "rls": true
+  },
+  {
+   "t": "aprendizaje_pendiente",
+   "rls": true
+  },
+  {
+   "t": "empresas",
+   "rls": true
+  },
+  {
+   "t": "presupuestos",
+   "rls": true
+  },
+  {
+   "t": "examenes",
+   "rls": true
+  },
+  {
+   "t": "unidades",
+   "rls": true
+  },
+  {
+   "t": "avisos",
+   "rls": true
+  }
+ ],
+ "lectura_directa": [
+  {
+   "rol": "anon",
+   "puede": false
+  },
+  {
+   "rol": "authenticated",
+   "puede": false
+  },
+  {
+   "rol": "service_role",
+   "puede": false
+  }
+ ],
+ "funciones": [
+  {
+   "f": "luna_lab_avance(uuid,uuid,text,integer)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab.crear_examen(uuid,text,text[],uuid,uuid,jsonb)",
+   "anon": false,
+   "sesion": false,
+   "servicio": false
+  },
+  {
+   "f": "luna_lab.despachar_examen(uuid)",
+   "anon": false,
+   "sesion": false,
+   "servicio": false
+  },
+  {
+   "f": "luna_lab.despachar()",
+   "anon": false,
+   "sesion": false,
+   "servicio": false
+  },
+  {
+   "f": "luna_lab.encender()",
+   "anon": false,
+   "sesion": false,
+   "servicio": false
+  },
+  {
+   "f": "luna_lab.cambiar_estado(uuid,text)",
+   "anon": false,
+   "sesion": false,
+   "servicio": false
+  },
+  {
+   "f": "luna_lab.vigente(uuid,uuid)",
+   "anon": false,
+   "sesion": false,
+   "servicio": false
+  },
+  {
+   "f": "luna_lab.administrador()",
+   "anon": false,
+   "sesion": false,
+   "servicio": false
+  },
+  {
+   "f": "luna_lab.purgar(integer)",
+   "anon": false,
+   "sesion": false,
+   "servicio": false
+  },
+  {
+   "f": "luna_lab_cerrar_llamada(uuid,text,jsonb)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab_guardar(uuid,uuid,text,text,text,boolean,jsonb,text,jsonb)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab_inventario(uuid,text,jsonb)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab_memoria(uuid,uuid,uuid,text)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab_panel(text,jsonb)",
+   "anon": false,
+   "sesion": true,
+   "servicio": false
+  },
+  {
+   "f": "luna_lab_pendientes(uuid,uuid)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab_privada(text)",
+   "anon": false,
+   "sesion": true,
+   "servicio": false
+  },
+  {
+   "f": "luna_lab_privada_guardar(uuid,uuid,text,jsonb)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab_reservar(uuid,uuid,text,numeric,text,text)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab_resultados(uuid,uuid)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab_soltar(uuid,uuid,jsonb,text)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab_tomar(text,text,text,integer,integer)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  },
+  {
+   "f": "luna_lab_aviso(uuid,uuid,text,jsonb)",
+   "anon": false,
+   "sesion": false,
+   "servicio": true
+  }
+ ],
+ "llaves_hacia_tablas_comerciales": 0,
+ "triggers": 0,
+ "otras_funciones_que_lo_mencionan": [],
+ "tareas": []
+}

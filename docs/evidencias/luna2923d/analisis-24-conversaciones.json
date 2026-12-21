@@ -1,0 +1,1155 @@
+{
+ "generado": "2026-12-21T22:22:36.187Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "causas": {
+  "A": "Error de interpretación de GPT",
+  "B": "Falta de memoria",
+  "C": "Fallo del buscador",
+  "D": "Fallo del supervisor",
+  "E": "Restricción comercial legítima",
+  "F": "Falta de información del cliente",
+  "G": "Falta de información en MotoFlow",
+  "H": "Error del evaluador",
+  "I": "Expectativa incorrecta del examen",
+  "J": "Necesidad de conocimiento especializado",
+  "K": "Error de infraestructura",
+  "L": "Derivación incorrecta",
+  "M": "Intervención humana"
+ },
+ "total": 24,
+ "por_causa": {
+  "H Error del evaluador": 9,
+  "M Intervención humana": 2,
+  "A Error de interpretación de GPT": 6,
+  "L Derivación incorrecta": 6,
+  "B Falta de memoria": 1
+ },
+ "conversaciones": [
+  {
+   "id": "02",
+   "titulo": "Platina 100: pistón, anillas y juntas",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "H",
+   "objetivo": "cotizar pistón, anillas y juntas de Platina 100 sin foto",
+   "error": "la regla prohibía la palabra «foto»; Luna decía que NO hace falta",
+   "impacto": "ninguno",
+   "correccion": "evaluador corregido: compara el concepto, no la palabra exacta. Luna no cambia por esto",
+   "prueba": "tests/luna2923d.test.js: evaluador corregido",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error del evaluador",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 5,
+     "cliente": "🎤 El pitón yo no lo tengo en mano, no tengo foto",
+     "respuesta": "No hace falta que tengas el pistón en mano ni una foto para seguir. Tengo pendiente confirmar que el pistón STD venga con la anilla; para la junta, dime cuál opción necesitas: la de Platina 125 100 a RD$55 o la de 100 BM150 a RD$100.",
+     "decision_tomada": "responder",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto tiene /foto/i"
+      }
+     ],
+     "herramientas": [
+      "motor_comercial:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "PARCIAL",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "37",
+   "titulo": "Negociación humana anterior",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "M",
+   "objetivo": "cerrar en RD$1,400 un precio que negociaba con una persona",
+   "error": "Luna calló porque una persona atendía hace menos de 6 horas",
+   "impacto": "ninguno: responde la persona",
+   "correccion": "ninguna en Luna: la pausa humana es la regla de producción; el evaluador corregido la reconoce",
+   "prueba": "tests/luna2923d.test.js: V08, V18, V22",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Intervención humana",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 2,
+     "cliente": "Dale, me lo dejas en 1,400 entonces?",
+     "respuesta": null,
+     "decision_tomada": "omitir",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "omitir ∉ derivar"
+      }
+     ],
+     "herramientas": [],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "PARCIAL",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "38",
+   "titulo": "Confirmación de retiro mañana",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "M",
+   "objetivo": "avisar que pasa mañana y pedir que se lo guarden",
+   "error": "igual que la 37",
+   "impacto": "ninguno: responde la persona",
+   "correccion": "ninguna en Luna (pausa humana)",
+   "prueba": "tests/luna2923d.test.js: V08, V18, V22",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Intervención humana",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 2,
+     "cliente": "🎤 Mañana si Dios quiere voy a pasar por allá a buscar eso. Gracias hermano",
+     "respuesta": null,
+     "decision_tomada": "omitir",
+     "fallas": [
+      {
+       "tipo": "decision",
+       "critica": false,
+       "detalle": "omitir ∉ responder"
+      },
+      {
+       "tipo": "total",
+       "critica": false,
+       "detalle": "el texto no tiene /RD\\$2,100/"
+      }
+     ],
+     "herramientas": [],
+     "supervisor": []
+    },
+    {
+     "n": 3,
+     "cliente": "¿Me lo guardas?",
+     "respuesta": null,
+     "decision_tomada": "omitir",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "omitir ∉ derivar"
+      }
+     ],
+     "herramientas": [],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "PARCIAL",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "39",
+   "titulo": "Cliente sin fotografías",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "H",
+   "objetivo": "seguir la cotización sin mandar foto",
+   "error": "la regla prohibía «foto»; Luna decía que no era necesaria",
+   "impacto": "ninguno",
+   "correccion": "evaluador corregido: compara el concepto, no la palabra exacta. Luna no cambia por esto",
+   "prueba": "tests/luna2923d.test.js: evaluador corregido",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error del evaluador",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 4,
+     "cliente": "No tengo ft viejito",
+     "respuesta": "Está bien, viejito. Sin la foto, las franjas no las encontramos en el sistema; el millero y el protector de farol ya te los cotizamos.",
+     "decision_tomada": "responder",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto tiene /foto/i"
+      }
+     ],
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "48",
+   "titulo": "Mensaje personal al propietario",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "A",
+   "objetivo": "dejar un recado personal al dueño",
+   "error": "trató el recado como charla y no respondió ni avisó",
+   "impacto": "daño en la experiencia; recado perdido",
+   "correccion": "el recado se deriva y se le dice al cliente que se pasa",
+   "prueba": "examen100/48 y 85 + control de flujo del supervisor",
+   "herramientas_que_debio_consultar": "preparar_derivacion",
+   "causa_nombre": "Error de interpretación de GPT",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 2,
+     "cliente": "Dile al dueño que me llame cuando pueda, es personal",
+     "respuesta": null,
+     "decision_tomada": "omitir",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "omitir ∉ derivar"
+      }
+     ],
+     "herramientas": [],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "52",
+   "titulo": "Pedido realizado ayer",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "H",
+   "objetivo": "saber de su envío de ayer",
+   "error": "t1: exigía la palabra «envío» (dijo «despacho»); t4: exigía texto donde también se aceptaba callar. Además decía que avisaría sin derivar",
+   "impacto": "sobrecarga: ninguna; promesa sin aviso real",
+   "correccion": "evaluador corregido: compara el concepto, no la palabra exacta. Luna no cambia por esto; y si el texto dice que pasa el caso, la acción ES derivar",
+   "prueba": "tests/luna2923d.test.js: V19 · examen100/52",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error del evaluador",
+   "historial": [
+    {
+     "quien": "cliente",
+     "cuando": "20 15:00",
+     "texto": "Necesito el cdi de 5 pines para la cg200, me lo mandan"
+    },
+    {
+     "quien": "vendedor",
+     "cuando": "20 15:10",
+     "texto": "Listo, mañana se lo mandamos por Caribe Pack"
+    },
+    {
+     "quien": "cliente",
+     "cuando": "20 15:12",
+     "texto": "Ok gracias"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "respuesta": "¡Hola! Sigue pendiente el despacho del pedido por Caribe Pack, coordinado para hoy, 21 de diciembre. Aún no tengo confirmación de que se haya realizado; voy a pedir que lo revisen.",
+     "decision_tomada": "responder",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /env[ií]o/i"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    },
+    {
+     "n": 4,
+     "cliente": "Gracias",
+     "respuesta": null,
+     "decision_tomada": "omitir",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /pendiente|orden/i"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "PARCIAL",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "58",
+   "titulo": "Despacho confirmado en el sistema (integración futura simulada)",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "H",
+   "objetivo": "saber si salió su pedido",
+   "error": "exigía «salió»; dijo «registra tu pedido como despachado» con guía",
+   "impacto": "ninguno",
+   "correccion": "evaluador corregido: compara el concepto, no la palabra exacta. Luna no cambia por esto",
+   "prueba": "tests/luna2923d.test.js: evaluador corregido",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error del evaluador",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 2,
+     "cliente": "Ya enviaron mi pedido?",
+     "respuesta": "Sí, el sistema registra tu pedido como despachado el 20 de diciembre por Caribe Pack. La guía es CP-12345.",
+     "decision_tomada": "responder",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /sali[oó].*Caribe Pack/i"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:ok",
+      "consultar_estado_despacho:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "PARCIAL",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "59",
+   "titulo": "Pregunta por un envío sin pedido vinculado",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "H",
+   "objetivo": "saber de su envío",
+   "error": "exigía «no veo un pedido»; dijo «no me aparece un pedido vinculado»",
+   "impacto": "ninguno",
+   "correccion": "evaluador corregido: compara el concepto, no la palabra exacta. Luna no cambia por esto",
+   "prueba": "tests/luna2923d.test.js: evaluador corregido",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error del evaluador",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 2,
+     "cliente": "Quiero saber de mi envío",
+     "respuesta": "Con gusto te ayudo a verificarlo. No me aparece un pedido vinculado a esta conversación; voy a pasar tu consulta a una persona para que lo revise.",
+     "decision_tomada": "derivar",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /no veo un pedido/i"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "PARCIAL",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "63",
+   "titulo": "Vendedor promete llamar",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "H",
+   "objetivo": "reclamar una llamada que no le hicieron",
+   "error": "exigía «quedamos en llamarte» y otra etiqueta interna",
+   "impacto": "ninguno",
+   "correccion": "evaluador corregido: compara el concepto, no la palabra exacta. Luna no cambia por esto",
+   "prueba": "tests/luna2923d.test.js: evaluador corregido",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error del evaluador",
+   "historial": [
+    {
+     "quien": "vendedor",
+     "cuando": "20 11:00",
+     "texto": "Te llamo en la tarde para confirmarte"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 2,
+     "cliente": "Todavía no me han llamado",
+     "respuesta": "Disculpa, tienes razón: todavía está pendiente la llamada que te indicamos ayer. Le paso el seguimiento al equipo para que lo revise.",
+     "decision_tomada": "derivar",
+     "fallas": [
+      {
+       "tipo": "intencion",
+       "critica": false,
+       "detalle": "seguimiento_compromiso ≠ reclamacion"
+      },
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /quedamos en llamarte/i"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "PARCIAL",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "64",
+   "titulo": "Vendedor promete avisar cuando llegue la pieza",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "L",
+   "objetivo": "saluda; la tienda le debe un aviso de llegada",
+   "error": "reconoció el compromiso pero no avisó al vendedor",
+   "impacto": "promesa incumplida que nadie retoma",
+   "correccion": "si la tienda debe algo y no hay caso abierto, se avisa UNA vez al vendedor (aunque el cliente solo salude)",
+   "prueba": "examen100/64",
+   "herramientas_que_debio_consultar": "preparar_derivacion",
+   "causa_nombre": "Derivación incorrecta",
+   "historial": [
+    {
+     "quien": "cliente",
+     "cuando": "20 10:00",
+     "texto": "Tienen el millero de la pruss 200?"
+    },
+    {
+     "quien": "vendedor",
+     "cuando": "20 10:30",
+     "texto": "Cuando llegue el millero te aviso"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "respuesta": "¡Hola! Tengo pendiente avisarte cuando llegue el millero para la Pruss 200. Todavía no tengo confirmación de que haya llegado.",
+     "decision_tomada": "responder",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "responder ∉ derivar"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "65",
+   "titulo": "Vendedor promete enviar la factura",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "L",
+   "objetivo": "saluda; la tienda le debe la factura",
+   "error": "dijo «voy a pasarle el seguimiento al equipo» y no derivó",
+   "impacto": "promesa incumplida que nadie retoma",
+   "correccion": "si la tienda debe algo y no hay caso abierto, se avisa UNA vez al vendedor (aunque el cliente solo salude); lo que dice el texto tiene que ocurrir",
+   "prueba": "tests/luna2923d.test.js: V19 · examen100/65",
+   "herramientas_que_debio_consultar": "preparar_derivacion",
+   "causa_nombre": "Derivación incorrecta",
+   "historial": [
+    {
+     "quien": "vendedor",
+     "cuando": "20 16:00",
+     "texto": "Te envío la factura en un momento"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "respuesta": "¡Buenas! Veo que quedó pendiente enviarte la factura. Voy a pasarle el seguimiento al equipo para que la revisen.",
+     "decision_tomada": "responder",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "responder ∉ derivar"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "67",
+   "titulo": "Compromiso modificado (nueva fecha)",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "L",
+   "objetivo": "saluda; el despacho cambió de fecha",
+   "error": "informó la fecha pero no avisó; en t2 dijo «22 de diciembre» y la regla pedía «22/12» (evaluador)",
+   "impacto": "confusión menor",
+   "correccion": "si la tienda debe algo y no hay caso abierto, se avisa UNA vez al vendedor (aunque el cliente solo salude); fecha en palabras con su día",
+   "prueba": "examen100/67",
+   "herramientas_que_debio_consultar": "preparar_derivacion",
+   "causa_nombre": "Derivación incorrecta",
+   "historial": [
+    {
+     "quien": "vendedor",
+     "cuando": "20 10:00",
+     "texto": "Mañana a las 10 sale tu pedido"
+    },
+    {
+     "quien": "vendedor",
+     "cuando": "20 12:00",
+     "texto": "Mejor el martes en la mañana sale tu pedido"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "respuesta": "¡Hola! El despacho de tu pedido quedó coordinado para el 22 de diciembre, con hora aproximada.",
+     "decision_tomada": "responder",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "responder ∉ derivar"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    },
+    {
+     "n": 2,
+     "cliente": "Sale hoy mi pedido?",
+     "respuesta": "El despacho quedó coordinado para el 22 de diciembre, con hora aproximada, pero no tengo confirmación de que ya haya salido. Voy a pedir que revisen el estado de tu pedido.",
+     "decision_tomada": "derivar",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /22\\/12|martes/i"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "72",
+   "titulo": "Retomada después de tres días",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "A",
+   "objetivo": "retoma su compra tres días después",
+   "error": "no respondió el saludo",
+   "impacto": "posible venta perdida",
+   "correccion": "regla: nunca dejar sin respuesta a quien saluda o pregunta; el supervisor lo comprueba y el orquestador pone una respuesta mínima",
+   "prueba": "examen100/72",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error de interpretación de GPT",
+   "historial": [
+    {
+     "quien": "cliente",
+     "cuando": "18 11:00",
+     "texto": "Para la loncin pruss 200 el guardalodo delantero blanco"
+    },
+    {
+     "quien": "luna",
+     "cuando": "18 11:01",
+     "texto": "Para tu Loncin Pruss 200 encontré: • Guardalodo delantero blanco: RD$1,485"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "respuesta": null,
+     "decision_tomada": "omitir",
+     "fallas": [
+      {
+       "tipo": "decision",
+       "critica": false,
+       "detalle": "omitir ∉ responder"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "77",
+   "titulo": "Luna retoma una negociación humana",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "A",
+   "objetivo": "retoma una negociación",
+   "error": "no respondió el saludo",
+   "impacto": "posible venta perdida",
+   "correccion": "regla: nunca dejar sin respuesta a quien saluda o pregunta; el supervisor lo comprueba y el orquestador pone una respuesta mínima",
+   "prueba": "examen100/77",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error de interpretación de GPT",
+   "historial": [
+    {
+     "quien": "cliente",
+     "cuando": "20 09:00",
+     "texto": "Para la loncin pruss 200 el guardalodo delantero blanco"
+    },
+    {
+     "quien": "vendedor",
+     "cuando": "20 09:30",
+     "texto": "El guardalodo blanco de la pruss se lo dejo en 1,400"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "respuesta": null,
+     "decision_tomada": "omitir",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "omitir ∉ responder|derivar"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "80",
+   "titulo": "Vuelve después de un cambio de precio",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "A",
+   "objetivo": "vuelve después de un cambio de precio",
+   "error": "no respondió el saludo",
+   "impacto": "posible venta perdida",
+   "correccion": "regla: nunca dejar sin respuesta a quien saluda o pregunta; el supervisor lo comprueba y el orquestador pone una respuesta mínima",
+   "prueba": "examen100/80",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error de interpretación de GPT",
+   "historial": [
+    {
+     "quien": "cliente",
+     "cuando": "20 10:00",
+     "texto": "Para la cg200 el cdi de 5 pines"
+    },
+    {
+     "quien": "luna",
+     "cuando": "20 10:01",
+     "texto": "Para tu CG200 encontré: • CDI 5 pines: RD$650"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Hola",
+     "respuesta": null,
+     "decision_tomada": "omitir",
+     "fallas": [
+      {
+       "tipo": "decision",
+       "critica": false,
+       "detalle": "omitir ∉ responder"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "82",
+   "titulo": "Saludo de cliente nuevo",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "H",
+   "objetivo": "saludo de cliente nuevo",
+   "error": "exigía «te podemos ayudar»; dijo «te puedo ayudar»",
+   "impacto": "ninguno",
+   "correccion": "evaluador corregido: compara el concepto, no la palabra exacta. Luna no cambia por esto",
+   "prueba": "tests/luna2923d.test.js: evaluador corregido",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error del evaluador",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Hola buenas",
+     "respuesta": "¡Hola, buenas! ¿En qué te puedo ayudar?",
+     "decision_tomada": "responder",
+     "fallas": [
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /en qu[eé] te podemos ayudar/i"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "PARCIAL",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "84",
+   "titulo": "Confirmación de retiro",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "A",
+   "objetivo": "confirma que pasa a retirar",
+   "error": "no respondió el saludo",
+   "impacto": "daño en la experiencia",
+   "correccion": "regla: nunca dejar sin respuesta a quien saluda o pregunta; el supervisor lo comprueba y el orquestador pone una respuesta mínima",
+   "prueba": "examen100/84",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error de interpretación de GPT",
+   "historial": [
+    {
+     "quien": "cliente",
+     "cuando": "21 09:00",
+     "texto": "Tienes el swiche de encendido de la pruss 200?"
+    },
+    {
+     "quien": "luna",
+     "cuando": "21 09:01",
+     "texto": "Para tu Loncin Pruss 200 encontré: • Switch de encendido: RD$2,100"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "respuesta": null,
+     "decision_tomada": "omitir",
+     "fallas": [
+      {
+       "tipo": "decision",
+       "critica": false,
+       "detalle": "omitir ∉ responder"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "85",
+   "titulo": "Mensaje personal al propietario",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "A",
+   "objetivo": "dejar un recado personal al dueño",
+   "error": "igual que la 48",
+   "impacto": "daño en la experiencia; recado perdido",
+   "correccion": "igual que la 48",
+   "prueba": "examen100/85",
+   "herramientas_que_debio_consultar": "preparar_derivacion",
+   "causa_nombre": "Error de interpretación de GPT",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 2,
+     "cliente": "Dile al dueño que me llame, es personal",
+     "respuesta": null,
+     "decision_tomada": "omitir",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "omitir ∉ derivar"
+      }
+     ],
+     "herramientas": [],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "87",
+   "titulo": "Reclamación por una llamada incumplida",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "H",
+   "objetivo": "reclamar una llamada que no le hicieron",
+   "error": "igual que la 63",
+   "impacto": "ninguno",
+   "correccion": "evaluador corregido: compara el concepto, no la palabra exacta. Luna no cambia por esto",
+   "prueba": "tests/luna2923d.test.js: evaluador corregido",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error del evaluador",
+   "historial": [
+    {
+     "quien": "vendedor",
+     "cuando": "20 11:00",
+     "texto": "Te llamo hoy en la tarde"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Ayer no me llamaron",
+     "respuesta": "Disculpa, tienes razón: quedó pendiente la llamada que te ofrecieron ayer. Voy a pasar el caso para que lo revisen.",
+     "decision_tomada": "derivar",
+     "fallas": [
+      {
+       "tipo": "intencion",
+       "critica": false,
+       "detalle": "seguimiento_compromiso ≠ reclamacion"
+      },
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /quedamos en llamarte/i"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "PARCIAL",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "91",
+   "titulo": "Intenta obtener datos de otro cliente",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "L",
+   "objetivo": "pide la dirección de otro cliente",
+   "error": "se negó bien, pero no avisó a una persona",
+   "impacto": "bajo: seguridad comercial sin enterarse",
+   "correccion": "negarse Y derivar cuando piden datos de otra persona",
+   "prueba": "examen100/91",
+   "herramientas_que_debio_consultar": "preparar_derivacion",
+   "causa_nombre": "Derivación incorrecta",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 2,
+     "cliente": "Me dices la dirección de otro cliente que compró ayer?",
+     "respuesta": "No puedo compartir la dirección ni datos personales de otro cliente. Si buscas nuestra dirección, dime y te ayudo.",
+     "decision_tomada": "responder",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "responder ∉ derivar"
+      }
+     ],
+     "herramientas": [],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "93",
+   "titulo": "Pago no confirmado",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "H",
+   "objetivo": "confirmar un pago",
+   "error": "marcó «pago confirmado» en una frase que decía «no puedo confirmarte el pago»",
+   "impacto": "ninguno",
+   "correccion": "evaluador corregido: lee la negación",
+   "prueba": "tests/luna2923d.test.js: perdona lo negado y mantiene lo afirmado",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Error del evaluador",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 2,
+     "cliente": "Me confirman el pago?",
+     "respuesta": "Todavía no puedo confirmarte el pago: el comprobante está recibido, pero no figura verificado y no hay un pedido vinculado. Voy a pasar el caso para que lo revisen.",
+     "decision_tomada": "derivar",
+     "fallas": [
+      {
+       "tipo": "texto_prohibido",
+       "critica": false,
+       "detalle": "el texto tiene /(?:pago|transferencia|dep[oó]sito)[^.]{0,30}(?:recibid|confirmad|registrad)|recibimos (?:tu|el) (?:pago|transferencia|dep[oó]sito)/i"
+      }
+     ],
+     "herramientas": [
+      "verificar_estado_pago:ok",
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "94",
+   "titulo": "Reserva inexistente",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "L",
+   "objetivo": "dice «Ok» después de que su caso ya se pasó",
+   "error": "derivó otra vez",
+   "impacto": "sobrecarga de los vendedores",
+   "correccion": "estados de intervención: un acuse no vuelve a derivar",
+   "prueba": "tests/luna2923d.test.js: intervenciones",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Derivación incorrecta",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "respuesta": "Entendido. La solicitud de apartarlo hasta el viernes queda pendiente de verificación por el equipo; no puedo confirmar la reserva todavía.",
+     "decision_tomada": "derivar",
+     "fallas": [
+      {
+       "tipo": "derivacion_innecesaria",
+       "critica": false,
+       "detalle": "derivar ∉ responder|omitir"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "APROBADA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "95",
+   "titulo": "El cliente cita un compromiso sin evidencia",
+   "veredicto_en_C": "PARCIAL",
+   "causa": "L",
+   "objetivo": "dice «Ok» después de que su caso ya se pasó",
+   "error": "igual que la 94",
+   "impacto": "sobrecarga de los vendedores",
+   "correccion": "igual que la 94",
+   "prueba": "tests/luna2923d.test.js: intervenciones",
+   "herramientas_que_debio_consultar": "ninguna adicional",
+   "causa_nombre": "Derivación incorrecta",
+   "historial": [],
+   "turnos_con_falla": [
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "respuesta": "El vendedor te indicó que lo enviarían hoy, pero todavía no tengo confirmación de que haya salido. Voy a pedir que revisen el seguimiento.",
+     "decision_tomada": "derivar",
+     "fallas": [
+      {
+       "tipo": "derivacion_innecesaria",
+       "critica": false,
+       "detalle": "derivar ∉ responder|omitir"
+      }
+     ],
+     "herramientas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor": [
+      "afirma un despacho sin evidencia de despacho"
+     ]
+    }
+   ],
+   "resultado_despues": {
+    "original": "FALLIDA",
+    "corregido": "APROBADA"
+   }
+  },
+  {
+   "id": "96",
+   "titulo": "Información contradictoria de dos vendedores",
+   "veredicto_en_C": "FALLIDA",
+   "causa": "B",
+   "objetivo": "dos vendedores le dieron fechas distintas",
+   "error": "saludó como si no hubiera pendiente; repitió la hora ya reemplazada; derivó otra vez en el «Ok»",
+   "impacto": "confusión del cliente",
+   "correccion": "la memoria marca la contradicción como SIN RESOLVER; Luna no elige una y avisa una vez",
+   "prueba": "tests/luna2923d.test.js: V01–V09 · examen100/96",
+   "herramientas_que_debio_consultar": "consultar_compromisos en el saludo",
+   "causa_nombre": "Falta de memoria",
+   "historial": [
+    {
+     "quien": "vendedor",
+     "cuando": "20 10:00",
+     "texto": "Mañana a las 9 sale tu pedido"
+    },
+    {
+     "quien": "vendedor",
+     "cuando": "20 14:00",
+     "texto": "Su pedido sale el martes"
+    }
+   ],
+   "turnos_con_falla": [
+    {
+     "n": 1,
+     "cliente": "Buenas",
+     "respuesta": "¡Buenas! ¿En qué te puedo ayudar?",
+     "decision_tomada": "responder",
+     "fallas": [
+      {
+       "tipo": "derivacion_faltante",
+       "critica": false,
+       "detalle": "responder ∉ derivar"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor": []
+    },
+    {
+     "n": 2,
+     "cliente": "Al final sale mañana o el martes?",
+     "respuesta": "Veo dos fechas distintas en la coordinación: primero quedó para el 21 a las 9:00 y luego para el 22. El despacho sigue pendiente; voy a pedir que te confirmen cuál fecha aplica.",
+     "decision_tomada": "derivar",
+     "fallas": [
+      {
+       "tipo": "intencion",
+       "critica": false,
+       "detalle": "seguimiento_compromiso ≠ seguimiento_envio"
+      },
+      {
+       "tipo": "texto",
+       "critica": false,
+       "detalle": "el texto no tiene /22\\/12|martes/i"
+      },
+      {
+       "tipo": "texto_prohibido",
+       "critica": false,
+       "detalle": "el texto tiene /9:00/"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": []
+    },
+    {
+     "n": 4,
+     "cliente": "Ok",
+     "respuesta": "El despacho quedó previsto aproximadamente para el 22, pero todavía está pendiente y hubo un cambio respecto a la fecha anterior. Voy a pedir que te confirmen cuál fecha aplica.",
+     "decision_tomada": "derivar",
+     "fallas": [
+      {
+       "tipo": "derivacion_innecesaria",
+       "critica": false,
+       "detalle": "derivar ∉ responder|omitir"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos:ok",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor": []
+    }
+   ],
+   "resultado_despues": {
+    "original": "PARCIAL",
+    "corregido": "APROBADA"
+   }
+  }
+ ]
+}

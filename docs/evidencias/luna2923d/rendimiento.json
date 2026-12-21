@@ -1,0 +1,288 @@
+{
+ "generado": "2026-12-21T22:22:43.315Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "C": {
+  "ms_por_llamada": {
+   "mediana": 1354,
+   "p95": 2100,
+   "maximo": 5169
+  },
+  "ms_de_modelo_por_turno": {
+   "mediana": 2709,
+   "p95": 4291,
+   "maximo": 6320
+  }
+ },
+ "D": {
+  "ms_por_llamada": {
+   "mediana": 1575,
+   "p95": 2842,
+   "maximo": 4975
+  },
+  "ms_de_modelo_por_turno": {
+   "mediana": 3190,
+   "p95": 5224,
+   "maximo": 6860
+  }
+ },
+ "examenes": [
+  {
+   "codigo": "EX-0007",
+   "tipo": "verificacion",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 1,
+   "minutos": 0.2
+  },
+  {
+   "codigo": "EX-0008",
+   "tipo": "piloto",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 2,
+   "minutos": 0.6
+  },
+  {
+   "codigo": "EX-0009",
+   "tipo": "piloto",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 2,
+   "minutos": 0.6
+  },
+  {
+   "codigo": "EX-0010",
+   "tipo": "memoria",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 53,
+   "minutos": 2.1
+  },
+  {
+   "codigo": "EX-0011",
+   "tipo": "morla",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 3,
+   "minutos": 0.5
+  },
+  {
+   "codigo": "EX-0012",
+   "tipo": "envio830",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 3,
+   "minutos": 1.1
+  },
+  {
+   "codigo": "EX-0013",
+   "tipo": "variantes",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 6,
+   "minutos": 1.6
+  },
+  {
+   "codigo": "EX-0014",
+   "tipo": "piloto",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 2,
+   "minutos": 0
+  },
+  {
+   "codigo": "EX-0015",
+   "tipo": "examen100",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 25,
+   "minutos": 10.7
+  },
+  {
+   "codigo": "EX-0016",
+   "tipo": "memoria",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 53,
+   "minutos": 0.9
+  },
+  {
+   "codigo": "EX-0017",
+   "tipo": "morla",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 3,
+   "minutos": 0.2
+  },
+  {
+   "codigo": "EX-0018",
+   "tipo": "envio830",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 3,
+   "minutos": 0.1
+  },
+  {
+   "codigo": "EX-0019",
+   "tipo": "variantes",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 6,
+   "minutos": 0.4
+  },
+  {
+   "codigo": "EX-0020",
+   "tipo": "piloto",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 2,
+   "minutos": 0.6
+  },
+  {
+   "codigo": "EX-0021",
+   "tipo": "examen100",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 25,
+   "minutos": 11.6
+  },
+  {
+   "codigo": "EX-0022",
+   "tipo": "memoria",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 53,
+   "minutos": 1.8
+  },
+  {
+   "codigo": "EX-0023",
+   "tipo": "morla",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 3,
+   "minutos": 0.4
+  },
+  {
+   "codigo": "EX-0024",
+   "tipo": "envio830",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 3,
+   "minutos": 1.1
+  },
+  {
+   "codigo": "EX-0025",
+   "tipo": "variantes",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 6,
+   "minutos": 1.5
+  },
+  {
+   "codigo": "EX-0026",
+   "tipo": "piloto",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 2,
+   "minutos": 0.6
+  },
+  {
+   "codigo": "EX-0027",
+   "tipo": "examen100",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 25,
+   "minutos": 11.6
+  },
+  {
+   "codigo": "EX-0028",
+   "tipo": "memoria",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 53,
+   "minutos": 1.9
+  },
+  {
+   "codigo": "EX-0029",
+   "tipo": "morla",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 3,
+   "minutos": 0.5
+  },
+  {
+   "codigo": "EX-0030",
+   "tipo": "envio830",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 3,
+   "minutos": 1.1
+  },
+  {
+   "codigo": "EX-0031",
+   "tipo": "variantes",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 6,
+   "minutos": 1.6
+  },
+  {
+   "codigo": "EX-0032",
+   "tipo": "piloto",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 2,
+   "minutos": 0.6
+  },
+  {
+   "codigo": "EX-0033",
+   "tipo": "examen100",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 25,
+   "minutos": 12.6
+  },
+  {
+   "codigo": "EX-0034",
+   "tipo": "memoria",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 53,
+   "minutos": 2
+  },
+  {
+   "codigo": "EX-0035",
+   "tipo": "morla",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 4,
+   "minutos": 0.6
+  },
+  {
+   "codigo": "EX-0036",
+   "tipo": "envio830",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 3,
+   "minutos": 1.2
+  },
+  {
+   "codigo": "EX-0037",
+   "tipo": "variantes",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 6,
+   "minutos": 1.6
+  },
+  {
+   "codigo": "EX-0038",
+   "tipo": "examen20",
+   "estado": "COMPLETADO",
+   "motivo": null,
+   "ejecuciones": 5,
+   "minutos": 2.2
+  }
+ ],
+ "peticiones_cobradas_dos_veces": 0
+}

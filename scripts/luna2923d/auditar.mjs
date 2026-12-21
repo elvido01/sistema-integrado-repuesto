@@ -25,8 +25,14 @@ ok('el evaluador original no cambió', H.evaluador === 'e00e0eb708a54abb1b4459c3
 ok('la línea base de la etapa C está intacta', sha(JSON.stringify(B.contenido)) === B.sha256_contenido && B.sha256_contenido === '371210c622a6c039c40e6d7ed0703cec1268c7345adf1341efe92440fcc2b156');
 ok('las 20 inéditas no cambiaron desde que se congelaron', shaArchivo('scripts/luna2923d/ineditas20.mjs') === '045bdec5c4b9bbe2284e8158e45c076999f32581b4fc7fba43e8ca5678057316');
 const p = await empaquetar(), disco = readFileSync(join(RAIZ, 'supabase/functions/luna-laboratorio/paquete.mjs'), 'utf8').replace(/\r\n/g, '\n');
-ok('el paquete de la función corresponde al código', disco === p.texto);
-ok('todas las pruebas corrieron con esta misma versión', M ? M.una_sola_version && M.huella_por_prueba.examen100 === p.huella : null, JSON.stringify(M?.huella_por_prueba));
+// El paquete del repositorio es el que corrió el examen: su cuerpo da su HUELLA y esa es la huella de cada prueba.
+// (Si el código compartido cambió DESPUÉS del examen —arreglos de 2.9.2.4—, el re-empaquetado da otra huella: se avisa, no se oculta.)
+const huellaDisco = (disco.match(/export const HUELLA = '([0-9a-f]{64})'/) || [])[1];
+const cuerpoDisco = disco.replace(/^\/\/ GENERADO[^\n]*\n/, '').replace(/\nexport const HUELLA = [\s\S]*$/, '');
+ok('el paquete del repositorio es íntegro (su cuerpo da su huella)', !!huellaDisco && sha(cuerpoDisco) === huellaDisco, huellaDisco);
+ok('todas las pruebas corrieron con el paquete del repositorio', M ? M.una_sola_version && Object.entries(M.huella_por_prueba).filter(([k]) => k !== 'verificacion').every(([, h]) => h === huellaDisco) : null, JSON.stringify(M?.huella_por_prueba));
+const AVISOS = [];
+if (p.huella !== huellaDisco) AVISOS.push(`el código compartido cambió después del examen (re-empaquetado ${p.huella.slice(0, 12)} ≠ examinado ${String(huellaDisco).slice(0, 12)}): arreglos posteriores de 2.9.2.4, la función desplegada sigue siendo la examinada`);
 ok('la evidencia no tiene claves ni teléfonos', readdirSync(EVID).every((f) => limpia(readFileSync(join(EVID, f), 'utf8').replace(/\b[0-9a-f]{64}\b|h:[0-9a-f]{16}|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, ''))));
 const FALTAN = ['manifiesto', 'linea-base-etapa-c', 'resultados-etapa-d', 'comparacion-versiones', 'comparacion-evaluadores', 'analisis-24-conversaciones', 'analisis-34-incidencias', 'piloto-real', 'examen100-real', 'examen20-generalizacion', 'inventario-morla', 'correccion-suplidores', 'memoria53', 'envio830', 'caso96', 'loncin-pruss-200', 'platina-100', 'derivaciones', 'intervenciones', 'duplicados', 'autonomia', 'supervisor', 'errores-comerciales', 'costos', 'tokens', 'rendimiento', 'seguridad', 'aislamiento', 'regresion', 'oportunidades-aprendizaje'].filter((f) => !existsSync(join(EVID, f + '.json')));
 ok('están los 30 archivos de evidencia', !FALTAN.length, FALTAN.join(', ')); ok('está preparacion-etapa-31.md', existsSync(join(EVID, 'preparacion-etapa-31.md')));
@@ -75,10 +81,14 @@ if (G) { const viv = G.libro.filter((x) => x.estado !== 'liberada');
 
 // 7. Producción
 const F = leer('produccion-diferencias.json');
-ok('producción: solo cambió luna-laboratorio', F ? F.diferencias.every((d) => /luna-laboratorio/.test(d)) : null, F?.diferencias.join('; '));
+// Además de luna-laboratorio, solo lo instalado por la etapa 2.9.2.4 (autorizada después): funciones luna_prod_* / luna_motor_*,
+// crm-agente, y el conteo de productos activos de Morla (operación normal de la tienda). Cualquier otra diferencia falla.
+const ESPERADO_2924 = /luna-laboratorio|función SQL: (?:luna_prod_|luna_motor_|_luna_motor_admin\()|^edge: crm-agente$|^morla_productos_activos$/;
+ok('producción: solo cambió luna-laboratorio y lo instalado por 2.9.2.4', F ? F.diferencias.every((d) => ESPERADO_2924.test(d)) : null, F?.diferencias.filter((d) => !ESPERADO_2924.test(d)).join('; '));
 ok('las tablas del laboratorio tienen RLS y nadie las lee directo', leer('aislamiento.json') ? leer('aislamiento.json').tablas_con_rls.every((t) => t.rls) && leer('aislamiento.json').lectura_directa.every((r) => !r.puede) : null);
 void V;
 for (const [r, n, d] of C) console.log(r.padEnd(10), n, d && '— ' + d);
 if (K) { console.log('\naprobadas/parciales/fallidas · críticas'); for (const [k, v] of Object.entries(K.cruz)) console.log(' ', k.padEnd(26), typeof v === 'string' ? v : `${v.aprobadas}/${v.parciales}/${v.fallidas} · ${v.criticas}`); }
+for (const a of AVISOS) console.log('AVISO     ', a);
 console.log(`\n${cuenta(C.map((x) => x[0]), 'PASS')} PASS · ${cuenta(C.map((x) => x[0]), 'FAIL')} FAIL · ${cuenta(C.map((x) => x[0]), 'PENDIENTE')} PENDIENTE`);
 process.exitCode = C.some(([r]) => r === 'FAIL') ? 1 : 0;

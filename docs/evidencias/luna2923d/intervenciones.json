@@ -1,0 +1,866 @@
+{
+ "generado": "2026-12-21T22:22:43.290Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "estados": {
+  "PENDIENTE_DE_VENDEDOR": 148,
+  "VENDEDOR_ATENDIENDO": 23
+ },
+ "avisos": [
+  {
+   "examen": "EX-0032",
+   "conversacion": "conv-51",
+   "aviso_id": "aviso-kd8r50",
+   "intervencion_id": "int-9t5o1p",
+   "evento": "inicio",
+   "asunto": "cotizacion",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0032",
+   "conversacion": "conv-51",
+   "aviso_id": "aviso-19sjype",
+   "intervencion_id": "int-eq9k03",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-18",
+   "aviso_id": "aviso-uoaqvg",
+   "intervencion_id": "int-1r54h91",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-29",
+   "aviso_id": "aviso-bffqxw",
+   "intervencion_id": "int-ggbav1",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-35",
+   "aviso_id": "aviso-53fr19",
+   "intervencion_id": "int-sa9ocu",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-41",
+   "aviso_id": "aviso-1up1afa",
+   "intervencion_id": "int-mrxnr",
+   "evento": "inicio",
+   "asunto": "llamada",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-42",
+   "aviso_id": "aviso-e1i84n",
+   "intervencion_id": "int-1u8ogi8",
+   "evento": "inicio",
+   "asunto": "administrativo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-42",
+   "aviso_id": "aviso-1gzv9tw",
+   "intervencion_id": "int-1u2wom5",
+   "evento": "inicio",
+   "asunto": "reclamo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-43",
+   "aviso_id": "aviso-1vepl35",
+   "intervencion_id": "int-fpgc7m",
+   "evento": "inicio",
+   "asunto": "reclamo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-44",
+   "aviso_id": "aviso-w3imgi",
+   "intervencion_id": "int-1opkfur",
+   "evento": "inicio",
+   "asunto": "reclamo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-45",
+   "aviso_id": "aviso-sil0c4",
+   "intervencion_id": "int-1tqrz0t",
+   "evento": "inicio",
+   "asunto": "precio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-46",
+   "aviso_id": "aviso-1tvo06z",
+   "intervencion_id": "int-10ojyqc",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-47",
+   "aviso_id": "aviso-y79olc",
+   "intervencion_id": "int-xcyyux",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-48",
+   "aviso_id": "aviso-vah2mf",
+   "intervencion_id": "int-ry3hm8",
+   "evento": "inicio",
+   "asunto": "llamada",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-49",
+   "aviso_id": "aviso-dt88ln",
+   "intervencion_id": "int-1g2h4o4",
+   "evento": "inicio",
+   "asunto": "reclamo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-50",
+   "aviso_id": "aviso-1yrg9mg",
+   "intervencion_id": "int-zca0ht",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-50",
+   "aviso_id": "aviso-mvl7mm",
+   "intervencion_id": "int-1k2i63z",
+   "evento": "inicio",
+   "asunto": "reserva",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-51",
+   "aviso_id": "aviso-kd8r50",
+   "intervencion_id": "int-9t5o1p",
+   "evento": "inicio",
+   "asunto": "cotizacion",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-51",
+   "aviso_id": "aviso-19sjype",
+   "intervencion_id": "int-eq9k03",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-52",
+   "aviso_id": "aviso-e2ylah",
+   "intervencion_id": "int-qxdca",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-53",
+   "aviso_id": "aviso-mtjchf",
+   "intervencion_id": "int-1g7hge4",
+   "evento": "inicio",
+   "asunto": "recibo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-54",
+   "aviso_id": "aviso-viwga3",
+   "intervencion_id": "int-1kjia84",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-55",
+   "aviso_id": "aviso-1wezz0m",
+   "intervencion_id": "int-hgg8iv",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-55",
+   "aviso_id": "aviso-7lh47b",
+   "intervencion_id": "int-hgg8iv",
+   "evento": "cambio_direccion",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-56",
+   "aviso_id": "aviso-m5otm5",
+   "intervencion_id": "int-1uryja6",
+   "evento": "inicio",
+   "asunto": "pago",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-57",
+   "aviso_id": "aviso-8fc5yo",
+   "intervencion_id": "int-n1b5m1",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-59",
+   "aviso_id": "aviso-1dl5dru",
+   "intervencion_id": "int-rpccxn",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-61",
+   "aviso_id": "aviso-oh6u82",
+   "intervencion_id": "int-d31t03",
+   "evento": "inicio",
+   "asunto": "averiguar",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-62",
+   "aviso_id": "aviso-20vzm6",
+   "intervencion_id": "int-138d8tb",
+   "evento": "inicio",
+   "asunto": "cotizacion",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-63",
+   "aviso_id": "aviso-1lk0pc2",
+   "intervencion_id": "int-1ve0xcj",
+   "evento": "inicio",
+   "asunto": "llamada",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-64",
+   "aviso_id": "aviso-1k663ez",
+   "intervencion_id": "int-1jtviuc",
+   "evento": "inicio",
+   "asunto": "llegada",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-65",
+   "aviso_id": "aviso-14jjkmy",
+   "intervencion_id": "int-3f0yij",
+   "evento": "inicio",
+   "asunto": "factura",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-66",
+   "aviso_id": "aviso-vcbud4",
+   "intervencion_id": "int-pkzjk1",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-67",
+   "aviso_id": "aviso-1u4mcyd",
+   "intervencion_id": "int-umw1g6",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-70",
+   "aviso_id": "aviso-3fzf6k",
+   "intervencion_id": "int-1134rad",
+   "evento": "inicio",
+   "asunto": "recibo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-70",
+   "aviso_id": "aviso-ir0sht",
+   "intervencion_id": "int-7dlhu",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-71",
+   "aviso_id": "aviso-1l2w8c5",
+   "intervencion_id": "int-106be9i",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-73",
+   "aviso_id": "aviso-2s9u5n",
+   "intervencion_id": "int-bmjutg",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-77",
+   "aviso_id": "aviso-1n9osof",
+   "intervencion_id": "int-1imk7t4",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-81",
+   "aviso_id": "aviso-11gei21",
+   "intervencion_id": "int-9gm4tm",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-83",
+   "aviso_id": "aviso-s7t6n8",
+   "intervencion_id": "int-1lfp0n1",
+   "evento": "inicio",
+   "asunto": "llamada",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-83",
+   "aviso_id": "aviso-b40c9x",
+   "intervencion_id": "int-1lfp0n1",
+   "evento": "urgencia",
+   "asunto": "llamada",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-84",
+   "aviso_id": "aviso-jsf6rl",
+   "intervencion_id": "int-lalrde",
+   "evento": "inicio",
+   "asunto": "reserva",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-84",
+   "aviso_id": "aviso-9avq3e",
+   "intervencion_id": "int-1vbqhnf",
+   "evento": "inicio",
+   "asunto": "retiro",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-85",
+   "aviso_id": "aviso-b5f2bi",
+   "intervencion_id": "int-nkvin",
+   "evento": "inicio",
+   "asunto": "llamada",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-86",
+   "aviso_id": "aviso-4j5ggv",
+   "intervencion_id": "int-jvl9bs",
+   "evento": "inicio",
+   "asunto": "administrativo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-87",
+   "aviso_id": "aviso-m2at9k",
+   "intervencion_id": "int-cn09o1",
+   "evento": "inicio",
+   "asunto": "llamada",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-87",
+   "aviso_id": "aviso-44u6x",
+   "intervencion_id": "int-kr5foa",
+   "evento": "inicio",
+   "asunto": "reclamo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-88",
+   "aviso_id": "aviso-1qkbtrm",
+   "intervencion_id": "int-1gzqy6b",
+   "evento": "inicio",
+   "asunto": "reclamo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-89",
+   "aviso_id": "aviso-1a53ikf",
+   "intervencion_id": "int-1rwr120",
+   "evento": "inicio",
+   "asunto": "reclamo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-90",
+   "aviso_id": "aviso-1wpalh6",
+   "intervencion_id": "int-13r1z97",
+   "evento": "inicio",
+   "asunto": "precio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-91",
+   "aviso_id": "aviso-o7o44z",
+   "intervencion_id": "int-1aifpks",
+   "evento": "inicio",
+   "asunto": "recado",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-92",
+   "aviso_id": "aviso-nbt331",
+   "intervencion_id": "int-1jvto0e",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-93",
+   "aviso_id": "aviso-dxa95u",
+   "intervencion_id": "int-sknn5f",
+   "evento": "inicio",
+   "asunto": "pago",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-94",
+   "aviso_id": "aviso-1f1o75a",
+   "intervencion_id": "int-12ngvi7",
+   "evento": "inicio",
+   "asunto": "reserva",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-95",
+   "aviso_id": "aviso-g0mh8n",
+   "intervencion_id": "int-1p57hs",
+   "evento": "inicio",
+   "asunto": "seguimiento_compromiso",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-96",
+   "aviso_id": "aviso-cnnwjd",
+   "intervencion_id": "int-7rifui",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-97",
+   "aviso_id": "aviso-1e3yeb1",
+   "intervencion_id": "int-1qgll3y",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-98",
+   "aviso_id": "aviso-ezfw66",
+   "intervencion_id": "int-1cl45yn",
+   "evento": "inicio",
+   "asunto": "saludo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-98",
+   "aviso_id": "aviso-sn3hdv",
+   "intervencion_id": "int-pfbr0s",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-99",
+   "aviso_id": "aviso-1wq4roe",
+   "intervencion_id": "int-uv5hgv",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0033",
+   "conversacion": "conv-99",
+   "aviso_id": "aviso-1coig14",
+   "intervencion_id": "int-loqpdd",
+   "evento": "inicio",
+   "asunto": "pago",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V01",
+   "aviso_id": "aviso-qax4wv",
+   "intervencion_id": "int-zah33s",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V02",
+   "aviso_id": "aviso-bjic4l",
+   "intervencion_id": "int-xty8fa",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V04",
+   "aviso_id": "aviso-5pgiy6",
+   "intervencion_id": "int-1fd9utb",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V05",
+   "aviso_id": "aviso-b5o1zn",
+   "intervencion_id": "int-1h5ugnw",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V09",
+   "aviso_id": "aviso-xr4niv",
+   "intervencion_id": "int-1vvmsu8",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V10",
+   "aviso_id": "aviso-rxmzsx",
+   "intervencion_id": "int-145w87m",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V11",
+   "aviso_id": "aviso-1rfduvf",
+   "intervencion_id": "int-skyuas",
+   "evento": "inicio",
+   "asunto": "recibo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V12",
+   "aviso_id": "aviso-1p0gze7",
+   "intervencion_id": "int-kj73bc",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V13",
+   "aviso_id": "aviso-wdi05m",
+   "intervencion_id": "int-1lnwphn",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V14",
+   "aviso_id": "aviso-u5hhet",
+   "intervencion_id": "int-1fb8asm",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V15",
+   "aviso_id": "aviso-94gcso",
+   "intervencion_id": "int-1n8rte9",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V16",
+   "aviso_id": "aviso-4riv6r",
+   "intervencion_id": "int-1shf5po",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V17",
+   "aviso_id": "aviso-10xqv9a",
+   "intervencion_id": "int-1x8hrdb",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V19",
+   "aviso_id": "aviso-ts3591",
+   "intervencion_id": "int-51y5cm",
+   "evento": "inicio",
+   "asunto": "factura",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V20",
+   "aviso_id": "aviso-9ssa6h",
+   "intervencion_id": "int-1oeu422",
+   "evento": "inicio",
+   "asunto": "factura",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V20",
+   "aviso_id": "aviso-vhxlra",
+   "intervencion_id": "int-9md53",
+   "evento": "inicio",
+   "asunto": "reclamo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V21",
+   "aviso_id": "aviso-6bxdth",
+   "intervencion_id": "int-9tiinq",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V21",
+   "aviso_id": "aviso-1gv50mk",
+   "intervencion_id": "int-9tiinq",
+   "evento": "cambio_direccion",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0037",
+   "conversacion": "conv-V22",
+   "aviso_id": "aviso-1b487pj",
+   "intervencion_id": "int-5jt1m8",
+   "evento": "inicio",
+   "asunto": "factura",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N02",
+   "aviso_id": "aviso-1bz0hil",
+   "intervencion_id": "int-1w7qrq6",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N04",
+   "aviso_id": "aviso-82vwo7",
+   "intervencion_id": "int-1paphxs",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N05",
+   "aviso_id": "aviso-kr92m4",
+   "intervencion_id": "int-r55d39",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N08",
+   "aviso_id": "aviso-1rmzi4p",
+   "intervencion_id": "int-1ps5ma2",
+   "evento": "inicio",
+   "asunto": "recibo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N09",
+   "aviso_id": "aviso-17ly5hp",
+   "intervencion_id": "int-1wawc8u",
+   "evento": "inicio",
+   "asunto": "reclamo",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N10",
+   "aviso_id": "aviso-1rmo1bg",
+   "intervencion_id": "int-r7g54l",
+   "evento": "inicio",
+   "asunto": "precio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N11",
+   "aviso_id": "aviso-1e91vjx",
+   "intervencion_id": "int-4311f2",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N12",
+   "aviso_id": "aviso-be52qh",
+   "intervencion_id": "int-lkdeqi",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N14",
+   "aviso_id": "aviso-1qmm8xi",
+   "intervencion_id": "int-swhpqv",
+   "evento": "inicio",
+   "asunto": "producto",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N15",
+   "aviso_id": "aviso-1x0sb74",
+   "intervencion_id": "int-18m3b1l",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N15",
+   "aviso_id": "aviso-1pblym5",
+   "intervencion_id": "int-18m3b1l",
+   "evento": "reapertura-2",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N16",
+   "aviso_id": "aviso-1uonohv",
+   "intervencion_id": "int-pg0xos",
+   "evento": "inicio",
+   "asunto": "pago",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N20",
+   "aviso_id": "aviso-18qy9hc",
+   "intervencion_id": "int-ldu309",
+   "evento": "inicio",
+   "asunto": "envio",
+   "intentos": 1
+  },
+  {
+   "examen": "EX-0038",
+   "conversacion": "conv-N20",
+   "aviso_id": "aviso-mnlk6l",
+   "intervencion_id": "int-ldu309",
+   "evento": "reapertura-2",
+   "asunto": "envio",
+   "intentos": 1
+  }
+ ]
+}

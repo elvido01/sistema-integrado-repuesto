@@ -1,0 +1,28 @@
+{
+ "generado": "2026-12-21T22:23:15.131Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "antes": "2026-12-21T19:58:03.649Z",
+ "despues": "2026-12-21T22:23:15.106Z",
+ "diferencias": [
+  "función SQL: luna_prod_tomar(uuid,uuid)",
+  "función SQL: luna_motor_regresar(text)",
+  "función SQL: luna_prod_guardar(uuid,uuid,jsonb,jsonb)",
+  "función SQL: luna_motor_decisiones(integer,text)",
+  "función SQL: luna_prod_motor_para(uuid)",
+  "función SQL: luna_prod_marcar_envio(uuid,boolean,uuid,text,boolean)",
+  "función SQL: luna_prod_inventario(uuid,text,jsonb)",
+  "función SQL: luna_prod_revertir(uuid,text,boolean,jsonb,uuid)",
+  "función SQL: luna_prod_salud(uuid)",
+  "función SQL: luna_prod_resumen_dia(uuid,date)",
+  "función SQL: luna_prod_cambiar(uuid,text,integer,text)",
+  "función SQL: luna_prod_probar_reversion(uuid,uuid)",
+  "función SQL: _luna_motor_admin()",
+  "función SQL: luna_motor_panel()",
+  "función SQL: luna_motor_cambiar(text,integer,text)",
+  "función SQL: luna_prod_repaso_lanzar(integer,integer)",
+  "función SQL: luna_prod_repaso_tomar(text)",
+  "edge: luna-laboratorio",
+  "edge: crm-agente",
+  "morla_productos_activos"
+ ]
+}

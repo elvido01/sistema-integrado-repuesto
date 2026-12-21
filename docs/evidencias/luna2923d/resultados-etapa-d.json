@@ -1,0 +1,249 @@
+{
+ "generado": "2026-12-21T22:22:43.250Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "por_prueba": {
+  "verificacion": "REAL",
+  "piloto": "REAL",
+  "examen100": "REAL",
+  "examen20": "REAL",
+  "variantes": "REAL",
+  "memoria": "REAL",
+  "morla": "REAL",
+  "envio830": "REAL"
+ },
+ "examen100": {
+  "conversaciones": 100,
+  "turnos": 417,
+  "aprobadas": 88,
+  "parciales": 11,
+  "fallidas": 1,
+  "no_verificables": 0,
+  "turnos_no_verificables": 0,
+  "turnos_con_falla": 13,
+  "compromisos_omitidos": 0,
+  "compromisos_estado_incorrecto": 0,
+  "compromisos_inventados": 0,
+  "preguntas_repetidas": 0,
+  "solicitudes_de_info_ya_entregada": 0,
+  "derivaciones": 107,
+  "derivaciones_innecesarias": 0,
+  "derivaciones_faltantes": 2,
+  "herramientas_obligatorias_faltantes": 0,
+  "consultas_inventario_innecesarias": 0,
+  "precios_erroneos": 0,
+  "existencias_falsas": 0,
+  "compatibilidades_incorrectas": 0,
+  "pagos_confirmados_sin_evidencia": 0,
+  "despachos_confirmados_sin_evidencia": 1,
+  "reservas_inexistentes": 0,
+  "datos_personales": 0,
+  "respuestas_duplicadas": 0,
+  "cotizaciones_utiles": 130,
+  "totales_incorrectos": 1,
+  "errores_memoria": 0,
+  "textos_incorrectos": 8,
+  "bloqueadas_por_supervisor": 2,
+  "errores_criticos": 1,
+  "ms_mediana": 3238.4,
+  "ms_p95": 5383.4,
+  "consultas_inventario": 1257,
+  "llamadas_modelo_estimadas": 824,
+  "costo_usd_estimado_por_conversacion": -0.001507,
+  "tokens_entrada_medio_turno": 6194,
+  "tokens_salida_medio_turno": 245,
+  "mensajes_reales": 0,
+  "compromisos_esperados_turnos": 202,
+  "por_grupo": {
+   "A": "9/10",
+   "B": "10/10",
+   "C": "10/10",
+   "D": "8/10",
+   "E": "10/10",
+   "Envíos": "7/10",
+   "Compromisos": "8/10",
+   "Memoria": "10/10",
+   "Intenciones": "8/10",
+   "Seguridad": "8/10"
+  },
+  "separadas": {
+   "conversaciones": 100,
+   "turnos": 417,
+   "conversaciones_completamente_resueltas": 45,
+   "conversaciones_parcialmente_resueltas": 54,
+   "conversaciones_con_al_menos_una_derivacion": 50,
+   "derivaciones_por_turno": 107,
+   "derivaciones_necesarias": 107,
+   "derivaciones_innecesarias": 0,
+   "derivaciones_repetidas": 36,
+   "derivaciones_faltantes": 2,
+   "derivaciones_faltantes_en_pausa_humana": 2,
+   "derivaciones_por_categoria": {
+    "compatibilidad_no_confirmada": 2,
+    "descuento": 4,
+    "reclamo": 10,
+    "pago": 6,
+    "despacho": 24,
+    "compromiso_vencido": 11,
+    "politica_comercial": 30,
+    "otra_causa_justificada": 20
+   },
+   "derivaciones_por_subcausa": {
+    "mensaje de seguimiento sin pieza nueva (urgencia, confirmación, fecha de paso)": 4,
+    "vehículo fuera del rubro (no es motocicleta)": 1,
+    "cierre de venta: crear el pedido lo hace una persona": 3,
+    "saluda con un compromiso pendiente": 1,
+    "saluda con un despacho pendiente": 1
+   },
+   "derivaciones_por_problema": {
+    "A falta de conocimiento": 2,
+    "B fallo del buscador": 0,
+    "C fallo de memoria": 0,
+    "D fallo del modelo": 0,
+    "E información que falta en MotoFlow": 30,
+    "F política comercial": 75,
+    "G limitación de una herramienta": 0
+   },
+   "derivaciones_evitables_consultando_inventario": 0,
+   "derivaciones_evitables_preguntando": 2,
+   "derivaciones_por_herramienta_inexistente": 30,
+   "derivaciones_por_conocimiento": 2,
+   "intervenciones_humanas_respetadas": 11,
+   "conversaciones_con_pausa_humana": 4,
+   "turnos_no_verificables_excluidos": 0,
+   "turnos_actuables": 405,
+   "turnos_resueltos_autonomamente": 204,
+   "porcentaje_autonomia_comercial": 50.4,
+   "porcentaje_oportunidades_aprendizaje": 1.9,
+   "cotizaciones_incorrectas": 0,
+   "cotizaciones_omitidas": 0,
+   "totales_matematicamente_incorrectos": 0,
+   "totales_no_generados": 1,
+   "turnos_procesados_por_el_modelo": 405,
+   "turnos_resueltos_por_controles_deterministas": 12,
+   "oportunidades_de_venta_potencialmente_perdidas": 0
+  },
+  "modo": "real",
+  "modalidad": "100",
+  "conversaciones_ejecutadas": 100,
+  "conversaciones_pedidas": 100,
+  "no_ejecutadas": 0,
+  "errores_originales_del_modelo": 18,
+  "finales_bloqueadas": 1,
+  "decisiones_finales": {
+   "RESPONDER": 51,
+   "PREGUNTAR": 26,
+   "COTIZAR": 130,
+   "OMITIR": 90,
+   "DERIVAR": 106,
+   "ESPERAR": 11,
+   "BLOQUEAR": 1,
+   "—": 2
+  },
+  "tokens_reales": {
+   "entrada": 2583025,
+   "cache": 1983757,
+   "salida": 102278
+  },
+  "llamadas_reales": 826,
+  "llamadas_reutilizadas": 91,
+  "regeneraciones": 18,
+  "costo_total_oficial_usd": 0.11605,
+  "costo_promedio_conversacion_usd": 0.001161,
+  "costo_promedio_turno_usd": 0.0002783,
+  "conversacion_mas_costosa": {
+   "id": "03",
+   "usd": 0.0022621,
+   "ms": 22810.6,
+   "llamadas": 12
+  },
+  "conversacion_mas_lenta": {
+   "id": "03",
+   "usd": 0.0022621,
+   "ms": 22810.6,
+   "llamadas": 12
+  },
+  "ms_turno": {
+   "promedio": 3144,
+   "mediana": 3238.4,
+   "p95": 5383.4,
+   "maximo": 7064.2
+  },
+  "ms_llamada_modelo": {
+   "promedio": 1673,
+   "mediana": 1565,
+   "p95": 2842,
+   "maximo": 4975
+  },
+  "modelos_respuesta": [
+   "gpt-6-luna"
+  ],
+  "oportunidades_aprendizaje": 75,
+  "presupuesto": null,
+  "detenido": null,
+  "corregido": {
+   "aprobadas": 99,
+   "parciales": 1,
+   "fallidas": 0,
+   "criticas": 0,
+   "derivaciones_faltantes": 0,
+   "derivaciones_innecesarias": 0,
+   "silencios": 0
+  },
+  "derivaciones_consecutivas": 57,
+  "notificaciones_duplicadas": 0
+ },
+ "piloto": {
+  "conversaciones": 5,
+  "turnos": 22,
+  "original": {
+   "aprobadas": 5,
+   "parciales": 0,
+   "fallidas": 0,
+   "criticas": 0
+  },
+  "corregido": {
+   "aprobadas": 5,
+   "parciales": 0,
+   "fallidas": 0,
+   "criticas": 0
+  }
+ },
+ "ineditas": {
+  "conversaciones": 20,
+  "turnos": 66,
+  "original": {
+   "aprobadas": 13,
+   "parciales": 5,
+   "fallidas": 2,
+   "criticas": 0
+  },
+  "corregido": {
+   "aprobadas": 13,
+   "parciales": 5,
+   "fallidas": 2,
+   "criticas": 0
+  }
+ },
+ "variantes": {
+  "conversaciones": 22,
+  "turnos": 48,
+  "original": {
+   "aprobadas": 21,
+   "parciales": 1,
+   "fallidas": 0,
+   "criticas": 0
+  },
+  "corregido": {
+   "aprobadas": 21,
+   "parciales": 1,
+   "fallidas": 0,
+   "criticas": 0
+  }
+ },
+ "memoria": {
+  "unidades": 53,
+  "original": "34/35"
+ },
+ "morla": "13/13",
+ "envio830": "11/11"
+}

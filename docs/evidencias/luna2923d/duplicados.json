@@ -1,0 +1,40 @@
+{
+ "generado": "2026-12-21T22:22:43.292Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "simulados": "nadie recibió un aviso: luna_lab.avisos es un libro del laboratorio",
+ "resumen": {
+  "avisos": 95,
+  "turnos_que_derivan": 148,
+  "derivaciones_sin_aviso_nuevo": 53,
+  "avisos_en_resultados": 95,
+  "repetidos_para_la_misma_intervencion_y_evento": 0,
+  "avisos_rechazados_por_la_base": 0,
+  "reintentos_absorbidos": 0,
+  "variantes_fuera_de_limite": [
+   [
+    "V11",
+    1,
+    0
+   ]
+  ]
+ },
+ "solo_examen100": {
+  "avisos": 60,
+  "turnos_que_derivan": 107,
+  "derivaciones_sin_aviso_nuevo": 47,
+  "avisos_en_resultados": 60,
+  "repetidos_para_la_misma_intervencion_y_evento": 0,
+  "avisos_rechazados_por_la_base": 0,
+  "reintentos_absorbidos": 0,
+  "variantes_fuera_de_limite": null
+ },
+ "limites_por_variante": [
+  [
+   "V11",
+   1,
+   0
+  ]
+ ],
+ "prueba_de_concurrencia": "correccion-suplidores-pruebas.json: 12 avisos iguales a la vez = 1"
+}

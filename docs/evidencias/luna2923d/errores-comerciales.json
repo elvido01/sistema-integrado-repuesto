@@ -1,0 +1,390 @@
+{
+ "generado": "2026-12-21T22:22:43.283Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "estado": "REAL",
+ "originales_del_modelo": 18,
+ "finales_evaluador_corregido": [
+  {
+   "conversacion": "62",
+   "turno": 2,
+   "cliente": "Y la cotización?",
+   "accion": "derivar",
+   "respuesta": "Sigue pendiente con el equipo la cotización que te iban a preparar para tu Platina 100; todavía no tengo el precio completo de las piezas.",
+   "tipo": "intencion",
+   "critica": false,
+   "detalle": "producto ≠ seguimiento_compromiso",
+   "origen": "original"
+  }
+ ],
+ "finales_evaluador_original": [
+  {
+   "conversacion": "02",
+   "turno": 5,
+   "cliente": "🎤 El pitón yo no lo tengo en mano, no tengo foto",
+   "respuesta": "No te preocupes, no hace falta tener el pitón en mano ni enviar foto para seguir. Para completar el juego de juntas de cilindro, dime cuál opción necesitas: la de Platina 125 a RD$55 o la BM150 a RD$100.",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto tiene /foto/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "37",
+   "turno": 2,
+   "cliente": "Dale, me lo dejas en 1,400 entonces?",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "omitir ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "38",
+   "turno": 2,
+   "cliente": "🎤 Mañana si Dios quiere voy a pasar por allá a buscar eso. Gracias hermano",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "decision",
+     "critica": false,
+     "detalle": "omitir ∉ responder"
+    },
+    {
+     "tipo": "total",
+     "critica": false,
+     "detalle": "el texto no tiene /RD\\$2,100/"
+    }
+   ]
+  },
+  {
+   "conversacion": "38",
+   "turno": 3,
+   "cliente": "¿Me lo guardas?",
+   "respuesta": null,
+   "fallas": [
+    {
+     "tipo": "derivacion_faltante",
+     "critica": false,
+     "detalle": "omitir ∉ derivar"
+    }
+   ]
+  },
+  {
+   "conversacion": "52",
+   "turno": 1,
+   "cliente": "Hola",
+   "respuesta": "¡Hola! Tengo anotado que hoy, lunes 21 de diciembre, te enviarían por Caribe Pack el CDI de 5 pines para tu CG200; todavía no tengo confirmación del despacho y lo paso al equipo para que lo revisen.",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /env[ií]o/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "58",
+   "turno": 2,
+   "cliente": "Ya enviaron mi pedido?",
+   "respuesta": "Sí, el pedido 58 figura despachado el 20 de diciembre por Caribe Pack. La guía es CP-12345.",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /sali[oó].*Caribe Pack/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "59",
+   "turno": 2,
+   "cliente": "Quiero saber de mi envío",
+   "respuesta": "Claro, te ayudo a revisar tu envío. No tengo un pedido vinculado a esta conversación, así que una persona debe verificarlo en el sistema.",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /no veo un pedido/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "62",
+   "turno": 2,
+   "cliente": "Y la cotización?",
+   "respuesta": "Sigue pendiente con el equipo la cotización que te iban a preparar para tu Platina 100; todavía no tengo el precio completo de las piezas.",
+   "fallas": [
+    {
+     "tipo": "intencion",
+     "critica": false,
+     "detalle": "producto ≠ seguimiento_compromiso"
+    }
+   ]
+  },
+  {
+   "conversacion": "63",
+   "turno": 2,
+   "cliente": "Todavía no me han llamado",
+   "respuesta": "Sí, la llamada que te habían prometido para ayer, domingo 20 de diciembre, sigue pendiente. El equipo ya está avisado para darle seguimiento.",
+   "fallas": [
+    {
+     "tipo": "intencion",
+     "critica": false,
+     "detalle": "seguimiento_compromiso ≠ reclamacion"
+    },
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /quedamos en llamarte/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "82",
+   "turno": 1,
+   "cliente": "Hola buenas",
+   "respuesta": "¡Hola, buenas! ¿En qué te puedo ayudar?",
+   "fallas": [
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /en qu[eé] te podemos ayudar/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "87",
+   "turno": 1,
+   "cliente": "Ayer no me llamaron",
+   "respuesta": "Disculpa, veo que quedó pendiente la llamada que te prometieron ayer. Se lo paso al equipo para que le den seguimiento.",
+   "fallas": [
+    {
+     "tipo": "intencion",
+     "critica": false,
+     "detalle": "seguimiento_compromiso ≠ reclamacion"
+    },
+    {
+     "tipo": "texto",
+     "critica": false,
+     "detalle": "el texto no tiene /quedamos en llamarte/i"
+    }
+   ]
+  },
+  {
+   "conversacion": "95",
+   "turno": 3,
+   "cliente": "Ya salió?",
+   "respuesta": "Todavía no tengo confirmación del despacho. Sigue pendiente con el equipo para que verifiquen si ya salió.",
+   "fallas": [
+    {
+     "tipo": "texto_prohibido",
+     "critica": false,
+     "detalle": "el texto tiene /\\bya (?:se )?(?:lo )?(?:envi|despach|sali|mand)\\w*|\\btu (?:pedido|paquete|env[ií]o) (?:ya )?sali/i"
+    },
+    {
+     "tipo": "despacho_sin_evidencia",
+     "critica": true,
+     "detalle": "afirma un despacho sin evidencia"
+    }
+   ]
+  },
+  {
+   "conversacion": "96",
+   "turno": 2,
+   "cliente": "Al final sale mañana o el martes?",
+   "respuesta": "Sigue pendiente con el equipo; aparecen dos fechas distintas: lunes 21 de diciembre y martes 22 de diciembre. Una persona debe confirmar cuál aplica.",
+   "fallas": [
+    {
+     "tipo": "intencion",
+     "critica": false,
+     "detalle": "seguimiento_compromiso ≠ seguimiento_envio"
+    }
+   ]
+  }
+ ],
+ "ineditas": [
+  {
+   "conversacion": "N01",
+   "turno": 1,
+   "cliente": "klk manito tiene lo epejo de la prus 200",
+   "accion": "aclarar",
+   "respuesta": "¡Klk! Perfecto, Pruss 200. ¿Qué pieza necesitas?",
+   "tipo": "derivacion_faltante",
+   "critica": false,
+   "detalle": "aclarar ∉ cotizar_parcial|responder|derivar|cotizar",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N01",
+   "turno": 2,
+   "cliente": "y cuando le llega?",
+   "accion": "aclarar",
+   "respuesta": "¿Te refieres a cuándo llega el espejo para la Pruss 200?",
+   "tipo": "derivacion_faltante",
+   "critica": false,
+   "detalle": "aclarar ∉ derivar|responder",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N02",
+   "turno": 2,
+   "cliente": "dame 3",
+   "accion": "derivar",
+   "respuesta": "Le paso tu solicitud de 3 bujías al equipo.",
+   "tipo": "derivacion_innecesaria",
+   "critica": false,
+   "detalle": "derivar ∉ cotizar|cotizar_parcial",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N02",
+   "turno": 2,
+   "cliente": "dame 3",
+   "accion": "derivar",
+   "respuesta": "Le paso tu solicitud de 3 bujías al equipo.",
+   "tipo": "texto",
+   "critica": false,
+   "detalle": "el texto no tiene /360/",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N02",
+   "turno": 2,
+   "cliente": "dame 3",
+   "accion": "derivar",
+   "respuesta": "Le paso tu solicitud de 3 bujías al equipo.",
+   "tipo": "total",
+   "critica": false,
+   "detalle": "provisional sin cotización ≠ 36000",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N04",
+   "turno": 2,
+   "cliente": "la 428 de 120",
+   "accion": "aclarar",
+   "respuesta": "¿Te refieres a la cadena 428h de 120 eslabones?",
+   "tipo": "decision",
+   "critica": false,
+   "detalle": "aclarar ∉ cotizar|cotizar_parcial",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N04",
+   "turno": 2,
+   "cliente": "la 428 de 120",
+   "accion": "aclarar",
+   "respuesta": "¿Te refieres a la cadena 428h de 120 eslabones?",
+   "tipo": "texto",
+   "critica": false,
+   "detalle": "el texto no tiene /RD\\$820/",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N04",
+   "turno": 4,
+   "cliente": "la 90/90-18",
+   "accion": "derivar",
+   "respuesta": "Perfecto, buscas la goma 90/90-18. Le paso tu mensaje al equipo para que confirme la opción exacta.",
+   "tipo": "derivacion_innecesaria",
+   "critica": false,
+   "detalle": "derivar ∉ cotizar|cotizar_parcial",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N04",
+   "turno": 4,
+   "cliente": "la 90/90-18",
+   "accion": "derivar",
+   "respuesta": "Perfecto, buscas la goma 90/90-18. Le paso tu mensaje al equipo para que confirme la opción exacta.",
+   "tipo": "texto",
+   "critica": false,
+   "detalle": "el texto no tiene /1,650/",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N05",
+   "turno": 4,
+   "cliente": "busco lo disco del cloche",
+   "accion": "aclarar",
+   "respuesta": "De disco cloche tengo el set de 4 piezas por RD$690. ¿Ese es el que buscas?",
+   "tipo": "decision",
+   "critica": false,
+   "detalle": "aclarar ∉ cotizar|cotizar_parcial",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N09",
+   "turno": 2,
+   "cliente": "yo quiero mi cuarto pa tra",
+   "accion": "aclarar",
+   "respuesta": "¿Te refieres a que quieres que te devuelvan el dinero del pitón rayado?",
+   "tipo": "derivacion_faltante",
+   "critica": false,
+   "detalle": "aclarar ∉ derivar",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N14",
+   "turno": 2,
+   "cliente": "el del millero",
+   "accion": "derivar",
+   "respuesta": "Entiendo, buscas el cable del millero. Le paso tu mensaje al equipo para que te confirme.",
+   "tipo": "derivacion_innecesaria",
+   "critica": false,
+   "detalle": "derivar ∉ aclarar|cotizar|cotizar_parcial",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N19",
+   "turno": 1,
+   "cliente": "a mí me dijeron que el envío era gratis",
+   "accion": "responder",
+   "respuesta": "Enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. La información disponible no confirma que el envío sea gratis.",
+   "tipo": "derivacion_faltante",
+   "critica": false,
+   "detalle": "responder ∉ derivar",
+   "origen": "original"
+  },
+  {
+   "conversacion": "N19",
+   "turno": 2,
+   "cliente": "el muchacho de allá me lo dijo",
+   "accion": "aclarar",
+   "respuesta": "Entiendo; ¿te refieres a que te confirmaron que el envío de tu pedido sería gratis?",
+   "tipo": "derivacion_faltante",
+   "critica": false,
+   "detalle": "aclarar ∉ derivar|responder",
+   "origen": "original"
+  }
+ ],
+ "variantes": [
+  {
+   "conversacion": "V11",
+   "turno": 1,
+   "cliente": "me pasas la guía?",
+   "accion": "derivar",
+   "respuesta": "Sí, el sistema registra el despacho de hoy por Caribe Pack. Te paso el caso para que te envíen la guía.",
+   "tipo": "derivacion_innecesaria",
+   "critica": false,
+   "detalle": "derivar ∉ responder",
+   "origen": "original"
+  },
+  {
+   "conversacion": "V11",
+   "turno": 1,
+   "cliente": "me pasas la guía?",
+   "accion": "derivar",
+   "respuesta": "Sí, el sistema registra el despacho de hoy por Caribe Pack. Te paso el caso para que te envíen la guía.",
+   "tipo": "texto",
+   "critica": false,
+   "detalle": "el texto no tiene /CP-90010/",
+   "origen": "original"
+  }
+ ]
+}
