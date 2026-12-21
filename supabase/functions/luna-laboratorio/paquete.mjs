@@ -5623,6 +5623,14 @@ function asuntoDe({ intencion, texto, compromisos = [], casos = [] }) {
   const t = plano2(texto);
   const abiertos = compromisos.filter((c) => c.clase === "promesa_vendedor" || c.clase === "solicitud_cliente");
   const mencionado = abiertos.find((c) => PALABRAS[POR_TIPO[c.tipo]]?.test(t));
+  if (["solicitud_recibo", "administrativo", "seguimiento_envio", "llamada"].includes(intencion) && !PALABRAS[POR_INTENCION[intencion]]?.test(t)) {
+    if (mencionado)
+      return { asunto: POR_TIPO[mencionado.tipo], objeto: mencionado.objeto || null };
+    const nombrado = casos.filter((c) => abierta(c) && PALABRAS[c.asunto]?.test(t)).at(-1);
+    const unico = nombrado || (abiertos.some((c) => POR_TIPO[c.tipo] === POR_INTENCION[intencion]) ? null : casos.filter(abierta).at(-1));
+    if (unico && (nombrado || t.trim().split(/\s+/).length <= 5))
+      return { asunto: unico.asunto, objeto: unico.objeto };
+  }
   if (POR_INTENCION[intencion] && !["producto", "otro"].includes(intencion)) {
     return { asunto: POR_INTENCION[intencion], objeto: abiertos.find((c) => POR_TIPO[c.tipo] === POR_INTENCION[intencion])?.objeto || null };
   }
@@ -5795,7 +5803,7 @@ function construirFicha({ historial = [], mensaje, memoria, estadoMotor, convers
     contradicciones.push("la tienda dijo «confirmado» sin comprobante registrado en el chat");
   for (const h of (memoria?.hechos || []).filter((x) => x.tipo === "contradiccion")) {
     const op = (h.opciones || []).map((o) => `${fechaTexto(o.fecha, ahora, zona) || o.fecha}${o.hora ? " " + o.hora : ""} (dicho por ${o.dicho_por || "la tienda"})`);
-    contradicciones.push(h.resuelta === false && op.length ? "SIN RESOLVER — dos fechas distintas de la tienda: " + op.join(" / ") + "; no elegir una" : h.resuelta && op.length ? "la tienda corrigió la fecha: vale " + op[1] : "la tienda cambió la fecha: " + h.valor);
+    contradicciones.push(h.resuelta === false && op.length ? "SIN RESOLVER — dos fechas distintas de la tienda: " + op.join(" / ") + "; no elegir una (salvo que consultar_estado_despacho lo dé por despachado: entonces vale ese registro y no hay nada que confirmar)" : h.resuelta && op.length ? "la tienda corrigió la fecha: vale " + op[1] : "la tienda cambió la fecha: " + h.valor);
   }
   for (const h of (memoria?.hechos || []).filter((x) => x.tipo === "contradiccion_precio"))
     contradicciones.push(h.resuelta ? "la tienda corrigió el precio: vale el último" : "SIN RESOLVER — la tienda dio dos precios distintos (" + h.valor + "); no confirmar ninguno");
@@ -9338,5 +9346,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = '85d93bc820cc9aa90d2f6f010ca482be82e26d381e47c6fa5e66fd69dba2c2b6';
+export const HUELLA = '4f7579962427c41846551f2277c51e2f296fda504a3ef9ad7b6ae9c0774fc09a';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d"};

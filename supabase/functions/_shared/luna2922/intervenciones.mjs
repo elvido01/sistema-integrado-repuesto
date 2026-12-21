@@ -33,6 +33,14 @@ export function asuntoDe({ intencion, texto, compromisos = [], casos = [] }) {
   const t = plano(texto);
   const abiertos = compromisos.filter((c) => c.clase === 'promesa_vendedor' || c.clase === 'solicitud_cliente');
   const mencionado = abiertos.find((c) => PALABRAS[POR_TIPO[c.tipo]]?.test(t));
+  // La etiqueta del modelo es orientativa: «¿y la factura?» puede venir como recibo, administrativo o envío. Manda lo que el
+  // cliente NOMBRA; si no nombra nada y ya hay un caso abierto, sigue siendo ese caso (si no, saldría un aviso repetido).
+  if (['solicitud_recibo', 'administrativo', 'seguimiento_envio', 'llamada'].includes(intencion) && !PALABRAS[POR_INTENCION[intencion]]?.test(t)) {
+    if (mencionado) return { asunto: POR_TIPO[mencionado.tipo], objeto: mencionado.objeto || null };
+    const nombrado = casos.filter((c) => abierta(c) && PALABRAS[c.asunto]?.test(t)).at(-1);
+    const unico = nombrado || (abiertos.some((c) => POR_TIPO[c.tipo] === POR_INTENCION[intencion]) ? null : casos.filter(abierta).at(-1));
+    if (unico && (nombrado || t.trim().split(/\s+/).length <= 5)) return { asunto: unico.asunto, objeto: unico.objeto };
+  }
   if (POR_INTENCION[intencion] && !['producto', 'otro'].includes(intencion)) {
     // «¿y la factura?» con intención genérica de seguimiento: manda el compromiso mencionado.
     return { asunto: POR_INTENCION[intencion], objeto: abiertos.find((c) => POR_TIPO[c.tipo] === POR_INTENCION[intencion])?.objeto || null };

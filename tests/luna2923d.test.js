@@ -69,6 +69,18 @@ describe('intervenciones: un aviso por asunto', () => {
     const d = turno(c.casos, 'el recibo no se ve bien', { ahora: T0 + 5 * H });
     expect(d.aviso.id).not.toBe(a.aviso.id); expect(d.casos).toHaveLength(1);
   });
+  it.each(['seguimiento_compromiso', 'solicitud_recibo', 'administrativo', 'seguimiento_envio', 'llamada', 'otro', 'saludo'])('«¿y la factura?» es el mismo caso aunque el modelo la etiquete %s', (intencion) => {
+    const compromisos = [{ tipo: 'enviar_factura', clase: 'promesa_vendedor', estado: 'pendiente' }];
+    const a = turno([], 'Buenas', { intencion: 'saludo', compromisos }); expect(a.aviso.asunto).toBe('factura');
+    for (const t of ['y la factura?', 'y entonces?']) expect(turno(a.casos, t, { intencion, compromisos, ahora: T0 + H }).aviso).toBeNull();
+    // y si la primera vez ya vino con esa etiqueta, la segunda tampoco repite
+    const b = turno([], 'y la factura?', { intencion, compromisos }); expect(turno(b.casos, 'me mandan la factura?', { intencion: 'seguimiento_compromiso', compromisos }).aviso).toBeNull();
+  });
+  it('pedir la guía con otra promesa abierta sí es otro asunto', () => {
+    const compromisos = [{ tipo: 'enviar_factura', clase: 'promesa_vendedor', estado: 'pendiente' }];
+    const a = turno([], 'y la factura?', { intencion: 'solicitud_recibo', compromisos });
+    expect(turno(a.casos, 'y me mandan la guía del envío', { intencion: 'solicitud_recibo', compromisos }).aviso).toBeTruthy();
+  });
   it('sin derivar no hay aviso', () => expect(turno([], 'hola', { accion: 'responder' }).aviso).toBeNull());
   it('«por favor» no es un acuse; «ok espero» sí', () => { expect(esAcuse('por favor')).toBe(false); expect(esAcuse('ok espero')).toBe(true); });
 });

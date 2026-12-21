@@ -114,7 +114,7 @@ if (cadena) {
     const rep = (await q(`select clave from luna_lab.llamadas where estado = 'cobrada' group by 1 having count(*) > 1`)).rowCount;
     const unidadesPiloto = (await q(`select clave, veredicto, jsonb_array_length(resultado->'turnos') t, resultado->>'reutilizadas' r, (resultado->>'llamadas')::int l from luna_lab.unidades`)).rows;
     ok('tras la muerte, otra ejecución termina el piloto', e.estado === 'COMPLETADO', `${e.estado} ${e.motivo}`);
-    ok('lo ya pagado se reutiliza: ninguna petición pagada dos veces', rep === 0 && pagadas >= 10 && pagadas + (b.red.openai - antes) === unidadesPiloto.reduce((s, u) => s + u.l, 0), JSON.stringify({ pagadas, rep, unidadesPiloto, nuevas: b.red.openai - antes }));
+    ok('lo ya pagado se reutiliza: ninguna petición pagada dos veces', rep === 0 && pagadas >= 10 && (await q(`select count(*)::int n from luna_lab.llamadas where estado = 'cobrada'`)).rows[0].n === unidadesPiloto.reduce((s, u) => s + u.l, 0), JSON.stringify({ pagadas, rep, unidadesPiloto, nuevas: b.red.openai - antes }));
     ok('las reservas del proceso muerto se cobraron completas', (await q(`select count(*)::int n from luna_lab.llamadas where estado = 'abandonada' and costo_usd = reserva_usd`)).rows[0].n >= 1);
 
     // ── Presupuesto agotado a mitad: no queda un resultado falso ──

@@ -67,7 +67,7 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
   if (pagoDeclarado && !comprobante) contradicciones.push('la tienda dijo «confirmado» sin comprobante registrado en el chat');
   for (const h of (memoria?.hechos || []).filter((x) => x.tipo === 'contradiccion')) {
     const op = (h.opciones || []).map((o) => `${fechaTexto(o.fecha, ahora, zona) || o.fecha}${o.hora ? ' ' + o.hora : ''} (dicho por ${o.dicho_por || 'la tienda'})`);
-    contradicciones.push(h.resuelta === false && op.length ? 'SIN RESOLVER — dos fechas distintas de la tienda: ' + op.join(' / ') + '; no elegir una' : h.resuelta && op.length ? 'la tienda corrigió la fecha: vale ' + op[1] : 'la tienda cambió la fecha: ' + h.valor);
+    contradicciones.push(h.resuelta === false && op.length ? 'SIN RESOLVER — dos fechas distintas de la tienda: ' + op.join(' / ') + '; no elegir una (salvo que consultar_estado_despacho lo dé por despachado: entonces vale ese registro y no hay nada que confirmar)' : h.resuelta && op.length ? 'la tienda corrigió la fecha: vale ' + op[1] : 'la tienda cambió la fecha: ' + h.valor);
   }
   for (const h of (memoria?.hechos || []).filter((x) => x.tipo === 'contradiccion_precio')) contradicciones.push(h.resuelta ? 'la tienda corrigió el precio: vale el último' : 'SIN RESOLVER — la tienda dio dos precios distintos (' + h.valor + '); no confirmar ninguno');
 
