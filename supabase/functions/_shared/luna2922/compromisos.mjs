@@ -32,6 +32,8 @@ export const TIPOS = {
   llegada_mercancia: 'Llegada de mercancía (estimación)', retiro: 'El cliente pasa a retirar', intencion_compra: 'Intención de compra del cliente',
 };
 
+/** «Mejor el martes», «perdón, me equivoqué», «corrijo»: la tienda CORRIGE su propio mensaje (no es una contradicción abierta). */
+export const CORRIGE = /\b(?:mejor|corrijo|correccion|perdon|disculp\w*|me equivoque|nos equivocamos|al final|en vez de|en lugar de|cambio de planes|se (?:movio|cambio|paso) para|ahora (?:sale|es|va))\b/;
 const VENDE = new Set(['vendedor', 'persona', 'luna', 'agente', 'nosotros']);
 const recorte = (t, n = 160) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -79,7 +81,8 @@ export function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
   const adicional = /\b(?:ademas|tambien|otro pedido|el otro|segundo pedido)\b/.test(t);
   const nuevo = (tipo, clase, extra = {}) => compromisos.push({ tipo, clase, objeto, adicional, responsable_tipo: quien === 'cliente' && ['retiro', 'intencion_compra'].includes(tipo) ? 'cliente' : quien === 'cliente' ? 'tienda' : quien,
     descripcion: TIPOS[tipo], ...tiempoDe(tiempo), fuente_mensaje_id: mensaje.id || null, fecha_compromiso: mensaje.cuando,
-    evidencia: { mensaje_id: mensaje.id || null, quien, fragmento: recorte(mensaje.texto), expresion_tiempo: tiempo.expresion },
+    evidencia: { mensaje_id: mensaje.id || null, quien, autor: mensaje.autor || null, fragmento: recorte(mensaje.texto), expresion_tiempo: tiempo.expresion },
+    dicho_por: mensaje.autor || quien, correccion_explicita: CORRIGE.test(t),
     confianza: tiempo.certeza === 'exacta' || tiempo.certeza === 'aproximada' ? 0.9 : tiempo.certeza === 'ambigua' ? 0.7 : 0.75, ...extra });
 
   if (quien !== 'cliente') {
@@ -203,8 +206,13 @@ export class MemoriaComercial {
       else if (anterior) {
         this._cambio(anterior, 'sustituido', 'reemplazado por ' + c.id, 'detector', mensaje.cuando); c.sustituye_a = anterior.id;
         // Dos fechas distintas dichas por la tienda: queda anotada la contradicción (la confirma una persona).
-        if (anterior.fecha_prevista && c.fecha_prevista && (anterior.fecha_prevista !== c.fecha_prevista || anterior.hora_prevista !== c.hora_prevista)) {
-          this.hechos.push({ tipo: 'contradiccion', valor: `${TIPOS[c.tipo]}: primero ${anterior.fecha_prevista}${anterior.hora_prevista ? ' ' + anterior.hora_prevista : ''}, luego ${c.fecha_prevista}${c.hora_prevista ? ' ' + c.hora_prevista : ''}`, mensaje_id: clave, en: mensaje.cuando, quien: k.evidencia.quien });
+        // Misma fecha y antes sin hora («mañana a primera hora» → «mañana a las 8:30») = precisión, no contradicción.
+        if (anterior.fecha_prevista && c.fecha_prevista && (anterior.fecha_prevista !== c.fecha_prevista || (anterior.hora_prevista && c.hora_prevista && anterior.hora_prevista !== c.hora_prevista))) {
+          // Corrección explícita («mejor el martes») = la nueva fecha vale. Si no, son dos versiones sin resolver: no se elige una.
+          this.hechos.push({ tipo: 'contradiccion', valor: `${TIPOS[c.tipo]}: primero ${anterior.fecha_prevista}${anterior.hora_prevista ? ' ' + anterior.hora_prevista : ''}, luego ${c.fecha_prevista}${c.hora_prevista ? ' ' + c.hora_prevista : ''}`, mensaje_id: clave, en: mensaje.cuando, quien: k.evidencia.quien,
+            resuelta: !!k.correccion_explicita, compromiso_tipo: c.tipo, opciones: [{ fecha: anterior.fecha_prevista, hora: anterior.hora_prevista, dicho_por: anterior.dicho_por || anterior.evidencia?.quien, en: anterior.fecha_compromiso },
+              { fecha: c.fecha_prevista, hora: c.hora_prevista, dicho_por: c.dicho_por || k.evidencia.quien, en: c.fecha_compromiso }] });
+          if (!k.correccion_explicita) { c.en_disputa_con = anterior.id; c.requiere_revision = true; }
         }
       }
       creados.push(c);
@@ -216,7 +224,13 @@ export class MemoriaComercial {
       const objetivo = (preferido && candidatos.some((c) => c.tipo === preferido) ? candidatos.filter((c) => c.tipo === preferido) : candidatos).slice(-1);
       for (const c of objetivo) { this._cambio(c, x.a, x.motivo, 'detector', mensaje.cuando); if (x.verificacion) c.verificacion_cumplimiento = x.verificacion; }
     }
-    for (const h of d.hechos) if (!this.hechos.some((y) => y.tipo === h.tipo && y.mensaje_id === h.mensaje_id)) this.hechos.push(h);
+    for (const h of d.hechos) {
+      if (this.hechos.some((y) => y.tipo === h.tipo && y.mensaje_id === h.mensaje_id)) continue;
+      // Dos precios distintos dichos por la tienda en la misma conversación (7 días): se anota, no se elige uno.
+      const previo = h.tipo === 'precio_informado' ? this.hechos.filter((y) => y.tipo === 'precio_informado' && y.quien !== 'cliente' && h.en - y.en < 7 * 86400000).at(-1) : null;
+      if (previo && previo.valor !== h.valor && h.quien !== 'cliente') this.hechos.push({ tipo: 'contradiccion_precio', valor: `primero ${previo.valor}, luego ${h.valor}`, resuelta: CORRIGE.test(plano(mensaje.texto)), opciones: [previo.valor, h.valor], mensaje_id: h.mensaje_id, en: h.en, quien: h.quien });
+      this.hechos.push(h);
+    }
     // La tienda dio el precio en el chat: la cotización que pidió el cliente quedó atendida.
     if (d.hechos.some((h) => h.tipo === 'precio_informado')) for (const c of this.compromisos.filter((x) => x.tipo === 'enviar_cotizacion' && x.clase === 'solicitud_cliente' && ABIERTOS.has(x.estado))) { this._cambio(c, 'cumplido', 'la tienda dio el precio en el chat', 'detector', mensaje.cuando); c.verificacion_cumplimiento = 'precio dado en el chat'; }
     return { compromisos: creados, hechos: d.hechos, cierres: d.cierres };

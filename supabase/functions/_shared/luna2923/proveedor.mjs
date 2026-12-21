@@ -31,6 +31,7 @@ export function proveedorGPT6LunaReal({ autorizacion = false, transporte, empres
     const txt = r.json?.choices?.[0]?.message?.content || '';
     try { return JSON.parse(txt); } catch { throw new Error('respuesta del modelo no es JSON válido'); }
   };
+  p.nuevoTurno = () => { p.ultimo = []; };
   p.interpretar = async (ficha) => {
     p.ultimo = [];
     const d = await llamar('interpretar', construirMensajes2923({ fase: 'interpretar', empresa, ficha }), ESQUEMA_INTERPRETACION_2923);

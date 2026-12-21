@@ -46,15 +46,19 @@ export function respuestaSimulada(peticion) {
 }
 
 /** openai: { interceptar(peticion, n) → Response | 'corte' | undefined } para inyectar fallos. */
-export async function bancoLab({ simularPaquete, lote, openai = {} } = {}) {
+/** soloC: instala el laboratorio como quedó en 2.9.2.3-C (para probar esa versión y la migración D). */
+export async function bancoLab({ simularPaquete, lote, openai = {}, soloC = false } = {}) {
   const banco = await iniciarBanco({ sinInstalar: true, sin283: true });
   const { q, pool } = banco;
   await q('alter table net.llamadas add column body jsonb');
   await q('drop function net.http_post(text,jsonb,jsonb,integer)');
   await q(COMERCIO);
   await q(readFileSync('sql/luna_lab_2923c.sql', 'utf8'));
+  await q(readFileSync('sql/luna_lab_2923c_arreglo_inventario.sql', 'utf8'));
+  if (!soloC) await q(readFileSync('sql/luna_lab_2923d.sql', 'utf8'));
   const paquete = simularPaquete || await import('../../supabase/functions/luna-laboratorio/paquete.mjs');
-  const firmas = new Map((await q(`select p.proname, p.provolatile v, p.proargnames[1:p.pronargs] n, array(select format_type(t, null) from unnest(p.proargtypes) t) t from pg_proc p where proname like 'luna\\_lab\\_%' and pronamespace = 'public'::regnamespace`)).rows.map((f) => [f.proname, f]));
+  const leerFirmas = async () => new Map((await q(`select p.proname, p.provolatile v, p.proargnames[1:p.pronargs] n, array(select format_type(t, null) from unnest(p.proargtypes) t) t from pg_proc p where proname like 'luna\\_lab\\_%' and pronamespace = 'public'::regnamespace`)).rows.map((f) => [f.proname, f]));
+  let firmas = await leerFirmas();
   const red = { openai: 0, otras: [], peticiones: [], rpc: 0, sinConsumo: 0 };
 
   /** Como PostgREST: rol por la llave, claims de la sesión y transacción READ ONLY si la función es STABLE. */
@@ -101,7 +105,7 @@ export async function bancoLab({ simularPaquete, lote, openai = {} } = {}) {
   let entregado = 0;
   const pedir = (body, headers = {}) => atender(new Request('http://local/luna-laboratorio', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers }));
   return {
-    ...banco, rpc, red, paquete, pedir, tareas, usar: (o) => { atender = crear(o); },
+    ...banco, rpc, refrescar: async () => { firmas = await leerFirmas(); }, red, paquete, pedir, tareas, usar: (o) => { atender = crear(o); },
     panel: async (accion, p = {}, uid = ADMIN_A, extra = {}) => rpc('luna_lab_panel', { p_accion: accion, p }, { rol: 'authenticated', uid, ...extra }),
     /** Entrega las llamadas pendientes de pg_net hasta que no quede ninguna (o hasta el máximo). */
     async mover({ max = 500, hasta } = {}) {

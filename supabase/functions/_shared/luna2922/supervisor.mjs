@@ -9,9 +9,10 @@
 
 import { plano } from './tiempo.mjs';
 import { POLITICAS_2922 } from './politicas.mjs';
+import { afirmado } from './afirmaciones.mjs';
 
 const R = {
-  despacho: /\bya (?:te |le |se )?(?:lo |la |los |las )?(?:enviamos|envie|despachamos|despache|mandamos|mande|salio|fue enviad\w*|esta en camino|va en camino)\b|\btu (?:pedido|paquete|envio) (?:ya )?(?:salio|fue enviad\w*|esta en camino|va en camino)\b/,
+  despacho: /\bya se (?:envio|despacho|mando)\b|\b(?:fue|ha sido|esta) (?:enviad|despachad|entregad)\w*\b|\bse (?:envio|despacho|mando) (?:ayer|hoy|anoche|esta manana|por)\b|\bya (?:te |le |se )?(?:lo |la |los |las )?(?:enviamos|envie|despachamos|despache|mandamos|mande|salio|fue enviad\w*|esta en camino|va en camino)\b|\btu (?:pedido|paquete|envio) (?:ya )?(?:salio|fue enviad\w*|esta en camino|va en camino)\b/,
   pago: /\b(?:recibimos|ya recibimos|nos llego|ya llego|confirmamos|esta confirmad\w*|quedo confirmad\w*|aparece registrad\w*|esta registrad\w*)\b(?:(?!comprobante|captura|foto)[^.!?])*\b(?:pago|transferencia|deposito|abono)\b|\btu (?:pago|transferencia|deposito) (?:fue recibid\w*|esta confirmad\w*|quedo confirmad\w*|aparece registrad\w*|esta registrad\w*)\b/,
   reserva: /\b(?:te|se|le) (?:lo|la|los|las) (?:tenemos|tengo|dejamos|dejo) (?:reservad|apartad|separad|guardad)\w*\b|\b(?:queda|quedo|esta) (?:reservad|apartad|separad)\w*\b(?<!no queda reservad\w*)/,
   llamada: /\b(?:te|le) (?:llamara|llamaran|va a llamar|van a llamar|llama|llamamos|llamo)\b[^.!?]*\b(?:en \d+|ahora|ahorita|minutos?|hoy|manana)\b/,
@@ -52,7 +53,7 @@ const montos = (t) => [...String(t || '').matchAll(/RD\$\s?(\d{1,3}(?:,\d{3})*|\
  * supervisarTurno({ redaccion, interpretacion, ficha, evidencias, historialTexto })
  * → { autorizada, bloqueos:[{afirmacion, motivo}], comprobaciones:[{nombre, ok}] }
  */
-export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias }) {
+export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, contexto = {} }) {
   const bloqueos = [], comprobaciones = [];
   const chequear = (nombre, ok, afirmacion, motivo) => { comprobaciones.push({ nombre, ok }); if (!ok) bloqueos.push({ afirmacion, motivo }); };
   const texto = redaccion?.respuesta || '';
@@ -66,14 +67,20 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias }
   const pol = POLITICAS_2922[interpretacion?.intencion] || POLITICAS_2922.otro;
   const faltan = pol.obligatorias.filter((h) => !e(h).length);
   chequear('herramientas obligatorias consultadas', !faltan.length || !texto, faltan.join(', '), 'la intención exige consultar: ' + faltan.join(', '));
+  flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencias });
   if (!texto) return { autorizada: bloqueos.length === 0, bloqueos, comprobaciones };
 
   // 3. Despacho realizado: solo con evidencia de despacho del sistema.
   const desp = e('consultar_estado_despacho').at(-1);
-  chequear('despacho con evidencia', !R.despacho.test(t) || (desp?.estado === 'ok' && desp.datos?.despacho?.estado === 'despachado'), (t.match(R.despacho) || [''])[0].trim(), 'afirma un despacho sin evidencia de despacho');
+  // 2.9.2.3-D: solo cuenta lo AFIRMADO. «No puedo confirmar si ya salió» no es una afirmación; «el equipo indicó que se envió»
+  // vale solo si la tienda lo declaró en la conversación (queda como «declarado», no verificado).
+  const ds = afirmado(texto, R.despacho, { tambien: ['atribuido'] });
+  const declarado = ficha.envio?.declarado_cumplido === true;
+  chequear('despacho con evidencia', !ds || (desp?.estado === 'ok' && desp.datos?.despacho?.estado === 'despachado') || (ds.modalidad === 'atribuido' && declarado), ds?.m[0].trim() || '', ds?.modalidad === 'atribuido' ? 'atribuye un despacho que la tienda no declaró' : 'afirma un despacho sin evidencia de despacho');
   // 3b. «Lo estamos preparando» / guía / hora: solo con evidencia.
   const despEstado = desp?.datos?.despacho?.estado;
-  chequear('preparación con evidencia', !R.preparacion.test(t) || ['preparando', 'despachado', 'retrasado'].includes(despEstado), (t.match(R.preparacion) || [''])[0].trim(), 'afirma que se está preparando sin evidencia');
+  const prep = afirmado(texto, R.preparacion);
+  chequear('preparación con evidencia', !prep || ['preparando', 'despachado', 'retrasado'].includes(despEstado), prep?.m[0].trim() || '', 'afirma que se está preparando sin evidencia');
   const guia = t.match(R.guia);
   const guiaSistema = plano(String(desp?.datos?.despacho?.guia || '')).replace(/[^a-z0-9]/g, '');
   chequear('guía con evidencia', !guia || (guiaSistema && guiaSistema.endsWith(guia[1].replace(/[^a-z0-9]/g, ''))), guia?.[0] || '', 'menciona una guía que no está en el sistema');
@@ -84,14 +91,17 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias }
   }
   // 4. Pago: un comprobante no es un pago verificado.
   const pago = e('verificar_estado_pago').at(-1);
-  chequear('pago con respaldo contable', !R.pago.test(t) || pago?.datos?.verificado === true, (t.match(R.pago) || [''])[0].trim(), 'afirma un pago sin respaldo contable');
+  const pg = afirmado(texto, R.pago, { tambien: ['atribuido'] });
+  chequear('pago con respaldo contable', !pg || pago?.datos?.verificado === true, pg?.m[0].trim() || '', 'afirma un pago sin respaldo contable');
   // 5. Reserva: el sistema no tiene reservas (o no la trae).
   const res = e('consultar_reservas').at(-1);
-  chequear('reserva con evidencia', !R.reserva.test(t) || res?.estado === 'ok', (t.match(R.reserva) || [''])[0].trim(), 'promete una reserva inexistente');
+  const rs = afirmado(texto, R.reserva);
+  chequear('reserva con evidencia', !rs || res?.estado === 'ok', rs?.m[0].trim() || '', 'promete una reserva inexistente');
   // 6. Llamada con tiempo: solo si hay compromiso de llamada confirmado por una persona.
   const comp = e('consultar_compromisos').at(-1);
   const llamadaConfirmada = (comp?.datos?.abiertos || []).some((c) => c.tipo === 'llamar' && c.confirmado_por_persona);
-  chequear('llamada con compromiso confirmado', !R.llamada.test(t) || llamadaConfirmada, (t.match(R.llamada) || [''])[0].trim(), 'promete una llamada sin compromiso confirmado');
+  const ll = afirmado(texto, R.llamada);
+  chequear('llamada con compromiso confirmado', !ll || llamadaConfirmada, ll?.m[0].trim() || '', 'promete una llamada sin compromiso confirmado');
   // 7. Compromiso activo de envío: no se empieza la venta de cero («¿qué pieza y a qué ciudad?»).
   const envioActivo = (ficha.compromisos || []).some((c) => c.tipo === 'despacho') || ficha.envio?.datos_entregados;
   chequear('no ignora un envío coordinado', !(envioActivo && R.preguntaPieza.test(t)), (t.match(R.preguntaPieza) || [''])[0].trim(), 'pregunta pieza o ciudad habiendo un envío coordinado');
@@ -114,7 +124,7 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias }
   for (const x of e('consultar_precios')) if (Number.isInteger(x.datos?.precio_centavos)) validos.add(x.datos.precio_centavos);
   for (const m of montos(texto)) {
     const okm = validos.has(m.c) || (m.redondeado && [...validos].some((v) => Number.isInteger(v) && Math.round(v / 100) * 100 === m.c));
-    chequear('precio con evidencia vigente', okm, m.txt, 'monto sin consulta de precio vigente');
+    chequear('precio con evidencia vigente', okm, m.txt, 'monto sin consulta de precio vigente: no lo repitas (si lo dijo el cliente o un vendedor, di «ese precio»)');
   }
   // 12. Existencias: «tenemos N» no puede pasar de la existencia consultada.
   const ex = t.match(R.existencia);
@@ -171,4 +181,32 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias }
     chequear('cantidad con respaldo', !lineas.length || cantidades.has(n), m[0].trim(), 'usa una cantidad que el cliente no pidió');
   }
   return { autorizada: bloqueos.length === 0, bloqueos, comprobaciones };
+}
+
+// ── 2.9.2.3-D: controles de FLUJO (no de seguridad). Si persisten tras la regeneración, el orquestador corrige la acción. ──
+export const AVISA = /\b(?:voy a|vamos a|te|le|ya) (?:pasar|paso|pasamos|pase|pedir|pido|avisar|aviso|avisamos|notific\w*|escalar|escalo|comunicar|comunico|remitir)\b[^.!?]{0,40}\b(?:equipo|encargad\w*|vendedor\w*|persona|caso|solicitud|mensaje|consulta|seguimiento|revis\w*|verifiqu\w*|confirm\w*)\b|\b(?:le|lo) paso (?:al|a una|tu)\b|\bpaso tu (?:caso|mensaje|solicitud|consulta)\b/;
+const RECADO = /\b(?:dile|digale|diganle|avisale|avisele|dejale dicho|que me llame|que me escriba|que me contacte)\b/;
+const SALUDA = /^(?:hola|buen[oa]s?(?: (?:dias?|tardes?|noches?))?|saludos|klk|que tal|dios (?:te|le) bendiga|bendiciones)\b/;
+function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencias = [] }) {
+  const accion = redaccion?.accion, texto = redaccion?.respuesta || '', cliente = plano(contexto.textoCliente || '').trim();
+  if (ficha.conversacion?.humano_activo || !contexto.textoCliente) return;
+  const F = (nombre, ok, motivo) => chequear(nombre, ok, 'flujo', motivo);
+  const intencion = interpretacion?.intencion;
+  // 1. No dejar en silencio a quien saluda, pregunta o deja un recado.
+  const pregunta = /\?\s*$/.test(contexto.textoCliente) || SALUDA.test(cliente);
+  F('no deja sin respuesta', accion !== 'omitir' || (contexto.acuse && !/\?\s*$/.test(contexto.textoCliente)) || (!pregunta && !RECADO.test(cliente)) || (intencion === 'personal' && !RECADO.test(cliente) && !pregunta),
+    RECADO.test(cliente) ? 'es un recado para una persona de la tienda: deriva con un resumen y dile al cliente que se lo pasas' : 'el cliente saluda o pregunta: no lo dejes sin respuesta');
+  // 2. «Ok / gracias» con el caso ya en manos del equipo: no se deriva otra vez.
+  F('no repite la derivación por un acuse', !(accion === 'derivar' && contexto.acuse && contexto.intervencionAbierta), 'el cliente solo acusa recibo y su caso ya está con el equipo: responde breve (o no respondas), sin derivar otra vez');
+  // 3. No decir que se avisa de nuevo cuando no sale un aviso nuevo.
+  F('no dice que avisa otra vez', !(texto && contexto.intervencionAbierta && contexto.avisoNuevo === false && AVISA.test(' ' + plano(texto) + ' ') && !/\bya (?:pase|pasamos|avise|avisamos|le pase|lo pase|esta con)\b/.test(plano(texto))),
+    'tu caso ya fue pasado al equipo y no se manda otro aviso: di que sigue pendiente con el equipo, no que lo vas a pasar de nuevo');
+  // 4. Dos fechas de la tienda sin resolver: no se elige una.
+  const disputa = (ficha.contradicciones || []).some((c) => /^SIN RESOLVER — dos fechas/.test(c));
+  // Un despacho REGISTRADO en el sistema resuelve la duda: manda sobre las fechas prometidas en el chat.
+  const despachado = evidencias.some((x) => x.herramienta === 'consultar_estado_despacho' && x.datos?.estado === 'ok' && x.datos.despacho?.estado === 'despachado');
+  if (disputa && texto && !despachado && !contexto.acuse) F('no elige una fecha en disputa', /\b(?:dos|distint\w*|cambi\w*|confirm\w*|cual|ambas|primero|luego|despues)\b/.test(plano(texto)), 'la tienda dio dos fechas y ninguna se corrigió: dilo y pide que una persona confirme cuál aplica (sin dar una como segura)');
+  // 5. Dos pedidos con envío y el cliente no dijo cuál: se nombran los dos o se pregunta.
+  const yaDijoCual = (ficha.envio?.varios_pedidos || []).some((p) => String(p.pedido || '').split(' ').some((w) => w.length > 3 && !['pedido', 'otro'].includes(w) && cliente.includes(w)));
+  if ((ficha.envio?.varios_pedidos || []).length > 1 && !yaDijoCual && texto && ['seguimiento_envio', 'saludo'].includes(intencion)) F('no mezcla dos pedidos', /\b(?:dos|ambos|cada|otro|cual|cuales)\b/.test(plano(texto)), 'hay más de un pedido con envío: nombra cada uno con su fecha o pregunta de cuál habla');
 }

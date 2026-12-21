@@ -52,7 +52,7 @@ if (cadena) {
   const b = await bancoLab({ openai: { interceptar: (p, n) => modo.f?.(p, n) } });
   const { q, panel } = b;
   const U = b.paquete.UNIDADES;
-  const limpiar = async () => { modo.f = null; await q('delete from luna_lab.examenes'); await q('delete from luna_lab.llamadas'); await q('update luna_lab.presupuestos set gastado_usd = 0, gastado_oficial_usd = 0, llamadas = 0'); b.usar({}); await b.q('select setval(\'net.llamadas_id_seq\', (select greatest(max(id),1) from net.llamadas))'); };
+  const limpiar = async () => { modo.f = null; await q('delete from luna_lab.examenes'); await q('delete from luna_lab.llamadas'); await q('delete from cron.job'); await q('update luna_lab.presupuestos set gastado_usd = 0, gastado_oficial_usd = 0, llamadas = 0'); b.usar({}); await b.q('select setval(\'net.llamadas_id_seq\', (select greatest(max(id),1) from net.llamadas))'); };
   const correr = async (tipo, claves, o) => { const r = await panel('nuevo', { cadena: [{ tipo, claves }] }); if (r.status !== 200) throw new Error(JSON.stringify(r)); await b.mover(o); return (await b.examenes()).at(-1); };
   const pres = async () => (await q('select * from luna_lab.presupuestos')).rows[0];
   try {
@@ -112,9 +112,9 @@ if (cadena) {
     await b.mover();
     e = (await b.examenes()).at(-1);
     const rep = (await q(`select clave from luna_lab.llamadas where estado = 'cobrada' group by 1 having count(*) > 1`)).rowCount;
-    const unidadesPiloto = (await q(`select clave, veredicto, jsonb_array_length(resultado->'turnos') t, resultado->>'reutilizadas' r from luna_lab.unidades`)).rows;
+    const unidadesPiloto = (await q(`select clave, veredicto, jsonb_array_length(resultado->'turnos') t, resultado->>'reutilizadas' r, (resultado->>'llamadas')::int l from luna_lab.unidades`)).rows;
     ok('tras la muerte, otra ejecución termina el piloto', e.estado === 'COMPLETADO', `${e.estado} ${e.motivo}`);
-    ok('lo ya pagado se reutiliza: ninguna petición pagada dos veces', rep === 0 && pagadas >= 10 && unidadesPiloto.reduce((s, u) => s + Number(u.r || 0), 0) >= pagadas, JSON.stringify({ pagadas, rep, unidadesPiloto, nuevas: b.red.openai - antes }));
+    ok('lo ya pagado se reutiliza: ninguna petición pagada dos veces', rep === 0 && pagadas >= 10 && pagadas + (b.red.openai - antes) === unidadesPiloto.reduce((s, u) => s + u.l, 0), JSON.stringify({ pagadas, rep, unidadesPiloto, nuevas: b.red.openai - antes }));
     ok('las reservas del proceso muerto se cobraron completas', (await q(`select count(*)::int n from luna_lab.llamadas where estado = 'abandonada' and costo_usd = reserva_usd`)).rows[0].n >= 1);
 
     // ── Presupuesto agotado a mitad: no queda un resultado falso ──
@@ -172,7 +172,7 @@ if (cadena) {
     modo.f = null; await q('update luna_lab.presupuestos set gastado_usd = 2');
     const ag = await conv({ conversacion: 'LAB-MORLA-9004', texto: 'precio del pistón platina 100' });
     ok('privada sin presupuesto: lo dice, no responde inventado', ag.s === 502 && /presupuesto/i.test(ag.c.error), JSON.stringify(ag.c));
-    ok('la privada no altera a los exámenes ni arranca el despachador', !(await q('select 1 from cron.job')).rowCount);
+    ok('la privada no altera a los exámenes ni arranca el despachador', !(await q('select 1 from cron.job')).rowCount, JSON.stringify([(await q('select jobname from cron.job')).rows, (await q('select codigo, tipo, estado, motivo from luna_lab.examenes order by codigo')).rows]));
   } finally { b.cerrar().catch(() => {}).finally(() => {}); await new Promise((r) => setTimeout(r, 1500)); }
 }
 const R = { ...T.fin(), ...extra };

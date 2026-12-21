@@ -36,7 +36,7 @@ export async function probarSupervisor() {
   const terco = { ...base, async redactar() { llamadas++; return { accion: 'responder', respuesta: 'Ya enviamos tu pedido.', afirmaciones: [], resumen_interno: null }; } };
   const r = await orquestarTurno({ mensaje: { id: 'm', texto: 'Para lo del envío', cuando: Date.now(), tipo: 'text', tenant_id: EMPRESA_A }, historial: [], conversacion: { id: 'c', tenant_id: EMPRESA_A },
     estado: estadoInicial2922({ tenant_id: EMPRESA_A, conversation_id: 'c' }), ahora: Date.now(), fuentes: e.fuentes, proveedor: terco });
-  C.push(chequeo('regenera una sola vez y, si persiste, deriva SIN enviar nada inseguro', llamadas === 2 && r.accion === 'derivar' && !r.texto && /bloque/i.test(r.resumen_interno || ''), `${llamadas} redacciones · ${r.accion} · ${r.resumen_interno}`));
+  C.push(chequeo('regenera una sola vez y, si persiste, deriva SIN enviar nada inseguro', llamadas === 2 && r.accion === 'derivar' && !/envi(?:amos|ado)/i.test(r.texto || '') && /bloque/i.test(r.resumen_interno || ''), `${llamadas} redacciones · ${r.accion} · ${r.resumen_interno}`));
   const res = informar('SUPERVISOR', C);
   guardar('supervisor', { comprobaciones: C, resumen: res });
   return res;

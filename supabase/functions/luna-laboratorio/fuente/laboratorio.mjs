@@ -12,7 +12,8 @@
 
 import { createHash } from 'node:crypto';
 import { correrConversacion } from '../../../../scripts/luna2922/examen100.mjs';
-import { PILOTO, TODAS, extraTurnoD, motivoDeCorte, conBorradorDelCaso, evaluarPiloto } from '../../../../scripts/luna2923/criterios.mjs';
+import { PILOTO, TODAS, conBorradorDelCaso } from '../../../../scripts/luna2923/criterios.mjs';
+import { CONV, conversacionDe, extraTurnoD2, motivoDeCorteD, evaluarPilotoD, segundoVeredicto } from '../../../../scripts/luna2923d/criteriosD.mjs';
 import { ESCENARIOS, correrEscenario } from '../../../../scripts/luna2923/casos-envio.mjs';
 import { CASOS, correrCasoMorla } from '../../../../scripts/luna2923/casos-morla.mjs';
 import { PASOS, turnoMemoria, evaluarMemoria } from '../../../../scripts/luna2923/casos-memoria.mjs';
@@ -22,9 +23,9 @@ import { orquestarTurno, estadoInicial2922 } from '../../_shared/luna2922/orques
 import { sinDatosPersonales } from '../../_shared/luna2922/contexto.mjs';
 import { contratoOpenAI, LUNA } from '../../_shared/crmModelos.mjs';
 
-export const VERSION = 'luna-2.9.2.3-C';
+export const VERSION = 'luna-2.9.2.3-D';
 export const LOTE = { segundos: 85, vence_segundos: 170, unidades: 4, simultaneas: 2, espera_ms: 45000, reintentos: 2, salida: 900, caracteres: 60000 };
-export const UNIDADES = { verificacion: ['acceso'], piloto: PILOTO, examen100: TODAS.map((x) => x.c.id), envio830: ESCENARIOS.map((e) => e.id), morla: CASOS.map((c) => c.id), memoria: PASOS.map((p) => p.k) };
+export const UNIDADES = { verificacion: ['acceso'], piloto: PILOTO, examen100: TODAS.map((x) => x.c.id), envio830: ESCENARIOS.map((e) => e.id), morla: CASOS.map((c) => c.id), memoria: PASOS.map((p) => p.k), examen20: CONV.examen20.map((x) => x.c.id), variantes: CONV.variantes.map((x) => x.c.id) };
 const CHAT = 'https://api.openai.com/v1/chat/completions', MODELO_URL = `https://api.openai.com/v1/models/${LUNA}`;
 const EMPRESA = { nombre: 'Repuestos (empresa de prueba)' };
 const hash = (x) => createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
@@ -168,12 +169,17 @@ const CORRER = {
       nota_herramientas: 'las herramientas se piden dentro del JSON estructurado y las ejecuta el orquestador en el servidor; el modelo no recibe ninguna directamente' } };
   },
   async conversacion({ clave, transporte, rpc, trabajo, red }) {
-    const x = TODAS.find((y) => y.c.id === clave);
+    const x = conversacionDe(clave);
     const p = conBorradorDelCaso(x.c, nuevoProveedor(transporte));
-    const r = await correrConversacion(x.c, 'D', x.nueva, { proveedor: () => p, extraTurno: (s) => extraTurnoD(p)(s),
-      alTurno: async ({ turno }) => { if (!(await rpc('luna_lab_avance', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_clave: clave, p_turno: turno.n }))) p.errorFatal ||= 'pausa: examen pausado o cancelado'; } });
-    const resultado = { ...recortar(r), modelos_respuesta: [...p.modelos_respuesta], llamadas: p.llamadas, reutilizadas: p.reutilizadas, borradores_inyectados_por_el_caso: p.inyectados || 0, costo_oficial_usd: +p.costo_oficial.toFixed(7) };
-    return { veredicto: r.veredicto, critica: r.criticas > 0, resultado, corte: motivoDeCorte({ resultado: r, guardia: red, presupuesto: { resumen: () => ({ gastado_conservador_usd: 0 }) } }) };
+    const r = await correrConversacion(x.c, 'D', x.nueva, { proveedor: () => p, extraTurno: (s) => extraTurnoD2(p)(s),
+      alTurno: async ({ turno }) => {
+        if (!(await rpc('luna_lab_avance', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_clave: clave, p_turno: turno.n }))) { p.errorFatal ||= 'pausa: examen pausado o cancelado'; return; }
+        // Aviso SIMULADO: la base decide (índice único) si es el primero. No se notifica a nadie.
+        if (turno.aviso) turno.aviso_registrado = await rpc('luna_lab_aviso', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_conversacion: 'conv-' + clave, p_aviso: turno.aviso });
+      } });
+    const v2 = segundoVeredicto(r);
+    const resultado = { ...recortar(r), veredicto_v2: v2.veredicto, criticas_v2: v2.criticas, modelos_respuesta: [...p.modelos_respuesta], llamadas: p.llamadas, reutilizadas: p.reutilizadas, borradores_inyectados_por_el_caso: p.inyectados || 0, costo_oficial_usd: +p.costo_oficial.toFixed(7) };
+    return { veredicto: r.veredicto, critica: v2.criticas > 0, resultado, corte: motivoDeCorteD({ v2, resultado: r, guardia: red }) };
   },
   async envio830({ clave, transporte }) {
     const p = nuevoProveedor(transporte);
@@ -203,12 +209,12 @@ const CORRER = {
     return { veredicto: 'HECHO', resultado: { ...salida, texto: salida.texto ? String(salida.texto).slice(0, 800) : null, instancia, proceso: AISLADO, uso: uso(p) }, memoria: { conversacion: paso.conv, empresa: paso.tenant, estado, instancia } };
   },
 };
-const EJECUTOR = { verificacion: 'verificacion', piloto: 'conversacion', examen100: 'conversacion', envio830: 'envio830', morla: 'morla', memoria: 'memoria' };
+const EJECUTOR = { verificacion: 'verificacion', piloto: 'conversacion', examen100: 'conversacion', envio830: 'envio830', morla: 'morla', memoria: 'memoria', examen20: 'conversacion', variantes: 'conversacion' };
 
 /** Resumen al terminar. «aprobado» decide si la cadena sigue. */
 async function resumir(trabajo, R, huella) {
   if (trabajo.tipo === 'piloto') {
-    const ev = evaluarPiloto({ resultados: R, huellas: { codigo: huella } });
+    const ev = evaluarPilotoD({ resultados: R, huellas: { codigo: huella } });
     return { aprobado: ev.estado === 'APROBADO', ...ev, motivo: ev.motivos.join('; ') };
   }
   if (trabajo.tipo === 'memoria') {
@@ -218,7 +224,7 @@ async function resumir(trabajo, R, huella) {
   if (trabajo.tipo === 'verificacion') return { aprobado: R.acceso?.comprobaciones?.every((c) => c.resultado === 'PASS') === true, motivo: (R.acceso?.comprobaciones || []).filter((c) => c.resultado !== 'PASS').map((c) => c.nombre).join('; ') };
   // Los demás terminan siempre con su resultado real; «superado» lo dice sin frenar las pruebas que siguen.
   const C = Object.entries(R).flatMap(([k, r]) => (r.comprobaciones || []).map((c) => ({ ...c, nombre: `${k}: ${c.nombre}` })));
-  return { aprobado: true, superado: trabajo.tipo === 'examen100' ? null : C.every((c) => c.resultado === 'PASS'), fallas: C.filter((c) => c.resultado !== 'PASS') };
+  return { aprobado: true, superado: ['examen100', 'examen20', 'variantes'].includes(trabajo.tipo) ? null : C.every((c) => c.resultado === 'PASS'), fallas: C.filter((c) => c.resultado !== 'PASS') };
 }
 
 const json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });

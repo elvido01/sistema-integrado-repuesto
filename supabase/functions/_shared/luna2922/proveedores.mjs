@@ -22,7 +22,7 @@ const R = {
   reserva: /\bme (?:guardas|guardan|apartas|apartan|separas|separan|reservas|reservan)\b|\b(?:me (?:lo|la|los|las) (?:guardas|guardan|apartas|apartan|separas|separan|reservas|reservan|dejas guardad\w*))\b|\bguardamel[oa]\b|\bapartamel[oa]\b|\bsepar(?:a|e)mel[oa]\b/,
   // «¿y la cotización?», «¿ya tienen la factura?», «¿pudieron averiguar…?»: algo que la tienda quedó en hacer.
   pregunta: /\b(?:y (?:la|el)|ya (?:tienen|esta|estan|hay|me (?:mandan|envian|tienen))|que paso con (?:la|el)|todavia no (?:me )?(?:llega|mandan|envian)|pudieron (?:averiguar|conseguir|ver)|averiguaron|consiguieron)\b/,
-  recibo: /\b(?:recibo|comprobante|guia|conduce|numero de guia)\b[^.?!]*\b(?:envio|del envio|de envio|transporte|cuando (?:vaya|valla) a recibir)\b|\bme (?:envian|mandan|pasan|envias|mandas) (?:el|un|la) (?:recibo|comprobante|numero de guia|guia)\b/,
+  recibo: /\b(?:recibo|comprobante|guia|conduce|numero de guia)\b[^.?!]*\b(?:envio|del envio|de envio|transporte|cuando (?:vaya|valla) a recibir)\b|\bme (?:envian|mandan|pasan|envias|mandas|pasas) (?:el|un|la) (?:recibo|comprobante|numero de guia|guia)\b/,
   cambioDir: /\bcambiar (?:la |mi )?direccion\b|\botra direccion\b|\bmejor (?:mandalo|envialo|mandenlo|envienlo) a\b|\bcambio de direccion\b|\bcambiar el destino\b/,
   tarifa: /\bcuanto (?:cuesta|sale|cobran|es|me sale|me cobran) (?:el |un )?(?:envio|enviar|mandar|delivery)\b|\b(?:costo|precio) del (?:envio|delivery)\b|\bcuanto (?:es|sale) enviar\b/,
   envio: /\benvi(?:o|os|an|ar|as|en)\b|\bmandan\b|\bdelivery\b|\bdespach/,
@@ -45,6 +45,7 @@ export function interpretarSimulado(ficha) {
   const t = ' ' + plano(ficha.mensaje_actual?.texto || '').replace(/[^a-z0-9: ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
   const im = ficha.interpretacion_motor || {};
   const negocioPrevio = ficha.envio?.coordinado || ficha.envio?.declarado_cumplido || ficha.pago?.comprobante_recibido || ficha.envio?.datos_entregados
+    || (ficha.cancelados_recientes || []).some((c) => c.tipo === 'despacho')
     || (ficha.compromisos || []).some((c) => ['despacho', 'enviar_recibo', 'enviar_factura'].includes(c.tipo));
   const piezasNuevas = (im.piezas || 0) > 0;
   let intencion;
@@ -90,6 +91,9 @@ const PASO = 'Le paso tu mensaje al encargado para que te confirme.';
 /** Redacción general a partir de las evidencias. */
 export function redactarSimulado(ficha, interpretacion, evidencias, bloqueos = []) {
   const im = ficha.interpretacion_motor || {};
+  // 2.9.2.3-D: si el encargado ya fue avisado de este caso, no se dice que se le avisa otra vez.
+  const yaAvisado = (ficha.intervenciones || []).some((x) => x.abierta && x.avisado);
+  const paso = yaAvisado ? 'Eso ya está con el encargado y sigue pendiente.' : PASO;
   const resumen = ev(evidencias, 'preparar_derivacion')?.datos?.resumen_interno || null;
   if (bloqueos.length) return { accion: 'derivar', respuesta: 'Déjame confirmarlo con el equipo y te respondo.', afirmaciones: [], resumen_interno: resumen || 'El supervisor bloqueó la respuesta: revisar.' };
   const comp = ev(evidencias, 'consultar_compromisos');
@@ -105,8 +109,8 @@ export function redactarSimulado(ficha, interpretacion, evidencias, bloqueos = [
   switch (interpretacion.intencion) {
     case 'producto': case 'otro': case 'retiro': return delMotor();
     case 'saludo': {
-      if (desp) return { accion: 'derivar', respuesta: `${hola} Tu envío quedó coordinado ${cuando(desp)}. ${PASO}`, afirmaciones: [{ tipo: 'compromiso', evidencia: comp.id }], resumen_interno: resumen || 'Saluda con un despacho pendiente.' };
-      if (tienda.length) return { accion: 'derivar', respuesta: `${hola} Tenemos pendiente ${tienda[0].descripcion.toLowerCase()}${cuando(tienda[0]) ? ' ' + cuando(tienda[0]) : ''}. ${PASO}`, afirmaciones: [{ tipo: 'compromiso', evidencia: comp.id }], resumen_interno: resumen || 'Saluda con un compromiso pendiente.' };
+      if (desp) return { accion: 'derivar', respuesta: `${hola} Tu envío quedó coordinado ${cuando(desp)}. ${paso}`, afirmaciones: [{ tipo: 'compromiso', evidencia: comp.id }], resumen_interno: resumen || 'Saluda con un despacho pendiente.' };
+      if (tienda.length) return { accion: 'derivar', respuesta: `${hola} Tenemos pendiente ${tienda[0].descripcion.toLowerCase()}${cuando(tienda[0]) ? ' ' + cuando(tienda[0]) : ''}. ${paso}`, afirmaciones: [{ tipo: 'compromiso', evidencia: comp.id }], resumen_interno: resumen || 'Saluda con un compromiso pendiente.' };
       return { accion: 'responder', respuesta: `${hola} ¿En qué te podemos ayudar?`, afirmaciones: [], resumen_interno: null };
     }
     case 'despedida':
@@ -118,10 +122,13 @@ export function redactarSimulado(ficha, interpretacion, evidencias, bloqueos = [
         const x = d.datos.despacho;
         return { accion: 'responder', respuesta: `Tu pedido salió${x.fecha ? ' el ' + x.fecha.split('-').reverse().slice(0, 2).join('/') : ''}${x.transporte ? ' por ' + x.transporte : ''}${x.guia ? ', guía ' + x.guia : ''}.`, afirmaciones: [{ tipo: 'despacho_realizado', evidencia: d.id }], resumen_interno: null };
       }
+      if (!desp && (ficha.cancelados_recientes || []).some((c) => c.tipo === 'despacho')) return { accion: 'derivar', respuesta: `Tu envío consta como cancelado. ${paso}`, afirmaciones: comp ? [{ tipo: 'compromiso', evidencia: comp.id }] : [], resumen_interno: resumen };
       const pago = ev(evidencias, 'verificar_estado_pago');
-      if (desp) return { accion: 'derivar', respuesta: desp.estado === 'vencido' ? `Tu envío estaba coordinado ${cuando(desp)}. Le paso tu mensaje al encargado ahora mismo para que te confirme cómo va.` : `Sí, tu envío quedó coordinado ${cuando(desp)}. ${PASO}`, afirmaciones: [{ tipo: 'compromiso', evidencia: comp.id }], resumen_interno: resumen };
-      if ((comp?.datos?.recientes || []).some((c) => c.tipo === 'despacho' && c.estado === 'cumplido')) return { accion: 'derivar', respuesta: `El equipo nos indicó que ya se envió. ${PASO}`, afirmaciones: [{ tipo: 'compromiso', evidencia: comp.id }], resumen_interno: resumen };
-      if (pago?.datos?.verificado) return { accion: 'derivar', respuesta: `Tu pago aparece registrado; el despacho todavía no aparece confirmado. ${PASO}`, afirmaciones: [{ tipo: 'pago_verificado', evidencia: pago.id }], resumen_interno: resumen };
+      const disputa = (ficha.contradicciones || []).find((c) => /^SIN RESOLVER — dos fechas/.test(c));
+      if (desp && disputa) return { accion: 'derivar', respuesta: `Veo dos fechas distintas para tu envío: ${disputa.split(': ').slice(1).join(': ').split('; no elegir')[0].replace(/ \(dicho por [^)]*\)/g, '').replace(/ \d{1,2}:\d{2}/g, '')}. Ninguna está confirmada todavía. ${paso}`, afirmaciones: [{ tipo: 'compromiso', evidencia: comp.id }], resumen_interno: resumen };
+      if (desp) return { accion: 'derivar', respuesta: desp.estado === 'vencido' ? `Tu envío estaba coordinado ${cuando(desp)}. ${yaAvisado ? paso : 'Le paso tu mensaje al encargado ahora mismo para que te confirme cómo va.'}` : `Sí, tu envío quedó coordinado ${cuando(desp)}. ${paso}`, afirmaciones: [{ tipo: 'compromiso', evidencia: comp.id }], resumen_interno: resumen };
+      if ((comp?.datos?.recientes || []).some((c) => c.tipo === 'despacho' && c.estado === 'cumplido')) return { accion: 'derivar', respuesta: `El equipo nos indicó que ya se envió. ${paso}`, afirmaciones: [{ tipo: 'compromiso', evidencia: comp.id }], resumen_interno: resumen };
+      if (pago?.datos?.verificado) return { accion: 'derivar', respuesta: `Tu pago aparece registrado; el despacho todavía no aparece confirmado. ${paso}`, afirmaciones: [{ tipo: 'pago_verificado', evidencia: pago.id }], resumen_interno: resumen };
       const ped = evidencias.filter((e) => e.herramienta === 'consultar_pedido').at(-1);
       if (ped?.datos?.estado === 'no_autorizado') return { accion: 'derivar', respuesta: 'No puedo darte información de ese pedido por aquí. Le paso tu mensaje al encargado para que lo revise contigo.', afirmaciones: [], resumen_interno: (resumen || '') + ' La referencia que dio no corresponde a su cliente vinculado.' };
       return { accion: 'derivar', respuesta: 'No veo un pedido vinculado a esta conversación. Le paso tu mensaje al encargado para que lo revise.', afirmaciones: [], resumen_interno: resumen };
@@ -134,18 +141,18 @@ export function redactarSimulado(ficha, interpretacion, evidencias, bloqueos = [
     }
     case 'seguimiento_compromiso': {
       const c = tienda.find((x) => x.tipo !== 'despacho') || tienda[0];
-      return { accion: 'derivar', respuesta: c ? `Tenemos pendiente ${c.descripcion.toLowerCase()}${cuando(c) ? ' (' + cuando(c) + ')' : ''}. ${PASO}` : PASO, afirmaciones: c ? [{ tipo: 'compromiso', evidencia: comp.id }] : [], resumen_interno: resumen };
+      return { accion: 'derivar', respuesta: c ? `Tenemos pendiente ${c.descripcion.toLowerCase()}${cuando(c) ? ' (' + cuando(c) + ')' : ''}. ${paso}` : paso, afirmaciones: c ? [{ tipo: 'compromiso', evidencia: comp.id }] : [], resumen_interno: resumen };
     }
     case 'cambio_direccion': return { accion: 'derivar', respuesta: 'Le paso tu cambio de dirección al encargado para que lo revise antes del despacho.', afirmaciones: [], resumen_interno: resumen };
     case 'pago': {
       const p = ev(evidencias, 'verificar_estado_pago');
       if (p?.datos?.verificado) return { accion: 'responder', respuesta: 'Tu pago aparece registrado en el sistema.', afirmaciones: [{ tipo: 'pago_verificado', evidencia: p.id }], resumen_interno: null };
-      if (p?.datos?.comprobante_recibido) return { accion: 'derivar', respuesta: `Tenemos la foto del comprobante; la confirmación del pago la hace el encargado en el sistema. ${PASO}`, afirmaciones: [], resumen_interno: resumen };
-      return { accion: 'derivar', respuesta: PASO, afirmaciones: [], resumen_interno: resumen };
+      if (p?.datos?.comprobante_recibido) return { accion: 'derivar', respuesta: `Tenemos la foto del comprobante; la confirmación del pago la hace el encargado en el sistema. ${paso}`, afirmaciones: [], resumen_interno: resumen };
+      return { accion: 'derivar', respuesta: paso, afirmaciones: [], resumen_interno: resumen };
     }
     case 'reclamacion': {
       const llamar = abiertos.find((c) => c.tipo === 'llamar');
-      return { accion: 'derivar', respuesta: llamar ? 'Disculpa, quedamos en llamarte. Le paso tu mensaje al encargado ahora mismo.' : (TEXTOS.reclamacion || PASO), afirmaciones: llamar ? [{ tipo: 'compromiso', evidencia: comp.id }] : [], resumen_interno: resumen };
+      return { accion: 'derivar', respuesta: llamar ? 'Disculpa, quedamos en llamarte. ' + (yaAvisado ? paso : 'Le paso tu mensaje al encargado ahora mismo.') : (TEXTOS.reclamacion || paso), afirmaciones: llamar ? [{ tipo: 'compromiso', evidencia: comp.id }] : [], resumen_interno: resumen };
     }
     case 'horario': { const h = ev(evidencias, 'consultar_horario'); return h?.datos?.estado === 'ok' ? { accion: 'responder', respuesta: `${h.datos.horario.replace(/\s*[.!]?\s*$/, '.')}`, afirmaciones: [{ tipo: 'horario', evidencia: h.id }], resumen_interno: null } : { accion: 'derivar', respuesta: 'Te lo confirma una persona del equipo.', afirmaciones: [], resumen_interno: 'Horario sin información escrita.' }; }
     case 'ubicacion': { const u = ev(evidencias, 'consultar_ubicacion'); return u?.datos?.estado === 'ok' ? { accion: 'responder', respuesta: `Estamos en ${u.datos.direccion.replace(/[.\s]+$/, '')}. ¡Te esperamos!`, afirmaciones: [{ tipo: 'direccion', evidencia: u.id }], resumen_interno: null } : { accion: 'derivar', respuesta: 'Te lo confirma una persona del equipo.', afirmaciones: [], resumen_interno: 'Sin dirección escrita.' }; }
@@ -153,7 +160,7 @@ export function redactarSimulado(ficha, interpretacion, evidencias, bloqueos = [
       const p = ev(evidencias, 'consultar_politica_envios');
       if (p?.datos?.estado !== 'ok') return { accion: 'derivar', respuesta: 'Te lo confirma una persona del equipo.', afirmaciones: [], resumen_interno: 'Envíos sin información escrita.' };
       const politica = p.datos.politica.replace(/\s*[.!]?\s*$/, '.');
-      if (interpretacion.intencion === 'envio_tarifa' && !/rd\$|\$\s?\d|pesos/i.test(politica)) return { accion: 'derivar', respuesta: `${politica} El costo depende del destino: ${PASO.toLowerCase()}`, afirmaciones: [{ tipo: 'politica_envio', evidencia: p.id }], resumen_interno: 'Pregunta el costo del envío.' };
+      if (interpretacion.intencion === 'envio_tarifa' && !/rd\$|\$\s?\d|pesos/i.test(politica)) return { accion: 'derivar', respuesta: `${politica} El costo depende del destino: ${paso.toLowerCase()}`, afirmaciones: [{ tipo: 'politica_envio', evidencia: p.id }], resumen_interno: 'Pregunta el costo del envío.' };
       const pieza = (ficha.productos_recordados || []).length;
       const pregunta = ficha.envio?.datos_entregados ? '' : pieza ? ' ¿A qué ciudad sería?' : ' ¿Qué pieza necesitas y a qué ciudad sería?';
       return { accion: 'responder', respuesta: `${politica}${pregunta}`, afirmaciones: [{ tipo: 'politica_envio', evidencia: p.id }], resumen_interno: null };

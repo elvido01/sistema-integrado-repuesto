@@ -152,3 +152,14 @@ export function relativo(ms, ahora, zona = ZONA_MORLA) {
   const dias = Math.round((Date.parse(fechaLocal(ahora, zona)) - Date.parse(fechaLocal(ms, zona))) / 86400000);
   return dias <= 0 ? 'hoy' : dias === 1 ? 'ayer' : `hace ${dias} días`;
 }
+
+const DIAS_TILDE = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+/** «hoy, lunes 21 de diciembre» · «mañana, martes 22 de diciembre» · «el martes 22 de diciembre» (para que el agente lo copie tal cual). */
+export function fechaTexto(fecha, ahora, zona = ZONA_MORLA) {
+  if (!fecha) return null;
+  const [, m, d] = fecha.split('-').map(Number);
+  const base = `${DIAS_TILDE[diaSemana(fecha)]} ${d} de ${MESES[m - 1]}`;
+  if (ahora == null) return base;
+  const hoy = fechaLocal(ahora, zona);
+  return fecha === hoy ? 'hoy, ' + base : fecha === sumarDias(hoy, 1) ? 'mañana, ' + base : fecha === sumarDias(hoy, -1) ? 'ayer, ' + base : 'el ' + base;
+}

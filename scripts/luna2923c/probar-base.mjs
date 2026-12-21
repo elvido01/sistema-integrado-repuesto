@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { bancoLab, contador, A, B, ADMIN_A, ADMIN_B, VENDEDOR_A } from './banco.mjs';
 
-const b = await bancoLab();
+const b = await bancoLab({ soloC: true });
 const { q, rpc, panel } = b;
 const T = contador('BASE DEL LABORATORIO');
 const { ok } = T;

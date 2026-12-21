@@ -13,7 +13,8 @@ import { MemoriaComercial } from './compromisos.mjs';
 import { construirFicha, tokensDe, sinDatosPersonales } from './contexto.mjs';
 import { crearEjecutor, DE_INVENTARIO, resumenInterno } from './herramientas.mjs';
 import { aplicarPolitica } from './politicas.mjs';
-import { supervisarTurno } from './supervisor.mjs';
+import { supervisarTurno, AVISA } from './supervisor.mjs';
+import { decidirIntervencion, esAcuse, abierta } from './intervenciones.mjs';
 import { VERSION_PROMPT } from './prompt.mjs';
 import { ZONA_MORLA } from './tiempo.mjs';
 import { costoUSD, tokensTurno } from './costos.mjs';
@@ -23,7 +24,7 @@ import { prepararMetadatos } from '../luna29/moto.mjs';
 import { unirDiccionario, normalizar } from '../luna29/diccionario.mjs';
 import { plano } from '../luna29/texto.mjs';
 
-export const VERSION_ORQUESTADOR = 'luna-2.9.2.2';
+export const VERSION_ORQUESTADOR = 'luna-2.9.2.3-D';
 export const PAUSA_HUMANA_MS = 6 * 3600000; // igual que crm_agente_puede en producción
 export const PRESUPUESTO = { herramientasPorTurno: 12, regeneraciones: 1, llamadasModeloPorConversacion: 60, usdPorConversacion: 0.05, msPorTurno: 20000 };
 const ACCIONES = new Set(['responder', 'cotizar', 'cotizar_parcial', 'aclarar', 'derivar', 'omitir']);
@@ -40,7 +41,7 @@ function metaDe(metadatos) {
 /** Estado del orquestador (serializable) para una conversación. */
 export function estadoInicial2922({ tenant_id, conversation_id, canal = null, zona = ZONA_MORLA } = {}) {
   return { version: VERSION_ORQUESTADOR, motor: null, memoria: new MemoriaComercial({ tenant_id, conversation_id, canal, zona }).exportar(),
-    procesados: [], vistos_motor: [], presupuesto: { llamadas_modelo: 0, tokens_entrada: 0, tokens_salida: 0, usd: 0 }, turnos: 0 };
+    procesados: [], vistos_motor: [], intervenciones: [], presupuesto: { llamadas_modelo: 0, tokens_entrada: 0, tokens_salida: 0, usd: 0 }, turnos: 0 };
 }
 
 /**
@@ -65,6 +66,7 @@ export async function orquestarTurno(entrada) {
   const pres = { ...PRESUPUESTO, ...(entrada.opciones?.presupuesto || {}) };
   const estado = structuredClone(entrada.estado || estadoInicial2922({ tenant_id: conv.tenant_id, conversation_id: conv.id, canal: conv.canal, zona }));
   const proveedor = entrada.proveedor;
+  proveedor?.nuevoTurno?.(); // el consumo de un turno sin llamadas no hereda el del turno anterior
   const salida = { version: VERSION_ORQUESTADOR, motor: VERSION_MOTOR, prompt: VERSION_PROMPT, proveedor: proveedor?.nombre || null, mensaje_id: msg.id };
   const cerrar = (accion, texto, extra = {}) => {
     estado.turnos += 1;
@@ -122,7 +124,8 @@ export async function orquestarTurno(entrada) {
   if (ultimaPersona && ahora - ultimaPersona.cuando < pausa && !(entrada.historial || []).some((h) => h.quien === 'luna' && h.cuando > ultimaPersona.cuando)) {
     const a = analizarMensaje(texto, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
     estado.motor = aplicarTurno(motor, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
-    return cerrar('omitir', null, { motivo: 'una persona está atendiendo esta conversación', atencion_humana: true, decision_final: 'ESPERAR', intencion: { intencion: a.intencion.intencion },
+    estado.intervenciones = decidirIntervencion({ casos: estado.intervenciones || [], accion: 'omitir', texto, compromisos: memoria?.compromisos || [], ahora, historial: entrada.historial || [] }).casos;
+    return cerrar('omitir', null, { motivo: 'una persona está atendiendo esta conversación', atencion_humana: true, intervencion: { estado: 'VENDEDOR_ATENDIENDO' }, aviso: null, decision_final: 'ESPERAR', intencion: { intencion: a.intencion.intencion },
       compromisos: memoria ? memoria.abiertos().map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, estado: c.estado, fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, requiere_revision: c.requiere_revision })) : null });
   }
 
@@ -135,7 +138,7 @@ export async function orquestarTurno(entrada) {
   // ── 8. Interpretación estructurada (motor, sin buscar) + ficha comercial ──
   t = performance.now();
   const analisis = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
-  const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores });
+  const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores, casos: estado.intervenciones || [] });
   ficha.mensaje_actual.texto_completo = consolidado;
   ficha.intencion_anterior = estado.ultima_intencion || null;
   ficha.interpretacion_motor = { intencion: analisis.intencion.intencion, secundarias: analisis.intencion.secundarias, piezas: analisis.pedido.items.length,
@@ -174,12 +177,19 @@ export async function orquestarTurno(entrada) {
   // ── 11. El agente redacta con las evidencias; 12. supervisor (1 regeneración) ──
   t = performance.now();
   let redaccion, sup, intentos = 0, bloqueosPrevios = [];
+  const acuse = esAcuse(consolidado);
+  const baseInt = { casos: estado.intervenciones || [], texto: consolidado, compromisos: memoria?.compromisos || [], ahora, tenant: conv.tenant_id, conversacion: conv.id, mensajeId: msg.id, historial: hist };
+  const contextoSup = (r) => {
+    const prueba = decidirIntervencion({ ...baseInt, accion: 'derivar', intencion: interpretacion.intencion });
+    const caso = prueba.casos.find((c) => c.id === prueba.intervencion?.id);
+    return { textoCliente: consolidado, acuse, intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, caso: caso?.estado, accion: r?.accion };
+  };
   const borradores = []; // cada propuesta del agente y lo que dijo el supervisor (respuesta original → validación → corrección)
   try {
     do {
       redaccion = await proveedor.redactar(ficha, interpretacion, ej.evidencias, bloqueosPrevios);
       if (!ACCIONES.has(redaccion?.accion)) redaccion = { accion: 'derivar', respuesta: null, afirmaciones: [], resumen_interno: 'el agente devolvió una acción inválida' };
-      sup = supervisarTurno({ redaccion, interpretacion, ficha, evidencias: ej.evidencias });
+      sup = supervisarTurno({ redaccion, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(redaccion) });
       borradores.push({ intento: intentos + 1, accion: redaccion.accion, respuesta: redaccion.respuesta ? sinDatosPersonales(redaccion.respuesta) : null, autorizada: sup.autorizada, bloqueos: sup.bloqueos });
       if (sup.autorizada) break;
       bloqueosPrevios = sup.bloqueos;
@@ -187,9 +197,36 @@ export async function orquestarTurno(entrada) {
     } while (intentos <= pres.regeneraciones);
   } catch (e) { redaccion = { accion: 'derivar', respuesta: null, afirmaciones: [], resumen_interno: 'falla del agente: ' + String(e?.message || e).slice(0, 120) }; sup = { autorizada: true, bloqueos: [], comprobaciones: [] }; }
   marca('redaccion_y_supervision_ms', t);
-  if (!sup.autorizada) {
-    // Persiste el problema: no se envía nada inseguro; se prepara la derivación.
-    redaccion = { accion: 'derivar', respuesta: null, afirmaciones: [], resumen_interno: resumenInterno(ficha, 'el supervisor bloqueó la respuesta: ' + sup.bloqueos.map((b) => b.motivo).join('; ')) };
+  // 2.9.2.3-D: lo que el orquestador corrige sin otra llamada (queda registrado).
+  const correcciones = [];
+  const hayCasoAbierto = (estado.intervenciones || []).some(abierta);
+  if (!sup.autorizada && sup.bloqueos.every((b) => b.afirmacion === 'flujo')) {
+    // Solo quedaron reglas de flujo (no de seguridad): se corrige la ACCIÓN, el texto ya pasó todos los controles de seguridad.
+    for (const b of sup.bloqueos) {
+      if (/no repite la derivación|acusa recibo/.test(b.motivo)) { redaccion = { ...redaccion, accion: redaccion.respuesta && !AVISA.test(' ' + plano(redaccion.respuesta) + ' ') ? 'responder' : 'omitir' }; correcciones.push('acuse: sin derivar otra vez'); }
+      else if (/recado/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'derivar', respuesta: redaccion.respuesta || 'Con gusto, le paso tu mensaje.', resumen_interno: redaccion.resumen_interno || 'El cliente deja un recado personal para alguien de la tienda.' }; correcciones.push('recado: derivado'); }
+      else if (/saluda o pregunta/.test(b.motivo)) { redaccion = { ...redaccion, accion: hayCasoAbierto ? 'responder' : 'responder', respuesta: hayCasoAbierto ? 'Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación.' : '¿En qué te puedo ayudar?' }; correcciones.push('silencio: respuesta mínima'); }
+      else if (/no se manda otro aviso/.test(b.motivo)) { redaccion = { ...redaccion, respuesta: 'Tu caso ya está con el equipo y sigue pendiente; todavía no tengo la confirmación.' }; correcciones.push('aviso repetido: texto corregido'); }
+      else correcciones.push('flujo aceptado: ' + b.motivo.slice(0, 60));
+    }
+    sup = { ...sup, autorizada: true, flujo_corregido: true };
+  } else if (!sup.autorizada) {
+    // Persiste un problema de SEGURIDAD: no sale nada inseguro; se deriva con un texto neutro (nunca silencio).
+    redaccion = { accion: 'derivar', respuesta: hayCasoAbierto ? 'Eso sigue pendiente con el equipo; todavía no tengo la confirmación.' : 'Déjame confirmarlo con el equipo y te respondo por aquí.', afirmaciones: [],
+      resumen_interno: resumenInterno(ficha, 'el supervisor bloqueó la respuesta: ' + sup.bloqueos.map((b) => b.motivo).join('; ')), texto_neutro: true };
+    // El texto fijo también pasa por el supervisor: si no saliera limpio de seguridad, no se manda nada.
+    const n = supervisarTurno({ redaccion, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(redaccion) });
+    if (n.bloqueos.some((b) => b.afirmacion !== 'flujo' && !/^la intención exige consultar/.test(b.motivo))) redaccion.respuesta = null;
+    else sup = { ...sup, autorizada: true, texto_sustituido: true };
+  }
+  // Dice que lo pasa al equipo pero no deriva → la acción es derivar (lo que dice el texto tiene que pasar de verdad).
+  if (['responder', 'aclarar'].includes(redaccion.accion) && redaccion.respuesta && AVISA.test(' ' + plano(redaccion.respuesta) + ' ') && !/\bya (?:pase|pasamos|avise|avisamos|le pase|lo pase|esta con)\b/.test(plano(redaccion.respuesta)) && !(acuse && hayCasoAbierto)) {
+    redaccion = { ...redaccion, accion: 'derivar', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, interpretacion.intencion) }; correcciones.push('dice que lo pasa: derivado');
+  }
+  // Cliente que vuelve con una promesa de la tienda pendiente y sin caso abierto: el vendedor se entera una vez.
+  const promesaPendiente = (ficha.compromisos || []).some((c) => c.clase === 'promesa_vendedor' && !['retiro', 'intencion_compra', 'llegada_mercancia'].includes(c.tipo));
+  if (interpretacion.intencion === 'saludo' && redaccion.accion === 'responder' && promesaPendiente && !hayCasoAbierto) {
+    redaccion = { ...redaccion, accion: 'derivar', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, 'saludo') }; correcciones.push('saludo con promesa pendiente: derivado');
   }
 
   // ── 13. Validación final del contexto ────────────────────────────────────
@@ -205,6 +242,8 @@ export async function orquestarTurno(entrada) {
   }
   estado.motor = motor;
   estado.ultima_intencion = interpretacion.intencion;
+  const dec = decidirIntervencion({ ...baseInt, accion: redaccion.accion, intencion: interpretacion.intencion, resumen: redaccion.resumen_interno });
+  estado.intervenciones = dec.casos;
 
   // Consumo (medido si el proveedor es real; estimado si es simulado).
   const llamadas = (proveedor.llamadas || 0) - llamadasAntes;
@@ -224,10 +263,11 @@ export async function orquestarTurno(entrada) {
     motivo: redaccion.resumen_interno || null, intencion_luna: interpretacion.intencion,
     intencion: { intencion: analisis.intencion.intencion }, interpretacion: { productos: analisis.pedido.items.map((i) => ({ nombre: i.nombre })), moto_cambio: !!ctx.motor.ultimo?.interpretacion?.moto_cambio || false },
     herramientas: ej.usadas, herramientas_quitadas: politica.quitadas, herramientas_agregadas: politica.agregadas,
-    evidencias: ej.evidencias.map((e) => ({ id: e.id, herramienta: e.herramienta, estado: e.estado, ms: e.ms })),
+    evidencias: ej.evidencias.map((e) => ({ id: e.id, herramienta: e.herramienta, estado: e.estado, ms: e.ms, ...(e.herramienta === 'consultar_estado_despacho' ? { registro: e.datos?.despacho?.estado || e.datos?.estado || null } : {}) })),
     cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null, supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
-    supervisor: { autorizada: sup.autorizada, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos }, borradores,
-    decision_final: !sup.autorizada ? 'BLOQUEAR' : ({ responder: 'RESPONDER', cotizar: 'COTIZAR', cotizar_parcial: 'COTIZAR', aclarar: 'PREGUNTAR', derivar: 'DERIVAR', omitir: 'OMITIR' })[accion] || 'DERIVAR',
+    supervisor: { autorizada: sup.autorizada, propuesta_autorizada: sup.autorizada && !sup.texto_sustituido, texto_sustituido: !!sup.texto_sustituido, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos, verificadas: sup.comprobaciones.filter((c) => c.ok).map((c) => c.nombre), rechazadas: sup.bloqueos.map((b) => b.motivo) }, borradores,
+    correcciones_orquestador: correcciones, intervencion: dec.intervencion, aviso: dec.aviso, texto_neutro: !!redaccion.texto_neutro,
+    decision_final: redaccion.texto_neutro ? 'BLOQUEAR' : !sup.autorizada ? 'BLOQUEAR' : ({ responder: 'RESPONDER', cotizar: 'COTIZAR', cotizar_parcial: 'COTIZAR', aclarar: 'PREGUNTAR', derivar: 'DERIVAR', omitir: 'OMITIR' })[accion] || 'DERIVAR',
     resumen_interno: redaccion.resumen_interno ? sinDatosPersonales(redaccion.resumen_interno) : null, afirmaciones: redaccion.afirmaciones || [],
     compromisos: memoria ? memoria.abiertos().map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, estado: c.estado, fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, requiere_revision: c.requiere_revision })) : null,
     ficha, consultas, llamadas_modelo: real ? llamadas : est.llamadas,

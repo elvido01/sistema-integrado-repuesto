@@ -191,12 +191,12 @@ export async function atenderTurno(entrada) {
   if (intencion === 'confirmacion_retiro') {
     estado.compromisos.push({ texto: 'el cliente dice que pasará a retirar', por: 'cliente', en: ahora });
     const previos = itemsActuales(estado).slice(-3);
-    if (!previos.length || !fuente) return cerrar('responder', '¡Perfecto, aquí te esperamos! Ten en cuenta que no queda apartado; si quieres asegurarlo, avísame y te lo confirma una persona.');
+    if (!previos.length || !fuente) return cerrar('responder', '¡Perfecto, aquí te esperamos! Ten en cuenta que todavía no está apartado; si quieres asegurarlo, avísame y te lo confirma una persona.');
     const cot = await cotizar(previos);
     const disp = cot.lineas.filter((l) => l.en_provisional);
     const base = '¡Perfecto, aquí te esperamos!';
     const resumen = disp.length ? ' ' + disp.map((l) => `${l.nombre.replace(/^\w/, (c) => c.toUpperCase())} sigue en ${dinero(l.precio_unitario, { sinCentavos: op.sinCentavos })}`).join('; ') + '.' : '';
-    return supervisarYCerrar(cot, () => ({ texto: base + resumen + ' Ten en cuenta que no queda apartado; si quieres asegurarlo, avísame y te lo confirma una persona.',
+    return supervisarYCerrar(cot, () => ({ texto: base + resumen + ' Ten en cuenta que todavía no está apartado; si quieres asegurarlo, avísame y te lo confirma una persona.',
       menciona: disp.map((l) => ({ centavos: l.precio_unitario, item_id: l.item_id })) }), 'responder');
   }
 

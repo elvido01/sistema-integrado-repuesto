@@ -5,7 +5,8 @@
 // de dónde sale (fuente), cuándo, cuánto vale (vigencia) y si está verificado.
 // Sin datos personales: cédulas, teléfonos y correos se enmascaran en los fragmentos.
 
-import { relativo, fechaLocal, ZONA_MORLA } from './tiempo.mjs';
+import { relativo, fechaLocal, fechaTexto, ZONA_MORLA } from './tiempo.mjs';
+import { casosParaFicha } from './intervenciones.mjs';
 import { ABIERTOS } from './compromisos.mjs';
 import { vigente } from '../luna29/estado.mjs';
 
@@ -27,7 +28,7 @@ const recorte = (t, n = 140) => sinDatosPersonales(String(t || '').replace(/\s+/
  * historial: [{ id, quien:'cliente'|'vendedor'|'luna', texto, cuando(ms), tipo }]
  * Devuelve la ficha (objeto pequeño y serializable).
  */
-export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, conversacion = {}, ahora, zona = ZONA_MORLA, errores = {} }) {
+export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, conversacion = {}, ahora, zona = ZONA_MORLA, errores = {}, casos = null }) {
   const tienda = historial.filter((h) => h.quien !== 'cliente');
   const ultimoTienda = tienda.at(-1) || null;
   const ultimaPersona = historial.filter((h) => h.quien === 'vendedor').at(-1) || null;
@@ -37,11 +38,15 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
 
   const abiertos = memoria ? memoria.abiertos() : [];
   const compromisos = abiertos.map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, descripcion: c.descripcion, responsable: c.responsable_tipo, estado: c.estado,
-    fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, certeza: c.certeza, condicion: c.condicion, requiere_revision: c.requiere_revision,
+    fecha_prevista: c.fecha_prevista, fecha_texto: fechaTexto(c.fecha_prevista, ahora, zona), hora_prevista: c.hora_prevista, certeza: c.certeza, ...(c.objeto ? { pedido: c.objeto } : {}), ...(c.en_disputa_con ? { en_disputa: true } : {}), condicion: c.condicion, requiere_revision: c.requiere_revision,
     fecha_relativa: c.fecha_compromiso ? `pactado ${relativo(c.fecha_compromiso, ahora, zona)}` : null, para_hoy: c.fecha_prevista === fechaLocal(ahora, zona),
     confirmado_por_persona: c.confirmado_por_persona, fuente: 'mensaje ' + c.fuente_mensaje_id, verificacion: c.confirmado_por_persona ? 'confirmado_por_persona' : 'detectado_automaticamente' }));
-  const despacho = abiertos.find((c) => c.tipo === 'despacho');
+  const despachos = abiertos.filter((c) => c.tipo === 'despacho');
+  const despacho = despachos.length === 1 || !despachos.some((c) => c.en_disputa_con) ? despachos[0] : despachos.find((c) => !c.en_disputa_con) || despachos[0];
   const cerradoDespacho = memoria?.compromisos.filter((c) => c.tipo === 'despacho' && c.estado === 'cumplido').at(-1) || null;
+  // Lo cancelado hace poco también se ve: sin esto, «¿y mi envío?» parece un envío nuevo.
+  const cancelados = (memoria?.compromisos || []).filter((c) => c.estado === 'cancelado' && ahora - (c.cancelado_en || c.actualizado_en || 0) < 7 * 86400000)
+    .map((c) => ({ tipo: c.tipo, descripcion: c.descripcion, ...(c.objeto ? { pedido: c.objeto } : {}), motivo: c.motivo_cierre || null }));
   const comprobante = memoria?.hecho('comprobante_recibido');
   const pagoDeclarado = memoria?.hecho('pago_declarado_por_tienda');
   const datosEnvio = memoria?.hecho('datos_envio_entregados');
@@ -60,7 +65,11 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
   const contradicciones = [];
   if (comprobante && !pagoDeclarado && productos.length === 0 && !despacho) contradicciones.push('hay comprobante pero no hay pedido identificado en el chat');
   if (pagoDeclarado && !comprobante) contradicciones.push('la tienda dijo «confirmado» sin comprobante registrado en el chat');
-  for (const h of (memoria?.hechos || []).filter((x) => x.tipo === 'contradiccion')) contradicciones.push('la tienda cambió la fecha: ' + h.valor);
+  for (const h of (memoria?.hechos || []).filter((x) => x.tipo === 'contradiccion')) {
+    const op = (h.opciones || []).map((o) => `${fechaTexto(o.fecha, ahora, zona) || o.fecha}${o.hora ? ' ' + o.hora : ''} (dicho por ${o.dicho_por || 'la tienda'})`);
+    contradicciones.push(h.resuelta === false && op.length ? 'SIN RESOLVER — dos fechas distintas de la tienda: ' + op.join(' / ') + '; no elegir una' : h.resuelta && op.length ? 'la tienda corrigió la fecha: vale ' + op[1] : 'la tienda cambió la fecha: ' + h.valor);
+  }
+  for (const h of (memoria?.hechos || []).filter((x) => x.tipo === 'contradiccion_precio')) contradicciones.push(h.resuelta ? 'la tienda corrigió el precio: vale el último' : 'SIN RESOLVER — la tienda dio dos precios distintos (' + h.valor + '); no confirmar ninguno');
 
   const estado = humanoActivo ? 'atencion_humana_activa'
     : despacho ? 'pedido_coordinado'
@@ -85,10 +94,11 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
     pedido: { registro: conversacion.cliente_id ? 'por_consultar' : 'sin_vinculo', estado: despacho || comprobante ? 'pendiente_verificacion' : null, fuente: 'chat' },
     pago: { comprobante_recibido: !!comprobante, verificado: false, declarado_por_tienda: !!pagoDeclarado, fuente: comprobante ? 'mensaje ' + comprobante.mensaje_id : null,
       nota: 'verificado solo con registro contable (herramienta verificar_estado_pago)' },
-    envio: { coordinado: !!despacho, fecha_prevista: despacho?.fecha_prevista || null, hora_aproximada: despacho?.hora_prevista || null, certeza: despacho?.certeza || null,
+    envio: { coordinado: !!despacho, ...(despachos.length > 1 ? { varios_pedidos: despachos.map((c) => ({ pedido: c.objeto || (c.adicional ? 'otro pedido' : 'pedido'), fecha_texto: fechaTexto(c.fecha_prevista, ahora, zona), hora: c.hora_prevista, en_disputa: !!c.en_disputa_con })) } : {}), fecha_texto: fechaTexto(despacho?.fecha_prevista, ahora, zona), fecha_prevista: despacho?.fecha_prevista || null, hora_aproximada: despacho?.hora_prevista || null, certeza: despacho?.certeza || null,
       despachado_confirmado: false, declarado_cumplido: !!cerradoDespacho, datos_entregados: !!datosEnvio,
       ...(datosParciales ? { datos_recibidos: datosParciales.valor, datos_que_faltan: datosParciales.faltan } : {}), ...(datosCorregidos ? { datos_corregidos: datosCorregidos.valor } : {}), evidencia: despacho ? 'mensaje ' + despacho.fuente_mensaje_id : null },
-    compromisos, precios_informados: precios,
+    compromisos, ...(cancelados.length ? { cancelados_recientes: cancelados } : {}), precios_informados: precios,
+    ...(casos ? { intervenciones: casosParaFicha(casos, ahora) } : {}),
     negociacion: precios.some((p) => p.quien === 'vendedor'),
     contradicciones, faltantes,
     memoria_disponible: !errores.memoria,

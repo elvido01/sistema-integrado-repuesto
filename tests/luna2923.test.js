@@ -120,7 +120,7 @@ describe('2.9.2.3 · Proveedor real', () => {
       fuentes: { inventario: e.inventario, metadatos: e.metadatos, sistema: e.sistema }, proveedor: p });
     expect(r.borradores[0].autorizada).toBe(false);
     expect(r.borradores[0].respuesta).toMatch(/Ya enviamos/);
-    expect(r.decision_final).toBe('BLOQUEAR'); expect(r.texto).toBeNull();
+    expect(r.decision_final).toBe('BLOQUEAR'); expect(r.texto).not.toMatch(/enviamos|CP-99999/); // 2.9.2.3-D: texto neutro, nunca silencio
   });
   it('sin conexión: marcado como tal (nunca cuenta como real)', () => { expect(transporteSinConexion(proveedorSimulado()).sinConexion).toBe(true); });
 });
