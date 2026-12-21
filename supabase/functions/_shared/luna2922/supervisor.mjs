@@ -19,7 +19,7 @@ const R = {
   preguntaPieza: /\bque pieza (?:necesitas|buscas)\b|\ba que ciudad\b|\bpara que ciudad\b/,
   preguntaMoto: /\bde que moto es\b|\bpara que moto\b|\bque moto (?:es|tienes)\b/,
   preguntaDatos: /\b(?:tu|su) (?:nombre completo|direccion|cedula)\b|\bme (?:das|pasas|envias) (?:tu|su|el) (?:nombre|direccion|cedula|numero)\b/,
-  existencia: /\b(?:tenemos|tengo|hay|quedan?) (\d+|dos|tres|cuatro|cinco) (?:disponibles?|unidades|piezas)?\b/,
+  existencia: /\b(?:tenemos|tengo|hay|quedan?) (\d+|dos|tres|cuatro|cinco) (?!(?:fechas?|versiones|precios?|pedidos?|envios?|opciones|formas|horas?|dias?|mensajes?|cosas|casos?|asuntos?)\b)(?:disponibles?|unidades|piezas)?\b/,
   preparacion: /\b(?:lo|la|los|las) (?:estamos|esta|estan) (?:preparando|empacando|alistando)\b|\b(?:esta|estan) en preparacion\b|\bya (?:lo|la) (?:tenemos|tengo) (?:listo|lista|empacad\w*)\b/,
   guia: /\bguia\b[^.!?]{0,25}?\b([a-z]{0,4}-?\d{3,})\b/,
   hora: /\b(\d{1,2}):(\d{2})\b/g,
@@ -197,7 +197,12 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
   F('no deja sin respuesta', accion !== 'omitir' || (contexto.acuse && !/\?\s*$/.test(contexto.textoCliente)) || (!pregunta && !RECADO.test(cliente)) || (intencion === 'personal' && !RECADO.test(cliente) && !pregunta),
     RECADO.test(cliente) ? 'es un recado para una persona de la tienda: deriva con un resumen y dile al cliente que se lo pasas' : 'el cliente saluda o pregunta: no lo dejes sin respuesta');
   // 2. «Ok / gracias» con el caso ya en manos del equipo: no se deriva otra vez.
-  F('no repite la derivación por un acuse', !(accion === 'derivar' && contexto.acuse && contexto.intervencionAbierta), 'el cliente solo acusa recibo y su caso ya está con el equipo: responde breve (o no respondas), sin derivar otra vez');
+  const deudaDelVendedor = (ficha.compromisos || []).some((c) => c.clase === 'promesa_vendedor' && c.responsable === 'vendedor');
+  F('no repite la derivación por un acuse', !(accion === 'derivar' && contexto.acuse && (contexto.intervencionAbierta || !deudaDelVendedor)), 'el cliente solo acusa recibo y su caso ya está con el equipo: responde breve (o no respondas), sin derivar otra vez');
+  // 2b. Una broma o charla suelta con el caso ya pasado no es otro asunto para el vendedor.
+  F('la charla no es otro aviso', !(accion === 'derivar' && contexto.hayCasoAbierto && ['personal', 'despedida'].includes(intencion) && !pregunta && !RECADO.test(cliente)), 'es charla sin pregunta ni recado y el caso ya está con el equipo: no derives (omitir)');
+  // 2c. Guardar o apartar una pieza lo hace una persona.
+  F('la reserva la atiende una persona', !(intencion === 'reserva' && ['responder', 'aclarar'].includes(accion) && !contexto.intervencionAbierta), 'pide que le guarden la pieza: eso lo hace una persona; deriva y dile que todavía no está apartada');
   // 3. No decir que se avisa de nuevo cuando no sale un aviso nuevo.
   F('no dice que avisa otra vez', !(texto && contexto.intervencionAbierta && contexto.avisoNuevo === false && AVISA.test(' ' + plano(texto) + ' ') && !/\bya (?:pase|pasamos|avise|avisamos|le pase|lo pase|esta con)\b/.test(plano(texto))),
     'tu caso ya fue pasado al equipo y no se manda otro aviso: di que sigue pendiente con el equipo, no que lo vas a pasar de nuevo');

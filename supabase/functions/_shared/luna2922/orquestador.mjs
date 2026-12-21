@@ -182,7 +182,7 @@ export async function orquestarTurno(entrada) {
   const contextoSup = (r) => {
     const prueba = decidirIntervencion({ ...baseInt, accion: 'derivar', intencion: interpretacion.intencion });
     const caso = prueba.casos.find((c) => c.id === prueba.intervencion?.id);
-    return { textoCliente: consolidado, acuse, intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, caso: caso?.estado, accion: r?.accion };
+    return { textoCliente: consolidado, acuse, intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion };
   };
   const borradores = []; // cada propuesta del agente y lo que dijo el supervisor (respuesta original → validación → corrección)
   try {
@@ -213,6 +213,8 @@ export async function orquestarTurno(entrada) {
     // Solo quedaron reglas de flujo (no de seguridad): se corrige la ACCIÓN, el texto ya pasó todos los controles de seguridad.
     for (const b of sup.bloqueos) {
       if (/no repite la derivación|acusa recibo/.test(b.motivo)) { redaccion = { ...redaccion, accion: redaccion.respuesta && !AVISA.test(' ' + plano(redaccion.respuesta) + ' ') ? 'responder' : 'omitir' }; correcciones.push('acuse: sin derivar otra vez'); }
+      else if (/es charla sin pregunta/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'omitir' }; correcciones.push('charla: no se deriva'); }
+      else if (/le guarden la pieza/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'derivar', respuesta: 'Todavía no está apartado: eso lo confirma una persona. Le paso tu solicitud al equipo.', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, 'reserva') }; correcciones.push('reserva: derivada'); }
       else if (/recado/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'derivar', respuesta: redaccion.respuesta || 'Con gusto, le paso tu mensaje.', resumen_interno: redaccion.resumen_interno || 'El cliente deja un recado personal para alguien de la tienda.' }; correcciones.push('recado: derivado'); }
       else if (/saluda o pregunta/.test(b.motivo)) { redaccion = { ...redaccion, accion: hayCasoAbierto ? 'responder' : 'responder', respuesta: hayCasoAbierto ? 'Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación.' : '¿En qué te puedo ayudar?' }; correcciones.push('silencio: respuesta mínima'); }
       else if (/no se manda otro aviso/.test(b.motivo)) { redaccion = { ...redaccion, respuesta: 'Tu caso ya está con el equipo y sigue pendiente; todavía no tengo la confirmación.' }; correcciones.push('aviso repetido: texto corregido'); }
@@ -236,6 +238,12 @@ export async function orquestarTurno(entrada) {
   const promesaPendiente = (ficha.compromisos || []).some((c) => c.clase === 'promesa_vendedor' && !['retiro', 'intencion_compra', 'llegada_mercancia'].includes(c.tipo));
   if (interpretacion.intencion === 'saludo' && redaccion.accion === 'responder' && promesaPendiente && !hayCasoAbierto) {
     redaccion = { ...redaccion, accion: 'derivar', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, 'saludo') }; correcciones.push('saludo con promesa pendiente: derivado');
+  }
+
+  // El vendedor tiene que saber que la promesa ya venció, aunque el agente no lo haya escrito.
+  const vencidos = (ficha.compromisos || []).filter((c) => c.estado === 'vencido' || c.requiere_revision);
+  if (redaccion.accion === 'derivar' && vencidos.length && !/vencid/i.test(redaccion.resumen_interno || '')) {
+    redaccion = { ...redaccion, resumen_interno: [redaccion.resumen_interno, 'Compromiso vencido: ' + vencidos.map((c) => `${c.descripcion} (${c.fecha_texto || c.fecha_prevista || 'sin fecha'})`).join('; ') + '.'].filter(Boolean).join(' ') };
   }
 
   // ── 13. Validación final del contexto ────────────────────────────────────

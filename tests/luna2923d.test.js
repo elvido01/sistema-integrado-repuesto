@@ -126,6 +126,33 @@ describe('quitar piezas de la cotización', () => {
   it('«careta sin el foco» sigue describiendo la pieza', async () => { const { descomponerPedido } = await import('../supabase/functions/_shared/luna29/pedido.mjs'); const r = descomponerPedido('la careta sin el foco'); expect(r.items).toHaveLength(1); expect(r.items[0].sin).toEqual(['foco']); expect(r.operaciones).toEqual([]); });
 });
 
+describe('flujo: hallazgos del examen real', () => {
+  const uno = async (historial, turnos, redaccion, n) => {
+    const sim = proveedorSimulado(); let i = 0;
+    const p = { ...sim, async interpretar(...a) { const r = await sim.interpretar(...a); return i === n && redaccion.intencion ? { ...r, intencion: redaccion.intencion, herramientas: [] } : r; }, async redactar(...a) { return i === n ? { afirmaciones: [], resumen_interno: null, ...redaccion } : sim.redactar(...a); } };
+    const r = await correrConversacion({ id: 'X3', grupo: 'p', titulo: 'p', origen: 'sintetico', inicio: '21 10:00', historial, turnos: turnos.map((t) => [t, {}]) }, 'C', true, { proveedor: () => p, extraTurno: (s) => ({ corr: s.correcciones_orquestador, aviso: s.aviso, resumenInterno: s.resumen_interno, bloq: s.supervisor?.bloqueos }), alTurno: async () => { i++; } });
+    return r.turnos[n];
+  };
+  it('una broma con el caso ya pasado no genera otro aviso', async () => {
+    const t = await uno([], ['Dile al dueño que me llame, es personal', 'jajaja el video de ayer'], { intencion: 'personal', accion: 'derivar', respuesta: 'Jajaja, tu llamada sigue pendiente con el equipo.' }, 1);
+    expect(t.accion).toBe('omitir'); expect(t.aviso).toBeNull();
+  });
+  it('«me guardas el switch?» siempre llega a una persona', async () => {
+    const t = await uno([], ['Me guardas el switch?'], { intencion: 'reserva', accion: 'aclarar', respuesta: 'No puedo confirmarte una reserva. ¿Te consulto el switch?' }, 0);
+    expect(t.accion).toBe('derivar'); expect(t.aviso).toBeTruthy(); expect(t.texto).toMatch(/no está apartado/);
+  });
+  it('el resumen para el vendedor dice que la promesa venció', async () => {
+    const t = await uno([['vendedor', '19 10:00', 'Mañana te lo despacho']], ['Qué pasó con el despacho?'], { intencion: 'seguimiento_envio', accion: 'derivar', respuesta: 'Todavía no tengo confirmación del despacho; una persona lo revisa.', resumen_interno: 'Pregunta por el despacho.' }, 0);
+    expect(t.resumenInterno).toMatch(/vencido/i);
+  });
+  it('«hay dos fechas» no es existencia; «hay dos disponibles» sí', async () => {
+    const h = [['vendedor', '20 10:00', 'Mañana a las 9 sale tu pedido'], ['vendedor', '20 14:00', 'Su pedido sale el miércoles']];
+    const con = (respuesta) => uno(h, ['cuándo sale?'], { intencion: 'seguimiento_envio', accion: 'derivar', respuesta }, 0);
+    expect((await con('Hay dos fechas distintas; una persona confirma cuál aplica.')).bloq.map((b) => b.motivo).join()).not.toMatch(/existencia/);
+    expect((await con('Hay dos disponibles; una persona confirma cuál fecha aplica de las dos.')).bloq.map((b) => b.motivo).join()).toMatch(/existencia/);
+  });
+});
+
 describe('cotización bloqueada', () => {
   it('si el modelo insiste en un total mal restado, sale la cotización verificada del motor y no se deriva', async () => {
     const c = { id: 'X1', grupo: 'p', titulo: 'p', origen: 'sintetico', inicio: '21 10:00', historial: [], turnos: [['Para la cg 200 necesito pistón estándar, anillas estándar y junta de culata', {}], ['quítame la junta de culata', {}]] };

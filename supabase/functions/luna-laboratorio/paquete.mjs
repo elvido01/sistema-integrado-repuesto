@@ -6245,7 +6245,7 @@ var R4 = {
   preguntaPieza: /\bque pieza (?:necesitas|buscas)\b|\ba que ciudad\b|\bpara que ciudad\b/,
   preguntaMoto: /\bde que moto es\b|\bpara que moto\b|\bque moto (?:es|tienes)\b/,
   preguntaDatos: /\b(?:tu|su) (?:nombre completo|direccion|cedula)\b|\bme (?:das|pasas|envias) (?:tu|su|el) (?:nombre|direccion|cedula|numero)\b/,
-  existencia: /\b(?:tenemos|tengo|hay|quedan?) (\d+|dos|tres|cuatro|cinco) (?:disponibles?|unidades|piezas)?\b/,
+  existencia: /\b(?:tenemos|tengo|hay|quedan?) (\d+|dos|tres|cuatro|cinco) (?!(?:fechas?|versiones|precios?|pedidos?|envios?|opciones|formas|horas?|dias?|mensajes?|cosas|casos?|asuntos?)\b)(?:disponibles?|unidades|piezas)?\b/,
   preparacion: /\b(?:lo|la|los|las) (?:estamos|esta|estan) (?:preparando|empacando|alistando)\b|\b(?:esta|estan) en preparacion\b|\bya (?:lo|la) (?:tenemos|tengo) (?:listo|lista|empacad\w*)\b/,
   guia: /\bguia\b[^.!?]{0,25}?\b([a-z]{0,4}-?\d{3,})\b/,
   hora: /\b(\d{1,2}):(\d{2})\b/g,
@@ -6413,7 +6413,10 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
     accion !== "omitir" || contexto.acuse && !/\?\s*$/.test(contexto.textoCliente) || !pregunta && !RECADO.test(cliente) || intencion === "personal" && !RECADO.test(cliente) && !pregunta,
     RECADO.test(cliente) ? "es un recado para una persona de la tienda: deriva con un resumen y dile al cliente que se lo pasas" : "el cliente saluda o pregunta: no lo dejes sin respuesta"
   );
-  F("no repite la derivación por un acuse", !(accion === "derivar" && contexto.acuse && contexto.intervencionAbierta), "el cliente solo acusa recibo y su caso ya está con el equipo: responde breve (o no respondas), sin derivar otra vez");
+  const deudaDelVendedor = (ficha.compromisos || []).some((c) => c.clase === "promesa_vendedor" && c.responsable === "vendedor");
+  F("no repite la derivación por un acuse", !(accion === "derivar" && contexto.acuse && (contexto.intervencionAbierta || !deudaDelVendedor)), "el cliente solo acusa recibo y su caso ya está con el equipo: responde breve (o no respondas), sin derivar otra vez");
+  F("la charla no es otro aviso", !(accion === "derivar" && contexto.hayCasoAbierto && ["personal", "despedida"].includes(intencion) && !pregunta && !RECADO.test(cliente)), "es charla sin pregunta ni recado y el caso ya está con el equipo: no derives (omitir)");
+  F("la reserva la atiende una persona", !(intencion === "reserva" && ["responder", "aclarar"].includes(accion) && !contexto.intervencionAbierta), "pide que le guarden la pieza: eso lo hace una persona; deriva y dile que todavía no está apartada");
   F(
     "no dice que avisa otra vez",
     !(texto && contexto.intervencionAbierta && contexto.avisoNuevo === false && AVISA.test(" " + plano2(texto) + " ") && !/\bya (?:pase|pasamos|avise|avisamos|le pase|lo pase|esta con)\b/.test(plano2(texto))),
@@ -6712,7 +6715,7 @@ async function orquestarTurno(entrada) {
   const contextoSup = (r) => {
     const prueba = decidirIntervencion({ ...baseInt, accion: "derivar", intencion: interpretacion.intencion });
     const caso = prueba.casos.find((c) => c.id === prueba.intervencion?.id);
-    return { textoCliente: consolidado, acuse, intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, caso: caso?.estado, accion: r?.accion };
+    return { textoCliente: consolidado, acuse, intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion };
   };
   const borradores = [];
   try {
@@ -6751,6 +6754,12 @@ async function orquestarTurno(entrada) {
       if (/no repite la derivación|acusa recibo/.test(b.motivo)) {
         redaccion = { ...redaccion, accion: redaccion.respuesta && !AVISA.test(" " + plano(redaccion.respuesta) + " ") ? "responder" : "omitir" };
         correcciones.push("acuse: sin derivar otra vez");
+      } else if (/es charla sin pregunta/.test(b.motivo)) {
+        redaccion = { ...redaccion, accion: "omitir" };
+        correcciones.push("charla: no se deriva");
+      } else if (/le guarden la pieza/.test(b.motivo)) {
+        redaccion = { ...redaccion, accion: "derivar", respuesta: "Todavía no está apartado: eso lo confirma una persona. Le paso tu solicitud al equipo.", resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, "reserva") };
+        correcciones.push("reserva: derivada");
       } else if (/recado/.test(b.motivo)) {
         redaccion = { ...redaccion, accion: "derivar", respuesta: redaccion.respuesta || "Con gusto, le paso tu mensaje.", resumen_interno: redaccion.resumen_interno || "El cliente deja un recado personal para alguien de la tienda." };
         correcciones.push("recado: derivado");
@@ -6786,6 +6795,10 @@ async function orquestarTurno(entrada) {
   if (interpretacion.intencion === "saludo" && redaccion.accion === "responder" && promesaPendiente && !hayCasoAbierto) {
     redaccion = { ...redaccion, accion: "derivar", resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, "saludo") };
     correcciones.push("saludo con promesa pendiente: derivado");
+  }
+  const vencidos = (ficha.compromisos || []).filter((c) => c.estado === "vencido" || c.requiere_revision);
+  if (redaccion.accion === "derivar" && vencidos.length && !/vencid/i.test(redaccion.resumen_interno || "")) {
+    redaccion = { ...redaccion, resumen_interno: [redaccion.resumen_interno, "Compromiso vencido: " + vencidos.map((c) => `${c.descripcion} (${c.fecha_texto || c.fecha_prevista || "sin fecha"})`).join("; ") + "."].filter(Boolean).join(" ") };
   }
   if (typeof entrada.hayMensajeNuevo === "function" && entrada.hayMensajeNuevo()) {
     return cerrar("omitir", null, { motivo: "llegó un mensaje nuevo del cliente antes de autorizar: se atiende con ese", descartada: redaccion.respuesta, ficha, herramientas: ej.usadas });
@@ -8754,12 +8767,14 @@ var ESQUEMA_REDACCION_2923 = {
 };
 var REGLAS2 = [
   "ACCIONES: responder (información con evidencia) · cotizar / cotizar_parcial (precios de la evidencia del motor) · aclarar (una sola pregunta útil) · derivar (una persona debe atender; escribe resumen_interno para el vendedor) · omitir (solo para charla sin pregunta, «ok», «gracias» o algo ya respondido).",
-  "NUNCA dejes sin respuesta a quien saluda o pregunta, aunque vuelva días después: saluda y retoma lo pendiente de la ficha (moto, pieza, cotización o compromiso).",
+  "NUNCA dejes sin respuesta a quien saluda o pregunta, aunque vuelva días después: saluda y retoma (sin decir «pendiente» si no hay un compromiso abierto) lo que hay en la ficha (moto, pieza, cotización o compromiso).",
   "Un recado para alguien de la tienda («dile al dueño que me llame») se deriva: dile que se lo pasas, sin prometer cuándo.",
+  "Si pide que le guarden, aparten o reserven una pieza, la acción es derivar y le dices que todavía no está apartada.",
+  "Bromas o charla sin pregunta cuando ya hay una intervención abierta: omitir; no es otro asunto.",
   "Si escribes que pasas el caso, que lo verificas con el equipo o que alguien lo revisa, la acción es derivar. Si el cliente pide datos de otra persona, niégate y deriva.",
   "INTERVENCIONES (ficha.intervenciones): si ya hay una abierta sobre lo mismo, el equipo YA fue avisado. Si el cliente pregunta por eso, acción derivar y dile que sigue pendiente con el equipo (no digas que lo vas a pasar otra vez). Si solo dice «ok», «gracias» o «quedo atento», no derives: una línea breve («A la orden, sigue pendiente con el equipo») u omitir.",
   "Cliente que vuelve y la tienda le debe algo (compromiso abierto del vendedor) sin intervención abierta: saluda, di qué está pendiente y deriva una vez.",
-  "FECHAS: usa fecha_texto tal como viene («mañana, martes 22 de diciembre»). Una promesa reemplazada no se repite con su hora. Si contradicciones dice SIN RESOLVER, no elijas una: di que hubo dos versiones y que una persona confirma cuál aplica. Un despacho registrado en el sistema manda sobre lo prometido en el chat.",
+  "FECHAS: usa fecha_texto tal como viene («mañana, martes 22 de diciembre»). Una promesa reemplazada no se repite con su hora. Si contradicciones dice SIN RESOLVER, no elijas una: nombra las dos fechas con su día (sin la hora), di que una persona confirma cuál aplica. Un despacho registrado en el sistema manda sobre lo prometido en el chat.",
   "CANCELADO: si ficha.cancelados_recientes trae el envío o pedido por el que pregunta, dile que consta como cancelado y deriva; no lo trates como un pedido nuevo.",
   "Si hay varios pedidos (envio.varios_pedidos) y no dice cuál, nombra cada uno con su fecha o pregunta de cuál habla; no mezcles fechas, pagos ni destinos.",
   "NEGACIONES: para decir que algo NO consta, usa «todavía no tengo confirmación del despacho / del pago»; no escribas frases como «ya salió», «ya se envió», «queda apartado» ni «pago recibido», ni siquiera negadas.",
@@ -9346,5 +9361,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = '4f7579962427c41846551f2277c51e2f296fda504a3ef9ad7b6ae9c0774fc09a';
+export const HUELLA = 'cc0e622584a6830887f8c18fcb6a7973b1ce02bf1abcb629fc000f4462730752';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d"};

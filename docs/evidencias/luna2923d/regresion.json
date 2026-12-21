@@ -1,0 +1,52 @@
+{
+ "generado": "2026-12-21T20:32:54.198Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "grupos": [
+  {
+   "grupo": "vitest etapa D",
+   "codigo": 0,
+   "resumen": "Tests  77 passed (77)"
+  },
+  {
+   "grupo": "vitest 2.9.2.2",
+   "codigo": 0,
+   "resumen": "Tests  22 passed (22)"
+  },
+  {
+   "grupo": "vitest 2.9.2.3 A-B-C",
+   "codigo": 0,
+   "resumen": "Tests  103 passed (103)"
+  },
+  {
+   "grupo": "vitest resto de Luna",
+   "codigo": 0,
+   "resumen": "Tests  328 passed (328)"
+  },
+  {
+   "grupo": "100 simuladas",
+   "codigo": 0,
+   "resumen": "aprobadas 98"
+  },
+  {
+   "grupo": "variantes simuladas",
+   "codigo": 0,
+   "resumen": "variantes simuladas: 21/22"
+  },
+  {
+   "grupo": "migración D en PostgreSQL local",
+   "codigo": 0,
+   "resumen": "MIGRACIÓN D: 28 PASS, 0 FAIL"
+  },
+  {
+   "grupo": "función empaquetada",
+   "codigo": 0,
+   "resumen": "FUNCIÓN: FALLOS: 36 PASS, 0 FAIL"
+  },
+  {
+   "grupo": "determinismo",
+   "codigo": 0,
+   "resumen": "922 peticiones, 0 cambian al repetir"
+  }
+ ],
+ "fallan": 0
+}
