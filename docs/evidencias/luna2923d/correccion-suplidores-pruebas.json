@@ -1,0 +1,149 @@
+{
+ "generado": "2026-12-21T19:57:17.053Z",
+ "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
+ "titulo": "MIGRACIÓN D",
+ "PASS": 28,
+ "FAIL": 0,
+ "comprobaciones": [
+  {
+   "nombre": "se puede correr dos veces y queda igual",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "las tres funciones cambiaron",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "equivalentes: sin costo ni margen",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "buscar: solo productos de Morla, sin costo",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "suplidor activo y producto activo: aparece",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "producto inactivo: no aparece",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "suplidor inactivo: no confirma existencia",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "el mismo código en otra empresa no se mezcla",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "tipos nuevos aceptados",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "todas dependen del piloto y no entre sí (memoria no espera a Morla)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un tipo inventado se rechaza",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "12 avisos iguales a la vez: solo uno cuenta",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "reintento después: no se repite",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "otra conversación con el mismo aviso: es otro",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "otro asunto en la misma conversación: es otro",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un trabajador que ya no manda no registra nada",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "un identificador inventado se rechaza",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no puede registrar avisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no puede registrar avisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "anon no puede leer la tabla de avisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "authenticated no puede leer la tabla de avisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "service_role no puede leer la tabla de avisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "la reversión se niega si hay exámenes activos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "revertida igual que en C: luna_lab_tomar",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "revertida igual que en C: luna_lab_panel",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "revertida igual que en C: luna_lab_inventario",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "sin tabla ni función de avisos",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "se puede volver a aplicar",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ]
+}

@@ -171,7 +171,7 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, 
       chequear('no ofrece lo agotado o un conjunto como disponible', !deEsta.length || deEsta.some((l) => l.en_provisional !== false), m.txt, 'presenta como disponible una pieza agotada o un conjunto distinto al pedido');
     }
     if (/\btotal\b/.test(ps) && subtotales.size) {
-      chequear('total del motor', ms.some((m) => subtotales.has(m.c)), ms.map((m) => m.txt).join(' '), 'el total no coincide con el subtotal calculado');
+      chequear('total del motor', ms.some((m) => subtotales.has(m.c)), ms.map((m) => m.txt).join(' '), `el total no coincide con el calculado por el motor: el correcto es RD$${[...subtotales].map((c) => (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 })).join(' o RD$')} (ya incluye lo que se agregó y ya descuenta lo que se quitó)`);
     }
   }
   // 20. Cantidades: «N unidades / xN» tiene que ser una cantidad pedida o la existencia consultada.

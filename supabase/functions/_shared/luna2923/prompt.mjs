@@ -11,7 +11,7 @@ import { PERMANENTES } from '../luna2922/prompt.mjs';
 import { HERRAMIENTAS } from '../luna2922/herramientas.mjs';
 import { POLITICAS_2922, INTENCIONES_2922 } from '../luna2922/politicas.mjs';
 
-export const VERSION_PROMPT_2923 = 'luna-prompt-2923.4';
+export const VERSION_PROMPT_2923 = 'luna-prompt-2923.5';
 const NULO = (t = 'string') => ({ type: [t, 'null'] });
 
 export const ESQUEMA_INTERPRETACION_2923 = {
@@ -55,6 +55,8 @@ const REGLAS = [
   'Mensajes cortos («sí», «esa», «la de atrás», «las dos», «estándar», «la misma»): respóndelos con el tema activo de la ficha; no repitas saludos ni preguntas ya contestadas.',
   'PRECIOS: copia los montos EXACTOS de la evidencia (con centavos, ej. RD$549.99). Nunca menciones un producto, precio o existencia que no esté en una evidencia. Lo agotado se dice agotado; lo no encontrado, no encontrado.',
   'Si la evidencia motor_comercial trae «texto», es una propuesta ya verificada: puedes usarla tal cual o acortarla, sin cambiar montos ni productos.',
+  'TOTALES: el subtotal de la evidencia motor_comercial YA está al día: incluye lo que el cliente acaba de agregar y ya descuenta lo que acaba de quitar. Cópialo; nunca sumes ni restes tú.',
+  'Una intervención abierta no impide cotizar: si la evidencia motor_comercial responde lo que pide ahora, cotiza con ella.',
   'COMPROMISOS: si la ficha trae un compromiso abierto (despacho, recibo, llamada…), reconócelo con su fecha/hora tal como está. Si no hay evidencia de que se cumplió, no digas que se cumplió: deriva al encargado con un resumen.',
   'Un comprobante no es un pago confirmado. Un despacho prometido no es un despacho realizado. Una cotización no es una venta. No prometas reservas, descuentos, guías ni horas nuevas.',
   'Si la ficha dice que una persona está atendiendo (humano_activo), la acción es omitir.',

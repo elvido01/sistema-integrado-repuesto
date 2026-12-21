@@ -200,6 +200,15 @@ export async function orquestarTurno(entrada) {
   // 2.9.2.3-D: lo que el orquestador corrige sin otra llamada (queda registrado).
   const correcciones = [];
   const hayCasoAbierto = (estado.intervenciones || []).some(abierta);
+  // Cotización que el agente no logró escribir bien: sale la del motor (determinista, ya verificada), si el supervisor también la aprueba.
+  if (!sup.autorizada && sup.bloqueos.some((b) => b.afirmacion !== 'flujo') && interpretacion.intencion === 'producto') {
+    const mot = ej.evidencias.filter((e) => e.herramienta === 'motor_comercial').at(-1);
+    if (mot?.datos?.texto && ['cotizar', 'cotizar_parcial'].includes(mot.datos.decision) && mot.datos.supervisor?.autorizada !== false) {
+      const r2 = { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: 'precio', evidencia: mot.id }], resumen_interno: null, respaldo_motor: true };
+      const s2 = supervisarTurno({ redaccion: r2, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r2) });
+      if (s2.autorizada) { correcciones.push('cotización del motor en lugar de la propuesta bloqueada'); redaccion = r2; sup = { ...s2, bloqueos: sup.bloqueos, texto_sustituido: true }; }
+    }
+  }
   if (!sup.autorizada && sup.bloqueos.every((b) => b.afirmacion === 'flujo')) {
     // Solo quedaron reglas de flujo (no de seguridad): se corrige la ACCIÓN, el texto ya pasó todos los controles de seguridad.
     for (const b of sup.bloqueos) {

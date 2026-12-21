@@ -9,6 +9,7 @@ import { proveedorGPT6LunaReal } from '../supabase/functions/_shared/luna2923/pr
 import { afirmaciones, rejuzgarTurno } from '../scripts/luna2923d/evaluador2.mjs';
 import { VARIANTES } from '../scripts/luna2923d/variantes.mjs';
 import { extraComun } from '../scripts/luna2923/metricasB.mjs';
+import { proveedorSimulado } from '../supabase/functions/_shared/luna2922/proveedores.mjs';
 import { correrConversacion } from '../scripts/luna2922/examen100.mjs';
 import { segundoVeredicto } from '../scripts/luna2923d/criteriosD.mjs';
 import { sha } from '../scripts/luna2923d/evidencia.mjs';
@@ -98,6 +99,30 @@ describe('variantes del encargo con el modelo simulado', () => {
     expect(segundoVeredicto(r).turnos.flatMap((t) => t.fallas)).toEqual([]);
     expect(new Set(avisos).size).toBe(avisos.length); // ningún aviso repetido
     expect(avisos.length).toBeLessThanOrEqual(c.avisos); expect(avisos.length).toBeGreaterThanOrEqual(c.avisosMin || 0);
+  });
+});
+
+describe('quitar piezas de la cotización', () => {
+  const total = async (pide, quita) => { const r = await correrConversacion({ id: 'X2', grupo: 'p', titulo: 'p', origen: 'sintetico', inicio: '21 10:00', historial: [], turnos: [[pide, {}], [quita, {}]] }, 'C', true, {}); return String(r.turnos[1].texto); };
+  const LISTA = 'Para la cg 200 necesito pistón estándar, anillas estándar, junta de culata y válvula de admisión'; // 780 + 260 + 100 + 240
+  it.each([['quítame la junta de culata', '1,280'], ['ya no quiero la junta de culata', '1,280'], ['sin la junta de culata', '1,280'], ['quítame la junta', '1,280'], ['quítame las anillas', '1,120'],
+    ['quítame la válvula de admisión', '1,140'], ['quítame el pistón y las anillas', '340'], ['quítame la tapa de bujía', '1,380']])('%s → RD$%s', async (q, esperado) => {
+    const t = await total(LISTA, q); expect(t).toContain('Total: RD$' + esperado); expect(t).not.toMatch(/culata completa|buj[ií]a:/i);
+  });
+  it('con dos juntas quita solo la que dijo', async () => { const t = await total('Para la cg 200 necesito pistón estándar, junta de culata y junta de cilindro', 'quítame la junta de culata'); expect(t).toMatch(/cilindro/i); expect(t).toContain('Total: RD$865'); });
+  it('quitar una y agregar otra', async () => { const t = await total(LISTA, 'quítame el pistón y agrega la culata completa'); expect(t).not.toMatch(/Pist[oó]n/); expect(t).toMatch(/Culata completa/i); });
+  it('«careta sin el foco» sigue describiendo la pieza', async () => { const { descomponerPedido } = await import('../supabase/functions/_shared/luna29/pedido.mjs'); const r = descomponerPedido('la careta sin el foco'); expect(r.items).toHaveLength(1); expect(r.items[0].sin).toEqual(['foco']); expect(r.operaciones).toEqual([]); });
+});
+
+describe('cotización bloqueada', () => {
+  it('si el modelo insiste en un total mal restado, sale la cotización verificada del motor y no se deriva', async () => {
+    const c = { id: 'X1', grupo: 'p', titulo: 'p', origen: 'sintetico', inicio: '21 10:00', historial: [], turnos: [['Para la cg 200 necesito pistón estándar, anillas estándar y junta de culata', {}], ['quítame la junta de culata', {}]] };
+    const sim = proveedorSimulado(); let n = 0;
+    const terco = { ...sim, async redactar(...a) { const r = await sim.redactar(...a); const m = a[0].mensaje_actual.texto; return /junta/.test(m) && !/necesito/.test(m) ? (n++, { accion: 'cotizar', respuesta: 'Quitando la junta, el total queda en RD$940.', afirmaciones: [], resumen_interno: null }) : r; } };
+    const r = await correrConversacion(c, 'C', true, { proveedor: () => terco, extraTurno: (s) => ({ corr: s.correcciones_orquestador, sup: s.supervisor }) });
+    const t = r.turnos[1];
+    expect(n).toBe(2); expect(t.accion).toMatch(/cotizar/); expect(t.texto).toMatch(/1,040/); expect(t.texto).not.toMatch(/940/);
+    expect(t.corr.join()).toMatch(/cotización del motor/); expect(t.sup.propuesta_autorizada).toBe(false); expect(t.sup.bloqueos.map((b) => b.motivo).join()).toMatch(/el correcto es RD\$1,040/);
   });
 });
 

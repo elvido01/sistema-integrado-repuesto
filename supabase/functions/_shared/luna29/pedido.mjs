@@ -83,9 +83,21 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
   // Operaciones sobre la lista anterior.
   const quitar = /\b(?:quitame|quita|quitale|quitenme|elimina|eliminame|borra|borrame|saca|sacame|ya no (?:quiero|necesito|me hace falta))\s+(?:(?:el|la|los|las|lo)\s+)?/g;
   const quitados = new Set();
-  for (const m of t.matchAll(quitar)) {
-    const h = hits.find((x) => x.ini >= m.index + m[0].length - 1 && x.ini <= m.index + m[0].length + 1);
-    if (h) { operaciones.push({ tipo: 'quitar', k: h.k }); quitados.add(h); }
+  const opDe = new Map(); // aparición quitada → su operación (para saber CUÁL junta, qué lado)
+  const marcarQuitado = (h) => {
+    const lado = (t.slice(h.fin, h.fin + 14).match(/^ (derech|izquierd)[oa]\b/) || [])[1];
+    const op = { tipo: 'quitar', k: h.k, ...(lado ? { lado: lado + 'o' } : {}) };
+    operaciones.push(op); quitados.add(h); opDe.set(h, op);
+  };
+  // «sin la junta» al principio del mensaje también quita (en medio, «careta sin el foco» describe la pieza).
+  const inicioSin = t.match(/^ (?:(?:y|ok|pero|mejor|entonces|dale) (?:, )?)*sin (?:el|la|los|las) /);
+  for (const m of [...t.matchAll(quitar), ...(inicioSin ? [Object.assign([inicioSin[0]], { index: 0 })] : [])]) {
+    const desde = m.index + m[0].length;
+    const h = hits.find((x) => x.ini >= desde - 1 && x.ini <= desde + 1);
+    if (h) { if (!quitados.has(h)) marcarQuitado(h); continue; }
+    // «quítame la tapa de bujía»: no se reconoce la pieza que quita, pero seguro que no está PIDIENDO una bujía.
+    const sig = hits.find((x) => x.ini > desde && /^(?:[a-z]+ )(?:de|del|de la|de los|de las) $/.test(t.slice(desde, x.ini)));
+    if (sig) { quitados.add(sig); traza.push({ paso: 'quitar_no_reconocido', de: t.slice(desde, sig.fin).trim() }); }
   }
   const soloM = t.match(/\b(?:dejame|deja|ponme|quiero|dame)?\s*(?:solo|solamente|nada mas)\s+(?:(?:el|la|los|las)\s+)?/);
   if (soloM) {
@@ -114,10 +126,22 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
   let ultimo = null;
   let finAnterior = 0;
   let ultimoFueComplemento = false;
+  let quitado = null; // la pieza que se acaba de quitar
   for (let i = 0; i < hits.length; i++) {
     const h = hits[i];
-    if (quitados.has(h)) { finAnterior = h.fin; continue; }
+    if (quitados.has(h)) { finAnterior = h.fin; quitado = h; continue; }
     const hueco = t.slice(finAnterior, h.ini).trim();
+    if (quitado && opDe.has(quitado)) {
+      // «quítame la junta DE culata»: «culata» dice cuál junta; no es otra pieza que se pide.
+      if (/^(?:de|del|de la|de los|de las|para el|para la)$/.test(hueco) || (hueco === '' && ADJETIVALES.has(h.k))) {
+        const op = opDe.get(quitado);
+        op.complemento = [op.complemento, h.txt].filter(Boolean).join(' ');
+        finAnterior = h.fin; continue;
+      }
+      // «quítame el pistón y las anillas»: se quitan las dos.
+      if (/^(?:y|ni) (?:el|la|los|las)$/.test(hueco)) { marcarQuitado(h); finAnterior = h.fin; quitado = h; continue; }
+    }
+    quitado = null;
     // «el selenio de 5 cables», «cdi con 4 cables»: conectores de la pieza anterior, no otra pieza.
     if (/^(?:cables?|pines?)$/.test(h.txt) && ((ultimo && /^(?:de |con |)\d{1,2}$/.test(hueco)) || /\b(?:de|con) \d{1,2}\s*$/.test(t.slice(Math.max(0, h.ini - 10), h.ini)))) {
       traza.push({ paso: 'especificacion_no_pieza', pieza: ultimo?.k || null, de: hueco + ' ' + h.txt });

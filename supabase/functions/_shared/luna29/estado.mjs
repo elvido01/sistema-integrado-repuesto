@@ -116,7 +116,12 @@ export function aplicarTurno(anterior, analisis, ahora) {
   // Operaciones sobre lo ya pedido.
   for (const op of analisis.pedido?.operaciones || []) {
     if (op.tipo === 'quitar') {
-      for (const it of activos().filter((x) => x.k === op.k)) { it.estado = 'eliminado'; it.eliminado_en = ahora; cambios.push({ tipo: 'quitar', pieza: it.nombre }); }
+      let lista = activos().filter((x) => x.k === op.k);
+      // Con dos juntas en la lista, «la junta de culata» quita solo esa; lo mismo con un lado del par.
+      const afina = (f) => { const l = lista.filter(f); if (l.length) lista = l; else if (lista.length > 1) lista = []; };
+      if (op.complemento) afina((x) => (x.complemento || '').includes(op.complemento));
+      if (op.lado) afina((x) => x.lado === op.lado);
+      for (const it of lista) { it.estado = 'eliminado'; it.eliminado_en = ahora; cambios.push({ tipo: 'quitar', pieza: it.nombre }); }
     } else if (op.tipo === 'solo') {
       for (const it of activos().filter((x) => !op.ks.includes(x.k))) { it.estado = 'eliminado'; it.eliminado_en = ahora; cambios.push({ tipo: 'quitar', pieza: it.nombre }); }
     } else if (op.tipo === 'solo_lado') {

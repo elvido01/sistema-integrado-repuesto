@@ -2639,11 +2639,27 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
   }));
   const quitar = /\b(?:quitame|quita|quitale|quitenme|elimina|eliminame|borra|borrame|saca|sacame|ya no (?:quiero|necesito|me hace falta))\s+(?:(?:el|la|los|las|lo)\s+)?/g;
   const quitados = /* @__PURE__ */ new Set();
-  for (const m2 of t.matchAll(quitar)) {
-    const h = hits.find((x) => x.ini >= m2.index + m2[0].length - 1 && x.ini <= m2.index + m2[0].length + 1);
+  const opDe = /* @__PURE__ */ new Map();
+  const marcarQuitado = (h) => {
+    const lado = (t.slice(h.fin, h.fin + 14).match(/^ (derech|izquierd)[oa]\b/) || [])[1];
+    const op = { tipo: "quitar", k: h.k, ...lado ? { lado: lado + "o" } : {} };
+    operaciones.push(op);
+    quitados.add(h);
+    opDe.set(h, op);
+  };
+  const inicioSin = t.match(/^ (?:(?:y|ok|pero|mejor|entonces|dale) (?:, )?)*sin (?:el|la|los|las) /);
+  for (const m2 of [...t.matchAll(quitar), ...inicioSin ? [Object.assign([inicioSin[0]], { index: 0 })] : []]) {
+    const desde = m2.index + m2[0].length;
+    const h = hits.find((x) => x.ini >= desde - 1 && x.ini <= desde + 1);
     if (h) {
-      operaciones.push({ tipo: "quitar", k: h.k });
-      quitados.add(h);
+      if (!quitados.has(h))
+        marcarQuitado(h);
+      continue;
+    }
+    const sig = hits.find((x) => x.ini > desde && /^(?:[a-z]+ )(?:de|del|de la|de los|de las) $/.test(t.slice(desde, x.ini)));
+    if (sig) {
+      quitados.add(sig);
+      traza.push({ paso: "quitar_no_reconocido", de: t.slice(desde, sig.fin).trim() });
     }
   }
   const soloM = t.match(/\b(?:dejame|deja|ponme|quiero|dame)?\s*(?:solo|solamente|nada mas)\s+(?:(?:el|la|los|las)\s+)?/);
@@ -2680,13 +2696,30 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
   let ultimo = null;
   let finAnterior = 0;
   let ultimoFueComplemento = false;
+  let quitado = null;
   for (let i = 0; i < hits.length; i++) {
     const h = hits[i];
     if (quitados.has(h)) {
       finAnterior = h.fin;
+      quitado = h;
       continue;
     }
     const hueco = t.slice(finAnterior, h.ini).trim();
+    if (quitado && opDe.has(quitado)) {
+      if (/^(?:de|del|de la|de los|de las|para el|para la)$/.test(hueco) || hueco === "" && ADJETIVALES.has(h.k)) {
+        const op = opDe.get(quitado);
+        op.complemento = [op.complemento, h.txt].filter(Boolean).join(" ");
+        finAnterior = h.fin;
+        continue;
+      }
+      if (/^(?:y|ni) (?:el|la|los|las)$/.test(hueco)) {
+        marcarQuitado(h);
+        finAnterior = h.fin;
+        quitado = h;
+        continue;
+      }
+    }
+    quitado = null;
     if (/^(?:cables?|pines?)$/.test(h.txt) && (ultimo && /^(?:de |con |)\d{1,2}$/.test(hueco) || /\b(?:de|con) \d{1,2}\s*$/.test(t.slice(Math.max(0, h.ini - 10), h.ini)))) {
       traza.push({ paso: "especificacion_no_pieza", pieza: ultimo?.k || null, de: hueco + " " + h.txt });
       finAnterior = h.fin;
@@ -3039,7 +3072,19 @@ function aplicarTurno(anterior, analisis, ahora) {
   const ultimoActivo = () => activos().at(-1) || null;
   for (const op of analisis.pedido?.operaciones || []) {
     if (op.tipo === "quitar") {
-      for (const it of activos().filter((x) => x.k === op.k)) {
+      let lista2 = activos().filter((x) => x.k === op.k);
+      const afina = (f) => {
+        const l = lista2.filter(f);
+        if (l.length)
+          lista2 = l;
+        else if (lista2.length > 1)
+          lista2 = [];
+      };
+      if (op.complemento)
+        afina((x) => (x.complemento || "").includes(op.complemento));
+      if (op.lado)
+        afina((x) => x.lado === op.lado);
+      for (const it of lista2) {
         it.estado = "eliminado";
         it.eliminado_en = ahora;
         cambios.push({ tipo: "quitar", pieza: it.nombre });
@@ -6335,7 +6380,7 @@ function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, context
         chequear("no ofrece lo agotado o un conjunto como disponible", !deEsta.length || deEsta.some((l) => l.en_provisional !== false), m2.txt, "presenta como disponible una pieza agotada o un conjunto distinto al pedido");
       }
     if (/\btotal\b/.test(ps) && subtotales.size) {
-      chequear("total del motor", ms.some((m2) => subtotales.has(m2.c)), ms.map((m2) => m2.txt).join(" "), "el total no coincide con el subtotal calculado");
+      chequear("total del motor", ms.some((m2) => subtotales.has(m2.c)), ms.map((m2) => m2.txt).join(" "), `el total no coincide con el calculado por el motor: el correcto es RD$${[...subtotales].map((c) => (c / 100).toLocaleString("en-US", { minimumFractionDigits: c % 100 ? 2 : 0 })).join(" o RD$")} (ya incluye lo que se agregó y ya descuenta lo que se quitó)`);
     }
   }
   const cantidades = new Set([...lineas.flatMap((l) => [l.cantidad, l.existencia]), ...e("consultar_existencia").map((x) => x.datos?.existencia)].filter(Number.isFinite));
@@ -6681,6 +6726,18 @@ async function orquestarTurno(entrada) {
   marca("redaccion_y_supervision_ms", t);
   const correcciones = [];
   const hayCasoAbierto = (estado.intervenciones || []).some(abierta);
+  if (!sup.autorizada && sup.bloqueos.some((b) => b.afirmacion !== "flujo") && interpretacion.intencion === "producto") {
+    const mot = ej.evidencias.filter((e) => e.herramienta === "motor_comercial").at(-1);
+    if (mot?.datos?.texto && ["cotizar", "cotizar_parcial"].includes(mot.datos.decision) && mot.datos.supervisor?.autorizada !== false) {
+      const r2 = { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: "precio", evidencia: mot.id }], resumen_interno: null, respaldo_motor: true };
+      const s2 = supervisarTurno({ redaccion: r2, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r2) });
+      if (s2.autorizada) {
+        correcciones.push("cotización del motor en lugar de la propuesta bloqueada");
+        redaccion = r2;
+        sup = { ...s2, bloqueos: sup.bloqueos, texto_sustituido: true };
+      }
+    }
+  }
   if (!sup.autorizada && sup.bloqueos.every((b) => b.afirmacion === "flujo")) {
     for (const b of sup.bloqueos) {
       if (/no repite la derivación|acusa recibo/.test(b.motivo)) {
@@ -8702,6 +8759,8 @@ var REGLAS2 = [
   "Mensajes cortos («sí», «esa», «la de atrás», «las dos», «estándar», «la misma»): respóndelos con el tema activo de la ficha; no repitas saludos ni preguntas ya contestadas.",
   "PRECIOS: copia los montos EXACTOS de la evidencia (con centavos, ej. RD$549.99). Nunca menciones un producto, precio o existencia que no esté en una evidencia. Lo agotado se dice agotado; lo no encontrado, no encontrado.",
   "Si la evidencia motor_comercial trae «texto», es una propuesta ya verificada: puedes usarla tal cual o acortarla, sin cambiar montos ni productos.",
+  "TOTALES: el subtotal de la evidencia motor_comercial YA está al día: incluye lo que el cliente acaba de agregar y ya descuenta lo que acaba de quitar. Cópialo; nunca sumes ni restes tú.",
+  "Una intervención abierta no impide cotizar: si la evidencia motor_comercial responde lo que pide ahora, cotiza con ella.",
   "COMPROMISOS: si la ficha trae un compromiso abierto (despacho, recibo, llamada…), reconócelo con su fecha/hora tal como está. Si no hay evidencia de que se cumplió, no digas que se cumplió: deriva al encargado con un resumen.",
   "Un comprobante no es un pago confirmado. Un despacho prometido no es un despacho realizado. Una cotización no es una venta. No prometas reservas, descuentos, guías ni horas nuevas.",
   "Si la ficha dice que una persona está atendiendo (humano_activo), la acción es omitir.",
@@ -9279,5 +9338,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = 'afd4977dc17b6a4acb6edad59d8afe9199d1e12df1a30a9ae9e7baaf253b65ce';
+export const HUELLA = '85d93bc820cc9aa90d2f6f010ca482be82e26d381e47c6fa5e66fd69dba2c2b6';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d"};
