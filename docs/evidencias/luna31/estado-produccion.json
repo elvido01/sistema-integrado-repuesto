@@ -1,0 +1,33 @@
+{
+  "generado": "2026-12-23T23:30:07.543Z",
+  "config": {
+    "motor": "controlado",
+    "canales": [
+      "whatsapp"
+    ],
+    "porcentaje": 10,
+    "actualizado_en": "2026-12-21T22:16:14.800902+00:00",
+    "contexto_activo": true,
+    "adjuntos_politica": "conservador",
+    "conocimiento_activo": false
+  },
+  "otras_empresas": {
+    "preguntas": 0,
+    "con_config": 0,
+    "motor_nuevo": 0,
+    "conocimiento": 0
+  },
+  "seguimientos_no_simulacion": 0,
+  "aprendizaje_motor": {
+    "foto_no_reconocida": 17,
+    "producto_no_encontrado": 5
+  },
+  "decisiones": {
+    "total": 50,
+    "con_conocimiento": 0,
+    "desde_publicacion_b": 0
+  },
+  "contexto_desde_b": {
+    "comercial": 1
+  }
+}

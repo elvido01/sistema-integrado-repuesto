@@ -1,0 +1,293 @@
+{
+  "generado": "2026-12-23T23:30:07.533Z",
+  "casos": [
+    {
+      "id": "Y1",
+      "consulta": "tienes el cerebro de la Platina",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "CDI",
+          "k": "cdi",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "Y-3806",
+            "PF351246"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-cerebro"
+      ]
+    },
+    {
+      "id": "Y2",
+      "consulta": "el cerebro de la Press Cub",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "CDI",
+          "k": "cdi",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "6744",
+            "013726",
+            "002028",
+            "002008"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-cerebro"
+      ]
+    },
+    {
+      "id": "Y3",
+      "consulta": "la maneta del clutch de la AX100",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Manesilla de clutch",
+          "k": "manesilla",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "Y-4094",
+            "RM853",
+            "003982"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-maneta"
+      ]
+    },
+    {
+      "id": "Y4",
+      "consulta": "necesito maneta de freno de la CG150",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Manesilla",
+          "k": "manesilla",
+          "estado": "disponible",
+          "codigo": "E004021",
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-maneta"
+      ]
+    },
+    {
+      "id": "Y5",
+      "consulta": "la corona de la CG150",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Catalina",
+          "k": "catalina",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "015976",
+            "014684",
+            "I-7857"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-corona"
+      ]
+    },
+    {
+      "id": "Y6",
+      "consulta": "la corona de atras de la CG150",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Catalina trasera",
+          "k": "catalina",
+          "estado": "disponible",
+          "codigo": "I-7857",
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-corona"
+      ]
+    },
+    {
+      "id": "Y7",
+      "consulta": "los posapies de la CG150",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Estribo derecho",
+          "k": "estribo",
+          "estado": "no_encontrado",
+          "codigo": null,
+          "opciones": []
+        },
+        {
+          "pieza": "Estribo izquierdo",
+          "k": "estribo",
+          "estado": "no_encontrado",
+          "codigo": null,
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-posapies"
+      ]
+    },
+    {
+      "id": "Y8",
+      "consulta": "los posapies traseros de la CG150",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Estribo trasero derecho",
+          "k": "estribo",
+          "estado": "no_encontrado",
+          "codigo": null,
+          "opciones": []
+        },
+        {
+          "pieza": "Estribo trasero izquierdo",
+          "k": "estribo",
+          "estado": "no_encontrado",
+          "codigo": null,
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-posapies"
+      ]
+    },
+    {
+      "id": "Y9",
+      "consulta": "la chicharra de la AX100",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Bocina",
+          "k": "bocina",
+          "estado": "disponible",
+          "codigo": "10202285",
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-chicharra"
+      ]
+    },
+    {
+      "id": "Y10",
+      "consulta": "tienes chicharra para la CG150",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Bocina",
+          "k": "bocina",
+          "estado": "no_encontrado",
+          "codigo": null,
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-chicharra"
+      ]
+    },
+    {
+      "id": "Y11",
+      "consulta": "las suelas del freno de la CG150",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Banda de freno",
+          "k": "banda",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "I-6166",
+            "000465"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-suelas"
+      ]
+    },
+    {
+      "id": "Y12",
+      "consulta": "suelas del freno de la AX100",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Banda de freno",
+          "k": "banda",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "100240",
+            "i-11344",
+            "X-1087",
+            "000447"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-suelas"
+      ]
+    },
+    {
+      "id": "Y13",
+      "consulta": "la maneta del clutch de la AX100",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Manesilla de clutch",
+          "k": "manesilla",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "Y-4094",
+            "RM853",
+            "003982"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-s-maneta"
+      ]
+    }
+  ],
+  "relaciones_que_reemplazan": [
+    "sinonimo_exacto",
+    "nombre_alternativo",
+    "error_escritura",
+    "coloquial"
+  ],
+  "no_reemplazan": [
+    "componente_relacionado",
+    "conjunto_completo",
+    "variante",
+    "compatibilidad"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "generado": "2026-12-23T23:30:07.528Z",
+  "produccion": {
+    "caso_practico:pendiente:caso_practico": 1,
+    "producto_no_encontrado:pendiente:aprendizaje": 4
+  },
+  "lista": [
+    {
+      "moto": "Loncin LX200ZH",
+      "tipo": "producto_no_encontrado",
+      "pieza": "Botella delantera",
+      "veces": 1,
+      "estado": "pendiente",
+      "origen": "aprendizaje",
+      "candidatos": null
+    },
+    {
+      "moto": "CG150",
+      "tipo": "producto_no_encontrado",
+      "pieza": "Plásticos",
+      "veces": 1,
+      "estado": "pendiente",
+      "origen": "aprendizaje",
+      "candidatos": null
+    },
+    {
+      "moto": "Spray",
+      "tipo": "producto_no_encontrado",
+      "pieza": "Forro de tanque",
+      "veces": 1,
+      "estado": "pendiente",
+      "origen": "aprendizaje",
+      "candidatos": null
+    },
+    {
+      "moto": "Loncin Pruss",
+      "tipo": "producto_no_encontrado",
+      "pieza": "Plásticos",
+      "veces": 2,
+      "estado": "pendiente",
+      "origen": "aprendizaje",
+      "candidatos": null
+    },
+    {
+      "moto": "Stryker",
+      "tipo": "caso_practico",
+      "pieza": "Centro de cloche",
+      "veces": 1,
+      "estado": "pendiente",
+      "origen": "caso_practico",
+      "candidatos": [
+        "004022",
+        "005972"
+      ]
+    }
+  ],
+  "nota": "preguntas generadas por la base (sin textos de clientes). Stryker = caso práctico pendiente; LX200ZH = oportunidad real anonimizada."
+}

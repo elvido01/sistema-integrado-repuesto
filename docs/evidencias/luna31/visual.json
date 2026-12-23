@@ -1,0 +1,16 @@
+{
+  "generado": "2026-12-23T23:30:07.532Z",
+  "imagenes": {},
+  "con_archivo": 0,
+  "almacen": {
+    "id": "luna-referencias",
+    "objetos": 0,
+    "publico": false
+  },
+  "reglas": [
+    "solo fotos comerciales (clase repuesto o moto_completa) de conversaciones no privadas",
+    "URLs firmadas de 10 minutos desde luna-aprendizaje (dueño/administrador)",
+    "recorte opcional en el navegador; reemplaza la foto completa",
+    "guardar una referencia NO es entrenar: no hay aprendizaje visual automático"
+  ]
+}

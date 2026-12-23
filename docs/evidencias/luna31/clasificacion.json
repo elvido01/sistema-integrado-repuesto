@@ -1,0 +1,124 @@
+{
+  "generado": "2026-12-23T23:30:07.526Z",
+  "version_contexto": "contexto-2925b.2",
+  "grupos": {
+    "codex": {
+      "total": 2,
+      "ok": 2
+    },
+    "contraste": {
+      "total": 10,
+      "ok": 10
+    },
+    "nuevo_personal": {
+      "total": 10,
+      "ok": 10
+    },
+    "nuevo_comercial": {
+      "total": 10,
+      "ok": 10
+    },
+    "adjunto": {
+      "total": 10,
+      "ok": 10
+    }
+  },
+  "adjuntos": [
+    {
+      "id": "J01",
+      "tipo": "image",
+      "modo": "automatico",
+      "nota": "Luna pidió la foto",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "J02",
+      "tipo": "image",
+      "modo": "automatico",
+      "nota": "asunto comercial abierto",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "J03",
+      "tipo": "image",
+      "modo": "automatico",
+      "nota": "conversación personal reciente",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "J04",
+      "tipo": "audio",
+      "modo": "automatico",
+      "nota": "audio tras charla personal",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "J05",
+      "tipo": "image",
+      "modo": "automatico",
+      "nota": "conocido sin historia comercial",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "J06",
+      "tipo": "audio",
+      "modo": "automatico",
+      "nota": "conocido sin historia comercial",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "J07",
+      "tipo": "image",
+      "modo": "automatico",
+      "nota": "contacto nuevo escribe por primera vez al negocio (política conservador)",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "J08",
+      "tipo": "audio",
+      "modo": "automatico",
+      "nota": "audio en una venta",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "J09",
+      "tipo": "image",
+      "modo": "personal",
+      "nota": "contacto protegido",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "J10",
+      "tipo": "audio",
+      "modo": "solo_humano",
+      "nota": "atención humana",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    }
+  ],
+  "politica_produccion": "conservador",
+  "politicas": [
+    "conservador",
+    "estricto",
+    "abierto"
+  ]
+}

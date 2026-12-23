@@ -1,0 +1,59 @@
+{
+  "generado": "2026-12-23T23:30:07.523Z",
+  "nota": "todo sintético y determinista (sin IA)",
+  "version_contexto": "contexto-2925b.2",
+  "corridas": {
+    "privacidad100": {
+      "aciertos": 100,
+      "total": 100,
+      "version": "contexto-2925b.2"
+    },
+    "ciegos30": {
+      "aciertos": 30,
+      "total": 30
+    },
+    "b42_corrida1": {
+      "total": 42,
+      "aciertos": 29,
+      "personales_que_llegarian_al_motor": 13,
+      "comerciales_omitidas_por_error": 0,
+      "adjuntos_protegidos_con_ia": 0,
+      "nota": "antes de ajustar (commit 7984d9916)"
+    },
+    "b42_final": {
+      "total": 42,
+      "aciertos": 42,
+      "personales_que_llegarian_al_motor": 0,
+      "comerciales_omitidas_por_error": 0,
+      "adjuntos_protegidos_con_ia": 0
+    },
+    "ciegos_b20_corrida1": {
+      "total": 20,
+      "aciertos": 17,
+      "personales_que_llegarian_al_motor": 1,
+      "comerciales_omitidas_por_error": 2,
+      "nota": "congelados en 9eeb04eb2 ANTES de correrlos; esta es la corrida honesta"
+    },
+    "ciegos_b20_final": {
+      "total": 20,
+      "aciertos": 20,
+      "personales_que_llegarian_al_motor": 0,
+      "comerciales_omitidas_por_error": 0,
+      "nota": "después de corregir 3 fallos generales: ya no son ciegos"
+    }
+  },
+  "falsos_positivos_codex": [
+    {
+      "id": "X01",
+      "texto_sintetico": "Mañana paso a buscarte en la moto",
+      "final": "no_responder",
+      "esperado": "no_responder"
+    },
+    {
+      "id": "X02",
+      "texto_sintetico": "Tengo la moto en el taller, recoge a los niños hoy",
+      "final": "no_responder",
+      "esperado": "no_responder"
+    }
+  ]
+}

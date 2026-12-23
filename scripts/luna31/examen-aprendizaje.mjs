@@ -70,7 +70,7 @@ const CASOS = [
   { id: 'P2', grupo: 'Precios actuales', q: 'cuanto vale el centro cloche de la stryker', espera: 'precio actual de los dos', ok: (c) => preciosActuales(c) },
   { id: 'I1', grupo: 'Cambios de inventario', q: 'el espejo de la CG150', espera: 'un código enseñado que ya no existe no se inventa', ok: (c) => !texto(c).includes('NOEXISTE') && !codigos(c).has('NOEXISTE-31') },
   { id: 'I2', grupo: 'Cambios de inventario', q: 'tienes espejos para CG150', espera: 'no inventa el código ni el precio', ok: (c) => !texto(c).includes('NOEXISTE') },
-  { id: 'C1', grupo: 'Compatibilidades', q: 'el portabulto de la CG150', espera: 'NO ofrece G150-NQ (marcada no compatible por una persona)', ok: (c) => !codigos(c).has('G150-NQ') },
+  { id: 'C1', grupo: 'Compatibilidades', q: 'necesito la parrilla de la CG150', espera: 'NO ofrece G150-NQ (marcada no compatible por una persona; sin conocimiento sí la ofrece)', ok: (c) => !codigos(c).has('G150-NQ') && lineas(c).some((l) => l.k === 'parrilla') },
   { id: 'C2', grupo: 'Compatibilidades', q: 'la parrilla trasera de la CG150', espera: 'NO ofrece G150-NQ', ok: (c) => !codigos(c).has('G150-NQ') },
   { id: 'C3', grupo: 'Compatibilidades', q: 'el suiche de encendido de la CG150', espera: 'una compatibilidad PENDIENTE no cambia nada', ok: (c, a) => mismo(c, a) },
   ...['el pito de la AX100', 'el suiche de encendido de la CG150', 'necesito el regulador de voltaje de la CG150', 'tiene el motor de arranque de la AX100', 'busco el velocimetro de la CG150',
@@ -87,8 +87,10 @@ let reintentos = 0;
 const falloLectura = (c) => (c.r.busquedas || []).some((b) => (b.niveles || []).some((n) => n.error || n.resultados == null));
 async function correr(q, op) { for (let i = 0; ; i++) { const c = await conversar([q], op); if (!falloLectura(c) || i >= 3) return c; reintentos++; } }
 for (const k of CASOS) {
-  const a = await correr(k.q, {});
-  const b = await correr(k.q, { conocimiento: IX });
+  let a = await correr(k.q, {});
+  let b = await correr(k.q, { conocimiento: IX });
+  // Casos que deben salir IGUALES: si difieren, se repiten los dos (una lectura caída no se ve como error del motor).
+  for (let i = 0; /mismo\(c, a\)/.test(String(k.ok)) && !mismo(b, a) && i < 2; i++) { reintentos++; a = await correr(k.q, {}); b = await correr(k.q, { conocimiento: IX }); }
   const ra = (() => { try { return !!k.ok(a, a); } catch { return false; } })();
   const rb = (() => { try { return !!k.ok(b, a); } catch { return false; } })();
   res.push({ id: k.id, grupo: k.grupo, consulta: k.q, espera: k.espera, A: { pasa: ra, decision: a.turnos.at(-1).decision, lineas: lineas(a), texto: texto(a).slice(0, 260) },

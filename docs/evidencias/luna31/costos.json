@@ -1,0 +1,297 @@
+{
+  "generado": "2026-12-23T23:30:07.538Z",
+  "laboratorio": {
+    "etapa": "2.9.2.3-C",
+    "llamadas": 4992,
+    "limite_usd": 2,
+    "gastado_usd": 1.03022941,
+    "actualizado_en": "2026-12-23T23:06:46.744632+00:00",
+    "gastado_oficial_usd": 0.90829883
+  },
+  "limite": 2,
+  "examenes": [
+    {
+      "tipo": "examen100",
+      "costo": 0,
+      "codigo": "EX-0041",
+      "estado": "COMPLETADO",
+      "paquete": "8996fa065d32",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "FALLIDA": 1,
+        "PARCIAL": 11,
+        "APROBADA": 88
+      }
+    },
+    {
+      "tipo": "morla",
+      "costo": 0,
+      "codigo": "EX-0042",
+      "estado": "COMPLETADO",
+      "paquete": "8996fa065d32",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "APROBADA": 13
+      }
+    },
+    {
+      "tipo": "envio830",
+      "costo": 0,
+      "codigo": "EX-0043",
+      "estado": "COMPLETADO",
+      "paquete": "8996fa065d32",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "APROBADA": 11
+      }
+    },
+    {
+      "tipo": "variantes",
+      "costo": 0,
+      "codigo": "EX-0044",
+      "estado": "COMPLETADO",
+      "paquete": "8996fa065d32",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "PARCIAL": 1,
+        "APROBADA": 21
+      }
+    },
+    {
+      "tipo": "examen20",
+      "costo": 0,
+      "codigo": "EX-0045",
+      "estado": "COMPLETADO",
+      "paquete": "8996fa065d32",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "FALLIDA": 2,
+        "PARCIAL": 5,
+        "APROBADA": 13
+      }
+    },
+    {
+      "tipo": "memoria",
+      "costo": 0.001447,
+      "codigo": "EX-0046",
+      "estado": "COMPLETADO",
+      "paquete": "8996fa065d32",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "HECHO": 53
+      }
+    },
+    {
+      "tipo": "verificacion",
+      "costo": 0.000014,
+      "codigo": "EX-0047",
+      "estado": "COMPLETADO",
+      "paquete": "a80e52f04138",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "APROBADA": 1
+      }
+    },
+    {
+      "tipo": "piloto",
+      "costo": 0,
+      "codigo": "EX-0048",
+      "estado": "COMPLETADO",
+      "paquete": "a80e52f04138",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "APROBADA": 5
+      }
+    },
+    {
+      "tipo": "examen100",
+      "costo": 0.000713,
+      "codigo": "EX-0049",
+      "estado": "COMPLETADO",
+      "paquete": "a80e52f04138",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "FALLIDA": 1,
+        "PARCIAL": 11,
+        "APROBADA": 88
+      }
+    },
+    {
+      "tipo": "morla",
+      "costo": 0,
+      "codigo": "EX-0050",
+      "estado": "COMPLETADO",
+      "paquete": "a80e52f04138",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "APROBADA": 13
+      }
+    },
+    {
+      "tipo": "envio830",
+      "costo": 0,
+      "codigo": "EX-0051",
+      "estado": "COMPLETADO",
+      "paquete": "a80e52f04138",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "APROBADA": 11
+      }
+    },
+    {
+      "tipo": "variantes",
+      "costo": 0,
+      "codigo": "EX-0052",
+      "estado": "COMPLETADO",
+      "paquete": "a80e52f04138",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "PARCIAL": 1,
+        "APROBADA": 21
+      }
+    },
+    {
+      "tipo": "examen20",
+      "costo": 0,
+      "codigo": "EX-0053",
+      "estado": "COMPLETADO",
+      "paquete": "a80e52f04138",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "FALLIDA": 2,
+        "PARCIAL": 5,
+        "APROBADA": 13
+      }
+    },
+    {
+      "tipo": "memoria",
+      "costo": 0,
+      "codigo": "EX-0054",
+      "estado": "COMPLETADO",
+      "paquete": "a80e52f04138",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "HECHO": 53
+      }
+    },
+    {
+      "tipo": "verificacion",
+      "costo": 0.000014,
+      "codigo": "EX-0055",
+      "estado": "COMPLETADO",
+      "paquete": "afc5c81c5e1f",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "APROBADA": 1
+      }
+    },
+    {
+      "tipo": "piloto",
+      "costo": 0,
+      "codigo": "EX-0056",
+      "estado": "COMPLETADO",
+      "paquete": "afc5c81c5e1f",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "APROBADA": 5
+      }
+    },
+    {
+      "tipo": "examen100",
+      "costo": 0,
+      "codigo": "EX-0057",
+      "estado": "COMPLETADO",
+      "paquete": "afc5c81c5e1f",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "FALLIDA": 1,
+        "PARCIAL": 11,
+        "APROBADA": 88
+      }
+    },
+    {
+      "tipo": "morla",
+      "costo": 0.000375,
+      "codigo": "EX-0058",
+      "estado": "COMPLETADO",
+      "paquete": "afc5c81c5e1f",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "APROBADA": 13
+      }
+    },
+    {
+      "tipo": "memoria",
+      "costo": 0,
+      "codigo": "EX-0059",
+      "estado": "COMPLETADO",
+      "paquete": "afc5c81c5e1f",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "HECHO": 53
+      }
+    },
+    {
+      "tipo": "envio830",
+      "costo": 0,
+      "codigo": "EX-0060",
+      "estado": "COMPLETADO",
+      "paquete": "afc5c81c5e1f",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "APROBADA": 11
+      }
+    },
+    {
+      "tipo": "variantes",
+      "costo": 0,
+      "codigo": "EX-0061",
+      "estado": "COMPLETADO",
+      "paquete": "afc5c81c5e1f",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "PARCIAL": 1,
+        "APROBADA": 21
+      }
+    },
+    {
+      "tipo": "examen20",
+      "costo": 0.000976,
+      "codigo": "EX-0062",
+      "estado": "COMPLETADO",
+      "paquete": "afc5c81c5e1f",
+      "aprobado": true,
+      "criticas": 0,
+      "veredictos": {
+        "FALLIDA": 2,
+        "PARCIAL": 4,
+        "APROBADA": 14
+      }
+    }
+  ],
+  "examen_aprendizaje_usd": 0,
+  "privacidad_usd": 0,
+  "pruebas_base_usd": 0,
+  "nota": "el laboratorio reutiliza respuestas ya pagadas cuando la petición es idéntica; solo se paga lo que cambió"
+}

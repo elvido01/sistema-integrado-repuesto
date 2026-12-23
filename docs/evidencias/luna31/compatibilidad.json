@@ -1,0 +1,72 @@
+{
+  "generado": "2026-12-23T23:30:07.534Z",
+  "casos": [
+    {
+      "id": "C1",
+      "consulta": "necesito la parrilla de la CG150",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Parrilla",
+          "k": "parrilla",
+          "estado": "agotado",
+          "codigo": "7283",
+          "opciones": [
+            "7283",
+            "242"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-c-parrilla-no"
+      ]
+    },
+    {
+      "id": "C2",
+      "consulta": "la parrilla trasera de la CG150",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Parrilla trasera",
+          "k": "parrilla",
+          "estado": "agotado",
+          "codigo": "7283",
+          "opciones": [
+            "7283",
+            "242"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-c-parrilla-no"
+      ]
+    },
+    {
+      "id": "C3",
+      "consulta": "el suiche de encendido de la CG150",
+      "A": true,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Switch de encendido",
+          "k": "switch",
+          "estado": "disponible",
+          "codigo": "I-5925",
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": []
+    }
+  ],
+  "base": {
+    "freno_sin_evidencia_bloqueado": true,
+    "freno_con_evidencia": {
+      "estado": "aprobada",
+      "critica": true
+    },
+    "conflicto": true,
+    "codigo_inexistente_bloqueado": true
+  }
+}

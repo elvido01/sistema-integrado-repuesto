@@ -14,8 +14,8 @@ async function una(op, p) {
   for (let i = 1; ; i++) {
     const resp = await fetch(`https://api.supabase.com/v1/projects/${REF}/database/query`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query }) });
     if (resp.ok) { consultas++; const j = await resp.json(); return j?.[0]?.r ?? null; }
-    if (i >= 4 || ![429, 502, 503, 504].includes(resp.status)) throw new Error('lectura HTTP ' + resp.status + ' ' + (await resp.text()).slice(0, 160));
-    await new Promise((r) => setTimeout(r, 500 * i));
+    if (i >= 10 || ![429, 502, 503, 504].includes(resp.status)) throw new Error('lectura HTTP ' + resp.status + ' ' + (await resp.text()).slice(0, 160));
+    await new Promise((r) => setTimeout(r, Math.min(8000, 700 * i)));
   }
 }
 const rpc = (nombre, args) => { if (nombre !== 'luna_prod_inventario') throw new Error('solo lectura de inventario'); const t = cola.then(() => una(args.p_op, args.p)); cola = t.catch(() => {}); return t; };

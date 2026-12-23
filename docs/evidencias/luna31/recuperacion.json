@@ -1,0 +1,445 @@
+{
+  "generado": "2026-12-23T23:30:07.535Z",
+  "orden": [
+    "privacidad (contexto-2925b)",
+    "memoria",
+    "interpretación",
+    "conocimiento APROBADO de la empresa (luna31_conocimiento_vigente)",
+    "búsqueda",
+    "compatibilidad",
+    "precio y existencia actuales (inventario)",
+    "supervisor",
+    "respuesta"
+  ],
+  "interruptor": {
+    "conocimiento_activo": false,
+    "nota": "independiente del motor y del porcentaje; apagado al instalar"
+  },
+  "stryker": [
+    {
+      "id": "S1",
+      "consulta": "¿Tiene el centro del clutch para una Stryker?",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Centro de clutch",
+          "k": "embrague",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "005972",
+            "004022"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S2",
+      "consulta": "Necesito el centro de embrague de la Stryker 125",
+      "A": true,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Centro de embrague",
+          "k": "embrague",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "005972",
+            "004022"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ]
+    },
+    {
+      "id": "S3",
+      "consulta": "Tienes centro cloche pa la stryker",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Centro de cloche",
+          "k": "embrague",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "005972",
+            "004022"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S4",
+      "consulta": "centro de cloche de la striker",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Centro de cloche",
+          "k": "embrague",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "005972",
+            "004022"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S5",
+      "consulta": "busco centro clutch para strayker",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Centro de clutch",
+          "k": "embrague",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "005972",
+            "004022"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S6",
+      "consulta": "el centro del cloche de la TVS Stryker",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Centro de cloche",
+          "k": "embrague",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "005972",
+            "004022"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S7",
+      "consulta": "Me hace falta el centro del clutch, es una Stryker",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Centro de clutch",
+          "k": "embrague",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "005972",
+            "004022"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S8",
+      "consulta": "precio del centro de cloche stryker 125",
+      "A": true,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Centro de cloche",
+          "k": "embrague",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "005972",
+            "004022"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ]
+    },
+    {
+      "id": "S9",
+      "consulta": "necesito el disco de clutch de la Stryker",
+      "A": true,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Disco de clutch",
+          "k": "embrague",
+          "estado": "agotado",
+          "codigo": "008817",
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S10",
+      "consulta": "tienes cloche completo de la Stryker 125",
+      "A": true,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Cloche",
+          "k": "embrague",
+          "estado": "disponible",
+          "codigo": "004022",
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-c-stryker"
+      ]
+    }
+  ],
+  "motos": [
+    {
+      "id": "M1",
+      "consulta": "tienes el foco delantero de la estraiker",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Bombillo delantero",
+          "k": "bombillo",
+          "estado": "disponible",
+          "codigo": "160190",
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "M2",
+      "consulta": "la catalina de la strayker",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Catalina",
+          "k": "catalina",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "001827",
+            "I-12169",
+            "001718",
+            "004213"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "M3",
+      "consulta": "la bocina de la striker",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Bocina",
+          "k": "bocina",
+          "estado": "agotado",
+          "codigo": "000745",
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-moto-stryker"
+      ]
+    }
+  ],
+  "no_usar": [
+    {
+      "id": "N1",
+      "consulta": "el chivo de la CG150",
+      "A": true,
+      "B": true,
+      "B_lineas": [],
+      "B_conocimiento": []
+    },
+    {
+      "id": "N2",
+      "consulta": "el pajarito de la AX100",
+      "A": true,
+      "B": true,
+      "B_lineas": [],
+      "B_conocimiento": []
+    },
+    {
+      "id": "N3",
+      "consulta": "la pana de la CG150",
+      "A": true,
+      "B": true,
+      "B_lineas": [],
+      "B_conocimiento": []
+    },
+    {
+      "id": "N4",
+      "consulta": "el guayo de la CG150",
+      "A": true,
+      "B": true,
+      "B_lineas": [],
+      "B_conocimiento": []
+    },
+    {
+      "id": "N5",
+      "consulta": "el chulo de la Platina",
+      "A": true,
+      "B": true,
+      "B_lineas": [],
+      "B_conocimiento": []
+    },
+    {
+      "id": "N6",
+      "consulta": "la tapa lateral de la CG150",
+      "A": true,
+      "B": true,
+      "B_lineas": [],
+      "B_conocimiento": []
+    }
+  ],
+  "precios": [
+    {
+      "id": "P1",
+      "consulta": "¿Tiene el centro del clutch para una Stryker?",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Centro de clutch",
+          "k": "embrague",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "005972",
+            "004022"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "P2",
+      "consulta": "cuanto vale el centro cloche de la stryker",
+      "A": false,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Centro de cloche",
+          "k": "embrague",
+          "estado": "requiere_aclaracion",
+          "codigo": null,
+          "opciones": [
+            "005972",
+            "004022"
+          ]
+        }
+      ],
+      "B_conocimiento": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    }
+  ],
+  "inventario": [
+    {
+      "id": "I1",
+      "consulta": "el espejo de la CG150",
+      "A": true,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Espejo",
+          "k": "espejo",
+          "estado": "no_encontrado",
+          "codigo": null,
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": [
+        "lab-aso-inexistente"
+      ]
+    },
+    {
+      "id": "I2",
+      "consulta": "tienes espejos para CG150",
+      "A": true,
+      "B": true,
+      "B_lineas": [
+        {
+          "pieza": "Espejo",
+          "k": "espejo",
+          "estado": "no_encontrado",
+          "codigo": null,
+          "opciones": []
+        }
+      ],
+      "B_conocimiento": []
+    }
+  ],
+  "registro_de_uso": "luna_prod.decisiones.busquedas[].conocimiento → disparador → luna_conocimiento.utilizaciones (probado en base: 2 usos)"
+}

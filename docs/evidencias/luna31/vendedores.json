@@ -1,0 +1,13 @@
+{
+  "generado": "2026-12-23T23:30:07.530Z",
+  "proceso": [
+    {
+      "activo": true,
+      "nombre": "luna31-aprender-vendedores",
+      "horario": "17 * * * *"
+    }
+  ],
+  "propuestas": {},
+  "regla": "el motor no encontró o dudó → dentro de 48 h un vendedor (persona) envió en la misma conversación un texto con RD$ y la descripción exacta de un producto activo → propuesta pendiente; nunca se aprende sola",
+  "nota": "sin propuestas todavía: hace falta tráfico real con cotizaciones de vendedores"
+}

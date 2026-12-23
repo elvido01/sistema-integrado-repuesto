@@ -1,0 +1,58 @@
+{
+  "generado": "2026-12-23T23:30:07.542Z",
+  "funciones": {
+    "luna-laboratorio": {
+      "version": 10,
+      "verify_jwt": false,
+      "actualizada": "2026-12-23T23:02:20.611Z"
+    },
+    "crm-agente": {
+      "version": 55,
+      "verify_jwt": true,
+      "actualizada": "2026-12-23T23:02:08.063Z"
+    },
+    "hermes-sugerir": {
+      "version": 93,
+      "verify_jwt": true,
+      "actualizada": "2026-12-23T22:30:16.529Z"
+    },
+    "luna-aprendizaje": {
+      "version": 1,
+      "verify_jwt": true,
+      "actualizada": "2026-12-23T23:02:22.027Z"
+    },
+    "zernio-webhook": {
+      "version": 23,
+      "verify_jwt": false,
+      "actualizada": "2026-12-23T22:30:12.338Z"
+    },
+    "whatsapp-oficial": {
+      "version": null,
+      "nota": "NO publicada (se creó por error al desplegar y se borró el mismo día; el código protegido queda en el repo)"
+    }
+  },
+  "migraciones": {
+    "luna_2925b_adjuntos.sql": {
+      "veces": 2,
+      "ultima": "2026-12-23T22:27:41.650132+00:00"
+    },
+    "luna_31_aprendizaje.sql": {
+      "veces": 1,
+      "ultima": "2026-12-23T22:41:40.032204+00:00"
+    },
+    "luna_31_caso_stryker.sql": {
+      "veces": 1,
+      "ultima": "2026-12-23T22:42:24.488215+00:00"
+    },
+    "luna_31b_correcciones.sql": {
+      "veces": 2,
+      "ultima": "2026-12-23T22:44:25.922185+00:00"
+    },
+    "luna_2925b_aprendizaje_tipos.sql": {
+      "veces": 1,
+      "ultima": "2026-12-23T22:29:46.112273+00:00"
+    }
+  },
+  "web": "ver despliegue en el informe (npm run deploy)",
+  "incidente_whatsapp_oficial": "al desplegar se creó por primera vez (nunca había estado publicada) con verify_jwt=false; se borró el mismo día (DELETE 200 → GET 404). No recibió tráfico conocido."
+}

@@ -1,0 +1,15 @@
+{
+  "generado": "2026-12-23T23:30:07.537Z",
+  "sql": [
+    "sql/luna_31_aprendizaje_revertir.sql",
+    "sql/luna_31b_correcciones_revertir.sql",
+    "sql/luna_2925b_adjuntos_revertir.sql"
+  ],
+  "pasos": [
+    "apagar el interruptor en el Centro (o luna_prod.config.conocimiento_activo = false): efecto inmediato, sin publicar",
+    "correr luna_31_aprendizaje_revertir.sql: quita disparadores, proceso horario y funciones; CONSERVA lo enseñado",
+    "web: volver a publicar el commit anterior (el Centro desaparece del Administrador de IA)",
+    "funciones: desplegar crm-agente/luna-laboratorio del commit anterior si hiciera falta"
+  ],
+  "probado": "la reversión de un conocimiento a una versión anterior y la desactivación se probaron en base con ROLLBACK (base-aprendizaje.json)"
+}

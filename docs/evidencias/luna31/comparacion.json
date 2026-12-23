@@ -1,0 +1,84 @@
+{
+  "generado": "2026-12-23T23:30:07.537Z",
+  "A": "28/54",
+  "B": "54/54",
+  "mejoraron": [
+    "S1",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "Y1",
+    "Y2",
+    "Y3",
+    "Y4",
+    "Y5",
+    "Y6",
+    "Y7",
+    "Y8",
+    "Y9",
+    "Y10",
+    "Y11",
+    "Y12",
+    "Y13",
+    "M1",
+    "M2",
+    "M3",
+    "P1",
+    "P2",
+    "C1",
+    "C2"
+  ],
+  "empeoraron": [],
+  "fallan_en_B": [],
+  "grupos": {
+    "Stryker 125 (caso obligatorio)": {
+      "casos": 10,
+      "A": 4,
+      "B": 10
+    },
+    "Diccionario (sinónimos enseñados)": {
+      "casos": 13,
+      "A": 0,
+      "B": 13
+    },
+    "Motocicletas (alias enseñados)": {
+      "casos": 3,
+      "A": 0,
+      "B": 3
+    },
+    "Conocimiento que NO debe usarse": {
+      "casos": 6,
+      "A": 6,
+      "B": 6
+    },
+    "Precios actuales": {
+      "casos": 2,
+      "A": 0,
+      "B": 2
+    },
+    "Cambios de inventario": {
+      "casos": 2,
+      "A": 2,
+      "B": 2
+    },
+    "Compatibilidades": {
+      "casos": 3,
+      "A": 1,
+      "B": 3
+    },
+    "Control (sin conocimiento aplicable)": {
+      "casos": 12,
+      "A": 12,
+      "B": 12
+    },
+    "Privacidad con conocimiento encendido": {
+      "casos": 3,
+      "A": 3,
+      "B": 3
+    }
+  },
+  "tipo": "motor determinista (sin IA, sin costo) sobre inventario REAL de Morla en solo lectura; conocimiento de prueba solo en memoria",
+  "costo_usd": 0
+}

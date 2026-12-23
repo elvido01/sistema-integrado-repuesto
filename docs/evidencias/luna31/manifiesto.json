@@ -1,0 +1,29 @@
+{
+  "etapa": "2.9.2.5-B + 3.1",
+  "generado": "2026-12-23T23:30:08.245Z",
+  "nota": "sha256 con fin de línea normalizado a LF; node scripts/luna31/auditar.mjs las compara",
+  "archivos": {
+    "banco-conocimiento.json": "7cdedc84b21fbfa23274bd2a6fc4afd33a9d7a0b0a11c7fd087e1349a005fbed",
+    "base-aprendizaje.json": "ecb397f74428c94f5d5f54548a80017e96f4155147c44820df6bc2efeef45f63",
+    "clasificacion.json": "b68e3bba6b2197bfe02d6aacff52118ee72b4149c58d35c9c35ba8f82e1a0fc9",
+    "comparacion.json": "0828b0f7d79e179e0f866ac83a88cc0e038b1b0216c4ab5b231317dc7d68ef90",
+    "compatibilidad.json": "617fe478eeca9e18924ea61c79d62479968feec2b636b5e085ecf3f4942b6161",
+    "costos.json": "86269e1cac1768c7a82a0cd085dad586333b86fbaeb209fa9482713211f46cea",
+    "estado-produccion.json": "bb729852ca72f9ce502af879006d7d786b570ce18bddefd016274c08399b63e9",
+    "examen-aprendizaje.json": "d21bd11d8fe77c169913074b5fbd2c746bfbcea19faeb60ef313811b9f18f0e9",
+    "preguntas.json": "cf589b6758534e17c2de1e1e19f41135459523e2c59f16a57c037b6b2f240a9f",
+    "privacidad-b-corrida1.json": "605e2ab8208fa831bdea8e92ab142fb696c144abacfa280f68bf992c21452f4d",
+    "privacidad-b.json": "4a99a3b9d9a9d97f027c5b350d04eacc6aa4fc602946ab08f5e1f66df4c04c68",
+    "privacidad-ciegos-b20-corrida1.json": "c2bac33f1df1ee091cefcb1a8bcf44dbb643eb3a939a12fe566052815e6751c7",
+    "privacidad-ciegos-b20.json": "230331fb509f7bf8edd04c8a6964914ed1dc681c86dfc76bc9908017975d04dd",
+    "privacidad.json": "23dcb0f05df2083f14bf1b7c30430cd2247032b8641d26d147809136bd87ce29",
+    "publicacion.json": "1ecd912b6eb3fbc8991b3dd5220f1e1fcf23d4950e2479badef9eca0a1053dbb",
+    "recuperacion.json": "7aabca5e6846528c619e75eeb43451fd5f393eba2094deb9e8a93a6b122e709e",
+    "reversion.json": "88926e3c7bbc5127baeade191e671301c165ec692a00c957dabd75a20e36a45e",
+    "seguridad.json": "67363cefb1a9c35c060410a4e1edf71fe88ef704ffed9a58c2c57e0b58093347",
+    "sinonimos.json": "70b49f809da3e5cd79ecc9c6dcae9b992fd50f73fcb43ff6f9f15e1d961627fb",
+    "vendedores.json": "0c3cc3cc3f06b0710fb202c3e8c1d83bce2e893cd8faf816c3cd0c63a24598d2",
+    "versionado.json": "228158e534943338901a49ec43f2ce00606c79db5a39f0686ce9ce682d941c9e",
+    "visual.json": "a9fac00904b9fd42516a5a4d7f5acf1823bee77093dead49d39ac3af3032ebf5"
+  }
+}

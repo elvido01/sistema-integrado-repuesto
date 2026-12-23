@@ -1,0 +1,26 @@
+{
+  "generado": "2026-12-23T23:30:07.536Z",
+  "reversion": {
+    "estado": "pendiente",
+    "version_nueva": 3,
+    "regla_restaurada": "preguntar_variante",
+    "versiones_guardadas": 3,
+    "pendiente_fuera_del_motor": true
+  },
+  "conflicto": {
+    "detectado": true,
+    "estados": [
+      "en_conflicto",
+      "en_conflicto"
+    ],
+    "resuelto": {
+      "ganador": "aprobada",
+      "perdedor": "obsoleta"
+    }
+  },
+  "duplicado": true,
+  "desactivado_fuera": true,
+  "rechazado_fuera": true,
+  "revisar_en": "180 días tras aprobar",
+  "caduca_en": "opcional por conocimiento"
+}

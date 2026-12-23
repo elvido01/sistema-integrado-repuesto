@@ -1,0 +1,20 @@
+{
+  "generado": "2026-12-23T23:30:07.527Z",
+  "produccion": {
+    "conocimientos": {},
+    "compatibilidades": {},
+    "versiones": 0,
+    "utilizaciones": 0,
+    "conflictos_abiertos": 0
+  },
+  "nota": "en producción no hay conocimiento aprobado todavía: lo aprueba una persona desde el Centro. El conocimiento del examen es de prueba y vive solo en memoria.",
+  "examen": {
+    "filas": 20,
+    "en_indice": {
+      "diccionario": 10,
+      "familias": 1,
+      "asociaciones": 2,
+      "compat": 2
+    }
+  }
+}

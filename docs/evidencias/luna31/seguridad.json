@@ -1,0 +1,176 @@
+{
+  "generado": "2026-12-23T23:30:07.540Z",
+  "rls": {
+    "imagenes": true,
+    "preguntas": true,
+    "versiones": true,
+    "conflictos": true,
+    "conocimientos": true,
+    "utilizaciones": true,
+    "compatibilidades": true
+  },
+  "tablas_visibles_para_authenticated_o_anon": 0,
+  "funciones": {
+    "luna31_motos": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_panel": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_config": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_corregir": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_imagenes": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_historial": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_preguntas": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_productos": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_conflictos": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_imagen_ruta": {
+      "n": 1,
+      "anon": false,
+      "authenticated": false
+    },
+    "luna31_correcciones": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_compat_estado": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_conocimientos": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna_contexto_previo": {
+      "n": 1,
+      "anon": false,
+      "authenticated": false
+    },
+    "luna31_compat_guardar": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_imagen_decidir": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_imagen_interna": {
+      "n": 1,
+      "anon": false,
+      "authenticated": false
+    },
+    "luna31_compatibilidades": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_conflicto_resolver": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_pregunta_responder": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_conocimiento_estado": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_detectar_vendedores": {
+      "n": 1,
+      "anon": false,
+      "authenticated": false
+    },
+    "luna31_conocimiento_guardar": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    },
+    "luna31_conocimiento_vigente": {
+      "n": 1,
+      "anon": false,
+      "authenticated": false
+    },
+    "luna31_conocimiento_revertir": {
+      "n": 1,
+      "anon": false,
+      "authenticated": true
+    }
+  },
+  "disparadores": [
+    "aprendizaje_a_preguntas",
+    "conocimientos_version",
+    "decisiones_conocimiento"
+  ],
+  "almacen": {
+    "id": "luna-referencias",
+    "objetos": 0,
+    "publico": false
+  },
+  "base": {
+    "stryker_aprobado": true,
+    "sin_precios": true,
+    "precio_rechazado": true,
+    "duplicado": true,
+    "conflicto": true,
+    "conflicto_resuelto": true,
+    "reversion": true,
+    "desactivado": true,
+    "rechazado": true,
+    "pendiente_fuera": true,
+    "compat_conflicto": true,
+    "freno_exige_evidencia": true,
+    "codigo_inexistente": true,
+    "motor_a_pregunta": true,
+    "privada": true,
+    "utilizaciones": true,
+    "correccion": true,
+    "fotos": true,
+    "interruptor": true,
+    "recuperacion_apagada_al_instalar": true,
+    "vendedor": true,
+    "otra_empresa": true,
+    "permisos": true
+  },
+  "resultado_base": "23/23"
+}
