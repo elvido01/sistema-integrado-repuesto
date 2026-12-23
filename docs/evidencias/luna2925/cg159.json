@@ -1,0 +1,112 @@
+{
+  "generado": "2026-12-23T19:17:26.693Z",
+  "lectura": "inventario real (solo lectura), sin IA",
+  "regla": "misma letra y una CIFRA distinta a un modelo registrado → se pregunta; candidatos solo del registro de modelos de la empresa",
+  "conversaciones": {
+    "pregunta": [
+      {
+        "cliente": "Necesito el kit de plásticos rojo",
+        "decision": "aclarar",
+        "texto": "¿Para qué moto es el kit de plasticos rojo? Dime la marca, el modelo y los cc.",
+        "moto": null
+      },
+      {
+        "cliente": "Es un cg 159",
+        "decision": "aclarar",
+        "texto": "¿Te refieres a la CG 150? Te pregunto porque quiero verificar que el kit de plasticos rojo sea el correcto.",
+        "moto": {
+          "texto": "CG150",
+          "estado": "por_confirmar",
+          "duda": {
+            "dijo": "cg 159",
+            "propuesto": "CG 150"
+          }
+        }
+      }
+    ],
+    "confirma": [
+      {
+        "cliente": "Necesito el kit de plásticos rojo",
+        "decision": "aclarar",
+        "texto": "¿Para qué moto es el kit de plasticos rojo? Dime la marca, el modelo y los cc.",
+        "moto": null
+      },
+      {
+        "cliente": "Es un cg 159",
+        "decision": "aclarar",
+        "texto": "¿Te refieres a la CG 150? Te pregunto porque quiero verificar que el kit de plasticos rojo sea el correcto.",
+        "moto": {
+          "texto": "CG150",
+          "estado": "por_confirmar",
+          "duda": {
+            "dijo": "cg 159",
+            "propuesto": "CG 150"
+          }
+        }
+      },
+      {
+        "cliente": "sí",
+        "decision": "responder",
+        "texto": "Kit de plasticos rojo: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+        "moto": {
+          "texto": "CG150",
+          "estado": "confirmada",
+          "duda": null
+        }
+      }
+    ],
+    "corrige": [
+      {
+        "cliente": "Necesito el kit de plásticos rojo",
+        "decision": "aclarar",
+        "texto": "¿Para qué moto es el kit de plasticos rojo? Dime la marca, el modelo y los cc.",
+        "moto": null
+      },
+      {
+        "cliente": "Es un cg 159",
+        "decision": "aclarar",
+        "texto": "¿Te refieres a la CG 150? Te pregunto porque quiero verificar que el kit de plasticos rojo sea el correcto.",
+        "moto": {
+          "texto": "CG150",
+          "estado": "por_confirmar",
+          "duda": {
+            "dijo": "cg 159",
+            "propuesto": "CG 150"
+          }
+        }
+      },
+      {
+        "cliente": "no, es la cg 125",
+        "decision": "responder",
+        "texto": "Kit de plasticos rojo: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+        "moto": {
+          "texto": "CG125",
+          "estado": "confirmada",
+          "duda": null
+        }
+      }
+    ]
+  },
+  "comprobaciones": [
+    {
+      "prueba": "CG 159: pregunta «¿Te refieres a la CG 150?» y dice por qué",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "CG 159: no corrige sola ni deriva",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "CG 159: «sí» confirma la CG 150 y sigue con lo pedido",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "CG 159: «no, es la CG 125» corrige y conserva la pieza",
+      "resultado": "PASS",
+      "detalle": ""
+    }
+  ]
+}

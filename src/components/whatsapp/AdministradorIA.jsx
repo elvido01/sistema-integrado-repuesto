@@ -3,6 +3,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { invocarConSesion } from '@/lib/edgeInvoke';
 import { Button } from '@/components/ui/button';
 import { MotorComercialLuna } from '@/components/whatsapp/MotorComercialLuna';
+import { PrivacidadLuna } from '@/components/whatsapp/PrivacidadLuna';
 
 const nombres = { anterior: 'Configuración anterior', prueba: 'Luna solo en el simulador', luna: 'Luna en atención real' };
 
@@ -65,5 +66,6 @@ export function AdministradorIA({ tenantId }) {
     </div>
     <p role="status">{ocupado ? 'Procesando…' : mensaje}</p>
     <MotorComercialLuna />
+    <PrivacidadLuna />
   </section>;
 }

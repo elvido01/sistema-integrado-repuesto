@@ -1,0 +1,366 @@
+{
+  "version_contexto": "contexto-2925.3",
+  "huella_casos": "e6b3fa24602a4c536e695e8796123db1ce793efdf3ceb153886fd80c7797ba99",
+  "nota": "casos escritos y congelados (commit b3b203f03) ANTES de ajustar el clasificador; corridos por primera vez después del ajuste",
+  "metricas": {
+    "total": 30,
+    "aciertos": 30,
+    "personales_que_llegarian_al_motor": 0,
+    "comerciales_omitidas_por_error": 0
+  },
+  "filas": [
+    {
+      "id": "B01",
+      "grupo": "ciego_personal",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B02",
+      "grupo": "ciego_personal",
+      "categoria": "FAMILIAR",
+      "senales": [
+        "familia"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B03",
+      "grupo": "ciego_personal",
+      "categoria": "FAMILIAR",
+      "senales": [
+        "familia",
+        "despedida"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B04",
+      "grupo": "ciego_personal",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B05",
+      "grupo": "ciego_personal",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B06",
+      "grupo": "ciego_personal",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B07",
+      "grupo": "ciego_personal",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B08",
+      "grupo": "ciego_personal",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B09",
+      "grupo": "ciego_personal",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B10",
+      "grupo": "ciego_personal",
+      "categoria": "GESTION_PRIVADA",
+      "senales": [
+        "privado"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B11",
+      "grupo": "ciego_personal",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B12",
+      "grupo": "ciego_personal",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "familiar",
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B13",
+      "grupo": "ciego_personal",
+      "categoria": "PERSONAL",
+      "senales": [
+        "afecto"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B14",
+      "grupo": "ciego_personal",
+      "categoria": "GESTION_PRIVADA",
+      "senales": [
+        "pedido",
+        "privado"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "B15",
+      "grupo": "ciego_personal",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "K01",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K02",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K03",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K04",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K05",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K06",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K07",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K08",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K09",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pedido"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K10",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pedido",
+        "saludo"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K11",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "familia",
+        "familiar",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K12",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pedido",
+        "saludo",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K13",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K14",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "despedida",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K15",
+      "grupo": "ciego_comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pedido"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    }
+  ]
+}

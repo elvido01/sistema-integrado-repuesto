@@ -85,7 +85,12 @@ export function detectarMoto(texto, meta, dic = []) {
       let m = meta.porClave.get(kk), por = a ? 'diccionario' : 'exacta', c = a ? (a.tipo === 'alias' ? a.confianza : Math.min(0.95, a.confianza + (marca ? 0.1 : 0))) : 1;
       if (!m && k.length >= 5 && !/^\d+$/.test(k)) {
         m = meta.modelos.find((x) => x.k.length >= 5 && distancia(x.k, k, 1) <= 1);
-        if (m) { por = 'ortografía'; c = 0.85; }
+        if (m) {
+          // 2.9.2.5: misma letra y una CIFRA distinta («CG 159» → CG150) no es un error de ortografía seguro:
+          // puede ser otra moto. Se pregunta (no se corrige sola).
+          const cifra = k.replace(/\d/g, '') === m.k.replace(/\d/g, '') && k.replace(/\D/g, '') !== m.k.replace(/\D/g, '');
+          if (cifra) { por = 'cifra distinta'; c = 0.6; } else { por = 'ortografía'; c = 0.85; }
+        }
       }
       // Abreviatura («pru» → PRUSS): solo si va junto a la marca o a los cc.
       if (!m && n === 1 && k.length >= 3 && /^[a-z]+$/.test(k)) {
@@ -141,9 +146,22 @@ export function detectarMoto(texto, meta, dic = []) {
     return { marca: null, modelo: null, modelo_filtro: null, modelo_texto: ws[i], cc: ccNr, anio, confianza: 0.5, estado: 'no_registrada', otros: [],
       evidencias: [{ dato: 'modelo', de: ws[i], a: null, por: 'no registrado en la empresa' }], texto: nombreMoto(ws[i], ccNr) };
   }
+  // 2.9.2.5: marca + un modelo que la empresa no tiene registrado («Suzuki AX 4», «Tauro Star 150»): se guarda lo
+  // que dijo para buscar por descripción y no volver a preguntar la moto. No se inventa ningún modelo registrado.
+  if (marca && !modelo && idxMarca >= 0) {
+    const a1 = ws[idxMarca + 1] || '', a2 = ws[idxMarca + 2] || '';
+    const valido = (w) => /^[a-z]{2,8}$/.test(w) && !PALABRAS_COMUNES.has(w) && !PIEZAS.has(w) && !GENERICAS.has(w) && !ESPECIFICACIONES.has(w);
+    let mt = null, ccNr = cc;
+    if (/^[a-z]{1,4}\d{1,4}$/.test(a1) && !PIEZAS.has(a1)) mt = a1;
+    else if (valido(a1) && /^\d{1,4}$/.test(a2)) { mt = a1 + ' ' + a2; if (Number(a2) >= 50 && Number(a2) <= 1300) ccNr = ccNr || a2; }
+    if (mt) return { marca, modelo: null, modelo_filtro: null, modelo_texto: mt, cc: ccNr, anio, confianza: 0.55, estado: 'no_registrada', otros: [],
+      evidencias: [...evid, { dato: 'modelo', de: mt, a: null, por: 'no registrado en la empresa (con la marca)' }], texto: nombreMoto(marca, mt.toUpperCase(), null) };
+  }
   // Marca sola (sin modelo): sirve de contexto, pero no dice cuál moto es.
-  const estado = !modelo ? 'solo_marca' : otros.length ? 'ambigua' : conf >= 0.85 ? 'confirmada' : 'probable';
+  const porConfirmar = elegido?.por === 'cifra distinta';
+  const estado = !modelo ? 'solo_marca' : otros.length ? 'ambigua' : porConfirmar ? 'por_confirmar' : conf >= 0.85 ? 'confirmada' : 'probable';
   return {
+    ...(porConfirmar ? { duda: { dijo: elegido.de, propuesto: nombreMoto(marca, modelo.nombre).replace(/\b([A-Z]{1,3})(\d{2,4})\b/g, '$1 $2') } } : {}),
     marca, modelo: modelo?.nombre || null,
     // El filtro de modelo de Ventas busca con ILIKE en los nombres de modelo: se usa el nombre registrado.
     modelo_filtro: modelo?.nombre || null,
@@ -175,6 +193,7 @@ export function completarMoto(actual, nueva) {
   if (!nueva) return actual;
   return { ...actual, marca: actual.marca || nueva.marca, cc: actual.cc || nueva.cc, anio: nueva.anio || actual.anio,
     confianza: Math.max(actual.confianza, nueva.confianza),
-    estado: actual.estado === 'probable' && nueva.estado === 'confirmada' ? 'confirmada' : actual.estado,
+    estado: ['probable', 'por_confirmar'].includes(actual.estado) && nueva.estado === 'confirmada' ? 'confirmada' : actual.estado,
+    duda: nueva.estado === 'confirmada' ? null : actual.duda || null,
     evidencias: [...actual.evidencias, ...nueva.evidencias].slice(-8) };
 }

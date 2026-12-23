@@ -27,7 +27,7 @@ const LADO_D = /\b(?:derech[oa]s?|de la derecha)\b/;
 const LADO_I = /\b(?:izquierd[oa]s?|de la izquierda)\b/;
 const MEDIDA = /\b(?:std|estandar|standard)\b|\b0 ?(25|50|75)\b|\b(?:a|en) (25|50|75)\b/;
 const NUMEROS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, par: 2 };
-const FEMENINO = new Set(['careta', 'mica', 'junta', 'anilla', 'valvula', 'tapa', 'cadena', 'cadenita', 'volanta', 'aleta',
+const FEMENINO = new Set(['careta', 'curva_escape', 'base_motor', 'mica', 'junta', 'anilla', 'valvula', 'tapa', 'cadena', 'cadenita', 'volanta', 'aleta',
   'bateria', 'culata', 'manesilla', 'bomba', 'manguera', 'goma', 'parrilla', 'banda', 'bujia', 'bobina', 'colita', 'biela',
   'abrazadera', 'defensa', 'botella', 'franja', 'palanca_freno', 'base', 'catalina', 'caja_filtro', 'tuerca', 'arandela', 'correa', 'taza',
   'varilla', 'cola', 'bocina', 'cubierta', 'pesa', 'campana', 'transmision', 'forro_x', 'taira', 'copa', 'oreja', 'visera', 'falda', 'barra', 'llave', 'mata_perro']);

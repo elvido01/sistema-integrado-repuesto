@@ -33,6 +33,7 @@ import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar, enlaceInventado } from '../_shared/agenteRespuesta.mjs';
 // (21/12/2026) Luna 2.9.2.4: motor comercial nuevo (orquestador + GPT-6 Luna) por empresa y por conversación.
 import { atenderMotorNuevo } from '../_shared/luna2924/produccion.mjs';
+import { clasificarContexto, revisarAntesDeEnviar, turnoDelCliente, VERSION_CONTEXTO } from '../_shared/luna2925/contexto.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -133,6 +134,10 @@ Deno.serve(async (req: Request) => {
 async function atender(conversationId: string, messageId: string) {
   await new Promise((r) => setTimeout(r, ESPERA_MS));
   const admin = createClient(URL_BASE, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
+  // (23/12/2026) Luna 2.9.2.5: CONTEXTO antes de cualquier IA (encargo, motor anterior, motor nuevo).
+  // Contacto protegido por una persona o mensaje personal/ambiguo: nadie contesta, ni se lee con IA.
+  const ctx = await contextoPrevio(admin, conversationId, messageId);
+  if (ctx.parar) return;
   const modelos = await modelosDeRegistro(admin, 'sales_conversations', conversationId);
 
   // (30/11/2026) ¿Aceptó esperar una pieza que le ofrecimos conseguir? Va a la
@@ -216,7 +221,8 @@ async function atender(conversationId: string, messageId: string) {
     // asignación estable por conversación). Los comentarios siguen siempre con el anterior. Si el selector
     // falla, contesta el anterior (nunca se queda sin atender por esto).
     const sel = p.tipo_mensaje === 'comment' ? { motor: 'anterior' } : await motorPara(admin, conversationId);
-    if (sel.motor === 'nuevo') { await atenderNuevo({ admin, conversationId, messageId, p, accionId, cerrar, ventana: sel.ventana_agrupar_s }); return; }
+    if (ctx.activo) await registrarContexto(admin, conversationId, messageId, { ...ctx.r, motor: sel.motor });
+    if (sel.motor === 'nuevo') { await atenderNuevo({ admin, conversationId, messageId, p, accionId, cerrar, ventana: sel.ventana_agrupar_s, ctx }); return; }
     sombra = sel.motor === 'sombra';
     const tokenHermes = await sesionDe(admin, p.hermes_user_id);
     const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
@@ -262,6 +268,19 @@ async function atender(conversationId: string, messageId: string) {
       // "Otra cosa" y los saludos pueden ser personales: a esos no se les manda.
       if (!(dec.porIA && ['otro', 'saludo'].includes(dec.intencion)) || sug.hubo_foto) await avisarCerrado(admin, conversationId, p, tokenHermes);
       return;
+    }
+
+    // (23/12/2026) Luna 2.9.2.5: la misma revisión que el motor nuevo (no repetir moto/foto/lo mismo, nada tras una
+    // despedida, compromisos viejos solo si el cliente los retoma).
+    if (ctx.activo) {
+      const rv = await revisionCompartida(admin, conversationId, messageId, sug.sugerencia);
+      if (!rv.ok) {
+        const callar = ['tras_despedida', 'protegido'].includes(rv.tipo); // a un contacto protegido tampoco se le avisa
+        await cerrar({ ...base, decision: callar ? 'no_responder' : 'escalo', motivo: `revisión antes de enviar: ${rv.motivo}` });
+        if (!callar) await avisar(admin, conversationId, p.cliente, rv.motivo, sug.sugerencia);
+        return;
+      }
+      if (rv.texto) sug.sugerencia = rv.texto;
     }
 
     // Antes de mandar, otra vez los frenos: pudo contestar una persona mientras redactaba.
@@ -347,7 +366,7 @@ async function salud(admin: any, tenantId: string) {
   else if (data?.reversion?.cambio) console.error('[crm-agente] REVERSIÓN AUTOMÁTICA al motor anterior', JSON.stringify(data));
 }
 
-async function atenderNuevo({ admin, conversationId, messageId, p, accionId, cerrar, ventana }: any) {
+async function atenderNuevo({ admin, conversationId, messageId, p, accionId, cerrar, ventana, ctx }: any) {
   // Ventana de agrupación configurable: si es mayor que la espera general, se espera el resto y se
   // vuelve a comprobar que este siga siendo el último mensaje (si escribió otra vez, atiende esa llamada).
   const extra = Math.min(40, Math.max(0, Number(ventana || 0) - ESPERA_MS / 1000)) * 1000;
@@ -384,6 +403,20 @@ async function atenderNuevo({ admin, conversationId, messageId, p, accionId, cer
     return;
   }
   let enviado: any = null;
+  // (23/12/2026) Luna 2.9.2.5: revisión compartida con el motor anterior, con el historial de AHORA.
+  if (r.texto && ctx?.activo) {
+    const rv = await revisionCompartida(admin, conversationId, messageId, r.texto);
+    if (!rv.ok) {
+      if (r.accion === 'derivar') { r.texto = null; } // el aviso a la tienda sigue; al cliente no se le repite nada
+      else {
+        const callar = ['tras_despedida', 'protegido'].includes(rv.tipo); // a un contacto protegido tampoco se le avisa
+        await cerrar({ ...base, decision: callar ? 'no_responder' : 'escalo', motivo: `motor nuevo, revisión antes de enviar: ${rv.motivo}` });
+        await marcar(false, null, `revisión antes de enviar: ${rv.tipo}`);
+        if (!callar) await avisar(admin, conversationId, p.cliente, rv.motivo, r.texto);
+        return;
+      }
+    } else if (rv.texto) r.texto = rv.texto;
+  }
   if (r.texto) {
     // Otra vez los frenos: pudo contestar una persona o escribir el cliente mientras Luna pensaba.
     const { data: p2, error: ep2 } = await admin.rpc('crm_agente_puede', { p_conversation_id: conversationId, p_message_id: messageId, p_accion_id: accionId });
@@ -421,6 +454,56 @@ async function atenderNuevo({ admin, conversationId, messageId, p, accionId, cer
     await cerrar({ ...base, decision: 'respondio', motivo: `motor nuevo: ${r.accion}`, enviado_message_id: enviado?.message_id || null });
   }
   await salud(admin, p.tenant_id);
+}
+
+// ── Luna 2.9.2.5: contexto y revisión compartida ─────────────
+// Falla cerrada: si no se puede saber si el contacto está protegido, no se contesta.
+async function contextoPrevio(admin: any, conversationId: string, messageId: string) {
+  const { data: pre, error } = await admin.rpc('luna_contexto_previo', { p_conversation_id: conversationId, p_message_id: messageId });
+  if (error) { console.error('[crm-agente] contexto: no se pudo revisar, no se contesta', error.message); return { parar: true }; }
+  if (!pre?.existe) return { parar: false, activo: false };
+  if (pre.protegido) {
+    await registrarContexto(admin, conversationId, messageId, { categoria: 'PROTEGIDO', decision: 'protegido', confianza: 1,
+      senales: ['modo_contacto:' + pre.modo], fuente: pre.fuente, proteccion: pre.modo, motor: 'ninguno', version: VERSION_CONTEXTO });
+    return { parar: true };
+  }
+  if (!pre.activo) return { parar: false, activo: false };
+  const historial = (pre.historial || []).map((h: any) => ({ ...h, cuando: Number(h.cuando) }));
+  const i = historial.findIndex((h: any) => h.id === messageId);
+  if (i < 0) return { parar: false, activo: true, r: { categoria: 'DESCONOCIDA', decision: 'comercial', confianza: 0, senales: ['sin_mensaje'], version: VERSION_CONTEXTO } };
+  const hasta = historial.slice(0, i + 1);
+  const turno = turnoDelCliente(hasta);
+  const previo = hasta.slice(0, hasta.length - turno.length);
+  let r: any;
+  try {
+    r = clasificarContexto({ texto: hasta[i].texto, tipo: hasta[i].tipo, consolidado: turno.map((h: any) => h.texto).join('. '),
+      historial: [...previo, ...turno.slice(0, -1)], modo: pre.modo, ahora: Date.now() });
+  } catch (e) { console.error('[crm-agente] contexto: el clasificador falló, no se contesta', e?.message || e); return { parar: true }; }
+  if (r.decision === 'comercial') return { parar: false, activo: true, r };
+  await registrarContexto(admin, conversationId, messageId, { ...r, motor: 'ninguno' });
+  // Desconcierto que persiste en una venta: UNA persona se entera (si nadie la está atendiendo ya).
+  if (r.decision === 'humano' && r.confusion === 2) {
+    const { data: p } = await admin.rpc('crm_agente_puede', { p_conversation_id: conversationId, p_message_id: messageId });
+    if (p?.actuar) await avisar(admin, conversationId, p.cliente, 'el cliente no entiende las respuestas de Luna: atiéndelo tú');
+  }
+  return { parar: true };
+}
+
+async function registrarContexto(admin: any, conversationId: string, messageId: string, r: any) {
+  const { error } = await admin.rpc('luna_contexto_registrar', { p_conversation_id: conversationId, p_message_id: messageId,
+    p_r: { categoria: r.categoria, decision: r.decision, confianza: r.confianza, senales: (r.senales || []).slice(0, 20), fuente: r.fuente,
+      proteccion: r.proteccion, motor: r.motor, revision: r.revision, version: r.version || VERSION_CONTEXTO } });
+  if (error) console.error('[crm-agente] registro de contexto', error.message);
+}
+
+async function revisionCompartida(admin: any, conversationId: string, messageId: string, texto: string) {
+  const { data: pre, error } = await admin.rpc('luna_contexto_previo', { p_conversation_id: conversationId, p_message_id: null });
+  if (error) return { ok: false, tipo: 'sin_revision', motivo: 'no se pudo revisar la conversación antes de enviar' };
+  if (pre?.protegido) return { ok: false, tipo: 'protegido', motivo: 'el contacto quedó protegido mientras Luna preparaba la respuesta' };
+  const historial = (pre?.historial || []).map((h: any) => ({ ...h, cuando: Number(h.cuando) }));
+  const rv: any = revisarAntesDeEnviar({ texto, historial, ahora: Date.now() });
+  if (!rv.ok || rv.ajuste) await registrarContexto(admin, conversationId, messageId, { categoria: 'COMERCIAL_REPUESTOS', decision: 'comercial', revision: rv.tipo || rv.ajuste });
+  return rv;
 }
 
 async function enviarDelAgente(admin: any, p: any, conversationId: string, accionId: string, texto: string, extra: any) {

@@ -18,6 +18,7 @@ import NewManualConversationModal from '@/components/whatsapp/NewManualConversat
 import { useAvisosCrm, contarAvisos, marcarAvisosVistos, abrirAvisoCrm, nombreEmpresa } from '@/lib/avisosCrm';
 import EmbudoCrm from '@/components/whatsapp/EmbudoCrm';
 import LeccionesHermes from '@/components/whatsapp/LeccionesHermes';
+import EstadoLunaContacto from '@/components/whatsapp/EstadoLunaContacto';
 import { Label } from '@/components/ui/label';
 import ProductSearchModal from '@/components/ventas/ProductSearchModal';
 import { useWhatsAppNotifications } from '@/contexts/WhatsAppNotificationContext';
@@ -2606,6 +2607,8 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                     >
                       {showRightPanel ? <PanelRightClose className="h-5 w-5" /> : <PanelRightOpen className="h-5 w-5" />}
                     </Button>
+                    {/* (23/12/2026) Luna 2.9.2.5: cómo atiende Luna a este contacto (proteger, pausar, reactivar). */}
+                    {selected.source_table === 'sales' && <EstadoLunaContacto conversationId={selected.id} />}
                     <Button variant="outline" size="sm" className="h-9 px-2 2xl:h-10 2xl:px-3" onClick={handleToggleBot} title={`Bot ${selected.bot_enabled ? 'ON' : 'OFF'}`}>
                       {selected.bot_enabled ? <Power className="h-4 w-4 2xl:mr-2 text-emerald-600" /> : <PowerOff className="h-4 w-4 2xl:mr-2 text-red-600" />}
                       <span className="hidden 2xl:inline">Bot {selected.bot_enabled ? 'ON' : 'OFF'}</span>

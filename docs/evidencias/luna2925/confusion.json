@@ -1,0 +1,99 @@
+{
+  "generado": "2026-12-23T19:17:56.242Z",
+  "version_contexto": "contexto-2925.3",
+  "sintetico": true,
+  "regla": "primera vez en una venta: el motor corrige una vez (sin repetir); en charla personal o sin venta: silencio (sin disculpas); si persiste: una persona; un emoji suelto no es queja ni pedido",
+  "comprobaciones": [
+    {
+      "grupo": "confusion",
+      "caso": "No entiendo (tras Luna)",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "¿De qué tú hablas? (tras Luna)",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "Yo no pedí eso (tras Luna)",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "Estás confundido (tras Luna)",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "¿Qué? (tras Luna)",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "??? (tras Luna)",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "🤔 (tras Luna)",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "No te entiendo nada (tras Luna)",
+      "esperado": "humano",
+      "obtenido": "humano",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "Manito, no te entiendo nada (tras Luna)",
+      "esperado": "silencio",
+      "obtenido": "silencio",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "🤔 (sin historial)",
+      "esperado": "silencio",
+      "obtenido": "silencio",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "😂 (tras Luna)",
+      "esperado": "silencio",
+      "obtenido": "silencio",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "Eso no fue lo que pregunté (tras Luna)",
+      "esperado": "silencio",
+      "obtenido": "silencio",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "confusion",
+      "caso": "anti-bucle: no repite por tercera vez",
+      "esperado": "repite_lo_mismo",
+      "obtenido": "repite_lo_mismo",
+      "resultado": "PASS"
+    }
+  ]
+}

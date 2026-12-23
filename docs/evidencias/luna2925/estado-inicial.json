@@ -1,0 +1,942 @@
+{
+  "generado": "2026-12-23T18:28:27.199Z",
+  "privacidad": "sin textos de conversaciones: solo campos estructurados (2.9.2.5)",
+  "avisos": 3,
+  "config": {
+    "motor": "controlado",
+    "motivo": "fase D 10 %: repaso en sombra 28 mensajes reales, 0 errores tras corrección; prueba de reversión vigente",
+    "canales": [
+      "whatsapp"
+    ],
+    "tenant_id": "00000000-0000-0000-0000-000000000001",
+    "porcentaje": 10,
+    "tope_usd_dia": 3,
+    "actualizado_en": "2026-12-21T22:16:14.800902+00:00",
+    "max_errores_30min": 3,
+    "ventana_agrupar_s": 20
+  },
+  "consumo": [
+    {
+      "dia": "2026-12-21",
+      "usd": 0.0180468,
+      "modo": "sombra",
+      "llamadas": 83,
+      "tokens_salida": 12460,
+      "tokens_entrada": 249649
+    },
+    {
+      "dia": "2026-12-22",
+      "usd": 0.0079248,
+      "modo": "nuevo",
+      "llamadas": 22,
+      "tokens_salida": 2459,
+      "tokens_entrada": 66939
+    },
+    {
+      "dia": "2026-12-23",
+      "usd": 0.0017921,
+      "modo": "nuevo",
+      "llamadas": 4,
+      "tokens_salida": 400,
+      "tokens_entrada": 12737
+    }
+  ],
+  "errores": [
+    {
+      "modo": "sombra",
+      "error": "el mensaje no está en la conversación",
+      "creado_en": "2026-12-21T22:09:01.254147+00:00"
+    },
+    {
+      "modo": "sombra",
+      "error": "el mensaje no está en la conversación",
+      "creado_en": "2026-12-21T22:09:01.634381+00:00"
+    },
+    {
+      "modo": "sombra",
+      "error": "el mensaje no está en la conversación",
+      "creado_en": "2026-12-21T22:09:01.756831+00:00"
+    }
+  ],
+  "eventos": [
+    {
+      "a": "anterior",
+      "de": null,
+      "tipo": "instalacion",
+      "motivo": "migración 2.9.2.4 instalada",
+      "detalle": null,
+      "creado_en": "2026-12-21T21:28:24.597068+00:00",
+      "porcentaje": null
+    },
+    {
+      "a": "anterior",
+      "de": "activo",
+      "tipo": "prueba_reversion",
+      "motivo": "prueba de reversión superada",
+      "detalle": {
+        "ms": 11.4,
+        "tras_revertir": "anterior",
+        "con_motor_nuevo": "nuevo",
+        "config_restaurada": "anterior"
+      },
+      "creado_en": "2026-12-21T21:28:42.890679+00:00",
+      "porcentaje": null
+    },
+    {
+      "a": "anterior",
+      "de": "activo",
+      "tipo": "prueba_reversion",
+      "motivo": "prueba de reversión superada",
+      "detalle": {
+        "ms": 14.3,
+        "tras_revertir": "anterior",
+        "con_motor_nuevo": "nuevo",
+        "config_restaurada": "anterior"
+      },
+      "creado_en": "2026-12-21T21:50:44.250893+00:00",
+      "porcentaje": null
+    },
+    {
+      "a": "sombra",
+      "de": "anterior",
+      "tipo": "cambio",
+      "motivo": "fase C: sombra (el anterior contesta, el nuevo propone sin enviar)",
+      "detalle": null,
+      "creado_en": "2026-12-21T21:55:48.788312+00:00",
+      "porcentaje": 0
+    },
+    {
+      "a": "controlado",
+      "de": "sombra",
+      "tipo": "cambio",
+      "motivo": "fase D 10 %: repaso en sombra 28 mensajes reales, 0 errores tras corrección; prueba de reversión vigente",
+      "detalle": null,
+      "creado_en": "2026-12-21T22:16:14.800902+00:00",
+      "porcentaje": 10
+    }
+  ],
+  "muestra": [
+    {
+      "cuando": "2026-12-23T14:36:31.929623+00:00",
+      "modo": "nuevo",
+      "canal": "whatsapp",
+      "accion": "omitir",
+      "enviado": false,
+      "con_texto": false,
+      "anterior": null,
+      "costo_usd": 0.0008581,
+      "ms": 2859,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-23T14:34:21.020442+00:00",
+      "modo": "nuevo",
+      "canal": "whatsapp",
+      "accion": "cotizar_parcial",
+      "enviado": true,
+      "con_texto": true,
+      "anterior": null,
+      "costo_usd": 0.000934,
+      "ms": 7744,
+      "busquedas": [
+        {
+          "estado": "no_encontrado"
+        },
+        {
+          "estado": "no_encontrado"
+        },
+        {
+          "estado": "no_encontrado"
+        },
+        {
+          "estado": "agotado"
+        },
+        {
+          "estado": "no_encontrado"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-22T23:35:14.336046+00:00",
+      "modo": "nuevo",
+      "canal": null,
+      "accion": "derivar",
+      "enviado": true,
+      "con_texto": true,
+      "anterior": null,
+      "costo_usd": 0.0003825,
+      "ms": 3219,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-22T23:33:13.079834+00:00",
+      "modo": "nuevo",
+      "canal": null,
+      "accion": "derivar",
+      "enviado": true,
+      "con_texto": true,
+      "anterior": null,
+      "costo_usd": 0.0009349,
+      "ms": 5240,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-22T23:32:08.704344+00:00",
+      "modo": "nuevo",
+      "canal": null,
+      "accion": "derivar",
+      "enviado": true,
+      "con_texto": true,
+      "anterior": null,
+      "costo_usd": 0.0010059,
+      "ms": 4923,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-22T22:33:49.083094+00:00",
+      "modo": "nuevo",
+      "canal": "whatsapp",
+      "accion": "omitir",
+      "enviado": false,
+      "con_texto": false,
+      "anterior": null,
+      "costo_usd": 0.0002697,
+      "ms": 3414,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-22T22:25:10.443337+00:00",
+      "modo": "nuevo",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": true,
+      "con_texto": true,
+      "anterior": null,
+      "costo_usd": 0.0008334,
+      "ms": 5857,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-22T16:40:59.001683+00:00",
+      "modo": "nuevo",
+      "canal": "whatsapp",
+      "accion": "omitir",
+      "enviado": false,
+      "con_texto": false,
+      "anterior": null,
+      "costo_usd": 0.0003161,
+      "ms": 4783,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-22T16:39:45.345374+00:00",
+      "modo": "nuevo",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": true,
+      "con_texto": true,
+      "anterior": null,
+      "costo_usd": 0.0009796,
+      "ms": 9409,
+      "busquedas": [
+        {
+          "estado": "no_encontrado"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-22T16:38:46.262728+00:00",
+      "modo": "nuevo",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": true,
+      "con_texto": true,
+      "anterior": null,
+      "costo_usd": 0.0012148,
+      "ms": 15690,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-22T15:16:02.232045+00:00",
+      "modo": "nuevo",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": true,
+      "con_texto": true,
+      "anterior": null,
+      "costo_usd": 0.0011566,
+      "ms": 12964,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-22T15:15:32.276305+00:00",
+      "modo": "nuevo",
+      "canal": "whatsapp",
+      "accion": "omitir",
+      "enviado": false,
+      "con_texto": false,
+      "anterior": null,
+      "costo_usd": 0.0008313,
+      "ms": 4255,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:30:24.933577+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0005253,
+      "ms": 9623,
+      "busquedas": [
+        {
+          "estado": "agotado"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:30:15.275924+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0005672,
+      "ms": 6000,
+      "busquedas": [
+        {
+          "estado": "disponible"
+        },
+        {
+          "estado": "disponible"
+        },
+        {
+          "estado": "disponible"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:30:09.18405+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "cotizar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0003825,
+      "ms": 4492,
+      "busquedas": [
+        {
+          "estado": "disponible"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:30:04.485157+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0005603,
+      "ms": 8707,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:29:55.16631+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0005756,
+      "ms": 10335,
+      "busquedas": [
+        {
+          "estado": "no_encontrado"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:29:44.773531+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0003687,
+      "ms": 4500,
+      "busquedas": [
+        {
+          "estado": "no_encontrado"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:29:40.218039+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0009513,
+      "ms": 17281,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:29:22.868101+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0003116,
+      "ms": 3964,
+      "busquedas": [
+        {
+          "estado": "requiere_aclaracion"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:29:18.825959+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0007598,
+      "ms": 6011,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:29:12.724584+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0010677,
+      "ms": 12978,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:15:02.543655+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0005498,
+      "ms": 4551,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:57.936728+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0003375,
+      "ms": 3782,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:54.104882+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0010047,
+      "ms": 13425,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:48.634928+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "no_responder"
+      },
+      "costo_usd": 0.00061,
+      "ms": 7772,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:40.826813+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.000597,
+      "ms": 5615,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:40.637541+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0003357,
+      "ms": 3281,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:37.319593+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "omitir",
+      "enviado": false,
+      "con_texto": false,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.000328,
+      "ms": 2503,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:35.169039+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0004445,
+      "ms": 4376,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:34.751887+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.000791,
+      "ms": 10932,
+      "busquedas": [
+        {
+          "estado": "requiere_aclaracion"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:14:30.765705+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0003758,
+      "ms": 4227,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:26.48034+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0003711,
+      "ms": 3817,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:23.793926+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": false,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0007231,
+      "ms": 10926,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:22.539743+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0003266,
+      "ms": 3225,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:19.247323+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0002708,
+      "ms": 2951,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:16.257747+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0003818,
+      "ms": 3865,
+      "busquedas": [
+        {
+          "estado": "no_encontrado"
+        },
+        {
+          "estado": "no_encontrado"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:14:12.815043+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0003107,
+      "ms": 3171,
+      "busquedas": [
+        {
+          "estado": "requiere_aclaracion"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:14:12.349314+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0010164,
+      "ms": 12000,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:09.609143+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0.0002778,
+      "ms": 3113,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:06.444934+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "no_responder"
+      },
+      "costo_usd": 0.0003743,
+      "ms": 4018,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:00.258706+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0003638,
+      "ms": 4284,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:09:09.781069+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0006676,
+      "ms": 7980,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:09:01.756831+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": null,
+      "enviado": false,
+      "con_texto": false,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0,
+      "ms": 91,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:09:01.634381+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": null,
+      "enviado": false,
+      "con_texto": false,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0,
+      "ms": 351,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:09:01.254147+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": null,
+      "enviado": false,
+      "con_texto": false,
+      "anterior": {
+        "decision": "respondio"
+      },
+      "costo_usd": 0,
+      "ms": 124,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:09:01.089449+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0004297,
+      "ms": 4460,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:08:56.598056+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0004016,
+      "ms": 4933,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:08:51.630239+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "omitir",
+      "enviado": false,
+      "con_texto": false,
+      "anterior": {
+        "decision": "no_responder"
+      },
+      "costo_usd": 0.000285,
+      "ms": 2846,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:08:48.732521+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "anterior": {
+        "decision": "escalo"
+      },
+      "costo_usd": 0.0004025,
+      "ms": 4254,
+      "busquedas": []
+    }
+  ],
+  "decisiones": {
+    "total": 50,
+    "ms_p90": 12096.4,
+    "ultima": "2026-12-23T14:36:31.929623+00:00",
+    "errores": 3,
+    "primera": "2026-12-21T22:08:48.732521+00:00",
+    "con_foto": 19,
+    "enviadas": 8,
+    "por_modo": {
+      "nuevo": 12,
+      "sombra": 38
+    },
+    "ms_mediana": 4496,
+    "por_accion": {
+      "nuevo:omitir": 4,
+      "sombra:error": 3,
+      "nuevo:aclarar": 1,
+      "nuevo:derivar": 6,
+      "sombra:omitir": 2,
+      "sombra:aclarar": 9,
+      "sombra:cotizar": 1,
+      "sombra:derivar": 17,
+      "sombra:responder": 6,
+      "nuevo:cotizar_parcial": 1
+    },
+    "con_busqueda": 11,
+    "conversaciones": 20,
+    "con_compromisos": 6,
+    "no_enviadas_nuevo": 0,
+    "supervisor_bloqueo": 0,
+    "supervisor_sustituyo": 0
+  },
+  "aprendizaje": {
+    "foto_no_reconocida": 17,
+    "producto_no_encontrado": 5
+  },
+  "conversaciones": {
+    "nuevo": 3,
+    "total": 29,
+    "anterior": 12,
+    "pendientes": 0,
+    "con_memoria": 3,
+    "candados_vivos": 0,
+    "con_memoria_sombra": 15
+  },
+  "avisos_repetidos": 0,
+  "mensajes_enviados_nuevo": 5,
+  "mensajes_duplicados_nuevo": 0,
+  "otras_empresas_habilitadas": 0,
+  "agente_anterior_mismo_periodo": {
+    "escalo": 12,
+    "omitido": 17,
+    "respondio": 12,
+    "no_responder": 13
+  },
+  "funciones": [
+    {
+      "slug": "luna-laboratorio",
+      "version": 7,
+      "estado": "ACTIVE",
+      "verify_jwt": false,
+      "actualizada": "2026-12-21T21:56:09.172Z"
+    },
+    {
+      "slug": "zernio-webhook",
+      "version": 21,
+      "estado": "ACTIVE",
+      "verify_jwt": false,
+      "actualizada": "2026-12-18T00:16:14.331Z"
+    },
+    {
+      "slug": "crm-agente",
+      "version": 51,
+      "estado": "ACTIVE",
+      "verify_jwt": true,
+      "actualizada": "2026-12-21T22:28:50.682Z"
+    }
+  ],
+  "consultado": "2026-12-23T18:28:27.198Z",
+  "fuente": "producción (luna_prod), lectura en transacción READ ONLY",
+  "nota": "estado de producción ANTES de instalar 2.9.2.5 (consultado en solo lectura el 23/12/2026)"
+}

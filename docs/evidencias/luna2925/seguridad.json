@@ -1,0 +1,137 @@
+{
+  "generado": "2026-12-23T19:17:44.820Z",
+  "transaccion": "ROLLBACK (nada quedó aplicado)",
+  "pruebas": [
+    {
+      "prueba": "anon no ejecuta ninguna función nueva",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "funciones de pantalla: solo usuarios con sesión (y la base exige empresa/rol)",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "funciones del motor: solo service_role",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "funciones internas: nadie de fuera",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "tablas con RLS y sin acceso directo",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "esquema luna_prod cerrado a anon y authenticated",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "una sola versión de cada función cambiada",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "ninguna función STABLE nueva escribe",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "otra empresa: no se ve el estado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "otra empresa: no se cambia el modo",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "el registro de contexto no tiene columna de texto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "señales con texto libre no se guardan",
+      "resultado": "PASS"
+    }
+  ],
+  "privilegios": {
+    "versiones": {
+      "crm_agente_puede": 1,
+      "luna_retro_registrar": 1,
+      "luna_contacto_cambiar": 1,
+      "hermes_sombra_pendientes": 1,
+      "_ia_conversacion_excluida": 1,
+      "crm_clasificar_pendientes": 1
+    },
+    "luna_prod.retro": {
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    "luna_prod.contexto": {
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    "stable_que_escriben": [],
+    "schema_luna_prod_anon": false,
+    "luna_prod.contacto_modo": {
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    "public._luna_es_miembro()": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": false
+    },
+    "schema_luna_prod_authenticated": false,
+    "public._ia_contacto_claves(uuid)": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": false
+    },
+    "luna_prod.contacto_modo_historial": {
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    "public.luna_contacto_estado(uuid)": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": true
+    },
+    "public._luna_contacto_estado(uuid)": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": false
+    },
+    "public._ia_contacto_modo_manual(uuid)": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": false
+    },
+    "public.luna_contexto_previo(uuid,uuid)": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": false
+    },
+    "public.luna_privacidad_panel(text,integer)": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": true
+    },
+    "public.luna_contexto_registrar(uuid,uuid,jsonb)": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": false
+    },
+    "public.luna_retro_registrar(uuid,text,uuid,text)": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": true
+    },
+    "public.luna_contacto_cambiar(uuid,text,integer,text,boolean)": {
+      "anon": false,
+      "service_role": true,
+      "authenticated": true
+    }
+  }
+}

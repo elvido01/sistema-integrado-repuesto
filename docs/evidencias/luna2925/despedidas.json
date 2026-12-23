@@ -1,0 +1,92 @@
+{
+  "generado": "2026-12-23T19:17:56.247Z",
+  "version_contexto": "contexto-2925.3",
+  "sintetico": true,
+  "regla": "tras una despedida clara: ni preguntas, ni foto, ni ofertas repetidas, ni seguimiento; un «ok» que continúa una cotización deja pasar una línea sin pregunta",
+  "comprobaciones": [
+    {
+      "grupo": "despedida",
+      "caso": "«Gracias» → no se le pregunta nada",
+      "esperado": "tras_despedida",
+      "obtenido": "tras_despedida",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "«Está bien» → no se le pregunta nada",
+      "esperado": "tras_despedida",
+      "obtenido": "tras_despedida",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "«Ok» → no se le pregunta nada",
+      "esperado": "tras_despedida",
+      "obtenido": "tras_despedida",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "«Mañana hablamos» → no se le pregunta nada",
+      "esperado": "tras_despedida",
+      "obtenido": "tras_despedida",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "«Mañana nos comunicamos» → no se le pregunta nada",
+      "esperado": "tras_despedida",
+      "obtenido": "tras_despedida",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "«Fue un placer» → no se le pregunta nada",
+      "esperado": "tras_despedida",
+      "obtenido": "tras_despedida",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "«Bendiciones» → no se le pregunta nada",
+      "esperado": "tras_despedida",
+      "obtenido": "tras_despedida",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "«Amén» → no se le pregunta nada",
+      "esperado": "tras_despedida",
+      "obtenido": "tras_despedida",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "«Después te aviso» → no se le pregunta nada",
+      "esperado": "tras_despedida",
+      "obtenido": "tras_despedida",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "«Muchas gracias por la información» → no se le pregunta nada",
+      "esperado": "tras_despedida",
+      "obtenido": "tras_despedida",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "«Ok» que sigue una cotización: una línea amable sí puede salir",
+      "esperado": true,
+      "obtenido": true,
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "despedida",
+      "caso": "tras despedida no se vuelve a pedir foto",
+      "esperado": false,
+      "obtenido": false,
+      "resultado": "PASS"
+    }
+  ]
+}

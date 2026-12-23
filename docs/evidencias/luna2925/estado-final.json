@@ -1,0 +1,116 @@
+{
+  "consultado": "2026-12-23T19:17:55.853Z",
+  "fuente": "producción, transacción READ ONLY, sin textos",
+  "modos": null,
+  "retro": null,
+  "avisos": {
+    "total": 3,
+    "repetidos": 0
+  },
+  "config": {
+    "motor": "controlado",
+    "canales": [
+      "whatsapp"
+    ],
+    "porcentaje": 10,
+    "tope_usd_dia": 3,
+    "actualizado_en": "2026-12-21T22:16:14.800902+00:00",
+    "contexto_activo": true
+  },
+  "consumo": [
+    {
+      "dia": "2026-12-21",
+      "usd": 0.018047,
+      "modo": "sombra",
+      "llamadas": 83
+    },
+    {
+      "dia": "2026-12-22",
+      "usd": 0.007925,
+      "modo": "nuevo",
+      "llamadas": 22
+    },
+    {
+      "dia": "2026-12-23",
+      "usd": 0.001792,
+      "modo": "nuevo",
+      "llamadas": 4
+    }
+  ],
+  "contexto": {
+    "total": 0,
+    "frenos": null,
+    "ultimo": null,
+    "primero": null,
+    "por_motor": null,
+    "por_decision": null,
+    "por_categoria": null
+  },
+  "instalado": "2026-12-23T18:45:09.911737+00:00",
+  "laboratorio": {
+    "etapa": "2.9.2.3-C",
+    "llamadas": 4986,
+    "limite_usd": 2,
+    "gastado_usd": 1.02886505,
+    "actualizado_en": "2026-12-23T19:15:45.880579+00:00",
+    "gastado_oficial_usd": 0.90713755
+  },
+  "seguimientos_27": {
+    "00000000-0000-0000-0000-000000000001": {
+      "modo": "simulacion",
+      "pausa": false,
+      "envio_real_autorizado": false
+    }
+  },
+  "auditoria_diaria": [
+    {
+      "job": "luna-morla-auditoria-diaria",
+      "activo": true,
+      "horario": "59 11 * * *"
+    }
+  ],
+  "decisiones_desde": {
+    "total": 0,
+    "errores": 0,
+    "enviadas": 0,
+    "por_modo": null,
+    "por_accion": null
+  },
+  "acciones_agente_desde": null,
+  "aprendizaje_pendiente": {
+    "foto_no_reconocida": 17,
+    "producto_no_encontrado": 5
+  },
+  "otras_empresas_con_motor": 0,
+  "mensajes_duplicados_nuevo": 0,
+  "funciones": [
+    {
+      "slug": "luna-laboratorio",
+      "version": 9,
+      "estado": "ACTIVE",
+      "verify_jwt": false,
+      "actualizada": "2026-12-23T19:14:17.463Z"
+    },
+    {
+      "slug": "zernio-webhook",
+      "version": 22,
+      "estado": "ACTIVE",
+      "verify_jwt": false,
+      "actualizada": "2026-12-23T19:01:06.018Z"
+    },
+    {
+      "slug": "hermes-sugerir",
+      "version": 92,
+      "estado": "ACTIVE",
+      "verify_jwt": true,
+      "actualizada": "2026-12-23T19:01:09.274Z"
+    },
+    {
+      "slug": "crm-agente",
+      "version": 53,
+      "estado": "ACTIVE",
+      "verify_jwt": true,
+      "actualizada": "2026-12-23T19:14:10.482Z"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "consultado": "2026-12-23T19:17:55.853Z",
+  "fuente": "producción, transacción READ ONLY, sin textos",
+  "funciones_antes": [
+    {
+      "slug": "luna-laboratorio",
+      "version": 7,
+      "estado": "ACTIVE",
+      "verify_jwt": false,
+      "actualizada": "2026-12-21T21:56:09.172Z"
+    },
+    {
+      "slug": "zernio-webhook",
+      "version": 21,
+      "estado": "ACTIVE",
+      "verify_jwt": false,
+      "actualizada": "2026-12-18T00:16:14.331Z"
+    },
+    {
+      "slug": "crm-agente",
+      "version": 51,
+      "estado": "ACTIVE",
+      "verify_jwt": true,
+      "actualizada": "2026-12-21T22:28:50.682Z"
+    }
+  ],
+  "funciones_despues": [
+    {
+      "slug": "luna-laboratorio",
+      "version": 9,
+      "estado": "ACTIVE",
+      "verify_jwt": false,
+      "actualizada": "2026-12-23T19:14:17.463Z"
+    },
+    {
+      "slug": "zernio-webhook",
+      "version": 22,
+      "estado": "ACTIVE",
+      "verify_jwt": false,
+      "actualizada": "2026-12-23T19:01:06.018Z"
+    },
+    {
+      "slug": "hermes-sugerir",
+      "version": 92,
+      "estado": "ACTIVE",
+      "verify_jwt": true,
+      "actualizada": "2026-12-23T19:01:09.274Z"
+    },
+    {
+      "slug": "crm-agente",
+      "version": 53,
+      "estado": "ACTIVE",
+      "verify_jwt": true,
+      "actualizada": "2026-12-23T19:14:10.482Z"
+    }
+  ],
+  "migraciones": [
+    "sql/luna_2925_privacidad.sql",
+    "sql/luna_2925_ajustes.sql"
+  ],
+  "instalado": "2026-12-23T18:45:09.911737+00:00",
+  "web": "npm run deploy (Cloudflare Pages: motoflow + repuestos-morla); ver despliegue-web en el informe"
+}

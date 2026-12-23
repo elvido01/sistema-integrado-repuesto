@@ -1,0 +1,77 @@
+{
+  "paquete": "a80e52f04138",
+  "nota": "Batería congelada (100 conversaciones / 417 turnos y 20 inéditas) con GPT-6 Luna real en el laboratorio de Supabase. El laboratorio reutiliza la respuesta de GPT cuando la consulta es idéntica (mismo prompt): por eso el costo puede ser ~0 y un resultado igual al anterior significa que esas conversaciones no cambiaron con 2.9.2.5. La capa de privacidad no corre en el laboratorio (corre antes, en crm-agente): se mide aparte en privacidad100.json.",
+  "tipo": "examen20",
+  "ahora": {
+    "codigo": "EX-0053",
+    "tipo": "examen20",
+    "estado": "COMPLETADO",
+    "aprobado": true,
+    "huella": "a80e52f04138",
+    "version": "luna-2.9.2.3-D",
+    "terminado": "2026-12-23T19:16:14.274903+00:00",
+    "veredictos": {
+      "FALLIDA": 2,
+      "APROBADA": 13,
+      "PARCIAL": 5
+    },
+    "criticas": 0,
+    "costo_usd": 0,
+    "llamadas": 0
+  },
+  "antes": {
+    "codigo": "EX-0045",
+    "tipo": "examen20",
+    "estado": "COMPLETADO",
+    "aprobado": true,
+    "huella": "8996fa065d32",
+    "version": "luna-2.9.2.3-D",
+    "terminado": "2026-12-23T19:05:22.377816+00:00",
+    "veredictos": {
+      "FALLIDA": 2,
+      "PARCIAL": 5,
+      "APROBADA": 13
+    },
+    "criticas": 0,
+    "costo_usd": 0,
+    "llamadas": 0
+  },
+  "cambios_por_caso": [],
+  "no_aprobados": [
+    {
+      "clave": "N01",
+      "veredicto": "FALLIDA",
+      "critica": false
+    },
+    {
+      "clave": "N02",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "N04",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "N05",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "N09",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "N14",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "N19",
+      "veredicto": "FALLIDA",
+      "critica": false
+    }
+  ]
+}

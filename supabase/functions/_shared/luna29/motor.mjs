@@ -11,8 +11,8 @@
 import { plano, reloj, dinero } from './texto.mjs';
 import { unirDiccionario, normalizar, conceptoPorClave } from './diccionario.mjs';
 import { prepararMetadatos, detectarMoto } from './moto.mjs';
-import { clasificarIntencion } from './intencion.mjs';
-import { descomponerPedido, MARCA_PIEZA } from './pedido.mjs';
+import { clasificarIntencion, POLITICAS } from './intencion.mjs';
+import { descomponerPedido, MARCA_PIEZA, esFemenino } from './pedido.mjs';
 import { estadoInicial, aplicarTurno, aplicarMensajeHumano, itemsActuales, itemsDeOtrasMotos } from './estado.mjs';
 import { buscarVarios, PRESUPUESTO, precioVenta } from './buscador.mjs';
 import { armarCotizacion } from './cotizacion.mjs';
@@ -118,8 +118,15 @@ export async function atenderTurno(entrada) {
   estado = aplicarTurno(estado, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
   estado.ultimo_cliente = { texto: limpio, en: ahora };
   const nuevos = estado.items.filter((x) => !itemsAntes.has(x.id));
-  const intencion = a.intencion.intencion;
-  const pol = a.intencion.politica;
+  let intencion = a.intencion.intencion;
+  let pol = a.intencion.politica;
+  // 2.9.2.5: «sí» a «¿Te refieres a la CG 150?» confirma la moto y sigue con lo pedido.
+  if (estado.moto?.estado === 'por_confirmar' && /te refieres a la/.test(plano(estado.ultima_respuesta?.texto || ''))
+      && /^(?:si|sii+|correcto|exacto|esa|esa misma|esa es|asi es|claro|aja|eso|ok si|si esa|si es esa|si señor|si senor)\b/.test(limpio)) {
+    estado.moto = { ...estado.moto, estado: 'confirmada', duda: null, confianza: 0.9,
+      evidencias: [...(estado.moto.evidencias || []), { dato: 'modelo', de: limpio, a: estado.moto.modelo, por: 'confirmada por el cliente' }].slice(-8) };
+    intencion = 'identificacion_moto'; pol = POLITICAS.identificacion_moto;
+  }
   salida.intencion = a.intencion;
   salida.interpretacion = {
     intencion, secundarias: a.intencion.secundarias, marca: estado.moto?.marca || null, modelo: estado.moto?.modelo || null,
@@ -200,6 +207,15 @@ export async function atenderTurno(entrada) {
       menciona: disp.map((l) => ({ centavos: l.precio_unitario, item_id: l.item_id })) }), 'responder');
   }
 
+  // 2.9.2.5: moto con una cifra distinta a la registrada («CG 159»): se pregunta UNA vez, diciendo por qué.
+  if (estado.moto?.estado === 'por_confirmar' && estado.moto.duda && !/te refieres a la/.test(plano(estado.ultima_respuesta?.texto || ''))) {
+    const piezas = itemsActuales(estado).map((x) => x.nombre).filter(Boolean).slice(0, 3);
+    // Concordancia sencilla por la primera palabra: «el kit … sea el correcto», «los plásticos … sean los correctos».
+    const art = (n) => { const w = plano(n).split(' ')[0] || ''; return /as$/.test(w) ? ['las', 'sean las correctas'] : /s$/.test(w) ? ['los', 'sean los correctos'] : /a$/.test(w) ? ['la', 'sea la correcta'] : ['el', 'sea el correcto']; };
+    const que = !piezas.length ? 'la pieza sea la correcta' : piezas.length > 1 ? `las piezas (${piezas.join(', ').toLowerCase()}) sean las correctas`
+      : `${art(piezas[0])[0]} ${piezas[0].toLowerCase()} ${art(piezas[0])[1]}`;
+    return cerrar('aclarar', `¿Te refieres a la ${estado.moto.duda.propuesto}? Te pregunto porque quiero verificar que ${que}.`);
+  }
   if (intencion === 'identificacion_moto' && !itemsActuales(estado).length) {
     return cerrar('aclarar', TEXTOS.identificacion_moto(estado.moto));
   }
@@ -240,7 +256,11 @@ export async function atenderTurno(entrada) {
   if (estado.moto?.estado === 'no_registrada' && !cot.lineas.some((l) => l.en_provisional || l.estado === 'agotado')) {
     salida.cotizacion = cot;
     estado.pendientes.push({ tipo: 'moto_no_registrada', moto: estado.moto.texto, en: ahora });
-    return cerrar('aclarar', `No tengo registrada la ${estado.moto.texto} en el sistema. ¿De qué marca es? Así te confirmo ${cot.lineas.length > 1 ? 'esas piezas' : minusc(cot.lineas[0]?.nombre || 'la pieza')}.`);
+    const l0 = cot.lineas[0];
+    const que = cot.lineas.length > 1 ? 'esas piezas' : l0?.nombre ? `${esFemenino(l0.k) ? 'la' : 'el'} ${minusc(l0.nombre)}` : 'la pieza';
+    // 2.9.2.5: si ya dijo la marca, no se le vuelve a preguntar: una persona confirma con lo pendiente.
+    if (estado.moto.marca) return derivar(`No tengo registrada la ${estado.moto.texto} en el sistema. Le paso tu pedido (${cot.lineas.map((l) => minusc(l.nombre)).join(', ')}) a una persona del equipo para que te confirme.`, 'moto no registrada con marca: ' + estado.moto.texto);
+    return cerrar('aclarar', `No tengo registrada la ${estado.moto.texto} en el sistema. ¿De qué marca es? Así te confirmo ${que}.`);
   }
   return supervisarYCerrar(cot, (c) => textoCotizacion(c, { sinCentavos: op.sinCentavos, moto: estado.moto, avisos: salida.avisos }), null);
 

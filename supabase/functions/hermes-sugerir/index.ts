@@ -84,6 +84,16 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  // (23/12/2026) Luna 2.9.2.5: contacto protegido (personal, interno, solo atención humana; o la lista privada donde
+  // la capa de contexto está encendida): su conversación no va a la IA, ni para sugerir.
+  if (conversationId && !sim) {
+    const { data: est, error: eEst } = await supabase.rpc('luna_contacto_estado', { p_conversation_id: conversationId });
+    if (eEst) console.warn('[hermes-sugerir] estado del contacto', eEst.message);
+    else if ((est?.fuente === 'contacto' && ['personal', 'interno', 'solo_humano'].includes(est?.modo)) || (est?.fuente === 'lista_privada' && est?.contexto_activo)) {
+      return json({ ok: false, protegido: true, no_responder: true, error: 'Contacto protegido: Luna no lee esta conversación' });
+    }
+  }
+
   try {
     let ctx: any;
     if (sim) {

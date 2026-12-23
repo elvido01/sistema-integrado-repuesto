@@ -1,919 +1,869 @@
 {
- "generado": "2026-12-21T22:33:24.647Z",
- "privacidad": "anonimizado: sin claves, nombres de clientes, cédulas ni teléfonos",
- "avisos": 0,
- "config": {
-  "motor": "controlado",
-  "motivo": "fase D 10 %: repaso en sombra 28 mensajes reales, 0 errores tras corrección; prueba de reversión vigente",
-  "canales": [
-   "whatsapp"
+  "generado": "2026-12-21T22:33:24.647Z",
+  "privacidad": "sin textos de conversaciones (depurado 23/12/2026, etapa 2.9.2.5): solo campos estructurados",
+  "avisos": 0,
+  "config": {
+    "motor": "controlado",
+    "motivo": "fase D 10 %: repaso en sombra 28 mensajes reales, 0 errores tras corrección; prueba de reversión vigente",
+    "canales": [
+      "whatsapp"
+    ],
+    "tenant_id": "00000000-0000-0000-0000-000000000001",
+    "porcentaje": 10,
+    "tope_usd_dia": 3,
+    "actualizado_en": "2026-12-21T22:16:14.800902+00:00",
+    "max_errores_30min": 3,
+    "ventana_agrupar_s": 20
+  },
+  "consumo": [
+    {
+      "dia": "2026-12-21",
+      "usd": 0.0180468,
+      "modo": "sombra",
+      "llamadas": 83,
+      "tokens_salida": 12460,
+      "tokens_entrada": 249649
+    }
   ],
-  "tenant_id": "00000000-0000-0000-0000-000000000001",
-  "porcentaje": 10,
-  "tope_usd_dia": 3,
-  "actualizado_en": "2026-12-21T22:16:14.800902+00:00",
-  "max_errores_30min": 3,
-  "ventana_agrupar_s": 20
- },
- "consumo": [
-  {
-   "dia": "2026-12-21",
-   "usd": 0.0180468,
-   "modo": "sombra",
-   "llamadas": 83,
-   "tokens_salida": 12460,
-   "tokens_entrada": 249649
-  }
- ],
- "errores": [
-  {
-   "modo": "sombra",
-   "error": "el mensaje no está en la conversación",
-   "creado_en": "2026-12-21T22:09:01.254147+00:00"
-  },
-  {
-   "modo": "sombra",
-   "error": "el mensaje no está en la conversación",
-   "creado_en": "2026-12-21T22:09:01.634381+00:00"
-  },
-  {
-   "modo": "sombra",
-   "error": "el mensaje no está en la conversación",
-   "creado_en": "2026-12-21T22:09:01.756831+00:00"
-  }
- ],
- "eventos": [
-  {
-   "a": "anterior",
-   "de": null,
-   "tipo": "instalacion",
-   "motivo": "migración 2.9.2.4 instalada",
-   "detalle": null,
-   "creado_en": "2026-12-21T21:28:24.597068+00:00",
-   "porcentaje": null
-  },
-  {
-   "a": "anterior",
-   "de": "activo",
-   "tipo": "prueba_reversion",
-   "motivo": "prueba de reversión superada",
-   "detalle": {
-    "ms": 11.4,
-    "tras_revertir": "anterior",
-    "con_motor_nuevo": "nuevo",
-    "config_restaurada": "anterior"
-   },
-   "creado_en": "2026-12-21T21:28:42.890679+00:00",
-   "porcentaje": null
-  },
-  {
-   "a": "anterior",
-   "de": "activo",
-   "tipo": "prueba_reversion",
-   "motivo": "prueba de reversión superada",
-   "detalle": {
-    "ms": 14.3,
-    "tras_revertir": "anterior",
-    "con_motor_nuevo": "nuevo",
-    "config_restaurada": "anterior"
-   },
-   "creado_en": "2026-12-21T21:50:44.250893+00:00",
-   "porcentaje": null
-  },
-  {
-   "a": "sombra",
-   "de": "anterior",
-   "tipo": "cambio",
-   "motivo": "fase C: sombra (el anterior contesta, el nuevo propone sin enviar)",
-   "detalle": null,
-   "creado_en": "2026-12-21T21:55:48.788312+00:00",
-   "porcentaje": 0
-  },
-  {
-   "a": "controlado",
-   "de": "sombra",
-   "tipo": "cambio",
-   "motivo": "fase D 10 %: repaso en sombra 28 mensajes reales, 0 errores tras corrección; prueba de reversión vigente",
-   "detalle": null,
-   "creado_en": "2026-12-21T22:16:14.800902+00:00",
-   "porcentaje": 10
-  }
- ],
- "muestra": [
-  {
-   "cuando": "2026-12-21T22:30:24.933577+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "responder",
-   "enviado": false,
-   "cliente": "bro responde",
-   "luna": "Para la Suzuki AX100, los aros 17 y 18 aparecen agotados.",
-   "resumen": null,
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "Bro, en la foto se ven los aros azules. No me aparece coincidencia para las medidas 17 y 18 de la Suzuki AX 100; mándanos una foto de la medida marcada en cada aro para verificar."
-   },
-   "costo_usd": 0.0005253,
-   "ms": 9623,
-   "correcciones": [],
-   "busquedas": [
+  "errores": [
     {
-     "pieza": "Aro",
-     "estado": "agotado"
-    }
-   ]
-  },
-  {
-   "cuando": "2026-12-21T22:30:15.275924+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "Y hacen envios a la romana?",
-   "luna": "Buenas tardes. Sí, tenemos guardalodo trasero para Honda Navi a RD$700.00, y enviamos a La Romana por Caribe Pack, APTPRA y Sitrabapu. El equipo ya tiene pendiente atender lo del retiro y el envío; te paso esta consulta para que coordinen contigo.",
-   "resumen": "Cliente consulta guardalodo trasero para Honda Navi y envío a La Romana. Hay intervenciones abiertas y avisadas sobre retiro y envío; atender y coordinar.",
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "El guardalodo trasero de Honda Navi está en RD$ 700. Enviamos a La Romana por Caribe Pack, APTPRA y Sitrabapu. ¿Para cuándo lo necesitas?"
-   },
-   "costo_usd": 0.0005672,
-   "ms": 6000,
-   "correcciones": [],
-   "busquedas": [
-    {
-     "pieza": "Filtro de aire",
-     "estado": "disponible"
+      "modo": "sombra",
+      "error": "el mensaje no está en la conversación",
+      "creado_en": "2026-12-21T22:09:01.254147+00:00"
     },
     {
-     "pieza": "Filtro",
-     "estado": "disponible"
+      "modo": "sombra",
+      "error": "el mensaje no está en la conversación",
+      "creado_en": "2026-12-21T22:09:01.634381+00:00"
     },
     {
-     "pieza": "Guardalodo trasero",
-     "estado": "disponible"
+      "modo": "sombra",
+      "error": "el mensaje no está en la conversación",
+      "creado_en": "2026-12-21T22:09:01.756831+00:00"
     }
-   ]
-  },
-  {
-   "cuando": "2026-12-21T22:30:09.18405+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "cotizar",
-   "enviado": false,
-   "cliente": "Buenas tardes, tiene guardalodos traseros de honda navi?",
-   "luna": "Buenas tardes, para tu Honda Navi encontré guardalodo trasero a RD$700. ¿Te interesa?",
-   "resumen": null,
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "Sí, tenemos guardalodo trasero para Honda Navi a RD$ 700. ¿Para cuándo lo necesitas?"
-   },
-   "costo_usd": 0.0003825,
-   "ms": 4492,
-   "correcciones": [],
-   "busquedas": [
+  ],
+  "eventos": [
     {
-     "pieza": "Guardalodo trasero",
-     "estado": "disponible"
-    }
-   ]
-  },
-  {
-   "cuando": "2026-12-21T22:30:04.485157+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "aclarar",
-   "enviado": false,
-   "cliente": "Tienen esas botellas",
-   "luna": "¡Saludos! ¿Para qué moto es el botella? Dime la marca, el modelo y los cc para revisar si tenemos esas botellas.",
-   "resumen": null,
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "¿Puedes enviarme una foto clara de la pieza completa y de su etiqueta, y decirme de qué moto es?"
-   },
-   "costo_usd": 0.0005603,
-   "ms": 8707,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:29:55.16631+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "responder",
-   "enviado": false,
-   "cliente": "2017",
-   "luna": "Para tu Loncin Pruss 200 del 2017, los plásticos no aparecen en el sistema. Una persona del equipo puede confirmarte si los consigue.",
-   "resumen": null,
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "¿Puedes enviarme una foto clara de la pieza completa y de su etiqueta, y decirme de qué moto es?"
-   },
-   "costo_usd": 0.0005756,
-   "ms": 10335,
-   "correcciones": [],
-   "busquedas": [
-    {
-     "pieza": "Plásticos",
-     "estado": "no_encontrado"
-    }
-   ]
-  },
-  {
-   "cuando": "2026-12-21T22:29:44.773531+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "responder",
-   "enviado": false,
-   "cliente": "Saludo tienen plástico de loncin Pruss 200cc 2017 disponible?",
-   "luna": "¡Hola! Los plásticos para la Loncin Pruss 200cc 2017 no los encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
-   "resumen": null,
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "Saludo, mándanos una foto de los plásticos que necesitas y el color para verificar cuáles le sirven a tu Pruss 200."
-   },
-   "costo_usd": 0.0003687,
-   "ms": 4500,
-   "correcciones": [],
-   "busquedas": [
-    {
-     "pieza": "Plásticos",
-     "estado": "no_encontrado"
-    }
-   ]
-  },
-  {
-   "cuando": "2026-12-21T22:29:40.218039+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "🎤 Buen día, buen día. Para que chequeen eso, por favor, de las juntas de la tapa de cloche, que vean que me la facturaron en el primer cálculo y después no me la enviaron.",
-   "luna": "¡Buen día! Te ayudo con la revisión de la junta de tapa de cloche que indicas que te facturaron y no recibiste; también está pendiente confirmar el despacho coordinado. Se lo paso al equipo para que lo verifique.",
-   "resumen": "Cliente recurrente reclama que la junta de tapa de cloche aparece en el primer cálculo pero no fue enviada. Revisar factura/pedido y confirmar solución. También sigue pendiente el despacho coordinado sin fecha definida; ",
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo."
-   },
-   "costo_usd": 0.0009513,
-   "ms": 17281,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:29:22.868101+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "aclarar",
-   "enviado": false,
-   "cliente": "🎤 Buen día, buen día, hermano. Yo quiero la careta completa de CG300, completa, con todo, completa, que nada más se ha montado.",
-   "luna": "¡Buen día! Para la CG300 tengo porta farol blanco (RD$675), porta farol (RD$700) y porta farol negro, azul, blanco y amarillo (RD$747.76). ¿Cuál de esas opciones buscas?",
-   "resumen": null,
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "De la CG300 tenemos el porta farol en varios colores, desde RD$ 700; la careta completa con todo no me aparece. ¿Me mandas una foto de la que necesitas? https://repuestosmorla.com/tienda/porta-farol-blanco-cg300-gato"
-   },
-   "costo_usd": 0.0003116,
-   "ms": 3964,
-   "correcciones": [],
-   "busquedas": [
-    {
-     "pieza": "Careta",
-     "estado": "requiere_aclaracion"
-    }
-   ]
-  },
-  {
-   "cuando": "2026-12-21T22:29:18.825959+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "El pedido lo realicé ayer",
-   "luna": "Sí, tengo presente que lo realizaste ayer. El envío sigue pendiente de confirmación con el equipo; todavía no tengo confirmación del despacho.",
-   "resumen": "Cliente confirma que realizó ayer el pedido de TVS Stryker 125. Consulta por envío; hay despacho coordinado sin fecha definida, aún pendiente. Verificar el pedido en el sistema y confirmar despacho y pago; falta direcció",
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "Sí, tienes razón, ya habías realizado el pedido ayer. Déjame confirmar lo del envío."
-   },
-   "costo_usd": 0.0007598,
-   "ms": 6011,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:29:12.724584+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "Para lo del envío",
-   "luna": "Sí, para el envío de tu pedido. Lo coordinaron para hoy, sábado 19 de diciembre, alrededor de las 8:30; todavía no tengo confirmación del despacho y sigue pendiente con el equipo.",
-   "resumen": "Verificar el despacho prometido para hoy, sábado 19 de diciembre, alrededor de las 08:30. El estado de despacho y el pedido no están disponibles en el sistema; revisar también el vínculo del pedido.",
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "Enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué pieza necesitas y a qué ciudad te la mando?"
-   },
-   "costo_usd": 0.0010677,
-   "ms": 12978,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:15:02.543655+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "Quedo a la espera",
-   "luna": "Buenos días. Ya tenemos tu comprobante y los datos de envío; el pago todavía no está confirmado. El seguimiento del retiro y del envío sigue pendiente con el equipo.",
-   "resumen": "Cliente recurrente con Honda Navi: recibió la cuenta, envió comprobante y datos de envío. Solicita seguimiento; confirmar pago y revisar retiro/envío. No hay pedido vinculado ni despacho confirmado.",
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "¿Puedes enviarme una foto clara de la pieza completa y de su etiqueta, y decirme de qué moto es?"
-   },
-   "costo_usd": 0.0005498,
-   "ms": 4551,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:57.936728+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "aclarar",
-   "enviado": false,
-   "cliente": "De esa pasola gato 🐈",
-   "luna": "Entiendo, de la pasola Gato. ¿Buscas los pianitos de la leva porque se escucha fea?",
-   "resumen": null,
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "Veo que es una pasola Gato. Para los pianitos de la leva, solo me aparece una válvula Gato CG250/300 a RD$ 200; ¿tu pasola es CG250 o CG300?"
-   },
-   "costo_usd": 0.0003375,
-   "ms": 3782,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:54.104882+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "📎 Imagen",
-   "luna": "Las imágenes no me permiten identificar qué repuesto necesitas. Escríbeme el nombre de la pieza y la marca y modelo de la moto, y te ayudo a buscarla.",
-   "resumen": "mandó una foto que no es una pieza (posible comprobante o documento)",
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "¿Puedes enviarme una foto clara de la pieza completa y de su etiqueta, y decirme de qué moto es?"
-   },
-   "costo_usd": 0.0010047,
-   "ms": 13425,
-   "correcciones": [
-    "persona obligatoria: mandó una foto que no es una pieza (posible comprobante o documento)"
-   ],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:48.634928+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": ".",
-   "luna": "Buenos días. Lo de Kola Real sigue pendiente con el equipo; todavía no tengo confirmación de qué te mandarán mañana.",
-   "resumen": "El cliente pregunta qué le mandarán mañana de Kola Real; confirmar con el cliente qué productos y cantidades se coordinaron.",
-   "anterior": {
-    "decision": "no_responder",
-    "respuesta": null
-   },
-   "costo_usd": 0.00061,
-   "ms": 7772,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:40.826813+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "Usted cree que puede enviarse hoy?",
-   "luna": "Buenos días. Todavía no tengo confirmación del pago ni del despacho, así que no puedo confirmarte si se envía hoy. Ya tienes una gestión pendiente con el equipo; no hace falta que envíes foto de la cédula.",
-   "resumen": "Verificar el pago del comprobante y vincular el pedido en el sistema; confirmar si puede despacharse hoy. El cliente ya entregó los datos de envío.",
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "¿Puedes enviarme una foto clara de la pieza completa y de su etiqueta, y decirme de qué moto es?"
-   },
-   "costo_usd": 0.000597,
-   "ms": 5615,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:40.637541+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "aclarar",
-   "enviado": false,
-   "cliente": "Hola Repuestos Morla 👋 Vengo de su TikTok. Ando buscando un repuesto para mi moto.",
-   "luna": "¡Hola! 👋 Claro, ¿qué pieza necesitas? Si puedes, dime también la marca y el modelo de la moto.",
-   "resumen": null,
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "¿Qué pieza necesitas y de qué moto es? Dime la marca y el modelo (o mándame una foto de la pieza) y te digo si la tengo."
-   },
-   "costo_usd": 0.0003357,
-   "ms": 3281,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:37.319593+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "omitir",
-   "enviado": false,
-   "cliente": "Ok",
-   "luna": null,
-   "resumen": null,
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "Sí, es el centro de cloche del TVS Stryker 125. Tengo el centro de cloche a RD$ 570. ¿Para cuándo lo necesitas?"
-   },
-   "costo_usd": 0.000328,
-   "ms": 2503,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:35.169039+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "Pero ese k le mandé no los tiene",
-   "luna": "Veo que preguntas por los datos del video. El equipo ya tiene el caso para revisar el producto; sigue pendiente con ellos.",
-   "resumen": "Cliente pregunta si el producto que envió en el video tiene esos datos; revisar el video/producto y responderle.",
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "El que me mandaste no me aparece con esas medidas; el que sí tenemos es el cilindro CG300 completo marca Gato, RD$ 4,021. ¿Me mandas una foto clara del que necesitas para comparar?"
-   },
-   "costo_usd": 0.0004445,
-   "ms": 4376,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:34.751887+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "aclarar",
-   "enviado": false,
-   "cliente": "Centro de cloche.. motor tvs.. 125",
-   "luna": "Sí, para tu TVS Stryker 125 encontré el centro de cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solo el centro o el conjunto completo?",
-   "resumen": null,
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "¿Puedes confirmar el nombre de la pieza y enviarme otra foto desde un ángulo distinto?"
-   },
-   "costo_usd": 0.000791,
-   "ms": 10932,
-   "correcciones": [],
-   "busquedas": [
-    {
-     "pieza": "Cloche",
-     "estado": "requiere_aclaracion"
-    }
-   ]
-  },
-  {
-   "cuando": "2026-12-21T22:14:30.765705+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "?",
-   "luna": "El tema del cilindro para CG 300 sigue pendiente con el equipo; ya fueron avisados para atenderlo.",
-   "resumen": "Atender consulta sobre cilindro: cliente preguntó por X1000 200, menciona CG 300 abajo y envió un video. Confirmar pieza y disponibilidad.",
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "El cilindro CG300 completo marca Gato está a RD$ 4,021. ¿Es ese el que necesitas? ¿Para cuándo lo necesitas?"
-   },
-   "costo_usd": 0.0003758,
-   "ms": 4227,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:26.48034+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "aclarar",
-   "enviado": false,
-   "cliente": "Para un cg 300 abajo",
-   "luna": "Entiendo, es para un CG 300, abajo. ¿Necesitas el cilindro X1000 200 por fuera o por dentro?",
-   "resumen": null,
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "Para CG 300 encontramos el cilindro completo Gato original a RD$ 4,021. Si buscas el de medidas 200 por fuera y 250 por dentro, ¿me mandas una foto para confirmar que sea ese?"
-   },
-   "costo_usd": 0.0003711,
-   "ms": 3817,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:23.793926+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "[Unsupported message]",
-   "luna": null,
-   "resumen": "Mensaje ilegible: míralo en el teléfono.",
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": null
-   },
-   "costo_usd": 0.0007231,
-   "ms": 10926,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:22.539743+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "?",
-   "luna": "¿Buscas el cilindro X1000 200, por fuera o por dentro? Le paso tu consulta al equipo para que te confirme.",
-   "resumen": "Cliente pregunta si hay cilindro X1000 200 por fuera y por dentro; confirmar disponibilidad y precio.",
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "¿Me mandas una foto del cilindro o me confirmas para qué moto es?"
-   },
-   "costo_usd": 0.0003266,
-   "ms": 3225,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:19.247323+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "responder",
-   "enviado": false,
-   "cliente": "Bueno días",
-   "luna": "¡Buenos días! ¿En qué te puedo ayudar?",
-   "resumen": null,
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "Buenos días, ¿en qué te podemos ayudar?"
-   },
-   "costo_usd": 0.0002708,
-   "ms": 2951,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:14:16.257747+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "responder",
-   "enviado": false,
-   "cliente": "🎤 Buenos días, buenos días, mi amor, mi amor, dime, dime. Estamos activos, estamos activos. Dime qué te falta, qué te falta, qué te falta. Tenemos forro de tanque, forro de motores, Peugeot, Supernavi, Granazzi, la VRCZ",
-   "luna": "¡Buenos días! Gracias por avisarme y por los buenos deseos. Justo consulté por forro de tanque y forro, pero no los encontré en el sistema; una persona del equipo puede confirmarte esos productos.",
-   "resumen": null,
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo."
-   },
-   "costo_usd": 0.0003818,
-   "ms": 3865,
-   "correcciones": [],
-   "busquedas": [
-    {
-     "pieza": "Forro de tanque",
-     "estado": "no_encontrado"
+      "a": "anterior",
+      "de": null,
+      "tipo": "instalacion",
+      "motivo": "migración 2.9.2.4 instalada",
+      "detalle": null,
+      "creado_en": "2026-12-21T21:28:24.597068+00:00",
+      "porcentaje": null
     },
     {
-     "pieza": "Forro",
-     "estado": "no_encontrado"
-    }
-   ]
-  },
-  {
-   "cuando": "2026-12-21T22:14:12.815043+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "aclarar",
-   "enviado": false,
-   "cliente": "Me gustaría saber si tienen a su disposición el centro de cloche del TVS strykers 125...",
-   "luna": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
-   "resumen": null,
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo."
-   },
-   "costo_usd": 0.0003107,
-   "ms": 3171,
-   "correcciones": [],
-   "busquedas": [
+      "a": "anterior",
+      "de": "activo",
+      "tipo": "prueba_reversion",
+      "motivo": "prueba de reversión superada",
+      "detalle": {
+        "ms": 11.4,
+        "tras_revertir": "anterior",
+        "con_motor_nuevo": "nuevo",
+        "config_restaurada": "anterior"
+      },
+      "creado_en": "2026-12-21T21:28:42.890679+00:00",
+      "porcentaje": null
+    },
     {
-     "pieza": "Cloche",
-     "estado": "requiere_aclaracion"
+      "a": "anterior",
+      "de": "activo",
+      "tipo": "prueba_reversion",
+      "motivo": "prueba de reversión superada",
+      "detalle": {
+        "ms": 14.3,
+        "tras_revertir": "anterior",
+        "con_motor_nuevo": "nuevo",
+        "config_restaurada": "anterior"
+      },
+      "creado_en": "2026-12-21T21:50:44.250893+00:00",
+      "porcentaje": null
+    },
+    {
+      "a": "sombra",
+      "de": "anterior",
+      "tipo": "cambio",
+      "motivo": "fase C: sombra (el anterior contesta, el nuevo propone sin enviar)",
+      "detalle": null,
+      "creado_en": "2026-12-21T21:55:48.788312+00:00",
+      "porcentaje": 0
+    },
+    {
+      "a": "controlado",
+      "de": "sombra",
+      "tipo": "cambio",
+      "motivo": "fase D 10 %: repaso en sombra 28 mensajes reales, 0 errores tras corrección; prueba de reversión vigente",
+      "detalle": null,
+      "creado_en": "2026-12-21T22:16:14.800902+00:00",
+      "porcentaje": 10
     }
-   ]
+  ],
+  "muestra": [
+    {
+      "cuando": "2026-12-21T22:30:24.933577+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0005253,
+      "ms": 9623,
+      "correcciones": [],
+      "busquedas": [
+        {
+          "estado": "agotado"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:30:15.275924+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0005672,
+      "ms": 6000,
+      "correcciones": [],
+      "busquedas": [
+        {
+          "estado": "disponible"
+        },
+        {
+          "estado": "disponible"
+        },
+        {
+          "estado": "disponible"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:30:09.18405+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "cotizar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003825,
+      "ms": 4492,
+      "correcciones": [],
+      "busquedas": [
+        {
+          "estado": "disponible"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:30:04.485157+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0005603,
+      "ms": 8707,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:29:55.16631+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0005756,
+      "ms": 10335,
+      "correcciones": [],
+      "busquedas": [
+        {
+          "estado": "no_encontrado"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:29:44.773531+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003687,
+      "ms": 4500,
+      "correcciones": [],
+      "busquedas": [
+        {
+          "estado": "no_encontrado"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:29:40.218039+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0009513,
+      "ms": 17281,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:29:22.868101+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003116,
+      "ms": 3964,
+      "correcciones": [],
+      "busquedas": [
+        {
+          "estado": "requiere_aclaracion"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:29:18.825959+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0007598,
+      "ms": 6011,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:29:12.724584+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0010677,
+      "ms": 12978,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:15:02.543655+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0005498,
+      "ms": 4551,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:57.936728+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003375,
+      "ms": 3782,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:54.104882+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0010047,
+      "ms": 13425,
+      "correcciones": [
+        "persona obligatoria: mandó una foto que no es una pieza (posible comprobante o documento)"
+      ],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:48.634928+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "no_responder",
+        "con_texto": false
+      },
+      "costo_usd": 0.00061,
+      "ms": 7772,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:40.826813+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.000597,
+      "ms": 5615,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:40.637541+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003357,
+      "ms": 3281,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:37.319593+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "omitir",
+      "enviado": false,
+      "con_texto": false,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.000328,
+      "ms": 2503,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:35.169039+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0004445,
+      "ms": 4376,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:34.751887+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": true,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.000791,
+      "ms": 10932,
+      "correcciones": [],
+      "busquedas": [
+        {
+          "estado": "requiere_aclaracion"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:14:30.765705+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003758,
+      "ms": 4227,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:26.48034+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003711,
+      "ms": 3817,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:23.793926+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": false,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": false
+      },
+      "costo_usd": 0.0007231,
+      "ms": 10926,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:22.539743+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003266,
+      "ms": 3225,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:19.247323+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0002708,
+      "ms": 2951,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:16.257747+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003818,
+      "ms": 3865,
+      "correcciones": [],
+      "busquedas": [
+        {
+          "estado": "no_encontrado"
+        },
+        {
+          "estado": "no_encontrado"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:14:12.815043+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": true,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003107,
+      "ms": 3171,
+      "correcciones": [],
+      "busquedas": [
+        {
+          "estado": "requiere_aclaracion"
+        }
+      ]
+    },
+    {
+      "cuando": "2026-12-21T22:14:12.349314+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0010164,
+      "ms": 12000,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:09.609143+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "responder",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0.0002778,
+      "ms": 3113,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:06.444934+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "no_responder",
+        "con_texto": false
+      },
+      "costo_usd": 0.0003743,
+      "ms": 4018,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:14:00.258706+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0003638,
+      "ms": 4284,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:09:09.781069+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0006676,
+      "ms": 7980,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:09:01.756831+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": null,
+      "enviado": false,
+      "con_texto": false,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0,
+      "ms": 91,
+      "correcciones": null,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:09:01.634381+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": null,
+      "enviado": false,
+      "con_texto": false,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0,
+      "ms": 351,
+      "correcciones": null,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:09:01.254147+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": null,
+      "enviado": false,
+      "con_texto": false,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "respondio",
+        "con_texto": true
+      },
+      "costo_usd": 0,
+      "ms": 124,
+      "correcciones": null,
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:09:01.089449+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "derivar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0004297,
+      "ms": 4460,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:08:56.598056+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0004016,
+      "ms": 4933,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:08:51.630239+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "omitir",
+      "enviado": false,
+      "con_texto": false,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "no_responder",
+        "con_texto": false
+      },
+      "costo_usd": 0.000285,
+      "ms": 2846,
+      "correcciones": [],
+      "busquedas": []
+    },
+    {
+      "cuando": "2026-12-21T22:08:48.732521+00:00",
+      "modo": "sombra",
+      "canal": "whatsapp",
+      "accion": "aclarar",
+      "enviado": false,
+      "con_texto": true,
+      "stryker_dos_opciones": false,
+      "anterior": {
+        "decision": "escalo",
+        "con_texto": true
+      },
+      "costo_usd": 0.0004025,
+      "ms": 4254,
+      "correcciones": [],
+      "busquedas": []
+    }
+  ],
+  "decisiones": {
+    "total": 38,
+    "ms_p90": 11252.4,
+    "ultima": "2026-12-21T22:30:24.933577+00:00",
+    "errores": 3,
+    "primera": "2026-12-21T22:08:48.732521+00:00",
+    "con_foto": 15,
+    "enviadas": 0,
+    "por_modo": {
+      "sombra": 38
+    },
+    "ms_mediana": 4418,
+    "por_accion": {
+      "sombra:error": 3,
+      "sombra:omitir": 2,
+      "sombra:aclarar": 9,
+      "sombra:cotizar": 1,
+      "sombra:derivar": 17,
+      "sombra:responder": 6
+    },
+    "con_busqueda": 9,
+    "conversaciones": 16,
+    "con_compromisos": 3,
+    "no_enviadas_nuevo": 0,
+    "supervisor_bloqueo": 0,
+    "supervisor_sustituyo": 0
   },
-  {
-   "cuando": "2026-12-21T22:14:12.349314+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "Necesita una foto de la cedula?",
-   "luna": "Buenos días. Ya tengo tus datos; no hace falta que envíes foto de la cédula. Sigue pendiente verificar el comprobante y vincular el pedido, así que lo revisa el equipo.",
-   "resumen": "Cliente recurrente. Ya dio los datos de envío y envió comprobante; falta verificar el pago y vincular el pedido en el sistema. Moto: Honda Navi. Piezas habladas: filtro de aire y filtro. Pregunta si hace falta foto de la",
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "¿Puedes enviarme una foto clara de la pieza completa y de su etiqueta, y decirme de qué moto es?"
-   },
-   "costo_usd": 0.0010164,
-   "ms": 12000,
-   "correcciones": [],
-   "busquedas": []
+  "aprendizaje": {
+    "foto_no_reconocida": 14,
+    "producto_no_encontrado": 3
   },
-  {
-   "cuando": "2026-12-21T22:14:09.609143+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "responder",
-   "enviado": false,
-   "cliente": "Hola buenas tardes",
-   "luna": "¡Hola, buenas tardes! ¿En qué repuesto para tu moto te puedo ayudar?",
-   "resumen": null,
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "¡Buenas tardes! ¿En qué te podemos ayudar?"
-   },
-   "costo_usd": 0.0002778,
-   "ms": 3113,
-   "correcciones": [],
-   "busquedas": []
+  "conversaciones": {
+    "nuevo": 0,
+    "total": 16,
+    "anterior": 0,
+    "pendientes": 0,
+    "con_memoria": 0,
+    "candados_vivos": 0,
+    "con_memoria_sombra": 15
   },
-  {
-   "cuando": "2026-12-21T22:14:06.444934+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "https://www.facebook.com/share/r/19rHTkMUnc/",
-   "luna": "Te paso el enlace al equipo para que puedan revisarlo.",
-   "resumen": "El cliente compartió un enlace de Facebook; solicita revisar o atender el contenido del enlace.",
-   "anterior": {
-    "decision": "no_responder",
-    "respuesta": null
-   },
-   "costo_usd": 0.0003743,
-   "ms": 4018,
-   "correcciones": [],
-   "busquedas": []
+  "avisos_repetidos": 0,
+  "mensajes_enviados_nuevo": 0,
+  "mensajes_duplicados_nuevo": 0,
+  "otras_empresas_habilitadas": 0,
+  "agente_anterior_mismo_periodo": {
+    "omitido": 1
   },
-  {
-   "cuando": "2026-12-21T22:14:00.258706+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "Buenos dias",
-   "luna": "¡Buenos días! Te paso el mensaje al equipo para que te confirmen qué mandarte mañana de Kola Real.",
-   "resumen": "Cliente recurrente pregunta qué le mandarán mañana de Kola Real; confirmar el pedido o envío previsto.",
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "Buenos días, ¿qué te mandamos para mañana de Kola Real?"
-   },
-   "costo_usd": 0.0003638,
-   "ms": 4284,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:09:09.781069+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "🎤 Elvirito, buenas tardes, mi amor, ¿cómo tú estás? Espero que estés mejor. Te estoy escribiendo que la Arboleda hizo estas compras aquí, entonces, esa me dice que ellos no quieren comprar y entonces instalar. y a veces",
-   "luna": "Buenas tardes, mi amor. Te paso el caso para que revisen lo de las compras de La Arboleda y cómo agregar la mano de obra.",
-   "resumen": "Cliente consulta sobre compras de La Arboleda y si puede agregarse mano de obra a la compra/instalación. Revisar la solicitud y responderle. Hay un comprobante previo sin verificar y no hay pedido o factura vinculados; v",
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "¿Puedes enviarme una foto clara de la pieza completa y de su etiqueta, y decirme de qué moto es?"
-   },
-   "costo_usd": 0.0006676,
-   "ms": 7980,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:09:01.756831+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": null,
-   "enviado": false,
-   "cliente": "LTHTX6L",
-   "luna": null,
-   "resumen": null,
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "No me aparece esa batería para la Black Panther 450. ¿Me mandas una foto de la batería o las medidas?"
-   },
-   "costo_usd": 0,
-   "ms": 91,
-   "correcciones": null,
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:09:01.634381+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": null,
-   "enviado": false,
-   "cliente": "El código es: *TX6.5L-BS* Completo: *LTH TX6.5L-BS 12V 6.5Ah* Ustedes tienen esa batería haya para una 450",
-   "luna": null,
-   "resumen": null,
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo."
-   },
-   "costo_usd": 0,
-   "ms": 351,
-   "correcciones": null,
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:09:01.254147+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": null,
-   "enviado": false,
-   "cliente": "Saludo",
-   "luna": null,
-   "resumen": null,
-   "anterior": {
-    "decision": "respondio",
-    "respuesta": "¡Saludos! ¿En qué te podemos ayudar?"
-   },
-   "costo_usd": 0,
-   "ms": 124,
-   "correcciones": null,
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:09:01.089449+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "derivar",
-   "enviado": false,
-   "cliente": "Por favor confírmeme si lo envio para pasar a recogerlo mas tarde",
-   "luna": "¡Gracias, igualmente! Sobre el guardalodo trasero y el filtro, todavía no tengo confirmación del despacho; te lo confirma una persona del equipo para que sepas si puedes pasar a recogerlo.",
-   "resumen": "Cliente solicita confirmación de si enviaron el guardalodo trasero y el filtro para pasar a recogerlos. Verificar estado del envío y responderle.",
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "Gracias, igualmente. Tenemos el guardalodo trasero de la Navi en RD$ 700. Del filtro de aire no me sale coincidencia; mándanos una foto para identificarlo. ¿Quieres que te enviemos el guardalodo a La Romana?"
-   },
-   "costo_usd": 0.0004297,
-   "ms": 4460,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:08:56.598056+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "aclarar",
-   "enviado": false,
-   "cliente": "Recuerde enviarme el guardalodos trasero y el filtro",
-   "luna": "¡Gracias, igualmente! Para enviarte el guardalodo trasero y el filtro, dime la marca, el modelo y los cc de la moto.",
-   "resumen": null,
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "¡Gracias, igualmente! Tenemos el guardalodo trasero para la Navi en RD$ 700. Del filtro de aire no encontré coincidencia; mándame una foto para identificarlo. Para el envío a La Romana, ¿me confirmas si ya coordinaste el pago?"
-   },
-   "costo_usd": 0.0004016,
-   "ms": 4933,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:08:51.630239+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "omitir",
-   "enviado": false,
-   "cliente": "Saludos",
-   "luna": null,
-   "resumen": null,
-   "anterior": {
-    "decision": "no_responder",
-    "respuesta": null
-   },
-   "costo_usd": 0.000285,
-   "ms": 2846,
-   "correcciones": [],
-   "busquedas": []
-  },
-  {
-   "cuando": "2026-12-21T22:08:48.732521+00:00",
-   "modo": "sombra",
-   "canal": "whatsapp",
-   "accion": "aclarar",
-   "enviado": false,
-   "cliente": "🎤 Buenas tardes, hermano. ¿Cómo tú estás? Hermano, si tienes joven está para lateral, roja de PGO.",
-   "luna": "Buenas tardes, hermano, todo bien. ¿Te refieres a una direccional lateral roja para la PGO?",
-   "resumen": null,
-   "anterior": {
-    "decision": "escalo",
-    "respuesta": "Buenas tardes, hermano. ¿Qué modelo de PGO es? Si puedes, mándame una foto de la direccional y del color para identificarla bien."
-   },
-   "costo_usd": 0.0004025,
-   "ms": 4254,
-   "correcciones": [],
-   "busquedas": []
-  }
- ],
- "decisiones": {
-  "total": 38,
-  "ms_p90": 11252.4,
-  "ultima": "2026-12-21T22:30:24.933577+00:00",
-  "errores": 3,
-  "primera": "2026-12-21T22:08:48.732521+00:00",
-  "con_foto": 15,
-  "enviadas": 0,
-  "por_modo": {
-   "sombra": 38
-  },
-  "ms_mediana": 4418,
-  "por_accion": {
-   "sombra:error": 3,
-   "sombra:omitir": 2,
-   "sombra:aclarar": 9,
-   "sombra:cotizar": 1,
-   "sombra:derivar": 17,
-   "sombra:responder": 6
-  },
-  "con_busqueda": 9,
-  "conversaciones": 16,
-  "con_compromisos": 3,
-  "no_enviadas_nuevo": 0,
-  "supervisor_bloqueo": 0,
-  "supervisor_sustituyo": 0
- },
- "aprendizaje": {
-  "foto_no_reconocida": 14,
-  "producto_no_encontrado": 3
- },
- "conversaciones": {
-  "nuevo": 0,
-  "total": 16,
-  "anterior": 0,
-  "pendientes": 0,
-  "con_memoria": 0,
-  "candados_vivos": 0,
-  "con_memoria_sombra": 15
- },
- "avisos_repetidos": 0,
- "mensajes_enviados_nuevo": 0,
- "mensajes_duplicados_nuevo": 0,
- "otras_empresas_habilitadas": 0,
- "agente_anterior_mismo_periodo": {
-  "omitido": 1
- },
- "funciones": [
-  {
-   "slug": "crm-agente",
-   "version": 51,
-   "estado": "ACTIVE",
-   "verify_jwt": true,
-   "actualizada": "2026-12-21T22:28:50.682Z"
-  },
-  {
-   "slug": "luna-laboratorio",
-   "version": 7,
-   "estado": "ACTIVE",
-   "verify_jwt": false,
-   "actualizada": "2026-12-21T21:56:09.172Z"
-  },
-  {
-   "slug": "zernio-webhook",
-   "version": 21,
-   "estado": "ACTIVE",
-   "verify_jwt": false,
-   "actualizada": "2026-12-18T00:16:14.331Z"
-  }
- ],
- "consultado": "2026-12-21T22:33:24.646Z",
- "fuente": "producción (luna_prod), lectura en transacción READ ONLY"
+  "funciones": [
+    {
+      "slug": "crm-agente",
+      "version": 51,
+      "estado": "ACTIVE",
+      "verify_jwt": true,
+      "actualizada": "2026-12-21T22:28:50.682Z"
+    },
+    {
+      "slug": "luna-laboratorio",
+      "version": 7,
+      "estado": "ACTIVE",
+      "verify_jwt": false,
+      "actualizada": "2026-12-21T21:56:09.172Z"
+    },
+    {
+      "slug": "zernio-webhook",
+      "version": 21,
+      "estado": "ACTIVE",
+      "verify_jwt": false,
+      "actualizada": "2026-12-18T00:16:14.331Z"
+    }
+  ],
+  "consultado": "2026-12-21T22:33:24.646Z",
+  "fuente": "producción (luna_prod), lectura en transacción READ ONLY"
 }

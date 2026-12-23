@@ -1,0 +1,99 @@
+{
+  "generado": "2026-12-23T19:17:44.510Z",
+  "transaccion": "ROLLBACK (nada quedó aplicado)",
+  "pruebas": [
+    {
+      "prueba": "personal → conversación privada (memoria, avisos, encargos, fuera de horario, 2.7)",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "personal → crm-agente no recibe ni un texto (sin historial)",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "solo atención humana frena el envío",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "observación frena el envío",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "suplidor frena el envío",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "pausa frena el envío",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "una pausa vencida ya no frena",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "regresar al motor anterior NO quita la protección",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "reactivar quita el modo y queda en el historial",
+      "resultado": "PASS"
+    }
+  ],
+  "detalle": {
+    "filas_modo": 0,
+    "aislamiento": {
+      "piloto": {
+        "motor": "controlado",
+        "porcentaje": 10
+      },
+      "modos_otras_empresas": 0,
+      "contexto_activo_morla": true,
+      "contexto_activo_otras_empresas": 0
+    },
+    "pausa_puede": "Luna pausada en este contacto",
+    "piloto_real": {
+      "motor": "controlado",
+      "porcentaje": 10
+    },
+    "suplidor_puede": "contacto marcado como suplidor",
+    "historial_nuevo": 7,
+    "personal_previo": {
+      "modo": "personal",
+      "activo": true,
+      "existe": true,
+      "fuente": "contacto",
+      "protegido": true,
+      "tenant_id": "00000000-0000-0000-0000-000000000001"
+    },
+    "reactivado_modo": "automatico",
+    "registro_senales": [
+      "salud"
+    ],
+    "observacion_puede": "contacto en modo observación",
+    "personal_excluida": true,
+    "registro_columnas": [
+      "id",
+      "tenant_id",
+      "conversation_id",
+      "message_id",
+      "categoria",
+      "decision",
+      "confianza",
+      "senales",
+      "fuente",
+      "proteccion",
+      "motor",
+      "revision",
+      "version",
+      "creado_en"
+    ],
+    "solo_humano_puede": "contacto en atención humana",
+    "pausa_vencida_modo": "automatico",
+    "otra_empresa_estado": "Conversación de otra empresa",
+    "tras_revertir_motor": "anterior",
+    "otra_empresa_cambiar": "Conversación de otra empresa",
+    "solo_humano_excluida": false,
+    "personal_sin_historial": true,
+    "tras_revertir_sigue_protegido": true
+  }
+}

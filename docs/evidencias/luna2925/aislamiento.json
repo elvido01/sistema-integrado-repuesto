@@ -1,0 +1,27 @@
+{
+  "generado": "2026-12-23T19:17:44.822Z",
+  "transaccion": "ROLLBACK (nada quedó aplicado)",
+  "pruebas": [
+    {
+      "prueba": "la capa de contexto solo está encendida en Morla",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "ninguna otra empresa tiene modos guardados (nada se tocó)",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "piloto de Morla sigue controlado al 10 %",
+      "resultado": "PASS"
+    }
+  ],
+  "detalle": {
+    "piloto": {
+      "motor": "controlado",
+      "porcentaje": 10
+    },
+    "modos_otras_empresas": 0,
+    "contexto_activo_morla": true,
+    "contexto_activo_otras_empresas": 0
+  }
+}

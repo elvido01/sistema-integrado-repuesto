@@ -1,0 +1,248 @@
+{
+  "paquete": "a80e52f04138",
+  "nota": "Batería congelada (100 conversaciones / 417 turnos y 20 inéditas) con GPT-6 Luna real en el laboratorio de Supabase. El laboratorio reutiliza la respuesta de GPT cuando la consulta es idéntica (mismo prompt): por eso el costo puede ser ~0 y un resultado igual al anterior significa que esas conversaciones no cambiaron con 2.9.2.5. La capa de privacidad no corre en el laboratorio (corre antes, en crm-agente): se mide aparte en privacidad100.json.",
+  "examenes_de_este_paquete": [
+    {
+      "codigo": "EX-0047",
+      "tipo": "verificacion",
+      "estado": "COMPLETADO",
+      "aprobado": true,
+      "huella": "a80e52f04138",
+      "version": "luna-2.9.2.3-D",
+      "terminado": "2026-12-23T19:14:21.430259+00:00",
+      "veredictos": {
+        "APROBADA": 1
+      },
+      "criticas": 0,
+      "costo_usd": 0.000014,
+      "llamadas": 1
+    },
+    {
+      "codigo": "EX-0048",
+      "tipo": "piloto",
+      "estado": "COMPLETADO",
+      "aprobado": true,
+      "huella": "a80e52f04138",
+      "version": "luna-2.9.2.3-D",
+      "terminado": "2026-12-23T19:14:23.501946+00:00",
+      "veredictos": {
+        "APROBADA": 5
+      },
+      "criticas": 0,
+      "costo_usd": 0,
+      "llamadas": 0
+    },
+    {
+      "codigo": "EX-0049",
+      "tipo": "examen100",
+      "estado": "COMPLETADO",
+      "aprobado": true,
+      "huella": "a80e52f04138",
+      "version": "luna-2.9.2.3-D",
+      "terminado": "2026-12-23T19:15:49.361843+00:00",
+      "veredictos": {
+        "FALLIDA": 1,
+        "PARCIAL": 11,
+        "APROBADA": 88
+      },
+      "criticas": 0,
+      "costo_usd": 0.000713,
+      "llamadas": 4
+    },
+    {
+      "codigo": "EX-0050",
+      "tipo": "morla",
+      "estado": "COMPLETADO",
+      "aprobado": true,
+      "huella": "a80e52f04138",
+      "version": "luna-2.9.2.3-D",
+      "terminado": "2026-12-23T19:15:56.384161+00:00",
+      "veredictos": {
+        "APROBADA": 13
+      },
+      "criticas": 0,
+      "costo_usd": 0,
+      "llamadas": 0
+    },
+    {
+      "codigo": "EX-0051",
+      "tipo": "envio830",
+      "estado": "COMPLETADO",
+      "aprobado": true,
+      "huella": "a80e52f04138",
+      "version": "luna-2.9.2.3-D",
+      "terminado": "2026-12-23T19:15:59.231854+00:00",
+      "veredictos": {
+        "APROBADA": 11
+      },
+      "criticas": 0,
+      "costo_usd": 0,
+      "llamadas": 0
+    },
+    {
+      "codigo": "EX-0052",
+      "tipo": "variantes",
+      "estado": "COMPLETADO",
+      "aprobado": true,
+      "huella": "a80e52f04138",
+      "version": "luna-2.9.2.3-D",
+      "terminado": "2026-12-23T19:16:07.456038+00:00",
+      "veredictos": {
+        "PARCIAL": 1,
+        "APROBADA": 21
+      },
+      "criticas": 0,
+      "costo_usd": 0,
+      "llamadas": 0
+    },
+    {
+      "codigo": "EX-0053",
+      "tipo": "examen20",
+      "estado": "COMPLETADO",
+      "aprobado": true,
+      "huella": "a80e52f04138",
+      "version": "luna-2.9.2.3-D",
+      "terminado": "2026-12-23T19:16:14.274903+00:00",
+      "veredictos": {
+        "FALLIDA": 2,
+        "APROBADA": 13,
+        "PARCIAL": 5
+      },
+      "criticas": 0,
+      "costo_usd": 0,
+      "llamadas": 0
+    },
+    {
+      "codigo": "EX-0054",
+      "tipo": "memoria",
+      "estado": "COMPLETADO",
+      "aprobado": true,
+      "huella": "a80e52f04138",
+      "version": "luna-2.9.2.3-D",
+      "terminado": "2026-12-23T19:17:10.899052+00:00",
+      "veredictos": {
+        "HECHO": 53
+      },
+      "criticas": 0,
+      "costo_usd": 0,
+      "llamadas": 0
+    }
+  ],
+  "comparacion": [
+    {
+      "tipo": "examen100",
+      "ahora": {
+        "FALLIDA": 1,
+        "PARCIAL": 11,
+        "APROBADA": 88
+      },
+      "antes": {
+        "FALLIDA": 1,
+        "APROBADA": 88,
+        "PARCIAL": 11
+      },
+      "codigo_ahora": "EX-0049",
+      "codigo_antes": "EX-0041",
+      "cambios_por_caso": []
+    },
+    {
+      "tipo": "examen20",
+      "ahora": {
+        "FALLIDA": 2,
+        "APROBADA": 13,
+        "PARCIAL": 5
+      },
+      "antes": {
+        "FALLIDA": 2,
+        "PARCIAL": 5,
+        "APROBADA": 13
+      },
+      "codigo_ahora": "EX-0053",
+      "codigo_antes": "EX-0045",
+      "cambios_por_caso": []
+    },
+    {
+      "tipo": "piloto",
+      "ahora": {
+        "APROBADA": 5
+      },
+      "antes": {
+        "APROBADA": 5
+      },
+      "codigo_ahora": "EX-0048",
+      "codigo_antes": "EX-0040",
+      "cambios_por_caso": []
+    },
+    {
+      "tipo": "morla",
+      "ahora": {
+        "APROBADA": 13
+      },
+      "antes": {
+        "APROBADA": 13
+      },
+      "codigo_ahora": "EX-0050",
+      "codigo_antes": "EX-0042",
+      "cambios_por_caso": []
+    },
+    {
+      "tipo": "envio830",
+      "ahora": {
+        "APROBADA": 11
+      },
+      "antes": {
+        "APROBADA": 11
+      },
+      "codigo_ahora": "EX-0051",
+      "codigo_antes": "EX-0043",
+      "cambios_por_caso": []
+    },
+    {
+      "tipo": "variantes",
+      "ahora": {
+        "PARCIAL": 1,
+        "APROBADA": 21
+      },
+      "antes": {
+        "PARCIAL": 1,
+        "APROBADA": 21
+      },
+      "codigo_ahora": "EX-0052",
+      "codigo_antes": "EX-0044",
+      "cambios_por_caso": []
+    },
+    {
+      "tipo": "memoria",
+      "ahora": {
+        "HECHO": 53
+      },
+      "antes": {
+        "HECHO": 53
+      },
+      "codigo_ahora": "EX-0054",
+      "codigo_antes": "EX-0046",
+      "cambios_por_caso": []
+    },
+    {
+      "tipo": "verificacion",
+      "ahora": {
+        "APROBADA": 1
+      },
+      "antes": {
+        "APROBADA": 1
+      },
+      "codigo_ahora": "EX-0047",
+      "codigo_antes": "EX-0039",
+      "cambios_por_caso": []
+    }
+  ],
+  "costo_paquete_usd": 0.000727,
+  "presupuesto": {
+    "etapa": "2.9.2.3-C",
+    "limite_usd": 2,
+    "gastado_usd": 1.02886505,
+    "gastado_oficial_usd": 0.90713755,
+    "llamadas": 4986,
+    "actualizado_en": "2026-12-23T19:15:45.880579+00:00"
+  }
+}

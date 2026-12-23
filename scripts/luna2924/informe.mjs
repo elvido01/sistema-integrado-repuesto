@@ -30,7 +30,7 @@ const consumoDia = (P.consumo || []).reduce((a, c) => { a[c.modo] = (a[c.modo] |
 const pct = cfg.motor === 'activo' ? 100 : cfg.motor === 'controlado' ? cfg.porcentaje : 0;
 const nuevoEnviadas = P.mensajes_enviados_nuevo ?? 0;
 const tabla = (cab, filas) => [`| ${cab.join(' | ')} |`, `|${cab.map(() => '---').join('|')}|`, ...filas.map((f) => `| ${f.map((x) => String(x ?? '—').replace(/\|/g, '/').replace(/\n/g, ' ')).join(' | ')} |`)].join('\n');
-const strykerReal = muestra.filter((m) => /569[.,]97/.test(m.luna || '') && /2,?430[.,]85/.test(m.luna || ''));
+const strykerReal = muestra.filter((m) => m.stryker_dos_opciones || (/569[.,]97/.test(m.luna || '') && /2,?430[.,]85/.test(m.luna || '')));
 const nota4 = (o) => o ? `aprobadas ${o.aprobadas}, parciales ${o.parciales}, fallidas ${o.fallidas}, críticas ${o.criticas}` : '—';
 const sumario = (x) => (x?.resumen ? `${x.resumen.conversaciones} conversaciones / ${x.resumen.turnos} turnos (examen ${x.examen || '—'}, ${x.estado}).
 
@@ -156,7 +156,8 @@ Texto real del motor: «${INV?.evidencia?.stryker?.texto || '—'}»
 Seguimiento: «el completo» → ${JSON.stringify(INV?.evidencia?.stryker_seguimiento?.completo || '—')}; «solo el centro» → ${JSON.stringify(INV?.evidencia?.stryker_seguimiento?.solo || '—')}.
 
 Mensajes reales repasados en sombra donde el motor nuevo ofreció las dos opciones: **${strykerReal.length}**.
-${strykerReal.length ? tabla(['Cliente', 'Motor nuevo (no enviado)', 'Motor anterior'], strykerReal.map((m) => [m.cliente, m.luna, m.anterior?.respuesta || m.anterior?.decision])) : ''}
+${strykerReal.length ? tabla(['Fecha', 'Motor nuevo (no enviado)', 'Motor anterior'], strykerReal.map((m) => [m.cuando, m.accion + ' (ofreció las dos opciones)', m.anterior?.decision || '—'])) : ''}
+(Textos de las conversaciones omitidos: la evidencia no guarda mensajes reales.)
 `);
 
 sec('Loncin', `
@@ -204,8 +205,8 @@ sec('Comparación de motores', `
 Repaso en sombra de mensajes reales de WhatsApp de Morla (el motor anterior ya había contestado; el nuevo propone sin enviar). ${parecidas.length} propuestas válidas.
 ${tabla(['Acción del nuevo', 'Decisión del anterior', 'Casos'], Object.entries(parecidas.reduce((a, m) => { const k = (m.accion || '—') + '|' + (m.anterior?.decision || '—'); a[k] = (a[k] || 0) + 1; return a; }, {})).map(([k, v]) => [...k.split('|'), v]))}
 
-Muestra (anonimizada):
-${tabla(['Cliente', 'Nuevo', 'Anterior'], parecidas.slice(-12).map((m) => [m.cliente, `${m.accion}: ${m.luna || '(sin texto)'}`, `${m.anterior?.decision || '—'}: ${m.anterior?.respuesta || ''}`]))}
+Muestra (sin textos: la evidencia no guarda mensajes reales):
+${tabla(['Fecha', 'Nuevo', 'Anterior'], parecidas.slice(-12).map((m) => [m.cuando, m.accion || '—', m.anterior?.decision || '—']))}
 
 Comparación de evaluadores del laboratorio: ${CMP ? 'docs/evidencias/luna2923d/comparacion-evaluadores.json' : PEND}.
 `);

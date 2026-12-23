@@ -1,0 +1,25 @@
+{
+  "consultado": "2026-12-23T19:17:55.853Z",
+  "fuente": "producción, transacción READ ONLY, sin textos",
+  "desde": "2026-12-23T18:45:09.911737+00:00",
+  "contexto": {
+    "total": 0,
+    "frenos": null,
+    "ultimo": null,
+    "primero": null,
+    "por_motor": null,
+    "por_decision": null,
+    "por_categoria": null
+  },
+  "decisiones": {
+    "total": 0,
+    "errores": 0,
+    "enviadas": 0,
+    "por_modo": null,
+    "por_accion": null
+  },
+  "acciones_motor_anterior": null,
+  "modos": null,
+  "retro": null,
+  "suficiente": "NO: todavía no hay suficientes conversaciones reales posteriores a la publicación; no se fabrican resultados ni se genera tráfico"
+}

@@ -1,0 +1,59 @@
+{
+  "generado": "2026-12-23T19:17:56.234Z",
+  "version_contexto": "contexto-2925.3",
+  "sintetico": true,
+  "regla": "la memoria no se borra; un compromiso (llamada, envío, cotización) solo se menciona si el cliente lo retoma en su turno; si no, la frase se quita antes de enviar (los dos motores)",
+  "campos_memoria": {
+    "existentes": [
+      "tipo",
+      "asunto (pieza)",
+      "pedido",
+      "moto",
+      "fuente (cliente/vendedor/luna)",
+      "fecha",
+      "estado",
+      "certeza (exacta/aproximada/ambigua)"
+    ],
+    "pendientes_3_1": [
+      "evidencia por item",
+      "vigencia explícita"
+    ]
+  },
+  "comprobaciones": [
+    {
+      "grupo": "memoria",
+      "caso": "la llamada pendiente no se mete en «¿Cuánto cuesta un pistón de CG 150?»",
+      "esperado": true,
+      "obtenido": true,
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "memoria",
+      "caso": "se recupera con «Todavía estoy esperando que me llamen»",
+      "esperado": false,
+      "obtenido": false,
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "memoria",
+      "caso": "«Cuídate mucho, hermano» es cambio de contexto → silencio",
+      "esperado": "silencio",
+      "obtenido": "silencio",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "memoria",
+      "caso": "se quita la frase del compromiso y sale la cotización",
+      "esperado": "El pistón de la CG 150 está en RD$900.",
+      "obtenido": "El pistón de la CG 150 está en RD$900.",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "memoria",
+      "caso": "varios temas: pide envío con un pedido viejo → comercial",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    }
+  ]
+}

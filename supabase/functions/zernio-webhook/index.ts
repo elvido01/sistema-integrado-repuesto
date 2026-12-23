@@ -296,6 +296,12 @@ const PISTA_TRANSCRIPCION = 'Cliente de una tienda de repuestos de motocicletas 
   + 'cadena, piñón, cloche, carburador, bandas de freno, gomas, aros, RD$, pesos.';
 
 async function transcribirAudio(supabase: any, tenantId: string, conversacionId: string, messageId: string, url: string, etiqueta: string) {
+  // (23/12/2026) Luna 2.9.2.5: el audio de un contacto protegido (personal, interno, solo atención humana) no sale
+  // a ningún servicio externo. La lista privada de siempre también, donde la capa de contexto está encendida.
+  // Si no se puede comprobar, tampoco se transcribe (queda como «📎 Audio» para que lo oiga una persona).
+  const { data: pre, error: ep } = await supabase.rpc('luna_contexto_previo', { p_conversation_id: conversacionId, p_message_id: null });
+  if (ep) { console.warn('[zernio-webhook] audio sin transcribir: no se pudo revisar la privacidad', ep.message); return; }
+  if (pre?.protegido && ((pre.fuente === 'contacto' && ['personal', 'interno', 'solo_humano'].includes(pre.modo)) || (pre.fuente === 'lista_privada' && pre.activo))) return;
   const clave = Deno.env.get('OPENAI_API_KEY');
   if (!clave) { console.warn('[zernio-webhook] sin OPENAI_API_KEY: audio sin transcribir'); return; }
   let u: URL;

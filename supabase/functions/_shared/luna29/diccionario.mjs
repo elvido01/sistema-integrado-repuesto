@@ -263,6 +263,9 @@ export const CONCEPTOS = [
   C('llave', 'llave', /\bllaves?\b/, ['llave'], ['llave'], { generico: true }),
   C('codigo', 'artículo', /(?!x)x/, [], ['']),
   C('botella', 'botella', /\bbotellas?\b/, ['botella'], ['botella'], { posicion: true }),
+  // 2.9.2.5 (caso Loncin LX200ZH): nombres de la calle de dos piezas que no tenían concepto propio.
+  C('curva_escape', 'curva del mofle', /\b(?:curvas?|codos?|tubos?) (?:de(?:l| la)? )?(?:mofle|escape|silenciador)\b/, ['curva mofle', 'curva escape', 'codo escape', 'tubo escape', 'tubo de escape', 'curva'], ['curva', 'codo escape', 'tubo escape']),
+  C('base_motor', 'base de máquina', /\b(?:bases?|soportes?) (?:de(?:l| la)? )?(?:maquina|motor)\b|\bsoportes? que (?:sostienen?|aguantan?|agarran?) (?:la |el )?(?:maquina|motor)\b/, ['base de maquina', 'base maquina', 'soporte motor', 'soporte de motor', 'base motor'], ['base maquina', 'soporte motor'], { lados: true }),
 ];
 
 // Encabezados que no son la pieza (se saltan para leer qué es la descripción).

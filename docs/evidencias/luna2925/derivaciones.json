@@ -1,0 +1,12 @@
+{
+  "consultado": "2026-12-23T19:17:55.853Z",
+  "fuente": "producción, transacción READ ONLY, sin textos",
+  "desde": "2026-12-23T18:45:09.911737+00:00",
+  "por_accion_motor_nuevo": {},
+  "avisos": {
+    "total": 3,
+    "repetidos": 0
+  },
+  "acciones_motor_anterior": {},
+  "regla": "un aviso por intervención y evento (índice único); la revisión compartida frena repetir lo mismo"
+}

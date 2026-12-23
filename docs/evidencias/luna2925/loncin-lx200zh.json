@@ -1,0 +1,157 @@
+{
+  "generado": "2026-12-23T19:17:24.996Z",
+  "lectura": "inventario real de Morla, transacciones READ ONLY, sin IA",
+  "mensaje_sintetico": "Cotízame todo junto: la botella delantera, el timón solo, la curva del mofle, el guardalodo delantero rojo y los soportes que sostienen la máquina de una Loncin LX200ZH",
+  "pedido": [
+    {
+      "k": "botella",
+      "nombre": "Botella delantera",
+      "posicion": "delantero",
+      "color": null,
+      "lado": null,
+      "cantidad": 1
+    },
+    {
+      "k": "timon",
+      "nombre": "Timón",
+      "posicion": null,
+      "color": null,
+      "lado": null,
+      "cantidad": 1
+    },
+    {
+      "k": "curva_escape",
+      "nombre": "Curva del mofle",
+      "posicion": null,
+      "color": null,
+      "lado": null,
+      "cantidad": 1
+    },
+    {
+      "k": "guardalodo",
+      "nombre": "Guardalodo delantero rojo",
+      "posicion": "delantero",
+      "color": "rojo",
+      "lado": null,
+      "cantidad": 1
+    },
+    {
+      "k": "base_motor",
+      "nombre": "Base de máquina",
+      "posicion": null,
+      "color": null,
+      "lado": null,
+      "cantidad": 1
+    }
+  ],
+  "variantes_modelo": [
+    "LX200ZH",
+    "LX200ZH-10A",
+    "200ZH"
+  ],
+  "busqueda_directa_por_sinonimos": {
+    "botella": [],
+    "timon": [],
+    "curva": [],
+    "guardalodo": [
+      {
+        "codigo": "340310546-0002",
+        "descripcion": "GUARDALODO DELANTERO LX200ZH-10A LONCIN",
+        "precio": 900,
+        "existencia": 0
+      }
+    ],
+    "base": []
+  },
+  "motor": {
+    "decision": "responder",
+    "texto": "Guardalodo delantero rojo aparece agotado.\n\nBotella delantera, timón, curva del mofle y base de máquina: no los encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+    "lineas": [
+      {
+        "pieza": "Botella delantera",
+        "k": "botella",
+        "estado": "no_encontrado",
+        "codigo": null,
+        "descripcion": null,
+        "precio": null,
+        "existencia": null,
+        "opciones": 0
+      },
+      {
+        "pieza": "Timón",
+        "k": "timon",
+        "estado": "no_encontrado",
+        "codigo": null,
+        "descripcion": null,
+        "precio": null,
+        "existencia": null,
+        "opciones": 0
+      },
+      {
+        "pieza": "Curva del mofle",
+        "k": "curva_escape",
+        "estado": "no_encontrado",
+        "codigo": null,
+        "descripcion": null,
+        "precio": null,
+        "existencia": null,
+        "opciones": 0
+      },
+      {
+        "pieza": "Guardalodo delantero rojo",
+        "k": "guardalodo",
+        "estado": "agotado",
+        "codigo": "340310546-0002",
+        "descripcion": "GUARDALODO DELANTERO LX200ZH-10A LONCIN",
+        "precio": 90000,
+        "existencia": null,
+        "opciones": 0
+      },
+      {
+        "pieza": "Base de máquina",
+        "k": "base_motor",
+        "estado": "no_encontrado",
+        "codigo": null,
+        "descripcion": null,
+        "precio": null,
+        "existencia": null,
+        "opciones": 0
+      }
+    ],
+    "moto": "Loncin LX200ZH",
+    "ms": 10844
+  },
+  "disponibilidad_suplidor": "no se consulta: disponibilidad de suplidor ≠ existencia (el motor solo ofrece lo que hay en inventario)",
+  "comprobaciones": [
+    {
+      "prueba": "LX200ZH: se leen las 5 piezas",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "LX200ZH: «soportes que sostienen la máquina» = base de máquina",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "LX200ZH: «curva del mofle» tiene concepto propio",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "LX200ZH: posición y color del guardalodo",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "LX200ZH: no inventa piezas que no aparecen en el inventario",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "LX200ZH: no termina en un «una persona puede confirmarte» genérico sin decir qué falta",
+      "resultado": "PASS",
+      "detalle": ""
+    }
+  ]
+}

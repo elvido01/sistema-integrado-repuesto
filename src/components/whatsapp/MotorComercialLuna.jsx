@@ -12,6 +12,11 @@ const ESTADOS = {
 };
 const PASOS = [10, 25, 50, 100];
 const FILTROS = [['', 'Todas'], ['derivadas', 'Derivadas'], ['bloqueadas', 'Supervisor'], ['errores', 'Errores'], ['busquedas', 'Con búsqueda'], ['compromisos', 'Compromisos']];
+// (23/12/2026) Luna 2.9.2.5: correcciones del administrador. Quedan «pendiente de validación» para la etapa 3.1:
+// nada se aprende ni se aplica solo.
+const RETRO = [['no_debio_responder', 'Luna no debió responder'], ['es_personal', 'Esta conversación es personal'], ['si_era_comercial', 'Sí era comercial'],
+  ['producto_existe', 'El producto sí existe'], ['modelo_mal_interpretado', 'Interpretó mal el modelo'], ['respuesta_correcta', 'La respuesta fue correcta'],
+  ['derivacion_innecesaria', 'La derivación era innecesaria']];
 const hora = (t) => (t ? new Date(t).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short' }) : '—');
 
 export function MotorComercialLuna() {
@@ -39,6 +44,10 @@ export function MotorComercialLuna() {
     const { data, error } = await supabase.rpc('luna_motor_cambiar', { p_motor: motor, p_porcentaje: porcentaje ?? null, p_motivo: 'Administrador de IA' });
     setMensaje(error ? error.message : `Listo: ${ESTADOS[data.motor]}${data.motor === 'controlado' ? ` al ${data.porcentaje} %` : ''}.`);
     await cargar(); setOcupado(false);
+  }
+  async function corregir(d, tipo) {
+    const { error } = await supabase.rpc('luna_retro_registrar', { p_conversation_id: null, p_tipo: tipo, p_decision_id: d.id, p_nota: null });
+    setMensaje(error ? error.message : 'Corrección guardada (pendiente de validación; no cambia nada sola).');
   }
   async function regresar() {
     if (!window.confirm('¿Regresar TODAS las conversaciones al motor anterior ahora?')) return;
@@ -106,6 +115,10 @@ export function MotorComercialLuna() {
         {d.error && <p className="text-red-700">Error: {d.error}</p>}
         {d.envio_error && <p className="text-red-700">No salió: {d.envio_error}</p>}
         {(d.rechazadas || []).length > 0 && <p className="text-amber-700">Supervisor: {(d.rechazadas || []).map((r) => r.motivo || r).join(' · ')}</p>}
+        <select className="mt-1 rounded border px-1 py-0.5" defaultValue="" aria-label="Corregir esta decisión"
+          onChange={(e) => { if (e.target.value) corregir(d, e.target.value); e.target.value = ''; }}>
+          <option value="">Corregir…</option>{RETRO.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+        </select>
       </li>)}</ul>
     </details>
   </section>;

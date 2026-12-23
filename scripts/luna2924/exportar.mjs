@@ -38,15 +38,18 @@ const r = await leer(`select jsonb_build_object(
       group by 1, 2, date_trunc('minute', created_at) having count(*) > 1) x),
   'mensajes_enviados_nuevo', (select count(*) from public.sales_messages where tenant_id = '${MORLA}' and raw_data->>'motor' = 'luna-2924'),
   'muestra', (select jsonb_agg(x order by x.creado_en desc) from (select d.creado_en, d.modo, d.accion, d.enviado, d.texto, d.resumen_interno, d.motor_anterior, d.costo_usd, d.ms, d.correcciones,
-      d.busquedas, (select m.message_text from public.sales_messages m where m.id = d.message_id) as pregunta, c.platform as canal
+      d.busquedas, c.platform as canal
       from luna_prod.decisiones d left join public.sales_conversations c on c.id = d.conversation_id order by d.creado_en desc limit 60) x),
   'agente_anterior_mismo_periodo', (select jsonb_object_agg(decision, n) from (select decision, count(*) n from public.crm_agente_acciones
       where tenant_id = '${MORLA}' and created_at >= coalesce((select min(creado_en) from luna_prod.eventos where tipo = 'cambio'), now()) group by 1) x)
 ) r`);
 
-const anterior = (m) => (m ? { decision: m.decision, respuesta: limpio(m.respuesta, 300) } : null);
-const muestra = (r.muestra || []).map((d) => ({ cuando: d.creado_en, modo: d.modo, canal: d.canal, accion: d.accion, enviado: d.enviado, cliente: limpio(d.pregunta, 220), luna: limpio(d.texto, 400),
-  resumen: limpio(d.resumen_interno, 220), anterior: anterior(d.motor_anterior), costo_usd: d.costo_usd, ms: d.ms, correcciones: d.correcciones, busquedas: (d.busquedas || []).map((b) => ({ pieza: limpio(b.pieza, 60), estado: b.estado })) }));
+// 23/12/2026 (2.9.2.5): la evidencia NO guarda textos de conversaciones reales (ni anonimizados): solo campos
+// estructurados y marcas calculadas aquí mismo.
+const muestra = (r.muestra || []).map((d) => ({ cuando: d.creado_en, modo: d.modo, canal: d.canal, accion: d.accion, enviado: d.enviado,
+  con_texto: !!d.texto, stryker_dos_opciones: /569[.,]97/.test(d.texto || '') && /2,?430[.,]85/.test(d.texto || ''),
+  anterior: d.motor_anterior ? { decision: d.motor_anterior.decision, con_texto: !!d.motor_anterior.respuesta } : null,
+  costo_usd: d.costo_usd, ms: d.ms, correcciones: d.correcciones, busquedas: (d.busquedas || []).map((b) => ({ concepto: b.k || null, estado: b.estado })) }));
 // Versiones publicadas de las funciones (API de administración, solo lectura).
 let funciones = null;
 try {

@@ -1,0 +1,23 @@
+{
+  "consultado": "2026-12-23T19:17:55.853Z",
+  "fuente": "producción, transacción READ ONLY, sin textos",
+  "laboratorio": {
+    "etapa": "2.9.2.3-C",
+    "llamadas": 4986,
+    "limite_usd": 2,
+    "gastado_usd": 1.02886505,
+    "actualizado_en": "2026-12-23T19:15:45.880579+00:00",
+    "gastado_oficial_usd": 0.90713755
+  },
+  "limite_laboratorio_usd": 2,
+  "produccion_desde_2925": [
+    {
+      "dia": "2026-12-23",
+      "usd": 0.001792,
+      "modo": "nuevo",
+      "llamadas": 4
+    }
+  ],
+  "clasificacion_contexto_usd": 0,
+  "nota": "el costo del laboratorio y el de producción se llevan por separado (luna_lab.presupuestos vs luna_prod.consumo); la capa de contexto no usa IA"
+}

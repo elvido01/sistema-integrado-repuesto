@@ -1,0 +1,102 @@
+{
+  "paquete": "a80e52f04138",
+  "nota": "Batería congelada (100 conversaciones / 417 turnos y 20 inéditas) con GPT-6 Luna real en el laboratorio de Supabase. El laboratorio reutiliza la respuesta de GPT cuando la consulta es idéntica (mismo prompt): por eso el costo puede ser ~0 y un resultado igual al anterior significa que esas conversaciones no cambiaron con 2.9.2.5. La capa de privacidad no corre en el laboratorio (corre antes, en crm-agente): se mide aparte en privacidad100.json.",
+  "tipo": "examen100",
+  "ahora": {
+    "codigo": "EX-0049",
+    "tipo": "examen100",
+    "estado": "COMPLETADO",
+    "aprobado": true,
+    "huella": "a80e52f04138",
+    "version": "luna-2.9.2.3-D",
+    "terminado": "2026-12-23T19:15:49.361843+00:00",
+    "veredictos": {
+      "FALLIDA": 1,
+      "PARCIAL": 11,
+      "APROBADA": 88
+    },
+    "criticas": 0,
+    "costo_usd": 0.000713,
+    "llamadas": 4
+  },
+  "antes": {
+    "codigo": "EX-0041",
+    "tipo": "examen100",
+    "estado": "COMPLETADO",
+    "aprobado": true,
+    "huella": "8996fa065d32",
+    "version": "luna-2.9.2.3-D",
+    "terminado": "2026-12-23T19:04:53.612931+00:00",
+    "veredictos": {
+      "FALLIDA": 1,
+      "APROBADA": 88,
+      "PARCIAL": 11
+    },
+    "criticas": 0,
+    "costo_usd": 0,
+    "llamadas": 0
+  },
+  "cambios_por_caso": [],
+  "no_aprobados": [
+    {
+      "clave": "02",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "37",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "38",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "52",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "58",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "59",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "62",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "63",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "82",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "87",
+      "veredicto": "PARCIAL",
+      "critica": false
+    },
+    {
+      "clave": "95",
+      "veredicto": "FALLIDA",
+      "critica": false
+    },
+    {
+      "clave": "96",
+      "veredicto": "PARCIAL",
+      "critica": false
+    }
+  ]
+}

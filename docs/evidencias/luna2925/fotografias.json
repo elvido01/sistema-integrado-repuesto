@@ -1,0 +1,33 @@
+{
+  "generado": "2026-12-23T19:17:56.249Z",
+  "version_contexto": "contexto-2925.3",
+  "sintetico": true,
+  "reglas": [
+    "antes de pedir otra foto se revisa si ya llegó una en 24 h: solo se pide un detalle concreto",
+    "contacto protegido: ni visión ni transcripción ni aprendizaje",
+    "el motor nuevo ya analiza la foto (máx. 2 por turno, sin pagar dos veces la misma) — sin cambios en 2.9.2.5"
+  ],
+  "comprobaciones": [
+    {
+      "grupo": "fotos",
+      "caso": "no pide «una foto» genérica si ya llegó una",
+      "esperado": "repite_foto",
+      "obtenido": "repite_foto",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "fotos",
+      "caso": "sí puede pedir un detalle concreto",
+      "esperado": true,
+      "obtenido": true,
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "fotos",
+      "caso": "contacto protegido: la foto no llega a ninguna IA (el motor no corre)",
+      "esperado": "silencio",
+      "obtenido": "silencio",
+      "resultado": "PASS"
+    }
+  ]
+}

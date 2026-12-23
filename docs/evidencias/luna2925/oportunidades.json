@@ -1,0 +1,16 @@
+{
+  "consultado": "2026-12-23T19:17:55.853Z",
+  "fuente": "producción, transacción READ ONLY, sin textos",
+  "aprendizaje_pendiente_revision": {
+    "foto_no_reconocida": 17,
+    "producto_no_encontrado": 5
+  },
+  "seguimientos": {
+    "00000000-0000-0000-0000-000000000001": {
+      "modo": "simulacion",
+      "pausa": false,
+      "envio_real_autorizado": false
+    }
+  },
+  "nota": "indicador interno de oportunidades: se registran como pendiente de revisión (etapa 3.1); NO se envían seguimientos (siguen en simulación)"
+}

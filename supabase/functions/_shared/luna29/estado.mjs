@@ -86,7 +86,14 @@ export function aplicarTurno(anterior, analisis, ahora) {
 
   // Moto: misma (se completa) u otra (cambio de contexto).
   if (analisis.moto && analisis.moto.estado !== 'solo_marca' && !(analisis.moto.estado === 'no_registrada' && e.moto?.modelo)) {
-    if (e.moto && esOtraMoto(analisis.moto, e.moto)) {
+    // 2.9.2.5: la moto estaba POR CONFIRMAR («¿Te refieres a la CG 150?») y dice otra: es una corrección,
+    // no una segunda moto. Lo pedido pasa a la moto corregida.
+    if (e.moto && e.moto.estado === 'por_confirmar' && esOtraMoto(analisis.moto, e.moto)) {
+      const previoId = e.moto.id;
+      cambios.push({ tipo: 'correccion_moto', de: e.moto.duda?.dijo || e.moto.texto, a: analisis.moto.texto });
+      e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
+      for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
+    } else if (e.moto && esOtraMoto(analisis.moto, e.moto)) {
       e.motos.push({ ...e.moto, hasta: ahora });
       cambios.push({ tipo: 'cambio_moto', de: e.moto.texto, a: analisis.moto.texto });
       e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
@@ -101,7 +108,9 @@ export function aplicarTurno(anterior, analisis, ahora) {
       // Lo pedido antes de decir la moto (o con solo la marca) queda para esta moto.
       const previoId = antes?.id || null;
       e.moto.id = motoId(e.moto);
-      e.moto.texto = nombreMoto(e.moto.marca, e.moto.modelo, e.moto.cc && !String(e.moto.modelo || '').includes(e.moto.cc) ? e.moto.cc : null);
+      // 2.9.2.5: moto no registrada → su nombre es lo que dijo el cliente («No tengo registrada la  en el sistema» salía vacío).
+      const modeloNombre = e.moto.modelo || (e.moto.estado === 'no_registrada' ? String(e.moto.modelo_texto || '').toUpperCase() : null);
+      e.moto.texto = nombreMoto(e.moto.marca, modeloNombre, e.moto.cc && !String(modeloNombre || '').includes(e.moto.cc) ? e.moto.cc : null);
       if (previoId !== e.moto.id) {
         for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
       }

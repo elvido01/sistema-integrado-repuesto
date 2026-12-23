@@ -1,0 +1,42 @@
+{
+  "generado": "2026-12-23T19:17:45.227Z",
+  "transaccion": "ROLLBACK (nada quedó aplicado)",
+  "procedimiento": [
+    "Motor: botón «REGRESAR AL MOTOR ANTERIOR» (Administrador de IA) o luna_prod_revertir(): vuelve todo al motor anterior; las protecciones de contactos se conservan.",
+    "Capa 2.9.2.5: node scripts/correr-sql.mjs sql/luna_2925_privacidad_revertir.sql — restaura las 5 funciones como estaban, apaga la capa, quita las funciones nuevas y CONSERVA las tablas.",
+    "Funciones: volver a desplegar crm-agente, zernio-webhook y hermes-sugerir desde el commit anterior (c3f9e0168) con node scripts/desplegar-funcion.mjs <nombre>."
+  ],
+  "pruebas": [
+    {
+      "prueba": "revertir la migración quita las funciones nuevas",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "crm_agente_puede vuelve a su versión anterior",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "_ia_conversacion_excluida vuelve a su versión anterior",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "las tablas (modos, historial, registro) se conservan",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "la capa de contexto queda apagada",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "revertir el MOTOR no quita protecciones (ver proteccion-contactos.json)",
+      "resultado": "PASS"
+    }
+  ],
+  "detalle": {
+    "contexto_activo": false,
+    "puede_sin_modos": true,
+    "excluida_sin_modos": true,
+    "tablas_conservadas": 4,
+    "funciones_nuevas_quedan": 0
+  }
+}

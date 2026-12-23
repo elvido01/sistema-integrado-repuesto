@@ -471,7 +471,9 @@ describe('H. Aislamiento y costo', () => {
     // 2.9.2.4 (autorizado 21/12/2026): crm-agente entra al motor nuevo SOLO por el adaptador de producción,
     // que gobierna la base (luna_prod.config: anterior | sombra | controlado | activo).
     const agente = readFileSync('supabase/functions/crm-agente/index.ts', 'utf8');
-    expect([...agente.matchAll(/from '([^']*luna29[^']*)'/g)].map((m) => m[1])).toEqual(['../_shared/luna2924/produccion.mjs']);
+    // 2.9.2.5 (autorizado 23/12/2026): más la capa de contexto/privacidad, determinista, que corre ANTES de los dos motores.
+    expect([...agente.matchAll(/from '([^']*luna29[^']*)'/g)].map((m) => m[1])).toEqual(['../_shared/luna2924/produccion.mjs', '../_shared/luna2925/contexto.mjs']);
+    expect(readFileSync('supabase/functions/_shared/luna2925/contexto.mjs', 'utf8')).not.toMatch(/fetch\(|openai|rpc\(/i);
   });
   it('ninguna prueba hizo llamadas de red', () => expect(llamadasRed).toBe(0));
 });

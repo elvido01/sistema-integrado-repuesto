@@ -1,6 +1,6 @@
 # CRM Luna — Etapa 2.9.2.4 — Auditoría para Codex
 
-Generado 2026-12-21T22:34:13.202Z por `scripts/luna2924/informe.mjs` solo con evidencia guardada (producción consultada 2026-12-21T22:33:24.646Z).
+Generado 2026-12-23T18:53:47.483Z por `scripts/luna2924/informe.mjs` solo con evidencia guardada (producción consultada 2026-12-21T22:33:24.646Z).
 Sin datos personales: textos de clientes pasados por `sinDatosPersonales`.
 
 ## 1. Resumen ejecutivo
@@ -120,10 +120,11 @@ Texto real del motor: «Para tu TVS Stryker 125 encontré el centro cloche (RD$5
 Seguimiento: «el completo» → "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85\n\n¿Te interesa?"; «solo el centro» → "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?".
 
 Mensajes reales repasados en sombra donde el motor nuevo ofreció las dos opciones: **2**.
-| Cliente | Motor nuevo (no enviado) | Motor anterior |
+| Fecha | Motor nuevo (no enviado) | Motor anterior |
 |---|---|---|
-| Centro de cloche.. motor tvs.. 125 | Sí, para tu TVS Stryker 125 encontré el centro de cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solo el centro o el conjunto completo? | ¿Puedes confirmar el nombre de la pieza y enviarme otra foto desde un ángulo distinto? |
-| Me gustaría saber si tienen a su disposición el centro de cloche del TVS strykers 125... | Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo? | ¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo. |
+| 2026-12-21T22:14:34.751887+00:00 | aclarar (ofreció las dos opciones) | respondio |
+| 2026-12-21T22:14:12.815043+00:00 | aclarar (ofreció las dos opciones) | respondio |
+(Textos de las conversaciones omitidos: la evidencia no guarda mensajes reales.)
 
 ## 13. Loncin
 
@@ -202,21 +203,21 @@ Repaso en sombra de mensajes reales de WhatsApp de Morla (el motor anterior ya h
 | — | respondio | 3 |
 | omitir | no_responder | 1 |
 
-Muestra (anonimizada):
-| Cliente | Nuevo | Anterior |
+Muestra (sin textos: la evidencia no guarda mensajes reales):
+| Fecha | Nuevo | Anterior |
 |---|---|---|
-| Necesita una foto de la cedula? | derivar: Buenos días. Ya tengo tus datos; no hace falta que envíes foto de la cédula. Sigue pendiente verificar el comprobante y vincular el pedido, así que lo revisa el equipo. | escalo: ¿Puedes enviarme una foto clara de la pieza completa y de su etiqueta, y decirme de qué moto es? |
-| Hola buenas tardes | responder: ¡Hola, buenas tardes! ¿En qué repuesto para tu moto te puedo ayudar? | respondio: ¡Buenas tardes! ¿En qué te podemos ayudar? |
-| https://www.facebook.com/share/r/19rHTkMUnc/ | derivar: Te paso el enlace al equipo para que puedan revisarlo. | no_responder:  |
-| Buenos dias | derivar: ¡Buenos días! Te paso el mensaje al equipo para que te confirmen qué mandarte mañana de Kola Real. | escalo: Buenos días, ¿qué te mandamos para mañana de Kola Real? |
-| 🎤 Elvirito, buenas tardes, mi amor, ¿cómo tú estás? Espero que estés mejor. Te estoy escribiendo que la Arboleda hizo estas compras aquí, entonces, esa me dice que ellos no quieren comprar y entonces instalar. y a veces | derivar: Buenas tardes, mi amor. Te paso el caso para que revisen lo de las compras de La Arboleda y cómo agregar la mano de obra. | escalo: ¿Puedes enviarme una foto clara de la pieza completa y de su etiqueta, y decirme de qué moto es? |
-| LTHTX6L | null: (sin texto) | respondio: No me aparece esa batería para la Black Panther 450. ¿Me mandas una foto de la batería o las medidas? |
-| El código es: *TX6.5L-BS* Completo: *LTH TX6.5L-BS 12V 6.5Ah* Ustedes tienen esa batería haya para una 450 | null: (sin texto) | respondio: ¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo. |
-| Saludo | null: (sin texto) | respondio: ¡Saludos! ¿En qué te podemos ayudar? |
-| Por favor confírmeme si lo envio para pasar a recogerlo mas tarde | derivar: ¡Gracias, igualmente! Sobre el guardalodo trasero y el filtro, todavía no tengo confirmación del despacho; te lo confirma una persona del equipo para que sepas si puedes pasar a recogerlo. | escalo: Gracias, igualmente. Tenemos el guardalodo trasero de la Navi en RD$ 700. Del filtro de aire no me sale coincidencia; mándanos una foto para identificarlo. ¿Quieres que te enviemos el guardalodo a La Romana? |
-| Recuerde enviarme el guardalodos trasero y el filtro | aclarar: ¡Gracias, igualmente! Para enviarte el guardalodo trasero y el filtro, dime la marca, el modelo y los cc de la moto. | escalo: ¡Gracias, igualmente! Tenemos el guardalodo trasero para la Navi en RD$ 700. Del filtro de aire no encontré coincidencia; mándame una foto para identificarlo. Para el envío a La Romana, ¿me confirmas si ya coordinaste el pago? |
-| Saludos | omitir: (sin texto) | no_responder:  |
-| 🎤 Buenas tardes, hermano. ¿Cómo tú estás? Hermano, si tienes joven está para lateral, roja de PGO. | aclarar: Buenas tardes, hermano, todo bien. ¿Te refieres a una direccional lateral roja para la PGO? | escalo: Buenas tardes, hermano. ¿Qué modelo de PGO es? Si puedes, mándame una foto de la direccional y del color para identificarla bien. |
+| 2026-12-21T22:14:12.349314+00:00 | derivar | escalo |
+| 2026-12-21T22:14:09.609143+00:00 | responder | respondio |
+| 2026-12-21T22:14:06.444934+00:00 | derivar | no_responder |
+| 2026-12-21T22:14:00.258706+00:00 | derivar | escalo |
+| 2026-12-21T22:09:09.781069+00:00 | derivar | escalo |
+| 2026-12-21T22:09:01.756831+00:00 | — | respondio |
+| 2026-12-21T22:09:01.634381+00:00 | — | respondio |
+| 2026-12-21T22:09:01.254147+00:00 | — | respondio |
+| 2026-12-21T22:09:01.089449+00:00 | derivar | escalo |
+| 2026-12-21T22:08:56.598056+00:00 | aclarar | escalo |
+| 2026-12-21T22:08:51.630239+00:00 | omitir | no_responder |
+| 2026-12-21T22:08:48.732521+00:00 | aclarar | escalo |
 
 Comparación de evaluadores del laboratorio: docs/evidencias/luna2923d/comparacion-evaluadores.json.
 
@@ -345,6 +346,7 @@ No implementado (prohibido en esta etapa). Insumos registrados en `luna_prod.apr
 
 ## 37. Commits y hashes
 
+- `e2fb2a7cb 2026-12-21 Luna 2.9.2.4: informe con los commits publicados`
 - `80c0dc5da 2026-12-21 Luna 2.9.2.4: informe para Codex (38 secciones + anexo de pruebas), auditor local sin IA, exportador con versiones de funciones; web publicada`
 - `beda6556c 2026-12-21 Luna 2.9.2.4: el supervisor no repite la dirección del cliente y un teléfono no se toma como moto (unidad l5 del laboratorio)`
 - `14f2ff418 2026-12-21 Luna 2.9.2.4: historial hasta el mensaje atendido y moto dicha por la tienda en memoria en frío (repaso en sombra 20/20 sin errores)`

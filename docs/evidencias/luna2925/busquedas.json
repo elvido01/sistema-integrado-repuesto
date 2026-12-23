@@ -1,0 +1,160 @@
+{
+  "generado": "2026-12-23T19:17:39.499Z",
+  "lectura": "inventario real (solo lectura), sin IA",
+  "niveles": [
+    "1 código/referencia",
+    "2 descripción normalizada",
+    "3 sinónimos del diccionario (CONCEPTOS)",
+    "4 modelo parcial/abreviatura (registro de modelos)",
+    "5 familia de pieza (p. ej. embrague)",
+    "6 compatibilidad verificada (modelos_ids del producto)",
+    "7 equivalencias de suplidor: NO implementado en el motor (pendiente)",
+    "8 preguntar o derivar con lo pendiente"
+  ],
+  "nuevos_sinonimos_2925": {
+    "curva_escape": [
+      "curva del mofle",
+      "codo/tubo de escape"
+    ],
+    "base_motor": [
+      "base de máquina",
+      "soporte del motor",
+      "soportes que sostienen la máquina"
+    ]
+  },
+  "modelos_con_errores": [
+    {
+      "escrito": "Strykers",
+      "mensaje": "pistón de la tvs strykers 125",
+      "moto": "TVS Stryker 125",
+      "estado": "confirmada",
+      "decision": "cotizar",
+      "texto": "Para tu TVS Stryker 125 encontré:\n• Piston y anilla stdandar: RD$1,735.18\n\n¿Te interesa?"
+    },
+    {
+      "escrito": "Loncing",
+      "mensaje": "careta de la loncing pruss 200",
+      "moto": "Loncin Pruss 200",
+      "estado": "confirmada",
+      "decision": "cotizar",
+      "texto": "Para tu Loncin Pruss 200 encontré:\n• Careta porta farol: RD$658.49\n\n¿Te interesa?"
+    },
+    {
+      "escrito": "Pru",
+      "mensaje": "careta de la loncin pru 200",
+      "moto": "Loncin Pruss 200",
+      "estado": "probable",
+      "decision": "cotizar",
+      "texto": "Para tu Loncin Pruss 200 encontré:\n• Careta porta farol: RD$658.49\n\n¿Te interesa?"
+    },
+    {
+      "escrito": "Plátina",
+      "mensaje": "pistón de la plátina 100",
+      "moto": "Platina 100",
+      "estado": "confirmada",
+      "decision": "cotizar",
+      "texto": "Para tu Platina 100 encontré:\n• Pistón: RD$549.99\n\n¿Te interesa?"
+    },
+    {
+      "escrito": "AX4",
+      "mensaje": "cadena de la ax4",
+      "moto": "AX4",
+      "estado": "no_registrada",
+      "decision": "aclarar",
+      "texto": "No tengo registrada la AX4 en el sistema. ¿De qué marca es? Así te confirmo la cadena."
+    },
+    {
+      "escrito": "AX 4",
+      "mensaje": "cadena de la suzuki ax 4",
+      "moto": "Suzuki AX 4",
+      "estado": "no_registrada",
+      "decision": "derivar",
+      "texto": "No tengo registrada la Suzuki AX 4 en el sistema. Le paso tu pedido (cadena) a una persona del equipo para que te confirme."
+    },
+    {
+      "escrito": "CRX250",
+      "mensaje": "careta de la tauro crx250",
+      "moto": "Tauro CRX250",
+      "estado": "confirmada",
+      "decision": "cotizar",
+      "texto": "Para tu Tauro CRX250 encontré:\n• Porta farol crx: RD$1,450\n\n¿Te interesa?"
+    },
+    {
+      "escrito": "C G 150",
+      "mensaje": "pistón de la c g 150",
+      "moto": "CG150",
+      "estado": "confirmada",
+      "decision": "cotizar",
+      "texto": "Para tu CG150 encontré:\n• Pistón: RD$350\n\n¿Te interesa?"
+    },
+    {
+      "escrito": "CG150",
+      "mensaje": "pistón de la cg150",
+      "moto": "CG150",
+      "estado": "confirmada",
+      "decision": "cotizar",
+      "texto": "Para tu CG150 encontré:\n• Pistón: RD$350\n\n¿Te interesa?"
+    },
+    {
+      "escrito": "Star 150",
+      "mensaje": "espejo de la star 150",
+      "moto": "Star 150",
+      "estado": "no_registrada",
+      "decision": "aclarar",
+      "texto": "No tengo registrada la Star 150 en el sistema. ¿De qué marca es? Así te confirmo el espejo."
+    }
+  ],
+  "consultas_lectura": 78,
+  "comprobaciones": [
+    {
+      "prueba": "Modelo «Strykers» → TVS Stryker 125",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "Modelo «Loncing» → Loncin Pruss 200",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "Modelo «Pru» → Loncin Pruss 200",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "Modelo «Plátina» → Platina 100",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "Modelo «AX4» → AX4",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "Modelo «AX 4» → Suzuki AX 4",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "Modelo «CRX250» → Tauro CRX250",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "Modelo «C G 150» → CG150",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "Modelo «CG150» → CG150",
+      "resultado": "PASS",
+      "detalle": ""
+    },
+    {
+      "prueba": "Modelo «Star 150» → Star 150",
+      "resultado": "PASS",
+      "detalle": ""
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "generado": "2026-12-23T19:17:56.222Z",
+  "version_contexto": "contexto-2925.3",
+  "sintetico": true,
+  "orden": [
+    "1. modo del contacto (personal, interno, solo humano, observación, suplidor, pausa) → nadie contesta; sin IA",
+    "2. lista privada de siempre («No copiar», contactos excluidos)",
+    "3. clasificación determinista del mensaje con el historial (sin IA)",
+    "4. solo lo COMERCIAL pasa al motor asignado (anterior o nuevo, mismo 10 %)",
+    "5. revisión compartida antes de enviar (los dos motores)"
+  ],
+  "decisiones": {
+    "comercial": "sigue al motor",
+    "silencio": "nadie contesta ni avisa",
+    "humano": "nadie contesta; una persona se entera (desconcierto que persiste en una venta)",
+    "protegido": "modo del contacto"
+  },
+  "categorias": [
+    "COMERCIAL_REPUESTOS",
+    "COMERCIAL_ENVIO",
+    "PERSONAL",
+    "FAMILIAR",
+    "SALUD_PERSONAL",
+    "GESTION_PRIVADA",
+    "EMPLEADO_INTERNO",
+    "SUPLIDOR",
+    "CONFUSION",
+    "DESPEDIDA",
+    "AGRADECIMIENTO",
+    "INTERVENCION_HUMANA",
+    "OBSERVACION",
+    "AMBIGUA",
+    "DESCONOCIDA",
+    "PROTEGIDO"
+  ],
+  "equivalencias_con_la_especificacion": {
+    "COTIZACION": "COMERCIAL_REPUESTOS",
+    "EXISTENCIA": "COMERCIAL_REPUESTOS",
+    "PEDIDO": "COMERCIAL_ENVIO",
+    "ENVIO": "COMERCIAL_ENVIO",
+    "RECLAMO": "COMERCIAL_REPUESTOS (el motor lo deriva)",
+    "SERVICIO": "COMERCIAL_REPUESTOS",
+    "AMISTAD": "PERSONAL",
+    "COBRANZA_NO_COMERCIAL": "SUPLIDOR",
+    "PUBLICIDAD_RECIBIDA": "SUPLIDOR",
+    "MENSAJE_AUTOMATICO_EXTERNO": "AMBIGUA/DESCONOCIDA"
+  },
+  "modos": [
+    "automatico",
+    "cliente",
+    "solo_humano",
+    "personal",
+    "observacion",
+    "suplidor",
+    "interno"
+  ],
+  "falla": "si no se puede revisar el contacto o el clasificador falla, NO se contesta (falla cerrada)",
+  "costo_ia": 0,
+  "comprobaciones": [
+    {
+      "grupo": "ejemplos",
+      "caso": "Manito, necesito un carburador para una CG 150",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "ejemplos",
+      "caso": "Elvido, ¿tienes el pistón de una Platina 100?",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "ejemplos",
+      "caso": "Elvido, toma mucha agua y cuídate (con venta previa)",
+      "esperado": "silencio",
+      "obtenido": "silencio",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "ejemplos",
+      "caso": "Hermano, ¿cómo estás?",
+      "esperado": "silencio",
+      "obtenido": "silencio",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "ejemplos",
+      "caso": "Hermano, ¿cómo estás? (con venta previa)",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "ejemplos",
+      "caso": "Gracias, mañana paso por el repuesto (con venta previa)",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "ejemplos",
+      "caso": "Mañana hablamos de la fumigación (con venta previa)",
+      "esperado": "silencio",
+      "obtenido": "silencio",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "ejemplos",
+      "caso": "¿Ya salió lo mío?",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    },
+    {
+      "grupo": "ejemplos",
+      "caso": "Necesito una bomba para una fumigadora",
+      "esperado": "comercial",
+      "obtenido": "comercial",
+      "resultado": "PASS"
+    }
+  ],
+  "rendimiento": {
+    "mensajes": 5000,
+    "ms_promedio_por_mensaje": 0.151,
+    "nota": "local, sin red; en producción se suma una consulta a la base (luna_contexto_previo) por mensaje"
+  }
+}
