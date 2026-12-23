@@ -1,6 +1,6 @@
 # Luna — Etapa 2.9.2.5: inteligencia contextual, protección de conversaciones personales y criterio comercial
 
-Generado 2026-12-23T19:19:12.262Z por `scripts/luna2925/informe.mjs`, solo con la evidencia de `docs/evidencias/luna2925/`. Las conversaciones de las pruebas son sintéticas; la evidencia no guarda textos de conversaciones reales.
+Generado 2026-12-23T19:20:39.661Z por `scripts/luna2925/informe.mjs`, solo con la evidencia de `docs/evidencias/luna2925/`. Las conversaciones de las pruebas son sintéticas; la evidencia no guarda textos de conversaciones reales.
 
 ## 1. Resumen ejecutivo
 
@@ -608,6 +608,7 @@ Registrado el 23/12/2026 al cerrar la etapa 2.9.2.5. Nada de esto está activo. 
 
 ## 42. Commits y hashes
 
+- `ba6a207de 2026-12-23 Luna 2.9.2.5: protección de conversaciones personales antes de la IA, modos por contacto, revisión compartida antes de enviar, CG 159 / LX200ZH, informe para Codex y auditor`
 - `b3b203f03 2026-12-23 Luna 2.9.2.5: casos de privacidad congelados (100 + 30 ciegos) y primera corrida, antes de ajustar el clasificador`
 
 Paquete del laboratorio: `a80e52f04138`. Huella de los 100 casos: `9d9e0b0df6224ca7644b10edc3897a0b3364c39573dd0b86d86c0f0392c5142a`. Huella de los 30 ciegos: `e6b3fa24602a4c536e695e8796123db1ce793efdf3ceb153886fd80c7797ba99`.
