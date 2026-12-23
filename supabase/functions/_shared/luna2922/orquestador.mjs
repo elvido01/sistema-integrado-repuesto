@@ -22,6 +22,7 @@ import { analizarMensaje, VERSION_MOTOR } from '../luna29/motor.mjs';
 import { estadoInicial, aplicarTurno, aplicarMensajeHumano } from '../luna29/estado.mjs';
 import { prepararMetadatos } from '../luna29/moto.mjs';
 import { unirDiccionario, normalizar } from '../luna29/diccionario.mjs';
+import { diccionarioDe } from '../luna31/conocimiento.mjs';
 import { plano } from '../luna29/texto.mjs';
 
 export const VERSION_ORQUESTADOR = 'luna-2.9.2.3-D';
@@ -103,7 +104,7 @@ export async function orquestarTurno(entrada) {
 
   // Estado del motor: lo que dijo una persona (precios, compromisos) también cuenta.
   const meta = metaDe(entrada.fuentes?.metadatos);
-  const diccionario = unirDiccionario(entrada.fuentes?.diccionarioEmpresa);
+  const diccionario = unirDiccionario([...(entrada.fuentes?.diccionarioEmpresa || []), ...diccionarioDe(entrada.fuentes?.conocimiento)]);
   let motor = estado.motor ? structuredClone(estado.motor) : estadoInicial();
   const vistos = new Set(estado.vistos_motor);
   for (const h of entrada.historial || []) {
@@ -171,7 +172,8 @@ export async function orquestarTurno(entrada) {
   t = performance.now();
   const politica = aplicarPolitica(interpretacion.intencion, interpretacion.herramientas || []);
   const ctx = { tenant: conv.tenant_id, conversacion: { id: conv.id, cliente_id: conv.cliente_id || null }, ficha, memoria, ahora, mensaje: { ...msg, texto: consolidado },
-    motor: { estado: motor, fuente: entrada.fuentes?.inventario, metadatos: entrada.fuentes?.metadatos, opciones: { sinCentavos: entrada.opciones?.sinCentavos ?? false } },
+    motor: { estado: motor, fuente: entrada.fuentes?.inventario, metadatos: entrada.fuentes?.metadatos, opciones: { sinCentavos: entrada.opciones?.sinCentavos ?? false },
+      conocimiento: entrada.fuentes?.conocimiento || null, diccionarioEmpresa: entrada.fuentes?.diccionarioEmpresa },
     sistema: entrada.fuentes?.sistema || null, tienda: entrada.fuentes?.tienda || null, fotos: entrada.fotos || [] };
   const ej = crearEjecutor(ctx, { maxLlamadas: pres.herramientasPorTurno });
   for (const h of politica.lista) {
@@ -301,6 +303,11 @@ export async function orquestarTurno(entrada) {
     intencion: { intencion: analisis.intencion.intencion }, interpretacion: { productos: analisis.pedido.items.map((i) => ({ nombre: i.nombre })), moto_cambio: !!ctx.motor.ultimo?.interpretacion?.moto_cambio || false },
     herramientas: ej.usadas, herramientas_quitadas: politica.quitadas, herramientas_agregadas: politica.agregadas,
     evidencias: ej.evidencias.map((e) => ({ id: e.id, herramienta: e.herramienta, estado: e.estado, ms: e.ms, ...(e.herramienta === 'consultar_estado_despacho' ? { registro: e.datos?.despacho?.estado || e.datos?.estado || null } : {}) })),
+    // Luna 3.1: búsquedas del motor (sin precios) y conocimiento aprobado que se usó, para aprender y medir.
+    busquedas: usoMotor ? (ctx.motor.ultimo?.busquedas || []).map((b) => ({ item_id: b.item_id, nombre: b.nombre, estado: b.estado, conocimiento: b.conocimiento || [],
+      opciones: (b.opciones || []).map((o) => ({ codigo: o.codigo, descripcion: o.descripcion })), descartados: (b.descartados || []).slice(0, 6).map((d) => ({ codigo: d.codigo, descripcion: d.descripcion, motivo: d.motivo })),
+      niveles: (b.niveles || []).map((n) => ({ nivel: n.nivel, filtros: n.filtros ? { descripcion: n.filtros.descripcion || null, modelo: n.filtros.modelo || null } : null, resultados: n.resultados ?? null })) })) : null,
+    conocimiento_diccionario: usoMotor ? [...new Set((Array.isArray(ctx.motor.ultimo?.normalizacion) ? ctx.motor.ultimo.normalizacion : []).filter((x) => x.aplicado && x.conocimiento_id).map((x) => x.conocimiento_id))] : [],
     cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null, supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
     supervisor: { autorizada: sup.autorizada, propuesta_autorizada: sup.autorizada && !sup.texto_sustituido, texto_sustituido: !!sup.texto_sustituido, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos, verificadas: sup.comprobaciones.filter((c) => c.ok).map((c) => c.nombre), rechazadas: sup.bloqueos.map((b) => b.motivo) }, borradores,
     correcciones_orquestador: correcciones, intervencion: dec.intervencion, aviso: dec.aviso, texto_neutro: !!redaccion.texto_neutro,

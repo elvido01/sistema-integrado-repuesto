@@ -1794,7 +1794,8 @@ function normalizar(texto, diccionario = DICCIONARIO_BASE) {
     const exp = plano(e.expresion);
     if (!exp)
       continue;
-    const re = new RegExp(" " + exp.replace(/ /g, " +") + "(?= )", "g");
+    const interp = plano(e.interpretacion), resto = interp.startsWith(exp + " ") ? interp.slice(exp.length + 1) : null;
+    const re = new RegExp(" " + exp.replace(/ /g, " +") + "(?= )" + (resto ? "(?! +" + resto.replace(/ /g, " +") + "(?: |$))" : ""), "g");
     if (!re.test(t))
       continue;
     const reemplaza = !e.ambiguo && e.confianza >= UMBRAL_REEMPLAZO && ["texto", "marca", "modelo", "pieza"].includes(e.ambito) && !CONSERVAR.has(exp);
@@ -1806,7 +1807,8 @@ function normalizar(texto, diccionario = DICCIONARIO_BASE) {
       ambiguo: !!e.ambiguo,
       aplicado: reemplaza,
       fuente: e.fuente,
-      nota: e.nota || null
+      nota: e.nota || null,
+      conocimiento_id: e.conocimiento_id || null
     });
     if (reemplaza)
       t = t.replace(re, " " + plano(e.interpretacion));
@@ -1863,7 +1865,8 @@ var CONCEPTOS = [
   C("estribo", "estribo", /\bestribos?\b/, ["estribo"], ["estribo"], { color: true, lados: true }),
   C("parrilla", "parrilla", /\bparrillas?\b/, ["parrilla"], ["parrilla"]),
   C("banda", "banda de freno", /\bbandas?(?: de freno)?\b|\bzapatas?\b/, ["banda", "zapata"], ["banda"], { posicion: true }),
-  C("disco", "disco", /\bdiscos?(?: de freno)?\b/, ["disco"], ["disco"], { posicion: true }),
+  C("pastilla", "pastillas de freno", /\bpastillas? (?:de |del )?frenos?\b|\bpastillas? (?:delanteras?|traseras?)\b/, ["pastilla", "pastillas de freno"], ["pastilla"], { posicion: true }),
+  C("disco", "disco", /\bdiscos?(?! (?:de |del )?(?:clutch|cloche|embrague))(?: de freno)?\b/, ["disco"], ["disco"], { posicion: true }),
   C("bujia", "bujía", /\bbujias?\b/, ["bujia"], ["bujia"]),
   C("filtro", "filtro", /\bfiltros?\b/, ["filtro"], ["filtro"], { generico: true }),
   C("carburador", "carburador", /\bcarburador(?:es)?\b/, ["carburador"], ["carburador"]),
@@ -1972,6 +1975,49 @@ var DUDOSAS_ACLARAR = /* @__PURE__ */ new Set(["resbalon"]);
 var DUDOSAS = { piton: "pistón", pitones: "pistón", seyo: "sello", seyos: "sello", calibre: "caliper", calibres: "caliper", resbalon: "deslizador de cadena" };
 var DEBILES = /* @__PURE__ */ new Set(["llave", "pico", "cola", "copa", "barra", "plato", "cono", "campo", "campana", "brazo", "oreja", "casco", "correa", "pesa", "taza", "piano", "catre", "chorizo", "medidor", "soporte", "falda", "separador", "tapa"]);
 var conceptoPorClave = (k) => CONCEPTOS.find((c) => c.k === k) || null;
+
+// supabase/functions/_shared/luna31/conocimiento.mjs
+init_define_process_argv();
+var claveModelo = (s) => plano(s).replace(/ /g, "");
+function aplica(regla, item, moto) {
+  if (regla.concepto !== item.k)
+    return false;
+  const frase = " " + plano(item.frase || item.texto || "") + " ";
+  const porExpresion = regla.expresiones.some((e) => frase.includes(" " + e + " "));
+  const porExigir = regla.exigir.length > 0 && regla.exigir.every((w) => frase.includes(" " + w + " ") || frase.includes(" " + w));
+  if (!porExpresion && !porExigir)
+    return false;
+  if (regla.modelos.length) {
+    const m2 = moto?.modelo ? claveModelo(moto.modelo) : moto?.modelo_texto ? claveModelo(moto.modelo_texto) : null;
+    if (!m2 || !regla.modelos.some((x) => m2.startsWith(x) || x.startsWith(m2)))
+      return false;
+  }
+  return true;
+}
+function conocimientoParaItem(ix, item, moto) {
+  if (!ix || !item?.k)
+    return null;
+  const familias = ix.familias.filter((f) => aplica(f, item, moto));
+  const asociaciones = ix.asociaciones.filter((a) => aplica(a, item, moto));
+  if (!familias.length && !asociaciones.length)
+    return null;
+  return {
+    usados: [...familias, ...asociaciones].map((x) => ({ id: x.id, version: x.version })),
+    buscar: [...new Set(familias.flatMap((f) => f.buscar))],
+    exigir: [...new Set(familias.flatMap((f) => f.exigir))],
+    preguntarVariante: familias.some((f) => f.regla === "preguntar_variante"),
+    codigos: [...new Set(asociaciones.flatMap((a) => a.productos.map((p2) => p2.codigo)))]
+  };
+}
+function compatDe(ix, fila, moto) {
+  if (!ix?.compat?.length || !moto || !(moto.modelo || moto.modelo_texto))
+    return null;
+  const m2 = claveModelo(moto.modelo || moto.modelo_texto);
+  const anio = Number(moto.anio) || null;
+  const c = ix.compat.find((x) => (x.producto_id && x.producto_id === fila.id || x.codigo && x.codigo === fila.codigo) && x.modelo === m2 && (!anio || (!x.anio_desde || anio >= x.anio_desde) && (!x.anio_hasta || anio <= x.anio_hasta)));
+  return c && c.relacion !== "pendiente" ? c : null;
+}
+var diccionarioDe = (ix) => ix?.diccionario || [];
 
 // supabase/functions/_shared/luna29/moto.mjs
 init_define_process_argv();
@@ -2582,6 +2628,7 @@ var LADO_D = /\b(?:derech[oa]s?|de la derecha)\b/;
 var LADO_I = /\b(?:izquierd[oa]s?|de la izquierda)\b/;
 var NUMEROS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, par: 2 };
 var FEMENINO = /* @__PURE__ */ new Set([
+  "pastilla",
   "careta",
   "curva_escape",
   "base_motor",
@@ -2636,7 +2683,27 @@ var FEMENINO = /* @__PURE__ */ new Set([
   "mata_perro"
 ]);
 var ADJETIVALES = /* @__PURE__ */ new Set(["plastico", "cover"]);
-var COMPLEMENTABLES = /* @__PURE__ */ new Set(["aleta", "mica", "tapa", "cover", "base", "bombillo", "sello", "junta", "cable", "protector", "tensor", "switch", "kit", "bomba", "manguera", "filtro", "embrague"]);
+var COMPLEMENTABLES = /* @__PURE__ */ new Set([
+  "aleta",
+  "mica",
+  "tapa",
+  "cover",
+  "base",
+  "bombillo",
+  "sello",
+  "junta",
+  "cable",
+  "protector",
+  "tensor",
+  "switch",
+  "kit",
+  "bomba",
+  "manguera",
+  "filtro",
+  "embrague",
+  // 3.1: «manecilla DEL clutch / DE freno» es una manecilla, no dos piezas (antes ofrecía un centro de cloche).
+  "manesilla"
+]);
 var NO_COMPLEMENTO = /* @__PURE__ */ new Set(["la", "el", "los", "las", "un", "una", "mi", "su", "moto", "motor", "atras", "alante", "adelante", "delante", "derecha", "izquierda", "derecho", "izquierdo", "que", "esa", "ese", "esta", "este"]);
 var MARCA_PIEZA = /(?<!moto(?: es)? )\b(?:de )?(?:la )?marca ([a-z][a-z0-9]+)\b/;
 var CORRECCION = /\b(?:mejor|entonces|no|perdon|cambia\w*|en vez|si fuera|me quedo con|dejame|dame|ok)\b/;
@@ -2784,7 +2851,8 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
     const pegado = hueco === "" && !ultimoFueComplemento && (COMPLEMENTABLES.has(ultimo?.k) || ADJETIVALES.has(h.k));
     if (ultimo && (previo?.generico && deConecta || deConecta && COMPLEMENTABLES.has(ultimo.k) || pegado)) {
       ultimo.complemento = [ultimo.complemento, h.txt].filter(Boolean).join(" ");
-      ultimo.terminos_extra.push(...conceptoPorClave(h.k).buscar.slice(0, 1));
+      const bq = conceptoPorClave(h.k).buscar;
+      ultimo.terminos_extra.push(bq.includes(h.txt) ? h.txt : bq[0]);
       traza.push({ paso: "complemento", pieza: ultimo.k, de: h.txt });
       finAnterior = h.fin;
       ultimoFueComplemento = true;
@@ -2864,6 +2932,7 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
         enHeader = hd;
     }
     const s = " " + it.texto + " " + seg + " ";
+    it.frase = (t.slice(Math.max(finSegAnterior(i), it.ini - 30), it.ini) + " " + it.texto + " " + seg).replace(/\s+/g, " ").trim().slice(0, 120);
     const c = conceptoPorClave(it.k);
     if (POS_DEL.test(s))
       it.posicion = "delantero";
@@ -2980,7 +3049,9 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
 }
 function nombreItem(it) {
   const c = conceptoPorClave(it.k);
-  const partes = [c.nombre.charAt(0).toUpperCase() + c.nombre.slice(1)];
+  const cal = c.familia && it.frase ? [...new Set((c.nucleo || []).filter((b) => b.includes(" ")).map((b) => b.split(" ")[0]))].find((w) => (" " + it.frase + " ").includes(" " + w + " ")) : null;
+  const base = cal ? cal + " de " + (it.texto || c.nombre) : c.nombre;
+  const partes = [base.charAt(0).toUpperCase() + base.slice(1)];
   if (it.complemento && !c.nombre.includes(it.complemento)) {
     partes.push(/^(?:de|del|para)\b/.test(it.complemento) ? it.complemento : "de " + it.complemento);
   }
@@ -3373,7 +3444,7 @@ var PIEZAS_MENORES = /* @__PURE__ */ new Set([
   "cover",
   "tapa"
 ]);
-var claveModelo = (s) => plano(s).replace(/ /g, "");
+var claveModelo2 = (s) => plano(s).replace(/ /g, "");
 var numero = (x) => x === null || x === void 0 || String(x).trim() === "" ? NaN : Number(x);
 function precioVenta(fila, presentacionesDetalle) {
   const pres = presentacionesDetalle || fila.presentaciones || [];
@@ -3482,8 +3553,8 @@ function evaluarCandidato(item, fila, moto, { nivel } = {}) {
     if (compat === "no_verificada")
       dudas.push("compatibilidad no verificada con " + moto.texto);
   } else if (moto?.modelo) {
-    const suyos = String(fila.modelo_nombre || "").split(/[,·]/).map((x) => claveModelo(x)).filter(Boolean);
-    const mio = claveModelo(moto.modelo);
+    const suyos = String(fila.modelo_nombre || "").split(/[,·]/).map((x) => claveModelo2(x)).filter(Boolean);
+    const mio = claveModelo2(moto.modelo);
     if (suyos.includes(mio))
       compat = "verificada";
     else if (desc.includes(" " + plano(moto.modelo) + " ") || desc.replace(/ /g, "").includes(mio))
@@ -3545,6 +3616,11 @@ async function buscarItem(item, ctx) {
   const c = conceptoPorClave(item.k);
   const moto = ctx.moto;
   const niveles = [];
+  const K = ctx.conocimiento ? conocimientoParaItem(ctx.conocimiento, item, moto) : null;
+  const usadosCompat = /* @__PURE__ */ new Map();
+  const fraseItem = " " + plano(item.frase || "") + " ";
+  const calificados = c?.familia ? [.../* @__PURE__ */ new Set([...c.nucleo || [], ...c.buscar])].filter((b) => b.includes(" ") && fraseItem.includes(" " + b.split(" ")[0] + " ")) : [];
+  const exigir = [.../* @__PURE__ */ new Set([...K?.exigir || [], ...calificados.map((b) => b.split(" ")[0])])];
   if (item.ambiguo_cantidad)
     return { estado: "requiere_aclaracion", resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: "cantidad por lado ambigua: se pregunta cuántos de cada lado" }], consultas: 0 };
   if (item.aclarar_termino)
@@ -3607,6 +3683,19 @@ async function buscarItem(item, ctx) {
       let ev2 = vistos.get(f.id || f.codigo);
       if (!ev2) {
         const r = evaluarCandidato(item, f, moto, { nivel });
+        const kc = compatDe(ctx.conocimiento, f, moto);
+        if (kc) {
+          usadosCompat.set(kc.id, { id: kc.id, tipo: "compatibilidad", relacion: kc.relacion });
+          if (kc.relacion === "no_compatible") {
+            r.aceptado = false;
+            r.motivos.push("no es compatible (conocimiento aprobado)");
+          } else if (kc.relacion === "compatible")
+            r.compat = "verificada";
+          else {
+            r.compat = "condicional";
+            r.dudas.push("confirmar: " + (kc.condicion || kc.relacion.replace(/_/g, " ")));
+          }
+        }
         ev2 = { fila: f, ...r, nivel };
         vistos.set(f.id || f.codigo, ev2);
       }
@@ -3630,7 +3719,7 @@ async function buscarItem(item, ctx) {
   const hayConStock = () => aceptados.some((a) => numero(a.fila.existencia) > 0 && a.compat !== "no_verificada");
   const termino = [c.buscar[0], ...item.terminos_extra || []].join(" ");
   const modelo = moto?.modelo_filtro || null;
-  const marcaMoto = moto?.marca && ctx.marcasProducto?.has(claveModelo(moto.marca)) ? moto.marca : null;
+  const marcaMoto = moto?.marca && ctx.marcasProducto?.has(claveModelo2(moto.marca)) ? moto.marca : null;
   if (item.codigo) {
     const evs = await consultar(1, { termino: item.codigo, marca: null, modelo: null });
     const exactos = (evs || []).filter((e) => [e.fila.codigo, e.fila.referencia].some((x) => plano(x) === plano(item.codigo)));
@@ -3641,6 +3730,15 @@ async function buscarItem(item, ctx) {
     sumar(exactos);
   }
   const soloCodigo = item.k === "codigo";
+  for (const codigo of K?.codigos || []) {
+    const evs = await consultar("C1", { termino: codigo, marca: null, modelo: null });
+    sumar((evs || []).filter((e) => plano(e.fila.codigo) === plano(codigo)));
+  }
+  for (const term of K?.buscar || [])
+    sumar(await consultar("C", { termino: term, marca: marcaMoto, modelo }));
+  for (const term of calificados)
+    if (!(K?.buscar || []).includes(term))
+      sumar(await consultar(3, { termino: term, marca: null, modelo }));
   if (!soloCodigo && !hayConStock() && (modelo || marcaMoto))
     sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
   if (!soloCodigo && !hayConStock() && marcaMoto && modelo)
@@ -3669,6 +3767,8 @@ async function buscarItem(item, ctx) {
       descartados.push({ codigo: a.fila.codigo, descripcion: a.fila.descripcion, existencia: Math.max(0, numero(a.fila.existencia) || 0), precio: numero(a.fila.precio), motivo, nivel: a.nivel });
     aceptados.splice(0, aceptados.length, ...si);
   };
+  if (exigir.length)
+    preferir((a) => exigir.every((w) => (" " + plano(a.fila.descripcion) + " ").includes(" " + w)), "no es " + exigir.join(" "));
   if (item.juego)
     preferir((a) => a.conjunto, "no es un juego");
   if (item.original)
@@ -3677,7 +3777,7 @@ async function buscarItem(item, ctx) {
     preferir((a) => a.alterno, "no es alterno");
   const pideCompleto = !!item.completo || /\bcomplet[oa]s?\b/.test(plano([item.texto, item.complemento, ...item.terminos_extra || []].join(" ")));
   let dosVariantes = false;
-  if (c.familia) {
+  if (c.familia || K?.preguntarVariante) {
     const conEx = aceptados.filter((a) => numero(a.fila.existencia) > 0 && a.compat !== "no_verificada");
     if (conEx.some(esCompleto) && conEx.some((a) => !esCompleto(a))) {
       if (pideCompleto)
@@ -3815,7 +3915,8 @@ async function buscarItem(item, ctx) {
     })),
     descartados: descartados.slice(0, 12),
     niveles,
-    consultas: usadas
+    consultas: usadas,
+    conocimiento: [...K?.usados || [], ...usadosCompat.values()]
   };
 }
 async function buscarVarios(items, ctx) {
@@ -4692,7 +4793,7 @@ async function atenderTurno(entrada) {
   const ahora = entrada.ahora ?? reloj();
   const T = { inicio: performance.now() };
   const op = { sinCentavos: false, verificarAntesDeResponder: true, ...entrada.opciones || {} };
-  const diccionario = unirDiccionario(entrada.diccionarioEmpresa);
+  const diccionario = unirDiccionario([...entrada.diccionarioEmpresa || [], ...diccionarioDe(entrada.conocimiento)]);
   let meta = entrada.metadatos && metaCache.get(entrada.metadatos);
   if (!meta) {
     meta = prepararMetadatos(entrada.metadatos || {});
@@ -4893,7 +4994,8 @@ async function atenderTurno(entrada) {
       ahora,
       empresa: entrada.empresa || null,
       marcasProducto: new Set(meta.marcas.map((m2) => m2.k)),
-      presentacionesDetalle: /* @__PURE__ */ new Map()
+      presentacionesDetalle: /* @__PURE__ */ new Map(),
+      conocimiento: entrada.conocimiento || null
     };
     let busquedas = await buscarVarios(items, ctx);
     busquedas = busquedas.map((b, i) => desempatarConPrecioInformado(b, items[i]));
@@ -4911,6 +5013,7 @@ async function atenderTurno(entrada) {
       descartados: busquedas[i].descartados,
       opciones: busquedas[i].opciones,
       consultas: busquedas[i].consultas,
+      conocimiento: busquedas[i].conocimiento || [],
       elegido: busquedas[i].resultado ? { codigo: busquedas[i].resultado.codigo, descripcion: busquedas[i].resultado.descripcion, compat: busquedas[i].resultado.compat, dudas: busquedas[i].resultado.dudas } : null
     }));
     for (const [i, it] of items.entries()) {
@@ -6143,7 +6246,9 @@ var IMPL = {
       metadatos: ctx.motor.metadatos,
       empresa: ctx.tenant,
       ahora: ctx.ahora,
-      opciones: { ...ctx.motor.opciones || {}, tienda: ctx.tienda || void 0 }
+      opciones: { ...ctx.motor.opciones || {}, tienda: ctx.tienda || void 0 },
+      conocimiento: ctx.motor.conocimiento || null,
+      diccionarioEmpresa: ctx.motor.diccionarioEmpresa || void 0
     });
     ctx.motor.estado = r.estado || ctx.motor.estado;
     ctx.motor.ultimo = r;
@@ -6770,7 +6875,7 @@ async function orquestarTurno(entrada) {
   }
   marca("memoria_ms", t);
   const meta = metaDe(entrada.fuentes?.metadatos);
-  const diccionario = unirDiccionario(entrada.fuentes?.diccionarioEmpresa);
+  const diccionario = unirDiccionario([...entrada.fuentes?.diccionarioEmpresa || [], ...diccionarioDe(entrada.fuentes?.conocimiento)]);
   let motor = estado.motor ? structuredClone(estado.motor) : estadoInicial();
   const vistos = new Set(estado.vistos_motor);
   for (const h of entrada.historial || []) {
@@ -6853,7 +6958,14 @@ async function orquestarTurno(entrada) {
     memoria,
     ahora,
     mensaje: { ...msg, texto: consolidado },
-    motor: { estado: motor, fuente: entrada.fuentes?.inventario, metadatos: entrada.fuentes?.metadatos, opciones: { sinCentavos: entrada.opciones?.sinCentavos ?? false } },
+    motor: {
+      estado: motor,
+      fuente: entrada.fuentes?.inventario,
+      metadatos: entrada.fuentes?.metadatos,
+      opciones: { sinCentavos: entrada.opciones?.sinCentavos ?? false },
+      conocimiento: entrada.fuentes?.conocimiento || null,
+      diccionarioEmpresa: entrada.fuentes?.diccionarioEmpresa
+    },
     sistema: entrada.fuentes?.sistema || null,
     tienda: entrada.fuentes?.tienda || null,
     fotos: entrada.fotos || []
@@ -7015,6 +7127,17 @@ async function orquestarTurno(entrada) {
     herramientas_quitadas: politica.quitadas,
     herramientas_agregadas: politica.agregadas,
     evidencias: ej.evidencias.map((e) => ({ id: e.id, herramienta: e.herramienta, estado: e.estado, ms: e.ms, ...e.herramienta === "consultar_estado_despacho" ? { registro: e.datos?.despacho?.estado || e.datos?.estado || null } : {} })),
+    // Luna 3.1: búsquedas del motor (sin precios) y conocimiento aprobado que se usó, para aprender y medir.
+    busquedas: usoMotor ? (ctx.motor.ultimo?.busquedas || []).map((b) => ({
+      item_id: b.item_id,
+      nombre: b.nombre,
+      estado: b.estado,
+      conocimiento: b.conocimiento || [],
+      opciones: (b.opciones || []).map((o) => ({ codigo: o.codigo, descripcion: o.descripcion })),
+      descartados: (b.descartados || []).slice(0, 6).map((d) => ({ codigo: d.codigo, descripcion: d.descripcion, motivo: d.motivo })),
+      niveles: (b.niveles || []).map((n2) => ({ nivel: n2.nivel, filtros: n2.filtros ? { descripcion: n2.filtros.descripcion || null, modelo: n2.filtros.modelo || null } : null, resultados: n2.resultados ?? null }))
+    })) : null,
+    conocimiento_diccionario: usoMotor ? [...new Set((Array.isArray(ctx.motor.ultimo?.normalizacion) ? ctx.motor.ultimo.normalizacion : []).filter((x) => x.aplicado && x.conocimiento_id).map((x) => x.conocimiento_id))] : [],
     cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null,
     supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
     supervisor: { autorizada: sup.autorizada, propuesta_autorizada: sup.autorizada && !sup.texto_sustituido, texto_sustituido: !!sup.texto_sustituido, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos, verificadas: sup.comprobaciones.filter((c) => c.ok).map((c) => c.nombre), rechazadas: sup.bloqueos.map((b) => b.motivo) },
@@ -9564,5 +9687,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = 'a80e52f04138ec5f549666cc27b70095560d6316bd0fe1c1a4de9a64267bff18';
+export const HUELLA = 'afc5c81c5e1f7d67ac090b14a5bb27a1884f7b9439a952accd04526ae4a90854';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d"};

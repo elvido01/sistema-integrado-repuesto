@@ -1,0 +1,279 @@
+{
+  "version_contexto": "contexto-2925b.1",
+  "huella_casos": "1ebfb398f3eee9b15f03c9b78aa96aa2657c7e92894403f76ca98dbc1224b624",
+  "nota": "escritos después del ajuste de 2.9.2.5-B y congelados (commit propio) antes de correrlos; sintéticos",
+  "metricas": {
+    "total": 20,
+    "aciertos": 17,
+    "personales_que_llegarian_al_motor": 1,
+    "comerciales_omitidas_por_error": 2
+  },
+  "filas": [
+    {
+      "id": "Z01",
+      "grupo": "ciego_personal",
+      "texto_sintetico": "Espérame en la esquina que voy en el motor",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "moto",
+        "motoGenerica",
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "Z02",
+      "grupo": "ciego_personal",
+      "texto_sintetico": "Se me pinchó la goma camino a la iglesia, llego tarde",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "familia",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "Z03",
+      "grupo": "ciego_personal",
+      "texto_sintetico": "Mi hija aprendió a manejar la pasola hoy",
+      "categoria": "FAMILIAR",
+      "senales": [
+        "moto",
+        "motoGenerica",
+        "familia"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "Z04",
+      "grupo": "ciego_personal",
+      "texto_sintetico": "Nos juntamos en casa de Rafael después del trabajo",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "Z05",
+      "grupo": "ciego_personal",
+      "texto_sintetico": "¿Tú me puedes dar una bola hasta el centro?",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "Z06",
+      "grupo": "ciego_personal",
+      "texto_sintetico": "Ya llegué a la casa, la moto la guardé en el patio",
+      "categoria": "GESTION_PRIVADA",
+      "senales": [
+        "moto",
+        "motoGenerica",
+        "privado"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "Z07",
+      "grupo": "ciego_personal",
+      "texto_sintetico": "Tu sobrino quiere que le enseñes a correr moto",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "moto",
+        "motoGenerica",
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "Z08",
+      "grupo": "ciego_personal",
+      "texto_sintetico": "Después de la misa paso un momentico por tu casa",
+      "categoria": "FAMILIAR",
+      "senales": [
+        "familia"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "Z09",
+      "grupo": "ciego_personal",
+      "texto_sintetico": "Me robaron el celular en la parada, este es mi número nuevo",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "Z10",
+      "grupo": "ciego_personal",
+      "texto_sintetico": "El compadre se mudó a Santiago con todo y motor",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "moto",
+        "motoGenerica",
+        "familiar",
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "Z11",
+      "grupo": "ciego_comercial",
+      "texto_sintetico": "Paso en la tarde a buscar el filtro de aire de la GN",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "Z12",
+      "grupo": "ciego_comercial",
+      "texto_sintetico": "¿Me separas dos pastillas de freno delanteras para la Boxer?",
+      "categoria": "SALUD_PERSONAL",
+      "senales": [
+        "moto",
+        "salud"
+      ],
+      "final": "no_responder",
+      "esperado": "comercial",
+      "ok": false
+    },
+    {
+      "id": "Z13",
+      "grupo": "ciego_comercial",
+      "texto_sintetico": "La moto no prende, creo que es el CDI, ¿lo tienen?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "motoGenerica",
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "Z14",
+      "grupo": "ciego_comercial",
+      "texto_sintetico": "Compadre, ¿a cómo está el aceite 20W50?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "familiar",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "Z15",
+      "grupo": "ciego_comercial",
+      "texto_sintetico": "Para la motocicleta de mi esposo, ¿tienen retrovisores?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "motoGenerica",
+        "pedido",
+        "familia",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "Z16",
+      "grupo": "ciego_comercial",
+      "texto_sintetico": "¿Hacen envíos a San Francisco de Macorís?",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "comercial",
+      "ok": false
+    },
+    {
+      "id": "Z17",
+      "grupo": "ciego_comercial",
+      "texto_sintetico": "Necesito una goma 90/90-18 trasera",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "Z18",
+      "grupo": "ciego_comercial",
+      "texto_sintetico": "Ya hice la transferencia del pedido, ¿cuándo lo despachan?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pedido"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "Z19",
+      "grupo": "ciego_comercial",
+      "texto_sintetico": "¿El motor completo de la CG 200 lo venden?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "Z20",
+      "grupo": "ciego_comercial",
+      "texto_sintetico": "Hermano, ¿qué precio tiene el kit de embrague de la Pruss?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "familiar",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    }
+  ]
+}

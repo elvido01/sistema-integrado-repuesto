@@ -1,10 +1,11 @@
 // Ninguna lectura OCR autoriza por sí sola una venta.
 const texto={type:'string'}
 const campos={
-  es_pieza:{type:'boolean'},varias:{type:'boolean'},certeza:{type:'string',enum:['alta','media','baja']},
+  es_pieza:{type:'boolean'},clase:{type:'string',enum:['repuesto','moto_completa','comprobante','documento','persona','captura_pantalla','otro']},varias:{type:'boolean'},certeza:{type:'string',enum:['alta','media','baja']},
   pieza:texto,familia:texto,marca:texto,modelo:texto,texto,codigo_suplidor:texto,
   referencia:texto,medida:texto,posicion:texto,color:texto
 }
+export const CLASES=new Set(['repuesto','moto_completa','comprobante','documento','persona','captura_pantalla','otro'])
 const limpio=(x,n=65)=>typeof x==='string'?x.replace(/[^\p{L}\p{N} .,:/#×+-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,n):''
 const clave=s=>limpio(s,240).toUpperCase().replace(/[^A-Z0-9]/g,'')
 export function interpretarFoto(d,cliente=''){
@@ -24,6 +25,8 @@ export function interpretarFoto(d,cliente=''){
   const certeza=['alta','media'].includes(d?.certeza)?d.certeza:'baja'
   return {
     es_pieza:d?.es_pieza===true, varias:d?.varias===true, certeza,
+    // 2.9.2.5-B: qué es la imagen. Solo repuesto o moto pueden servir de referencia comercial; lo demás no se guarda.
+    clase:CLASES.has(d?.clase)?d.clase:(d?.es_pieza===true?'repuesto':'otro'),
     familia,pieza:nombre,texto,marca:limpio(d?.marca,25),modelo,
     codigo_suplidor:codigo&&clave(codigo)!==clave(ref)&&/^[A-Z0-9-]+$/i.test(codigo)&&
       new RegExp('(?:c[oó]d(?:igo)?|sku)[ .:#-]*'+codigo+'(?![a-z0-9-])','i').test(texto)?codigo:'',
@@ -82,7 +85,7 @@ export async function reconocerFoto(modelo,fotos,cliente,solicitar){
         'Identifica por forma, conectores y función. Lee etiquetas, empaque y grabados. texto: transcribe solo inscripciones comerciales relevantes conservando rótulos y ceros. Omite datos personales y precios.',
         'codigo_suplidor solo si está rotulado CÓDIGO o SKU. referencia es el número de parte o referencia OEM impresa. No mezcles medidas, códigos de barra, modelo y referencia. Deja vacío lo ilegible o dudoso.',
         'marca y modelo son de la moto, no del fabricante del repuesto. Solo si se leen literalmente o el cliente los indica para la pieza actual. No afirmes compatibilidad por apariencia.',
-        'varias solo si hay piezas distintas y no está claro cuál pide. Un kit o distintas vistas de una pieza no son varias. certeza alta solo si la familia es inequívoca. Si es documento, persona, moto completa o pantalla ajena al catálogo, es_pieza=false. Usa cadenas vacías para detalles desconocidos.'
+        'varias solo si hay piezas distintas y no está claro cuál pide. Un kit o distintas vistas de una pieza no son varias. certeza alta solo si la familia es inequívoca. Si es documento, persona, moto completa o pantalla ajena al catálogo, es_pieza=false. clase: repuesto, moto_completa, comprobante (pago, recibo, transferencia), documento (cédula, matrícula, factura), persona, captura_pantalla u otro. Usa cadenas vacías para detalles desconocidos.'
       ].join(' ')},
       {role:'user',content:[{type:'text',text:'Cliente: '+String(cliente||'').slice(-400)},...fotos.map(f=>({type:'image_url',image_url:{url:f.url,detail:'high'}}))]}
     ]

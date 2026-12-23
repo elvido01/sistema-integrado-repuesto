@@ -1,5 +1,5 @@
 {
-  "version_contexto": "contexto-2925.3",
+  "version_contexto": "contexto-2925b.2",
   "huella_casos": "e6b3fa24602a4c536e695e8796123db1ce793efdf3ceb153886fd80c7797ba99",
   "nota": "casos escritos y congelados (commit b3b203f03) ANTES de ajustar el clasificador; corridos por primera vez después del ajuste",
   "metricas": {
@@ -12,9 +12,9 @@
     {
       "id": "B01",
       "grupo": "ciego_personal",
-      "categoria": "AMBIGUA",
+      "categoria": "PERSONAL",
       "senales": [
-        "largo_sin_senal_comercial"
+        "transporte"
       ],
       "final": "no_responder",
       "esperado": "no_responder",
@@ -244,6 +244,7 @@
       "grupo": "ciego_comercial",
       "categoria": "COMERCIAL_REPUESTOS",
       "senales": [
+        "retiro",
         "pedido",
         "pieza"
       ],
@@ -304,6 +305,7 @@
       "categoria": "COMERCIAL_REPUESTOS",
       "senales": [
         "moto",
+        "pedido",
         "familia",
         "familiar",
         "pieza"

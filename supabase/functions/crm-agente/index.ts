@@ -477,7 +477,7 @@ async function contextoPrevio(admin: any, conversationId: string, messageId: str
   let r: any;
   try {
     r = clasificarContexto({ texto: hasta[i].texto, tipo: hasta[i].tipo, consolidado: turno.map((h: any) => h.texto).join('. '),
-      historial: [...previo, ...turno.slice(0, -1)], modo: pre.modo, ahora: Date.now() });
+      historial: [...previo, ...turno.slice(0, -1)], modo: pre.modo, ahora: Date.now(), adjuntos: pre.adjuntos || 'conservador' });
   } catch (e) { console.error('[crm-agente] contexto: el clasificador falló, no se contesta', e?.message || e); return { parar: true }; }
   if (r.decision === 'comercial') return { parar: false, activo: true, r };
   await registrarContexto(admin, conversationId, messageId, { ...r, motor: 'ninguno' });

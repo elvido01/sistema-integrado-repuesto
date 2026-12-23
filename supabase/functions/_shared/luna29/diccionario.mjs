@@ -112,12 +112,14 @@ export function normalizar(texto, diccionario = DICCIONARIO_BASE) {
   for (const e of orden) {
     const exp = plano(e.expresion);
     if (!exp) continue;
-    const re = new RegExp(' ' + exp.replace(/ /g, ' +') + '(?= )', 'g');
+    // Alias que solo completa la palabra («stryker» → «stryker 125»): no se aplica si el resto ya está escrito.
+    const interp = plano(e.interpretacion), resto = interp.startsWith(exp + ' ') ? interp.slice(exp.length + 1) : null;
+    const re = new RegExp(' ' + exp.replace(/ /g, ' +') + '(?= )' + (resto ? '(?! +' + resto.replace(/ /g, ' +') + '(?: |$))' : ''), 'g');
     if (!re.test(t)) continue;
     const reemplaza = !e.ambiguo && e.confianza >= UMBRAL_REEMPLAZO && ['texto', 'marca', 'modelo', 'pieza'].includes(e.ambito)
       && !CONSERVAR.has(exp);
     traza.push({ de: e.expresion, a: e.interpretacion, ambito: e.ambito, confianza: e.confianza,
-      ambiguo: !!e.ambiguo, aplicado: reemplaza, fuente: e.fuente, nota: e.nota || null });
+      ambiguo: !!e.ambiguo, aplicado: reemplaza, fuente: e.fuente, nota: e.nota || null, conocimiento_id: e.conocimiento_id || null });
     if (reemplaza) t = t.replace(re, ' ' + plano(e.interpretacion));
   }
   return { texto: t.trim(), traza };
@@ -182,7 +184,8 @@ export const CONCEPTOS = [
   C('estribo', 'estribo', /\bestribos?\b/, ['estribo'], ['estribo'], { color: true, lados: true }),
   C('parrilla', 'parrilla', /\bparrillas?\b/, ['parrilla'], ['parrilla']),
   C('banda', 'banda de freno', /\bbandas?(?: de freno)?\b|\bzapatas?\b/, ['banda', 'zapata'], ['banda'], { posicion: true }),
-  C('disco', 'disco', /\bdiscos?(?: de freno)?\b/, ['disco'], ['disco'], { posicion: true }),
+  C('pastilla', 'pastillas de freno', /\bpastillas? (?:de |del )?frenos?\b|\bpastillas? (?:delanteras?|traseras?)\b/, ['pastilla', 'pastillas de freno'], ['pastilla'], { posicion: true }),
+  C('disco', 'disco', /\bdiscos?(?! (?:de |del )?(?:clutch|cloche|embrague))(?: de freno)?\b/, ['disco'], ['disco'], { posicion: true }),
   C('bujia', 'bujía', /\bbujias?\b/, ['bujia'], ['bujia']),
   C('filtro', 'filtro', /\bfiltros?\b/, ['filtro'], ['filtro'], { generico: true }),
   C('carburador', 'carburador', /\bcarburador(?:es)?\b/, ['carburador'], ['carburador']),

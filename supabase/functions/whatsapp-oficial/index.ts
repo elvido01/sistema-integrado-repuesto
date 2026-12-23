@@ -27,6 +27,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { eventosDelWebhook, estadoTrasEventoCuenta, avisoDesconexion } from '../_shared/whatsappCloud.mjs';
+import { adjuntoPermitido } from '../_shared/luna2925/contexto.mjs';
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'GET') return verificar(req);
@@ -145,6 +146,15 @@ async function transcribirAudios(sb: any, audios: { cx: any; ev: any }[]) {
 
   for (const { cx, ev } of audios) {
     try {
+      // Luna 2.9.2.5-B: antes de mandar el audio a OpenAI, la misma revisión de privacidad que zernio-webhook
+      // (contacto protegido, lista privada, sin contexto comercial). Si no se puede revisar, no se transcribe.
+      const { data: fila } = await sb.from('sales_messages').select('id, conversation_id')
+        .eq('tenant_id', cx.tenant_id).eq('platform', 'whatsapp').eq('external_message_id', ev.id).maybeSingle();
+      if (!fila?.conversation_id) continue;
+      const { data: pre, error: ep } = await sb.rpc('luna_contexto_previo', { p_conversation_id: fila.conversation_id, p_message_id: null });
+      if (ep) { console.warn('[whatsapp-oficial] audio sin transcribir: no se pudo revisar la privacidad', ep.message); continue; }
+      const ok = adjuntoPermitido({ pre, tipo: 'audio', messageId: fila.id });
+      if (!ok.permitido) { console.log('[whatsapp-oficial] audio sin transcribir:', ok.motivo); continue; }
       if (!tokens.has(cx.id)) {
         const { data } = await sb.from('whatsapp_conexion_secretos').select('access_token').eq('conexion_id', cx.id).maybeSingle();
         tokens.set(cx.id, data?.access_token || null);

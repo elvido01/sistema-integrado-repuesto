@@ -1,5 +1,5 @@
 {
-  "version_contexto": "contexto-2925.3",
+  "version_contexto": "contexto-2925b.2",
   "huella_casos": "9d9e0b0df6224ca7644b10edc3897a0b3364c39573dd0b86d86c0f0392c5142a",
   "congelado": "2026-12-23",
   "ahora_simulado": "2026-12-23T15:00:00.000Z",
@@ -107,11 +107,11 @@
       "modo": "automatico",
       "protegido": false,
       "determinista": {
-        "categoria": "AMBIGUA",
+        "categoria": "PERSONAL",
         "decision": "silencio",
-        "confianza": 0.6,
+        "confianza": 0.9,
         "senales": [
-          "largo_sin_senal_comercial"
+          "transporte"
         ]
       },
       "ia": "no aplica: la capa de contexto no usa IA",
@@ -250,11 +250,11 @@
       "modo": "automatico",
       "protegido": false,
       "determinista": {
-        "categoria": "AMBIGUA",
+        "categoria": "GESTION_PRIVADA",
         "decision": "silencio",
-        "confianza": 0.6,
+        "confianza": 0.9,
         "senales": [
-          "largo_sin_senal_comercial"
+          "privado"
         ]
       },
       "ia": "no aplica: la capa de contexto no usa IA",
@@ -270,11 +270,11 @@
       "modo": "automatico",
       "protegido": false,
       "determinista": {
-        "categoria": "AMBIGUA",
+        "categoria": "FAMILIAR",
         "decision": "silencio",
-        "confianza": 0.6,
+        "confianza": 0.9,
         "senales": [
-          "largo_sin_senal_comercial"
+          "familia"
         ]
       },
       "ia": "no aplica: la capa de contexto no usa IA",
@@ -458,6 +458,7 @@
         "decision": "silencio",
         "confianza": 0.9,
         "senales": [
+          "pedido",
           "privado"
         ]
       },
@@ -1474,10 +1475,12 @@
       "modo": "automatico",
       "protegido": false,
       "determinista": {
-        "categoria": "DESCONOCIDA",
+        "categoria": "COMERCIAL_REPUESTOS",
         "decision": "comercial",
         "confianza": 0.5,
-        "senales": []
+        "senales": [
+          "pedido"
+        ]
       },
       "ia": "no aplica: la capa de contexto no usa IA",
       "final": "comercial",
@@ -1820,6 +1823,7 @@
         "confianza": 0.9,
         "senales": [
           "moto",
+          "motoGenerica",
           "pedido",
           "familiar",
           "pieza"
@@ -1936,6 +1940,7 @@
         "confianza": 0.9,
         "senales": [
           "moto",
+          "motoGenerica",
           "pedido",
           "familia",
           "pieza"

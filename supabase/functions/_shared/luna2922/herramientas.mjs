@@ -124,7 +124,8 @@ const IMPL = {
   },
   async motor_comercial(ctx, { mensaje }) {
     const r = await atenderTurno({ mensaje: mensaje || ctx.mensaje.texto, estado: ctx.motor.estado, fuente: ctx.motor.fuente, metadatos: ctx.motor.metadatos,
-      empresa: ctx.tenant, ahora: ctx.ahora, opciones: { ...(ctx.motor.opciones || {}), tienda: ctx.tienda || undefined } });
+      empresa: ctx.tenant, ahora: ctx.ahora, opciones: { ...(ctx.motor.opciones || {}), tienda: ctx.tienda || undefined },
+      conocimiento: ctx.motor.conocimiento || null, diccionarioEmpresa: ctx.motor.diccionarioEmpresa || undefined });
     ctx.motor.estado = r.estado || ctx.motor.estado; // el estado del motor avanza con el turno
     ctx.motor.ultimo = r;
     return { estado: r.decision === 'error' ? 'error' : 'ok', decision: r.decision, texto: r.texto, motivo: r.motivo || null, intencion: r.intencion?.intencion,

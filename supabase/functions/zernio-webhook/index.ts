@@ -15,6 +15,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { procesarBotonWebhook } from '../_shared/consentimientoBotones.mjs';
+import { adjuntoPermitido } from '../_shared/luna2925/contexto.mjs';
 
 // (28/11/2026) + WhatsApp: el número de la tienda conectado por Zernio en
 // coexistencia (sigue en la app WhatsApp Business). Lo que se manda desde el
@@ -266,7 +267,7 @@ async function guardar(supabase: any, ev: any) {
   // teléfono) también se transcribe: es lo que aprende Hermes. No despierta al agente.
   const salienteId = !entrante ? guardados?.[0]?.id : null;
   if (salienteId && tipoAdj === 'audio' && !texto && adj?.url) {
-    const tarea = transcribirAudio(supabase, cuenta.tenant_id, conversacionId, salienteId, String(adj.url), etiquetaAdj)
+    const tarea = transcribirAudio(supabase, cuenta.tenant_id, conversacionId, salienteId, String(adj.url), etiquetaAdj, true)
       .catch((e) => console.warn('[zernio-webhook] audio de la tienda', e?.message || e));
     // @ts-ignore EdgeRuntime existe en Supabase
     try { EdgeRuntime.waitUntil(tarea); } catch { await tarea; }
@@ -295,13 +296,16 @@ const PISTA_TRANSCRIPCION = 'Cliente de una tienda de repuestos de motocicletas 
   + 'Habla de piezas y modelos: CG150, AX100, Boxer, GN125, Suzuki, Honda, Yamaha, TVS, Bajaj, '
   + 'cadena, piñón, cloche, carburador, bandas de freno, gomas, aros, RD$, pesos.';
 
-async function transcribirAudio(supabase: any, tenantId: string, conversacionId: string, messageId: string, url: string, etiqueta: string) {
+async function transcribirAudio(supabase: any, tenantId: string, conversacionId: string, messageId: string, url: string, etiqueta: string, deTienda = false) {
   // (23/12/2026) Luna 2.9.2.5: el audio de un contacto protegido (personal, interno, solo atención humana) no sale
   // a ningún servicio externo. La lista privada de siempre también, donde la capa de contexto está encendida.
   // Si no se puede comprobar, tampoco se transcribe (queda como «📎 Audio» para que lo oiga una persona).
   const { data: pre, error: ep } = await supabase.rpc('luna_contexto_previo', { p_conversation_id: conversacionId, p_message_id: null });
   if (ep) { console.warn('[zernio-webhook] audio sin transcribir: no se pudo revisar la privacidad', ep.message); return; }
-  if (pre?.protegido && ((pre.fuente === 'contacto' && ['personal', 'interno', 'solo_humano'].includes(pre.modo)) || (pre.fuente === 'lista_privada' && pre.activo))) return;
+  // 2.9.2.5-B: además, un audio SIN contexto comercial (conocido con charla personal, sin venta) no sale a OpenAI
+  // donde la capa está encendida. Misma regla que crm-agente (contexto.mjs · adjuntoPermitido).
+  const ok = adjuntoPermitido({ pre, tipo: 'audio', messageId, deTienda });
+  if (!ok.permitido) { console.log('[zernio-webhook] audio sin transcribir:', ok.motivo); return; }
   const clave = Deno.env.get('OPENAI_API_KEY');
   if (!clave) { console.warn('[zernio-webhook] sin OPENAI_API_KEY: audio sin transcribir'); return; }
   let u: URL;

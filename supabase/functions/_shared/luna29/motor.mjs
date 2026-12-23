@@ -10,6 +10,7 @@
 
 import { plano, reloj, dinero } from './texto.mjs';
 import { unirDiccionario, normalizar, conceptoPorClave } from './diccionario.mjs';
+import { diccionarioDe } from '../luna31/conocimiento.mjs';
 import { prepararMetadatos, detectarMoto } from './moto.mjs';
 import { clasificarIntencion, POLITICAS } from './intencion.mjs';
 import { descomponerPedido, MARCA_PIEZA, esFemenino } from './pedido.mjs';
@@ -92,7 +93,7 @@ export async function atenderTurno(entrada) {
   const T = { inicio: performance.now() };
   // 2.9.2.1: precios EXACTOS por defecto (paridad con Ventas). La regla 16 (sin centavos) se pide explícitamente.
   const op = { sinCentavos: false, verificarAntesDeResponder: true, ...(entrada.opciones || {}) };
-  const diccionario = unirDiccionario(entrada.diccionarioEmpresa);
+  const diccionario = unirDiccionario([...(entrada.diccionarioEmpresa || []), ...diccionarioDe(entrada.conocimiento)]);
   let meta = entrada.metadatos && metaCache.get(entrada.metadatos);
   if (!meta) {
     meta = prepararMetadatos(entrada.metadatos || {});
@@ -268,7 +269,7 @@ export async function atenderTurno(entrada) {
   async function cotizar(items) {
     const t0 = performance.now();
     const ctx = { fuente, moto: estado.moto, cache: new Map(), contador, presupuesto: { ...PRESUPUESTO, ...(op.presupuesto || {}) },
-      ahora, empresa: entrada.empresa || null, marcasProducto: new Set(meta.marcas.map((m) => m.k)), presentacionesDetalle: new Map() };
+      ahora, empresa: entrada.empresa || null, marcasProducto: new Set(meta.marcas.map((m) => m.k)), presentacionesDetalle: new Map(), conocimiento: entrada.conocimiento || null };
     let busquedas = await buscarVarios(items, ctx);
     // El precio que dio una persona ayuda a escoger entre opciones (no lo autoriza: se vuelve a verificar).
     busquedas = busquedas.map((b, i) => desempatarConPrecioInformado(b, items[i]));
@@ -278,7 +279,7 @@ export async function atenderTurno(entrada) {
     if (op.verificarAntesDeResponder && fuente?.buscar) c = await verificarFinal(c, ctx);
     rend.validacion_ms += performance.now() - t1;
     salida.busquedas = items.map((it, i) => ({ item_id: it.id, nombre: it.nombre, estado: busquedas[i].estado, niveles: busquedas[i].niveles,
-      descartados: busquedas[i].descartados, opciones: busquedas[i].opciones, consultas: busquedas[i].consultas,
+      descartados: busquedas[i].descartados, opciones: busquedas[i].opciones, consultas: busquedas[i].consultas, conocimiento: busquedas[i].conocimiento || [],
       elegido: busquedas[i].resultado ? { codigo: busquedas[i].resultado.codigo, descripcion: busquedas[i].resultado.descripcion, compat: busquedas[i].resultado.compat, dudas: busquedas[i].resultado.dudas } : null }));
     for (const [i, it] of items.entries()) {
       const real = estado.items.find((x) => x.id === it.id);

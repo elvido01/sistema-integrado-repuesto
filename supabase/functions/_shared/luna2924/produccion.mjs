@@ -21,6 +21,7 @@ import { VERSION_PROMPT_2923 } from '../luna2923/prompt.mjs';
 import { VERSION_MOTOR } from '../luna29/motor.mjs';
 import { reconocerFoto } from '../fotoHermes.mjs';
 import { contratoOpenAI, LUNA } from '../crmModelos.mjs';
+import { indiceConocimiento } from '../luna31/conocimiento.mjs';
 
 export const VERSION_PRODUCCION = 'luna-2.9.2.4';
 export const ZONA = 'America/Santo_Domingo';
@@ -134,7 +135,7 @@ export async function fotosDelTurno({ filas, estado, ahora, analizar }) {
     try {
       const v = await analizar(m.media_url, m.message_text || '');
       const resumen = v.es_pieza ? `pieza: ${[v.pieza, v.familia && `(${v.familia})`].filter(Boolean).join(' ')}${v.marca || v.modelo ? `; moto visible: ${[v.marca, v.modelo].filter(Boolean).join(' ')}` : ''}${v.referencia ? `; referencia: ${v.referencia}` : ''}; certeza ${v.certeza}`
-        : `no es una pieza suelta (moto completa, documento o comprobante)${v.marca || v.modelo ? `; se ve: ${[v.marca, v.modelo].filter(Boolean).join(' ')}` : ''}`;
+        : v.clase === 'comprobante' ? 'posible comprobante de pago (no es una pieza)' : v.clase === 'documento' ? 'es un documento (no es una pieza)' : v.clase === 'persona' ? 'foto de una persona (no es una pieza)' : `no es una pieza suelta (${v.clase === 'moto_completa' ? 'moto completa' : v.clase === 'captura_pantalla' ? 'captura de pantalla' : 'moto completa, documento o comprobante'})${v.marca || v.modelo ? `; se ve: ${[v.marca, v.modelo].filter(Boolean).join(' ')}` : ''}`;
       vistas[m.id] = { estado: 'analizada', resumen, interpretacion: v };
     } catch (e) {
       vistas[m.id] = { estado: 'no_descargada', resumen: 'no se pudo analizar la foto: ' + String(e?.message || e).slice(0, 80) };
@@ -183,14 +184,28 @@ export function personaObligatoria(r, fotosTurno = []) {
 /** Oportunidades de aprendizaje para la etapa 3.1 (quedan en revisión humana; nada se incorpora solo). */
 export function aprendizajeDe(r, fotos) {
   const a = [];
+  const m = r?.estado?.motor?.moto;
+  const moto = m ? { texto: m.texto || null, marca: m.marca || null, modelo: m.modelo || null, cc: m.cc || null, estado: m.estado || null } : null;
+  // Luna 3.1: lo que necesita «Luna me pregunta» (sin precios, sin existencias, sin texto del cliente).
+  const busq = (l) => (r?.busquedas || []).find((b) => b.item_id === l.item_id || b.nombre === l.nombre) || null;
+  const candidatosDe = (b, l) => {
+    const op = (l.opciones || b?.opciones || []).map((o) => ({ codigo: o.codigo, descripcion: String(o.descripcion || '').trim().slice(0, 90), motivo: null }));
+    const desc = (b?.descartados || []).slice(0, 4).map((d) => ({ codigo: d.codigo, descripcion: String(d.descripcion || '').trim().slice(0, 90), motivo: String(d.motivo || '').slice(0, 80) }));
+    return [...op, ...desc].filter((x) => x.codigo).slice(0, 6);
+  };
+  const nivelesDe = (b) => (b?.niveles || []).filter((n) => n.filtros?.descripcion).slice(0, 8).map((n) => ({ nivel: String(n.nivel), termino: String(n.filtros.descripcion).slice(0, 40), modelo: n.filtros.modelo || null, resultados: n.resultados ?? null }));
   for (const l of r?.cotizacion?.lineas || []) {
-    if (l.estado === 'no_encontrado') a.push({ tipo: 'producto_no_encontrado', detalle: { pieza: l.nombre, moto: r.estado?.motor?.moto?.texto || null } });
-    if (l.estado === 'posible_alternativa') a.push({ tipo: 'compatibilidad_pendiente', detalle: { pieza: l.nombre, codigo: l.codigo } });
+    const b = busq(l);
+    const base = { pieza: l.nombre, concepto: l.k || null, moto, candidatos: candidatosDe(b, l), busquedas: nivelesDe(b), conocimiento: (b?.conocimiento || []).map((x) => x.id) };
+    if (l.estado === 'no_encontrado') a.push({ tipo: 'producto_no_encontrado', detalle: base });
+    if (l.estado === 'posible_alternativa') a.push({ tipo: 'compatibilidad_pendiente', detalle: { ...base, codigo: l.codigo } });
+    if (l.estado === 'requiere_aclaracion' && (l.opciones || []).length > 1) a.push({ tipo: 'varios_candidatos', detalle: base });
   }
-  const moto = r?.estado?.motor?.moto;
-  if (moto?.estado === 'no_registrada') a.push({ tipo: 'modelo_desconocido', detalle: { texto: moto.modelo_texto || moto.texto || null } });
-  for (const f of fotos || []) if (f.estado === 'analizada' && f.interpretacion && (!f.interpretacion.es_pieza || f.interpretacion.certeza === 'baja')) a.push({ tipo: 'foto_no_reconocida', detalle: { resumen: f.resumen } });
-  if (r?.accion === 'derivar' && r?.motor_decision && ['cotizar', 'cotizar_parcial'].includes(r.motor_decision)) a.push({ tipo: 'derivacion_evitable', detalle: { motivo: String(r.motivo || '').slice(0, 160) } });
+  if (m?.estado === 'no_registrada') a.push({ tipo: 'modelo_desconocido', detalle: { texto: m.modelo_texto || m.texto || null, marca: m.marca || null } });
+  // Solo fotos de repuestos o motos van a la bandeja de aprendizaje: comprobantes, documentos, personas y capturas NO se guardan.
+  for (const f of fotos || []) if (f.estado === 'analizada' && f.interpretacion && ['repuesto', 'moto_completa'].includes(f.interpretacion.clase || (f.interpretacion.es_pieza ? 'repuesto' : 'otro'))
+    && (!f.interpretacion.es_pieza || f.interpretacion.certeza !== 'alta')) a.push({ tipo: 'foto_no_reconocida', detalle: { foto_message_id: f.mensaje_id || null, clase: f.interpretacion.clase || null, pieza: f.interpretacion.pieza || null, familia: f.interpretacion.familia || null, marca: f.interpretacion.marca || null, modelo: f.interpretacion.modelo || null, certeza: f.interpretacion.certeza, moto } });
+  if (r?.accion === 'derivar' && r?.motor_decision && ['cotizar', 'cotizar_parcial'].includes(r.motor_decision)) a.push({ tipo: 'derivacion_evitable', detalle: { motivo: String(r.motivo || '').slice(0, 160), moto } });
   return a.slice(0, 6);
 }
 
@@ -228,6 +243,10 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
 
     const fuente = inventarioProduccion(rpc, conv.tenant_id);
     const meta = await fuente.inv('metadatos');
+    // Luna 3.1: conocimiento APROBADO de esta empresa, solo si la recuperación está encendida (luna_prod.config.conocimiento_activo).
+    // Si no se puede leer, el motor sigue sin conocimiento (nunca se cae por esto).
+    let conocimiento = null;
+    try { const kv = await rpc('luna31_conocimiento_vigente', { p_tenant: conv.tenant_id }); if (kv?.activo) conocimiento = indiceConocimiento(kv, { tenant: conv.tenant_id }); } catch { conocimiento = null; }
     const transporte = transporteProduccion({ fetchOpenAI, apiKey, registro, fallos });
     const transporteVision = transporteProduccion({ fetchOpenAI, apiKey, registro, fallos: fallosVision });
     // Visión con GPT-6 Luna (modelo autorizado); la interpretación se guarda y no se vuelve a pagar.
@@ -256,7 +275,7 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
       mensaje: { id: messageId, texto: actual.message_text || (tipo === 'image' ? '[mandó una foto]' : ''), cuando: Date.parse(actual.enviado_en || actual.created_at), tipo, tenant_id: conv.tenant_id },
       historial: hist, conversacion: { id: conversationId, tenant_id: conv.tenant_id, cliente_id: conv.cliente_id || null, canal: conv.platform },
       estado, ahora, consolidar: true,
-      fuentes: { inventario: fuente, metadatos: { marcas: meta?.marcas || [], modelos: meta?.modelos || [] }, sistema: null, tienda: meta?.tienda || null },
+      fuentes: { inventario: fuente, metadatos: { marcas: meta?.marcas || [], modelos: meta?.modelos || [] }, sistema: null, tienda: meta?.tienda || null, conocimiento },
       estadoTienda: estadoTienda(meta?.tienda?.horario, ahora),
       fotos: fotos.map((f) => ({ mensaje_id: f.mensaje_id, estado: f.estado, resumen: f.resumen, interpretacion: f.estado === 'analizada' ? f.resumen : null })),
       proveedor,
@@ -271,7 +290,10 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     const nuevoEstado = llegoOtro && r.accion === 'omitir' ? null : { ...r.estado, fotos_produccion: vistas };
     const usd = registro.reduce((s, x) => s + (x.costo || 0), 0);
     const tokens = registro.reduce((t, x) => ({ entrada: t.entrada + (x.usage?.prompt_tokens || 0), cache: t.cache + (x.usage?.prompt_tokens_details?.cached_tokens || 0), salida: t.salida + (x.usage?.completion_tokens || 0) }), { entrada: 0, cache: 0, salida: 0 });
-    const busquedas = (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, estado: l.estado, codigo: l.codigo || null, opciones: (l.opciones || []).map((o) => o.codigo).slice(0, 4), precio: l.precio_unitario ?? null }));
+    // 3.1: cada línea guarda qué conocimiento aprobado influyó (lo cuenta luna_conocimiento.utilizaciones; el del diccionario va en todas).
+    const dicc = r.conocimiento_diccionario || [];
+    const busquedas = (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, estado: l.estado, codigo: l.codigo || null, opciones: (l.opciones || []).map((o) => o.codigo).slice(0, 4), precio: l.precio_unitario ?? null,
+      conocimiento: [...new Set([...((r.busquedas || []).find((b) => b.item_id === l.item_id)?.conocimiento || []).map((x) => x.id), ...dicc])].slice(0, 10) }));
     const decision = {
       modo, version: `${VERSION_PRODUCCION} (${VERSION_ORQUESTADOR}, ${VERSION_PROMPT_2923}, ${VERSION_MOTOR})`, accion: r.accion, texto: r.texto,
       motivo: r.motivo, resumen_interno: r.resumen_interno, intencion: r.intencion_luna || r.intencion?.intencion || null,
@@ -281,6 +303,8 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
       correcciones: r.correcciones_orquestador || [], compromisos: r.compromisos || [], motor_anterior: motorAnterior,
       tokens, costo_usd: Math.round(usd * 1e7) / 1e7, llamadas: registro.length, ms: Date.now() - T0,
       aprendizaje: aprendizajeDe(r, fotos),
+      // Luna 3.1: conocimiento aprobado que influyó en la decisión (luna_conocimiento.utilizaciones lo cuenta).
+      conocimiento: [...new Set([...(r.busquedas || []).flatMap((b) => (b.conocimiento || []).map((x) => x.id)), ...(r.conocimiento_diccionario || [])])].slice(0, 20),
     };
     // GPT-6 Luna no respondió y el orquestador cayó a su salida segura (derivar sin texto): es un ERROR
     // del motor (cuenta para la reversión automática) y crm-agente avisa a la tienda como siempre.

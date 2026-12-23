@@ -27,14 +27,16 @@ const LADO_D = /\b(?:derech[oa]s?|de la derecha)\b/;
 const LADO_I = /\b(?:izquierd[oa]s?|de la izquierda)\b/;
 const MEDIDA = /\b(?:std|estandar|standard)\b|\b0 ?(25|50|75)\b|\b(?:a|en) (25|50|75)\b/;
 const NUMEROS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, par: 2 };
-const FEMENINO = new Set(['careta', 'curva_escape', 'base_motor', 'mica', 'junta', 'anilla', 'valvula', 'tapa', 'cadena', 'cadenita', 'volanta', 'aleta',
+const FEMENINO = new Set(['pastilla', 'careta', 'curva_escape', 'base_motor', 'mica', 'junta', 'anilla', 'valvula', 'tapa', 'cadena', 'cadenita', 'volanta', 'aleta',
   'bateria', 'culata', 'manesilla', 'bomba', 'manguera', 'goma', 'parrilla', 'banda', 'bujia', 'bobina', 'colita', 'biela',
   'abrazadera', 'defensa', 'botella', 'franja', 'palanca_freno', 'base', 'catalina', 'caja_filtro', 'tuerca', 'arandela', 'correa', 'taza',
   'varilla', 'cola', 'bocina', 'cubierta', 'pesa', 'campana', 'transmision', 'forro_x', 'taira', 'copa', 'oreja', 'visera', 'falda', 'barra', 'llave', 'mata_perro']);
 // Palabras-material que, pegadas a otra pieza, la describen («tanque plástico»).
 const ADJETIVALES = new Set(['plastico', 'cover']);
 // Piezas que suelen llevar el lugar pegado («aleta tanque», «sello válvula», «cable millero»).
-const COMPLEMENTABLES = new Set(['aleta', 'mica', 'tapa', 'cover', 'base', 'bombillo', 'sello', 'junta', 'cable', 'protector', 'tensor', 'switch', 'kit', 'bomba', 'manguera', 'filtro', 'embrague']);
+const COMPLEMENTABLES = new Set(['aleta', 'mica', 'tapa', 'cover', 'base', 'bombillo', 'sello', 'junta', 'cable', 'protector', 'tensor', 'switch', 'kit', 'bomba', 'manguera', 'filtro', 'embrague',
+  // 3.1: «manecilla DEL clutch / DE freno» es una manecilla, no dos piezas (antes ofrecía un centro de cloche).
+  'manesilla']);
 const NO_COMPLEMENTO = new Set(['la', 'el', 'los', 'las', 'un', 'una', 'mi', 'su', 'moto', 'motor', 'atras', 'alante', 'adelante', 'delante', 'derecha', 'izquierda', 'derecho', 'izquierdo', 'que', 'esa', 'ese', 'esta', 'este']);
 // «pistón marca Rhyno», «de marca Gato»: la marca es del REPUESTO (nunca de la moto).
 export const MARCA_PIEZA = /(?<!moto(?: es)? )\b(?:de )?(?:la )?marca ([a-z][a-z0-9]+)\b/;
@@ -168,7 +170,9 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     const pegado = hueco === '' && !ultimoFueComplemento && (COMPLEMENTABLES.has(ultimo?.k) || ADJETIVALES.has(h.k));
     if (ultimo && ((previo?.generico && deConecta) || (deConecta && COMPLEMENTABLES.has(ultimo.k)) || pegado)) {
       ultimo.complemento = [ultimo.complemento, h.txt].filter(Boolean).join(' ');
-      ultimo.terminos_extra.push(...conceptoPorClave(h.k).buscar.slice(0, 1));
+      // La palabra que dijo el cliente si es una forma de búsqueda del concepto («clutch» y no «cloche»).
+      const bq = conceptoPorClave(h.k).buscar;
+      ultimo.terminos_extra.push(bq.includes(h.txt) ? h.txt : bq[0]);
       traza.push({ paso: 'complemento', pieza: ultimo.k, de: h.txt });
       finAnterior = h.fin;
       ultimoFueComplemento = true;
@@ -221,6 +225,8 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
       if (hd.fin <= it.ini) enHeader = hd;
     }
     const s = ' ' + it.texto + ' ' + seg + ' ';
+    // Frase del artículo (lo que va justo antes + la pieza + su segmento): «el CENTRO del clutch». La usa el conocimiento 3.1.
+    it.frase = (t.slice(Math.max(finSegAnterior(i), it.ini - 30), it.ini) + ' ' + it.texto + ' ' + seg).replace(/\s+/g, ' ').trim().slice(0, 120);
     const c = conceptoPorClave(it.k);
     if (POS_DEL.test(s)) it.posicion = 'delantero';
     else if (POS_TRA.test(s)) it.posicion = 'trasero';
@@ -308,7 +314,10 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
 /** «Guardalodo delantero blanco», «Mica trasera derecha», «Careta sin foco». */
 export function nombreItem(it) {
   const c = conceptoPorClave(it.k);
-  const partes = [c.nombre.charAt(0).toUpperCase() + c.nombre.slice(1)];
+  // Familia con calificador dicho por el cliente: «Disco de clutch», «Centro de cloche» (no solo «Cloche»).
+  const cal = c.familia && it.frase ? [...new Set((c.nucleo || []).filter((b) => b.includes(' ')).map((b) => b.split(' ')[0]))].find((w) => (' ' + it.frase + ' ').includes(' ' + w + ' ')) : null;
+  const base = cal ? cal + ' de ' + (it.texto || c.nombre) : c.nombre;
+  const partes = [base.charAt(0).toUpperCase() + base.slice(1)];
   if (it.complemento && !c.nombre.includes(it.complemento)) {
     partes.push(/^(?:de|del|para)\b/.test(it.complemento) ? it.complemento : 'de ' + it.complemento);
   }

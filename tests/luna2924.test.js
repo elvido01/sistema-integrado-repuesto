@@ -114,8 +114,10 @@ describe('Adaptador de producción (piezas sin red)', () => {
   });
   it('costo con la tarifa oficial de GPT-6 Luna', () => expect(costoUsage({ prompt_tokens: 1e6, completion_tokens: 1e6 }).oficial).toBeCloseTo(0.6, 10));
   it('aprendizaje: producto no encontrado y foto no reconocida quedan para revisión', () => {
-    const a = aprendizajeDe({ cotizacion: { lineas: [{ estado: 'no_encontrado', nombre: 'x' }] }, estado: {} }, [{ estado: 'analizada', interpretacion: { es_pieza: false }, resumen: 'r' }]);
+    const a = aprendizajeDe({ cotizacion: { lineas: [{ estado: 'no_encontrado', nombre: 'x' }] }, estado: {} }, [{ estado: 'analizada', interpretacion: { es_pieza: false, clase: 'moto_completa' }, resumen: 'r' }]);
     expect(a.map((x) => x.tipo)).toEqual(['producto_no_encontrado', 'foto_no_reconocida']);
+    // 2.9.2.5-B: comprobantes, documentos, personas y capturas NO van a la bandeja de aprendizaje.
+    for (const clase of ['comprobante', 'documento', 'persona', 'captura_pantalla', 'otro']) expect(aprendizajeDe({ estado: {} }, [{ estado: 'analizada', interpretacion: { es_pieza: false, clase }, resumen: 'r' }])).toEqual([]);
   });
 });
 

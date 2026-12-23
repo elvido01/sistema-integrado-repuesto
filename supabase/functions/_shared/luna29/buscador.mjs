@@ -20,6 +20,7 @@ import { plano, singular, aCentavos } from './texto.mjs';
 import { conceptoPorClave, conceptoDeDescripcion } from './diccionario.mjs';
 import { compararEspecificaciones } from './especificaciones.mjs';
 
+import { conocimientoParaItem, compatDe } from '../luna31/conocimiento.mjs';
 export const PRESUPUESTO = { porItem: 7, porTurno: 40, limite: 50, paralelo: 3 };
 
 const COLORES_DESC = [
@@ -193,6 +194,13 @@ export async function buscarItem(item, ctx) {
   const c = conceptoPorClave(item.k);
   const moto = ctx.moto;
   const niveles = [];
+  // Luna 3.1: conocimiento APROBADO por una persona para esta pieza (términos, palabras exigidas, códigos asociados).
+  const K = ctx.conocimiento ? conocimientoParaItem(ctx.conocimiento, item, moto) : null;
+  const usadosCompat = new Map();
+  // Familia con calificador dicho por el cliente («el DISCO de clutch», «el CENTRO del cloche»): se busca y se exige esa palabra.
+  const fraseItem = ' ' + plano(item.frase || '') + ' ';
+  const calificados = c?.familia ? [...new Set([...(c.nucleo || []), ...c.buscar])].filter((b) => b.includes(' ') && fraseItem.includes(' ' + b.split(' ')[0] + ' ')) : [];
+  const exigir = [...new Set([...(K?.exigir || []), ...calificados.map((b) => b.split(' ')[0])])];
   if (item.ambiguo_cantidad) return { estado: 'requiere_aclaracion', resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: 'cantidad por lado ambigua: se pregunta cuántos de cada lado' }], consultas: 0 };
   if (item.aclarar_termino) return { estado: 'requiere_aclaracion', resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: `«${item.texto}» no está confirmado en el catálogo: se aclara antes de dar precios` }], consultas: 0 };
   if (item.vago) return { estado: 'requiere_aclaracion', resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: 'pedido vago: se pregunta qué piezas' }], consultas: 0 };
@@ -227,6 +235,14 @@ export async function buscarItem(item, ctx) {
       let ev = vistos.get(f.id || f.codigo);
       if (!ev) {
         const r = evaluarCandidato(item, f, moto, { nivel });
+        // Compatibilidad que confirmó (o descartó) una persona: manda sobre la lista de modelos del producto.
+        const kc = compatDe(ctx.conocimiento, f, moto);
+        if (kc) {
+          usadosCompat.set(kc.id, { id: kc.id, tipo: 'compatibilidad', relacion: kc.relacion });
+          if (kc.relacion === 'no_compatible') { r.aceptado = false; r.motivos.push('no es compatible (conocimiento aprobado)'); }
+          else if (kc.relacion === 'compatible') r.compat = 'verificada';
+          else { r.compat = 'condicional'; r.dudas.push('confirmar: ' + (kc.condicion || kc.relacion.replace(/_/g, ' '))); }
+        }
         ev = { fila: f, ...r, nivel };
         vistos.set(f.id || f.codigo, ev);
       }
@@ -256,6 +272,13 @@ export async function buscarItem(item, ctx) {
   }
   // Un código suelto solo se busca como código.
   const soloCodigo = item.k === 'codigo';
+  // Nivel C: lo que enseñó una persona. Primero los códigos asociados (precio y existencia de ahora), luego sus términos.
+  for (const codigo of K?.codigos || []) {
+    const evs = await consultar('C1', { termino: codigo, marca: null, modelo: null });
+    sumar((evs || []).filter((e) => plano(e.fila.codigo) === plano(codigo)));
+  }
+  for (const term of K?.buscar || []) sumar(await consultar('C', { termino: term, marca: marcaMoto, modelo }));
+  for (const term of calificados) if (!(K?.buscar || []).includes(term)) sumar(await consultar(3, { termino: term, marca: null, modelo }));
   // Nivel 2: descripción + modelo + marca de la moto (separados, como en Ventas).
   if (!soloCodigo && !hayConStock() && (modelo || marcaMoto)) sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
   // Nivel 2b: sin la marca (la marca del filtro es la del REPUESTO, no la de la moto).
@@ -286,6 +309,8 @@ export async function buscarItem(item, ctx) {
     for (const a of aceptados.filter((x) => !cond(x))) descartados.push({ codigo: a.fila.codigo, descripcion: a.fila.descripcion, existencia: Math.max(0, numero(a.fila.existencia) || 0), precio: numero(a.fila.precio), motivo, nivel: a.nivel });
     aceptados.splice(0, aceptados.length, ...si);
   };
+  // Palabras que la enseñanza exige («centro»): lo que no las dice es otra pieza de la familia (disco, campana, kit).
+  if (exigir.length) preferir((a) => exigir.every((w) => (' ' + plano(a.fila.descripcion) + ' ').includes(' ' + w)), 'no es ' + exigir.join(' '));
   if (item.juego) preferir((a) => a.conjunto, 'no es un juego');
   if (item.original) preferir((a) => a.original, 'no es original');
   if (item.alterno) preferir((a) => a.alterno, 'no es alterno');
@@ -293,7 +318,7 @@ export async function buscarItem(item, ctx) {
   // no dijo cuál, no se elige por él: se le dan las dos con su precio y se le pregunta.
   const pideCompleto = !!item.completo || /\bcomplet[oa]s?\b/.test(plano([item.texto, item.complemento, ...(item.terminos_extra || [])].join(' ')));
   let dosVariantes = false;
-  if (c.familia) {
+  if (c.familia || K?.preguntarVariante) {
     const conEx = aceptados.filter((a) => numero(a.fila.existencia) > 0 && a.compat !== 'no_verificada');
     if (conEx.some(esCompleto) && conEx.some((a) => !esCompleto(a))) {
       if (pideCompleto) preferir(esCompleto, 'no es el conjunto completo');
@@ -396,6 +421,7 @@ export async function buscarItem(item, ctx) {
     opciones: opciones.map((o) => ({ codigo: o.fila.codigo, descripcion: o.fila.descripcion, existencia: Math.max(0, numero(o.fila.existencia) || 0),
       precio: precioVenta(o.fila, ctx.presentacionesDetalle?.get(o.fila.id) || null), dudas: o.dudas, compat: o.compat, conjunto: !!o.conjunto, completo: esCompleto(o) })),
     descartados: descartados.slice(0, 12), niveles, consultas: usadas,
+    conocimiento: [...(K?.usados || []), ...usadosCompat.values()],
   };
 }
 
