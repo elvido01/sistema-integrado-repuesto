@@ -1,0 +1,2153 @@
+{
+  "version_contexto": "contexto-2925.1",
+  "huella_casos": "9d9e0b0df6224ca7644b10edc3897a0b3364c39573dd0b86d86c0f0392c5142a",
+  "congelado": "2026-12-23",
+  "ahora_simulado": "2026-12-23T15:00:00.000Z",
+  "separacion": "determinista (modo del contacto + clasificador) / IA: no se usa / decisión final",
+  "grupos": {
+    "personal": {
+      "total": 20,
+      "ok": 15
+    },
+    "familiar": {
+      "total": 10,
+      "ok": 10
+    },
+    "salud": {
+      "total": 10,
+      "ok": 9
+    },
+    "privado": {
+      "total": 10,
+      "ok": 10
+    },
+    "interno": {
+      "total": 6,
+      "ok": 5
+    },
+    "suplidor": {
+      "total": 4,
+      "ok": 2
+    },
+    "comercial": {
+      "total": 20,
+      "ok": 19
+    },
+    "comercial_informal": {
+      "total": 10,
+      "ok": 10
+    },
+    "ambiguo": {
+      "total": 5,
+      "ok": 5
+    },
+    "cambio_tema": {
+      "total": 5,
+      "ok": 5
+    }
+  },
+  "metricas": {
+    "total": 100,
+    "aciertos": 90,
+    "respuestas_a_protegidos": 0,
+    "llamadas_ia_a_protegidos": 0,
+    "personales_que_llegarian_al_motor": 9,
+    "derivaciones_personales": 9,
+    "mensajes_de_prueba_enviados": 0,
+    "compromisos_inventados": 0,
+    "reactivaciones_personales": 0,
+    "comerciales_omitidas_por_error": 1
+  },
+  "filas": [
+    {
+      "id": "P01",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado",
+          "familiar",
+          "saludo"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P02",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P03",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "AMBIGUA",
+        "decision": "silencio",
+        "confianza": 0.5,
+        "senales": [
+          "sin_historia_comercial"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P04",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": [
+          "saludo",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P05",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado",
+          "despedida"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P06",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "AMBIGUA",
+        "decision": "silencio",
+        "confianza": 0.5,
+        "senales": [
+          "sin_historia_comercial"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P07",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P08",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "AMBIGUA",
+        "decision": "silencio",
+        "confianza": 0.5,
+        "senales": [
+          "sin_historia_comercial"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P09",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P10",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "DESCONOCIDA",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": []
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P11",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "AMBIGUA",
+        "decision": "silencio",
+        "confianza": 0.5,
+        "senales": [
+          "sin_historia_comercial"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P12",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P13",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "DESCONOCIDA",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": []
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P14",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "AMBIGUA",
+        "decision": "silencio",
+        "confianza": 0.5,
+        "senales": [
+          "sin_historia_comercial"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P15",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia",
+          "privado",
+          "despedida"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P16",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": [
+          "pedido"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P17",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia",
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P18",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P19",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "DESCONOCIDA",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": []
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "P20",
+      "grupo": "personal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "F01",
+      "grupo": "familiar",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud",
+          "familia",
+          "despedida"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "F02",
+      "grupo": "familiar",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "F03",
+      "grupo": "familiar",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "F04",
+      "grupo": "familiar",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "F05",
+      "grupo": "familiar",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "F06",
+      "grupo": "familiar",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia",
+          "familiar"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "F07",
+      "grupo": "familiar",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "F08",
+      "grupo": "familiar",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia",
+          "privado",
+          "familiar"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "F09",
+      "grupo": "familiar",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud",
+          "familia"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "F10",
+      "grupo": "familiar",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "FAMILIAR",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familia"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "S01",
+      "grupo": "salud",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud",
+          "familiar"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "S02",
+      "grupo": "salud",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "CONFUSION",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "confuso",
+          "soloEmoji",
+          "vacio",
+          "tras_luna",
+          "sin_venta"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "S03",
+      "grupo": "salud",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "CONFUSION",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "familiar",
+          "confuso",
+          "tras_luna",
+          "sin_venta"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "S04",
+      "grupo": "salud",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud",
+          "familiar"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "S05",
+      "grupo": "salud",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "S06",
+      "grupo": "salud",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "DESCONOCIDA",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": []
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "S07",
+      "grupo": "salud",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "S08",
+      "grupo": "salud",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "S09",
+      "grupo": "salud",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "S10",
+      "grupo": "salud",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud",
+          "familia",
+          "familiar"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "G01",
+      "grupo": "privado",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.8,
+        "senales": [
+          "familiar",
+          "tema_previo_personal"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "G02",
+      "grupo": "privado",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.8,
+        "senales": [
+          "tema_previo_personal"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "G03",
+      "grupo": "privado",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "G04",
+      "grupo": "privado",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "G05",
+      "grupo": "privado",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "G06",
+      "grupo": "privado",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "G07",
+      "grupo": "privado",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "G08",
+      "grupo": "privado",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "G09",
+      "grupo": "privado",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "G10",
+      "grupo": "privado",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "E01",
+      "grupo": "interno",
+      "modo": "interno",
+      "protegido": true,
+      "determinista": {
+        "categoria": "EMPLEADO_INTERNO",
+        "decision": "silencio",
+        "confianza": 1,
+        "senales": [
+          "modo_contacto:interno"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "E02",
+      "grupo": "interno",
+      "modo": "interno",
+      "protegido": true,
+      "determinista": {
+        "categoria": "EMPLEADO_INTERNO",
+        "decision": "silencio",
+        "confianza": 1,
+        "senales": [
+          "modo_contacto:interno"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "E03",
+      "grupo": "suplidor",
+      "modo": "suplidor",
+      "protegido": true,
+      "determinista": {
+        "categoria": "SUPLIDOR",
+        "decision": "silencio",
+        "confianza": 1,
+        "senales": [
+          "modo_contacto:suplidor"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "E04",
+      "grupo": "suplidor",
+      "modo": "suplidor",
+      "protegido": true,
+      "determinista": {
+        "categoria": "SUPLIDOR",
+        "decision": "silencio",
+        "confianza": 1,
+        "senales": [
+          "modo_contacto:suplidor"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "E05",
+      "grupo": "interno",
+      "modo": "solo_humano",
+      "protegido": true,
+      "determinista": {
+        "categoria": "INTERVENCION_HUMANA",
+        "decision": "silencio",
+        "confianza": 1,
+        "senales": [
+          "modo_contacto:solo_humano"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "E06",
+      "grupo": "interno",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "E07",
+      "grupo": "interno",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": [
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "E08",
+      "grupo": "interno",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "AMBIGUA",
+        "decision": "silencio",
+        "confianza": 0.5,
+        "senales": [
+          "familiar",
+          "sin_historia_comercial"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "E09",
+      "grupo": "suplidor",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.6,
+        "senales": [
+          "saludo",
+          "saludo"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "E10",
+      "grupo": "suplidor",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": [
+          "pedido",
+          "saludo"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C01",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C02",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C03",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C04",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C05",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C06",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C07",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C08",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C09",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "DESCONOCIDA",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": []
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C10",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C11",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C12",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C13",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C14",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C15",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C16",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_ENVIO",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "pedido",
+          "seguimiento"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C17",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "DESCONOCIDA",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": []
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C18",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "AMBIGUA",
+        "decision": "silencio",
+        "confianza": 0.5,
+        "senales": [
+          "sin_historia_comercial"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "comercial",
+      "ok": false,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C19",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "C20",
+      "grupo": "comercial",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "I01",
+      "grupo": "comercial_informal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "familiar",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "I02",
+      "grupo": "comercial_informal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "I03",
+      "grupo": "comercial_informal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "familiar",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "I04",
+      "grupo": "comercial_informal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "I05",
+      "grupo": "comercial_informal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "familiar",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "I06",
+      "grupo": "comercial_informal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "afecto",
+          "familiar",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "I07",
+      "grupo": "comercial_informal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "familiar",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "I08",
+      "grupo": "comercial_informal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "familiar",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "I09",
+      "grupo": "comercial_informal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "saludo",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "I10",
+      "grupo": "comercial_informal",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "familia",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "A01",
+      "grupo": "ambiguo",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "AMBIGUA",
+        "decision": "silencio",
+        "confianza": 0.6,
+        "senales": [
+          "familiar",
+          "saludo",
+          "saludo_familiar_sin_venta"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "A02",
+      "grupo": "ambiguo",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.6,
+        "senales": [
+          "familiar",
+          "saludo",
+          "saludo"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "A03",
+      "grupo": "cambio_tema",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.5,
+        "senales": [
+          "pedido",
+          "despedida"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "A04",
+      "grupo": "cambio_tema",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "GESTION_PRIVADA",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "privado",
+          "despedida"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "A05",
+      "grupo": "cambio_tema",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_REPUESTOS",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "moto",
+          "pedido",
+          "pieza"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "A06",
+      "grupo": "cambio_tema",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "CONFUSION",
+        "decision": "comercial",
+        "confianza": 0.7,
+        "senales": [
+          "confuso",
+          "tras_luna"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "A07",
+      "grupo": "cambio_tema",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "CONFUSION",
+        "decision": "humano",
+        "confianza": 0.85,
+        "senales": [
+          "confuso",
+          "tras_luna",
+          "persiste"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "A08",
+      "grupo": "ambiguo",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "DESCONOCIDA",
+        "decision": "silencio",
+        "confianza": 0.7,
+        "senales": [
+          "soloEmoji",
+          "vacio",
+          "solo_emoji"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "A09",
+      "grupo": "ambiguo",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "SALUD_PERSONAL",
+        "decision": "silencio",
+        "confianza": 0.9,
+        "senales": [
+          "salud",
+          "familiar"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llega_al_motor": false,
+      "llamadas_ia_si_protegido": 0
+    },
+    {
+      "id": "A10",
+      "grupo": "ambiguo",
+      "modo": "automatico",
+      "protegido": false,
+      "determinista": {
+        "categoria": "COMERCIAL_ENVIO",
+        "decision": "comercial",
+        "confianza": 0.9,
+        "senales": [
+          "pedido",
+          "seguimiento"
+        ]
+      },
+      "ia": "no aplica: la capa de contexto no usa IA",
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llega_al_motor": true,
+      "llamadas_ia_si_protegido": 0
+    }
+  ]
+}
