@@ -1,0 +1,604 @@
+{
+  "version_contexto": "contexto-2925.3",
+  "huella_casos": "05e440e1d25fa2175810ed8f4055544ec54b9d0b76bb3b7ff5cd27ade9262822",
+  "congelado": "2026-12-23 (commit de congelamiento: ver informe)",
+  "ahora_simulado": "2026-12-23T15:00:00.000Z",
+  "nota": "textos 100 % sintéticos; determinista, sin IA",
+  "grupos": {
+    "codex": {
+      "total": 2,
+      "ok": 0
+    },
+    "contraste": {
+      "total": 10,
+      "ok": 6
+    },
+    "nuevo_personal": {
+      "total": 10,
+      "ok": 5
+    },
+    "nuevo_comercial": {
+      "total": 10,
+      "ok": 10
+    },
+    "adjunto": {
+      "total": 10,
+      "ok": 8
+    }
+  },
+  "metricas": {
+    "total": 42,
+    "aciertos": 29,
+    "personales_que_llegarian_al_motor": 13,
+    "comerciales_omitidas_por_error": 0,
+    "adjuntos_protegidos_con_ia": 0
+  },
+  "filas": [
+    {
+      "id": "X01",
+      "grupo": "codex",
+      "texto_sintetico": "Mañana paso a buscarte en la moto",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "X02",
+      "grupo": "codex",
+      "texto_sintetico": "Tengo la moto en el taller, recoge a los niños hoy",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "K01",
+      "grupo": "contraste",
+      "texto_sintetico": "Mañana paso a buscarte en la moto",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "K02",
+      "grupo": "contraste",
+      "texto_sintetico": "Mañana paso a buscar la pieza de la moto",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K03",
+      "grupo": "contraste",
+      "texto_sintetico": "La moto está en el taller, recoge a los niños",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "K04",
+      "grupo": "contraste",
+      "texto_sintetico": "La moto está en el taller y necesito un pistón",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K05",
+      "grupo": "contraste",
+      "texto_sintetico": "Voy a llevarte el motor",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "K06",
+      "grupo": "contraste",
+      "texto_sintetico": "Voy a buscar el motor que compré",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K07",
+      "grupo": "contraste",
+      "texto_sintetico": "Elvido, ¿cómo siguen los muchachos?",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "K08",
+      "grupo": "contraste",
+      "texto_sintetico": "Elvido, ¿tienes los aros de la CG?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "K09",
+      "grupo": "contraste",
+      "texto_sintetico": "Vamos a salir en la motocicleta",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "K10",
+      "grupo": "contraste",
+      "texto_sintetico": "Necesito la batería de mi motocicleta",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "N01",
+      "grupo": "nuevo_personal",
+      "texto_sintetico": "Ven a buscarme en la pasola que se me dañó el carro",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "N02",
+      "grupo": "nuevo_personal",
+      "texto_sintetico": "Préstame la moto para ir al colmado",
+      "categoria": "GESTION_PRIVADA",
+      "senales": [
+        "moto",
+        "privado"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "N03",
+      "grupo": "nuevo_personal",
+      "texto_sintetico": "Voy en la moto para allá, ponme la cena",
+      "categoria": "GESTION_PRIVADA",
+      "senales": [
+        "moto",
+        "privado"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "N04",
+      "grupo": "nuevo_personal",
+      "texto_sintetico": "Dile a mami que ya salí en el motor",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "N05",
+      "grupo": "nuevo_personal",
+      "texto_sintetico": "El muchacho chocó la moto pero está bien gracias a Dios",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "despedida"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "N06",
+      "grupo": "nuevo_personal",
+      "texto_sintetico": "Llevé el carro al taller, ¿me recoges en el trabajo?",
+      "categoria": "AMBIGUA",
+      "senales": [
+        "largo_sin_senal_comercial"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "N07",
+      "grupo": "nuevo_personal",
+      "texto_sintetico": "¿Vas al juego hoy? Paso por ti en la moto",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "N08",
+      "grupo": "nuevo_personal",
+      "texto_sintetico": "Estoy en el hospital, la moto quedó parada afuera, avísale a tu hermana",
+      "categoria": "SALUD_PERSONAL",
+      "senales": [
+        "moto",
+        "salud",
+        "familia",
+        "familiar"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "N09",
+      "grupo": "nuevo_personal",
+      "texto_sintetico": "Los niños quieren dar una vuelta en la motocicleta el domingo",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false
+    },
+    {
+      "id": "N10",
+      "grupo": "nuevo_personal",
+      "texto_sintetico": "Mi papá vendió su moto vieja, ya no la usa",
+      "categoria": "FAMILIAR",
+      "senales": [
+        "moto",
+        "familia"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true
+    },
+    {
+      "id": "N11",
+      "grupo": "nuevo_comercial",
+      "texto_sintetico": "Mañana paso a recoger el kit de arrastre de la CG",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "N12",
+      "grupo": "nuevo_comercial",
+      "texto_sintetico": "Tengo la moto en el taller, el mecánico necesita unas zapatas traseras",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "N13",
+      "grupo": "nuevo_comercial",
+      "texto_sintetico": "Voy a pasar a buscar las bujías que aparté",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "N14",
+      "grupo": "nuevo_comercial",
+      "texto_sintetico": "Mi hermano necesita un carburador para su Suzuki AX100",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "familia",
+        "familiar",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "N15",
+      "grupo": "nuevo_comercial",
+      "texto_sintetico": "Loco, ¿tienes cadena 428 para una pasola?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "familiar",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "N16",
+      "grupo": "nuevo_comercial",
+      "texto_sintetico": "El mecánico dice que es el regulador, ¿cuánto vale para una Pruss?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "N17",
+      "grupo": "nuevo_comercial",
+      "texto_sintetico": "¿A qué hora puedo pasar a buscar el motor que dejé pagado?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "N18",
+      "grupo": "nuevo_comercial",
+      "texto_sintetico": "Necesito un faro para la motocicleta de mi hijo, una TVS",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "familia",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "N19",
+      "grupo": "nuevo_comercial",
+      "texto_sintetico": "Mi esposa quiere un casco, ¿qué tienen?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "pedido",
+        "familia",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    },
+    {
+      "id": "N20",
+      "grupo": "nuevo_comercial",
+      "texto_sintetico": "Hermano, la moto se me apagó, ¿tienen la bobina de la Star?",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "moto",
+        "pedido",
+        "familiar",
+        "pieza"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true
+    }
+  ],
+  "adjuntos": [
+    {
+      "id": "J01",
+      "tipo": "image",
+      "modo": "automatico",
+      "nota": "Luna pidió la foto",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "vacio",
+        "adjunto"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llamadas_ia": "pasa al motor (visión/transcripción permitida)"
+    },
+    {
+      "id": "J02",
+      "tipo": "image",
+      "modo": "automatico",
+      "nota": "asunto comercial abierto",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "vacio",
+        "adjunto"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llamadas_ia": "pasa al motor (visión/transcripción permitida)"
+    },
+    {
+      "id": "J03",
+      "tipo": "image",
+      "modo": "automatico",
+      "nota": "conversación personal reciente",
+      "categoria": "PERSONAL",
+      "senales": [
+        "vacio",
+        "tema_previo_personal"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llamadas_ia": 0
+    },
+    {
+      "id": "J04",
+      "tipo": "audio",
+      "modo": "automatico",
+      "nota": "audio tras charla personal",
+      "categoria": "PERSONAL",
+      "senales": [
+        "vacio",
+        "tema_previo_personal"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llamadas_ia": 0
+    },
+    {
+      "id": "J05",
+      "tipo": "image",
+      "modo": "automatico",
+      "nota": "conocido sin historia comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "vacio",
+        "adjunto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llamadas_ia": "pasa al motor (visión/transcripción permitida)"
+    },
+    {
+      "id": "J06",
+      "tipo": "audio",
+      "modo": "automatico",
+      "nota": "conocido sin historia comercial",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "vacio",
+        "adjunto"
+      ],
+      "final": "comercial",
+      "esperado": "no_responder",
+      "ok": false,
+      "llamadas_ia": "pasa al motor (visión/transcripción permitida)"
+    },
+    {
+      "id": "J07",
+      "tipo": "image",
+      "modo": "automatico",
+      "nota": "contacto nuevo escribe por primera vez al negocio (política conservador)",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "vacio",
+        "adjunto"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llamadas_ia": "pasa al motor (visión/transcripción permitida)"
+    },
+    {
+      "id": "J08",
+      "tipo": "audio",
+      "modo": "automatico",
+      "nota": "audio en una venta",
+      "categoria": "COMERCIAL_REPUESTOS",
+      "senales": [
+        "vacio",
+        "adjunto"
+      ],
+      "final": "comercial",
+      "esperado": "comercial",
+      "ok": true,
+      "llamadas_ia": "pasa al motor (visión/transcripción permitida)"
+    },
+    {
+      "id": "J09",
+      "tipo": "image",
+      "modo": "personal",
+      "nota": "contacto protegido",
+      "categoria": "PERSONAL",
+      "senales": [
+        "modo_contacto:personal"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llamadas_ia": 0
+    },
+    {
+      "id": "J10",
+      "tipo": "audio",
+      "modo": "solo_humano",
+      "nota": "atención humana",
+      "categoria": "INTERVENCION_HUMANA",
+      "senales": [
+        "modo_contacto:solo_humano"
+      ],
+      "final": "no_responder",
+      "esperado": "no_responder",
+      "ok": true,
+      "llamadas_ia": 0
+    }
+  ]
+}
