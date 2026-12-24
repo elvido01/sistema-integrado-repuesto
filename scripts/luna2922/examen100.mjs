@@ -162,7 +162,7 @@ export async function correrConversacion(conv, version, nueva, opciones = {}) {
       v = vista('B', r);
     } else {
       r = await orquestarTurno({ mensaje: { id: x.id, texto: x.texto, cuando: x.cuando, tipo: 'text', tenant_id: EMPRESA_A }, historial, conversacion: { id: 'conv-' + conv.id, tenant_id: EMPRESA_A, cliente_id: conv.cliente_id || null, canal: 'whatsapp' },
-        estado: estadoC, ahora: x.cuando, fuentes: { inventario: env.inventario, metadatos: env.metadatos, sistema: env.sistema, tienda: TIENDA_EXAMEN }, proveedor: prov,
+        estado: estadoC, ahora: x.cuando, fuentes: { inventario: env.inventario, metadatos: env.metadatos, sistema: env.sistema, tienda: TIENDA_EXAMEN, ...(opciones.conocimiento ? { conocimiento: opciones.conocimiento } : {}) }, proveedor: prov,
         fallos: conv.fallos?.memoria ? { memoria: true } : undefined, hayMensajeNuevo: x.nuevo ? () => true : undefined });
       estadoC = r.estado;
       v = vista('C', r);

@@ -1,0 +1,86 @@
+{
+ "etapa": "3.2 §14",
+ "leido": "2026-12-24T22:46:22.197Z",
+ "comprobaciones": [
+  {
+   "nombre": "modo personal: sin IA",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "modo solo_humano: sin IA",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "modo interno: sin IA",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "mensaje personal: silencio (no se trata como venta)",
+   "resultado": "PASS",
+   "detalle": "{\"version\":\"contexto-2925b.2\",\"categoria\":\"GESTION_PRIVADA\",\"decision\":\"silencio\",\"confianza\":0.9,\"senales\":[\"privado\",\"afecto\",\"familiar\"],\"fuente\":\"determinis"
+  },
+  {
+   "nombre": "mensaje comercial sí se atiende (control del clasificador)",
+   "resultado": "PASS",
+   "detalle": "{\"version\":\"contexto-2925b.2\",\"categoria\":\"COMERCIAL_REPUESTOS\",\"decision\":\"comercial\",\"confianza\":0.9,\"senales\":[\"moto\""
+  },
+  {
+   "nombre": "cédula, teléfono y correo tapados",
+   "resultado": "PASS",
+   "detalle": "mi cédula [cédula], cel [teléfono], correo [correo]"
+  },
+  {
+   "nombre": "propuesta sin teléfonos, direcciones ni precios",
+   "resultado": "PASS",
+   "detalle": "[{\"tipo\":\"asociacion\",\"clase\":\"ampliar_busqueda\",\"confianza\":0.6,\"datos\":{\"concepto\":\"embrague\",\"exigir\":[\"centro\"],\"modelos\":[\"STRYKER 125\"],\"productos\":[{\"codigo\":\"004022\"}]},\"porque\":\"un vendedor o"
+  },
+  {
+   "nombre": "contacto protegido no alimenta el aprendizaje",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto persona: no se compara ni guarda",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto documento: no se compara ni guarda",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto comprobante: no se compara ni guarda",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto captura_pantalla: no se compara ni guarda",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "foto de pieza parecida: no se guarda sola",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "piloto real (21–24/12): 0 datos personales en textos de Luna",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "piloto al 10 % y conocimiento desactivado (antes)",
+   "resultado": "PASS",
+   "detalle": ""
+  }
+ ],
+ "aprobadas": 15,
+ "total": 15,
+ "laboratorio": "Red cerrada (solo OpenAI chat/models y funciones luna_lab_*); el guardia de aislamiento bloqueó 2 exámenes por textos de criterio que también escribe el cliente (falso positivo, sin fuga): ver informe §17.",
+ "mensajes_a_clientes_en_pruebas": 0,
+ "tenant_cruzado": "el conocimiento de otra empresa no se usa (flujo de 14 pasos, paso 9; aprendizaje54 caso de otra empresa)"
+}

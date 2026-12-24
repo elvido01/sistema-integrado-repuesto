@@ -1,0 +1,187 @@
+{
+ "etapa": "3.1.2-B §3.5",
+ "leido": "2026-12-24T22:39:14.203Z",
+ "nota": "Propuestas para el administrador. NINGUNA fue aprobada ni respondida: queda en sus manos en el Centro de Aprendizaje.",
+ "aprobadas_por_luna": 0,
+ "preguntas": [
+  {
+   "id": "a8afcf5d",
+   "tipo": "producto_no_encontrado",
+   "veces": 1,
+   "creada": "2026-12-23 22:41:40.032204+00",
+   "estado": "pendiente",
+   "pregunta": "No encontré botella delantera para Loncin LX200ZH en el inventario. ¿Existe con otro nombre, otro código, una equivalencia confirmada, o no lo trabajamos?",
+   "propuesta": {
+    "respuesta_sugerida": "no_lo_trabajamos (por ahora)",
+    "tipo_conocimiento": null,
+    "porque": "No hay botella registrada para la LX200ZH. Sí hay botellas de la PRUSS 200 (LX200GY-3), agotadas: 310450567-0001 BOTELLA IZQUIERDA PRUSS 200 LONCIN; lonc01 BOTELLA PRUSS 200 UND LONCIN; 380650256-0001 RETENEDORA DE BOTELLA PRUSS 200. LX200ZH y Pruss son modelos distintos: no se propone equivalencia (suspensión = pieza de seguridad, sin evidencia técnica).",
+    "si_el_dueno_sabe_otra_cosa": "Si existe con otro nombre o código, enseñarlo como «ampliar búsqueda»; nunca como compatibilidad sin referencia del fabricante."
+   },
+   "confianza": "alta (en que NO está en el inventario); nula para cualquier equivalencia",
+   "evidencia_inventario": {
+    "botella lx200": [],
+    "botella pruss": [
+     "310450567-0001 BOTELLA IZQUIERDA PRUSS 200 LONCIN · RD$11500 · existencia 0",
+     "lonc01 BOTELLA PRUSS 200 UND LONCIN · RD$5080.32 · existencia 0",
+     "380650256-0001 RETENEDORA DE BOTELLA PRUSS 200 · RD$155.23 · existencia 0"
+    ],
+    "botella loncin": [
+     "310450567-0001 BOTELLA IZQUIERDA PRUSS 200 LONCIN · RD$11500 · existencia 0",
+     "lonc01 BOTELLA PRUSS 200 UND LONCIN · RD$5080.32 · existencia 0",
+     "4676 RETENEDORA BOTELLA LONCIN LX150-70C/YAM NIPO · RD$100 · existencia 0",
+     "380650256-0001 RETENEDORA DE BOTELLA PRUSS 200 · RD$155.23 · existencia 0",
+     "380650065-0001 RETENEDORA DE BOTELLA-SEVEN · RD$254.41 · existencia 0"
+    ],
+    "botella delantera": [
+     "008733 BOTELLA DELANTERA FRENO DISCO COMPLETA PLATINA 125 ENDU · RD$9699.94 · existencia 0",
+     "JK121026 BOTELLAS CON HORQUILLA DELANTERA PLATINA 125 BAJAJ · RD$8826.46 · existencia 2"
+    ]
+   }
+  },
+  {
+   "id": "603d29b4",
+   "tipo": "producto_no_encontrado",
+   "veces": 1,
+   "creada": "2026-12-23 22:41:40.032204+00",
+   "estado": "pendiente",
+   "pregunta": "No encontré plásticos para CG150 en el inventario. ¿Existe con otro nombre, otro código, una equivalencia confirmada, o no lo trabajamos?",
+   "propuesta": {
+    "respuesta_sugerida": "existe_con_otro_nombre",
+    "tipo_conocimiento": "expresion (coloquial) «plásticos» → «tapa lateral / kit plásticos», ámbito CG",
+    "porque": "El cliente dice «plásticos»; en el inventario esas piezas se llaman TAPA LATERAL o KIT PLASTICOS. Hay de CG200/CG 2024-2025; para CG150 no hay registro exacto.",
+    "si_el_dueno_sabe_otra_cosa": "Confirmar si las tapas/kit de CG200 montan en CG150 antes de crear cualquier compatibilidad (carrocería: confirmar años)."
+   },
+   "confianza": "media (el sinónimo es claro; la moto CG150 no)",
+   "evidencia_inventario": {
+    "tapa lateral cg": [
+     "7460584245274 JGO TAPAS LATERALES CG125 NEGRA MIYASUKA · RD$400 · existencia 0",
+     "000291 SOPORTE TAPA LATERAL CG150/200 GRANDE TAURO · RD$60 · existencia 0",
+     "000141 SOPORTE TAPA LATERAL CG150/200 PEQUENA TAURO · RD$25 · existencia 0",
+     "I-12950 SOPORTE TAPA LATERAL CG200 GATO · RD$50 · existencia 0",
+     "E008403 TANQUE GASOLINA CG200 C/TAPA LATERALES ECOSPEED · RD$3800 · existencia 0",
+     "I-14723 TAPA LATERAL CG200 2024 AZUL OSC. JGO GATO ORIG. · RD$1142.23 · existencia 1",
+     "G-15310 TAPA LATERAL CG200 2024 NEGRO JGO GATO ORIG. · RD$1098.8 · existencia 1",
+     "006974 TAPA LATERAL CG200 ECOSPEED 3D · RD$575 · existencia 0"
+    ],
+    "plastico cg": [
+     "000340 ASIENTO B/PLASTICO BORDE/NEGRO CG200 VINI · RD$1350 · existencia 0",
+     "001533 ASIENTO CG200/250 PLATINUN B/PLASTICO TAURO ORIGINAL · RD$2225 · existencia 0",
+     "000767 BOMBA FRENO CG200 VASO PLASTICO ECOSPEED · RD$700 · existencia 0",
+     "G1059 BOMBA FRENO VASO PLASTICO CG200 GTS · RD$450 · existencia 1",
+     "G-15658 KIT PLASTICOS CG200 KIT CG 2025 NEGRO RACING GATO ORIG · RD$5579.5 · existencia 1",
+     "I-13561 KIT TANQUE PLASTICOS CG KIT CG 2024 AMARILLO RACING GAT · RD$5900 · existencia 0",
+     "012995 ACERO PLASTICO AB TRANSPARENTE HAO · RD$75 · existencia 14",
+     "V000340 ASIENTO B/PLASTICO BORDE/NEGRO VINI · RD$1350 · existencia 0"
+    ],
+    "kit plasticos cg": [
+     "I-13564 KIT TANQUE CG200 2024 NEGRO TANQUE GATO · RD$5400 · existencia 0",
+     "I-13562 KIT TANQUE CG 2024 AZUL RACING GATO ORIG · RD$3820 · existencia 0",
+     "I-13649 KIT TANQUE NEGRO CG 2021 GATO · RD$4700 · existencia 0",
+     "G-15658 KIT PLASTICOS CG200 KIT CG 2025 NEGRO RACING GATO ORIG · RD$5579.5 · existencia 1",
+     "I-13561 KIT TANQUE PLASTICOS CG KIT CG 2024 AMARILLO RACING GAT · RD$5900 · existencia 0",
+     "I-12628 KIT TANQUE CG200 2021 NEGRO RACING GATO ORIGINAL · RD$4888.24 · existencia 0"
+    ],
+    "cover cg": [
+     "I-2759 COVER BOTELLA CG200 AA · RD$700 · existencia 2",
+     "624 COVER BOTELLA CG GTS · RD$235 · existencia 3",
+     "I-10714 PARRILLA CG COVER 88 NIQ. GATO ORIG · RD$1330 · existencia 1"
+    ]
+   }
+  },
+  {
+   "id": "db47bd0d",
+   "tipo": "producto_no_encontrado",
+   "veces": 1,
+   "creada": "2026-12-23 22:41:40.032204+00",
+   "estado": "pendiente",
+   "pregunta": "No encontré forro de tanque para Spray en el inventario. ¿Existe con otro nombre, otro código, una equivalencia confirmada, o no lo trabajamos?",
+   "propuesta": {
+    "respuesta_sugerida": "existe_con_otro_nombre (genérico)",
+    "tipo_conocimiento": "ninguno por ahora",
+    "porque": "Hay FORRO TANQUE genérico, sin moto en la descripción y con existencia 0. No hay evidencia de que sea para Spray.",
+    "si_el_dueno_sabe_otra_cosa": "Si el forro genérico sirve para cualquier tanque, enseñarlo como asociación «forro de tanque» → ese código (búsqueda), no como compatibilidad."
+   },
+   "confianza": "baja",
+   "evidencia_inventario": {
+    "forro tanque": [
+     "507 FORRO TANQUE · RD$500 · existencia 0"
+    ],
+    "forro": [
+     "F01 FORRO DE ASIENTO PGO · RD$500 · existencia 4",
+     "507 FORRO TANQUE · RD$500 · existencia 0",
+     "RM856 FORRO ASIENTO CG125 AVALON · RD$350 · existencia 0",
+     "002591 FORRO ASIENTO CG200/250 PLATINIUN NEGRO TAURO · RD$710 · existencia 0",
+     "RM838 FORRO ASIENTO CG200 AVALON · RD$250 · existencia 0",
+     "002712 FORRO ASIENTO CRX-250 TAURO · RD$1550 · existencia 0",
+     "I-0738 FORRO ASIENTO DEL P-CUB AA · RD$495 · existencia 0",
+     "760 FORRO ASIENTO GRAN AXIS · RD$500 · existencia 0"
+    ],
+    "cubre tanque": []
+   }
+  },
+  {
+   "id": "b8d40bef",
+   "tipo": "producto_no_encontrado",
+   "veces": 2,
+   "creada": "2026-12-23 22:41:40.032204+00",
+   "estado": "pendiente",
+   "pregunta": "No encontré plásticos para Loncin Pruss en el inventario. ¿Existe con otro nombre, otro código, una equivalencia confirmada, o no lo trabajamos?",
+   "propuesta": {
+    "respuesta_sugerida": "existe_con_otro_nombre",
+    "tipo_conocimiento": "expresion (coloquial) «plásticos» → «cover / tapa», ámbito Pruss",
+    "porque": "Para la Pruss los plásticos están como COVER DE TANQUE DERECHO / IZQUIERDO PRUSS (con existencia). Preguntaron 2 veces.",
+    "si_el_dueno_sabe_otra_cosa": "Confirmar qué piezas cuenta el cliente como «plásticos» de la Pruss (cover de tanque, tapas laterales, careta) para enseñar la lista completa."
+   },
+   "confianza": "media-alta",
+   "evidencia_inventario": {
+    "cover tanque pruss": [
+     "340030054-0056 COVER DE TANQUE DERECHO NEGRO 2018-LX200GY-3 PRUSS LONC · RD$1150 · existencia 2",
+     "340020058-0056 COVER DE TANQUE IZQUIERDO NEGRO 2018-LX200GY-3 PRUSS LO · RD$1135 · existencia 2"
+    ],
+    "cover pruss": [
+     "340030054-0056 COVER DE TANQUE DERECHO NEGRO 2018-LX200GY-3 PRUSS LONC · RD$1150 · existencia 2",
+     "340020058-0056 COVER DE TANQUE IZQUIERDO NEGRO 2018-LX200GY-3 PRUSS LO · RD$1135 · existencia 2",
+     "341750011-0001 BASE COVER PROTECTOR DE PUÑO DERECHO-LX200GY-3(2025) LX · RD$425 · existencia 1",
+     "341750010-0001 BASE COVER PROTECTOR DE PUÑO IZQUIERDO-LX200GY-3(2025)  · RD$425 · existencia 1"
+    ],
+    "plastico pruss": [],
+    "tapa lateral pruss": [
+     "340870627-0001 TAPA LATERAL DERECHA-LX200-GY3 PRUSS 200 LONCIN · RD$530 · existencia 0",
+     "340750591-0001 TAPA LATERAL IZQUIERDA LX200 GY3 PRUSS 200 LONCIN · RD$530 · existencia -1"
+    ]
+   }
+  },
+  {
+   "id": "7ff2d8e3",
+   "tipo": "caso_practico",
+   "veces": 1,
+   "creada": "2026-12-23 22:42:24.488215+00",
+   "estado": "pendiente",
+   "pregunta": "Encontré una consulta de centro de cloche para Stryker. Encontré estos productos: 004022 CENTRO CLUTCH TVS 100/125 COMPLETO y 005972 CENTRO CLOCHE STRYKER125 TVS. ¿Cuál debería ofrecer primero, o debo preguntar al cliente si necesita la pieza sola o el conjunto completo?",
+   "propuesta": {
+    "respuesta_sugerida": "preguntar al cliente si quiere la pieza sola o el conjunto, con los dos precios",
+    "tipo_conocimiento": "asociacion (buscar_tambien) centro de cloche Stryker 125 → 005972 y 004022",
+    "porque": "005972 es el centro solo (más barato) y 004022 el conjunto completo; ambos tienen STRYKER 125 entre sus modelos. Ya es el comportamiento de 3.1.2-B (S4/P2: las opciones salen con su precio antes de la pregunta).",
+    "si_el_dueno_sabe_otra_cosa": "Si casi siempre piden la pieza sola, enseñar «ofrecer primero 005972» (recomendación, no compatibilidad)."
+   },
+   "confianza": "alta (los dos códigos existen con STRYKER 125 en sus modelos)",
+   "evidencia_inventario": {
+    "centro stryker": [
+     "008579 BURRO CENTRO STRYKER 125 ENDURIX · RD$780 · existencia 0",
+     "005120 BURRO CENTRO STRYKER125/RAIDER TVS · RD$1022.15 · existencia 1",
+     "005972 CENTRO CLOCHE STRYKER125 TVS · RD$569.97 · existencia 2",
+     "008600 JUNTA TAPA CENTRO MAQUINA STRYKER 125 ENDURIX · RD$130 · existencia 0",
+     "004151 JUNTA TAPA CENTRO STRYKER125/HLX125 TVS · RD$230 · existencia 39",
+     "004022 CENTRO CLUTCH TVS 100/125 COMPLETO · RD$2430.85 · existencia 1",
+     "TVS003795 SPRING BURRO CENTRO TVS100 APACHE-160/180 HLX125 · RD$50 · existencia 2"
+    ],
+    "centro clutch tvs": [
+     "004022 CENTRO CLUTCH TVS 100/125 COMPLETO · RD$2430.85 · existencia 1"
+    ],
+    "centro cloche stryker": [
+     "005972 CENTRO CLOCHE STRYKER125 TVS · RD$569.97 · existencia 2"
+    ]
+   }
+  }
+ ]
+}

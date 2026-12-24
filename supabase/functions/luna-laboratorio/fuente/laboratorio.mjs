@@ -25,10 +25,13 @@ import { indiceConocimiento, huellaConocimiento } from '../../_shared/luna31/con
 import { contratoOpenAI, LUNA } from '../../_shared/crmModelos.mjs';
 import { UNIDADES_311, correrUnidad, contextoCache, prohibidosDe } from '../../../../scripts/luna311/casos-gpt.mjs';
 import { UNIDADES_312, correrUnidad312, contextoCache312, prohibidosDe312 } from '../../../../scripts/luna312/casos-gpt312.mjs';
+import { UNIDADES_32, correrUnidad32, contextoCache32, prohibidosDe32, pruebaPara } from '../../../../scripts/luna32/casos-gpt32.mjs';
+import { correrVisual32 } from '../../../../scripts/luna32/casos-visual32.mjs';
+import { EMPRESA_A } from '../../_shared/luna29/catalogoFicticio.mjs';
 
 export const VERSION = 'luna-3.1.1';
 export const LOTE = { segundos: 85, vence_segundos: 170, unidades: 4, simultaneas: 2, espera_ms: 45000, reintentos: 2, salida: 900, caracteres: 60000 };
-export const UNIDADES = { verificacion: ['acceso'], piloto: PILOTO, examen100: TODAS.map((x) => x.c.id), envio830: ESCENARIOS.map((e) => e.id), morla: CASOS.map((c) => c.id), memoria: PASOS.map((p) => p.k), examen20: CONV.examen20.map((x) => x.c.id), variantes: CONV.variantes.map((x) => x.c.id), ...UNIDADES_311, ...UNIDADES_312 };
+export const UNIDADES = { verificacion: ['acceso'], piloto: PILOTO, examen100: TODAS.map((x) => x.c.id), envio830: ESCENARIOS.map((e) => e.id), morla: CASOS.map((c) => c.id), memoria: PASOS.map((p) => p.k), examen20: CONV.examen20.map((x) => x.c.id), variantes: CONV.variantes.map((x) => x.c.id), ...UNIDADES_311, ...UNIDADES_312, ...UNIDADES_32 };
 const CHAT = 'https://api.openai.com/v1/chat/completions', MODELO_URL = `https://api.openai.com/v1/models/${LUNA}`;
 const EMPRESA = { nombre: 'Repuestos (empresa de prueba)' };
 const hash = (x) => createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
@@ -233,6 +236,45 @@ const CORRER = {
     if (prov) sinFatal(prov);
     return { veredicto: 'HECHO', resultado: { ...resultado, ...(prov ? { uso: uso(prov), modelos_respuesta: [...prov.modelos_respuesta] } : {}), consultado: new Date().toISOString() } };
   },
+  // 3.2: Examen D (inéditas A/B) y casos32 (variantes Stryker + Pruss). Inventario real en solo lectura.
+  async aprendizaje32({ clave, rpc, trabajo, nuevoTransporte }) {
+    let falla = null;
+    const fuente = inventarioNube((...a) => rpc(...a).catch((e) => { falla ||= e; throw e; }), trabajo.tenant);
+    if ((await fuente.inv('solo_lectura')) !== 'on') throw fatal('el inventario no está en solo lectura');
+    const m = await fuente.inv('metadatos');
+    let prov = null;
+    const { resultado } = await correrUnidad32({ tipo: trabajo.tipo, clave, fuente, metadatos: { marcas: m.marcas, modelos: m.modelos }, tienda: m.tienda,
+      proveedorDe: (plan) => (prov = nuevoProveedor(nuevoTransporte({ contexto: contextoCache32(plan), prohibidos: prohibidosDe32(plan) }), { nombre: m.tienda?.nombre || 'Repuestos Morla' })) });
+    if (falla) throw falla.infra ? pausa('el inventario no respondió') : fatal('inventario: ' + limpio(falla));
+    if (prov) sinFatal(prov);
+    return { veredicto: 'HECHO', resultado: { ...resultado, ...(prov ? { uso: uso(prov), modelos_respuesta: [...prov.modelos_respuesta] } : {}), consultado: new Date().toISOString() } };
+  },
+  // 3.2 Examen C, columna «con conocimiento simulado»: las MISMAS 100 conversaciones de examen100 (catálogo ficticio),
+  // con el conocimiento de prueba trasladado a la empresa del examen, en memoria. La caché lleva la huella: nunca reutiliza B.
+  async conocimiento100({ clave, rpc, trabajo, red, nuevoTransporte }) {
+    const x = conversacionDe(clave);
+    const ix = indiceConocimiento(pruebaPara(EMPRESA_A), { tenant: EMPRESA_A, ahora: Date.parse('2026-12-24T15:00:00-04:00') });
+    const p = conBorradorDelCaso(x.c, nuevoProveedor(nuevoTransporte({ contexto: { examen: 'conocimiento100', conocimiento: huellaConocimiento(ix) } })));
+    const r = await correrConversacion(x.c, 'D', x.nueva, { proveedor: () => p, extraTurno: (s) => extraTurnoD2(p)(s), conocimiento: ix,
+      alTurno: async ({ turno }) => {
+        if (!(await rpc('luna_lab_avance', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_clave: clave, p_turno: turno.n }))) { p.errorFatal ||= 'pausa: examen pausado o cancelado'; return; }
+        if (turno.aviso) turno.aviso_registrado = await rpc('luna_lab_aviso', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_conversacion: 'conv-' + clave, p_aviso: turno.aviso });
+      } });
+    sinFatal(p);
+    const v2 = segundoVeredicto(r);
+    const resultado = { ...recortar(r), veredicto_v2: v2.veredicto, criticas_v2: v2.criticas, modelos_respuesta: [...p.modelos_respuesta], llamadas: p.llamadas, reutilizadas: p.reutilizadas,
+      costo_oficial_usd: +p.costo_oficial.toFixed(7), conocimiento: { huella: huellaConocimiento(ix), filas: ix.total } };
+    return { veredicto: r.veredicto, critica: v2.criticas > 0, resultado, corte: motivoDeCorteD({ v2, resultado: r, guardia: red }) };
+  },
+  // 3.2 Examen F: fotos REALES del catálogo (públicas), visión de GPT-6 Luna por el mismo transporte (reserva, caché, red cerrada).
+  async visual32({ clave, nuevoTransporte }) {
+    const tr = nuevoTransporte({ contexto: { examen: 'visual32' } });
+    let llamadas = 0, costo = 0, reutilizadas = 0;
+    const solicitar = async (cuerpo) => { const x = await tr(contratoOpenAI(cuerpo)); llamadas++; costo += x.costo?.oficial || 0; if (x.reutilizada) reutilizadas++;
+      if (!String(x.modelo).startsWith(LUNA)) throw fatal('otro modelo'); return { ok: true, status: 200, json: async () => x.json }; };
+    const resultado = await correrVisual32({ clave, modelo: LUNA, solicitar });
+    return { veredicto: 'HECHO', resultado: { ...resultado, uso: { llamadas, reutilizadas, costo_oficial_usd: +costo.toFixed(7) }, consultado: new Date().toISOString() } };
+  },
   async memoria({ clave, transporte, rpc, trabajo, instancia }) {
     const paso = PASOS.find((y) => y.k === clave);
     const previo = await rpc('luna_lab_memoria', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_empresa: paso.tenant, p_conversacion: paso.conv });
@@ -242,7 +284,7 @@ const CORRER = {
     return { veredicto: 'HECHO', resultado: { ...salida, texto: salida.texto ? String(salida.texto).slice(0, 800) : null, instancia, proceso: AISLADO, uso: uso(p) }, memoria: { conversacion: paso.conv, empresa: paso.tenant, estado, instancia } };
   },
 };
-const EJECUTOR = { verificacion: 'verificacion', piloto: 'conversacion', examen100: 'conversacion', envio830: 'envio830', morla: 'morla', memoria: 'memoria', examen20: 'conversacion', variantes: 'conversacion', aprendizaje54: 'aprendizaje311', generalizacion20: 'aprendizaje311', stryker311: 'aprendizaje311', integral311: 'aprendizaje311', stryker312: 'aprendizaje312', compat312: 'aprendizaje312', generalizacion312: 'aprendizaje312' };
+const EJECUTOR = { verificacion: 'verificacion', piloto: 'conversacion', examen100: 'conversacion', envio830: 'envio830', morla: 'morla', memoria: 'memoria', examen20: 'conversacion', variantes: 'conversacion', aprendizaje54: 'aprendizaje311', generalizacion20: 'aprendizaje311', stryker311: 'aprendizaje311', integral311: 'aprendizaje311', stryker312: 'aprendizaje312', compat312: 'aprendizaje312', generalizacion312: 'aprendizaje312', ineditas32: 'aprendizaje32', casos32: 'aprendizaje32', conocimiento100: 'conocimiento100', visual32: 'visual32' };
 
 /** Resumen al terminar. «aprobado» decide si la cadena sigue. */
 async function resumir(trabajo, R, huella) {
@@ -257,7 +299,7 @@ async function resumir(trabajo, R, huella) {
   if (trabajo.tipo === 'verificacion') return { aprobado: R.acceso?.comprobaciones?.every((c) => c.resultado === 'PASS') === true, motivo: (R.acceso?.comprobaciones || []).filter((c) => c.resultado !== 'PASS').map((c) => c.nombre).join('; ') };
   // Los demás terminan siempre con su resultado real; «superado» lo dice sin frenar las pruebas que siguen.
   const C = Object.entries(R).flatMap(([k, r]) => (r.comprobaciones || []).map((c) => ({ ...c, nombre: `${k}: ${c.nombre}` })));
-  return { aprobado: true, superado: ['examen100', 'examen20', 'variantes', 'aprendizaje54', 'generalizacion20', 'stryker311', 'integral311', 'stryker312', 'compat312', 'generalizacion312'].includes(trabajo.tipo) ? null : C.every((c) => c.resultado === 'PASS'), fallas: C.filter((c) => c.resultado !== 'PASS') };
+  return { aprobado: true, superado: ['examen100', 'examen20', 'variantes', 'aprendizaje54', 'generalizacion20', 'stryker311', 'integral311', 'stryker312', 'compat312', 'generalizacion312', 'ineditas32', 'casos32', 'conocimiento100', 'visual32'].includes(trabajo.tipo) ? null : C.every((c) => c.resultado === 'PASS'), fallas: C.filter((c) => c.resultado !== 'PASS') };
 }
 
 const json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });

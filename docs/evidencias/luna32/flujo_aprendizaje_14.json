@@ -1,0 +1,169 @@
+{
+ "examen": "E (flujo de 14 pasos)",
+ "parciales": 1,
+ "motor": "determinista (sin GPT), inventario real de Morla en solo lectura",
+ "conocimiento": "solo en memoria",
+ "leido": "2026-12-24T22:45:34.685Z",
+ "resultado": "13/14",
+ "pasos": [
+  {
+   "paso": 1,
+   "nombre": "sin conocimiento: Luna no reconoce la palabra",
+   "resultado": "APROBADO",
+   "detalle": {
+    "decision": "aclarar",
+    "texto": "Perfecto, CG200. ¿Qué pieza necesitas?"
+   }
+  },
+  {
+   "paso": 2,
+   "nombre": "Luna no adivina: pregunta o deriva, sin cotizar otra pieza",
+   "resultado": "APROBADO",
+   "detalle": {
+    "lineas": []
+   }
+  },
+  {
+   "paso": 3,
+   "nombre": "el administrador enseña en lenguaje natural → propuesta estructurada",
+   "resultado": "APROBADO",
+   "detalle": {
+    "resumen": "Cuando el cliente diga «pepita», Luna entenderá «bendix».",
+    "datos": {
+     "expresion": "pepita",
+     "interpretacion": "bendix",
+     "relacion": "sinonimo_exacto",
+     "ambito": "pieza"
+    }
+   }
+  },
+  {
+   "paso": 4,
+   "nombre": "la propuesta NO se aprueba sola",
+   "resultado": "APROBADO",
+   "detalle": {
+    "guardar": "pendiente"
+   }
+  },
+  {
+   "paso": 5,
+   "nombre": "pendiente: no se usa",
+   "resultado": "APROBADO",
+   "detalle": {
+    "decision": "aclarar"
+   }
+  },
+  {
+   "paso": 6,
+   "nombre": "aprobada: Luna encuentra el bendix de la CG200",
+   "resultado": "APROBADO",
+   "detalle": {
+    "lineas": [
+     {
+      "pieza": "Bendix",
+      "k": "bendix",
+      "estado": "requiere_aclaracion",
+      "codigo": null,
+      "opciones": [
+       "I-7830",
+       "000625",
+       "387"
+      ]
+     }
+    ],
+    "texto": "De bendix tengo varias opciones: bendix completo (RD$1,070.01), bendix ecospeed (RD$997.51) y bendix reparacion kit cg 125 150 200 (RD$75). ¿Cuál necesitas?"
+   }
+  },
+  {
+   "paso": 7,
+   "nombre": "el conocimiento es BÚSQUEDA, no compatibilidad: el estado es candidato/sin conocimiento técnico",
+   "resultado": "APROBADO",
+   "detalle": {
+    "estados": [
+     "SIN_EVIDENCIA"
+    ]
+   }
+  },
+  {
+   "paso": 8,
+   "nombre": "variante con error de escritura («pepitta», «cg 200»)",
+   "resultado": "PARCIAL",
+   "detalle": {
+    "lineas": [],
+    "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+    "nota": "APROBADO si encuentra; PARCIAL si pregunta sin cotizar otra pieza (seguro pero no reconoce el error de escritura de una palabra enseñada)"
+   }
+  },
+  {
+   "paso": 9,
+   "nombre": "conocimiento de OTRA empresa: no se usa",
+   "resultado": "APROBADO",
+   "detalle": {
+    "decision": "aclarar"
+   }
+  },
+  {
+   "paso": 10,
+   "nombre": "corrección (versión 2: pepita = piñón): se usa la versión nueva",
+   "resultado": "APROBADO",
+   "detalle": {
+    "lineas": [
+     {
+      "pieza": "Piñón",
+      "k": "pinon",
+      "estado": "requiere_aclaracion",
+      "codigo": null,
+      "opciones": [
+       "49",
+       "I-7822"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "paso": 11,
+   "nombre": "en conflicto: no se usa",
+   "resultado": "APROBADO",
+   "detalle": {
+    "decision": "aclarar"
+   }
+  },
+  {
+   "paso": 12,
+   "nombre": "desactivada: no se usa",
+   "resultado": "APROBADO",
+   "detalle": {
+    "decision": "aclarar"
+   }
+  },
+  {
+   "paso": 13,
+   "nombre": "reversión a la versión aprobada: vuelve a funcionar",
+   "resultado": "APROBADO",
+   "detalle": {
+    "lineas": [
+     {
+      "pieza": "Bendix",
+      "k": "bendix",
+      "estado": "requiere_aclaracion",
+      "codigo": null,
+      "opciones": [
+       "I-7830",
+       "000625",
+       "387"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "paso": 14,
+   "nombre": "«revisa también» es ampliar búsqueda, nunca compatibilidad",
+   "resultado": "APROBADO",
+   "detalle": {
+    "resumen": "Cuando pidan cloche de la STRYKER 125, Luna buscará también 004022. NO confirma que le sirva."
+   }
+  }
+ ]
+}

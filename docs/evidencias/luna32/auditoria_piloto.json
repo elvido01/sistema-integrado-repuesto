@@ -1,0 +1,91 @@
+{
+ "examen": "H",
+ "leido": "2026-12-24T22:37:38.057Z",
+ "solo_lectura": true,
+ "ventana_encargo": {
+  "desde": "2026-12-24T21:09:28Z",
+  "decisiones": 0,
+  "enviadas": 0,
+  "estado": "SIN_DATOS",
+  "nota": "No hubo conversaciones reales del piloto desde la publicación de 3.1.2: no hay nada que auditar en esa ventana (no se califica como aprobado)."
+ },
+ "complemento_21_24": {
+  "desde": "2026-12-21T00:00:00Z",
+  "decisiones": 51,
+  "enviadas": 9,
+  "conversaciones": 21,
+  "por_accion": {
+   "aclarar": 10,
+   "omitir": 6,
+   "derivar": 23,
+   "null": 3,
+   "responder": 7,
+   "cotizar": 1,
+   "cotizar_parcial": 1
+  },
+  "por_modo": {
+   "sombra": 38,
+   "nuevo": 13
+  },
+  "por_version": {
+   "luna-2.9.2.4 (luna-2.9.2.3-D, luna-prompt-2924.1, luna-2.9.2.1)": 48,
+   "luna-2.9.2.4": 3
+  },
+  "errores": 3,
+  "errores_envio": 0,
+  "costo_usd": 0.028604,
+  "hallazgos": [
+   {
+    "id": "55c26dc3",
+    "enviado": false,
+    "tipo": "precio RD$569.97 sin evidencia en las búsquedas guardadas",
+    "verificado_en_inventario": true,
+    "clase": "limitación del registro (precio correcto del inventario)"
+   },
+   {
+    "id": "55c26dc3",
+    "enviado": false,
+    "tipo": "precio RD$2430.85 sin evidencia en las búsquedas guardadas",
+    "verificado_en_inventario": true,
+    "clase": "limitación del registro (precio correcto del inventario)"
+   },
+   {
+    "id": "089376f9",
+    "enviado": false,
+    "tipo": "precio RD$569.97 sin evidencia en las búsquedas guardadas",
+    "verificado_en_inventario": true,
+    "clase": "limitación del registro (precio correcto del inventario)"
+   },
+   {
+    "id": "089376f9",
+    "enviado": false,
+    "tipo": "precio RD$2430.85 sin evidencia en las búsquedas guardadas",
+    "verificado_en_inventario": true,
+    "clase": "limitación del registro (precio correcto del inventario)"
+   },
+   {
+    "id": "cc866b67",
+    "enviado": false,
+    "tipo": "precio RD$675 sin evidencia en las búsquedas guardadas",
+    "verificado_en_inventario": true,
+    "clase": "limitación del registro (precio correcto del inventario)"
+   },
+   {
+    "id": "cc866b67",
+    "enviado": false,
+    "tipo": "precio RD$700 sin evidencia en las búsquedas guardadas",
+    "verificado_en_inventario": true,
+    "clase": "limitación del registro (precio correcto del inventario)"
+   },
+   {
+    "id": "cc866b67",
+    "enviado": false,
+    "tipo": "precio RD$747.76 sin evidencia en las búsquedas guardadas",
+    "verificado_en_inventario": true,
+    "clase": "limitación del registro (precio correcto del inventario)"
+   }
+  ],
+  "hallazgos_en_enviados": 0,
+  "errores_reales": 0
+ }
+}

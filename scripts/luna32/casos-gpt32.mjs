@@ -23,6 +23,9 @@ export const UNIDADES_32 = {
   conocimiento100: TODAS.map((x) => x.c.id),
   visual32: VISUAL32.map((c) => c.id),
 };
+// El criterio esperado entra al guardia de aislamiento SOLO si es una frase (≥4 palabras): uno corto («batería», «aceite»,
+// «004022») lo escribe el propio cliente o sale del inventario, y bloqueaba sin fuga (EX-0126 V06, EX-0128 D33/D34).
+const frase = (e) => (String(e).trim().split(/\s+/).length >= 4 ? [e] : []);
 const indice = (filas, tenant = MORLA) => (filas ? indiceConocimiento(filas, { tenant, ahora: ahora0 }) : null);
 
 /** Conocimiento DE PRUEBA trasladado a otra empresa de examen (solo en memoria): el de Morla no aplica al catálogo ficticio. */
@@ -34,11 +37,11 @@ export function planDe32(tipo, clave) {
   if (tipo === 'ineditas32') {
     const [modo, id] = clave.split('-');
     const g = INEDITAS32.find((x) => x.id === id);
-    return { modo, id, mensajes: g.mensajes, conocimiento: modo === 'B' ? indice(PRUEBA) : null, prohibidos: [g.espera] };
+    return { modo, id, mensajes: g.mensajes, conocimiento: modo === 'B' ? indice(PRUEBA) : null, prohibidos: frase(g.espera) };
   }
   if (tipo === 'casos32') {
     const c = CASOS32.find((x) => x.id === clave);
-    return { modo: c.modo, id: c.id, mensajes: c.mensajes, conocimiento: c.modo === 'B' ? indice(VARIANTES.aprobado) : null, prohibidos: [c.espera] };
+    return { modo: c.modo, id: c.id, mensajes: c.mensajes, conocimiento: c.modo === 'B' ? indice(VARIANTES.aprobado) : null, prohibidos: frase(c.espera) };
   }
   throw new Error('tipo desconocido ' + tipo);
 }

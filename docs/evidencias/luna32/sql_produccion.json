@@ -1,0 +1,58 @@
+{
+ "migracion": "sql/luna_32_propuestas.sql",
+ "reversion": "sql/luna_32_propuestas_revertir.sql",
+ "aplicada": false,
+ "probada": "2026-12-24T22:42:50.024Z",
+ "modo": "BEGIN … ROLLBACK (nada persiste)",
+ "http": 201,
+ "casos": [
+  {
+   "caso": "nueva",
+   "resultado": "{\"id\": \"a4fdafa7-461f-49a4-bd68-1fc219b3d2a6\", \"estado\": \"pendiente\", \"huella\": \"v32:56968f32d06af18b89ebd5fd45cbe06f\"}"
+  },
+  {
+   "caso": "duplicado",
+   "resultado": "{\"id\": \"a4fdafa7-461f-49a4-bd68-1fc219b3d2a6\", \"estado\": \"pendiente\", \"huella\": \"v32:56968f32d06af18b89ebd5fd45cbe06f\"}"
+  },
+  {
+   "caso": "veces",
+   "resultado": "2 pendiente vendedor vendedor"
+  },
+  {
+   "caso": "conflicto",
+   "resultado": "{\"id\": \"c8826bb6-7105-4151-9b18-18f2c4d7c9f9\", \"estado\": \"en_conflicto\", \"huella\": \"v32:0654b182e8914a0c15f46c157b7d1412\"}"
+  },
+  {
+   "caso": "telefono",
+   "resultado": "RECHAZADA: la propuesta trae datos personales"
+  },
+  {
+   "caso": "precio",
+   "resultado": "RECHAZADA: la propuesta trae un precio o descuento: no se memoriza"
+  },
+  {
+   "caso": "tipo",
+   "resultado": "RECHAZADA: tipo de propuesta inválido"
+  },
+  {
+   "caso": "sin_aprobacion_humana",
+   "resultado": "RECHAZADA: toda propuesta requiere aprobación humana"
+  },
+  {
+   "caso": "conocimientos_creados",
+   "resultado": "0"
+  },
+  {
+   "caso": "anon_puede",
+   "resultado": "false"
+  },
+  {
+   "caso": "authenticated_puede",
+   "resultado": "false"
+  },
+  {
+   "caso": "tras_revertir_existe",
+   "resultado": "false"
+  }
+ ]
+}

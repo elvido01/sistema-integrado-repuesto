@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CONCEPTOS, conceptoDeDescripcion } from '../../../supabase/functions/_shared/luna29/diccionario.mjs';
 import { plano } from '../../../supabase/functions/_shared/luna29/texto.mjs';
+import { interpretarEnsenanza } from '../../../supabase/functions/_shared/luna32/ensenanza.mjs';
 
 // (23/12/2026) Luna 3.1 — CENTRO DE APRENDIZAJE DE LUNA (dueño/administrador; la base lo exige en cada llamada).
 // Luna detecta lo que no sabe y pregunta; una PERSONA enseña y aprueba. Nada se aprende solo, nada cambia las
 // instrucciones de Luna, no se guardan precios ni existencias (se leen del inventario en cada consulta).
 const SECCIONES = [
-  ['resumen', 'Resumen'], ['pregunta', 'Luna me pregunta'], ['motos', 'Reconocimiento de motocicletas'], ['piezas', 'Reconocimiento de piezas'],
+  ['resumen', 'Resumen'], ['ensenar', 'Enseñar a Luna'], ['pregunta', 'Luna me pregunta'], ['motos', 'Reconocimiento de motocicletas'], ['piezas', 'Reconocimiento de piezas'],
   ['no_encontrados', 'Productos no encontrados'], ['compat', 'Compatibilidades'], ['diccionario', 'Diccionario de repuestos'],
   ['vendedores', 'Aprender de vendedores'], ['correcciones', 'Correcciones comerciales'], ['banco', 'Banco de conocimiento'],
   ['oportunidades', 'Oportunidades de venta'], ['historial', 'Historial y rendimiento'],
@@ -450,6 +451,41 @@ function NuevoSinonimo({ onCambio }) {
   </div>;
 }
 
+// 3.2 §12-D: ENSEÑAR A LUNA en lenguaje natural. Luna (en el navegador, sin IA) lo convierte en una propuesta
+// estructurada; la persona la revisa y decide. «Revisa también» = buscar también (NO es compatibilidad).
+// Las compatibilidades se guardan desde «Compatibilidades» (exigen producto, alcance y, en piezas de seguridad, evidencia).
+const CLASE_ENSENANZA = { ampliar_busqueda: 'Ampliar la búsqueda', compatibilidad: 'Compatibilidad', incompatibilidad: 'Incompatibilidad', equivalencia: 'Equivalencia (palabra)', recomendacion: 'Recomendación comercial', no_entendida: 'No entendida' };
+function EnsenarALuna({ onCambio }) {
+  const [t, setT] = useState('');
+  const [p, setP] = useState(null);
+  const [m, setM] = useState('');
+  const [d] = useCarga(() => rpc('luna31_motos', { p_buscar: null }), []);
+  const modelos = useMemo(() => (d?.registro || []).map((r) => r.nombre).filter(Boolean), [d]);
+  function interpretar() { setM(''); setP(interpretarEnsenanza(t, { modelos })); }
+  async function guardar(aprobar) {
+    if (!p?.tipo || p.tipo === 'compatibilidad') return;
+    const { regla, ...datos } = p.datos || {};
+    try { const r = await rpc('luna31_conocimiento_guardar', { p_id: null, p_tipo: p.tipo, p_datos: datos, p_aprobar: aprobar });
+      setM(r.duplicado ? 'Ya existe.' : r.conflicto ? 'Contradice otro conocimiento: quedó EN CONFLICTO.' : aprobar ? 'Aprobado.' : 'Guardado como pendiente.'); onCambio?.(); } catch (e) { setM(e.message); }
+  }
+  return <div className="space-y-2 rounded border p-2">
+    <p className="text-xs text-slate-600">Escribe lo que quieres que Luna sepa, como se lo dirías a un vendedor nuevo. Luna lo convierte en una propuesta y tú decides.</p>
+    <textarea className="w-full rounded border p-2 text-sm" rows={3} value={t} onChange={(e) => setT(e.target.value)} placeholder="Cuando un cliente pide el centro de cloche de una TVS Stryker 125, revisa también el centro de clutch completo con código 004022" />
+    <Button size="sm" onClick={interpretar} disabled={!t.trim()}>Interpretar</Button>
+    {p && <div className="space-y-1 rounded bg-slate-50 p-2 text-xs">
+      <div><b>Tipo:</b> {CLASE_ENSENANZA[p.clase]}{p.moto && <> · <b>Moto:</b> {p.moto}</>}{p.codigos.length > 0 && <> · <b>Códigos:</b> {p.codigos.join(', ')}</>}</div>
+      <div><b>Lo que entendí:</b> {p.resumen}</div>
+      {p.confirmar.length > 0 && <ul className="list-disc pl-4 text-amber-700">{p.confirmar.map((x) => <li key={x}>{x}</li>)}</ul>}
+      {p.avisos.length > 0 && <ul className="list-disc pl-4 text-red-700">{p.avisos.map((x) => <li key={x}>{x}</li>)}</ul>}
+      {p.clase === 'recomendacion' && <p className="text-slate-500">Se guarda como «buscar también»: el orden de preferencia todavía no lo aplica el motor.</p>}
+      {p.tipo === 'compatibilidad'
+        ? <p className="text-indigo-700">Las compatibilidades se registran en «Compatibilidades»: elige el producto, la moto, los años y la evidencia.</p>
+        : p.tipo && <div className="flex gap-1"><Button size="sm" variant="outline" onClick={() => guardar(false)}>Guardar pendiente</Button><Button size="sm" disabled={p.confirmar.length > 0} onClick={() => guardar(true)}>Aprobar</Button></div>}
+    </div>}
+    {m && <p className="text-xs">{m}</p>}
+  </div>;
+}
+
 function NuevaMoto({ registro, onCambio }) {
   const [f, setF] = useState({ marca: '', modelo: '', familia: '', variante: '', cc: '', anio_desde: '', anio_hasta: '', codigo_fabricante: '', nombre_comercial: '', alias: '', errores: '', relacionados: '' });
   const [m, setM] = useState('');
@@ -593,6 +629,7 @@ export function CentroAprendizajeLuna() {
       </ul>
       <h3 className="text-xs font-semibold">Conflictos</h3><Conflictos onCambio={R} />
     </div>}
+    {seccion === 'ensenar' && <EnsenarALuna onCambio={R} />}
     {seccion === 'pregunta' && <ListaPreguntas onCambio={R} />}
     {seccion === 'motos' && <Motos onCambio={R} />}
     {seccion === 'piezas' && <Fotos clases={['repuesto']} onCambio={R} />}

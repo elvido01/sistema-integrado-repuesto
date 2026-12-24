@@ -1,0 +1,1811 @@
+{
+ "examen": "G",
+ "nota": "Motor determinista (sin GPT) contra la función de búsqueda de Ventas, ambos en solo lectura, mismo minuto.",
+ "leido": "2026-12-24T22:36:18.915Z",
+ "consultas": 22,
+ "codigos_cotejados": 40,
+ "precios_o_agotados_distintos": 0,
+ "errores": [],
+ "omisiones": [],
+ "filas": [
+  {
+   "cliente": "el guardalodo blanco de la loncin pruss 200",
+   "busqueda_vendedor": "guardalodo pruss",
+   "hora_luna": "2026-12-24T22:35:36.551Z",
+   "hora_luna_fin": "2026-12-24T22:35:38.846Z",
+   "hora_vendedor": "2026-12-24T22:35:39.202Z",
+   "decision_luna": "cotizar",
+   "moto_luna": "Loncin Pruss 200",
+   "texto_luna": "Para tu Loncin Pruss 200 encontré:\n• Guardalodo delantero blanco: RD$1,485\n\n¿Te interesa?",
+   "lineas_luna": [
+    {
+     "pieza": "Guardalodo blanco",
+     "k": "guardalodo",
+     "estado": "disponible",
+     "codigo": "340310548-0081",
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "X-0847",
+     "descripcion": "GUARDALODO DELANTERO LX200-GY3 PRUSS NEGRO RHYNO",
+     "precio": 725,
+     "existencia": 0
+    },
+    {
+     "codigo": "340310548-0053",
+     "descripcion": "GUARDALODO DELANTERO PRUSS 200 NEGRO 2018-LX200GY-3 LONCIN",
+     "precio": 1485,
+     "existencia": 0
+    },
+    {
+     "codigo": "JY-4003",
+     "descripcion": "GUARDALODO TRASERO COLA LX200-GY3 PRUSS RHYNO",
+     "precio": 620,
+     "existencia": 0
+    },
+    {
+     "codigo": "340310548-0081",
+     "descripcion": "GUARDALODO DELANTERO BLANCO 2018-LX200GY-3",
+     "precio": 1485,
+     "existencia": 1
+    },
+    {
+     "codigo": "340310458-0042",
+     "descripcion": "GUARDALODO DELANTERO NEGRO-RUNNER 2024 LONCIN",
+     "precio": 1150,
+     "existencia": 0
+    },
+    {
+     "codigo": "003405",
+     "descripcion": "GUARDALODO DEL. AZUL C-50 OSC. VASTRO",
+     "precio": 796.52,
+     "existencia": 2
+    }
+   ],
+   "vendedor_resultados": 6,
+   "vendedor_con_existencia": 2,
+   "cotejo": [
+    {
+     "pieza": "Guardalodo blanco",
+     "estado": "disponible",
+     "codigo": "340310548-0081",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 1485,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "la careta porta farol de la pruss 200",
+   "busqueda_vendedor": "careta pruss",
+   "hora_luna": "2026-12-24T22:35:39.204Z",
+   "hora_luna_fin": "2026-12-24T22:35:40.494Z",
+   "hora_vendedor": "2026-12-24T22:35:40.884Z",
+   "decision_luna": "cotizar",
+   "moto_luna": "Pruss 200",
+   "texto_luna": "Para tu Pruss 200 encontré:\n• Careta porta farol: RD$658.49\n\n¿Te interesa?",
+   "lineas_luna": [
+    {
+     "pieza": "Careta",
+     "k": "careta",
+     "estado": "disponible",
+     "codigo": "341430596-0041",
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "341430596-0019",
+     "descripcion": "CARETA-LX200GY-3 PRUSS LONCIN",
+     "precio": 530,
+     "existencia": 0
+    },
+    {
+     "codigo": "341430596-0041",
+     "descripcion": "CARETA PORTA FAROL PRUSS 200 LONCIN",
+     "precio": 658.49,
+     "existencia": 1
+    }
+   ],
+   "vendedor_resultados": 2,
+   "vendedor_con_existencia": 1,
+   "cotejo": [
+    {
+     "pieza": "Careta",
+     "estado": "disponible",
+     "codigo": "341430596-0041",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 658.49,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "la mica derecha trasera de la pruss 200",
+   "busqueda_vendedor": "direccional pruss",
+   "hora_luna": "2026-12-24T22:35:40.884Z",
+   "hora_luna_fin": "2026-12-24T22:35:43.179Z",
+   "hora_vendedor": "2026-12-24T22:35:43.570Z",
+   "decision_luna": "responder",
+   "moto_luna": "Pruss 200",
+   "texto_luna": "De la mica trasera derecha solo está registrado el direccional completo, y aparece agotado.",
+   "lineas_luna": [
+    {
+     "pieza": "Mica trasera derecha",
+     "k": "mica",
+     "estado": "agotado",
+     "codigo": "280790311-0001",
+     "opciones": [
+      "280790311-0001",
+      "280770322-0001"
+     ]
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "280780413-0001",
+     "descripcion": "FAROL DIRECCIONAL DELANTERO DERECHO-LX200GY-3 PRUSS LONCIN",
+     "precio": 410,
+     "existencia": 1
+    },
+    {
+     "codigo": "280760422-0001",
+     "descripcion": "FAROL DIRECCIONAL DELANTERO IZQUIERDO-LX200GY-PRUSS LONCIN",
+     "precio": 410,
+     "existencia": -1
+    },
+    {
+     "codigo": "280790311-0001",
+     "descripcion": "FAROL DIRECCIONAL TRASERO DERECHO-LX200GY-3 PRUSS LONCIN",
+     "precio": 410,
+     "existencia": 0
+    },
+    {
+     "codigo": "280770322-0001",
+     "descripcion": "FAROL DIRECCIONAL TRASERO L/R PRUSS 200 LONCIN",
+     "precio": 410,
+     "existencia": 0
+    },
+    {
+     "codigo": "271390438-0001",
+     "descripcion": "SWITCH DIRECCIONAL IZQUIERDO PRUSS 200 - GY3 LONCIN",
+     "precio": 825,
+     "existencia": 5
+    },
+    {
+     "codigo": "017247",
+     "descripcion": "SWITCH DIRECCIONAL LONCIN PRUSS IZQUIERDO HAO",
+     "precio": 832.48,
+     "existencia": 0
+    }
+   ],
+   "vendedor_resultados": 6,
+   "vendedor_con_existencia": 2,
+   "cotejo": [
+    {
+     "pieza": "Mica trasera derecha",
+     "estado": "agotado",
+     "codigo": "280790311-0001",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 410,
+     "existencia_vendedor": 0,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Mica trasera derecha",
+     "estado": "agotado",
+     "codigo": "280790311-0001",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 410,
+     "existencia_vendedor": 0,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Mica trasera derecha",
+     "estado": "agotado",
+     "codigo": "280770322-0001",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 410,
+     "existencia_vendedor": 0,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "los espejos de la pruss 200",
+   "busqueda_vendedor": "espejo pruss",
+   "hora_luna": "2026-12-24T22:35:43.570Z",
+   "hora_luna_fin": "2026-12-24T22:35:45.951Z",
+   "hora_vendedor": "2026-12-24T22:35:46.293Z",
+   "decision_luna": "responder",
+   "moto_luna": "Pruss 200",
+   "texto_luna": "Los dos espejos aparecen agotados.",
+   "lineas_luna": [
+    {
+     "pieza": "Espejo derecho",
+     "k": "espejo",
+     "estado": "agotado",
+     "codigo": "360530272-0001",
+     "opciones": []
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "k": "espejo",
+     "estado": "agotado",
+     "codigo": "360500269-0001",
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "360530272-0001",
+     "descripcion": "ESPEJO DERECHO-LX200GY-3 PRUSS 200 LONCIN",
+     "precio": 393.18,
+     "existencia": 0
+    },
+    {
+     "codigo": "360500269-0001",
+     "descripcion": "ESPEJO IZQUIERDO-LX200GY-3 PRUSS 200 LONCIN",
+     "precio": 393.18,
+     "existencia": 0
+    },
+    {
+     "codigo": "Y-9222",
+     "descripcion": "ESPEJOS CG300/NAVI RHYNO",
+     "precio": 325,
+     "existencia": 0
+    }
+   ],
+   "vendedor_resultados": 3,
+   "vendedor_con_existencia": 0,
+   "cotejo": [
+    {
+     "pieza": "Espejo derecho",
+     "estado": "agotado",
+     "codigo": "360530272-0001",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 393.18,
+     "existencia_vendedor": 0,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "agotado",
+     "codigo": "360500269-0001",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 393.18,
+     "existencia_vendedor": 0,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "el pedal de freno trasero de la pruss 200",
+   "busqueda_vendedor": "pedal pruss",
+   "hora_luna": "2026-12-24T22:35:46.293Z",
+   "hora_luna_fin": "2026-12-24T22:35:48.916Z",
+   "hora_vendedor": "2026-12-24T22:35:49.282Z",
+   "decision_luna": "responder",
+   "moto_luna": "Pruss 200",
+   "texto_luna": "Pedal de freno trasero: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+   "lineas_luna": [
+    {
+     "pieza": "Pedal de freno trasero",
+     "k": "pedal_freno",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "193700691-0001",
+     "descripcion": "PEDAL DE CAMBIO LX200 PRUSS LONCIN",
+     "precio": 450,
+     "existencia": 0
+    },
+    {
+     "codigo": "192320018-0002",
+     "descripcion": "PEDAL DE CAMBIO PRUSS 200",
+     "precio": 351.03,
+     "existencia": 0
+    }
+   ],
+   "vendedor_resultados": 2,
+   "vendedor_con_existencia": 0,
+   "cotejo": [],
+   "omision": null
+  },
+  {
+   "cliente": "el centro de cloche de la tvs stryker 125",
+   "busqueda_vendedor": "centro stryker",
+   "hora_luna": "2026-12-24T22:35:49.282Z",
+   "hora_luna_fin": "2026-12-24T22:35:50.976Z",
+   "hora_vendedor": "2026-12-24T22:35:51.345Z",
+   "decision_luna": "aclarar",
+   "moto_luna": "TVS Stryker 125",
+   "texto_luna": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "lineas_luna": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "008579",
+     "descripcion": "BURRO CENTRO STRYKER 125 ENDURIX",
+     "precio": 780,
+     "existencia": 0
+    },
+    {
+     "codigo": "005120",
+     "descripcion": "BURRO CENTRO STRYKER125/RAIDER TVS",
+     "precio": 1022.15,
+     "existencia": 1
+    },
+    {
+     "codigo": "005972",
+     "descripcion": "CENTRO CLOCHE STRYKER125 TVS",
+     "precio": 569.97,
+     "existencia": 2
+    },
+    {
+     "codigo": "008600",
+     "descripcion": "JUNTA TAPA CENTRO MAQUINA STRYKER 125 ENDURIX",
+     "precio": 130,
+     "existencia": 0
+    },
+    {
+     "codigo": "004151",
+     "descripcion": "JUNTA TAPA CENTRO STRYKER125/HLX125 TVS",
+     "precio": 230,
+     "existencia": 39
+    },
+    {
+     "codigo": "004022",
+     "descripcion": "CENTRO CLUTCH TVS 100/125 COMPLETO",
+     "precio": 2430.85,
+     "existencia": 1
+    },
+    {
+     "codigo": "TVS003795",
+     "descripcion": "SPRING BURRO CENTRO TVS100 APACHE-160/180 HLX125",
+     "precio": 50,
+     "existencia": 2
+    }
+   ],
+   "vendedor_resultados": 7,
+   "vendedor_con_existencia": 5,
+   "cotejo": [
+    {
+     "pieza": "Centro de cloche",
+     "estado": "requiere_aclaracion",
+     "codigo": "005972",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 569.97,
+     "existencia_vendedor": 2,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Centro de cloche",
+     "estado": "requiere_aclaracion",
+     "codigo": "004022",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 2430.85,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "el pistón de la stryker 125",
+   "busqueda_vendedor": "piston stryker",
+   "hora_luna": "2026-12-24T22:35:51.345Z",
+   "hora_luna_fin": "2026-12-24T22:35:52.699Z",
+   "hora_vendedor": "2026-12-24T22:35:53.043Z",
+   "decision_luna": "aclarar",
+   "moto_luna": "Stryker 125",
+   "texto_luna": "De pistón tengo varias opciones: piston kit 0.25 (RD$1,040.17), piston platina 100 std (RD$549.99) y piston standar (RD$1,001.88). ¿Cuál necesitas?",
+   "lineas_luna": [
+    {
+     "pieza": "Pistón",
+     "k": "piston",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "008918",
+      "Y-6221",
+      "008288",
+      "004144"
+     ]
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "008918",
+     "descripcion": "PISTON KIT/0.25 STRYKER 125 VINI",
+     "precio": 1040.17,
+     "existencia": 2
+    },
+    {
+     "codigo": "008919",
+     "descripcion": "PISTON STRYKER 125 0.50 VINI",
+     "precio": 1150,
+     "existencia": 0
+    },
+    {
+     "codigo": "008920",
+     "descripcion": "PISTON STRYKER 125 0.75 VINI",
+     "precio": 1150,
+     "existencia": 0
+    },
+    {
+     "codigo": "008288",
+     "descripcion": "PISTON TVS 125 STANDAR STRYKER VINI",
+     "precio": 1001.88,
+     "existencia": 2
+    },
+    {
+     "codigo": "004144",
+     "descripcion": "PISTON Y ANILLA STDANDAR STRYKER 125/HLX125 TVS",
+     "precio": 1735.18,
+     "existencia": 1
+    },
+    {
+     "codigo": "TVS004144",
+     "descripcion": "PISTON Y ANILLA STRYKER 125/HLX 125 STD",
+     "precio": 1650,
+     "existencia": 0
+    },
+    {
+     "codigo": "Y-6221",
+     "descripcion": "PISTON PLATINA 100 STD RHYNO",
+     "precio": 549.99,
+     "existencia": 2
+    },
+    {
+     "codigo": "008292",
+     "descripcion": "ANILLAS STD STRAYKER VINI",
+     "precio": 315,
+     "existencia": 0
+    },
+    {
+     "codigo": "Z38N5070410",
+     "descripcion": "PLACA CANASTA CLUTCH TVS",
+     "precio": 85,
+     "existencia": 1
+    }
+   ],
+   "vendedor_resultados": 9,
+   "vendedor_con_existencia": 5,
+   "cotejo": [
+    {
+     "pieza": "Pistón",
+     "estado": "requiere_aclaracion",
+     "codigo": "008918",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 1040.17,
+     "existencia_vendedor": 2,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Pistón",
+     "estado": "requiere_aclaracion",
+     "codigo": "Y-6221",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 549.99,
+     "existencia_vendedor": 2,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Pistón",
+     "estado": "requiere_aclaracion",
+     "codigo": "008288",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 1001.88,
+     "existencia_vendedor": 2,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Pistón",
+     "estado": "requiere_aclaracion",
+     "codigo": "004144",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 1735.18,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "el caliper delantero de la stryker",
+   "busqueda_vendedor": "caliper stryker",
+   "hora_luna": "2026-12-24T22:35:53.044Z",
+   "hora_luna_fin": "2026-12-24T22:35:54.453Z",
+   "hora_vendedor": "2026-12-24T22:35:54.843Z",
+   "decision_luna": "cotizar",
+   "moto_luna": "Stryker",
+   "texto_luna": "Para tu Stryker encontré:\n• Caliper delantero: RD$7,912.32\n\n¿Te interesa?",
+   "lineas_luna": [
+    {
+     "pieza": "Caliper delantero",
+     "k": "caliper",
+     "estado": "disponible",
+     "codigo": "004233",
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "004233",
+     "descripcion": "CALIPER DELANTERO STRYKER125/HLX150/APACHE 160/180",
+     "precio": 7912.32,
+     "existencia": 1
+    }
+   ],
+   "vendedor_resultados": 1,
+   "vendedor_con_existencia": 1,
+   "cotejo": [
+    {
+     "pieza": "Caliper delantero",
+     "estado": "disponible",
+     "codigo": "004233",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 7912.32,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "la banda delantera de la platina 125",
+   "busqueda_vendedor": "banda platina",
+   "hora_luna": "2026-12-24T22:35:54.843Z",
+   "hora_luna_fin": "2026-12-24T22:35:56.466Z",
+   "hora_vendedor": "2026-12-24T22:35:56.863Z",
+   "decision_luna": "cotizar",
+   "moto_luna": "Platina 125",
+   "texto_luna": "Para tu Platina 125 encontré:\n• Banda delantera: RD$330\n\n¿Te interesa?",
+   "lineas_luna": [
+    {
+     "pieza": "Banda de freno delantera",
+     "k": "banda",
+     "estado": "disponible",
+     "codigo": "DE151037",
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "DE151037",
+     "descripcion": "BANDA DELANTERA PLATINA 125 BAJAJ ORG",
+     "precio": 330,
+     "existencia": 23
+    },
+    {
+     "codigo": "000422",
+     "descripcion": "BANDA DISCO PLATINA125/BROSS150/CRF250/450 VINI",
+     "precio": 300,
+     "existencia": 0
+    },
+    {
+     "codigo": "9974601024936",
+     "descripcion": "BANDA FRENO DISCO DEL PLATINA 125",
+     "precio": 241.23,
+     "existencia": 0
+    },
+    {
+     "codigo": "007887",
+     "descripcion": "BANDA FRENO DISCO JW1 PLATINA 125 ENDURIX",
+     "precio": 281.43,
+     "existencia": 3
+    },
+    {
+     "codigo": "31151060",
+     "descripcion": "BANDA PLATINA 100 BAJAJ ORGINAL",
+     "precio": 300,
+     "existencia": 12
+    },
+    {
+     "codigo": "30151069",
+     "descripcion": "SPRING BANDA FRENO PLATINA 100/125 ES BAJAJ",
+     "precio": 27.33,
+     "existencia": 30
+    },
+    {
+     "codigo": "H-0330",
+     "descripcion": "BANDA DISCO BAJAJ /APACHE AA",
+     "precio": 150,
+     "existencia": 0
+    }
+   ],
+   "vendedor_resultados": 7,
+   "vendedor_con_existencia": 4,
+   "cotejo": [
+    {
+     "pieza": "Banda de freno delantera",
+     "estado": "disponible",
+     "codigo": "DE151037",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 330,
+     "existencia_vendedor": 23,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "el filtro de aceite de la platina 100",
+   "busqueda_vendedor": "filtro platina",
+   "hora_luna": "2026-12-24T22:35:56.863Z",
+   "hora_luna_fin": "2026-12-24T22:35:57.488Z",
+   "hora_vendedor": "2026-12-24T22:35:57.882Z",
+   "decision_luna": "aclarar",
+   "moto_luna": "Platina 100",
+   "texto_luna": "De filtro de aceite tengo varias opciones: filtro aceite (RD$125) y filtro aceite 100 125 org (RD$158.03). ¿Cuál necesitas?",
+   "lineas_luna": [
+    {
+     "pieza": "Filtro de aceite",
+     "k": "filtro",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "GBJ036",
+      "DD121181"
+     ]
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "JG571024",
+     "descripcion": "CEDAZO FILTRO ACEITE PLATINA 100/125 ES UG BM150 BAJAJ",
+     "precio": 265,
+     "existencia": 7
+    },
+    {
+     "codigo": "PF582601",
+     "descripcion": "ESPONJA FILTRO PLATINA AIRE PLATINA 100/125 ES BAJAJ",
+     "precio": 75,
+     "existencia": 5
+    },
+    {
+     "codigo": "DD121181",
+     "descripcion": "FILTRO ACEITE PLATINA 100/125 BAJAJ ORG",
+     "precio": 158.03,
+     "existencia": 81
+    },
+    {
+     "codigo": "PF581045",
+     "descripcion": "FILTRO DE AIRE PLATINA 100/125 COMPLETO BAJAJ",
+     "precio": 395,
+     "existencia": 3
+    },
+    {
+     "codigo": "PF581046",
+     "descripcion": "REJILLA FILTRO AIRE PLATINA 100/125 BAJAJ",
+     "precio": 190,
+     "existencia": 9
+    },
+    {
+     "codigo": "GBJ036",
+     "descripcion": "FILTRO ACEITE BAJAJ GTS",
+     "precio": 125,
+     "existencia": 21
+    }
+   ],
+   "vendedor_resultados": 6,
+   "vendedor_con_existencia": 6,
+   "cotejo": [
+    {
+     "pieza": "Filtro de aceite",
+     "estado": "requiere_aclaracion",
+     "codigo": "GBJ036",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 125,
+     "existencia_vendedor": 21,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Filtro de aceite",
+     "estado": "requiere_aclaracion",
+     "codigo": "DD121181",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 158.03,
+     "existencia_vendedor": 81,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "el cable de clutch de la platina 125",
+   "busqueda_vendedor": "cable platina",
+   "hora_luna": "2026-12-24T22:35:57.882Z",
+   "hora_luna_fin": "2026-12-24T22:35:59.055Z",
+   "hora_vendedor": "2026-12-24T22:35:59.416Z",
+   "decision_luna": "cotizar",
+   "moto_luna": "Platina 125",
+   "texto_luna": "Para tu Platina 125 encontré:\n• Cable clutch: RD$267.75\n\n¿Te interesa?",
+   "lineas_luna": [
+    {
+     "pieza": "Cable de clutch",
+     "k": "cable",
+     "estado": "disponible",
+     "codigo": "007903",
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "9974601025155",
+     "descripcion": "CABLE ACELERADOR PLATINA 100/125 ENDURIX",
+     "precio": 290,
+     "existencia": 0
+    },
+    {
+     "codigo": "001169",
+     "descripcion": "CABLE ACELERADOR PLATINA 100/18 VINI",
+     "precio": 215,
+     "existencia": 1
+    },
+    {
+     "codigo": "PF161236",
+     "descripcion": "CABLE ACELERADOR PLATINA 125 BAJAJ ORG",
+     "precio": 266.5,
+     "existencia": 10
+    },
+    {
+     "codigo": "PA161207",
+     "descripcion": "CABLE ASIENTO PLATINA 125 ORIGINAL BAJAJ",
+     "precio": 200,
+     "existencia": 1
+    },
+    {
+     "codigo": "I-5762",
+     "descripcion": "CABLE CLUCHT PLATINA 100/125  KS AA",
+     "precio": 185,
+     "existencia": 3
+    },
+    {
+     "codigo": "761",
+     "descripcion": "CABLE CLUCHT PLATINA 100 BAJAJ HAO",
+     "precio": 175,
+     "existencia": 2
+    },
+    {
+     "codigo": "9974601013176",
+     "descripcion": "CABLE CLUTCH BAJAJ PLATINA 100 ENDURIX",
+     "precio": 250,
+     "existencia": 0
+    },
+    {
+     "codigo": "9905202506514",
+     "descripcion": "CABLE CLUTCH BAJAJ PLATINA 2018 VINI",
+     "precio": 200,
+     "existencia": 0
+    },
+    {
+     "codigo": "I-7516",
+     "descripcion": "CABLE CLUTCH PLATINA100 BAJAJ  AA",
+     "precio": 150,
+     "existencia": 5
+    },
+    {
+     "codigo": "007903",
+     "descripcion": "CABLE CLUTCH PLATINA 125 ENDURIX",
+     "precio": 267.75,
+     "existencia": 5
+    },
+    {
+     "codigo": "I-5746",
+     "descripcion": "CABLE CLUTCH PLATINA CURVO BAJAJ AA",
+     "precio": 195,
+     "existencia": 3
+    },
+    {
+     "codigo": "JZ161224",
+     "descripcion": "CABLE DE CLUTCH PLATINA 125 BAJAJ ORG",
+     "precio": 400.01,
+     "existencia": 14
+    }
+   ],
+   "vendedor_resultados": 23,
+   "vendedor_con_existencia": 16,
+   "cotejo": [
+    {
+     "pieza": "Cable de clutch",
+     "estado": "disponible",
+     "codigo": "007903",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 267.75,
+     "existencia_vendedor": 5,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "las pastillas de la cg150",
+   "busqueda_vendedor": "banda cg150",
+   "hora_luna": "2026-12-24T22:35:59.416Z",
+   "hora_luna_fin": "2026-12-24T22:36:02.491Z",
+   "hora_vendedor": "2026-12-24T22:36:02.846Z",
+   "decision_luna": "cotizar",
+   "moto_luna": "CG150",
+   "texto_luna": "Para tu CG150 encontré:\n• Banda freno disco: RD$150\n\n¿Te interesa?",
+   "lineas_luna": [
+    {
+     "pieza": "Pastillas de freno",
+     "k": "pastilla",
+     "estado": "disponible",
+     "codigo": "000465",
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "I-11348",
+     "descripcion": "BANDA CG150 CON BOLA/YAM NEW AA",
+     "precio": 200,
+     "existencia": 0
+    },
+    {
+     "codigo": "I-6166",
+     "descripcion": "BANDA FRENO CG150/200 CON BOLA GATO",
+     "precio": 210,
+     "existencia": 3
+    },
+    {
+     "codigo": "T000199",
+     "descripcion": "BANDA FRENO CG150/200 TAURO",
+     "precio": 350,
+     "existencia": 0
+    },
+    {
+     "codigo": "000465",
+     "descripcion": "BANDA FRENO DISCO CG150/200 ECOSPEED",
+     "precio": 150,
+     "existencia": 4
+    },
+    {
+     "codigo": "000199",
+     "descripcion": "BANDA FRENO TRASSERA CG150/200 TAURO",
+     "precio": 350,
+     "existencia": 0
+    },
+    {
+     "codigo": "GNE0904",
+     "descripcion": "BANDA TRASERA DT/CG/TVS 125/100  NORMAL X,1000",
+     "precio": 300,
+     "existencia": 1
+    }
+   ],
+   "vendedor_resultados": 6,
+   "vendedor_con_existencia": 3,
+   "cotejo": [
+    {
+     "pieza": "Pastillas de freno",
+     "estado": "disponible",
+     "codigo": "000465",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 150,
+     "existencia_vendedor": 4,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "los retrovisores de la cg150",
+   "busqueda_vendedor": "espejo cg150",
+   "hora_luna": "2026-12-24T22:36:02.846Z",
+   "hora_luna_fin": "2026-12-24T22:36:04.996Z",
+   "hora_vendedor": "2026-12-24T22:36:05.387Z",
+   "decision_luna": "cotizar_parcial",
+   "moto_luna": "CG150",
+   "texto_luna": "Para tu CG150 encontré:\n• Espejos ovalado: RD$325 — déjame confirmar el lado\n\n¿Te interesa?",
+   "lineas_luna": [
+    {
+     "pieza": "Espejo derecho",
+     "k": "espejo",
+     "estado": "pendiente_variante",
+     "codigo": "H-0649",
+     "opciones": []
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "k": "espejo",
+     "estado": "incluido_en_par",
+     "codigo": "H-0649",
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "H-0649",
+     "descripcion": "ESPEJOS OVALADO CG200/CG300 NAVI GATO ORIGINAL",
+     "precio": 325,
+     "existencia": 2
+    }
+   ],
+   "vendedor_resultados": 1,
+   "vendedor_con_existencia": 1,
+   "cotejo": [
+    {
+     "pieza": "Espejo derecho",
+     "estado": "pendiente_variante",
+     "codigo": "H-0649",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 325,
+     "existencia_vendedor": 2,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Espejo izquierdo",
+     "estado": "incluido_en_par",
+     "codigo": "H-0649",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 325,
+     "existencia_vendedor": 2,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "el bendix de la cg200",
+   "busqueda_vendedor": "bendix cg200",
+   "hora_luna": "2026-12-24T22:36:05.388Z",
+   "hora_luna_fin": "2026-12-24T22:36:06.043Z",
+   "hora_vendedor": "2026-12-24T22:36:06.410Z",
+   "decision_luna": "aclarar",
+   "moto_luna": "CG200",
+   "texto_luna": "De bendix tengo varias opciones: bendix completo (RD$1,070.01), bendix ecospeed (RD$997.51) y bendix reparacion kit cg 125 150 200 (RD$75). ¿Cuál necesitas?",
+   "lineas_luna": [
+    {
+     "pieza": "Bendix",
+     "k": "bendix",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "I-7830",
+      "000625",
+      "387"
+     ]
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "14405",
+     "descripcion": "BENDIX CG200 COMPLETO BEARING",
+     "precio": 990,
+     "existencia": 0
+    },
+    {
+     "codigo": "014405",
+     "descripcion": "BENDIX CG200 COMPLETO BEARING HAO",
+     "precio": 950,
+     "existencia": 0
+    },
+    {
+     "codigo": "I-7830",
+     "descripcion": "BENDIX CG200 COMPLETO GATO ORIGINAL",
+     "precio": 1070.01,
+     "existencia": 3
+    },
+    {
+     "codigo": "4938",
+     "descripcion": "BENDIX CG200 COMPLETO TAURO",
+     "precio": 825,
+     "existencia": 0
+    },
+    {
+     "codigo": "013900",
+     "descripcion": "BENDIX CG200 COMPLT ROLITO C/TORNILLO HAO",
+     "precio": 1108.12,
+     "existencia": 0
+    },
+    {
+     "codigo": "000625",
+     "descripcion": "BENDIX CG200 ECOSPEED",
+     "precio": 997.51,
+     "existencia": 2
+    },
+    {
+     "codigo": "I-6356",
+     "descripcion": "BENDIX CG200 SOLO GATO COMPLETO",
+     "precio": 600,
+     "existencia": 0
+    },
+    {
+     "codigo": "V006334",
+     "descripcion": "TORNILLO BENDIX CG200/125 VINI",
+     "precio": 53,
+     "existencia": 0
+    },
+    {
+     "codigo": "387",
+     "descripcion": "BENDIX REPARACION KIT CG-125/150/200 VINI",
+     "precio": 75,
+     "existencia": 3
+    }
+   ],
+   "vendedor_resultados": 9,
+   "vendedor_con_existencia": 3,
+   "cotejo": [
+    {
+     "pieza": "Bendix",
+     "estado": "requiere_aclaracion",
+     "codigo": "I-7830",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 1070.01,
+     "existencia_vendedor": 3,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Bendix",
+     "estado": "requiere_aclaracion",
+     "codigo": "000625",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 997.51,
+     "existencia_vendedor": 2,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Bendix",
+     "estado": "requiere_aclaracion",
+     "codigo": "387",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 75,
+     "existencia_vendedor": 3,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "el asiento de la cg200",
+   "busqueda_vendedor": "asiento cg200",
+   "hora_luna": "2026-12-24T22:36:06.410Z",
+   "hora_luna_fin": "2026-12-24T22:36:07.110Z",
+   "hora_vendedor": "2026-12-24T22:36:07.468Z",
+   "decision_luna": "aclarar",
+   "moto_luna": "CG200",
+   "texto_luna": "De asiento tengo varias opciones: asiento amarillo con rojo tipo (RD$1,400), asiento cg termolite base blanca (RD$1,065.23) y asiento cg thermoliner 2025 (RD$3,643.83). ¿Cuál necesitas?",
+   "lineas_luna": [
+    {
+     "pieza": "Asiento",
+     "k": "asiento",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "G1120",
+      "G855",
+      "G-16814",
+      "X-0413"
+     ]
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "000340",
+     "descripcion": "ASIENTO B/PLASTICO BORDE/NEGRO CG200 VINI",
+     "precio": 1350,
+     "existencia": 0
+    },
+    {
+     "codigo": "001533",
+     "descripcion": "ASIENTO CG200/250 PLATINUN B/PLASTICO TAURO ORIGINAL",
+     "precio": 2225,
+     "existencia": 0
+    },
+    {
+     "codigo": "011183",
+     "descripcion": "ASIENTO CG200 G3 PC RACING",
+     "precio": 2310.06,
+     "existencia": 0
+    },
+    {
+     "codigo": "G-16261",
+     "descripcion": "ASIENTO CG200 RACING SUPER GATO",
+     "precio": 3883.55,
+     "existencia": 1
+    },
+    {
+     "codigo": "002591",
+     "descripcion": "FORRO ASIENTO CG200/250 PLATINIUN NEGRO TAURO",
+     "precio": 710,
+     "existencia": 0
+    },
+    {
+     "codigo": "RM838",
+     "descripcion": "FORRO ASIENTO CG200 AVALON",
+     "precio": 250,
+     "existencia": 0
+    },
+    {
+     "codigo": "G1120",
+     "descripcion": "ASIENTO AMARILLO CON ROJO TIPO GATO (GTS)",
+     "precio": 1400,
+     "existencia": 2
+    },
+    {
+     "codigo": "9974601003542",
+     "descripcion": "ASIENTO CG NEGRO BASE PLASTICA ECOSPEED",
+     "precio": 1475,
+     "existencia": 0
+    },
+    {
+     "codigo": "213",
+     "descripcion": "ASIENTO CG TERMILITE GTS/ ROJA",
+     "precio": 1450.05,
+     "existencia": 0
+    },
+    {
+     "codigo": "G855",
+     "descripcion": "ASIENTO CG TERMOLITE GTS BASE BLANCA",
+     "precio": 1065.23,
+     "existencia": 1
+    },
+    {
+     "codigo": "G-16814",
+     "descripcion": "ASIENTO CG THERMOLINER 2025 GATO ORIG.",
+     "precio": 3643.83,
+     "existencia": 1
+    },
+    {
+     "codigo": "X-0413",
+     "descripcion": "ASIENTO DELANTERO PRESS CUB RHYNO",
+     "precio": 750,
+     "existencia": 3
+    }
+   ],
+   "vendedor_resultados": 24,
+   "vendedor_con_existencia": 16,
+   "cotejo": [
+    {
+     "pieza": "Asiento",
+     "estado": "requiere_aclaracion",
+     "codigo": "G1120",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 1400,
+     "existencia_vendedor": 2,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Asiento",
+     "estado": "requiere_aclaracion",
+     "codigo": "G855",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 1065.23,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Asiento",
+     "estado": "requiere_aclaracion",
+     "codigo": "G-16814",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 3643.83,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Asiento",
+     "estado": "requiere_aclaracion",
+     "codigo": "X-0413",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 750,
+     "existencia_vendedor": 3,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "la mica del stop de la c90",
+   "busqueda_vendedor": "mica c90",
+   "hora_luna": "2026-12-24T22:36:07.469Z",
+   "hora_luna_fin": "2026-12-24T22:36:09.399Z",
+   "hora_vendedor": "2026-12-24T22:36:09.785Z",
+   "decision_luna": "cotizar",
+   "moto_luna": "C90",
+   "texto_luna": "Para tu C90 encontré:\n• Mica stop ahumada: RD$145\n\n¿Te interesa?",
+   "lineas_luna": [
+    {
+     "pieza": "Mica de stop",
+     "k": "mica",
+     "estado": "disponible",
+     "codigo": "PC009944",
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "009686",
+     "descripcion": "MICA DIRECCIONAL PRESS CUB DEL/TRAS./KIT/AHUMADA C90 PC RACI",
+     "precio": 200,
+     "existencia": 5
+    },
+    {
+     "codigo": "PC009944",
+     "descripcion": "MICA STOP AHUMADA C90/C110 PC",
+     "precio": 145,
+     "existencia": 1
+    },
+    {
+     "codigo": "VA004174",
+     "descripcion": "MICA STOP PRESS CUB C90 VASTRO",
+     "precio": 195,
+     "existencia": 0
+    },
+    {
+     "codigo": "H-0881",
+     "descripcion": "MICA STOP PRESS CUP C90 AA",
+     "precio": 185,
+     "existencia": 0
+    }
+   ],
+   "vendedor_resultados": 4,
+   "vendedor_con_existencia": 2,
+   "cotejo": [
+    {
+     "pieza": "Mica de stop",
+     "estado": "disponible",
+     "codigo": "PC009944",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 145,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "el carburador de la c70",
+   "busqueda_vendedor": "carburador c70",
+   "hora_luna": "2026-12-24T22:36:09.786Z",
+   "hora_luna_fin": "2026-12-24T22:36:11.858Z",
+   "hora_vendedor": "2026-12-24T22:36:12.265Z",
+   "decision_luna": "responder",
+   "moto_luna": "C70",
+   "texto_luna": "Carburador aparece agotado.",
+   "lineas_luna": [
+    {
+     "pieza": "Carburador",
+     "k": "carburador",
+     "estado": "agotado",
+     "codigo": "GC7024",
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "GC7024",
+     "descripcion": "CARBURADOR PRESS CUB C-70 GTS",
+     "precio": 675,
+     "existencia": 0
+    }
+   ],
+   "vendedor_resultados": 1,
+   "vendedor_con_existencia": 0,
+   "cotejo": [
+    {
+     "pieza": "Carburador",
+     "estado": "agotado",
+     "codigo": "GC7024",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 675,
+     "existencia_vendedor": 0,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "los rolos de la axis",
+   "busqueda_vendedor": "rolo axis",
+   "hora_luna": "2026-12-24T22:36:12.265Z",
+   "hora_luna_fin": "2026-12-24T22:36:13.745Z",
+   "hora_vendedor": "2026-12-24T22:36:14.089Z",
+   "decision_luna": "responder",
+   "moto_luna": "Gran Axis",
+   "texto_luna": "Rolos aparece agotado.",
+   "lineas_luna": [
+    {
+     "pieza": "Rolos",
+     "k": "rolo",
+     "estado": "agotado",
+     "codigo": "E008785",
+     "opciones": [
+      "E008785",
+      "V009456"
+     ]
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "RM699",
+     "descripcion": "ROLO CLUTCH 8G/MORADO AXIS100/BWS",
+     "precio": 270,
+     "existencia": 0
+    },
+    {
+     "codigo": "V005441",
+     "descripcion": "ROLO CLUTCH 8G/MORADO /JGO GAN AXIS",
+     "precio": 295,
+     "existencia": 0
+    },
+    {
+     "codigo": "RM844",
+     "descripcion": "ROLO CLUTCH AXIS100 12G AA",
+     "precio": 186.69,
+     "existencia": 0
+    },
+    {
+     "codigo": "E008785",
+     "descripcion": "ROLO CLUTCH GRAN AXIS BWS 10/12 GRAMOS ECOSPEED",
+     "precio": 60,
+     "existencia": 0
+    },
+    {
+     "codigo": "V009456",
+     "descripcion": "ROLOS GRAN AXIS 4/8 GRAMOS VINI",
+     "precio": 55,
+     "existencia": 0
+    }
+   ],
+   "vendedor_resultados": 5,
+   "vendedor_con_existencia": 0,
+   "cotejo": [
+    {
+     "pieza": "Rolos",
+     "estado": "agotado",
+     "codigo": "E008785",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 60,
+     "existencia_vendedor": 0,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Rolos",
+     "estado": "agotado",
+     "codigo": "E008785",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 60,
+     "existencia_vendedor": 0,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Rolos",
+     "estado": "agotado",
+     "codigo": "V009456",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 55,
+     "existencia_vendedor": 0,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "el filtro de aire de la bws",
+   "busqueda_vendedor": "filtro bws",
+   "hora_luna": "2026-12-24T22:36:14.089Z",
+   "hora_luna_fin": "2026-12-24T22:36:14.786Z",
+   "hora_vendedor": "2026-12-24T22:36:15.217Z",
+   "decision_luna": "responder",
+   "moto_luna": "BWS",
+   "texto_luna": "Filtro de aire: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+   "lineas_luna": [
+    {
+     "pieza": "Filtro de aire",
+     "k": "filtro",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "opciones": []
+    }
+   ],
+   "vendedor_ve": [],
+   "vendedor_resultados": 0,
+   "vendedor_con_existencia": 0,
+   "cotejo": [],
+   "omision": null
+  },
+  {
+   "cliente": "el tanque de la ax100",
+   "busqueda_vendedor": "tanque ax100",
+   "hora_luna": "2026-12-24T22:36:15.217Z",
+   "hora_luna_fin": "2026-12-24T22:36:16.520Z",
+   "hora_vendedor": "2026-12-24T22:36:16.935Z",
+   "decision_luna": "aclarar",
+   "moto_luna": "AX100",
+   "texto_luna": "De tanque tengo varias opciones: tanque y tapa negro (RD$2,173.18), tanque pote aceite completo (RD$595) y tanque pote aceite (RD$625). ¿Cuál necesitas?",
+   "lineas_luna": [
+    {
+     "pieza": "Tanque",
+     "k": "tanque",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "GAX046-NG",
+      "012650",
+      "005841"
+     ]
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "013005",
+     "descripcion": "EMBLEMA JGO TANQUE AX100 METAL HAO",
+     "precio": 178.36,
+     "existencia": 3
+    },
+    {
+     "codigo": "YU751006",
+     "descripcion": "POTE TANQUE ACEITE 2T AX100 PHOMSU GTS",
+     "precio": 410,
+     "existencia": 2
+    },
+    {
+     "codigo": "RM1241",
+     "descripcion": "SOPORTE TANQUE AX100 TANAKA JGO",
+     "precio": 80,
+     "existencia": 2
+    },
+    {
+     "codigo": "V005548",
+     "descripcion": "SOPORTE TANQUE AX100 VINI",
+     "precio": 200,
+     "existencia": 0
+    },
+    {
+     "codigo": "I-9922",
+     "descripcion": "SOPORTE TANQUE DELANTERO AX100 AA",
+     "precio": 50,
+     "existencia": 0
+    },
+    {
+     "codigo": "I-9924",
+     "descripcion": "SOPORTE TANQUE TRASEROS AX100 JGO AA",
+     "precio": 30,
+     "existencia": 0
+    },
+    {
+     "codigo": "GAX046-AZ",
+     "descripcion": "TANQUE AX100 AZUL CON TAPA GTS",
+     "precio": 2150,
+     "existencia": 0
+    },
+    {
+     "codigo": "V005854",
+     "descripcion": "TANQUE AX100 NEGRO 2014 VINI",
+     "precio": 2500.04,
+     "existencia": 0
+    },
+    {
+     "codigo": "GAX032-NG",
+     "descripcion": "TANQUE AX100 RACING NEGRO GTS",
+     "precio": 2100,
+     "existencia": 0
+    },
+    {
+     "codigo": "GAX046-RJ",
+     "descripcion": "TANQUE AX100 ROJO CON TAPAS  ROJO GTS",
+     "precio": 2320.5,
+     "existencia": 0
+    },
+    {
+     "codigo": "GAX046-NG",
+     "descripcion": "TANQUE AX100 Y TAPA NEGRO GTS",
+     "precio": 2173.18,
+     "existencia": 4
+    },
+    {
+     "codigo": "I-9919",
+     "descripcion": "TANQUE GASOLINA AX100 AZUL AA",
+     "precio": 2864.98,
+     "existencia": 0
+    }
+   ],
+   "vendedor_resultados": 21,
+   "vendedor_con_existencia": 7,
+   "cotejo": [
+    {
+     "pieza": "Tanque",
+     "estado": "requiere_aclaracion",
+     "codigo": "GAX046-NG",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 2173.18,
+     "existencia_vendedor": 4,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Tanque",
+     "estado": "requiere_aclaracion",
+     "codigo": "012650",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 595,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Tanque",
+     "estado": "requiere_aclaracion",
+     "codigo": "005841",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 625,
+     "existencia_vendedor": 2,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "el millero de la ax100",
+   "busqueda_vendedor": "millero ax100",
+   "hora_luna": "2026-12-24T22:36:16.936Z",
+   "hora_luna_fin": "2026-12-24T22:36:17.510Z",
+   "hora_vendedor": "2026-12-24T22:36:17.881Z",
+   "decision_luna": "aclarar",
+   "moto_luna": "AX100",
+   "texto_luna": "De millero tengo varias opciones: millero ecospeed (RD$824.04) y millero digital phomsu (RD$1,525). ¿Cuál necesitas?",
+   "lineas_luna": [
+    {
+     "pieza": "Millero",
+     "k": "millero",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "004204",
+      "852462"
+     ]
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "004204",
+     "descripcion": "MILLERO AX100 ECOSPEED",
+     "precio": 824.04,
+     "existencia": 2
+    },
+    {
+     "codigo": "G368",
+     "descripcion": "MILLERO AX100 GTS",
+     "precio": 600,
+     "existencia": 0
+    },
+    {
+     "codigo": "ERM001",
+     "descripcion": "MILLERO AX100 HAOJE /SUZUKI ORIGINAL",
+     "precio": 1500,
+     "existencia": 0
+    },
+    {
+     "codigo": "852462",
+     "descripcion": "MILLERO DIGITAL AX100 PHOMSU/GTS",
+     "precio": 1525,
+     "existencia": 1
+    },
+    {
+     "codigo": "Y-7559",
+     "descripcion": "MILLERO DIGITAL AX100 RHYNO",
+     "precio": 1540,
+     "existencia": 0
+    },
+    {
+     "codigo": "805",
+     "descripcion": "PINON MILLERO AX100 F/BANDA HAO",
+     "precio": 155,
+     "existencia": 1
+    },
+    {
+     "codigo": "RM988",
+     "descripcion": "CABLE MILLERO AXIS100/BWS AA",
+     "precio": 150,
+     "existencia": 1
+    }
+   ],
+   "vendedor_resultados": 7,
+   "vendedor_con_existencia": 4,
+   "cotejo": [
+    {
+     "pieza": "Millero",
+     "estado": "requiere_aclaracion",
+     "codigo": "004204",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 824.04,
+     "existencia_vendedor": 2,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Millero",
+     "estado": "requiere_aclaracion",
+     "codigo": "852462",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 1525,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  },
+  {
+   "cliente": "la catalina de la apache",
+   "busqueda_vendedor": "catalina apache",
+   "hora_luna": "2026-12-24T22:36:17.882Z",
+   "hora_luna_fin": "2026-12-24T22:36:18.548Z",
+   "hora_vendedor": "2026-12-24T22:36:18.914Z",
+   "decision_luna": "aclarar",
+   "moto_luna": "Apache",
+   "texto_luna": "De catalina tengo varias opciones: catalina trasera 44t stryker 125 (RD$550) y catalina trasera 200 (RD$1,100). ¿Cuál necesitas?",
+   "lineas_luna": [
+    {
+     "pieza": "Catalina",
+     "k": "catalina",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "001718",
+      "003554"
+     ]
+    }
+   ],
+   "vendedor_ve": [
+    {
+     "codigo": "000559",
+     "descripcion": "BASE CATALINA APACHE 160/180 STRYKER 125 ENDURIX",
+     "precio": 850,
+     "existencia": 0
+    },
+    {
+     "codigo": "9974601018911",
+     "descripcion": "BASE CATALINA APACHE/TVS 125 ENDURIX",
+     "precio": 785,
+     "existencia": 0
+    },
+    {
+     "codigo": "003802",
+     "descripcion": "BASE CATALINA STRYKER125 APACHE 160/180 SOLA TVS",
+     "precio": 1300,
+     "existencia": 1
+    },
+    {
+     "codigo": "V003464",
+     "descripcion": "CATALINA DELANTERA 14T APACHE",
+     "precio": 200,
+     "existencia": 0
+    },
+    {
+     "codigo": "003464",
+     "descripcion": "CATALINA DELANTERA 14T APACHE VINI",
+     "precio": 200,
+     "existencia": 0
+    },
+    {
+     "codigo": "TVS003485",
+     "descripcion": "CATALINA DELANTERA APACHE 160/180 13T TVS",
+     "precio": 350,
+     "existencia": -1
+    },
+    {
+     "codigo": "003717",
+     "descripcion": "CATALINA DELANTERA APACHE 180/160 14T TVS",
+     "precio": 321.51,
+     "existencia": 0
+    },
+    {
+     "codigo": "001739",
+     "descripcion": "CATALINA TRASERA 42T APACHE /STRAYKER TVS 125/ HLX125 VINI",
+     "precio": 525,
+     "existencia": 0
+    },
+    {
+     "codigo": "V001739",
+     "descripcion": "CATALINA TRASERA 42T APACHE /STRAYKER TVS 125 VINI",
+     "precio": 500,
+     "existencia": 0
+    },
+    {
+     "codigo": "001718",
+     "descripcion": "CATALINA TRASERA  44T APACHE/STRYKER TVS 125 VINI",
+     "precio": 550,
+     "existencia": 1
+    },
+    {
+     "codigo": "001758",
+     "descripcion": "CATALINA TRASERA 45T APACHE/STRYKER TVS 125 VINI",
+     "precio": 530,
+     "existencia": -1
+    },
+    {
+     "codigo": "003554",
+     "descripcion": "CATALINA TRASERA APACHE 200 TVS",
+     "precio": 1100,
+     "existencia": 1
+    }
+   ],
+   "vendedor_resultados": 21,
+   "vendedor_con_existencia": 5,
+   "cotejo": [
+    {
+     "pieza": "Catalina",
+     "estado": "requiere_aclaracion",
+     "codigo": "001718",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 550,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    },
+    {
+     "pieza": "Catalina",
+     "estado": "requiere_aclaracion",
+     "codigo": "003554",
+     "en_filtro_vendedor": true,
+     "precio_vendedor": 1100,
+     "existencia_vendedor": 1,
+     "precio_en_texto_coincide": true,
+     "agotado_bien_dicho": true
+    }
+   ],
+   "omision": null
+  }
+ ]
+}

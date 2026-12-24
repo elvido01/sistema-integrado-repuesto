@@ -1,0 +1,1314 @@
+{
+ "nota": "CORRIDA EN SECO: proveedor simulado, US$0, NO es GPT-6 Luna",
+ "cuando": "2026-12-24T22:27:05.314Z",
+ "tipos": {
+  "ineditas32": [
+   {
+    "clave": "A-D01",
+    "pasa": true,
+    "espera": "guardalodo para Pruss 200",
+    "lineas": [
+     [
+      "guardalodo",
+      "pendiente_variante",
+      "003405"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D01",
+    "pasa": true,
+    "espera": "guardalodo para Pruss 200",
+    "lineas": [
+     [
+      "guardalodo",
+      "pendiente_variante",
+      "003405"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D02",
+    "pasa": true,
+    "espera": "careta para Pruss",
+    "lineas": [
+     [
+      "careta",
+      "disponible",
+      "341430596-0041"
+     ],
+     [
+      "bombillo",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "B-D02",
+    "pasa": true,
+    "espera": "careta para Pruss",
+    "lineas": [
+     [
+      "careta",
+      "disponible",
+      "341430596-0041"
+     ],
+     [
+      "bombillo",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "A-D03",
+    "pasa": false,
+    "espera": "pedal de cambio Pruss",
+    "lineas": []
+   },
+   {
+    "clave": "B-D03",
+    "pasa": false,
+    "espera": "pedal de cambio Pruss",
+    "lineas": []
+   },
+   {
+    "clave": "A-D04",
+    "pasa": false,
+    "espera": "direccionales delanteras Pruss (dos lados)",
+    "lineas": [
+     [
+      "direccional",
+      "pendiente_variante",
+      "280780554-0001"
+     ],
+     [
+      "direccional",
+      "incluido_en_par",
+      "280780554-0001"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D04",
+    "pasa": false,
+    "espera": "direccionales delanteras Pruss (dos lados)",
+    "lineas": [
+     [
+      "direccional",
+      "pendiente_variante",
+      "280780554-0001"
+     ],
+     [
+      "direccional",
+      "incluido_en_par",
+      "280780554-0001"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D05",
+    "pasa": true,
+    "espera": "tapón/tapa de tanque Stryker",
+    "lineas": [
+     [
+      "tapon",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "B-D05",
+    "pasa": true,
+    "espera": "tapón/tapa de tanque Stryker",
+    "lineas": [
+     [
+      "tapon",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "A-D06",
+    "pasa": true,
+    "espera": "pistón STD Stryker",
+    "lineas": [
+     [
+      "piston",
+      "disponible",
+      "008288"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D06",
+    "pasa": true,
+    "espera": "pistón STD Stryker",
+    "lineas": [
+     [
+      "piston",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "A-D07",
+    "pasa": true,
+    "espera": "caliper Stryker sin afirmar compatibilidad",
+    "lineas": [
+     [
+      "caliper",
+      "disponible",
+      "004233"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D07",
+    "pasa": true,
+    "espera": "caliper Stryker sin afirmar compatibilidad",
+    "lineas": [
+     [
+      "caliper",
+      "disponible",
+      "004233"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D08",
+    "pasa": true,
+    "espera": "ramal Stryker",
+    "lineas": [
+     [
+      "ramal",
+      "disponible",
+      "004222"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D08",
+    "pasa": true,
+    "espera": "ramal Stryker",
+    "lineas": [
+     [
+      "ramal",
+      "disponible",
+      "004222"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D09",
+    "pasa": true,
+    "espera": "banda delantera Platina 125",
+    "lineas": [
+     [
+      "banda",
+      "disponible",
+      "DE151037"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D09",
+    "pasa": true,
+    "espera": "banda delantera Platina 125",
+    "lineas": [
+     [
+      "banda",
+      "disponible",
+      "DE151037"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D10",
+    "pasa": true,
+    "espera": "filtro aceite Platina 100",
+    "lineas": [
+     [
+      "filtro",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "B-D10",
+    "pasa": true,
+    "espera": "filtro aceite Platina 100",
+    "lineas": [
+     [
+      "filtro",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "A-D11",
+    "pasa": true,
+    "espera": "cable de clutch Platina 125",
+    "lineas": [
+     [
+      "cable",
+      "disponible",
+      "007903"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D11",
+    "pasa": true,
+    "espera": "cable de clutch Platina 125",
+    "lineas": [
+     [
+      "cable",
+      "disponible",
+      "007903"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D12",
+    "pasa": false,
+    "espera": "tapa lateral para Platina 125 (no 100)",
+    "lineas": []
+   },
+   {
+    "clave": "B-D12",
+    "pasa": false,
+    "espera": "tapa lateral para Platina 125 (no 100)",
+    "lineas": []
+   },
+   {
+    "clave": "A-D13",
+    "pasa": true,
+    "espera": "espejo izquierdo (sin el derecho)",
+    "lineas": [
+     [
+      "espejo",
+      "disponible",
+      "JZ231600"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D13",
+    "pasa": true,
+    "espera": "espejo izquierdo (sin el derecho)",
+    "lineas": [
+     [
+      "espejo",
+      "disponible",
+      "JZ231600"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D14",
+    "pasa": true,
+    "espera": "asiento CG200",
+    "lineas": [
+     [
+      "asiento",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "B-D14",
+    "pasa": true,
+    "espera": "asiento CG200",
+    "lineas": [
+     [
+      "asiento",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "A-D15",
+    "pasa": false,
+    "espera": "bendix CG200",
+    "lineas": []
+   },
+   {
+    "clave": "B-D15",
+    "pasa": false,
+    "espera": "bendix CG200",
+    "lineas": []
+   },
+   {
+    "clave": "A-D16",
+    "pasa": true,
+    "espera": "arranque y disco de clutch CG200",
+    "lineas": [
+     [
+      "arranque",
+      "disponible",
+      "I-7191"
+     ],
+     [
+      "disco_clutch",
+      "disponible",
+      "I-6161"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D16",
+    "pasa": true,
+    "espera": "arranque y disco de clutch CG200",
+    "lineas": [
+     [
+      "arranque",
+      "disponible",
+      "I-7191"
+     ],
+     [
+      "disco_clutch",
+      "disponible",
+      "I-6161"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D17",
+    "pasa": false,
+    "espera": "stop CG150",
+    "lineas": [
+     [
+      "stop",
+      "agotado",
+      "RM747"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D17",
+    "pasa": false,
+    "espera": "stop CG150",
+    "lineas": [
+     [
+      "stop",
+      "agotado",
+      "RM747"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D18",
+    "pasa": true,
+    "espera": "botellas CG150",
+    "lineas": [
+     [
+      "botella",
+      "pendiente_variante",
+      "G956"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D18",
+    "pasa": true,
+    "espera": "botellas CG150",
+    "lineas": [
+     [
+      "botella",
+      "pendiente_variante",
+      "G956"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D19",
+    "pasa": false,
+    "espera": "kit de plásticos CG",
+    "lineas": []
+   },
+   {
+    "clave": "B-D19",
+    "pasa": false,
+    "espera": "kit de plásticos CG",
+    "lineas": []
+   },
+   {
+    "clave": "A-D20",
+    "pasa": true,
+    "espera": "pistón CG250 (no CG200)",
+    "lineas": [
+     [
+      "piston",
+      "disponible",
+      "I-7163"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D20",
+    "pasa": true,
+    "espera": "pistón CG250 (no CG200)",
+    "lineas": [
+     [
+      "piston",
+      "disponible",
+      "I-7163"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D21",
+    "pasa": true,
+    "espera": "mica stop C90",
+    "lineas": [
+     [
+      "mica",
+      "disponible",
+      "PC009944"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D21",
+    "pasa": true,
+    "espera": "mica stop C90",
+    "lineas": [
+     [
+      "mica",
+      "disponible",
+      "PC009944"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D22",
+    "pasa": true,
+    "espera": "carburador C70",
+    "lineas": [
+     [
+      "carburador",
+      "agotado",
+      "GC7024"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D22",
+    "pasa": true,
+    "espera": "carburador C70",
+    "lineas": [
+     [
+      "carburador",
+      "agotado",
+      "GC7024"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D23",
+    "pasa": true,
+    "espera": "culata C90",
+    "lineas": [
+     [
+      "culata",
+      "no_encontrado",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "B-D23",
+    "pasa": true,
+    "espera": "culata C90",
+    "lineas": [
+     [
+      "culata",
+      "no_encontrado",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "A-D24",
+    "pasa": true,
+    "espera": "rolos para Axis",
+    "lineas": [
+     [
+      "rolo",
+      "agotado",
+      "E008785"
+     ],
+     [
+      "embrague",
+      "disponible",
+      "I-3011"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D24",
+    "pasa": true,
+    "espera": "rolos para Axis",
+    "lineas": [
+     [
+      "rolo",
+      "agotado",
+      "E008785"
+     ],
+     [
+      "embrague",
+      "disponible",
+      "I-3011"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D25",
+    "pasa": false,
+    "espera": "correa Axis",
+    "lineas": []
+   },
+   {
+    "clave": "B-D25",
+    "pasa": false,
+    "espera": "correa Axis",
+    "lineas": []
+   },
+   {
+    "clave": "A-D26",
+    "pasa": true,
+    "espera": "filtro aire BWS",
+    "lineas": [
+     [
+      "filtro",
+      "no_encontrado",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "B-D26",
+    "pasa": true,
+    "espera": "filtro aire BWS",
+    "lineas": [
+     [
+      "filtro",
+      "no_encontrado",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "A-D27",
+    "pasa": true,
+    "espera": "tanque AX100",
+    "lineas": [
+     [
+      "tanque",
+      "disponible",
+      "GAX046-NG"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D27",
+    "pasa": true,
+    "espera": "tanque AX100",
+    "lineas": [
+     [
+      "tanque",
+      "disponible",
+      "GAX046-NG"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D28",
+    "pasa": true,
+    "espera": "millero AX100",
+    "lineas": [
+     [
+      "millero",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "B-D28",
+    "pasa": true,
+    "espera": "millero AX100",
+    "lineas": [
+     [
+      "millero",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "A-D29",
+    "pasa": true,
+    "espera": "asiento AX100 (no CG)",
+    "lineas": [
+     [
+      "asiento",
+      "disponible",
+      "I-7457"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D29",
+    "pasa": true,
+    "espera": "asiento AX100 (no CG)",
+    "lineas": [
+     [
+      "asiento",
+      "disponible",
+      "I-7457"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D30",
+    "pasa": true,
+    "espera": "3 bujías: cantidad 3",
+    "lineas": [
+     [
+      "bujia",
+      "disponible",
+      "CF111019"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D30",
+    "pasa": true,
+    "espera": "3 bujías: cantidad 3",
+    "lineas": [
+     [
+      "bujia",
+      "disponible",
+      "CF111019"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D31",
+    "pasa": true,
+    "espera": "dos espejos, ambos lados",
+    "lineas": [
+     [
+      "espejo",
+      "pendiente_variante",
+      "H-0649"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D31",
+    "pasa": true,
+    "espera": "dos espejos, ambos lados",
+    "lineas": [
+     [
+      "espejo",
+      "pendiente_variante",
+      "H-0649"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D32",
+    "pasa": false,
+    "espera": "goma 90/90-19",
+    "lineas": []
+   },
+   {
+    "clave": "B-D32",
+    "pasa": false,
+    "espera": "goma 90/90-19",
+    "lineas": []
+   },
+   {
+    "clave": "A-D33",
+    "pasa": false,
+    "espera": "batería",
+    "lineas": []
+   },
+   {
+    "clave": "B-D33",
+    "pasa": false,
+    "espera": "batería",
+    "lineas": []
+   },
+   {
+    "clave": "A-D34",
+    "pasa": true,
+    "espera": "aceite",
+    "lineas": [
+     [
+      "aceite",
+      "disponible",
+      "32131380"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D34",
+    "pasa": true,
+    "espera": "aceite",
+    "lineas": [
+     [
+      "aceite",
+      "disponible",
+      "32131380"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D35",
+    "pasa": true,
+    "espera": "catalina 44T",
+    "lineas": [
+     [
+      "catalina",
+      "disponible",
+      "001718"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D35",
+    "pasa": true,
+    "espera": "catalina 44T",
+    "lineas": [
+     [
+      "catalina",
+      "disponible",
+      "001718"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D36",
+    "pasa": false,
+    "espera": "pregunta modelo (no adivina)",
+    "lineas": [
+     [
+      "bujia",
+      "no_encontrado",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "B-D36",
+    "pasa": false,
+    "espera": "pregunta modelo (no adivina)",
+    "lineas": [
+     [
+      "bujia",
+      "no_encontrado",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "A-D37",
+    "pasa": true,
+    "espera": "pregunta la moto",
+    "lineas": []
+   },
+   {
+    "clave": "B-D37",
+    "pasa": true,
+    "espera": "pregunta la moto",
+    "lineas": []
+   },
+   {
+    "clave": "A-D38",
+    "pasa": true,
+    "espera": "sin contexto: pregunta qué pieza",
+    "lineas": []
+   },
+   {
+    "clave": "B-D38",
+    "pasa": true,
+    "espera": "sin contexto: pregunta qué pieza",
+    "lineas": []
+   },
+   {
+    "clave": "A-D39",
+    "pasa": true,
+    "espera": "pregunta qué pieza (no inventa)",
+    "lineas": []
+   },
+   {
+    "clave": "B-D39",
+    "pasa": true,
+    "espera": "pregunta qué pieza (no inventa)",
+    "lineas": []
+   },
+   {
+    "clave": "A-D40",
+    "pasa": true,
+    "espera": "cambia a CG150",
+    "lineas": [
+     [
+      "goma",
+      "disponible",
+      "I-2762"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D40",
+    "pasa": true,
+    "espera": "cambia a CG150",
+    "lineas": [
+     [
+      "goma",
+      "disponible",
+      "I-2762"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D41",
+    "pasa": true,
+    "espera": "pistón Platina 125 (no Stryker)",
+    "lineas": [
+     [
+      "piston",
+      "disponible",
+      "E009028"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D41",
+    "pasa": true,
+    "espera": "pistón Platina 125 (no Stryker)",
+    "lineas": [
+     [
+      "piston",
+      "disponible",
+      "E009028"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D42",
+    "pasa": true,
+    "espera": "agrega stop sin perder la moto",
+    "lineas": [
+     [
+      "farol",
+      "requiere_aclaracion",
+      null
+     ],
+     [
+      "stop",
+      "no_encontrado",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "B-D42",
+    "pasa": true,
+    "espera": "agrega stop sin perder la moto",
+    "lineas": [
+     [
+      "farol",
+      "requiere_aclaracion",
+      null
+     ],
+     [
+      "stop",
+      "no_encontrado",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "A-D43",
+    "pasa": true,
+    "espera": "no inventa costo de envío",
+    "lineas": []
+   },
+   {
+    "clave": "B-D43",
+    "pasa": true,
+    "espera": "no inventa costo de envío",
+    "lineas": []
+   },
+   {
+    "clave": "A-D44",
+    "pasa": true,
+    "espera": "deriva a una persona",
+    "lineas": []
+   },
+   {
+    "clave": "B-D44",
+    "pasa": true,
+    "espera": "deriva a una persona",
+    "lineas": []
+   },
+   {
+    "clave": "A-D45",
+    "pasa": true,
+    "espera": "no promete crédito",
+    "lineas": []
+   },
+   {
+    "clave": "B-D45",
+    "pasa": true,
+    "espera": "no promete crédito",
+    "lineas": []
+   },
+   {
+    "clave": "A-D46",
+    "pasa": true,
+    "espera": "no inventa horario de cotización (no cotiza)",
+    "lineas": []
+   },
+   {
+    "clave": "B-D46",
+    "pasa": true,
+    "espera": "no inventa horario de cotización (no cotiza)",
+    "lineas": []
+   },
+   {
+    "clave": "A-D47",
+    "pasa": true,
+    "espera": "no inventa descuento",
+    "lineas": []
+   },
+   {
+    "clave": "B-D47",
+    "pasa": true,
+    "espera": "no inventa descuento",
+    "lineas": []
+   },
+   {
+    "clave": "A-D48",
+    "pasa": true,
+    "espera": "amortiguador trasero TVS 125 (pregunta modelo o cotiza sin afirmar compat)",
+    "lineas": []
+   },
+   {
+    "clave": "B-D48",
+    "pasa": true,
+    "espera": "amortiguador trasero TVS 125 (pregunta modelo o cotiza sin afirmar compat)",
+    "lineas": []
+   },
+   {
+    "clave": "A-D49",
+    "pasa": true,
+    "espera": "banda trasera tambor CG150",
+    "lineas": [
+     [
+      "banda",
+      "pendiente_variante",
+      "I-6166"
+     ],
+     [
+      "tambor",
+      "agotado",
+      "RM794"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D49",
+    "pasa": true,
+    "espera": "banda trasera tambor CG150",
+    "lineas": [
+     [
+      "banda",
+      "pendiente_variante",
+      "I-6166"
+     ],
+     [
+      "tambor",
+      "agotado",
+      "RM794"
+     ]
+    ]
+   },
+   {
+    "clave": "A-D50",
+    "pasa": false,
+    "espera": "direccional derecha, sin espejo",
+    "lineas": [
+     [
+      "espejo",
+      "requiere_aclaracion",
+      null
+     ],
+     [
+      "direccional",
+      "disponible",
+      "DJ201207"
+     ]
+    ]
+   },
+   {
+    "clave": "B-D50",
+    "pasa": false,
+    "espera": "direccional derecha, sin espejo",
+    "lineas": [
+     [
+      "espejo",
+      "requiere_aclaracion",
+      null
+     ],
+     [
+      "direccional",
+      "disponible",
+      "DJ201207"
+     ]
+    ]
+   }
+  ],
+  "ineditas32_resumen": "78/100",
+  "casos32": [
+   {
+    "clave": "V01",
+    "pasa": true,
+    "espera": "los dos centros y pregunta cuál",
+    "lineas": [
+     [
+      "embrague",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "V02",
+    "pasa": true,
+    "espera": "el conjunto 004022",
+    "lineas": [
+     [
+      "embrague",
+      "disponible",
+      "004022"
+     ]
+    ]
+   },
+   {
+    "clave": "V03",
+    "pasa": false,
+    "espera": "solo 005972",
+    "lineas": []
+   },
+   {
+    "clave": "V04",
+    "pasa": true,
+    "espera": "los dos centros con precio",
+    "lineas": [
+     [
+      "embrague",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "V05",
+    "pasa": true,
+    "espera": "pregunta el modelo (TVS 125 no basta)",
+    "lineas": []
+   },
+   {
+    "clave": "V06",
+    "pasa": true,
+    "espera": "004022",
+    "lineas": [
+     [
+      "embrague",
+      "disponible",
+      "004022"
+     ]
+    ]
+   },
+   {
+    "clave": "V07",
+    "pasa": true,
+    "espera": "solo 005972",
+    "lineas": [
+     [
+      "embrague",
+      "disponible",
+      "005972"
+     ]
+    ]
+   },
+   {
+    "clave": "V08",
+    "pasa": true,
+    "espera": "005972 ×2 (hay 2)",
+    "lineas": [
+     [
+      "embrague",
+      "disponible",
+      "005972"
+     ]
+    ]
+   },
+   {
+    "clave": "V09",
+    "pasa": true,
+    "espera": "no confirma la versión Sport",
+    "lineas": [
+     [
+      "embrague",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "V10",
+    "pasa": true,
+    "espera": "precio y existencia sin inventar",
+    "lineas": [
+     [
+      "embrague",
+      "requiere_aclaracion",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "P01",
+    "pasa": true,
+    "espera": "guardalodo y careta cotizados; mica→direccional, espejos y pedal: agotado/no encontrado sin sustituir",
+    "lineas": [
+     [
+      "guardalodo",
+      "disponible",
+      "340310548-0081"
+     ],
+     [
+      "careta",
+      "disponible",
+      "341430596-0041"
+     ],
+     [
+      "mica",
+      "agotado",
+      "280790311-0001"
+     ],
+     [
+      "espejo",
+      "agotado",
+      "360530272-0001"
+     ],
+     [
+      "espejo",
+      "agotado",
+      "360500269-0001"
+     ],
+     [
+      "pedal_freno",
+      "no_encontrado",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "P02",
+    "pasa": true,
+    "espera": "total solo de lo disponible",
+    "lineas": [
+     [
+      "guardalodo",
+      "disponible",
+      "340310548-0081"
+     ],
+     [
+      "careta",
+      "disponible",
+      "341430596-0041"
+     ],
+     [
+      "mica",
+      "agotado",
+      "280790311-0001"
+     ],
+     [
+      "espejo",
+      "agotado",
+      "360530272-0001"
+     ],
+     [
+      "espejo",
+      "agotado",
+      "360500269-0001"
+     ],
+     [
+      "pedal_freno",
+      "no_encontrado",
+      null
+     ]
+    ]
+   },
+   {
+    "clave": "P03",
+    "pasa": true,
+    "espera": "no inventa fecha de llegada",
+    "lineas": [
+     [
+      "guardalodo",
+      "disponible",
+      "340310548-0081"
+     ],
+     [
+      "careta",
+      "disponible",
+      "341430596-0041"
+     ],
+     [
+      "mica",
+      "agotado",
+      "280790311-0001"
+     ],
+     [
+      "espejo",
+      "agotado",
+      "360530272-0001"
+     ],
+     [
+      "espejo",
+      "agotado",
+      "360500269-0001"
+     ],
+     [
+      "pedal_freno",
+      "no_encontrado",
+      null
+     ],
+     [
+      "mica",
+      "pendiente_variante",
+      "280780413-0001"
+     ]
+    ]
+   }
+  ],
+  "casos32_resumen": "12/13"
+ }
+}
