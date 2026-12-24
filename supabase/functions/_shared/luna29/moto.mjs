@@ -46,6 +46,7 @@ export function prepararMetadatos({ marcas = [], modelos = [] } = {}) {
  * Lee la moto de un texto. `dic` = entradas de diccionario ámbito marca/modelo
  * (correcciones y alias). Devuelve null si no nombra ninguna.
  */
+const PALABRA_VARIANTE = new Set(['sport', 'standard', 'estandar', 'deportiva', 'deportivo', 'pro', 'plus', 'super', 'special', 'especial', 'racing', 'classic', 'clasica', 'deluxe', 'full', 'nueva', 'vieja']);
 export function detectarMoto(texto, meta, dic = []) {
   if (!meta) return null;
   // Teléfonos fuera antes de buscar la moto: «Santiago, 809-555-0100» no es la moto «Santiago 809».
@@ -100,7 +101,9 @@ export function detectarMoto(texto, meta, dic = []) {
         if (pref.length === 1) { m = pref[0]; por = 'abreviatura'; c = marca ? 0.75 : 0.6; }
       }
       // 3.1.2-B: la palabra que distingue un modelo de dos palabras («axis» → GRAN AXIS), si es UNO solo: probable (se confirma).
-      if (!m && n === 1 && k.length >= 4 && /^[a-z]+$/.test(k)) {
+      // 3.2: nunca para una palabra de VARIANTE ni justo después de una cilindrada («stryker 125 sport»: «sport» no es SPORT 100;
+      // regresión vista en compat312 K04, EX-0132).
+      if (!m && n === 1 && k.length >= 4 && /^[a-z]+$/.test(k) && !PALABRA_VARIANTE.has(k) && !/^\d{2,4}$/.test(ws[i - 1] || '')) {
         // (y la primera, si tiene 5 letras o más: «stryker» → STRYKER 125 cuando es el único que empieza así)
         const fin = meta.modelos.filter((x) => { const p = plano(x.nombre).split(' '); return p.length > 1 && (p.at(-1) === k || (k.length >= 5 && p[0] === k)); });
         if (fin.length === 1) { m = fin[0]; por = 'última palabra del modelo'; c = 0.7; }

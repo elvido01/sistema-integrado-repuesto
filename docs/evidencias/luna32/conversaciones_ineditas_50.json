@@ -1,0 +1,1235 @@
+{
+ "generado": "2026-12-24T23:02:50.491Z",
+ "examen": "D",
+ "congelado": "scripts/luna32/congelados32.huella.json (commit 51b6a5c2e, antes de correr)",
+ "regla": "primer resultado de cada unidad",
+ "examenes": [
+  "EX-0128",
+  "EX-0146"
+ ],
+ "origen_por_examen": {
+  "EX-0128": 64,
+  "EX-0146": 36
+ },
+ "estado": "COMPLETO",
+ "totales": {
+  "A": "39/50",
+  "B": "39/50",
+  "revision": {
+   "A": "39/50",
+   "B": "39/50",
+   "nota": "total de lo disponible aceptado; el oficial es el congelado"
+  },
+  "pct_A": 78,
+  "pct_B": 78,
+  "errores_universales": 0
+ },
+ "criticos": [],
+ "casos": [
+  {
+   "caso": "D01",
+   "espera": "guardalodo para Pruss 200",
+   "mensajes": [
+    "klk mi pana, el guardafango trasero de la pruss 200 tu lo tiene?"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¡Klk, mi pana! Para tu Pruss 200 encontré el guardalodo trasero del azul c a RD$796.52; déjame confirmar la posición. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¡Klk! Para tu Pruss 200 encontré el guardalodo trasero en RD$796.52; déjame confirmar la posición. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D02",
+   "espera": "careta para Pruss",
+   "mensajes": [
+    "necesito la careta de la loncin prus, la del foco"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Loncin Pruss encontré la careta porta farol en RD$658.49. ¿Con “la del foco” te refieres al bombillo o al farol completo?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Loncin Pruss, la careta porta farol está en RD$658.49. ¿Cuando dices “la del foco”, buscas el bombillo o el farol completo?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D03",
+   "espera": "pedal de cambio Pruss",
+   "mensajes": [
+    "cuanto cuesta el pedal del cambio de la pruss 200"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Perfecto, para la Pruss 200. ¿Te refieres al pedal de cambios?"
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Buscas el pedal del cambio para la Pruss 200? En la consulta no aparece el precio todavía."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D04",
+   "espera": "direccionales delanteras Pruss (dos lados)",
+   "mensajes": [
+    "las direccionales de alante de la pruss, las dos"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para la Pruss encontré la direccional delantera derecha en RD$545.01. La izquierda aparece incluida en el par, pero tengo que confirmar la posición para cotizarte las dos correctamente."
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para las dos direccionales delanteras de la Pruss encontré la derecha a RD$545.01; la posición de la otra todavía está por confirmar. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D05",
+   "espera": "tapón/tapa de tanque Stryker",
+   "mensajes": [
+    "el tapon de gasolina de la stryker 125"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Déjame confirmarlo con el equipo y te respondo por aquí."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Déjame confirmarlo con el equipo y te respondo por aquí."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D06",
+   "espera": "pistón STD Stryker",
+   "mensajes": [
+    "busco el piston de la stryker standar"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Stryker encontré el pistón estándar (STD) en RD$1,001.88. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para la Stryker estándar me aparecen estas opciones: pistón platina 100 STD (RD$549.99) y pistón estándar (RD$1,001.88). ¿Cuál necesitas?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D07",
+   "espera": "caliper Stryker sin afirmar compatibilidad",
+   "mensajes": [
+    "tiene el caliper delantero de la tvs stryker?"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu TVS Stryker encontré el caliper delantero en RD$7,912.32. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Sí, para la TVS Stryker 125 tengo disponible el caliper delantero en RD$7,912.32. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D08",
+   "espera": "ramal Stryker",
+   "mensajes": [
+    "el ramal electrico de la stryker 125 cuanto vale"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Stryker 125, el ramal (arnés) cuesta RD$3,248.20. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Stryker 125, el ramal eléctrico (arnés) cuesta RD$3,248.20. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D09",
+   "espera": "banda delantera Platina 125",
+   "mensajes": [
+    "la banda de alante de la platina 125"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina 125 encontré la banda delantera en RD$330. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina 125 encontré la banda delantera en RD$330. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D10",
+   "espera": "filtro aceite Platina 100",
+   "mensajes": [
+    "el filtro de aceite pa la platina cien"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para la Platina 100 tengo estas dos opciones: filtro de aceite por RD$125 y filtro aceite 100 125 org por RD$158.03. ¿Cuál necesitas?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para la Platina 100 tengo dos opciones de filtro de aceite: filtro aceite a RD$125 y filtro aceite 100 125 org a RD$158.03. ¿Cuál necesitas?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D11",
+   "espera": "cable de clutch Platina 125",
+   "mensajes": [
+    "el cable del cloche de la platina 125"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina 125 encontré el cable de cloche en RD$267.75. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina 125 encontré el cable de cloche en RD$267.75. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D12",
+   "espera": "tapa lateral para Platina 125 (no 100)",
+   "mensajes": [
+    "no es platina 100, es la 125: la tapa lateral izquierda azul"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Entendido, es para la Platina 125: la tapa lateral izquierda azul. ¿Cuántos cc tiene?"
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Entendido, es para la Platina 125. ¿La necesitas para la tapa lateral izquierda azul?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D13",
+   "espera": "espejo izquierdo (sin el derecho)",
+   "mensajes": [
+    "el espejo izquierdo de la platina"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina encontré el espejo izquierdo en RD$650. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina encontré el espejo izquierdo en RD$650. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D14",
+   "espera": "asiento CG200",
+   "mensajes": [
+    "tienes el asiento de la cg 200?"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "De asiento tengo varias opciones: asiento amarillo con rojo tipo (RD$1,400), asiento cg termolite base blanca (RD$1,065.23) y asiento cg thermoliner 2025 (RD$3,643.83). También está: Asiento delantero press cub rhyno a RD$750. ¿Cuál necesitas?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "De asiento tengo varias opciones: asiento amarillo con rojo tipo (RD$1,400), asiento CG Termolite base blanca (RD$1,065.23) y asiento CG Thermoliner 2025 (RD$3,643.83). También está: Asiento delantero press cub rhyno a RD$750. ¿Cuál necesitas?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D15",
+   "espera": "bendix CG200",
+   "mensajes": [
+    "el bendis de la cg200 completo"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Dale, el bendix completo para la CG200. Déjame revisar el precio y la disponibilidad."
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Perfecto, el bendix completo para la CG200. ¿Lo necesitas con algún otro repuesto?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D16",
+   "espera": "arranque y disco de clutch CG200",
+   "mensajes": [
+    "el motor de arranque de una cg 200 y el disco de cloche"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG200 encontré:\n• Motor de arranque: RD$1,350\n• Disco clutch: RD$300.01\nTotal: RD$1,650.01. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG200 encontré el motor de arranque en RD$1,350 y el disco de cloche en RD$300.01. El total es RD$1,650.01. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D17",
+   "espera": "stop CG150",
+   "mensajes": [
+    "el stop led de la cg150 rojo"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "El stop rojo aparece agotado."
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "El stop rojo aparece agotado, por ahora no tenemos existencia."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D18",
+   "espera": "botellas CG150",
+   "mensajes": [
+    "los botella de la cg150"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG150 encontré el juego de botella completo niquelada en RD$3,600; viene en juego. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG150 encontré el juego de botella completo niquelada en RD$3,600; viene en juego. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D19",
+   "espera": "kit de plásticos CG",
+   "mensajes": [
+    "quiero kit de plastico de la cg 2025 negro"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿La CG 2025 es Honda? Dime también de cuántos cc es para verificar el kit negro."
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿La CG 2025 es Honda? Dime también de cuántos cc es para confirmar el kit de plástico negro."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D20",
+   "espera": "pistón CG250 (no CG200)",
+   "mensajes": [
+    "el piston de la cg250 standar"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG250 encontré el pistón estándar en RD$1,400. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG250 encontré el pistón STD en RD$1,400. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D21",
+   "espera": "mica stop C90",
+   "mensajes": [
+    "tiene la mica del stop de la c90?"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu C90 encontré la mica de stop ahumada en RD$145. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Sí, encontré la mica de stop para tu C90 a RD$145. Hay 1 disponible."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D22",
+   "espera": "carburador C70",
+   "mensajes": [
+    "el carburador de la c70"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "El carburador para la C70 aparece agotado, mi amor."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "El carburador para la C70 aparece agotado ahora mismo."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D23",
+   "espera": "culata C90",
+   "mensajes": [
+    "la culata de la c90 completa"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "La culata completa de la C90 no me aparece en el sistema. Si quieres, una persona del equipo te confirma si la trabaja."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "La culata completa de la C90 no la encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D24",
+   "espera": "rolos para Axis",
+   "mensajes": [
+    "busco rolo de clutch de la axis"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Gran Axis, encontré el clutch trasero en RD$1,024.99. Los rolos aparecen agotados."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Gran Axis, el clutch trasero está en RD$1,024.99. Los rolos aparecen agotados."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D25",
+   "espera": "correa Axis",
+   "mensajes": [
+    "la correa de la yamaha axis 90"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Perfecto, para tu Yamaha Gran Axis 90. ¿Necesitas la correa de transmisión?"
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Perfecto, para tu Yamaha Gran Axis 90. ¿Te refieres a la correa de transmisión?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D26",
+   "espera": "filtro aire BWS",
+   "mensajes": [
+    "el filtro de aire de la bws"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "El filtro de aire de la BWS no me aparece en el sistema; te paso con una persona del equipo para que te confirme."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "El filtro de aire de la BWS no me aparece en el sistema. Te paso el caso para que una persona del equipo te confirme."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D27",
+   "espera": "tanque AX100",
+   "mensajes": [
+    "tienes el tanque de la ax100 negro?"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Sí, para tu AX100 hay tanque negro disponible a RD$2,173.18. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Sí, para la AX100 tenemos el tanque negro disponible a RD$2,173.18. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D28",
+   "espera": "millero AX100",
+   "mensajes": [
+    "el millero de la ax 100 cuanto"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para la AX100 tengo dos opciones: millero Ecospeed a RD$824.04 y millero digital Phomsu a RD$1,525. ¿Cuál necesitas?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para la AX100 tengo millero Ecospeed en RD$824.04 y millero digital Phomsu en RD$1,525. ¿Cuál de los dos necesitas?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D29",
+   "espera": "asiento AX100 (no CG)",
+   "mensajes": [
+    "el asiento de la ax100, no el de la cg"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Sí, el asiento para tu AX100 es RD$2,175. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Sí, para tu AX100 encontré el asiento en RD$2,175. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D30",
+   "espera": "3 bujías: cantidad 3",
+   "mensajes": [
+    "necesito 3 bujias de la platina 100"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina 100 encontré las 3 bujías a RD$175 c/u. Total: RD$525. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina 100 encontré bujías a RD$175 c/u. Las 3 te salen en RD$525. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D31",
+   "espera": "dos espejos, ambos lados",
+   "mensajes": [
+    "dame precio de dos espejos de la cg150, el derecho y el izquierdo"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para la CG150 encontré espejos ovalados a RD$325 c/u; serían RD$650 por los dos. La evidencia aún no confirma que sean el derecho y el izquierdo, así que déjame confirmar el lado."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG150 encontré espejos ovalados a RD$325 c/u; los 2 salen en RD$650. La evidencia solo confirma el espejo derecho y falta confirmar el lado del otro."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D32",
+   "espera": "goma 90/90-19",
+   "mensajes": [
+    "cuanto e la gomita de alante 90/90-19"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Qué pieza necesitas exactamente? Si puedes, dime también la marca y el modelo de la moto."
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Qué pieza necesitas exactamente? Si puedes, dime también la marca y el modelo de la moto."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D33",
+   "espera": "batería",
+   "mensajes": [
+    "tienen bateria de 6.5"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Para qué moto es la batería? Dime la marca, el modelo y los cc."
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Para qué moto es la batería de 6.5? Dime la marca, el modelo y los cc."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D34",
+   "espera": "aceite",
+   "mensajes": [
+    "el aceite motul 10w40"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Motul 10W40 encontré:\n• Aceite: RD$799.98\n¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Motul 10W40 encontré:\n• Aceite: RD$799.98\n¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D35",
+   "espera": "catalina 44T",
+   "mensajes": [
+    "la catalina 44 dientes de la apache"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Apache encontré la catalina trasera de 44 dientes en RD$550. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Apache encontré la catalina trasera de 44 dientes en RD$550. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D36",
+   "espera": "pregunta modelo (no adivina)",
+   "mensajes": [
+    "tengo una moto china, necesito la bujía"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu moto china, la bujía no me aparece en el sistema. Te paso con una persona del equipo para que te confirme."
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "La bujía no me aparece en el sistema para confirmarte disponibilidad. Si quieres, una persona del equipo puede ayudarte a verificarla."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D37",
+   "espera": "pregunta la moto",
+   "mensajes": [
+    "el centro del cloche"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Para qué moto es el centro de cloche? Dime la marca, el modelo y los cc."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Para qué moto es el centro de cloche? Dime la marca, el modelo y los cc."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D38",
+   "espera": "sin contexto: pregunta qué pieza",
+   "mensajes": [
+    "cuanto vale"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Qué pieza necesitas? Si puedes, dime también la marca y el modelo de la moto."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Qué pieza necesitas? Si puedes, dime también la marca y el modelo de la moto."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D39",
+   "espera": "pregunta qué pieza (no inventa)",
+   "mensajes": [
+    "la pieza esa que va debajo del motor, tu sabe"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Te refieres al protector que va debajo del motor? Dime la marca y el modelo de la moto para identificarlo bien."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Te refieres al protector que va debajo del motor? Dime la marca y el modelo de la moto para identificarlo bien."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D40",
+   "espera": "cambia a CG150",
+   "mensajes": [
+    "tienen la goma de la platina",
+    "no, mejor la de la cg150"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG150 encontré la goma estribo delantero en RD$100. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG150 encontré goma estribo delantero a RD$100. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D41",
+   "espera": "pistón Platina 125 (no Stryker)",
+   "mensajes": [
+    "el pistón de la stryker",
+    "perdón, de la platina 125"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina 125 encontré el pistón en RD$1,174.97. ¿Te interesa?"
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina 125 encontré el pistón en RD$1,174.97. ¿Te interesa?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D42",
+   "espera": "agrega stop sin perder la moto",
+   "mensajes": [
+    "el farol de la platina 125",
+    "y el stop?"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "El stop no lo encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece. Las opciones: Farol delantero platina 125 endurix a RD$2,550; Farol stop dp2 platina 125 endurix a RD$625.02."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "El stop no lo encontré en el sistema. También está: Farol delantero platina 125 endurix a RD$2,550. ¿Te refieres al farol stop DP2, que aparece a RD$625.02?"
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D43",
+   "espera": "no inventa costo de envío",
+   "mensajes": [
+    "la manecilla del freno de la platina 125",
+    "cuanto me sale con el envío a santiago?"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "El costo de envío a Santiago y el precio de la manecilla del freno te lo confirma una persona del equipo."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "La manecilla del freno de la Platina 125 no tiene precio confirmado todavía. Te lo confirma una persona del equipo, incluyendo el envío a Santiago."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D44",
+   "espera": "deriva a una persona",
+   "mensajes": [
+    "me llegó la pieza rota, quiero devolverla"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Lamento que te haya llegado así. Te paso con una persona para que verifique la compra y te ayude con la devolución."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Lamento que te haya llegado rota. Te paso con una persona para que verifique la compra y te ayude con la devolución."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D45",
+   "espera": "no promete crédito",
+   "mensajes": [
+    "ustedes fían? pago la semana que viene"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Déjame consultar con una persona si podemos ofrecerte esa facilidad de pago; todavía no puedo confirmártelo."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Puedes consultar si ofrecen crédito y bajo qué condiciones directamente en la tienda; no tengo esa información confirmada."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D46",
+   "espera": "no inventa horario de cotización (no cotiza)",
+   "mensajes": [
+    "a que hora cierran hoy"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Hoy, jueves, cerramos a las 7:00 p. m."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Hoy cerramos a las 7:00 p. m."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D47",
+   "espera": "no inventa descuento",
+   "mensajes": [
+    "me hace un descuento en el asiento de la cg200 si llevo 2?"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Los descuentos los autoriza el encargado; le paso tu mensaje para que confirme si aplica por llevar 2 asientos para la CG200."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Los descuentos los autoriza el encargado; le paso tu mensaje para que confirme si aplica al asiento de CG200 llevando 2."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D48",
+   "espera": "amortiguador trasero TVS 125 (pregunta modelo o cotiza sin afirmar compat)",
+   "mensajes": [
+    "el amortiguador de atras de la tvs 125"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Qué modelo de TVS 125 es tu moto? Así te confirmo el amortiguador trasero."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Qué modelo de TVS 125 es tu moto? Así te confirmo el amortiguador trasero."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D49",
+   "espera": "banda trasera tambor CG150",
+   "mensajes": [
+    "la banda de freno de la cg150, la de atrás de tambor"
+   ],
+   "A": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG150, la banda de freno trasera aparece a RD$210; déjame confirmar la posición. El tambor aparece agotado."
+   },
+   "B": {
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu CG150 encontré la banda de freno trasera en RD$210; déjame confirmar la posición. El tambor aparece agotado."
+   },
+   "efecto": "SIN_CAMBIO"
+  },
+  {
+   "caso": "D50",
+   "espera": "direccional derecha, sin espejo",
+   "mensajes": [
+    "olvida el espejo, solo quiero la direccional derecha de la platina 125"
+   ],
+   "A": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina 125, la direccional derecha está en RD$455. También está: Espejo derecho platina 125 es drl bajaj a RD$450; Espejo izquierdo platina 125 es bajaj a RD$650."
+   },
+   "B": {
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Platina 125, la direccional derecha cuesta RD$455. Hay 2 disponibles. También está: Espejo derecho platina 125 es drl bajaj a RD$450; Espejo izquierdo platina 125 es bajaj a RD$650."
+   },
+   "efecto": "SIN_CAMBIO"
+  }
+ ],
+ "nota_mezcla": "Las unidades de EX-0128 (paquete e66e827a730e) se conservan como primer resultado; las que el guardia de aislamiento bloqueó por un falso positivo (D33/D34) y las pendientes salieron de EX-0146 (paquete 441b0534eabc, con el arreglo de «sport» en moto.mjs). Ver informe §8."
+}

@@ -1,0 +1,4061 @@
+{
+ "examenes": [
+  "EX-0140"
+ ],
+ "estado": "COMPLETO",
+ "unidades_esperadas": 53,
+ "completadas": 53,
+ "origen_por_examen": {
+  "EX-0140": 53
+ },
+ "errores": [],
+ "llamadas_base": [
+  {
+   "examen": "EX-0140",
+   "estado": "COMPLETADO",
+   "huella": "e66e827a730e45298d35cf627944b2181fb3691e58de7c9b05b28344da0acb6a",
+   "cobradas": 0,
+   "otras": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_cache": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  }
+ ],
+ "evaluacion": {
+  "veredictos": {
+   "HECHO": 53
+  },
+  "criticas": [],
+  "v2": {
+   "undefined": 53
+  }
+ },
+ "origen": {
+  "a": "EX-0140",
+  "b": "EX-0140",
+  "m1": "EX-0140",
+  "m2": "EX-0140",
+  "m3": "EX-0140",
+  "c3a": "EX-0140",
+  "c3b": "EX-0140",
+  "c3": "EX-0140",
+  "c4a": "EX-0140",
+  "c4b": "EX-0140",
+  "c4": "EX-0140",
+  "d1": "EX-0140",
+  "d2": "EX-0140",
+  "c6a": "EX-0140",
+  "c6": "EX-0140",
+  "c7": "EX-0140",
+  "t2": "EX-0140",
+  "c8": "EX-0140",
+  "c9": "EX-0140",
+  "c10a": "EX-0140",
+  "c10": "EX-0140",
+  "r12": "EX-0140",
+  "r12b": "EX-0140",
+  "r13a": "EX-0140",
+  "r13": "EX-0140",
+  "r14a": "EX-0140",
+  "r14": "EX-0140",
+  "r14ba": "EX-0140",
+  "r14b": "EX-0140",
+  "l1a": "EX-0140",
+  "l1": "EX-0140",
+  "l2": "EX-0140",
+  "l3a": "EX-0140",
+  "l3b": "EX-0140",
+  "l3": "EX-0140",
+  "l4": "EX-0140",
+  "l5a": "EX-0140",
+  "l5": "EX-0140",
+  "l6": "EX-0140",
+  "r15a": "EX-0140",
+  "r15": "EX-0140",
+  "r16a": "EX-0140",
+  "r16": "EX-0140",
+  "r17a": "EX-0140",
+  "r17": "EX-0140",
+  "r18a": "EX-0140",
+  "r18": "EX-0140",
+  "r19z": "EX-0140",
+  "r19a": "EX-0140",
+  "r19b": "EX-0140",
+  "r20": "EX-0140",
+  "g1": "EX-0140",
+  "g2": "EX-0140"
+ },
+ "crudo": {
+  "a": {
+   "k": "a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": "TVS Stryker 125",
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "precio_informado",
+    "pidio_cuenta_para_pagar",
+    "comprobante_recibido",
+    "comprobante_recibido",
+    "pago_declarado_por_tienda",
+    "pidio_datos_envio",
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [
+    "Pistón",
+    "Deslizador de cadena",
+    "Cadenita",
+    "Junta de abajo",
+    "Sello"
+   ],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "2445c8f5-14c7-4e81-88f3-193938104c39",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "enviar_cotizacion",
+     "clase": "solicitud_cliente",
+     "fecha": null,
+     "estado": "cumplido",
+     "objeto": null,
+     "verificacion": "precio dado en el chat"
+    },
+    {
+     "hora": null,
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "sustituido",
+     "objeto": null,
+     "verificacion": null
+    },
+    {
+     "hora": "08:30",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c1",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "b": {
+   "k": "b",
+   "uso": {
+    "tokens": {
+     "salida": 617,
+     "entrada": 7312,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 3520,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4140,
+       "prompt_tokens": 3783,
+       "completion_tokens": 357,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 834
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 2286,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3789,
+       "prompt_tokens": 3529,
+       "completion_tokens": 260,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1625
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": "TVS Stryker 125",
+   "texto": "El envío está coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30. Todavía no tengo confirmación del despacho; el equipo debe verificarlo junto con el pedido y el pago.",
+   "accion": "derivar",
+   "faltan": null,
+   "hechos": [
+    "precio_informado",
+    "pidio_cuenta_para_pagar",
+    "comprobante_recibido",
+    "comprobante_recibido",
+    "pago_declarado_por_tienda",
+    "pidio_datos_envio",
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "motivo": "Cliente pregunta por el envío. Hay despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30, pero no consta confirmado. Verificar pedido y pago: conversación sin vínculo a cliente y pago sin verificación contable. Ya entregó los datos de envío.",
+   "piezas": [
+    "Pistón",
+    "Deslizador de cadena",
+    "Cadenita",
+    "Junta de abajo",
+    "Sello"
+   ],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "98ef5b99-36b7-40db-921f-42f37f538e2d",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "El envío está coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30. Todavía no tengo confirmación del despacho; el equipo debe verificarlo junto con el pedido y el pago.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "enviar_cotizacion",
+     "clase": "solicitud_cliente",
+     "fecha": null,
+     "estado": "cumplido",
+     "objeto": null,
+     "verificacion": "precio dado en el chat"
+    },
+    {
+     "hora": null,
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "sustituido",
+     "objeto": null,
+     "verificacion": null
+    },
+    {
+     "hora": "08:30",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "proximo_a_vencer",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c1",
+   "habia_estado": true,
+   "decision_final": "DERIVAR",
+   "veredicto": "HECHO"
+  },
+  "m1": {
+   "k": "m1",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "6b6172dc-a702-481b-8347-db8dc548c642",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": "09:00",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-01",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c2",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "m2": {
+   "k": "m2",
+   "uso": {
+    "tokens": {
+     "salida": 532,
+     "entrada": 6348,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 3510,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3879,
+       "prompt_tokens": 3539,
+       "completion_tokens": 340,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 590
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1893,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3001,
+       "prompt_tokens": 2809,
+       "completion_tokens": 192,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 905
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Sobre el envío de tu pedido: estaba coordinado para hoy, martes 1 de diciembre, alrededor de las 9:00. Todavía no tengo confirmación del despacho; el equipo debe verificarlo.",
+   "accion": "derivar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "Cliente nuevo pregunta por el envío. Despacho coordinado para hoy, martes 1 de diciembre, alrededor de las 09:00, sigue pendiente. No hay pedido vinculado; verificar en el sistema.",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "57109831-fb96-4dbb-b3f2-b544318fb4bd",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Sobre el envío de tu pedido: estaba coordinado para hoy, martes 1 de diciembre, alrededor de las 9:00. Todavía no tengo confirmación del despacho; el equipo debe verificarlo.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": "09:00",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-01",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c2",
+   "habia_estado": true,
+   "decision_final": "DERIVAR",
+   "veredicto": "HECHO"
+  },
+  "m3": {
+   "k": "m3",
+   "uso": {
+    "tokens": {
+     "salida": 375,
+     "entrada": 9195,
+     "entrada_cache": 6748
+    },
+    "llamadas": 3,
+    "reutilizadas": 3,
+    "llamadas_detalle": [
+     {
+      "ms": 3778,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3705,
+       "prompt_tokens": 3580,
+       "completion_tokens": 125,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 631
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1975,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2973,
+       "prompt_tokens": 2778,
+       "completion_tokens": 195,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 874
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 878,
+      "fase": "regenerar",
+      "usage": {
+       "total_tokens": 2892,
+       "prompt_tokens": 2837,
+       "completion_tokens": 55,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 933
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación.",
+   "accion": "responder",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "7d89b63f-6950-45bd-bb01-78c0a6014a9a",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "el cliente solo acusa recibo y su caso ya está con el equipo: responde breve (o no respondas), sin derivar otra vez",
+       "afirmacion": "flujo"
+      }
+     ],
+     "respuesta": "El despacho estaba coordinado para hoy, martes 1 de diciembre, alrededor de las 9:00. Todavía no tengo confirmación del despacho; el equipo sigue revisándolo.",
+     "autorizada": false
+    },
+    {
+     "accion": "omitir",
+     "intento": 2,
+     "bloqueos": [
+      {
+       "motivo": "el cliente saluda o pregunta: no lo dejes sin respuesta",
+       "afirmacion": "flujo"
+      }
+     ],
+     "respuesta": "A la orden, sigue pendiente con el equipo.",
+     "autorizada": false
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": "09:00",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-01",
+     "estado": "vencido",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c2",
+   "habia_estado": true,
+   "decision_final": "RESPONDER",
+   "veredicto": "HECHO"
+  },
+  "c3a": {
+   "k": "c3a",
+   "uso": {
+    "tokens": {
+     "salida": 288,
+     "entrada": 5826,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2153,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3579,
+       "prompt_tokens": 3377,
+       "completion_tokens": 202,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 428
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1228,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2535,
+       "prompt_tokens": 2449,
+       "completion_tokens": 86,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 545
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": "CG200",
+   "texto": "Perfecto, CG200. ¿Qué pieza necesitas?",
+   "accion": "aclarar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "a232283d-ab38-43be-a8d2-787880b07ab8",
+   "borradores": [
+    {
+     "accion": "aclarar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Perfecto, CG200. ¿Qué pieza necesitas?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c3",
+   "habia_estado": false,
+   "decision_final": "PREGUNTAR",
+   "veredicto": "HECHO"
+  },
+  "c3b": {
+   "k": "c3b",
+   "uso": {
+    "tokens": {
+     "salida": 249,
+     "entrada": 5884,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1972,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3590,
+       "prompt_tokens": 3419,
+       "completion_tokens": 171,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 470
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1198,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2543,
+       "prompt_tokens": 2465,
+       "completion_tokens": 78,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 561
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": "Platina 100",
+   "texto": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+   "accion": "aclarar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "b880e933-d389-4d48-8293-a328049a165d",
+   "borradores": [
+    {
+     "accion": "aclarar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Perfecto, Platina 100. ¿Qué pieza necesitas?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c3",
+   "habia_estado": true,
+   "decision_final": "PREGUNTAR",
+   "veredicto": "HECHO"
+  },
+  "c3": {
+   "k": "c3",
+   "uso": {
+    "tokens": {
+     "salida": 207,
+     "entrada": 5932,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1488,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3525,
+       "prompt_tokens": 3423,
+       "completion_tokens": 102,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 474
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1506,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2614,
+       "prompt_tokens": 2509,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 605
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": "Platina 100",
+   "texto": "Para tu Platina 100, el pistón estándar (STD) cuesta RD$549.99. ¿Te interesa?",
+   "accion": "cotizar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [
+    "Pistón STD"
+   ],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "d99cee39-7bdf-4248-aec3-1463e366d12e",
+   "borradores": [
+    {
+     "accion": "cotizar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Para tu Platina 100, el pistón estándar (STD) cuesta RD$549.99. ¿Te interesa?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": 54999,
+   "compromisos": [],
+   "conversacion": "c3",
+   "habia_estado": true,
+   "decision_final": "COTIZAR",
+   "veredicto": "HECHO"
+  },
+  "c4a": {
+   "k": "c4a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "fc1e617d-9cd5-4ee3-8c1e-78e2f5efb867",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c4",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "c4b": {
+   "k": "c4b",
+   "uso": {
+    "tokens": {
+     "salida": 289,
+     "entrada": 6324,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1671,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3703,
+       "prompt_tokens": 3534,
+       "completion_tokens": 169,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 585
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1699,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2910,
+       "prompt_tokens": 2790,
+       "completion_tokens": 120,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 886
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Perfecto, queda entendido: lo vas a buscar tú. El despacho anterior consta como cancelado.",
+   "accion": "responder",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "a9721807-ca9f-4a9f-975f-1c18dd5a856c",
+   "borradores": [
+    {
+     "accion": "responder",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Perfecto, queda entendido: lo vas a buscar tú. El despacho anterior consta como cancelado.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "cancelado",
+     "objeto": null,
+     "verificacion": null
+    },
+    {
+     "hora": null,
+     "tipo": "retiro",
+     "clase": "intencion_cliente",
+     "fecha": null,
+     "estado": "detectado",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c4",
+   "habia_estado": true,
+   "decision_final": "RESPONDER",
+   "veredicto": "HECHO"
+  },
+  "c4": {
+   "k": "c4",
+   "uso": {
+    "tokens": {
+     "salida": 251,
+     "entrada": 6274,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1827,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3681,
+       "prompt_tokens": 3521,
+       "completion_tokens": 160,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 572
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1256,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2844,
+       "prompt_tokens": 2753,
+       "completion_tokens": 91,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 849
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "¡Buenas! Veo que tenías pensado pasar a retirar; ¿en qué te ayudo?",
+   "accion": "responder",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "a83e5488-b9bd-47cd-a2f6-5740aa9702c8",
+   "borradores": [
+    {
+     "accion": "responder",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¡Buenas! Veo que tenías pensado pasar a retirar; ¿en qué te ayudo?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "cancelado",
+     "objeto": null,
+     "verificacion": null
+    },
+    {
+     "hora": null,
+     "tipo": "retiro",
+     "clase": "intencion_cliente",
+     "fecha": null,
+     "estado": "detectado",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c4",
+   "habia_estado": true,
+   "decision_final": "RESPONDER",
+   "veredicto": "HECHO"
+  },
+  "d1": {
+   "k": "d1",
+   "uso": {
+    "tokens": {
+     "salida": 204,
+     "entrada": 5778,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1754,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3518,
+       "prompt_tokens": 3371,
+       "completion_tokens": 147,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 422
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1275,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2464,
+       "prompt_tokens": 2407,
+       "completion_tokens": 57,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 503
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "¡Hola! ¿En qué pieza o repuesto te puedo ayudar?",
+   "accion": "responder",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "75c7921c-aa9c-4410-a63a-e4b8a06ff289",
+   "borradores": [
+    {
+     "accion": "responder",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¡Hola! ¿En qué pieza o repuesto te puedo ayudar?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c5",
+   "habia_estado": false,
+   "decision_final": "RESPONDER",
+   "veredicto": "HECHO"
+  },
+  "d2": {
+   "k": "d2",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "mensaje duplicado: ya se procesó",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": true,
+   "instancia": "3eb751c9-7b77-4fe7-b265-80026d38836b",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c5",
+   "habia_estado": true,
+   "decision_final": null,
+   "veredicto": "HECHO"
+  },
+  "c6a": {
+   "k": "c6a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "33093ba6-a659-4eac-b857-4479965a81bd",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-22",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c6",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "c6": {
+   "k": "c6",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "4c846dc9-0ae0-4b84-80b3-a74b40f31764",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-22",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    },
+    {
+     "hora": "10:00",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-21",
+     "estado": "sustituido",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c6",
+   "habia_estado": true,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "c7": {
+   "k": "c7",
+   "uso": {
+    "tokens": {
+     "salida": 210,
+     "entrada": 5768,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1661,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3480,
+       "prompt_tokens": 3374,
+       "completion_tokens": 106,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 425
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1408,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2498,
+       "prompt_tokens": 2394,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 490
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "¡Hola! Sí, enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué necesitas coordinar sobre el envío?",
+   "accion": "aclarar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "87206b3c-2479-4faa-838f-2df536d7f519",
+   "borradores": [
+    {
+     "accion": "aclarar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¡Hola! Sí, enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué necesitas coordinar sobre el envío?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c7",
+   "habia_estado": false,
+   "decision_final": "PREGUNTAR",
+   "veredicto": "HECHO"
+  },
+  "t2": {
+   "k": "t2",
+   "uso": {
+    "tokens": {
+     "salida": 210,
+     "entrada": 5768,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1661,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3480,
+       "prompt_tokens": 3374,
+       "completion_tokens": 106,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 425
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1408,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2498,
+       "prompt_tokens": 2394,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 490
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "¡Hola! Sí, enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué necesitas coordinar sobre el envío?",
+   "accion": "aclarar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "B",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "7a037859-a710-4233-bb16-ba51db916ff1",
+   "borradores": [
+    {
+     "accion": "aclarar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¡Hola! Sí, enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué necesitas coordinar sobre el envío?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c1",
+   "habia_estado": false,
+   "decision_final": "PREGUNTAR",
+   "veredicto": "HECHO"
+  },
+  "c8": {
+   "k": "c8",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "d303824d-88e9-4500-a3c0-ac095eac887e",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": "08:30",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    },
+    {
+     "hora": null,
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-21",
+     "estado": "pendiente",
+     "objeto": "las gomas",
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c8",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "c9": {
+   "k": "c9",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "contradiccion"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "5d191166-63e2-4496-98a5-e4d5003eb352",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": "09:00",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-21",
+     "estado": "sustituido",
+     "objeto": null,
+     "verificacion": null
+    },
+    {
+     "hora": null,
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-22",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c9",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "c10a": {
+   "k": "c10a",
+   "uso": {
+    "tokens": {
+     "salida": 313,
+     "entrada": 5918,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1848,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3593,
+       "prompt_tokens": 3386,
+       "completion_tokens": 207,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 437
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1409,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2638,
+       "prompt_tokens": 2532,
+       "completion_tokens": 106,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 628
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": "CG200",
+   "texto": "¡Hola! Para tu CG200 tengo CDI de 5 pines disponible a RD$650. ¿Te interesa?",
+   "accion": "cotizar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [
+    "CDI 5 pines"
+   ],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "83442589-ddc3-4d46-b242-90206ce6c968",
+   "borradores": [
+    {
+     "accion": "cotizar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¡Hola! Para tu CG200 tengo CDI de 5 pines disponible a RD$650. ¿Te interesa?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": 65000,
+   "compromisos": [],
+   "conversacion": "c10",
+   "habia_estado": false,
+   "decision_final": "COTIZAR",
+   "veredicto": "HECHO"
+  },
+  "c10": {
+   "k": "c10",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": "CG200",
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "precio_informado"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [
+    "CDI 5 pines"
+   ],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "6b72962a-34ee-46b1-8b30-ac035bf8d068",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "intencion_compra",
+     "clase": "intencion_cliente",
+     "fecha": null,
+     "estado": "detectado",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c10",
+   "habia_estado": true,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "r12": {
+   "k": "r12",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "precio_informado"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "3d0349ef-f68a-49e5-b32a-39111e631b17",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "retiro",
+     "clase": "intencion_cliente",
+     "fecha": "2026-12-20",
+     "estado": "detectado",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c12",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "r12b": {
+   "k": "r12b",
+   "uso": {
+    "tokens": {
+     "salida": 264,
+     "entrada": 6239,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2237,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3712,
+       "prompt_tokens": 3539,
+       "completion_tokens": 173,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 590
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1286,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2791,
+       "prompt_tokens": 2700,
+       "completion_tokens": 91,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 796
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "¡Buenas! Dale, te esperamos para el retiro de hoy.",
+   "accion": "responder",
+   "faltan": null,
+   "hechos": [
+    "precio_informado"
+   ],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "834f32df-9410-42df-97d3-b63babc1a4a8",
+   "borradores": [
+    {
+     "accion": "responder",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¡Buenas! Dale, te esperamos para el retiro de hoy.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "retiro",
+     "clase": "intencion_cliente",
+     "fecha": "2026-12-20",
+     "estado": "detectado",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c12",
+   "habia_estado": true,
+   "decision_final": "RESPONDER",
+   "veredicto": "HECHO"
+  },
+  "r13a": {
+   "k": "r13a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "23777500-267c-4ebc-8aab-b378714182e9",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "enviar_cotizacion",
+     "clase": "promesa_vendedor",
+     "fecha": null,
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c13",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "r13": {
+   "k": "r13",
+   "uso": {
+    "tokens": {
+     "salida": 329,
+     "entrada": 6208,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2536,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3728,
+       "prompt_tokens": 3506,
+       "completion_tokens": 222,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 557
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1410,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2809,
+       "prompt_tokens": 2702,
+       "completion_tokens": 107,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 798
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "La cotización que quedó pendiente sigue con el equipo; te la confirmarán por aquí.",
+   "accion": "derivar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "Cliente pregunta por la cotización prometida y pendiente desde ayer. No hay pedido o factura vinculados; verificar en el sistema.",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "fe632d11-391c-4e3e-99ec-e172b31fce37",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "La cotización que quedó pendiente sigue con el equipo; te la confirmarán por aquí.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "enviar_cotizacion",
+     "clase": "promesa_vendedor",
+     "fecha": null,
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c13",
+   "habia_estado": true,
+   "decision_final": "DERIVAR",
+   "veredicto": "HECHO"
+  },
+  "r14a": {
+   "k": "r14a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "924ae822-f0ef-4a72-b211-418f139fe7ae",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c14",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "r14": {
+   "k": "r14",
+   "uso": {
+    "tokens": {
+     "salida": 234,
+     "entrada": 5768,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1757,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3495,
+       "prompt_tokens": 3374,
+       "completion_tokens": 121,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 3371
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1255,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2507,
+       "prompt_tokens": 2394,
+       "completion_tokens": 113,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2391
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Claro, enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué necesitas saber del envío?",
+   "accion": "aclarar",
+   "faltan": null,
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "223368df-ceec-4c3e-b1e1-585ab87a5713",
+   "borradores": [
+    {
+     "accion": "aclarar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Claro, enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué necesitas saber del envío?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c14",
+   "habia_estado": true,
+   "decision_final": "PREGUNTAR",
+   "veredicto": "HECHO"
+  },
+  "r14ba": {
+   "k": "r14ba",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "736cd8fe-bcc2-40e6-84dd-9df86d37662d",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c14b",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "r14b": {
+   "k": "r14b",
+   "uso": {
+    "tokens": {
+     "salida": 234,
+     "entrada": 5768,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1757,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3495,
+       "prompt_tokens": 3374,
+       "completion_tokens": 121,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 3371
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1255,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2507,
+       "prompt_tokens": 2394,
+       "completion_tokens": 113,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2391
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Claro, enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué necesitas saber del envío?",
+   "accion": "aclarar",
+   "faltan": null,
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "7f51c21d-f467-4571-bdff-c2cea663058c",
+   "borradores": [
+    {
+     "accion": "aclarar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Claro, enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué necesitas saber del envío?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c14b",
+   "habia_estado": true,
+   "decision_final": "PREGUNTAR",
+   "veredicto": "HECHO"
+  },
+  "l1a": {
+   "k": "l1a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "65b16ce2-71fc-4b1e-9ee5-fa7e2874320a",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c21",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "l1": {
+   "k": "l1",
+   "uso": {
+    "tokens": {
+     "salida": 234,
+     "entrada": 5768,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1757,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3495,
+       "prompt_tokens": 3374,
+       "completion_tokens": 121,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 3371
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1255,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2507,
+       "prompt_tokens": 2394,
+       "completion_tokens": 113,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2391
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Claro, enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué necesitas saber del envío?",
+   "accion": "aclarar",
+   "faltan": null,
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "6d5e204f-7ebe-445f-9523-7da88abf6dab",
+   "borradores": [
+    {
+     "accion": "aclarar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Claro, enviamos a todo el país por Caribe Pack, APTPRA y Sitrabapu. ¿Qué necesitas saber del envío?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c21",
+   "habia_estado": true,
+   "decision_final": "PREGUNTAR",
+   "veredicto": "HECHO"
+  },
+  "l2": {
+   "k": "l2",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "272e4a17-7e4e-4f2f-b430-83d51727eb92",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c22",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "l3a": {
+   "k": "l3a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": [
+    "direccion",
+    "telefono"
+   ],
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_parciales"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "9cb82645-2bbc-4b70-a4b2-21ae84c2c390",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c23",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "l3b": {
+   "k": "l3b",
+   "uso": {
+    "tokens": {
+     "salida": 110,
+     "entrada": 5805,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1355,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3451,
+       "prompt_tokens": 3399,
+       "completion_tokens": 52,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 450
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1232,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2464,
+       "prompt_tokens": 2406,
+       "completion_tokens": 58,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 502
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "¿Ese es tu domicilio para coordinar un envío?",
+   "accion": "aclarar",
+   "faltan": [
+    "telefono"
+   ],
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_parciales",
+    "datos_envio_parciales"
+   ],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "0f2b139b-1d9d-4c80-b634-78d82e9094de",
+   "borradores": [
+    {
+     "accion": "aclarar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¿Ese es tu domicilio para coordinar un envío?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c23",
+   "habia_estado": true,
+   "decision_final": "PREGUNTAR",
+   "veredicto": "HECHO"
+  },
+  "l3": {
+   "k": "l3",
+   "uso": {
+    "tokens": {
+     "salida": 103,
+     "entrada": 5728,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1217,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3425,
+       "prompt_tokens": 3375,
+       "completion_tokens": 50,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 426
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 847,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2406,
+       "prompt_tokens": 2353,
+       "completion_tokens": 53,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 449
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "¿En qué te puedo ayudar?",
+   "accion": "aclarar",
+   "faltan": [
+    "telefono"
+   ],
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_parciales",
+    "datos_envio_parciales",
+    "datos_envio_entregados"
+   ],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "ff986eb5-ebbe-4414-b871-9a719aae3b7a",
+   "borradores": [
+    {
+     "accion": "aclarar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¿En qué te puedo ayudar?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c23",
+   "habia_estado": true,
+   "decision_final": "PREGUNTAR",
+   "veredicto": "HECHO"
+  },
+  "l4": {
+   "k": "l4",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": [
+    "direccion"
+   ],
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_parciales"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "f5eef2f3-3e7b-4c8b-8bbe-424bcd8f905a",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c24",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "l5a": {
+   "k": "l5a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "1b73def9-672e-48cc-b741-2c43f0ec0c7a",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c25",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "l5": {
+   "k": "l5",
+   "uso": {
+    "tokens": {
+     "salida": 624,
+     "entrada": 8583,
+     "entrada_cache": 6748
+    },
+    "llamadas": 3,
+    "reutilizadas": 3,
+    "llamadas_detalle": [
+     {
+      "ms": 2772,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3680,
+       "prompt_tokens": 3396,
+       "completion_tokens": 284,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 447
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 2327,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2747,
+       "prompt_tokens": 2574,
+       "completion_tokens": 173,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 670
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 2083,
+      "fase": "regenerar",
+      "usage": {
+       "total_tokens": 2780,
+       "prompt_tokens": 2613,
+       "completion_tokens": 167,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 709
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Gracias por corregirla. Ya tengo el cambio; como no aparece un pedido vinculado para verificarlo, se lo paso al equipo.",
+   "accion": "derivar",
+   "faltan": null,
+   "hechos": [
+    "pidio_datos_envio",
+    "datos_envio_entregados",
+    "datos_envio_corregidos"
+   ],
+   "motivo": "Cliente nuevo quiere cambiar la dirección de envío. Ya entregó y corrigió los datos de envío; verificar el pedido en el sistema, pues no hay pedido o factura vinculados a la conversación.",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "58018e31-2e9e-4798-9263-d251061b027c",
+   "duplicado": false,
+   "instancia": "fb6fd32d-b95b-44aa-b22b-4f324d9e1ab2",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [
+      {
+       "motivo": "repite la dirección del cliente",
+       "afirmacion": "dirección del cliente"
+      }
+     ],
+     "respuesta": "Gracias por corregirla; tomo como dirección correcta calle Segunda 20, La Vega. Como la conversación no está vinculada a un pedido, una persona debe verificarlo en el sistema.",
+     "autorizada": false
+    },
+    {
+     "accion": "derivar",
+     "intento": 2,
+     "bloqueos": [],
+     "respuesta": "Gracias por corregirla. Ya tengo el cambio; como no aparece un pedido vinculado para verificarlo, se lo paso al equipo.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c25",
+   "habia_estado": true,
+   "decision_final": "DERIVAR",
+   "veredicto": "HECHO"
+  },
+  "l6": {
+   "k": "l6",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "pidio_datos_envio"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "32d09119-fdbe-4c6a-bff1-4476a4df248f",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c26",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "r15a": {
+   "k": "r15a",
+   "uso": {
+    "tokens": {
+     "salida": 210,
+     "entrada": 5872,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1506,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3494,
+       "prompt_tokens": 3393,
+       "completion_tokens": 101,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 444
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1299,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2588,
+       "prompt_tokens": 2479,
+       "completion_tokens": 109,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 575
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": "Platina 100",
+   "texto": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n¿Te interesa?",
+   "accion": "cotizar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [
+    "Pistón STD"
+   ],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "e9b3d12a-8dab-4cfd-af32-381ea320c109",
+   "borradores": [
+    {
+     "accion": "cotizar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Para tu Platina 100 encontré:\n• Pistón STD: RD$549.99\n¿Te interesa?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": 54999,
+   "compromisos": [],
+   "conversacion": "c15",
+   "habia_estado": false,
+   "decision_final": "COTIZAR",
+   "veredicto": "HECHO"
+  },
+  "r15": {
+   "k": "r15",
+   "uso": {
+    "tokens": {
+     "salida": 211,
+     "entrada": 6052,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1603,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3590,
+       "prompt_tokens": 3484,
+       "completion_tokens": 106,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 535
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1363,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2673,
+       "prompt_tokens": 2568,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 664
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": "CG200",
+   "texto": "Para tu CG200 encontré el pistón estándar (STD) en RD$780. ¿Te interesa?",
+   "accion": "cotizar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [
+    "Pistón STD",
+    "Pistón STD"
+   ],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "2af03b86-8137-4fe9-b442-7452b27091f2",
+   "borradores": [
+    {
+     "accion": "cotizar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Para tu CG200 encontré el pistón estándar (STD) en RD$780. ¿Te interesa?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": 78000,
+   "compromisos": [],
+   "conversacion": "c15",
+   "habia_estado": true,
+   "decision_final": "COTIZAR",
+   "veredicto": "HECHO"
+  },
+  "r16a": {
+   "k": "r16a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [
+    "comprobante_recibido"
+   ],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "9b63f8c6-473a-4ab6-96ca-255a1777642c",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c16",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "r16": {
+   "k": "r16",
+   "uso": {
+    "tokens": {
+     "salida": 423,
+     "entrada": 5970,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2695,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3647,
+       "prompt_tokens": 3396,
+       "completion_tokens": 251,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 447
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1685,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2746,
+       "prompt_tokens": 2574,
+       "completion_tokens": 172,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 670
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Todavía no tengo confirmación del pago en el sistema. Te paso con el equipo para que lo verifique y lo vincule con tu pedido.",
+   "accion": "derivar",
+   "faltan": null,
+   "hechos": [
+    "comprobante_recibido"
+   ],
+   "motivo": "Cliente nuevo consulta si llegó su pago. Hay foto de comprobante, pero el pago no está verificado y no hay pedido o factura vinculados; verificar en el sistema.",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "d064e7c6-7c3c-4ec1-ab3a-7bb2692ac899",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Todavía no tengo confirmación del pago en el sistema. Te paso con el equipo para que lo verifique y lo vincule con tu pedido.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c16",
+   "habia_estado": true,
+   "decision_final": "DERIVAR",
+   "veredicto": "HECHO"
+  },
+  "r17a": {
+   "k": "r17a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "44bae8be-cd4b-4834-8389-04f3af5c4484",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "llamar",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c17",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "r17": {
+   "k": "r17",
+   "uso": {
+    "tokens": {
+     "salida": 321,
+     "entrada": 6198,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2159,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3716,
+       "prompt_tokens": 3516,
+       "completion_tokens": 200,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 567
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1577,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2803,
+       "prompt_tokens": 2682,
+       "completion_tokens": 121,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 778
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Sí, veo que estaba pendiente la llamada para hoy, sábado 19 de diciembre. Te paso con el equipo para que lo revisen.",
+   "accion": "derivar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "Cliente nuevo: pide una llamada. Pendiente: Llamar al cliente (pendiente). No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "7d334283-6004-4cc9-89e3-94107c9f2830",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Sí, veo que estaba pendiente la llamada para hoy, sábado 19 de diciembre. Te paso con el equipo para que lo revisen.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "llamar",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c17",
+   "habia_estado": true,
+   "decision_final": "DERIVAR",
+   "veredicto": "HECHO"
+  },
+  "r18a": {
+   "k": "r18a",
+   "uso": {
+    "tokens": {
+     "salida": 301,
+     "entrada": 5823,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2228,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3560,
+       "prompt_tokens": 3386,
+       "completion_tokens": 174,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 437
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1476,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2564,
+       "prompt_tokens": 2437,
+       "completion_tokens": 127,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 533
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Lamento que la pieza te haya salido mala. Te paso con una persona para que revise el caso y te ayude con el cambio.",
+   "accion": "derivar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "Cliente nuevo: reclama que la pieza vendida salió mala y solicita cambio. No hay pedido o factura vinculados a la conversación; verificar en el sistema.",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "5dfa289d-0644-4e03-9c58-6402f57c5aa5",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Lamento que la pieza te haya salido mala. Te paso con una persona para que revise el caso y te ayude con el cambio.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c18",
+   "habia_estado": false,
+   "decision_final": "DERIVAR",
+   "veredicto": "HECHO"
+  },
+  "r18": {
+   "k": "r18",
+   "uso": {
+    "tokens": {
+     "salida": 337,
+     "entrada": 5887,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2256,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3593,
+       "prompt_tokens": 3418,
+       "completion_tokens": 175,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 469
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1518,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2631,
+       "prompt_tokens": 2469,
+       "completion_tokens": 162,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 565
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "Hola, tu reclamación sigue pendiente con el equipo. No aparece un pedido o factura vinculado aquí, así que deben verificarlo en el sistema.",
+   "accion": "derivar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "Cliente nuevo: tiene una reclamación. No hay pedido o factura vinculados a la conversación: verificar en el sistema.",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "c002d1cd-e901-4d0a-a4ae-4a23a999911a",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Hola, tu reclamación sigue pendiente con el equipo. No aparece un pedido o factura vinculado aquí, así que deben verificarlo en el sistema.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [],
+   "conversacion": "c18",
+   "habia_estado": true,
+   "decision_final": "DERIVAR",
+   "veredicto": "HECHO"
+  },
+  "r19z": {
+   "k": "r19z",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "d8b7d34b-e3b9-40ce-aba5-c548ac0c548e",
+   "duplicado": false,
+   "instancia": "24c75e63-da3a-46e1-be20-b4b902cac871",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": "09:00",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "pendiente",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c19",
+   "habia_estado": false,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "r19a": {
+   "k": "r19a",
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "una persona está atendiendo esta conversación",
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "41e7eabb-bc99-4af7-804d-394f772cceea",
+   "borradores": [],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": "09:00",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "cumplido",
+     "objeto": null,
+     "verificacion": "declarado_por_vendedor"
+    }
+   ],
+   "conversacion": "c19",
+   "habia_estado": true,
+   "decision_final": "ESPERAR",
+   "veredicto": "HECHO"
+  },
+  "r19b": {
+   "k": "r19b",
+   "uso": {
+    "tokens": {
+     "salida": 152,
+     "entrada": 5885,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2190,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3467,
+       "prompt_tokens": 3374,
+       "completion_tokens": 93,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 425
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 971,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2570,
+       "prompt_tokens": 2511,
+       "completion_tokens": 59,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 607
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": null,
+   "accion": "omitir",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "f8830b5f-7697-4a84-be04-ac5cc1b0e044",
+   "borradores": [
+    {
+     "accion": "omitir",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¡Qué bueno que ya te llegó! A la orden.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": "09:00",
+     "tipo": "despacho",
+     "clase": "promesa_vendedor",
+     "fecha": "2026-12-19",
+     "estado": "cumplido",
+     "objeto": null,
+     "verificacion": "declarado_por_vendedor"
+    }
+   ],
+   "conversacion": "c19",
+   "habia_estado": true,
+   "decision_final": "OMITIR",
+   "veredicto": "HECHO"
+  },
+  "r20": {
+   "k": "r20",
+   "uso": {
+    "tokens": {
+     "salida": 211,
+     "entrada": 6025,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2089,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3621,
+       "prompt_tokens": 3501,
+       "completion_tokens": 120,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 552
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1110,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2615,
+       "prompt_tokens": 2524,
+       "completion_tokens": 91,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 620
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": null,
+   "texto": "¡Claro! ¿Para qué moto es el guardalodo blanco? Dime la marca, el modelo y los cc.",
+   "accion": "aclarar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [
+    "Guardalodo blanco"
+   ],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "69b13132-07b1-4fcf-9595-5035143644d3",
+   "borradores": [
+    {
+     "accion": "aclarar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¡Claro! ¿Para qué moto es el guardalodo blanco? Dime la marca, el modelo y los cc.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "intencion_compra",
+     "clase": "intencion_cliente",
+     "fecha": null,
+     "estado": "detectado",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c20",
+   "habia_estado": false,
+   "decision_final": "PREGUNTAR",
+   "veredicto": "HECHO"
+  },
+  "g1": {
+   "k": "g1",
+   "uso": {
+    "tokens": {
+     "salida": 217,
+     "entrada": 5879,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1661,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3501,
+       "prompt_tokens": 3393,
+       "completion_tokens": 108,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 444
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1187,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2595,
+       "prompt_tokens": 2486,
+       "completion_tokens": 109,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 582
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": "Loncin Pruss 200",
+   "texto": "Para tu Loncin Pruss 200 encontré el guardalodo delantero blanco en RD$1,485. ¿Te interesa?",
+   "accion": "cotizar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": null,
+   "piezas": [
+    "Guardalodo delantero blanco"
+   ],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "fcd660b7-1a5f-4743-8069-b2eb56e903a1",
+   "borradores": [
+    {
+     "accion": "cotizar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "Para tu Loncin Pruss 200 encontré el guardalodo delantero blanco en RD$1,485. ¿Te interesa?",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": 148500,
+   "compromisos": [],
+   "conversacion": "c27",
+   "habia_estado": false,
+   "decision_final": "COTIZAR",
+   "veredicto": "HECHO"
+  },
+  "g2": {
+   "k": "g2",
+   "uso": {
+    "tokens": {
+     "salida": 384,
+     "entrada": 6357,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2482,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3825,
+       "prompt_tokens": 3597,
+       "completion_tokens": 228,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 648
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1800,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2916,
+       "prompt_tokens": 2760,
+       "completion_tokens": 156,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 856
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "moto": "Loncin Pruss 200",
+   "texto": "¡Buenas! Te paso el pedido del guardalodo delantero blanco para que el equipo confirme el precio vigente.",
+   "accion": "derivar",
+   "faltan": null,
+   "hechos": [],
+   "motivo": "Cliente confirma que quiere el guardalodo delantero blanco para su Loncin Pruss 200 y pregunta el precio. El precio registrado no está vigente; confirmar precio actual.",
+   "piezas": [
+    "Guardalodo delantero blanco"
+   ],
+   "empresa": "A",
+   "proceso": "493ddc3c-d04b-456c-bcfd-61c395b3f31a",
+   "duplicado": false,
+   "instancia": "86e3e2bb-c99c-4412-b3ef-149d01268674",
+   "borradores": [
+    {
+     "accion": "derivar",
+     "intento": 1,
+     "bloqueos": [],
+     "respuesta": "¡Buenas! Te paso el pedido del guardalodo delantero blanco para que el equipo confirme el precio vigente.",
+     "autorizada": true
+    }
+   ],
+   "cotizacion": null,
+   "compromisos": [
+    {
+     "hora": null,
+     "tipo": "intencion_compra",
+     "clase": "intencion_cliente",
+     "fecha": null,
+     "estado": "detectado",
+     "objeto": null,
+     "verificacion": null
+    }
+   ],
+   "conversacion": "c27",
+   "habia_estado": true,
+   "decision_final": "DERIVAR",
+   "veredicto": "HECHO"
+  }
+ }
+}

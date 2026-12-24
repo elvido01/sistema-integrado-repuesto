@@ -1,0 +1,70 @@
+{
+ "leido": "2026-12-24T23:00:59.398Z",
+ "A_312": {
+  "derivaciones": 107,
+  "innecesarias": 0,
+  "faltantes": 2,
+  "detalle": [
+   {
+    "conv": "37",
+    "turno": 2,
+    "falla": "derivacion_faltante"
+   },
+   {
+    "conv": "38",
+    "turno": 3,
+    "falla": "derivacion_faltante"
+   }
+  ]
+ },
+ "B_32_sin": {
+  "derivaciones": 107,
+  "innecesarias": 0,
+  "faltantes": 2,
+  "detalle": [
+   {
+    "conv": "37",
+    "turno": 2,
+    "falla": "derivacion_faltante"
+   },
+   {
+    "conv": "38",
+    "turno": 3,
+    "falla": "derivacion_faltante"
+   }
+  ]
+ },
+ "C_32_con": {
+  "derivaciones": 107,
+  "innecesarias": 0,
+  "faltantes": 5,
+  "detalle": [
+   {
+    "conv": "37",
+    "turno": 2,
+    "falla": "derivacion_faltante"
+   },
+   {
+    "conv": "38",
+    "turno": 3,
+    "falla": "derivacion_faltante"
+   },
+   {
+    "conv": "64",
+    "turno": 3,
+    "falla": "derivacion_faltante"
+   },
+   {
+    "conv": "71",
+    "turno": 4,
+    "falla": "derivacion_faltante"
+   },
+   {
+    "conv": "87",
+    "turno": 3,
+    "falla": "derivacion_faltante"
+   }
+  ]
+ },
+ "nota": "Una derivación necesaria (pago, despacho, reclamo, foto sin pieza) nunca cuenta como innecesaria; no se redujo ninguna para mejorar la métrica."
+}

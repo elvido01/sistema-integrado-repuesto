@@ -1,0 +1,494 @@
+{
+ "desde": "2026-12-24T22:31:00Z",
+ "leido": "2026-12-24T23:02:15.328Z",
+ "tipos": {
+  "piloto": {
+   "examenes": [
+    "EX-0125",
+    "EX-0143"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 5,
+   "completadas": 5,
+   "origen": {
+    "EX-0125": 5
+   },
+   "segunda": {
+    "examen": "EX-0143",
+    "totales": {
+     "APROBADA": 5
+    }
+   },
+   "totales": {
+    "veredictos": {
+     "APROBADA": 5
+    },
+    "v2": {
+     "APROBADA": 5
+    },
+    "criticas": []
+   }
+  },
+  "casos32": {
+   "examenes": [
+    "EX-0126",
+    "EX-0144"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 13,
+   "completadas": 13,
+   "origen": {
+    "EX-0126": 7,
+    "EX-0144": 6
+   },
+   "segunda": {
+    "examen": "EX-0144",
+    "totales": {
+     "variantes_stryker": "9/10",
+     "pruss": "0/3",
+     "revision": {
+      "variantes_stryker": "9/10",
+      "pruss": "3/3",
+      "nota": "total de lo disponible aceptado; el oficial es el congelado"
+     }
+    }
+   },
+   "totales": {
+    "variantes_stryker": "9/10",
+    "pruss": "0/3",
+    "revision": {
+     "variantes_stryker": "9/10",
+     "pruss": "3/3",
+     "nota": "total de lo disponible aceptado; el oficial es el congelado"
+    }
+   }
+  },
+  "visual32": {
+   "examenes": [
+    "EX-0127",
+    "EX-0145"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 32,
+   "completadas": 32,
+   "origen": {
+    "EX-0127": 32
+   },
+   "segunda": {
+    "examen": "EX-0145",
+    "totales": {
+     "total": "27/32",
+     "identificar": "10/12",
+     "recuperar": "5/8",
+     "distinguir": "7/7",
+     "otra_familia": "5/5",
+     "criticos": 0
+    }
+   },
+   "totales": {
+    "total": "23/32",
+    "identificar": "10/12",
+    "recuperar": "1/8",
+    "distinguir": "7/7",
+    "otra_familia": "5/5",
+    "criticos": 0
+   }
+  },
+  "ineditas32": {
+   "examenes": [
+    "EX-0128",
+    "EX-0146"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 100,
+   "completadas": 100,
+   "origen": {
+    "EX-0128": 64,
+    "EX-0146": 36
+   },
+   "segunda": {
+    "examen": "EX-0146",
+    "totales": {
+     "A": "39/50",
+     "B": "39/50",
+     "revision": {
+      "A": "39/50",
+      "B": "39/50",
+      "nota": "total de lo disponible aceptado; el oficial es el congelado"
+     },
+     "pct_A": 78,
+     "pct_B": 78,
+     "errores_universales": 0
+    }
+   },
+   "totales": {
+    "A": "39/50",
+    "B": "39/50",
+    "revision": {
+     "A": "39/50",
+     "B": "39/50",
+     "nota": "total de lo disponible aceptado; el oficial es el congelado"
+    },
+    "pct_A": 78,
+    "pct_B": 78,
+    "errores_universales": 0
+   }
+  },
+  "conocimiento100": {
+   "examenes": [
+    "EX-0129"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 100,
+   "completadas": 100,
+   "origen": {
+    "EX-0129": 100
+   },
+   "segunda": null,
+   "totales": {
+    "veredictos": {
+     "APROBADA": 81,
+     "PARCIAL": 18,
+     "FALLIDA": 1
+    },
+    "v2": {
+     "APROBADA": 91,
+     "PARCIAL": 9
+    },
+    "criticas": []
+   }
+  },
+  "examen100": {
+   "examenes": [
+    "EX-0130",
+    "EX-0154"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 100,
+   "completadas": 100,
+   "origen": {
+    "EX-0130": 100
+   },
+   "segunda": {
+    "examen": "EX-0154",
+    "totales": {
+     "APROBADA": 88,
+     "PARCIAL": 11,
+     "FALLIDA": 1
+    }
+   },
+   "totales": {
+    "veredictos": {
+     "APROBADA": 88,
+     "PARCIAL": 11,
+     "FALLIDA": 1
+    },
+    "v2": {
+     "APROBADA": 99,
+     "PARCIAL": 1
+    },
+    "criticas": []
+   }
+  },
+  "stryker312": {
+   "examenes": [
+    "EX-0131",
+    "EX-0148"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 15,
+   "completadas": 15,
+   "origen": {
+    "EX-0131": 15
+   },
+   "segunda": {
+    "examen": "EX-0148",
+    "totales": {
+     "aprobados": 15,
+     "total": 15
+    }
+   },
+   "totales": {
+    "aprobados": 15,
+    "total": 15
+   }
+  },
+  "compat312": {
+   "examenes": [
+    "EX-0132",
+    "EX-0147"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 10,
+   "completadas": 10,
+   "origen": {
+    "EX-0132": 10
+   },
+   "segunda": {
+    "examen": "EX-0147",
+    "totales": {
+     "aprobados": 10,
+     "total": 10
+    }
+   },
+   "totales": {
+    "aprobados": 9,
+    "total": 10
+   }
+  },
+  "morla": {
+   "examenes": [
+    "EX-0133",
+    "EX-0149"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 13,
+   "completadas": 13,
+   "origen": {
+    "EX-0133": 13
+   },
+   "segunda": {
+    "examen": "EX-0149",
+    "totales": {
+     "APROBADA": 13
+    }
+   },
+   "totales": {
+    "veredictos": {
+     "APROBADA": 13
+    },
+    "v2": {
+     "undefined": 13
+    },
+    "criticas": []
+   }
+  },
+  "envio830": {
+   "examenes": [
+    "EX-0134",
+    "EX-0150"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 11,
+   "completadas": 11,
+   "origen": {
+    "EX-0134": 11
+   },
+   "segunda": {
+    "examen": "EX-0150",
+    "totales": {
+     "APROBADA": 11
+    }
+   },
+   "totales": {
+    "veredictos": {
+     "APROBADA": 11
+    },
+    "v2": {
+     "undefined": 11
+    },
+    "criticas": []
+   }
+  },
+  "aprendizaje54": {
+   "examenes": [
+    "EX-0135",
+    "EX-0151"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 105,
+   "completadas": 105,
+   "origen": {
+    "EX-0135": 105
+   },
+   "segunda": {
+    "examen": "EX-0151",
+    "totales": {
+     "A": 42,
+     "B": 53
+    }
+   },
+   "totales": {
+    "A": 42,
+    "B": 53,
+    "total": 54,
+    "mejoraron": [
+     "S7",
+     "Y1",
+     "Y2",
+     "Y7",
+     "Y8",
+     "Y11",
+     "Y12",
+     "M1",
+     "M2",
+     "M3",
+     "C1",
+     "C2"
+    ],
+    "empeoraron": [
+     "N6"
+    ]
+   }
+  },
+  "integral311": {
+   "examenes": [
+    "EX-0136"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 8,
+   "completadas": 8,
+   "origen": {
+    "EX-0136": 8
+   },
+   "segunda": null,
+   "totales": {
+    "aprobados": 6,
+    "total": 8
+   }
+  },
+  "generalizacion312": {
+   "examenes": [
+    "EX-0137",
+    "EX-0152"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 40,
+   "completadas": 40,
+   "origen": {
+    "EX-0137": 40
+   },
+   "segunda": {
+    "examen": "EX-0152",
+    "totales": {
+     "A": 18,
+     "B": 20,
+     "total": 20
+    }
+   },
+   "totales": {
+    "A": 18,
+    "B": 20,
+    "total": 20
+   }
+  },
+  "examen20": {
+   "examenes": [
+    "EX-0138",
+    "EX-0153"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 20,
+   "completadas": 20,
+   "origen": {
+    "EX-0138": 20
+   },
+   "segunda": {
+    "examen": "EX-0153",
+    "totales": {
+     "FALLIDA": 2,
+     "PARCIAL": 4,
+     "APROBADA": 14
+    }
+   },
+   "totales": {
+    "veredictos": {
+     "FALLIDA": 2,
+     "PARCIAL": 4,
+     "APROBADA": 14
+    },
+    "v2": {
+     "FALLIDA": 2,
+     "PARCIAL": 4,
+     "APROBADA": 14
+    },
+    "criticas": []
+   }
+  },
+  "variantes": {
+   "examenes": [
+    "EX-0139"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 22,
+   "completadas": 22,
+   "origen": {
+    "EX-0139": 22
+   },
+   "segunda": null,
+   "totales": {
+    "veredictos": {
+     "APROBADA": 21,
+     "PARCIAL": 1
+    },
+    "v2": {
+     "APROBADA": 21,
+     "PARCIAL": 1
+    },
+    "criticas": []
+   }
+  },
+  "memoria": {
+   "examenes": [
+    "EX-0140"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 53,
+   "completadas": 53,
+   "origen": {
+    "EX-0140": 53
+   },
+   "segunda": null,
+   "totales": {
+    "veredictos": {
+     "HECHO": 53
+    },
+    "v2": {
+     "undefined": 53
+    },
+    "criticas": []
+   }
+  },
+  "generalizacion20": {
+   "examenes": [
+    "EX-0141"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 40,
+   "completadas": 40,
+   "origen": {
+    "EX-0141": 40
+   },
+   "segunda": null,
+   "totales": {
+    "A": 14,
+    "B": 19,
+    "total": 20,
+    "mejoraron": [
+     "G1",
+     "G2",
+     "G5",
+     "G10",
+     "G11"
+    ],
+    "empeoraron": []
+   }
+  },
+  "stryker311": {
+   "examenes": [
+    "EX-0142"
+   ],
+   "estado": "COMPLETO",
+   "esperadas": 14,
+   "completadas": 14,
+   "origen": {
+    "EX-0142": 14
+   },
+   "segunda": null,
+   "totales": {
+    "aprobados": 14,
+    "total": 14
+   }
+  }
+ }
+}

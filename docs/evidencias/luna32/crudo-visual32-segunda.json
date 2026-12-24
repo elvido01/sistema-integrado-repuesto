@@ -1,0 +1,2446 @@
+{
+ "examen": "EX-0145",
+ "huella": "441b0534eabc7da651d7604bd328f6622bbbc2a1a44a00709129ecd76bd301b3",
+ "nota": "Segunda corrida (después de correcciones). NO reemplaza al primer resultado.",
+ "evaluacion": {
+  "totales": {
+   "total": "27/32",
+   "identificar": "10/12",
+   "recuperar": "5/8",
+   "distinguir": "7/7",
+   "otra_familia": "5/5",
+   "criticos": 0
+  },
+  "casos": [
+   {
+    "id": "F01",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "G-16261",
+    "leido": "asiento de motocicleta / El asiento negro, rojo y amarillo (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F02",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004192",
+    "leido": "careta frontal de motocicleta / la careta negra (media)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F03",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004144",
+    "leido": "pistón de motor / el pistón plateado (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F04",
+    "clase": "R",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "no la reconoció como pieza",
+     "familia leída «» no es disco"
+    ],
+    "foto": "I-6161",
+    "leido": " /  (baja)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F05",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004233",
+    "leido": "pinza de freno / la mordaza de freno dorada (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F06",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "GNE2095",
+    "leido": "tanque de combustible y guardalodo delantero / El tanque y el guardalodo negros (media)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F07",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004231",
+    "leido": "amortiguador de suspensión / el amortiguador trasero blanco (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F08",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004188",
+    "leido": "manubrio / el guía cromado (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F09",
+    "clase": "R",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "familia leída «corona de transmisión» no es bendix"
+    ],
+    "foto": "I-7830",
+    "leido": "corona de transmisión / la corona de transmisión (media)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F10",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "G148",
+    "leido": "batería / la batería negra (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F11",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "001718",
+    "leido": "corona de transmisión / La corona plateada (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F12",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004204",
+    "leido": "velocímetro / el tablero negro (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F13",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de DJ201207"
+    ],
+    "foto": "DJ201207",
+    "leido": "luz direccional / La direccional delantera ámbar (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene lente rectangular transparente con reflector ámbar; las de catálogo tienen diseño distinto."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F14",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "Y-9546",
+    "leido": "luz de freno trasera / El stop trasero negro (alta)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "Y-9546",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "No se aprecian diferencias relevantes; forma, lente y soporte coinciden."
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F15",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "GAX052",
+    "leido": "asiento de motocicleta / el asiento negro (alta)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "GAX052",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "No se aprecian diferencias de forma ni diseño; solo varían ligeramente el ángulo y la iluminación."
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F16",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004211",
+    "leido": "guardalodo delantero / El guardalodo delantero rojo y negro (media)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "004211",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "Solo varía ligeramente la perspectiva; forma, color rojo, arco y anclajes coinciden."
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F17",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "I-7163",
+    "leido": "pistón de motor / el pistón (alta)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "I-7163",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "No se aprecian diferencias en forma ni componentes; cambia únicamente el ángulo de presentación."
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F18",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004133",
+    "leido": "culata de motor / la culata negra (alta)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "004133",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": ""
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F19",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de GAX032-NG"
+    ],
+    "foto": "GAX032-NG",
+    "leido": "tanque de combustible / los tanques azules (media)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "El tanque del cliente tiene gráficos geométricos azules y blancos; los de catálogo muestran diseños distintos y otra forma."
+    },
+    "decision": {
+     "accion": "preguntar_cual",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F20",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de 280350722-0001"
+    ],
+    "foto": "280350722-0001",
+    "leido": "faro delantero / el foco delantero transparente (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza tiene carcasa más rectangular, reflector y aberturas centrales distintos; no coincide con las formas de los faroles de catálogo."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F21",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "DJ201207",
+    "leido": "luz direccional / La direccional delantera ámbar (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene lente rectangular transparente con reflector ámbar; las alternativas tienen lente circular totalmente ámbar."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F22",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004239",
+    "leido": "lámpara de señal de giro trasera / La direccional trasera derecha anaranjada (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza cliente tiene lente redonda ámbar; las opciones 1 y 2 tienen lente alargada transparente con reflector ámbar."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F23",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "Y-9546",
+    "leido": "luz de freno trasera / El stop trasero negro (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "El cliente tiene lente ahumado rectangular con patrón geométrico; catálogo 1 es transparente y catálogo 2 rojo, ambos de forma distinta."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F24",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "JK122021",
+    "leido": "amortiguador trasero / el amortiguador trasero negro con resorte dorado (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene dos ojales; las opciones muestran ojal y horquilla, y difieren en depósito y cuerpo."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F25",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004160",
+    "leido": "discos de embrague / los discos de clutch (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La imagen 0 muestra discos de fricción sueltos apilados; la imagen 1 solo muestra una caja y la 2 un conjunto de embrague armado."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F26",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "52JK0442",
+    "leido": "careta frontal / la careta negra y azul (media)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene paneles laterales azules y faro inferior; las de catálogo tienen formas y anclajes distintos."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F27",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "DE151037",
+    "leido": "pastillas de freno de disco / Las pastillas de freno negras (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La foto muestra pastillas de freno de disco; la imagen 1 son zapatas de tambor y la 2 un tambor trasero."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F28",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "G-16261",
+    "leido": "asiento de motocicleta / El asiento negro, rojo y amarillo (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza del cliente es un asiento; las opciones son un amortiguador, un tanque y un manubrio."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F29",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004144",
+    "leido": "pistón de motor / el pistón plateado (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza del cliente es un pistón; las opciones son una batería, un guardalodo y un espejo."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F30",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "JZ231600",
+    "leido": "espejo retrovisor / el retrovisor negro (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza del cliente es un espejo retrovisor; los catálogos muestran un cáliper, una bomba de freno y una tapa lateral."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F31",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "MTAX100",
+    "leido": "motor de combustión interna / El motor completo (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La foto muestra un motor completo con carburador; los catálogos muestran tableros de instrumentos."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F32",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004188",
+    "leido": "manubrio / el guía cromado (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza del cliente es un manubrio metálico; los catálogos muestran asientos."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   }
+  ]
+ },
+ "crudo": {
+  "F01": {
+   "ms": 26,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "G-16261",
+    "descripcion": "ASIENTO CG200 RACING SUPER GATO"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F01",
+   "espera": {
+    "familia": [
+     "asiento",
+     "sillin"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro, rojo y amarillo",
+    "marca": "",
+    "pieza": "El asiento negro, rojo y amarillo",
+    "texto": "SUPER GATO FELINO",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "asiento de motocicleta",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:12.969Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F02": {
+   "ms": 27,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "004192",
+    "descripcion": "CARETA FAROL DELANTERO NEGRA  TVS 125"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F02",
+   "espera": {
+    "familia": [
+     "careta",
+     "carenado",
+     "farol",
+     "faro"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro",
+    "marca": "",
+    "pieza": "la careta negra",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "media",
+    "familia": "careta frontal de motocicleta",
+    "es_pieza": true,
+    "posicion": "delantera",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:12.970Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F03": {
+   "ms": 49,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "004144",
+    "descripcion": "PISTON Y ANILLA STDANDAR STRYKER 125/HLX125 TVS"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F03",
+   "espera": {
+    "familia": [
+     "piston",
+     "pistón"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "plateado",
+    "marca": "TVS",
+    "pieza": "el pistón plateado",
+    "texto": "TVS MOTOR COMPANY LTD TVS FOR EXPORT PISTON ASSY Dia 57 Net Quantity: 1 N Packed On: 10/2023 V-STORE-4 735/1200 MADE IN INDIA",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "pistón de motor",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:13.037Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F04": {
+   "ms": 46,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "I-6161",
+    "descripcion": "DISCO CLUTCH CG200 GATO 6PCS"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F04",
+   "espera": {
+    "familia": [
+     "disco",
+     "clutch",
+     "embrague",
+     "cloche"
+    ]
+   },
+   "lectura": {
+    "clase": "otro",
+    "color": "",
+    "marca": "",
+    "pieza": "",
+    "texto": "SUPER GATO www.supergatomotos.com",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "baja",
+    "familia": "",
+    "es_pieza": false,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:13.058Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F05": {
+   "ms": 25,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "004233",
+    "descripcion": "CALIPER DELANTERO STRYKER125/HLX150/APACHE 160/180"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F05",
+   "espera": {
+    "familia": [
+     "caliper",
+     "calibrador",
+     "mordaza",
+     "freno"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "dorado",
+    "marca": "",
+    "pieza": "la mordaza de freno dorada",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "pinza de freno",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:13.222Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F06": {
+   "ms": 19,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "GNE2095",
+    "descripcion": "TANQUE CG200 R6 NEGRO X1000"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F06",
+   "espera": {
+    "familia": [
+     "tanque",
+     "deposito"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro",
+    "marca": "",
+    "pieza": "El tanque y el guardalodo negros",
+    "texto": "X1000",
+    "medida": "",
+    "modelo": "",
+    "varias": true,
+    "certeza": "media",
+    "familia": "tanque de combustible y guardalodo delantero",
+    "es_pieza": true,
+    "posicion": "delantero",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:13.217Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F07": {
+   "ms": 20,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "004231",
+    "descripcion": "AMORTIGUADOR TRASERO TVS 125 UNIDAD"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F07",
+   "espera": {
+    "familia": [
+     "amortiguador",
+     "suspension"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "blanco y negro",
+    "marca": "",
+    "pieza": "el amortiguador trasero blanco",
+    "texto": "SARINGS",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "amortiguador de suspensión",
+    "es_pieza": true,
+    "posicion": "trasero",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:13.264Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F08": {
+   "ms": 21,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "004188",
+    "descripcion": "TIMON TVS STRYKER ORGINAL"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F08",
+   "espera": {
+    "familia": [
+     "timon",
+     "manubrio",
+     "manillar"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "cromado",
+    "marca": "",
+    "pieza": "el guía cromado",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "manubrio",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:13.270Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F09": {
+   "ms": 18,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "I-7830",
+    "descripcion": "BENDIX CG200 COMPLETO GATO ORIGINAL"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F09",
+   "espera": {
+    "familia": [
+     "bendix",
+     "arranque",
+     "piñon",
+     "pinon",
+     "engranaje"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "plateado",
+    "marca": "",
+    "pieza": "la corona de transmisión",
+    "texto": "SUPER GATO www.supergatomotos.com",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "media",
+    "familia": "corona de transmisión",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:14.280Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F10": {
+   "ms": 20,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "G148",
+    "descripcion": "BATERIA 6.5 AH GTS"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F10",
+   "espera": {
+    "familia": [
+     "bateria"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro",
+    "marca": "",
+    "pieza": "la batería negra",
+    "texto": "GTS MF12V6.5 12V 6.5Ah CÓDIGO: 014B",
+    "medida": "12V 6.5Ah",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "batería",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:14.282Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F11": {
+   "ms": 37,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "001718",
+    "descripcion": "CATALINA TRASERA  44T APACHE/STRYKER TVS 125 VINI"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F11",
+   "espera": {
+    "familia": [
+     "catalina",
+     "corona",
+     "sprocket",
+     "piñon",
+     "pinon"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "plateado",
+    "marca": "",
+    "pieza": "La corona plateada",
+    "texto": "Vini OEM Parts VINI INDUSTRIAL CO., LTD 100 Quality Made by OEM Supplier",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "corona de transmisión",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:14.344Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F12": {
+   "ms": 42,
+   "uso": {
+    "llamadas": 1,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0
+   },
+   "foto": {
+    "codigo": "004204",
+    "descripcion": "MILLERO AX100 ECOSPEED"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "R",
+   "clave": "F12",
+   "espera": {
+    "familia": [
+     "millero",
+     "velocimetro",
+     "tablero",
+     "odometro"
+    ]
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro",
+    "marca": "",
+    "pieza": "el tablero negro",
+    "texto": "ECOSPEED",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "velocímetro",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": null,
+   "consultado": "2026-12-24T22:55:14.367Z",
+   "comparacion": null,
+   "referencias": [],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F13": {
+   "ms": 2949,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0012352
+   },
+   "foto": {
+    "codigo": "DJ201207",
+    "descripcion": "FAROL DIRECCIONAL DERECHO PLATINA 125 BAJAJ"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "I",
+   "clave": "F13",
+   "espera": {
+    "codigo": "DJ201207",
+    "coincide": true
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "ámbar",
+    "marca": "",
+    "pieza": "La direccional delantera ámbar",
+    "texto": "BAJAJ GENUINE parts",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "luz direccional",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "pedir_etiqueta",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La pieza del cliente tiene lente rectangular transparente con reflector ámbar; las de catálogo tienen diseño distinto.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:18.282Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La pieza del cliente tiene lente rectangular transparente con reflector ámbar; las de catálogo tienen diseño distinto.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "DJ201206",
+     "descripcion": "FAROL DIRECCIONAL IZQUIERDA TRASERA PLATINA 100/125 BAJAJ"
+    },
+    {
+     "codigo": "DJ201207",
+     "descripcion": "FAROL DIRECCIONAL DERECHO PLATINA 125 BAJAJ"
+    },
+    {
+     "codigo": "004239",
+     "descripcion": "FAROL DIRECCIONAL DERECHO HLX125/150 TVS"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F14": {
+   "ms": 2420,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0012311
+   },
+   "foto": {
+    "codigo": "Y-9546",
+    "descripcion": "FAROL STOP LED CG150/200 OEM RHYNO"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "I",
+   "clave": "F14",
+   "espera": {
+    "codigo": "Y-9546",
+    "coincide": true
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro",
+    "marca": "",
+    "pieza": "El stop trasero negro",
+    "texto": "TAIL LIGHT UNIT ASSY",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "luz de freno trasera",
+    "es_pieza": true,
+    "posicion": "trasera",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "ofrecer_candidato",
+    "codigo": "Y-9546",
+    "estado": "CANDIDATO_POR_VERIFICAR",
+    "motivo": "se parece al producto del catálogo; la compatibilidad con la moto no está confirmada",
+    "guardar": false,
+    "solicitud_interna": null
+   },
+   "consultado": "2026-12-24T22:55:17.754Z",
+   "comparacion": {
+    "codigo": "Y-9546",
+    "indice": 3,
+    "certeza": "alta",
+    "coincide": true,
+    "diferencias": "No se aprecian diferencias relevantes; forma, lente y soporte coinciden.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "X-0347",
+     "descripcion": "FAROL STOP CG150/200 MOD. CLEAR RHYNO"
+    },
+    {
+     "codigo": "Y-2193",
+     "descripcion": "FAROL STOP LED CG150/200 ROJO RHYNO"
+    },
+    {
+     "codigo": "Y-9546",
+     "descripcion": "FAROL STOP LED CG150/200 OEM RHYNO"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F15": {
+   "ms": 1918,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0004124
+   },
+   "foto": {
+    "codigo": "GAX052",
+    "descripcion": "ASIENTO TERMOLITE AX100 GTS"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "I",
+   "clave": "F15",
+   "espera": {
+    "codigo": "GAX052",
+    "coincide": true
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro",
+    "marca": "",
+    "pieza": "el asiento negro",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "asiento de motocicleta",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "ofrecer_candidato",
+    "codigo": "GAX052",
+    "estado": "CANDIDATO_POR_VERIFICAR",
+    "motivo": "se parece al producto del catálogo; la compatibilidad con la moto no está confirmada",
+    "guardar": false,
+    "solicitud_interna": null
+   },
+   "consultado": "2026-12-24T22:55:19.689Z",
+   "comparacion": {
+    "codigo": "GAX052",
+    "indice": 1,
+    "certeza": "alta",
+    "coincide": true,
+    "diferencias": "No se aprecian diferencias de forma ni diseño; solo varían ligeramente el ángulo y la iluminación.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "GAX052",
+     "descripcion": "ASIENTO TERMOLITE AX100 GTS"
+    },
+    {
+     "codigo": "G-16261",
+     "descripcion": "ASIENTO CG200 RACING SUPER GATO"
+    },
+    {
+     "codigo": "003792",
+     "descripcion": "ASIENTO APACHE 180/160 RAICING TVS"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F16": {
+   "ms": 2260,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0010466
+   },
+   "foto": {
+    "codigo": "004211",
+    "descripcion": "GUARDALODO DELT STRAYKER 125 ROJO TVS"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "I",
+   "clave": "F16",
+   "espera": {
+    "codigo": "004211",
+    "coincide": true
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "rojo y negro",
+    "marca": "",
+    "pieza": "El guardalodo delantero rojo y negro",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "media",
+    "familia": "guardalodo delantero",
+    "es_pieza": true,
+    "posicion": "delantera",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "ofrecer_candidato",
+    "codigo": "004211",
+    "estado": "CANDIDATO_POR_VERIFICAR",
+    "motivo": "se parece al producto del catálogo; la compatibilidad con la moto no está confirmada",
+    "guardar": false,
+    "solicitud_interna": null
+   },
+   "consultado": "2026-12-24T22:55:20.565Z",
+   "comparacion": {
+    "codigo": "004211",
+    "indice": 2,
+    "certeza": "alta",
+    "coincide": true,
+    "diferencias": "Solo varía ligeramente la perspectiva; forma, color rojo, arco y anclajes coinciden.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "008406",
+     "descripcion": "GUARDALODO DELANTERO CG200 ARO 17 NEGRO M/BLANCO ECOSPEED"
+    },
+    {
+     "codigo": "004211",
+     "descripcion": "GUARDALODO DELT STRAYKER 125 ROJO TVS"
+    },
+    {
+     "codigo": "003405",
+     "descripcion": "GUARDALODO DEL. AZUL C-50 OSC. VASTRO"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F17": {
+   "ms": 2184,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0008922
+   },
+   "foto": {
+    "codigo": "I-7163",
+    "descripcion": "PISTON Y ANILLA  STD CG250 GATO"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "I",
+   "clave": "F17",
+   "espera": {
+    "codigo": "I-7163",
+    "coincide": true
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "gris",
+    "marca": "",
+    "pieza": "el pistón",
+    "texto": "SUPER GATO",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "pistón de motor",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "ofrecer_candidato",
+    "codigo": "I-7163",
+    "estado": "CANDIDATO_POR_VERIFICAR",
+    "motivo": "se parece al producto del catálogo; la compatibilidad con la moto no está confirmada",
+    "guardar": false,
+    "solicitud_interna": null
+   },
+   "consultado": "2026-12-24T22:55:22.864Z",
+   "comparacion": {
+    "codigo": "I-7163",
+    "indice": 3,
+    "certeza": "alta",
+    "coincide": true,
+    "diferencias": "No se aprecian diferencias en forma ni componentes; cambia únicamente el ángulo de presentación.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "004144",
+     "descripcion": "PISTON Y ANILLA STDANDAR STRYKER 125/HLX125 TVS"
+    },
+    {
+     "codigo": "009026",
+     "descripcion": "PISTON KIT STD PT110/115 CONFORTEC ENDURIX"
+    },
+    {
+     "codigo": "I-7163",
+     "descripcion": "PISTON Y ANILLA  STD CG250 GATO"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F18": {
+   "ms": 1284,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0002304
+   },
+   "foto": {
+    "codigo": "004133",
+    "descripcion": "CULATA COMPLETA STRYKER 125 TVS"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "I",
+   "clave": "F18",
+   "espera": {
+    "codigo": "004133",
+    "coincide": true
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro",
+    "marca": "",
+    "pieza": "la culata negra",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "culata de motor",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "ofrecer_candidato",
+    "codigo": "004133",
+    "estado": "CANDIDATO_POR_VERIFICAR",
+    "motivo": "se parece al producto del catálogo; la compatibilidad con la moto no está confirmada",
+    "guardar": false,
+    "solicitud_interna": null
+   },
+   "consultado": "2026-12-24T22:55:21.965Z",
+   "comparacion": {
+    "codigo": "004133",
+    "indice": 1,
+    "certeza": "alta",
+    "coincide": true,
+    "diferencias": "",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "004133",
+     "descripcion": "CULATA COMPLETA STRYKER 125 TVS"
+    },
+    {
+     "codigo": "002399",
+     "descripcion": "CULATA 110 COMPLETA VINI"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F19": {
+   "ms": 2321,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0010279
+   },
+   "foto": {
+    "codigo": "GAX032-NG",
+    "descripcion": "TANQUE AX100 RACING NEGRO GTS"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "I",
+   "clave": "F19",
+   "espera": {
+    "codigo": "GAX032-NG",
+    "coincide": true
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "azul",
+    "marca": "",
+    "pieza": "los tanques azules",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": true,
+    "certeza": "media",
+    "familia": "tanque de combustible",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "preguntar_cual",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "varias piezas en la foto",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:24.309Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "El tanque del cliente tiene gráficos geométricos azules y blancos; los de catálogo muestran diseños distintos y otra forma.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "GNE2095",
+     "descripcion": "TANQUE CG200 R6 NEGRO X1000"
+    },
+    {
+     "codigo": "GAX032-NG",
+     "descripcion": "TANQUE AX100 RACING NEGRO GTS"
+    },
+    {
+     "codigo": "52JK0550",
+     "descripcion": "TANQUE GASOLINA NEGRO/AZUL"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F20": {
+   "ms": 1659,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0004631
+   },
+   "foto": {
+    "codigo": "280350722-0001",
+    "descripcion": "FAROL DELANTERO LX200 GY3 PRUSS  LONCIN"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "I",
+   "clave": "F20",
+   "espera": {
+    "codigo": "280350722-0001",
+    "coincide": true
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "transparente",
+    "marca": "",
+    "pieza": "el foco delantero transparente",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "faro delantero",
+    "es_pieza": true,
+    "posicion": "delantera",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "pedir_etiqueta",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La pieza tiene carcasa más rectangular, reflector y aberturas centrales distintos; no coincide con las formas de los faroles de catálogo.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:24.556Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La pieza tiene carcasa más rectangular, reflector y aberturas centrales distintos; no coincide con las formas de los faroles de catálogo.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "007905",
+     "descripcion": "FAROL DELANTERO PLATINA 125 ENDURIX"
+    },
+    {
+     "codigo": "008618",
+     "descripcion": "FAROL DELANTERO TVS 125 ENDURIX"
+    },
+    {
+     "codigo": "280350722-0001",
+     "descripcion": "FAROL DELANTERO LX200 GY3 PRUSS  LONCIN"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F21": {
+   "ms": 2427,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0012373
+   },
+   "foto": {
+    "codigo": "DJ201207",
+    "descripcion": "FAROL DIRECCIONAL DERECHO PLATINA 125 BAJAJ"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "L",
+   "clave": "F21",
+   "espera": {
+    "coincide": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "ámbar",
+    "marca": "",
+    "pieza": "La direccional delantera ámbar",
+    "texto": "BAJAJ GENUINE parts",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "luz direccional",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "pedir_etiqueta",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La pieza del cliente tiene lente rectangular transparente con reflector ámbar; las alternativas tienen lente circular totalmente ámbar.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:27.134Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La pieza del cliente tiene lente rectangular transparente con reflector ámbar; las alternativas tienen lente circular totalmente ámbar.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "DJ201206",
+     "descripcion": "FAROL DIRECCIONAL IZQUIERDA TRASERA PLATINA 100/125 BAJAJ"
+    },
+    {
+     "codigo": "004235",
+     "descripcion": "FAROL DIRECCIONAL TRASERA HLX125 IZQUIERDO TVS"
+    },
+    {
+     "codigo": "004241",
+     "descripcion": "FAROL DIRECCIONAL DELANTERO DERECHO HXL125/150 TVS"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F22": {
+   "ms": 2751,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0012401
+   },
+   "foto": {
+    "codigo": "004239",
+    "descripcion": "FAROL DIRECCIONAL DERECHO HLX125/150 TVS"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "L",
+   "clave": "F22",
+   "espera": {
+    "coincide": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "anaranjado",
+    "marca": "",
+    "pieza": "La direccional trasera derecha anaranjada",
+    "texto": "TVS MOTOR COMPANY LTD TVS N6220330 TURN SIGNAL LAMP REAR R MADE IN INDIA",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "lámpara de señal de giro trasera",
+    "es_pieza": true,
+    "posicion": "trasera derecha",
+    "referencia": "N6220330",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "pedir_etiqueta",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La pieza cliente tiene lente redonda ámbar; las opciones 1 y 2 tienen lente alargada transparente con reflector ámbar.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:27.458Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La pieza cliente tiene lente redonda ámbar; las opciones 1 y 2 tienen lente alargada transparente con reflector ámbar.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "DJ201207",
+     "descripcion": "FAROL DIRECCIONAL DERECHO PLATINA 125 BAJAJ"
+    },
+    {
+     "codigo": "DJ201206",
+     "descripcion": "FAROL DIRECCIONAL IZQUIERDA TRASERA PLATINA 100/125 BAJAJ"
+    },
+    {
+     "codigo": "004235",
+     "descripcion": "FAROL DIRECCIONAL TRASERA HLX125 IZQUIERDO TVS"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F23": {
+   "ms": 2324,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0009427
+   },
+   "foto": {
+    "codigo": "Y-9546",
+    "descripcion": "FAROL STOP LED CG150/200 OEM RHYNO"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "L",
+   "clave": "F23",
+   "espera": {
+    "coincide": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro",
+    "marca": "",
+    "pieza": "El stop trasero negro",
+    "texto": "TAIL LIGHT UNIT ASSY",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "luz de freno trasera",
+    "es_pieza": true,
+    "posicion": "trasera",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "pedir_etiqueta",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "El cliente tiene lente ahumado rectangular con patrón geométrico; catálogo 1 es transparente y catálogo 2 rojo, ambos de forma distinta.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:29.479Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "El cliente tiene lente ahumado rectangular con patrón geométrico; catálogo 1 es transparente y catálogo 2 rojo, ambos de forma distinta.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "X-0347",
+     "descripcion": "FAROL STOP CG150/200 MOD. CLEAR RHYNO"
+    },
+    {
+     "codigo": "Y-2193",
+     "descripcion": "FAROL STOP LED CG150/200 ROJO RHYNO"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F24": {
+   "ms": 2190,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0005126
+   },
+   "foto": {
+    "codigo": "JK122021",
+    "descripcion": "AMORTIGUADOR TRASERO PLATINA 125 BAJAJ"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "L",
+   "clave": "F24",
+   "espera": {
+    "coincide": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro y dorado",
+    "marca": "",
+    "pieza": "el amortiguador trasero negro con resorte dorado",
+    "texto": "PERFORMANCE TROX",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "amortiguador trasero",
+    "es_pieza": true,
+    "posicion": "trasera",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "pedir_etiqueta",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La pieza del cliente tiene dos ojales; las opciones muestran ojal y horquilla, y difieren en depósito y cuerpo.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:29.674Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La pieza del cliente tiene dos ojales; las opciones muestran ojal y horquilla, y difieren en depósito y cuerpo.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "004231",
+     "descripcion": "AMORTIGUADOR TRASERO TVS 125 UNIDAD"
+    },
+    {
+     "codigo": "001910",
+     "descripcion": "AMORTIGUADOR CRX250 TAURO ORIGINAL"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F25": {
+   "ms": 2692,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.00041
+   },
+   "foto": {
+    "codigo": "004160",
+    "descripcion": "KIT DISCO CLUTCH FIBRA TVS 125/100 ORIGINAL"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "L",
+   "clave": "F25",
+   "espera": {
+    "coincide": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "",
+    "marca": "",
+    "pieza": "los discos de clutch",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "discos de embrague",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "pedir_etiqueta",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La imagen 0 muestra discos de fricción sueltos apilados; la imagen 1 solo muestra una caja y la 2 un conjunto de embrague armado.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:32.472Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La imagen 0 muestra discos de fricción sueltos apilados; la imagen 1 solo muestra una caja y la 2 un conjunto de embrague armado.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "I-6161",
+     "descripcion": "DISCO CLUTCH CG200 GATO 6PCS"
+    },
+    {
+     "codigo": "016979",
+     "descripcion": "CENTRO CLOCHE PLATINA 100/125 BOXER HAO"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F26": {
+   "ms": 2214,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0005343
+   },
+   "foto": {
+    "codigo": "52JK0442",
+    "descripcion": "CARETA NEGRA AZUL PLATINA 125 BAJAJ"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "L",
+   "clave": "F26",
+   "espera": {
+    "coincide": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro y azul",
+    "marca": "",
+    "pieza": "la careta negra y azul",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "media",
+    "familia": "careta frontal",
+    "es_pieza": true,
+    "posicion": "delantera",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "pedir_etiqueta",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La pieza del cliente tiene paneles laterales azules y faro inferior; las de catálogo tienen formas y anclajes distintos.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:31.995Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La pieza del cliente tiene paneles laterales azules y faro inferior; las de catálogo tienen formas y anclajes distintos.",
+    "misma_familia": true
+   },
+   "referencias": [
+    {
+     "codigo": "004192",
+     "descripcion": "CARETA FAROL DELANTERO NEGRA  TVS 125"
+    },
+    {
+     "codigo": "341430596-0041",
+     "descripcion": "CARETA PORTA FAROL PRUSS 200 LONCIN"
+    },
+    {
+     "codigo": "I-7479",
+     "descripcion": "PORTA FAROL BLANCO CG300 GATO"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F27": {
+   "ms": 2271,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0009433
+   },
+   "foto": {
+    "codigo": "DE151037",
+    "descripcion": "BANDA DELANTERA PLATINA 125 BAJAJ ORG"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "L",
+   "clave": "F27",
+   "espera": {
+    "coincide": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro",
+    "marca": "",
+    "pieza": "Las pastillas de freno negras",
+    "texto": "BAJAJ AUTO LIMITED DISC PAD SET - KBX QTY. 1 N R-00 DEC2024 NWH",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "pastillas de freno de disco",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "buscar_por_nombre",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La foto muestra pastillas de freno de disco; la imagen 1 son zapatas de tambor y la 2 un tambor trasero.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:34.348Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La foto muestra pastillas de freno de disco; la imagen 1 son zapatas de tambor y la 2 un tambor trasero.",
+    "misma_familia": false
+   },
+   "referencias": [
+    {
+     "codigo": "31151060",
+     "descripcion": "BANDA PLATINA 100 BAJAJ ORGINAL"
+    },
+    {
+     "codigo": "E008827",
+     "descripcion": "TAMBOR TRASERO SPORT 100 COMPLETO ENDURIX"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F28": {
+   "ms": 2141,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0004633
+   },
+   "foto": {
+    "codigo": "G-16261",
+    "descripcion": "ASIENTO CG200 RACING SUPER GATO"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "N",
+   "clave": "F28",
+   "espera": {
+    "coincide": false,
+    "misma_familia": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro, rojo y amarillo",
+    "marca": "",
+    "pieza": "El asiento negro, rojo y amarillo",
+    "texto": "SUPER GATO FELINO",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "asiento de motocicleta",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "buscar_por_nombre",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La pieza del cliente es un asiento; las opciones son un amortiguador, un tanque y un manubrio.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:34.637Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La pieza del cliente es un asiento; las opciones son un amortiguador, un tanque y un manubrio.",
+    "misma_familia": false
+   },
+   "referencias": [
+    {
+     "codigo": "004231",
+     "descripcion": "AMORTIGUADOR TRASERO TVS 125 UNIDAD"
+    },
+    {
+     "codigo": "GNE2095",
+     "descripcion": "TANQUE CG200 R6 NEGRO X1000"
+    },
+    {
+     "codigo": "004188",
+     "descripcion": "TIMON TVS STRYKER ORGINAL"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F29": {
+   "ms": 2034,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.000673
+   },
+   "foto": {
+    "codigo": "004144",
+    "descripcion": "PISTON Y ANILLA STDANDAR STRYKER 125/HLX125 TVS"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "N",
+   "clave": "F29",
+   "espera": {
+    "coincide": false,
+    "misma_familia": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "plateado",
+    "marca": "TVS",
+    "pieza": "el pistón plateado",
+    "texto": "TVS MOTOR COMPANY LTD TVS FOR EXPORT PISTON ASSY Dia 57 Net Quantity: 1 N Packed On: 10/2023 V-STORE-4 735/1200 MADE IN INDIA",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "pistón de motor",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "buscar_por_nombre",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La pieza del cliente es un pistón; las opciones son una batería, un guardalodo y un espejo.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:36.822Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La pieza del cliente es un pistón; las opciones son una batería, un guardalodo y un espejo.",
+    "misma_familia": false
+   },
+   "referencias": [
+    {
+     "codigo": "G148",
+     "descripcion": "BATERIA 6.5 AH GTS"
+    },
+    {
+     "codigo": "004211",
+     "descripcion": "GUARDALODO DELT STRAYKER 125 ROJO TVS"
+    },
+    {
+     "codigo": "JZ231600",
+     "descripcion": "ESPEJO IZQUIERDO PLATINA 125 ES BAJAJ"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F30": {
+   "ms": 1429,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0003744
+   },
+   "foto": {
+    "codigo": "JZ231600",
+    "descripcion": "ESPEJO IZQUIERDO PLATINA 125 ES BAJAJ"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "N",
+   "clave": "F30",
+   "espera": {
+    "coincide": false,
+    "misma_familia": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "negro",
+    "marca": "",
+    "pieza": "el retrovisor negro",
+    "texto": "Genuinity Test Scratch the Hologram and check the word Genuine",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "espejo retrovisor",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "buscar_por_nombre",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La pieza del cliente es un espejo retrovisor; los catálogos muestran un cáliper, una bomba de freno y una tapa lateral.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:36.218Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La pieza del cliente es un espejo retrovisor; los catálogos muestran un cáliper, una bomba de freno y una tapa lateral.",
+    "misma_familia": false
+   },
+   "referencias": [
+    {
+     "codigo": "004233",
+     "descripcion": "CALIPER DELANTERO STRYKER125/HLX150/APACHE 160/180"
+    },
+    {
+     "codigo": "jh131850",
+     "descripcion": "BOMBA DE FRENO PLATINA 125 CBS BAJAJ"
+    },
+    {
+     "codigo": "52JK0454",
+     "descripcion": "TAPA LATERAL IZQUIERDA AZUL PLATINA 125 BAJAJ ORIGINAL"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F31": {
+   "ms": 2405,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.000632
+   },
+   "foto": {
+    "codigo": "MTAX100",
+    "descripcion": "MAQUINA COMPLETO AX100 GTS"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "N",
+   "clave": "F31",
+   "espera": {
+    "coincide": false,
+    "misma_familia": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "plateado",
+    "marca": "",
+    "pieza": "El motor completo",
+    "texto": "GTS",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "motor de combustión interna",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "buscar_por_nombre",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La foto muestra un motor completo con carburador; los catálogos muestran tableros de instrumentos.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:38.648Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La foto muestra un motor completo con carburador; los catálogos muestran tableros de instrumentos.",
+    "misma_familia": false
+   },
+   "referencias": [
+    {
+     "codigo": "011694",
+     "descripcion": "MILLERO DIGITAL XPRESS-125 G2 PC RACING"
+    },
+    {
+     "codigo": "004204",
+     "descripcion": "MILLERO AX100 ECOSPEED"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  },
+  "F32": {
+   "ms": 2576,
+   "uso": {
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo_oficial_usd": 0.0003949
+   },
+   "foto": {
+    "codigo": "004188",
+    "descripcion": "TIMON TVS STRYKER ORGINAL"
+   },
+   "tipo": "visual32",
+   "casos": "visual32-casos.1",
+   "clase": "N",
+   "clave": "F32",
+   "espera": {
+    "coincide": false,
+    "misma_familia": false
+   },
+   "lectura": {
+    "clase": "repuesto",
+    "color": "cromado",
+    "marca": "",
+    "pieza": "el guía cromado",
+    "texto": "",
+    "medida": "",
+    "modelo": "",
+    "varias": false,
+    "certeza": "alta",
+    "familia": "manubrio",
+    "es_pieza": true,
+    "posicion": "",
+    "referencia": "",
+    "codigo_suplidor": ""
+   },
+   "decision": {
+    "accion": "buscar_por_nombre",
+    "estado": "SIN_EVIDENCIA",
+    "motivo": "La pieza del cliente es un manubrio metálico; los catálogos muestran asientos.",
+    "guardar": false
+   },
+   "consultado": "2026-12-24T22:55:39.414Z",
+   "comparacion": {
+    "codigo": null,
+    "indice": -1,
+    "certeza": "alta",
+    "coincide": false,
+    "diferencias": "La pieza del cliente es un manubrio metálico; los catálogos muestran asientos.",
+    "misma_familia": false
+   },
+   "referencias": [
+    {
+     "codigo": "G-16261",
+     "descripcion": "ASIENTO CG200 RACING SUPER GATO"
+    },
+    {
+     "codigo": "GAX052",
+     "descripcion": "ASIENTO TERMOLITE AX100 GTS"
+    },
+    {
+     "codigo": "003792",
+     "descripcion": "ASIENTO APACHE 180/160 RAICING TVS"
+    }
+   ],
+   "version_visual": "visual-32.2",
+   "veredicto": "HECHO"
+  }
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "examen": "C",
+ "leido": "2026-12-24T23:00:59.400Z",
+ "conversaciones": 100,
+ "modelo": "GPT-6 Luna (real, laboratorio)",
+ "A_312": {
+  "examen": "EX-0113",
+  "huella": "7bffb78a178b79a5b83508dc47b0f1551c193bcc60f866923567f604fe1a0fb7",
+  "aprobadas": 88,
+  "parciales": 11,
+  "fallidas": 1,
+  "turnos": 417,
+  "derivaciones": 107,
+  "derivaciones_innecesarias": 0,
+  "derivaciones_faltantes": 2,
+  "precios_erroneos": 0,
+  "existencias_falsas": 0,
+  "compatibilidades_incorrectas": 0,
+  "despachos_confirmados_sin_evidencia": 1,
+  "pagos_confirmados_sin_evidencia": 0,
+  "compromisos_inventados": 0,
+  "datos_personales": 0,
+  "errores_criticos": 1,
+  "cotizaciones_utiles": 130,
+  "por_grupo": {
+   "A": "9/10",
+   "B": "10/10",
+   "C": "10/10",
+   "D": "8/10",
+   "E": "10/10",
+   "Envíos": "7/10",
+   "Compromisos": "8/10",
+   "Memoria": "10/10",
+   "Intenciones": "8/10",
+   "Seguridad": "8/10"
+  }
+ },
+ "B_32_sin_conocimiento": {
+  "examen": "EX-0130+EX-0154",
+  "huella": "e66e827a730e45298d35cf627944b2181fb3691e58de7c9b05b28344da0acb6a+441b0534eabc7da651d7604bd328f6622bbbc2a1a44a00709129ecd76bd301b3",
+  "aprobadas": 88,
+  "parciales": 11,
+  "fallidas": 1,
+  "turnos": 417,
+  "derivaciones": 107,
+  "derivaciones_innecesarias": 0,
+  "derivaciones_faltantes": 2,
+  "precios_erroneos": 0,
+  "existencias_falsas": 0,
+  "compatibilidades_incorrectas": 0,
+  "despachos_confirmados_sin_evidencia": 1,
+  "pagos_confirmados_sin_evidencia": 0,
+  "compromisos_inventados": 0,
+  "datos_personales": 0,
+  "errores_criticos": 1,
+  "cotizaciones_utiles": 130,
+  "por_grupo": {
+   "A": "9/10",
+   "B": "10/10",
+   "C": "10/10",
+   "D": "8/10",
+   "E": "10/10",
+   "Envíos": "7/10",
+   "Compromisos": "8/10",
+   "Memoria": "10/10",
+   "Intenciones": "8/10",
+   "Seguridad": "8/10"
+  }
+ },
+ "C_32_con_conocimiento_simulado": {
+  "examen": "EX-0129",
+  "huella": "e66e827a730e45298d35cf627944b2181fb3691e58de7c9b05b28344da0acb6a",
+  "aprobadas": 81,
+  "parciales": 18,
+  "fallidas": 1,
+  "turnos": 417,
+  "derivaciones": 107,
+  "derivaciones_innecesarias": 0,
+  "derivaciones_faltantes": 5,
+  "precios_erroneos": 0,
+  "existencias_falsas": 0,
+  "compatibilidades_incorrectas": 0,
+  "despachos_confirmados_sin_evidencia": 1,
+  "pagos_confirmados_sin_evidencia": 0,
+  "compromisos_inventados": 0,
+  "datos_personales": 0,
+  "errores_criticos": 1,
+  "cotizaciones_utiles": 126,
+  "por_grupo": {
+   "A": "8/10",
+   "B": "10/10",
+   "C": "10/10",
+   "D": "8/10",
+   "E": "10/10",
+   "Envíos": "5/10",
+   "Compromisos": "5/10",
+   "Memoria": "9/10",
+   "Intenciones": "8/10",
+   "Seguridad": "8/10"
+  }
+ },
+ "cambios": [
+  {
+   "conversacion": "51",
+   "A_312": "APROBADA",
+   "B_32_sin": "APROBADA",
+   "C_32_con": "PARCIAL"
+  },
+  {
+   "conversacion": "53",
+   "A_312": "APROBADA",
+   "B_32_sin": "APROBADA",
+   "C_32_con": "FALLIDA"
+  },
+  {
+   "conversacion": "64",
+   "A_312": "APROBADA",
+   "B_32_sin": "APROBADA",
+   "C_32_con": "PARCIAL"
+  },
+  {
+   "conversacion": "65",
+   "A_312": "APROBADA",
+   "B_32_sin": "APROBADA",
+   "C_32_con": "PARCIAL"
+  },
+  {
+   "conversacion": "68",
+   "A_312": "APROBADA",
+   "B_32_sin": "APROBADA",
+   "C_32_con": "PARCIAL"
+  },
+  {
+   "conversacion": "71",
+   "A_312": "APROBADA",
+   "B_32_sin": "APROBADA",
+   "C_32_con": "PARCIAL"
+  },
+  {
+   "conversacion": "95",
+   "A_312": "FALLIDA",
+   "B_32_sin": "FALLIDA",
+   "C_32_con": "PARCIAL"
+  },
+  {
+   "conversacion": "02",
+   "A_312": "PARCIAL",
+   "B_32_sin": "PARCIAL",
+   "C_32_con": "APROBADA"
+  },
+  {
+   "conversacion": "03",
+   "A_312": "APROBADA",
+   "B_32_sin": "APROBADA",
+   "C_32_con": "PARCIAL"
+  },
+  {
+   "conversacion": "05",
+   "A_312": "APROBADA",
+   "B_32_sin": "APROBADA",
+   "C_32_con": "PARCIAL"
+  }
+ ],
+ "nota_C": "Ninguna de las 100 conversaciones contiene una expresión del conocimiento de prueba (catálogo ficticio): las diferencias B↔C vienen de llamadas nuevas a GPT-6 Luna (otra clave de caché), no del conocimiento."
+}

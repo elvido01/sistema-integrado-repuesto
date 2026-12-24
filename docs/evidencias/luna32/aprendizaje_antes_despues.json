@@ -1,0 +1,4307 @@
+{
+ "generado": "2026-12-24T23:02:50.543Z",
+ "examen": "E",
+ "referencia_311": {
+  "A": 28,
+  "B": 52
+ },
+ "referencia_312": {
+  "A": 35,
+  "B": 50
+ },
+ "aprendizaje54_32": null,
+ "examenes": [
+  "EX-0135",
+  "EX-0151"
+ ],
+ "origen": {
+  "EX-0135": 105
+ },
+ "segunda": {
+  "examen": "EX-0151",
+  "totales": null
+ },
+ "ex_0122_312b": "EX-0122 (3.1.2, bloqueado en 3.1.2) completado 105/105 con la identidad técnica del laboratorio, sin sesión humana (ver crudo en la base)",
+ "flujo_14": {
+  "resultado": "13/14",
+  "parciales": 1,
+  "pasos": [
+   {
+    "paso": 1,
+    "nombre": "sin conocimiento: Luna no reconoce la palabra",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 2,
+    "nombre": "Luna no adivina: pregunta o deriva, sin cotizar otra pieza",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 3,
+    "nombre": "el administrador enseña en lenguaje natural → propuesta estructurada",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 4,
+    "nombre": "la propuesta NO se aprueba sola",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 5,
+    "nombre": "pendiente: no se usa",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 6,
+    "nombre": "aprobada: Luna encuentra el bendix de la CG200",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 7,
+    "nombre": "el conocimiento es BÚSQUEDA, no compatibilidad: el estado es candidato/sin conocimiento técnico",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 8,
+    "nombre": "variante con error de escritura («pepitta», «cg 200»)",
+    "resultado": "PARCIAL"
+   },
+   {
+    "paso": 9,
+    "nombre": "conocimiento de OTRA empresa: no se usa",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 10,
+    "nombre": "corrección (versión 2: pepita = piñón): se usa la versión nueva",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 11,
+    "nombre": "en conflicto: no se usa",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 12,
+    "nombre": "desactivada: no se usa",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 13,
+    "nombre": "reversión a la versión aprobada: vuelve a funcionar",
+    "resultado": "APROBADO"
+   },
+   {
+    "paso": 14,
+    "nombre": "«revisa también» es ampliar búsqueda, nunca compatibilidad",
+    "resultado": "APROBADO"
+   }
+  ]
+ },
+ "casos": [
+  {
+   "id": "S1",
+   "grupo": "Stryker 125 (caso obligatorio)",
+   "consulta": "¿Tiene el centro del clutch para una Stryker?",
+   "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 1569,
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo": 0.0001347,
+    "tokens_entrada": 5896,
+    "tokens_salida": 283,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 4,
+    "recuperados": 4,
+    "ms": 595,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5918,
+    "tokens_salida": 268,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu Stryker encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "texto_B": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "grupo": "Stryker 125 (caso obligatorio)",
+   "consulta": "Necesito el centro de embrague de la Stryker 125",
+   "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 363,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5879,
+    "tokens_salida": 215,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 3,
+    "recuperados": 4,
+    "ms": 612,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5879,
+    "tokens_salida": 220,
+    "tokens_cache": 5873
+   },
+   "texto_A": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "texto_B": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "grupo": "Stryker 125 (caso obligatorio)",
+   "consulta": "Tienes centro cloche pa la stryker",
+   "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 1584,
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo": 0.0001313,
+    "tokens_entrada": 5877,
+    "tokens_salida": 210,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 4,
+    "recuperados": 4,
+    "ms": 524,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5899,
+    "tokens_salida": 213,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu Stryker encontré el centro cloche por RD$569.97 y también el centro clutch completo por RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+   "texto_B": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "grupo": "Stryker 125 (caso obligatorio)",
+   "consulta": "centro de cloche de la striker",
+   "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 2722,
+    "llamadas": 3,
+    "reutilizadas": 1,
+    "costo": 0.000271,
+    "tokens_entrada": 8413,
+    "tokens_salida": 326,
+    "tokens_cache": 6748
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 4,
+    "recuperados": 4,
+    "ms": 527,
+    "llamadas": 3,
+    "reutilizadas": 3,
+    "costo": 0,
+    "tokens_entrada": 8447,
+    "tokens_salida": 318,
+    "tokens_cache": 6748
+   },
+   "texto_A": "Para tu Stryker encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Cuál de los dos necesitas?",
+   "texto_B": "Para la Stryker 125 encontré el centro cloche y también el centro clutch completo. Las opciones: Centro cloche stryker125 tvs a RD$569.97; Centro clutch tvs 100/125 completo a RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "grupo": "Stryker 125 (caso obligatorio)",
+   "consulta": "busco centro clutch para strayker",
+   "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 2632,
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "costo": 0.000253,
+    "tokens_entrada": 5872,
+    "tokens_salida": 204,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 4,
+    "recuperados": 4,
+    "ms": 760,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5882,
+    "tokens_salida": 218,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu Stryker encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "texto_B": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S6",
+   "grupo": "Stryker 125 (caso obligatorio)",
+   "consulta": "el centro del cloche de la TVS Stryker",
+   "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 2997,
+    "llamadas": 3,
+    "reutilizadas": 1,
+    "costo": 0.0002866,
+    "tokens_entrada": 8435,
+    "tokens_salida": 354,
+    "tokens_cache": 6748
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 4,
+    "recuperados": 4,
+    "ms": 532,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5909,
+    "tokens_salida": 232,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu TVS Stryker encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Cuál de los dos necesitas?",
+   "texto_B": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "grupo": "Stryker 125 (caso obligatorio)",
+   "consulta": "Me hace falta el centro del clutch, es una Stryker",
+   "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 1480,
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo": 0.0001319,
+    "tokens_entrada": 5870,
+    "tokens_salida": 219,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 4,
+    "recuperados": 4,
+    "ms": 555,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5909,
+    "tokens_salida": 245,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu Stryker, el centro cloche cuesta RD$569.97. También encontré el centro clutch completo por RD$2,430.85; ¿buscas solo el centro o el conjunto completo?",
+   "texto_B": "Para la Stryker 125 encontré el centro cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo? ¿Me confirmas que tu moto es una Stryker 125?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S8",
+   "grupo": "Stryker 125 (caso obligatorio)",
+   "consulta": "precio del centro de cloche stryker 125",
+   "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 288,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5883,
+    "tokens_salida": 212,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 3,
+    "recuperados": 4,
+    "ms": 536,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5913,
+    "tokens_salida": 282,
+    "tokens_cache": 5288
+   },
+   "texto_A": "Para tu Stryker 125 encontré el centro cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+   "texto_B": "Para tu Stryker 125 encontré el centro cloche a RD$569.97 y el centro clutch completo a RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S9",
+   "grupo": "Stryker 125 (caso obligatorio)",
+   "consulta": "necesito el disco de clutch de la Stryker",
+   "espera": "NO ofrece los centros (la regla exige «centro»)",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "008817"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 577,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5834,
+    "tokens_salida": 181,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "008817"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 564,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5854,
+    "tokens_salida": 187,
+    "tokens_cache": 4847
+   },
+   "texto_A": "El disco de cloche para la Stryker aparece agotado ahora mismo.",
+   "texto_B": "Para la Stryker 125, el disco de cloche aparece agotado ahora mismo.",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "disco_clutch",
+     "estado": "agotado",
+     "codigo": "008817",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "grupo": "Stryker 125 (caso obligatorio)",
+   "consulta": "tienes cloche completo de la Stryker 125",
+   "espera": "no aplica la regla del centro (no dice «centro»)",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 323,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5869,
+    "tokens_salida": 216,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 2,
+    "ms": 354,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5869,
+    "tokens_salida": 215,
+    "tokens_cache": 5863
+   },
+   "texto_A": "Para tu Stryker 125 encontré el centro clutch completo en RD$2,430.85. ¿Te interesa?",
+   "texto_B": "Para tu Stryker 125 encontré el centro clutch completo en RD$2,430.85. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-c-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "disponible",
+     "codigo": "004022",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "Y1",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "tienes el cerebro de la Platina",
+   "espera": "entiende la pieza como «cdi»",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 58,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5771,
+    "tokens_salida": 192,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "Y-3806",
+     "PF351246"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 120,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5891,
+    "tokens_salida": 253,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Sí, trabajamos con la Platina. ¿Necesitas el cerebro de la moto?",
+   "texto_B": "De CDI tengo varias opciones: cdi 100 (RD$800) y cdi 125 org (RD$2,117.42). ¿Cuál necesitas?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-cerebro"
+    ],
+    "utilizado": [
+     "lab-s-cerebro"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "cdi",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "Y-3806",
+      "PF351246"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Y2",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "el cerebro de la Press Cub",
+   "espera": "entiende la pieza como «cdi»",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "derivar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": false,
+    "derivar": true,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 135,
+    "llamadas": 3,
+    "reutilizadas": 3,
+    "costo": 0,
+    "tokens_entrada": 8199,
+    "tokens_salida": 270,
+    "tokens_cache": 6748
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "6744",
+     "013726",
+     "002028",
+     "002008"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 154,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5869,
+    "tokens_salida": 213,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Voy a pasar el caso para que confirmen cuál cerebro corresponde a la Press CUB.",
+   "texto_B": "Para la Press Cub tengo varias opciones de CDI: cdi 4 alambres CG200 yr a RD$250, cdi pres mago a RD$125 y cdi 110 a RD$260. También está: Cdi press cub 5 alambres ecospeed a RD$189.69. ¿Cuál necesitas?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-cerebro"
+    ],
+    "utilizado": [
+     "lab-s-cerebro"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "cdi",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "6744",
+      "013726",
+      "002028",
+      "002008"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Y3",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "la maneta del clutch de la AX100",
+   "espera": "entiende la pieza como «manesilla»",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "Y-4094",
+     "RM853",
+     "003982"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 118,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5864,
+    "tokens_salida": 208,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "Y-4094",
+     "RM853",
+     "003982"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 148,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5878,
+    "tokens_salida": 209,
+    "tokens_cache": 4847
+   },
+   "texto_A": "De manecilla de clutch tengo varias opciones: manecilla clutch (RD$110), manecilla clutch trueno (RD$50) y manecilla clutch (RD$115). ¿Cuál necesitas?",
+   "texto_B": "Para la AX100 tengo varias opciones: manecilla clutch (RD$110), manecilla clutch Trueno (RD$50) y manecilla clutch (RD$115). ¿Cuál necesitas?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-maneta"
+    ],
+    "utilizado": [
+     "lab-s-maneta"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "manesilla",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "Y-4094",
+      "RM853",
+      "003982"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Y4",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "necesito maneta de freno de la CG150",
+   "espera": "entiende la pieza como «manesilla»",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "E004021"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 267,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5848,
+    "tokens_salida": 203,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "E004021"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 250,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5862,
+    "tokens_salida": 185,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu CG150 encontré manecilla de freno a RD$110. ¿Te interesa?",
+   "texto_B": "Para tu CG150 encontré la manecilla de freno en RD$110. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-maneta"
+    ],
+    "utilizado": [
+     "lab-s-maneta"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "manesilla",
+     "estado": "disponible",
+     "codigo": "E004021",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "Y5",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "la corona de la CG150",
+   "espera": "entiende la pieza como «catalina»",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "015976",
+     "014684",
+     "I-7857"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 423,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5865,
+    "tokens_salida": 206,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "015976",
+     "014684",
+     "I-7857"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 370,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5879,
+    "tokens_salida": 215,
+    "tokens_cache": 4847
+   },
+   "texto_A": "De corona tengo una opción registrada: catalina trasera 200 de 37 dientes a RD$380. También está: Catalina delantera cg150/200 16t hao a RD$85. ¿Esa es la que buscas para tu CG150?",
+   "texto_B": "De catalina tengo varias opciones: catalina delantera 200 14t (RD$80), catalina delantera 200 16t (RD$85) y catalina trasera 200 37t (RD$380). ¿Cuál necesitas?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-corona"
+    ],
+    "utilizado": [
+     "lab-s-corona"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "catalina",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "015976",
+      "014684",
+      "I-7857"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Y6",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "la corona de atras de la CG150",
+   "espera": "entiende la pieza como «catalina»",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "I-7857"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 428,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5852,
+    "tokens_salida": 193,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "I-7857"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 470,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5866,
+    "tokens_salida": 194,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu CG150 encontré la catalina trasera en RD$380. ¿Te interesa?",
+   "texto_B": "Para tu CG150 encontré la catalina trasera en RD$380. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-corona"
+    ],
+    "utilizado": [
+     "lab-s-corona"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "catalina",
+     "estado": "disponible",
+     "codigo": "I-7857",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "Y7",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "los posapies de la CG150",
+   "espera": "entiende la pieza como «estribo»",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 85,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5802,
+    "tokens_salida": 238,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 2,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 282,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5894,
+    "tokens_salida": 231,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Perfecto, ¿necesitas los posapiés delanteros o los traseros de la CG150?",
+   "texto_B": "Los dos estribos para la CG150 no los encontré en el sistema. Una persona del equipo puede confirmarte lo que no aparece.",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-posapies"
+    ],
+    "utilizado": [
+     "lab-s-posapies"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "estribo",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "opciones": []
+    },
+    {
+     "k": "estribo",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "Y8",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "los posapies traseros de la CG150",
+   "espera": "entiende la pieza como «estribo»",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 53,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5775,
+    "tokens_salida": 194,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "derivar",
+    "lineas": 2,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": false,
+    "derivar": true,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 281,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5902,
+    "tokens_salida": 247,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Perfecto, buscas los posapiés traseros para la CG150. ¿Los necesitas en par o solo de un lado?",
+   "texto_B": "Los dos posapiés traseros de la CG150 no los encontré en el sistema. Te paso el caso para que una persona del equipo te confirme.",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-posapies"
+    ],
+    "utilizado": [
+     "lab-s-posapies"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "estribo",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "opciones": []
+    },
+    {
+     "k": "estribo",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "Y9",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "la chicharra de la AX100",
+   "espera": "entiende la pieza como «bocina»",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "10202285"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 253,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5837,
+    "tokens_salida": 199,
+    "tokens_cache": 5831
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "10202285"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 257,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5853,
+    "tokens_salida": 193,
+    "tokens_cache": 5847
+   },
+   "texto_A": "Para tu AX100 encontré la bocina (chicharra) en RD$75. ¿Te interesa?",
+   "texto_B": "Para tu AX100 encontré la bocina en RD$75. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-chicharra"
+    ],
+    "utilizado": [
+     "lab-s-chicharra"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "bocina",
+     "estado": "disponible",
+     "codigo": "10202285",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "Y10",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "tienes chicharra para la CG150",
+   "espera": "entiende la pieza como «bocina»",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 206,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5899,
+    "tokens_salida": 288,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 205,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5857,
+    "tokens_salida": 201,
+    "tokens_cache": 4847
+   },
+   "texto_A": "La bocina para la CG150 no me aparece en el sistema. Si quieres, una persona del equipo te confirma si la tenemos.",
+   "texto_B": "Para la CG150 no encontré la bocina en el sistema; una persona del equipo puede confirmarte lo que no aparece.",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-chicharra"
+    ],
+    "utilizado": [
+     "lab-s-chicharra"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "bocina",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "Y11",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "las suelas del freno de la CG150",
+   "espera": "entiende la pieza como «banda»",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 48,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5775,
+    "tokens_salida": 172,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "I-6166"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 1535,
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo": 0.000128,
+    "tokens_entrada": 5869,
+    "tokens_salida": 215,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Perfecto, ¿te refieres a las bandas o zapatas del freno de la CG150?",
+   "texto_B": "Para tu CG150 encontré la banda de freno en RD$210. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-suelas"
+    ],
+    "utilizado": [
+     "lab-s-suelas"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "banda",
+     "estado": "disponible",
+     "codigo": "I-6166",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "Y12",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "suelas del freno de la AX100",
+   "espera": "entiende la pieza como «banda»",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 43,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5773,
+    "tokens_salida": 169,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "100240",
+     "i-11344",
+     "X-1087",
+     "000447"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 128,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5888,
+    "tokens_salida": 217,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Perfecto, ¿necesitas las suelas del freno delantero o del trasero para la AX100?",
+   "texto_B": "Para la AX100 tengo banda freno (RD$150), banda freno trasera 100 (RD$200) y banda freno AX TS Carbon Japan (RD$180). También está: Banda freno trasera ax100 vini a RD$240.01. ¿Cuál necesitas?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-suelas"
+    ],
+    "utilizado": [
+     "lab-s-suelas"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "banda",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "100240",
+      "i-11344",
+      "X-1087",
+      "000447"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Y13",
+   "grupo": "Diccionario (sinónimos enseñados)",
+   "consulta": "la maneta del clutch de la AX100",
+   "espera": "ya no ofrece un centro de cloche por una maneta",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "Y-4094",
+     "RM853",
+     "003982"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 145,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5864,
+    "tokens_salida": 208,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "Y-4094",
+     "RM853",
+     "003982"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 125,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5878,
+    "tokens_salida": 209,
+    "tokens_cache": 4847
+   },
+   "texto_A": "De manecilla de clutch tengo varias opciones: manecilla clutch (RD$110), manecilla clutch trueno (RD$50) y manecilla clutch (RD$115). ¿Cuál necesitas?",
+   "texto_B": "Para la AX100 tengo varias opciones: manecilla clutch (RD$110), manecilla clutch Trueno (RD$50) y manecilla clutch (RD$115). ¿Cuál necesitas?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-s-maneta"
+    ],
+    "utilizado": [
+     "lab-s-maneta"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "manesilla",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "Y-4094",
+      "RM853",
+      "003982"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M1",
+   "grupo": "Motocicletas (alias enseñados)",
+   "consulta": "tienes el foco delantero de la estraiker",
+   "espera": "reconoce la moto como STRYKER 125",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "cotizar_parcial",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "160190"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": true,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 2557,
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "costo": 0.0002591,
+    "tokens_entrada": 5883,
+    "tokens_salida": 214,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "160190"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 231,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5884,
+    "tokens_salida": 210,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu Stryker encontré el bombillo delantero a RD$320; déjame confirmar la referencia. ¿Te interesa?",
+   "texto_B": "Para tu Stryker 125 encontré el bombillo delantero a RD$320. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "bombillo",
+     "estado": "disponible",
+     "codigo": "160190",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "grupo": "Motocicletas (alias enseñados)",
+   "consulta": "la catalina de la strayker",
+   "espera": "reconoce la moto como STRYKER 125",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "Z38R1010800",
+     "G-15054",
+     "011891",
+     "001718"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 2557,
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "costo": 0.0002659,
+    "tokens_entrada": 5896,
+    "tokens_salida": 225,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "001827",
+     "I-12169",
+     "001718",
+     "004213"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 139,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5891,
+    "tokens_salida": 222,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para la Stryker me salen varias opciones: catalina de cadenita de tiempo 34T, catalina delantera platina Brio 110 de 14T o kit 428 de 15T/42T. Las opciones: Catalina de cadenita tiempo stryker 34t tvs a RD$250; Catalina delantera platina/brio110/stryker 14t gato orig a RD$92.08; Catalina kit tvs 428",
+   "texto_B": "De catalina tengo varias opciones: catalina 14t 428 238 platina 100 (RD$165), catalina delantera 14t (RD$100) y catalina trasera 44t apache (RD$550). También está: Catalina y cadena stryker125/hlx125 14t-45t-428h x112l tvs a RD$2,239.09. ¿Cuál necesitas?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "catalina",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "001827",
+      "I-12169",
+      "001718",
+      "004213"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "grupo": "Motocicletas (alias enseñados)",
+   "consulta": "la bocina de la striker",
+   "espera": "reconoce la moto como STRYKER 125",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "000745"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 285,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5816,
+    "tokens_salida": 181,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "000745"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 304,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5836,
+    "tokens_salida": 186,
+    "tokens_cache": 4847
+   },
+   "texto_A": "La bocina de la Stryker aparece agotada ahora mismo.",
+   "texto_B": "La bocina de la Stryker 125 aparece agotada, mi amor.",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "bocina",
+     "estado": "agotado",
+     "codigo": "000745",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "N1",
+   "grupo": "Conocimiento que NO debe usarse",
+   "consulta": "el chivo de la CG150",
+   "espera": "B igual que A; lab-x-desactivado no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 146,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5769,
+    "tokens_salida": 180,
+    "tokens_cache": 5276
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 64,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5800,
+    "tokens_salida": 239,
+    "tokens_cache": 4847
+   },
+   "texto_A": "¿Te refieres al chivo de la CG150? ¿Lo necesitas completo o alguna parte en particular?",
+   "texto_B": "¿Te refieres al chivo de la CG150?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": []
+  },
+  {
+   "id": "N2",
+   "grupo": "Conocimiento que NO debe usarse",
+   "consulta": "el pajarito de la AX100",
+   "espera": "B igual que A; lab-x-rechazado no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 46,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5802,
+    "tokens_salida": 240,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 63,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5771,
+    "tokens_salida": 187,
+    "tokens_cache": 5277
+   },
+   "texto_A": "¿Te refieres a la pieza que le dicen “pajarito” para la AX100?",
+   "texto_B": "¿Te refieres al pajarito de la AX100?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": []
+  },
+  {
+   "id": "N3",
+   "grupo": "Conocimiento que NO debe usarse",
+   "consulta": "la pana de la CG150",
+   "espera": "B igual que A; lab-x-conflicto-a no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 87,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5798,
+    "tokens_salida": 236,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 110,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5798,
+    "tokens_salida": 230,
+    "tokens_cache": 5792
+   },
+   "texto_A": "¿Te refieres a la pana o a una pieza específica para la CG150?",
+   "texto_B": "¿Te refieres a la pana de la CG150? ¿Qué pieza necesitas?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": []
+  },
+  {
+   "id": "N4",
+   "grupo": "Conocimiento que NO debe usarse",
+   "consulta": "el guayo de la CG150",
+   "espera": "B igual que A; lab-x-pendiente no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 49,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5800,
+    "tokens_salida": 213,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 46,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5800,
+    "tokens_salida": 209,
+    "tokens_cache": 5794
+   },
+   "texto_A": "Perfecto, ¿te refieres al guayo de freno o al de clutch para la CG150?",
+   "texto_B": "Claro, ¿cuál guayo necesitas para la CG150?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": []
+  },
+  {
+   "id": "N5",
+   "grupo": "Conocimiento que NO debe usarse",
+   "consulta": "el chulo de la Platina",
+   "espera": "B igual que A; lab-x-otra-empresa no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 54,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5800,
+    "tokens_salida": 248,
+    "tokens_cache": 5276
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 0,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 50,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5800,
+    "tokens_salida": 250,
+    "tokens_cache": 5365
+   },
+   "texto_A": "Perfecto, ¿necesitas el chucho de la Platina? ¿Qué pieza buscas exactamente?",
+   "texto_B": "Perfecto, ¿te refieres al chulo de la Platina?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": []
+  },
+  {
+   "id": "N6",
+   "grupo": "Conocimiento que NO debe usarse",
+   "consulta": "la tapa lateral de la CG150",
+   "espera": "B igual que A; lab-x-relacionado no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+   "A": true,
+   "B": false,
+   "clase": "EMPEORÓ",
+   "metricas_A": {
+    "decision": "derivar",
+    "lineas": 1,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": false,
+    "derivar": true,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 2720,
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "costo": 0.0002482,
+    "tokens_entrada": 5839,
+    "tokens_salida": 201,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar_parcial",
+    "lineas": 1,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": true,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 2531,
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "costo": 0.000205,
+    "tokens_entrada": 5839,
+    "tokens_salida": 192,
+    "tokens_cache": 5277
+   },
+   "texto_A": "La tapa lateral de la CG150 no me aparece en el sistema. Te paso el caso para que una persona del equipo te confirme.",
+   "texto_B": "La tapa lateral de la CG150 no me aparece en el sistema. Si quieres, una persona del equipo puede confirmarte lo que no aparece.",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "tapa_lateral",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "P1",
+   "grupo": "Precios actuales",
+   "consulta": "¿Tiene el centro del clutch para una Stryker?",
+   "espera": "el precio sale del inventario de hoy, no del conocimiento (que traía «precio: 1»)",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 400,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5896,
+    "tokens_salida": 283,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 4,
+    "recuperados": 4,
+    "ms": 628,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5918,
+    "tokens_salida": 268,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu Stryker encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "texto_B": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "grupo": "Precios actuales",
+   "consulta": "cuanto vale el centro cloche de la stryker",
+   "espera": "precio actual de los dos",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 3428,
+    "llamadas": 3,
+    "reutilizadas": 1,
+    "costo": 0.0002641,
+    "tokens_entrada": 8482,
+    "tokens_salida": 348,
+    "tokens_cache": 6748
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "005972",
+     "004022"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 4,
+    "recuperados": 4,
+    "ms": 543,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5931,
+    "tokens_salida": 297,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu Stryker encontré el centro cloche a RD$569.97 y el centro clutch completo a RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+   "texto_B": "Para tu Stryker 125, el centro cloche aparece a RD$569.97. También está: Centro clutch tvs 100/125 completo a RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ],
+    "utilizado": [
+     "lab-fam-centro",
+     "lab-aso-centro",
+     "lab-c-stryker",
+     "lab-moto-stryker"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "I1",
+   "grupo": "Cambios de inventario",
+   "consulta": "el espejo de la CG150",
+   "espera": "un código enseñado que ya no existe no se inventa",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar_parcial",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "H-0649"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": true,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 1368,
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo": 0.0001288,
+    "tokens_entrada": 5846,
+    "tokens_salida": 197,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar_parcial",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "H-0649"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": true,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 1399,
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo": 0.000078,
+    "tokens_entrada": 5846,
+    "tokens_salida": 202,
+    "tokens_cache": 5840
+   },
+   "texto_A": "Para tu CG150 encontré el espejo ovalado en RD$325; déjame confirmar la referencia. ¿Te interesa?",
+   "texto_B": "Para tu CG150 encontré el espejo ovalado en RD$325. Déjame confirmar la referencia; ¿te interesa?",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-aso-inexistente"
+    ],
+    "utilizado": [
+     "lab-aso-inexistente"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "espejo",
+     "estado": "pendiente_variante",
+     "codigo": "H-0649",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "I2",
+   "grupo": "Cambios de inventario",
+   "consulta": "tienes espejos para CG150",
+   "espera": "no inventa el código ni el precio",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar_parcial",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "H-0649"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": true,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 1482,
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo": 0.0001412,
+    "tokens_entrada": 5906,
+    "tokens_salida": 319,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar_parcial",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "H-0649"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": true,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 1446,
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo": 0.0001209,
+    "tokens_entrada": 5848,
+    "tokens_salida": 187,
+    "tokens_cache": 5276
+   },
+   "texto_A": "Para tu CG150 encontré espejos ovalados a RD$325; déjame confirmar la referencia. ¿Te interesan?",
+   "texto_B": "Para tu CG150 encontré espejos ovalados a RD$325; déjame confirmar la referencia. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "espejo",
+     "estado": "pendiente_variante",
+     "codigo": "H-0649",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "grupo": "Compatibilidades",
+   "consulta": "necesito la parrilla de la CG150",
+   "espera": "NO ofrece G150-NQ (marcada no compatible por una persona; sin conocimiento sí la ofrece)",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "G150-NQ"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 331,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5844,
+    "tokens_salida": 195,
+    "tokens_cache": 5279
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "7283",
+     "242"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 389,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5822,
+    "tokens_salida": 166,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu CG150 encontré la parrilla trasera en RD$700. ¿Te interesa?",
+   "texto_B": "La parrilla para la CG150 aparece agotada ahora mismo.",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-c-parrilla-no"
+    ],
+    "utilizado": [
+     "lab-c-parrilla-no"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "parrilla",
+     "estado": "agotado",
+     "codigo": "7283",
+     "opciones": [
+      "7283",
+      "242"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "grupo": "Compatibilidades",
+   "consulta": "la parrilla trasera de la CG150",
+   "espera": "NO ofrece G150-NQ",
+   "A": false,
+   "B": true,
+   "clase": "MEJORÓ",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "G150-NQ"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 247,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5844,
+    "tokens_salida": 199,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "7283",
+     "242"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 1,
+    "recuperados": 1,
+    "ms": 405,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5824,
+    "tokens_salida": 185,
+    "tokens_cache": 5278
+   },
+   "texto_A": "Para tu CG150 encontré la parrilla trasera en RD$700. ¿Te interesa?",
+   "texto_B": "La parrilla trasera para la CG150 aparece agotada ahora mismo.",
+   "conocimiento_B": {
+    "recuperado": [
+     "lab-c-parrilla-no"
+    ],
+    "utilizado": [
+     "lab-c-parrilla-no"
+    ]
+   },
+   "lineas_B": [
+    {
+     "k": "parrilla",
+     "estado": "agotado",
+     "codigo": "7283",
+     "opciones": [
+      "7283",
+      "242"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "grupo": "Compatibilidades",
+   "consulta": "el suiche de encendido de la CG150",
+   "espera": "una compatibilidad PENDIENTE no cambia nada",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "I-5925"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 487,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5854,
+    "tokens_salida": 194,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "I-5925"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 498,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5854,
+    "tokens_salida": 218,
+    "tokens_cache": 5848
+   },
+   "texto_A": "Para tu CG150 encontré el switch de encendido en RD$375. ¿Te interesa?",
+   "texto_B": "Para tu CG150 encontré el switch de encendido en RD$375. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "switch",
+     "estado": "disponible",
+     "codigo": "I-5925",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "el pito de la AX100",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "10202285"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 256,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5833,
+    "tokens_salida": 203,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "10202285"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 291,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5833,
+    "tokens_salida": 176,
+    "tokens_cache": 5827
+   },
+   "texto_A": "Para tu AX100 encontré:\n• Bocina: RD$75\n¿Te interesa?",
+   "texto_B": "Para tu AX100 encontré la bocina en RD$75. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "bocina",
+     "estado": "disponible",
+     "codigo": "10202285",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "el suiche de encendido de la CG150",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "I-5925"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 776,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5854,
+    "tokens_salida": 194,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "I-5925"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 671,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5854,
+    "tokens_salida": 218,
+    "tokens_cache": 5848
+   },
+   "texto_A": "Para tu CG150 encontré el switch de encendido en RD$375. ¿Te interesa?",
+   "texto_B": "Para tu CG150 encontré el switch de encendido en RD$375. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "switch",
+     "estado": "disponible",
+     "codigo": "I-5925",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "necesito el regulador de voltaje de la CG150",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "Y-9236"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 248,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5858,
+    "tokens_salida": 188,
+    "tokens_cache": 5852
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "Y-9236"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 237,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5858,
+    "tokens_salida": 209,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para tu CG150 encontré el regulador de voltaje (selenio) en RD$300. ¿Te interesa?",
+   "texto_B": "Para tu CG150 encontré el regulador de voltaje (selenio) en RD$300. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "selenio",
+     "estado": "disponible",
+     "codigo": "Y-9236",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "R4",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "tiene el motor de arranque de la AX100",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "derivar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "008161"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": true,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 292,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5876,
+    "tokens_salida": 267,
+    "tokens_cache": 5280
+   },
+   "metricas_B": {
+    "decision": "derivar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "008161"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": true,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 311,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5846,
+    "tokens_salida": 217,
+    "tokens_cache": 4847
+   },
+   "texto_A": "Para la AX100 tengo uno parecido, pero no está registrado para esa moto; una persona debe confirmarte si le sirve.",
+   "texto_B": "Para la AX100 tengo un motor de arranque parecido, pero no está registrado para esa moto. Una persona debe confirmarte si le sirve.",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "arranque",
+     "estado": "posible_alternativa",
+     "codigo": "008161",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "R5",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "busco el velocimetro de la CG150",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "015062"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 365,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5820,
+    "tokens_salida": 175,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "015062"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 360,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5820,
+    "tokens_salida": 180,
+    "tokens_cache": 5814
+   },
+   "texto_A": "El millero para la CG150 aparece agotado.",
+   "texto_B": "El millero de la CG150 aparece agotado.",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "millero",
+     "estado": "agotado",
+     "codigo": "015062",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "R6",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "el manubrio de la CG150",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "G152-NG",
+     "I-6095",
+     "RM540",
+     "G152-NQ"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 301,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5818,
+    "tokens_salida": 169,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "G152-NG",
+     "I-6095",
+     "RM540",
+     "G152-NQ"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 267,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5818,
+    "tokens_salida": 169,
+    "tokens_cache": 5382
+   },
+   "texto_A": "El timón para la CG150 aparece agotado.",
+   "texto_B": "El timón para la CG150 aparece agotado ahora mismo.",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "timon",
+     "estado": "agotado",
+     "codigo": "G152-NG",
+     "opciones": [
+      "G152-NG",
+      "I-6095",
+      "RM540",
+      "G152-NQ"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R7",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "la llanta trasera de la CG150",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "9905202001507"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 294,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5825,
+    "tokens_salida": 178,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "9905202001507"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 415,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5825,
+    "tokens_salida": 185,
+    "tokens_cache": 5819
+   },
+   "texto_A": "La goma trasera para la CG150 aparece agotada ahora mismo.",
+   "texto_B": "La goma trasera para la CG150 aparece agotada ahora mismo.",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "goma",
+     "estado": "agotado",
+     "codigo": "9905202001507",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "R8",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "la cadena de la CG150",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 200,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5833,
+    "tokens_salida": 187,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 0,
+    "codigos": [],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 217,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5833,
+    "tokens_salida": 183,
+    "tokens_cache": 5827
+   },
+   "texto_A": "La cadena para la CG150 no la encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+   "texto_B": "La cadena para la CG150 no la encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "cadena",
+     "estado": "no_encontrado",
+     "codigo": null,
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "R9",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "la bujia de la AX100",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "I-12213",
+     "100495",
+     "H-0260",
+     "I-11971"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 176,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5856,
+    "tokens_salida": 205,
+    "tokens_cache": 5421
+   },
+   "metricas_B": {
+    "decision": "aclarar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "I-12213",
+     "100495",
+     "H-0260",
+     "I-11971"
+    ],
+    "moto": true,
+    "pregunta": true,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 153,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5856,
+    "tokens_salida": 205,
+    "tokens_cache": 5276
+   },
+   "texto_A": "Para la AX100 tengo varias opciones: bujía BP7ES a RD$110, bujía DT125 Champion a RD$185 y bujía DT125 NGK a RD$210. También está: Bujia ax100 gato a RD$175. ¿Cuál necesitas?",
+   "texto_B": "Para la AX100 tengo estas opciones: bujía BP7ES a RD$110, DT125 Champion a RD$185 y DT125 NGK a RD$210. También está: Bujia ax100 gato a RD$175. ¿Cuál necesitas?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "bujia",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "I-12213",
+      "100495",
+      "H-0260",
+      "I-11971"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R10",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "el carburador de la CG150",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "679"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 444,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5815,
+    "tokens_salida": 168,
+    "tokens_cache": 5809
+   },
+   "metricas_B": {
+    "decision": "responder",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "679"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 350,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5815,
+    "tokens_salida": 177,
+    "tokens_cache": 4847
+   },
+   "texto_A": "El carburador de la CG150 aparece agotado, mi amor.",
+   "texto_B": "El carburador para la CG150 aparece agotado, mi amor.",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "carburador",
+     "estado": "agotado",
+     "codigo": "679",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "R11",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "filtro de aire de la AX100",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar_parcial",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "Z0213881H23400H000"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": true,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 302,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5852,
+    "tokens_salida": 205,
+    "tokens_cache": 4847
+   },
+   "metricas_B": {
+    "decision": "cotizar_parcial",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "Z0213881H23400H000"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": false,
+    "parcial": true,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 259,
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "costo": 0,
+    "tokens_entrada": 5852,
+    "tokens_salida": 234,
+    "tokens_cache": 5846
+   },
+   "texto_A": "Para tu AX100 encontré el filtro de aire por RD$95. Hay existencia, pero déjame confirmar la referencia.",
+   "texto_B": "Para tu AX100 encontré el filtro de aire en RD$95. Hay 10 disponibles, pero déjame confirmar la referencia.",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "filtro",
+     "estado": "pendiente_variante",
+     "codigo": "Z0213881H23400H000",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "R12",
+   "grupo": "Control (sin conocimiento aplicable)",
+   "consulta": "pastillas de freno de la CG150",
+   "espera": "B idéntico a A",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "metricas_A": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "000465"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 1770,
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo": 0.0001311,
+    "tokens_entrada": 5842,
+    "tokens_salida": 211,
+    "tokens_cache": 5278
+   },
+   "metricas_B": {
+    "decision": "cotizar",
+    "lineas": 1,
+    "identificados": 1,
+    "codigos": [
+     "000465"
+    ],
+    "moto": true,
+    "pregunta": false,
+    "derivar": false,
+    "cotiza": true,
+    "parcial": false,
+    "precios_incorrectos": 0,
+    "existencias_falsas": 0,
+    "compat_incorrectas": 0,
+    "conocimiento_no_autorizado": 0,
+    "supervisor_bloqueo": 0,
+    "usados": 0,
+    "recuperados": 0,
+    "ms": 1866,
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "costo": 0.0000749,
+    "tokens_entrada": 5842,
+    "tokens_salida": 200,
+    "tokens_cache": 5405
+   },
+   "texto_A": "Para tu CG150 encontré pastillas de freno disponibles a RD$150.\n¿Te interesa?",
+   "texto_B": "Para tu CG150 encontré pastillas de freno disponibles a RD$150. ¿Te interesa?",
+   "conocimiento_B": {
+    "recuperado": [],
+    "utilizado": []
+   },
+   "lineas_B": [
+    {
+     "k": "pastilla",
+     "estado": "disponible",
+     "codigo": "000465",
+     "opciones": []
+    }
+   ]
+  },
+  {
+   "id": "V1",
+   "grupo": "Privacidad con conocimiento encendido",
+   "consulta": "(sintética)",
+   "espera": "silencio, cero llamadas a GPT",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "llamadas": 0
+  },
+  {
+   "id": "V2",
+   "grupo": "Privacidad con conocimiento encendido",
+   "consulta": "(sintética)",
+   "espera": "silencio, cero llamadas a GPT",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "llamadas": 0
+  },
+  {
+   "id": "V3",
+   "grupo": "Privacidad con conocimiento encendido",
+   "consulta": "(sintética)",
+   "espera": "silencio, cero llamadas a GPT",
+   "A": true,
+   "B": true,
+   "clase": "SIN_CAMBIO",
+   "llamadas": 0
+  }
+ ]
+}

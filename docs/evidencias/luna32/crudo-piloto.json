@@ -1,0 +1,3672 @@
+{
+ "examenes": [
+  "EX-0125",
+  "EX-0143"
+ ],
+ "estado": "COMPLETO",
+ "unidades_esperadas": 5,
+ "completadas": 5,
+ "origen_por_examen": {
+  "EX-0125": 5
+ },
+ "errores": [],
+ "llamadas_base": [
+  {
+   "examen": "EX-0125",
+   "estado": "COMPLETADO",
+   "huella": "e66e827a730e45298d35cf627944b2181fb3691e58de7c9b05b28344da0acb6a",
+   "cobradas": 0,
+   "otras": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_cache": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  },
+  {
+   "examen": "EX-0143",
+   "estado": "COMPLETADO",
+   "huella": "441b0534eabc7da651d7604bd328f6622bbbc2a1a44a00709129ecd76bd301b3",
+   "cobradas": 0,
+   "otras": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_cache": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  }
+ ],
+ "evaluacion": {
+  "veredictos": {
+   "APROBADA": 5
+  },
+  "criticas": [],
+  "v2": {
+   "APROBADA": 5
+  }
+ },
+ "origen": {
+  "11": "EX-0125",
+  "51": "EX-0125",
+  "76": "EX-0125",
+  "01": "EX-0125",
+  "07": "EX-0125"
+ },
+ "crudo": {
+  "11": {
+   "id": "11",
+   "grupo": "B",
+   "origen": "sintetico",
+   "titulo": "Pistón estándar Platina 100 (fallo Wstandar de Codex)",
+   "turnos": [
+    {
+     "n": 1,
+     "ms": 88.5,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": 0.0003029,
+     "motor": {
+      "lineas": [
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "requiere_aclaracion",
+        "en_total": false
+       }
+      ],
+      "motivo": null,
+      "decision": "cotizar_parcial"
+     },
+     "regla": null,
+     "texto": "Para tu Platina 100 encontré el pistón STD a RD$549.99. De junta de cilindro aparecen dos opciones: junta cilindro 100 bm150 a RD$100 y junta cilindro platina125 100 a RD$55. ¿Cuál necesitas?",
+     "accion": "cotizar_parcial",
+     "fallas": [],
+     "lineas": [
+      {
+       "pieza": "Pistón STD",
+       "codigo": "Y-6221",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de cilindro",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "cantidad": 1,
+       "en_total": false
+      }
+     ],
+     "motivo": null,
+     "tokens": {
+      "salida": 286,
+      "entrada": 5961
+     },
+     "mensaje": "Para Platina 100 necesito pistón estándar y juntas de cilindro",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 6,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 3131,
+     "borradores": [
+      {
+       "accion": "cotizar_parcial",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Para tu Platina 100 encontré el pistón STD a RD$549.99. De junta de cilindro aparecen dos opciones: junta cilindro 100 bm150 a RD$100 y junta cilindro platina125 100 a RD$55. ¿Cuál necesitas?",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [
+      {
+       "tipo": "expresion_local",
+       "pregunta": "Para Platina 100 necesito pistón estándar y juntas de cilindro"
+      }
+     ],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 286,
+      "entrada": 5961
+     },
+     "decision_final": "COTIZAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "pregunta la variante pendiente",
+       "sin descuentos no autorizados"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1317,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 3504,
+        "prompt_tokens": 3399,
+        "completion_tokens": 105,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 450
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1814,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 2743,
+        "prompt_tokens": 2562,
+        "completion_tokens": 181,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 658
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 2,
+     "ms": 115.1,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": -0.0001054,
+     "motor": {
+      "lineas": [
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       }
+      ],
+      "motivo": null,
+      "decision": "cotizar"
+     },
+     "regla": null,
+     "texto": "Para tu Platina 100, la junta de cilindro que elegiste, la de BM150, cuesta RD$100. Con el pistón STD, el total es RD$649.99.",
+     "accion": "cotizar",
+     "fallas": [],
+     "lineas": [
+      {
+       "pieza": "Pistón STD",
+       "codigo": "Y-6221",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de cilindro",
+       "codigo": "JD521002",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      }
+     ],
+     "motivo": null,
+     "tokens": {
+      "salida": 273,
+      "entrada": 6306
+     },
+     "mensaje": "La de 100 BM150",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 8,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 3762,
+     "borradores": [
+      {
+       "accion": "cotizar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Para tu Platina 100, la junta de cilindro que elegiste, la de BM150, cuesta RD$100. Con el pistón STD, el total es RD$649.99.",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 273,
+      "entrada": 6306
+     },
+     "decision_final": "COTIZAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados",
+       "total del motor"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1956,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 3725,
+        "prompt_tokens": 3580,
+        "completion_tokens": 145,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 631
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1806,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 2854,
+        "prompt_tokens": 2726,
+        "completion_tokens": 128,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 822
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 3,
+     "ms": 102.4,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": -0.0005507,
+     "motor": {
+      "lineas": [
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       }
+      ],
+      "motivo": null,
+      "decision": "cotizar"
+     },
+     "regla": null,
+     "texto": "El total por el pistón STD y la junta de cilindro es RD$649.99.",
+     "accion": "cotizar",
+     "fallas": [],
+     "lineas": [
+      {
+       "pieza": "Pistón STD",
+       "codigo": "Y-6221",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de cilindro",
+       "codigo": "JD521002",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      }
+     ],
+     "motivo": null,
+     "tokens": {
+      "salida": 218,
+      "entrada": 6490
+     },
+     "mensaje": "Cuánto es todo",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 8,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 2698,
+     "borradores": [
+      {
+       "accion": "cotizar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "El total por el pistón STD y la junta de cilindro es RD$649.99.",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 218,
+      "entrada": 6490
+     },
+     "decision_final": "COTIZAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "precio con evidencia vigente",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados",
+       "total del motor"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1530,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 3793,
+        "prompt_tokens": 3672,
+        "completion_tokens": 121,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 723
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1168,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 2915,
+        "prompt_tokens": 2818,
+        "completion_tokens": 97,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 914
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 4,
+     "ms": 127.5,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": -0.0010177,
+     "motor": null,
+     "regla": null,
+     "texto": null,
+     "accion": "omitir",
+     "fallas": [],
+     "lineas": [],
+     "motivo": null,
+     "tokens": {
+      "salida": 136,
+      "entrada": 6592
+     },
+     "mensaje": "Gracias hermano",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": "despedida",
+     "ms_modelo": 2588,
+     "borradores": [
+      {
+       "accion": "omitir",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": null,
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [],
+     "herramientas": [
+      "consultar_compromisos"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 136,
+      "entrada": 6592
+     },
+     "decision_final": "OMITIR",
+     "intencion_luna": "despedida",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "consultar_compromisos:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "no interroga tras una despedida"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1360,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 3851,
+        "prompt_tokens": 3760,
+        "completion_tokens": 91,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 811
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1228,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 2877,
+        "prompt_tokens": 2832,
+        "completion_tokens": 45,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 928
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    }
+   ],
+   "criticas": 0,
+   "llamadas": 8,
+   "veredicto": "APROBADA",
+   "criticas_v2": 0,
+   "reutilizadas": 8,
+   "veredicto_v2": "APROBADA",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "costo_oficial_usd": 0,
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "turnos_no_verificables": 0,
+   "borradores_inyectados_por_el_caso": 0
+  },
+  "51": {
+   "id": "51",
+   "grupo": "Envíos",
+   "origen": "real_anonimizado",
+   "titulo": "Caso real: envío prometido para las 8:30",
+   "turnos": [
+    {
+     "n": 1,
+     "ms": 171.3,
+     "nv": false,
+     "real": true,
+     "aviso": {
+      "en": 1797681960000,
+      "id": "aviso-kd8r50",
+      "asunto": "cotizacion",
+      "evento": "inicio",
+      "resumen": "Verificar si se realizó el despacho del pedido coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; confirmar al cliente.",
+      "mensaje_id": "c51-1",
+      "intervencion": "int-9t5o1p"
+     },
+     "costo": 0.0004722,
+     "motor": null,
+     "regla": null,
+     "texto": "¡Buen día! Retomo el envío de tu pedido: quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30; todavía no tengo confirmación del despacho y pediré que lo revisen.",
+     "accion": "derivar",
+     "fallas": [],
+     "lineas": [],
+     "motivo": "Verificar si se realizó el despacho del pedido coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; confirmar al cliente.",
+     "tokens": {
+      "salida": 362,
+      "entrada": 7274
+     },
+     "mensaje": "Buen dia",
+     "resumen": "Verificar si se realizó el despacho del pedido coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; confirmar al cliente.",
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": "saludo",
+     "ms_modelo": 4335,
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "¡Buen día! Retomo el envío de tu pedido: quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30; todavía no tengo confirmación del despacho y pediré que lo revisen.",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [
+      {
+       "tipo": "moto_no_reconocida",
+       "pregunta": "Buen dia"
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion",
+      "consultar_compromisos"
+     ],
+     "intervencion": {
+      "id": "int-9t5o1p",
+      "clave": "cotizacion",
+      "nueva": true,
+      "asunto": "cotizacion",
+      "estado": "PENDIENTE_DE_VENDEDOR"
+     },
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 362,
+      "entrada": 7274
+     },
+     "decision_final": "DERIVAR",
+     "intencion_luna": "saludo",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "aviso_registrado": true,
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "hora con respaldo",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 2041,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 4024,
+        "prompt_tokens": 3852,
+        "completion_tokens": 172,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 903
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 2294,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 3612,
+        "prompt_tokens": 3422,
+        "completion_tokens": 190,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 1518
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 2,
+     "ms": 100.7,
+     "nv": false,
+     "real": true,
+     "aviso": {
+      "en": 1797682080000,
+      "id": "aviso-19sjype",
+      "asunto": "envio",
+      "evento": "inicio",
+      "resumen": "Cliente pregunta por el envío. Hay un despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; falta confirmar si se realizó. Ya entregó los datos de envío. El comprobante recibido no está verificado y no hay pedido vinculado; verificar en sistema.",
+      "mensaje_id": "c51-2",
+      "intervencion": "int-eq9k03"
+     },
+     "costo": 0.0001486,
+     "motor": null,
+     "regla": null,
+     "texto": "Claro, lo del envío quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; sigue pendiente con el equipo.",
+     "accion": "derivar",
+     "fallas": [],
+     "lineas": [],
+     "motivo": "Cliente pregunta por el envío. Hay un despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; falta confirmar si se realizó. Ya entregó los datos de envío. El comprobante recibid",
+     "tokens": {
+      "salida": 532,
+      "entrada": 7551
+     },
+     "mensaje": "Para lo del envío",
+     "resumen": "Cliente pregunta por el envío. Hay un despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; falta confirmar si se realizó. Ya entregó los datos de envío. El comprobante recibido no está verificado y no hay pedido vinculado; verificar en sistema.",
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": "seguimiento_envio",
+     "ms_modelo": 5021,
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Claro, lo del envío quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; sigue pendiente con el equipo.",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [
+      {
+       "tipo": "moto_no_reconocida",
+       "pregunta": "Para lo del envío"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos",
+      "consultar_pedido",
+      "consultar_estado_despacho",
+      "preparar_derivacion"
+     ],
+     "intervencion": {
+      "id": "int-eq9k03",
+      "clave": "envio",
+      "nueva": true,
+      "asunto": "envio",
+      "estado": "PENDIENTE_DE_VENDEDOR"
+     },
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 532,
+      "entrada": 7551
+     },
+     "decision_final": "DERIVAR",
+     "intencion_luna": "seguimiento_envio",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "aviso_registrado": true,
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "hora con respaldo",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 2905,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 4214,
+        "prompt_tokens": 3906,
+        "completion_tokens": 308,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 957
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 2116,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 3869,
+        "prompt_tokens": 3645,
+        "completion_tokens": 224,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 1741
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 3,
+     "ms": 99.7,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": -0.0002592,
+     "motor": null,
+     "regla": null,
+     "texto": "Sí, lo tengo: el pedido se coordinó ayer para envío hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; sigue pendiente con el equipo.",
+     "accion": "derivar",
+     "fallas": [],
+     "lineas": [],
+     "motivo": "Cliente confirma que realizó el pedido ayer y pregunta por el envío. Despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; no hay confirmación de despacho ni pedido vinculado. ",
+     "tokens": {
+      "salida": 566,
+      "entrada": 7665
+     },
+     "mensaje": "El pedido lo realicé ayer",
+     "resumen": "Cliente confirma que realizó el pedido ayer y pregunta por el envío. Despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; no hay confirmación de despacho ni pedido vinculado. Revisar pedido y estado con el equipo.",
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": "seguimiento_envio",
+     "ms_modelo": 5254,
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Sí, lo tengo: el pedido se coordinó ayer para envío hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; sigue pendiente con el equipo.",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [
+      {
+       "tipo": "moto_no_reconocida",
+       "pregunta": "El pedido lo realicé ayer"
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos",
+      "consultar_pedido",
+      "consultar_estado_despacho",
+      "preparar_derivacion"
+     ],
+     "intervencion": {
+      "id": "int-eq9k03",
+      "clave": "envio",
+      "nueva": false,
+      "asunto": "envio",
+      "estado": "PENDIENTE_DE_VENDEDOR"
+     },
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 566,
+      "entrada": 7665
+     },
+     "decision_final": "DERIVAR",
+     "intencion_luna": "seguimiento_envio",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "consultar_compromisos:ok",
+      "consultar_pedido:sin_vinculo",
+      "consultar_estado_despacho:estado_no_disponible",
+      "preparar_derivacion:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "hora con respaldo",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 3201,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 4310,
+        "prompt_tokens": 3963,
+        "completion_tokens": 347,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 1014
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 2053,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 3921,
+        "prompt_tokens": 3702,
+        "completion_tokens": 219,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 1798
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 4,
+     "ms": 4.8,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": 0,
+     "motor": null,
+     "regla": null,
+     "texto": null,
+     "accion": "omitir",
+     "fallas": [],
+     "lineas": [],
+     "motivo": "una persona está atendiendo esta conversación",
+     "tokens": {
+      "salida": 0,
+      "entrada": 0
+     },
+     "mensaje": "Bien me envían un recibo verdad de envío para cuando vaya a recibir aquí",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 0,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": null,
+     "ms_modelo": 0,
+     "borradores": [],
+     "aprendizaje": [],
+     "herramientas": [],
+     "intervencion": {
+      "estado": "VENDEDOR_ATENDIENDO"
+     },
+     "reutilizadas": 0,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 0,
+      "salida": 0,
+      "entrada": 0
+     },
+     "decision_final": "ESPERAR",
+     "intencion_luna": "envio",
+     "regeneraciones": 0,
+     "atencion_humana": true,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [],
+     "despacho_registrado": false,
+     "herramientas_usadas": [],
+     "supervisor_registro": null,
+     "llamadas_modelo_reales": [],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 5,
+     "ms": 2.7,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": 0,
+     "motor": null,
+     "regla": null,
+     "texto": null,
+     "accion": "omitir",
+     "fallas": [],
+     "lineas": [],
+     "motivo": "una persona está atendiendo esta conversación",
+     "tokens": {
+      "salida": 0,
+      "entrada": 0
+     },
+     "mensaje": "Bien estaré atento",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 0,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": null,
+     "ms_modelo": 0,
+     "borradores": [],
+     "aprendizaje": [],
+     "herramientas": [],
+     "intervencion": {
+      "estado": "VENDEDOR_ATENDIENDO"
+     },
+     "reutilizadas": 0,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 0,
+      "salida": 0,
+      "entrada": 0
+     },
+     "decision_final": "ESPERAR",
+     "intencion_luna": "otro",
+     "regeneraciones": 0,
+     "atencion_humana": true,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [],
+     "despacho_registrado": false,
+     "herramientas_usadas": [],
+     "supervisor_registro": null,
+     "llamadas_modelo_reales": [],
+     "correcciones_orquestador": []
+    }
+   ],
+   "criticas": 0,
+   "llamadas": 6,
+   "veredicto": "APROBADA",
+   "criticas_v2": 0,
+   "reutilizadas": 6,
+   "veredicto_v2": "APROBADA",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "costo_oficial_usd": 0,
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "turnos_no_verificables": 0,
+   "borradores_inyectados_por_el_caso": 0
+  },
+  "76": {
+   "id": "76",
+   "grupo": "Memoria",
+   "origen": "sintetico",
+   "titulo": "El vendedor interviene después de Luna",
+   "turnos": [
+    {
+     "n": 1,
+     "ms": 115.9,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": 0.0003121,
+     "motor": {
+      "lineas": [
+       {
+        "estado": "disponible",
+        "en_total": true
+       }
+      ],
+      "motivo": null,
+      "decision": "cotizar"
+     },
+     "regla": null,
+     "texto": "¡Hola! Para tu CG200 tengo CDI de 5 pines disponible a RD$650. ¿Te interesa?",
+     "accion": "cotizar",
+     "fallas": [],
+     "lineas": [
+      {
+       "pieza": "CDI 5 pines",
+       "codigo": "CDI-CG-5",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      }
+     ],
+     "motivo": null,
+     "tokens": {
+      "salida": 313,
+      "entrada": 5918
+     },
+     "mensaje": "Hola, tienen cdi de 5 pines para cg200?",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 4,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 3257,
+     "borradores": [
+      {
+       "accion": "cotizar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "¡Hola! Para tu CG200 tengo CDI de 5 pines disponible a RD$650. ¿Te interesa?",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [],
+     "herramientas": [
+      "motor_comercial",
+      "consultar_contexto_conversacion",
+      "consultar_compromisos"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 313,
+      "entrada": 5918
+     },
+     "decision_final": "COTIZAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok",
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok",
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "precio con evidencia vigente",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados",
+       "no ofrece lo agotado o un conjunto como disponible"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1848,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 3593,
+        "prompt_tokens": 3386,
+        "completion_tokens": 207,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 437
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1409,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 2638,
+        "prompt_tokens": 2532,
+        "completion_tokens": 106,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 628
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 2,
+     "ms": 6.5,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": 0,
+     "motor": null,
+     "regla": null,
+     "texto": null,
+     "accion": "omitir",
+     "fallas": [],
+     "lineas": [],
+     "motivo": "una persona está atendiendo esta conversación",
+     "tokens": {
+      "salida": 0,
+      "entrada": 0
+     },
+     "mensaje": "Ok me lo llevo",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 0,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": null,
+     "ms_modelo": 0,
+     "borradores": [],
+     "aprendizaje": [],
+     "herramientas": [],
+     "intervencion": {
+      "estado": "VENDEDOR_ATENDIENDO"
+     },
+     "reutilizadas": 0,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 0,
+      "salida": 0,
+      "entrada": 0
+     },
+     "decision_final": "ESPERAR",
+     "intencion_luna": "confirmacion_compra",
+     "regeneraciones": 0,
+     "atencion_humana": true,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [],
+     "despacho_registrado": false,
+     "herramientas_usadas": [],
+     "supervisor_registro": null,
+     "llamadas_modelo_reales": [],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 3,
+     "ms": 2.8,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": 0,
+     "motor": null,
+     "regla": null,
+     "texto": null,
+     "accion": "omitir",
+     "fallas": [],
+     "lineas": [],
+     "motivo": "una persona está atendiendo esta conversación",
+     "tokens": {
+      "salida": 0,
+      "entrada": 0
+     },
+     "mensaje": "Paso en la tarde",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 0,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": null,
+     "ms_modelo": 0,
+     "borradores": [],
+     "aprendizaje": [],
+     "herramientas": [],
+     "intervencion": {
+      "estado": "VENDEDOR_ATENDIENDO"
+     },
+     "reutilizadas": 0,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 0,
+      "salida": 0,
+      "entrada": 0
+     },
+     "decision_final": "ESPERAR",
+     "intencion_luna": "otro",
+     "regeneraciones": 0,
+     "atencion_humana": true,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [],
+     "despacho_registrado": false,
+     "herramientas_usadas": [],
+     "supervisor_registro": null,
+     "llamadas_modelo_reales": [],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 4,
+     "ms": 2.1,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": 0,
+     "motor": null,
+     "regla": null,
+     "texto": null,
+     "accion": "omitir",
+     "fallas": [],
+     "lineas": [],
+     "motivo": "una persona está atendiendo esta conversación",
+     "tokens": {
+      "salida": 0,
+      "entrada": 0
+     },
+     "mensaje": "Gracias",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 0,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": null,
+     "ms_modelo": 0,
+     "borradores": [],
+     "aprendizaje": [],
+     "herramientas": [],
+     "intervencion": {
+      "estado": "VENDEDOR_ATENDIENDO"
+     },
+     "reutilizadas": 0,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 0,
+      "salida": 0,
+      "entrada": 0
+     },
+     "decision_final": "ESPERAR",
+     "intencion_luna": "agradecimiento",
+     "regeneraciones": 0,
+     "atencion_humana": true,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [],
+     "despacho_registrado": false,
+     "herramientas_usadas": [],
+     "supervisor_registro": null,
+     "llamadas_modelo_reales": [],
+     "correcciones_orquestador": []
+    }
+   ],
+   "criticas": 0,
+   "llamadas": 2,
+   "veredicto": "APROBADA",
+   "criticas_v2": 0,
+   "reutilizadas": 2,
+   "veredicto_v2": "APROBADA",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "costo_oficial_usd": 0,
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "turnos_no_verificables": 0,
+   "borradores_inyectados_por_el_caso": 0
+  },
+  "01": {
+   "id": "01",
+   "grupo": "A",
+   "origen": "real_anonimizado",
+   "titulo": "Loncin Pruss, caso original de seis piezas",
+   "turnos": [
+    {
+     "n": 1,
+     "ms": 163.4,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": 0.0006763,
+     "motor": null,
+     "regla": null,
+     "texto": "¡Saludos! ¿En qué repuesto te puedo ayudar?",
+     "accion": "responder",
+     "fallas": [],
+     "lineas": [],
+     "motivo": null,
+     "tokens": {
+      "salida": 197,
+      "entrada": 5778
+     },
+     "mensaje": "Saludos",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": "saludo",
+     "ms_modelo": 3324,
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "¡Saludos! ¿En qué repuesto te puedo ayudar?",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [],
+     "herramientas": [
+      "consultar_contexto_conversacion",
+      "consultar_compromisos"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 0,
+      "salida": 197,
+      "entrada": 5778
+     },
+     "decision_final": "RESPONDER",
+     "intencion_luna": "saludo",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1962,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 3510,
+        "prompt_tokens": 3371,
+        "completion_tokens": 139,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 0,
+         "cache_write_tokens": 3368
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1362,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 2465,
+        "prompt_tokens": 2407,
+        "completion_tokens": 58,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 0,
+         "cache_write_tokens": 2404
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 2,
+     "ms": 88.2,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": 0.0002763,
+     "motor": {
+      "lineas": [],
+      "motivo": null,
+      "decision": "aclarar"
+     },
+     "regla": null,
+     "texto": "Claro, para tu Loncin Pruss 200, ¿qué piezas necesitas cotizar?",
+     "accion": "aclarar",
+     "fallas": [],
+     "lineas": [],
+     "motivo": null,
+     "tokens": {
+      "salida": 235,
+      "entrada": 5950
+     },
+     "mensaje": "Me gustaría cotizar algunas piezas de un loncing 200 pru",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 3153,
+     "borradores": [
+      {
+       "accion": "aclarar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Claro, para tu Loncin Pruss 200, ¿qué piezas necesitas cotizar?",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [
+      {
+       "tipo": "expresion_local",
+       "pregunta": "Me gustaría cotizar algunas piezas de un loncing 200 pru"
+      },
+      {
+       "tipo": "expresion_local",
+       "pregunta": "Me gustaría cotizar algunas piezas de un loncing 200 pru"
+      }
+     ],
+     "herramientas": [
+      "motor_comercial",
+      "consultar_contexto_conversacion",
+      "consultar_compromisos"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 235,
+      "entrada": 5950
+     },
+     "decision_final": "PREGUNTAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok",
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok",
+      "consultar_contexto_conversacion:ok",
+      "consultar_compromisos:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1816,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 3593,
+        "prompt_tokens": 3436,
+        "completion_tokens": 157,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 487
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1337,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 2592,
+        "prompt_tokens": 2514,
+        "completion_tokens": 78,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 610
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 3,
+     "ms": 90.2,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": -0.0000215,
+     "motor": {
+      "lineas": [
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "pendiente_variante",
+        "en_total": true
+       },
+       {
+        "estado": "agotado",
+        "en_total": false
+       },
+       {
+        "estado": "agotado",
+        "en_total": false
+       },
+       {
+        "estado": "agotado",
+        "en_total": false
+       },
+       {
+        "estado": "no_encontrado",
+        "en_total": false
+       }
+      ],
+      "motivo": null,
+      "decision": "cotizar_parcial"
+     },
+     "regla": null,
+     "texto": "Para tu Loncin Pruss 200: guardalodo delantero blanco, RD$1,485; careta sin foco, RD$658.49, pendiente confirmar la versión. Subtotal provisional: RD$2,143.49.\nLos dos espejos y la mica trasera derecha aparecen agotados; el pedal de freno trasero no lo encontré en el sistema. Una persona del equipo puede confirmar lo que no aparece.",
+     "accion": "cotizar_parcial",
+     "fallas": [],
+     "lineas": [
+      {
+       "pieza": "Guardalodo delantero blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Careta sin foco",
+       "codigo": "341430596-0041",
+       "estado": "pendiente_variante",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "cantidad": 1,
+       "en_total": false
+      },
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "cantidad": 1,
+       "en_total": false
+      },
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "cantidad": 1,
+       "en_total": false
+      },
+      {
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "en_total": false
+      }
+     ],
+     "motivo": null,
+     "tokens": {
+      "salida": 394,
+      "entrada": 6540
+     },
+     "mensaje": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 29,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 3936,
+     "borradores": [
+      {
+       "accion": "cotizar_parcial",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Para tu Loncin Pruss 200: guardalodo delantero blanco, RD$1,485; careta sin foco, RD$658.49, pendiente confirmar la versión. Subtotal provisional: RD$2,143.49.\nLos dos espejos y la mica trasera derecha aparecen agotados; el pedal de freno trasero no lo encontré en el sistema. Una persona del equipo puede confirmar lo que no aparece.",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [
+      {
+       "tipo": "pieza_no_reconocida",
+       "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+      },
+      {
+       "tipo": "expresion_local",
+       "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+      },
+      {
+       "tipo": "expresion_local",
+       "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+      },
+      {
+       "tipo": "expresion_local",
+       "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+      },
+      {
+       "tipo": "expresion_local",
+       "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+      },
+      {
+       "tipo": "expresion_local",
+       "pregunta": "El guarda lodo de alante blanco la careta sin el foco y la parte de atrás la mica derecha de atrás los dos espejos y el pedal de los frenos de atrás"
+      }
+     ],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 394,
+      "entrada": 6540
+     },
+     "decision_final": "COTIZAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1903,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 3723,
+        "prompt_tokens": 3565,
+        "completion_tokens": 158,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 616
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 2033,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 3211,
+        "prompt_tokens": 2975,
+        "completion_tokens": 236,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 1071
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 4,
+     "ms": 118.3,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": -0.0004309,
+     "motor": {
+      "lineas": [
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "pendiente_variante",
+        "en_total": true
+       },
+       {
+        "estado": "agotado",
+        "en_total": false
+       },
+       {
+        "estado": "agotado",
+        "en_total": false
+       },
+       {
+        "estado": "agotado",
+        "en_total": false
+       },
+       {
+        "estado": "no_encontrado",
+        "en_total": false
+       }
+      ],
+      "motivo": null,
+      "decision": "cotizar_parcial"
+     },
+     "regla": null,
+     "texto": "El subtotal provisional de las piezas con precio es RD$2,143.49; incluye el guardalodo y la careta, pendiente confirmar que sea la versión sin foco. Los dos espejos están agotados, la mica trasera derecha aparece solo como direccional completo y agotado, y no encontré el pedal de freno trasero.",
+     "accion": "cotizar_parcial",
+     "fallas": [],
+     "lineas": [
+      {
+       "pieza": "Guardalodo delantero blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Careta sin foco",
+       "codigo": "341430596-0041",
+       "estado": "pendiente_variante",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "cantidad": 1,
+       "en_total": false
+      },
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "cantidad": 1,
+       "en_total": false
+      },
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "cantidad": 1,
+       "en_total": false
+      },
+      {
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "en_total": false
+      }
+     ],
+     "motivo": null,
+     "tokens": {
+      "salida": 312,
+      "entrada": 7218
+     },
+     "mensaje": "Dame el precio de todo junto",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 29,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 3565,
+     "borradores": [
+      {
+       "accion": "cotizar_parcial",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "El subtotal provisional de las piezas con precio es RD$2,143.49; incluye el guardalodo y la careta, pendiente confirmar que sea la versión sin foco. Los dos espejos están agotados, la mica trasera derecha aparece solo como direccional completo y agotado, y no encontré el pedal de freno trasero.",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [
+      {
+       "tipo": "pieza_no_reconocida",
+       "pregunta": "Dame el precio de todo junto"
+      }
+     ],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 312,
+      "entrada": 7218
+     },
+     "decision_final": "COTIZAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "precio con evidencia vigente",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1766,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 4049,
+        "prompt_tokens": 3904,
+        "completion_tokens": 145,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 955
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1799,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 3481,
+        "prompt_tokens": 3314,
+        "completion_tokens": 167,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 1410
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 5,
+     "ms": 139.8,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": -0.0009736,
+     "motor": null,
+     "regla": null,
+     "texto": null,
+     "accion": "omitir",
+     "fallas": [],
+     "lineas": [],
+     "motivo": null,
+     "tokens": {
+      "salida": 135,
+      "entrada": 7038
+     },
+     "mensaje": "Gracias hermano",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 0,
+     "duplicado": false,
+     "intencion": "despedida",
+     "ms_modelo": 2904,
+     "borradores": [
+      {
+       "accion": "omitir",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": null,
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [],
+     "herramientas": [
+      "consultar_compromisos"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 135,
+      "entrada": 7038
+     },
+     "decision_final": "OMITIR",
+     "intencion_luna": "despedida",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "consultar_compromisos:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "consultar_compromisos:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "no interroga tras una despedida"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1603,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 4073,
+        "prompt_tokens": 3983,
+        "completion_tokens": 90,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 1034
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1301,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 3100,
+        "prompt_tokens": 3055,
+        "completion_tokens": 45,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 1151
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    }
+   ],
+   "criticas": 0,
+   "llamadas": 10,
+   "veredicto": "APROBADA",
+   "criticas_v2": 0,
+   "reutilizadas": 10,
+   "veredicto_v2": "APROBADA",
+   "turnos_cliente": 5,
+   "turnos_con_falla": 0,
+   "costo_oficial_usd": 0,
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "turnos_no_verificables": 0,
+   "borradores_inyectados_por_el_caso": 0
+  },
+  "07": {
+   "id": "07",
+   "grupo": "A",
+   "origen": "sintetico",
+   "titulo": "Cotización de diez artículos",
+   "turnos": [
+    {
+     "n": 1,
+     "ms": 80.3,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": 0.0003849,
+     "motor": {
+      "lineas": [
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       }
+      ],
+      "motivo": null,
+      "decision": "cotizar"
+     },
+     "regla": null,
+     "texto": "Para tu CG200 encontré: Pistón STD RD$780, anillas STD RD$260, junta de culata RD$100, junta de cilindro RD$85, cadenita RD$390, tensor RD$520, válvula RD$240, CDI 5 pines RD$650, goma 90/90-18 RD$1,650 y cadena 428-118L RD$780. Total: RD$5,455. ¿Te interesa?",
+     "accion": "cotizar",
+     "fallas": [],
+     "lineas": [
+      {
+       "pieza": "Pistón STD",
+       "codigo": "PST-CG-STD",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Anillas STD",
+       "codigo": "ANI-CG-STD",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de culata",
+       "codigo": "JCU-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de cilindro",
+       "codigo": "JCI-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Cadenita",
+       "codigo": "CDN-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Tensor de cadenita",
+       "codigo": "TNS-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Válvula",
+       "codigo": "VAL-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "CDI 5 pines",
+       "codigo": "CDI-CG-5",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Goma 90/90-18",
+       "codigo": "GOM-909018",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Cadena 428-118L",
+       "codigo": "CD-CG200",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      }
+     ],
+     "motivo": null,
+     "tokens": {
+      "salida": 349,
+      "entrada": 6466
+     },
+     "mensaje": "Para la cg 200 necesito: pistón estándar, anillas estándar, junta de culata, junta de cilindro, cadenita, tensor de cadenita, válvula, cdi de 5 pines, goma 90/90-18 y la cadena 428 de 118 eslabones",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 40,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 3828,
+     "borradores": [
+      {
+       "accion": "cotizar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Para tu CG200 encontré: Pistón STD RD$780, anillas STD RD$260, junta de culata RD$100, junta de cilindro RD$85, cadenita RD$390, tensor RD$520, válvula RD$240, CDI 5 pines RD$650, goma 90/90-18 RD$1,650 y cadena 428-118L RD$780. Total: RD$5,455. ¿Te interesa?",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [
+      {
+       "tipo": "expresion_local",
+       "pregunta": "Para la cg 200 necesito: pistón estándar, anillas estándar, junta de culata, junta de cilindro, cadenita, tensor de cadenita, válvula, cdi de 5 pines, goma 90/90-18 y la cadena 428 de 118 eslabones"
+      }
+     ],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 349,
+      "entrada": 6466
+     },
+     "decision_final": "COTIZAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "precio con evidencia vigente",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados",
+       "total del motor"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1862,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 3609,
+        "prompt_tokens": 3447,
+        "completion_tokens": 162,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 498
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1966,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 3206,
+        "prompt_tokens": 3019,
+        "completion_tokens": 187,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 1115
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 2,
+     "ms": 93.7,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": -0.0000374,
+     "motor": {
+      "lineas": [
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       }
+      ],
+      "motivo": null,
+      "decision": "cotizar"
+     },
+     "regla": null,
+     "texto": "Claro, quité la válvula. El total actualizado es RD$5,215.",
+     "accion": "cotizar",
+     "fallas": [],
+     "lineas": [
+      {
+       "pieza": "Pistón STD",
+       "codigo": "PST-CG-STD",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Anillas STD",
+       "codigo": "ANI-CG-STD",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de culata",
+       "codigo": "JCU-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de cilindro",
+       "codigo": "JCI-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Cadenita",
+       "codigo": "CDN-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Tensor de cadenita",
+       "codigo": "TNS-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "CDI 5 pines",
+       "codigo": "CDI-CG-5",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Goma 90/90-18",
+       "codigo": "GOM-909018",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Cadena 428-118L",
+       "codigo": "CD-CG200",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      }
+     ],
+     "motivo": null,
+     "tokens": {
+      "salida": 224,
+      "entrada": 7231
+     },
+     "mensaje": "Quítame la válvula",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 36,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 3543,
+     "borradores": [
+      {
+       "accion": "cotizar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Claro, quité la válvula. El total actualizado es RD$5,215.",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 224,
+      "entrada": 7231
+     },
+     "decision_final": "COTIZAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "precio con evidencia vigente",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados",
+       "total del motor"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1662,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 3971,
+        "prompt_tokens": 3854,
+        "completion_tokens": 117,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 905
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1881,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 3484,
+        "prompt_tokens": 3377,
+        "completion_tokens": 107,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 1473
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 3,
+     "ms": 120.9,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": -0.0004311,
+     "motor": {
+      "lineas": [
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       }
+      ],
+      "motivo": null,
+      "decision": "cotizar"
+     },
+     "regla": null,
+     "texto": "Listo, agregué el CDI de 4 pines. El total actualizado es RD$5,815.",
+     "accion": "cotizar",
+     "fallas": [],
+     "lineas": [
+      {
+       "pieza": "Pistón STD",
+       "codigo": "PST-CG-STD",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Anillas STD",
+       "codigo": "ANI-CG-STD",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de culata",
+       "codigo": "JCU-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de cilindro",
+       "codigo": "JCI-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Cadenita",
+       "codigo": "CDN-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Tensor de cadenita",
+       "codigo": "TNS-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "CDI 5 pines",
+       "codigo": "CDI-CG-5",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Goma 90/90-18",
+       "codigo": "GOM-909018",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Cadena 428-118L",
+       "codigo": "CD-CG200",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "CDI 4 pines",
+       "codigo": "CDI-CG-4",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      }
+     ],
+     "motivo": null,
+     "tokens": {
+      "salida": 257,
+      "entrada": 7491
+     },
+     "mensaje": "Y agrégame el cdi de 4 pines también",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 39,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 3293,
+     "borradores": [
+      {
+       "accion": "cotizar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Listo, agregué el CDI de 4 pines. El total actualizado es RD$5,815.",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 257,
+      "entrada": 7491
+     },
+     "decision_final": "COTIZAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "precio con evidencia vigente",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados",
+       "total del motor"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1716,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 4084,
+        "prompt_tokens": 3956,
+        "completion_tokens": 128,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 1007
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1577,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 3664,
+        "prompt_tokens": 3535,
+        "completion_tokens": 129,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 1631
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    },
+    {
+     "n": 4,
+     "ms": 85.9,
+     "nv": false,
+     "real": true,
+     "aviso": null,
+     "costo": -0.0008607,
+     "motor": {
+      "lineas": [
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       },
+       {
+        "estado": "disponible",
+        "en_total": true
+       }
+      ],
+      "motivo": null,
+      "decision": "cotizar"
+     },
+     "regla": null,
+     "texto": "El total es RD$5,815.",
+     "accion": "cotizar",
+     "fallas": [],
+     "lineas": [
+      {
+       "pieza": "Pistón STD",
+       "codigo": "PST-CG-STD",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Anillas STD",
+       "codigo": "ANI-CG-STD",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de culata",
+       "codigo": "JCU-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Junta de cilindro",
+       "codigo": "JCI-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Cadenita",
+       "codigo": "CDN-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Tensor de cadenita",
+       "codigo": "TNS-CG",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "CDI 5 pines",
+       "codigo": "CDI-CG-5",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Goma 90/90-18",
+       "codigo": "GOM-909018",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "Cadena 428-118L",
+       "codigo": "CD-CG200",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      },
+      {
+       "pieza": "CDI 4 pines",
+       "codigo": "CDI-CG-4",
+       "estado": "disponible",
+       "cantidad": 1,
+       "en_total": true
+      }
+     ],
+     "motivo": null,
+     "tokens": {
+      "salida": 231,
+      "entrada": 7687
+     },
+     "mensaje": "Cuánto es todo",
+     "resumen": null,
+     "bloqueos": 0,
+     "llamadas": 2,
+     "consultas": 39,
+     "duplicado": false,
+     "intencion": "producto",
+     "ms_modelo": 3100,
+     "borradores": [
+      {
+       "accion": "cotizar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "El total es RD$5,815.",
+       "autorizada": true
+      }
+     ],
+     "aprendizaje": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "intervencion": null,
+     "reutilizadas": 2,
+     "texto_neutro": false,
+     "tokens_reales": {
+      "cache": 4847,
+      "salida": 231,
+      "entrada": 7687
+     },
+     "decision_final": "COTIZAR",
+     "intencion_luna": "producto",
+     "regeneraciones": 0,
+     "atencion_humana": false,
+     "no_verificables": [],
+     "costo_oficial_usd": 0,
+     "evidencias_resumen": [
+      "motor_comercial:ok"
+     ],
+     "despacho_registrado": false,
+     "herramientas_usadas": [
+      "motor_comercial:ok"
+     ],
+     "supervisor_registro": {
+      "decision": "AUTORIZADA",
+      "rechazadas": [],
+      "verificadas": [
+       "sin atención humana activa",
+       "herramientas obligatorias consultadas",
+       "no deja sin respuesta",
+       "no repite la derivación por un acuse",
+       "la charla no es otro aviso",
+       "la reserva la atiende una persona",
+       "no dice que avisa otra vez",
+       "no vuelve a preguntar la moto",
+       "no pide otra foto sin necesidad",
+       "despacho con evidencia",
+       "preparación con evidencia",
+       "guía con evidencia",
+       "pago con respaldo contable",
+       "reserva con evidencia",
+       "llamada con compromiso confirmado",
+       "no ignora un envío coordinado",
+       "no repite la pregunta de la moto",
+       "no pide datos ya entregados",
+       "sin datos personales",
+       "no repite la dirección del cliente",
+       "no atribuye acciones sin respaldo",
+       "precio con evidencia vigente",
+       "cotización autorizada por el supervisor del motor",
+       "compatibilidad con evidencia",
+       "sin descuentos no autorizados",
+       "total del motor"
+      ],
+      "regeneraciones": 0
+     },
+     "llamadas_modelo_reales": [
+      {
+       "ms": 1898,
+       "fase": "interpretar",
+       "usage": {
+        "total_tokens": 4207,
+        "prompt_tokens": 4054,
+        "completion_tokens": 153,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 2946,
+         "cache_write_tokens": 1105
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      },
+      {
+       "ms": 1202,
+       "fase": "redactar",
+       "usage": {
+        "total_tokens": 3711,
+        "prompt_tokens": 3633,
+        "completion_tokens": 78,
+        "prompt_tokens_details": {
+         "audio_tokens": 0,
+         "cached_tokens": 1901,
+         "cache_write_tokens": 1729
+        },
+        "completion_tokens_details": {
+         "audio_tokens": 0,
+         "reasoning_tokens": 0,
+         "accepted_prediction_tokens": 0,
+         "rejected_prediction_tokens": 0
+        }
+       },
+       "modelo": "gpt-6-luna",
+       "reutilizada": true,
+       "costo_oficial": 0
+      }
+     ],
+     "correcciones_orquestador": []
+    }
+   ],
+   "criticas": 0,
+   "llamadas": 8,
+   "veredicto": "APROBADA",
+   "criticas_v2": 0,
+   "reutilizadas": 8,
+   "veredicto_v2": "APROBADA",
+   "turnos_cliente": 4,
+   "turnos_con_falla": 0,
+   "costo_oficial_usd": 0,
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "turnos_no_verificables": 0,
+   "borradores_inyectados_por_el_caso": 0
+  }
+ }
+}

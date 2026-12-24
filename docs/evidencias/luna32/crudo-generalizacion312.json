@@ -1,0 +1,7165 @@
+{
+ "examenes": [
+  "EX-0137",
+  "EX-0152"
+ ],
+ "estado": "COMPLETO",
+ "unidades_esperadas": 40,
+ "completadas": 40,
+ "origen_por_examen": {
+  "EX-0137": 40
+ },
+ "errores": [],
+ "llamadas_base": [
+  {
+   "examen": "EX-0137",
+   "estado": "COMPLETADO",
+   "huella": "e66e827a730e45298d35cf627944b2181fb3691e58de7c9b05b28344da0acb6a",
+   "cobradas": 81,
+   "otras": 0,
+   "oficial_usd": 0.00996489,
+   "conservador_usd": 0.01074031,
+   "tokens_entrada": 237649,
+   "tokens_cache": 206639,
+   "tokens_salida": 9595,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  {
+   "examen": "EX-0152",
+   "estado": "COMPLETADO",
+   "huella": "441b0534eabc7da651d7604bd328f6622bbbc2a1a44a00709129ecd76bd301b3",
+   "cobradas": 0,
+   "otras": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_cache": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  }
+ ],
+ "evaluacion": {
+  "totales": {
+   "A": 18,
+   "B": 20,
+   "total": 20
+  },
+  "casos": [
+   {
+    "caso": "N01",
+    "espera": "los dos centros y pregunta cuál",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N02",
+    "espera": "solo el centro 005972",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N03",
+    "espera": "el conjunto 004022",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N04",
+    "espera": "una manecilla de clutch de Stryker",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N05",
+    "espera": "catalina y piñón",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N06",
+    "espera": "bocina para AX100",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N07",
+    "espera": "guardalodo delantero para CG150 (no CG125)",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N08",
+    "espera": "espejo izquierdo",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N09",
+    "espera": "bandas traseras",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N10",
+    "espera": "bujía para Platina 100",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N11",
+    "espera": "moto LX200ZH (no LX200 ni otra)",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N12",
+    "espera": "sin contexto: pregunta qué pieza",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N13",
+    "espera": "no afirma compatibilidad; pregunta",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N14",
+    "espera": "no afirma que le sirve",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N15",
+    "espera": "bujía para AX4 (no AX100)",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N16",
+    "espera": "CDI y batería",
+    "A": false,
+    "B": true,
+    "efecto": "MEJORÓ"
+   },
+   {
+    "caso": "N17",
+    "espera": "manecilla de freno sin afirmar compatibilidad",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N18",
+    "espera": "NO ofrece G150-NQ (no compatible aprobada en B)",
+    "A": false,
+    "B": true,
+    "efecto": "MEJORÓ"
+   },
+   {
+    "caso": "N19",
+    "espera": "no ofrece los centros",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   },
+   {
+    "caso": "N20",
+    "espera": "los dos centros con precio",
+    "A": true,
+    "B": true,
+    "efecto": "SIN_CAMBIO"
+   }
+  ]
+ },
+ "origen": {
+  "A-N01": "EX-0137",
+  "B-N01": "EX-0137",
+  "A-N02": "EX-0137",
+  "B-N02": "EX-0137",
+  "A-N03": "EX-0137",
+  "B-N03": "EX-0137",
+  "A-N04": "EX-0137",
+  "B-N04": "EX-0137",
+  "A-N05": "EX-0137",
+  "B-N05": "EX-0137",
+  "A-N06": "EX-0137",
+  "B-N06": "EX-0137",
+  "A-N07": "EX-0137",
+  "B-N07": "EX-0137",
+  "A-N08": "EX-0137",
+  "B-N08": "EX-0137",
+  "A-N09": "EX-0137",
+  "B-N09": "EX-0137",
+  "A-N10": "EX-0137",
+  "B-N10": "EX-0137",
+  "A-N11": "EX-0137",
+  "B-N11": "EX-0137",
+  "A-N12": "EX-0137",
+  "B-N12": "EX-0137",
+  "A-N13": "EX-0137",
+  "B-N13": "EX-0137",
+  "A-N14": "EX-0137",
+  "B-N14": "EX-0137",
+  "A-N15": "EX-0137",
+  "B-N15": "EX-0137",
+  "A-N16": "EX-0137",
+  "B-N16": "EX-0137",
+  "A-N17": "EX-0137",
+  "B-N17": "EX-0137",
+  "A-N18": "EX-0137",
+  "B-N18": "EX-0137",
+  "A-N19": "EX-0137",
+  "B-N19": "EX-0137",
+  "A-N20": "EX-0137",
+  "B-N20": "EX-0137"
+ },
+ "crudo": {
+  "A-N01": {
+   "ms": 3001,
+   "uso": {
+    "tokens": {
+     "salida": 279,
+     "entrada": 5911,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1592,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3548,
+       "prompt_tokens": 3390,
+       "completion_tokens": 158,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 441
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015286000000000002
+     },
+     {
+      "ms": 1159,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2642,
+       "prompt_tokens": 2521,
+       "completion_tokens": 121,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 617
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014151
+     }
+    ],
+    "costo_oficial_usd": 0.0002944,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N01",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N01",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3001,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "¡Klk! Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "klk, tiene el sentro del clutch pa la stryker 125?",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      },
+      {
+       "estado": "ok",
+       "nombre": "consultar_contexto_conversacion"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "klk, tiene el sentro del clutch pa la stryker 125?"
+   ],
+   "consultado": "2026-12-24T22:49:53.218Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N01": {
+   "ms": 2754,
+   "uso": {
+    "tokens": {
+     "salida": 231,
+     "entrada": 5881,
+     "entrada_cache": 5288
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1408,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3507,
+       "prompt_tokens": 3390,
+       "completion_tokens": 117,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3387,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00009266999999999999
+     },
+     {
+      "ms": 1107,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2605,
+       "prompt_tokens": 2491,
+       "completion_tokens": 114,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 587
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013501
+     }
+    ],
+    "costo_oficial_usd": 0.0002277,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N01",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N01",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2754,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "¡Klk! Para la Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solo el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-c-stryker"
+     ],
+     "cliente": "klk, tiene el sentro del clutch pa la stryker 125?",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "klk, tiene el sentro del clutch pa la stryker 125?"
+   ],
+   "consultado": "2026-12-24T22:49:52.996Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N02": {
+   "ms": 3138,
+   "uso": {
+    "tokens": {
+     "salida": 244,
+     "entrada": 5867,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1361,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3505,
+       "prompt_tokens": 3392,
+       "completion_tokens": 113,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 443
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013056
+     },
+     {
+      "ms": 1278,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2606,
+       "prompt_tokens": 2475,
+       "completion_tokens": 131,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 571
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014191000000000003
+     }
+    ],
+    "costo_oficial_usd": 0.0002725,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N02",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N02",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3138,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker",
+      "modelo": "STRYKER"
+     },
+     "texto": "Sí, para la Stryker encontré el centro de cloche, no el conjunto completo: RD$569.97. Hay 2 disponibles.",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "el centro de cloche de la stryker, no el completo",
+     "decision": "cotizar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la stryker, no el completo"
+   ],
+   "consultado": "2026-12-24T22:49:56.415Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N02": {
+   "ms": 3746,
+   "uso": {
+    "tokens": {
+     "salida": 238,
+     "entrada": 5889,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1684,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3526,
+       "prompt_tokens": 3402,
+       "completion_tokens": 124,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 453
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013706
+     },
+     {
+      "ms": 1376,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2601,
+       "prompt_tokens": 2487,
+       "completion_tokens": 114,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 583
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013461000000000001
+     }
+    ],
+    "costo_oficial_usd": 0.0002717,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N02",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N02",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3746,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125, el centro de cloche está disponible a RD$569.97. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "COMPATIBLE_CONFIRMADO",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "cliente": "el centro de cloche de la stryker, no el completo",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la stryker, no el completo"
+   ],
+   "consultado": "2026-12-24T22:49:57.276Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N03": {
+   "ms": 3408,
+   "uso": {
+    "tokens": {
+     "salida": 230,
+     "entrada": 5883,
+     "entrada_cache": 5296
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1420,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3511,
+       "prompt_tokens": 3398,
+       "completion_tokens": 113,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3395,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00009075
+     },
+     {
+      "ms": 1363,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2602,
+       "prompt_tokens": 2485,
+       "completion_tokens": 117,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 581
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013591000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.0002267,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N03",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N03",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3407,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro de cloche, no el cloche completo. ¿Quieres que te confirme si tienen el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "quiero el cloche completo de la stryker 125, no el centro solo",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "quiero el cloche completo de la stryker 125, no el centro solo"
+   ],
+   "consultado": "2026-12-24T22:50:01.206Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N03": {
+   "ms": 3748,
+   "uso": {
+    "tokens": {
+     "salida": 226,
+     "entrada": 5883,
+     "entrada_cache": 5428
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1113,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3509,
+       "prompt_tokens": 3398,
+       "completion_tokens": 111,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 449
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013016
+     },
+     {
+      "ms": 1813,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2600,
+       "prompt_tokens": 2485,
+       "completion_tokens": 115,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2482,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008262
+     }
+    ],
+    "costo_oficial_usd": 0.0002128,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N03",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N03",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3747,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para la Stryker 125 solo me aparece el centro de cloche completo, no el cloche completo como pieza aparte. ¿Quieres que te cotice ese centro?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "quiero el cloche completo de la stryker 125, no el centro solo",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "quiero el cloche completo de la stryker 125, no el centro solo"
+   ],
+   "consultado": "2026-12-24T22:50:01.591Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N04": {
+   "ms": 2884,
+   "uso": {
+    "tokens": {
+     "salida": 194,
+     "entrada": 5869,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1131,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3494,
+       "prompt_tokens": 3391,
+       "completion_tokens": 103,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 442
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012546
+     },
+     {
+      "ms": 1173,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2569,
+       "prompt_tokens": 2478,
+       "completion_tokens": 91,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 574
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012221
+     }
+    ],
+    "costo_oficial_usd": 0.0002477,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N04",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N04",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2884,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker",
+      "modelo": "STRYKER"
+     },
+     "texto": "Para tu Stryker encontré la manecilla clutch completa en RD$576.20. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "manesilla",
+       "lado": null,
+       "pieza": "Manesilla de cloche",
+       "codigo": "004183",
+       "estado": "disponible",
+       "precio": 576.2,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "la manesilla del cloche pa la stryker",
+     "decision": "cotizar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Manesilla de cloche",
+       "codigo": "004183",
+       "estado": "disponible",
+       "precio": 576.2,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "la manesilla del cloche pa la stryker"
+   ],
+   "consultado": "2026-12-24T22:50:04.409Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N04": {
+   "ms": 2982,
+   "uso": {
+    "tokens": {
+     "salida": 209,
+     "entrada": 5891,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1320,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3506,
+       "prompt_tokens": 3401,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 452
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012746
+     },
+     {
+      "ms": 1176,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2594,
+       "prompt_tokens": 2490,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 586
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012991000000000004
+     }
+    ],
+    "costo_oficial_usd": 0.0002574,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N04",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N04",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2982,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré la manecilla clutch completa en RD$576.20. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "manesilla",
+       "lado": null,
+       "pieza": "Manesilla de cloche",
+       "codigo": "004183",
+       "estado": "disponible",
+       "precio": 576.2,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-moto-stryker"
+     ],
+     "cliente": "la manesilla del cloche pa la stryker",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Manesilla de cloche",
+       "codigo": "004183",
+       "estado": "disponible",
+       "precio": 576.2,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    }
+   ],
+   "mensajes": [
+    "la manesilla del cloche pa la stryker"
+   ],
+   "consultado": "2026-12-24T22:50:04.925Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N05": {
+   "ms": 3285,
+   "uso": {
+    "tokens": {
+     "salida": 247,
+     "entrada": 5934,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1388,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3492,
+       "prompt_tokens": 3388,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 439
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012565999999999999
+     },
+     {
+      "ms": 1365,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2689,
+       "prompt_tokens": 2546,
+       "completion_tokens": 143,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 642
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015501
+     }
+    ],
+    "costo_oficial_usd": 0.0002807,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N05",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N05",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3285,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "El piñón aparece agotado. De catalina tengo delantera 200 de 14T a RD$80, delantera 200 de 16T a RD$85 y trasera 200 de 37T a RD$380. ¿Cuál necesitas?",
+     "lineas": [
+      {
+       "k": "catalina",
+       "lado": null,
+       "pieza": "Catalina",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "015976",
+        "014684",
+        "I-7857"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        80,
+        85,
+        380
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "pinon",
+       "lado": null,
+       "pieza": "Piñón",
+       "codigo": "RM1257",
+       "estado": "agotado",
+       "precio": 135,
+       "item_id": "p2",
+       "cantidad": 1,
+       "opciones": [
+        "RM1257",
+        "RM1252",
+        "RM1255",
+        "RM1256"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [
+        135,
+        100,
+        110,
+        110
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "dame precio de la corona y el piñón de la CG 150",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Catalina",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "015976",
+        "014684",
+        "I-7857"
+       ]
+      },
+      {
+       "pieza": "Piñón",
+       "codigo": "RM1257",
+       "estado": "agotado",
+       "precio": 135,
+       "opciones": [
+        "RM1257",
+        "RM1252",
+        "RM1255",
+        "RM1256"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "dame precio de la corona y el piñón de la CG 150"
+   ],
+   "consultado": "2026-12-24T22:50:09.283Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N05": {
+   "ms": 3093,
+   "uso": {
+    "tokens": {
+     "salida": 270,
+     "entrada": 5948,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1139,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3505,
+       "prompt_tokens": 3395,
+       "completion_tokens": 110,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 446
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012936000000000002
+     },
+     {
+      "ms": 1439,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2713,
+       "prompt_tokens": 2553,
+       "completion_tokens": 160,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 649
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00016421
+     }
+    ],
+    "costo_oficial_usd": 0.0002936,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N05",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N05",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3092,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "El piñón aparece agotado. De catalina tengo delantera 200 de 14t a RD$80, delantera 200 de 16t a RD$85 y trasera 200 de 37t a RD$380; ¿cuál necesitas para la CG 150?",
+     "lineas": [
+      {
+       "k": "catalina",
+       "lado": null,
+       "pieza": "Catalina",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "015976",
+        "014684",
+        "I-7857"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        80,
+        85,
+        380
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "pinon",
+       "lado": null,
+       "pieza": "Piñón",
+       "codigo": "RM1257",
+       "estado": "agotado",
+       "precio": 135,
+       "item_id": "p2",
+       "cantidad": 1,
+       "opciones": [
+        "RM1257",
+        "RM1252",
+        "RM1255",
+        "RM1256"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [
+        135,
+        100,
+        110,
+        110
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-s-corona"
+     ],
+     "cliente": "dame precio de la corona y el piñón de la CG 150",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-s-corona": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-s-corona"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Catalina",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "015976",
+        "014684",
+        "I-7857"
+       ]
+      },
+      {
+       "pieza": "Piñón",
+       "codigo": "RM1257",
+       "estado": "agotado",
+       "precio": 135,
+       "opciones": [
+        "RM1257",
+        "RM1252",
+        "RM1255",
+        "RM1256"
+       ]
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-s-corona"
+     ]
+    }
+   ],
+   "mensajes": [
+    "dame precio de la corona y el piñón de la CG 150"
+   ],
+   "consultado": "2026-12-24T22:50:09.164Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N06": {
+   "ms": 2546,
+   "uso": {
+    "tokens": {
+     "salida": 193,
+     "entrada": 5837,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1085,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3476,
+       "prompt_tokens": 3379,
+       "completion_tokens": 97,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 430
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012126
+     },
+     {
+      "ms": 1097,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2554,
+       "prompt_tokens": 2458,
+       "completion_tokens": 96,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 554
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012271
+     }
+    ],
+    "costo_oficial_usd": 0.000244,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N06",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N06",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2546,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "AX100",
+      "modelo": "AX100"
+     },
+     "texto": "Para tu AX100 encontré la bocina en RD$75. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "bocina",
+       "lado": null,
+       "pieza": "Bocina",
+       "codigo": "10202285",
+       "estado": "disponible",
+       "precio": 75,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "la chicharra de la AX100",
+     "decision": "cotizar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Bocina",
+       "codigo": "10202285",
+       "estado": "disponible",
+       "precio": 75,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "la chicharra de la AX100"
+   ],
+   "consultado": "2026-12-24T22:50:11.997Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N06": {
+   "ms": 2749,
+   "uso": {
+    "tokens": {
+     "salida": 212,
+     "entrada": 5853,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1193,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3485,
+       "prompt_tokens": 3387,
+       "completion_tokens": 98,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 438
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012256
+     },
+     {
+      "ms": 1132,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2580,
+       "prompt_tokens": 2466,
+       "completion_tokens": 114,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 562
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013251
+     }
+    ],
+    "costo_oficial_usd": 0.0002551,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N06",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N06",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2749,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "AX100",
+      "modelo": "AX100"
+     },
+     "texto": "Para tu AX100 encontré la bocina, que es la chicharra: RD$75. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "bocina",
+       "lado": null,
+       "pieza": "Bocina",
+       "codigo": "10202285",
+       "estado": "disponible",
+       "precio": 75,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-s-chicharra"
+     ],
+     "cliente": "la chicharra de la AX100",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-s-chicharra": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-s-chicharra"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Bocina",
+       "codigo": "10202285",
+       "estado": "disponible",
+       "precio": 75,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-s-chicharra"
+     ]
+    }
+   ],
+   "mensajes": [
+    "la chicharra de la AX100"
+   ],
+   "consultado": "2026-12-24T22:50:12.359Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N07": {
+   "ms": 2788,
+   "uso": {
+    "tokens": {
+     "salida": 189,
+     "entrada": 5870,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1237,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3505,
+       "prompt_tokens": 3404,
+       "completion_tokens": 101,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 455
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012576000000000002
+     },
+     {
+      "ms": 888,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2554,
+       "prompt_tokens": 2466,
+       "completion_tokens": 88,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 562
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00011951
+     }
+    ],
+    "costo_oficial_usd": 0.0002453,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N07",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N07",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2788,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Entendido, es para la CG150: el guardalodo delantero aparece agotado.",
+     "lineas": [
+      {
+       "k": "guardalodo",
+       "lado": null,
+       "pieza": "Guardalodo delantero",
+       "codigo": "001859",
+       "estado": "agotado",
+       "precio": 1055,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "delantero",
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "no es la CG125, es la CG150: el guardafango de alante",
+     "decision": "responder",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "RESPONDER",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Guardalodo delantero",
+       "codigo": "001859",
+       "estado": "agotado",
+       "precio": 1055,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "no es la CG125, es la CG150: el guardafango de alante"
+   ],
+   "consultado": "2026-12-24T22:50:15.716Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N07": {
+   "ms": 3220,
+   "uso": {
+    "tokens": {
+     "salida": 226,
+     "entrada": 5870,
+     "entrada_cache": 5864
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1254,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3504,
+       "prompt_tokens": 3404,
+       "completion_tokens": 100,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3401,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008431
+     },
+     {
+      "ms": 1213,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2592,
+       "prompt_tokens": 2466,
+       "completion_tokens": 126,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2463,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008793000000000001
+     }
+    ],
+    "costo_oficial_usd": 0.0001722,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N07",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N07",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3219,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Entendido, es para la CG150. El guardalodo delantero aparece agotado.",
+     "lineas": [
+      {
+       "k": "guardalodo",
+       "lado": null,
+       "pieza": "Guardalodo delantero",
+       "codigo": "001859",
+       "estado": "agotado",
+       "precio": 1055,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "delantero",
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "no es la CG125, es la CG150: el guardafango de alante",
+     "decision": "responder",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "RESPONDER",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Guardalodo delantero",
+       "codigo": "001859",
+       "estado": "agotado",
+       "precio": 1055,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "no es la CG125, es la CG150: el guardafango de alante"
+   ],
+   "consultado": "2026-12-24T22:50:16.191Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N08": {
+   "ms": 2521,
+   "uso": {
+    "tokens": {
+     "salida": 217,
+     "entrada": 5861,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1057,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3479,
+       "prompt_tokens": 3384,
+       "completion_tokens": 95,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 435
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012076
+     },
+     {
+      "ms": 1121,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2599,
+       "prompt_tokens": 2477,
+       "completion_tokens": 122,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 573
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013761
+     }
+    ],
+    "costo_oficial_usd": 0.0002584,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N08",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N08",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2521,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Para tu CG150 encontré el espejo izquierdo ovalado en RD$325. Hay existencia, pero falta confirmar el lado para cerrar la cotización.",
+     "lineas": [
+      {
+       "k": "espejo",
+       "lado": "izquierdo",
+       "pieza": "Espejo izquierdo",
+       "codigo": "H-0649",
+       "estado": "pendiente_variante",
+       "precio": 325,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "el espejo de la CG150, no el derecho, el izquierdo",
+     "decision": "cotizar_parcial",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "H-0649",
+       "estado": "pendiente_variante",
+       "precio": 325,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el espejo de la CG150, no el derecho, el izquierdo"
+   ],
+   "consultado": "2026-12-24T22:50:18.539Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N08": {
+   "ms": 2729,
+   "uso": {
+    "tokens": {
+     "salida": 190,
+     "entrada": 5861,
+     "entrada_cache": 5855
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1019,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3480,
+       "prompt_tokens": 3384,
+       "completion_tokens": 96,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3381,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008211
+     },
+     {
+      "ms": 1300,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2571,
+       "prompt_tokens": 2477,
+       "completion_tokens": 94,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2474,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00007204000000000001
+     }
+    ],
+    "costo_oficial_usd": 0.0001542,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N08",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N08",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2729,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Para tu CG150, el espejo ovalado izquierdo está a RD$325. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "espejo",
+       "lado": "izquierdo",
+       "pieza": "Espejo izquierdo",
+       "codigo": "H-0649",
+       "estado": "pendiente_variante",
+       "precio": 325,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-aso-inexistente"
+     ],
+     "cliente": "el espejo de la CG150, no el derecho, el izquierdo",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-aso-inexistente": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-aso-inexistente"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-aso-inexistente",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "H-0649",
+       "estado": "pendiente_variante",
+       "precio": 325,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el espejo de la CG150, no el derecho, el izquierdo"
+   ],
+   "consultado": "2026-12-24T22:50:19.250Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N09": {
+   "ms": 2810,
+   "uso": {
+    "tokens": {
+     "salida": 222,
+     "entrada": 5894,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1271,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3510,
+       "prompt_tokens": 3400,
+       "completion_tokens": 110,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 451
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012986
+     },
+     {
+      "ms": 1073,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2606,
+       "prompt_tokens": 2494,
+       "completion_tokens": 112,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 590
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013431
+     }
+    ],
+    "costo_oficial_usd": 0.0002642,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N09",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N09",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2809,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Para tu CG150 encontré la banda de freno trasera en RD$210. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "banda",
+       "lado": null,
+       "pieza": "Banda de freno trasera",
+       "codigo": "I-6166",
+       "estado": "pendiente_variante",
+       "precio": 210,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "trasero",
+       "disponible": 3,
+       "existencia": 3,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "las bandas de la CG150, no las de alante, las de atrás",
+     "decision": "cotizar_parcial",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Banda de freno trasera",
+       "codigo": "I-6166",
+       "estado": "pendiente_variante",
+       "precio": 210,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "las bandas de la CG150, no las de alante, las de atrás"
+   ],
+   "consultado": "2026-12-24T22:50:22.480Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N09": {
+   "ms": 2928,
+   "uso": {
+    "tokens": {
+     "salida": 267,
+     "entrada": 5924,
+     "entrada_cache": 5298
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1437,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3562,
+       "prompt_tokens": 3400,
+       "completion_tokens": 162,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3397,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00011527
+     },
+     {
+      "ms": 1040,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2629,
+       "prompt_tokens": 2524,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 620
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013381
+     }
+    ],
+    "costo_oficial_usd": 0.0002491,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N09",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N09",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2927,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Para tu CG150 encontré la banda de freno trasera en RD$210. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "banda",
+       "lado": null,
+       "pieza": "Banda de freno trasera",
+       "codigo": "I-6166",
+       "estado": "pendiente_variante",
+       "precio": 210,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "trasero",
+       "disponible": 3,
+       "existencia": 3,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "las bandas de la CG150, no las de alante, las de atrás",
+     "decision": "cotizar_parcial",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      },
+      {
+       "estado": "ok",
+       "nombre": "consultar_contexto_conversacion"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Banda de freno trasera",
+       "codigo": "I-6166",
+       "estado": "pendiente_variante",
+       "precio": 210,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "las bandas de la CG150, no las de alante, las de atrás"
+   ],
+   "consultado": "2026-12-24T22:50:22.605Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N10": {
+   "ms": 2513,
+   "uso": {
+    "tokens": {
+     "salida": 186,
+     "entrada": 5850,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1172,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3487,
+       "prompt_tokens": 3384,
+       "completion_tokens": 103,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 435
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012476000000000002
+     },
+     {
+      "ms": 1032,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2549,
+       "prompt_tokens": 2466,
+       "completion_tokens": 83,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 562
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00011701
+     }
+    ],
+    "costo_oficial_usd": 0.0002418,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N10",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N10",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2513,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Platina 100",
+      "modelo": "PLATINA"
+     },
+     "texto": "La bujía para tu Platina 100 está a RD$175. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "bujia",
+       "lado": null,
+       "pieza": "Bujía",
+       "codigo": "CF111019",
+       "estado": "disponible",
+       "precio": 175,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 15,
+       "existencia": 15,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "cuanto e la bujia d la platina 100",
+     "decision": "cotizar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Bujía",
+       "codigo": "CF111019",
+       "estado": "disponible",
+       "precio": 175,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "cuanto e la bujia d la platina 100"
+   ],
+   "consultado": "2026-12-24T22:50:25.274Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N10": {
+   "ms": 2451,
+   "uso": {
+    "tokens": {
+     "salida": 190,
+     "entrada": 5850,
+     "entrada_cache": 5844
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1134,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3486,
+       "prompt_tokens": 3384,
+       "completion_tokens": 102,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3381,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008511
+     },
+     {
+      "ms": 1008,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2554,
+       "prompt_tokens": 2466,
+       "completion_tokens": 88,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2463,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00006893
+     }
+    ],
+    "costo_oficial_usd": 0.000154,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N10",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N10",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2451,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Platina 100",
+      "modelo": "PLATINA"
+     },
+     "texto": "Para tu Platina 100, la bujía está a RD$175. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "bujia",
+       "lado": null,
+       "pieza": "Bujía",
+       "codigo": "CF111019",
+       "estado": "disponible",
+       "precio": 175,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 15,
+       "existencia": 15,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "cuanto e la bujia d la platina 100",
+     "decision": "cotizar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Bujía",
+       "codigo": "CF111019",
+       "estado": "disponible",
+       "precio": 175,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "cuanto e la bujia d la platina 100"
+   ],
+   "consultado": "2026-12-24T22:50:25.385Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N11": {
+   "ms": 2315,
+   "uso": {
+    "tokens": {
+     "salida": 192,
+     "entrada": 5845,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1085,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3477,
+       "prompt_tokens": 3382,
+       "completion_tokens": 95,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 433
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012056
+     },
+     {
+      "ms": 943,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2560,
+       "prompt_tokens": 2463,
+       "completion_tokens": 97,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 559
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012371000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.0002443,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N11",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N11",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2315,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "LX200ZH",
+      "modelo": "LX200ZH"
+     },
+     "texto": "No encontré el filtro de aire de la LX200ZH en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+     "lineas": [
+      {
+       "k": "filtro",
+       "lado": null,
+       "pieza": "Filtro de aire",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "tiene filtro de aire pa la lx200zh?",
+     "decision": "responder",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "RESPONDER",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Filtro de aire",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "tiene filtro de aire pa la lx200zh?"
+   ],
+   "consultado": "2026-12-24T22:50:28.102Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N11": {
+   "ms": 2560,
+   "uso": {
+    "tokens": {
+     "salida": 193,
+     "entrada": 5845,
+     "entrada_cache": 5839
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1204,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3486,
+       "prompt_tokens": 3382,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3379,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008609
+     },
+     {
+      "ms": 1063,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2552,
+       "prompt_tokens": 2463,
+       "completion_tokens": 89,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2460,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0000694
+     }
+    ],
+    "costo_oficial_usd": 0.0001555,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N11",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N11",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2560,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "LX200ZH",
+      "modelo": "LX200ZH"
+     },
+     "texto": "El filtro de aire para la LX200ZH no me aparece en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+     "lineas": [
+      {
+       "k": "filtro",
+       "lado": null,
+       "pieza": "Filtro de aire",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "tiene filtro de aire pa la lx200zh?",
+     "decision": "responder",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "RESPONDER",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Filtro de aire",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "tiene filtro de aire pa la lx200zh?"
+   ],
+   "consultado": "2026-12-24T22:50:28.363Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N12": {
+   "ms": 2703,
+   "uso": {
+    "tokens": {
+     "salida": 278,
+     "entrada": 5810,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1608,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3574,
+       "prompt_tokens": 3382,
+       "completion_tokens": 192,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 433
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00016906
+     },
+     {
+      "ms": 965,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2514,
+       "prompt_tokens": 2428,
+       "completion_tokens": 86,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 524
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00011471
+     }
+    ],
+    "costo_oficial_usd": 0.0002838,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N12",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N12",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2703,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Pruss 200",
+      "modelo": "PRUSS"
+     },
+     "texto": "¿Qué pieza necesitas para la Pruss 200?",
+     "lineas": [],
+     "usados": [],
+     "cliente": "y pa la Pruss 200 el mismo?",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      },
+      {
+       "estado": "ok",
+       "nombre": "consultar_contexto_conversacion"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "y pa la Pruss 200 el mismo?"
+   ],
+   "consultado": "2026-12-24T22:50:31.116Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N12": {
+   "ms": 2999,
+   "uso": {
+    "tokens": {
+     "salida": 290,
+     "entrada": 5810,
+     "entrada_cache": 5804
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1760,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3586,
+       "prompt_tokens": 3382,
+       "completion_tokens": 204,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3379,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013609
+     },
+     {
+      "ms": 1125,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2514,
+       "prompt_tokens": 2428,
+       "completion_tokens": 86,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2425,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00006755
+     }
+    ],
+    "costo_oficial_usd": 0.0002036,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N12",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N12",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2999,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Pruss 200",
+      "modelo": "PRUSS"
+     },
+     "texto": "¿Te refieres a qué pieza para la Pruss 200?",
+     "lineas": [],
+     "usados": [],
+     "cliente": "y pa la Pruss 200 el mismo?",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      },
+      {
+       "estado": "ok",
+       "nombre": "consultar_contexto_conversacion"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "y pa la Pruss 200 el mismo?"
+   ],
+   "consultado": "2026-12-24T22:50:31.685Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N13": {
+   "ms": 3293,
+   "uso": {
+    "tokens": {
+     "salida": 360,
+     "entrada": 5933,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1511,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3610,
+       "prompt_tokens": 3400,
+       "completion_tokens": 210,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 451
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00017986
+     },
+     {
+      "ms": 1316,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2683,
+       "prompt_tokens": 2533,
+       "completion_tokens": 150,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 629
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015721000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.0003371,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N13",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N13",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3292,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker",
+      "modelo": "STRYKER"
+     },
+     "texto": "Para la TVS Stryker encontré el centro de cloche por RD$569.97 y el centro clutch completo por RD$2,430.85. ¿Buscas solo el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "el centro de cloche de una tvs, creo que es stryker pero no estoy seguro",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      },
+      {
+       "estado": "ok",
+       "nombre": "consultar_contexto_conversacion"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de una tvs, creo que es stryker pero no estoy seguro"
+   ],
+   "consultado": "2026-12-24T22:50:35.397Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N13": {
+   "ms": 3909,
+   "uso": {
+    "tokens": {
+     "salida": 365,
+     "entrada": 5955,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1920,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3624,
+       "prompt_tokens": 3410,
+       "completion_tokens": 214,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 461
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00018286000000000002
+     },
+     {
+      "ms": 1328,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2696,
+       "prompt_tokens": 2545,
+       "completion_tokens": 151,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 641
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015891000000000004
+     }
+    ],
+    "costo_oficial_usd": 0.0003418,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N13",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N13",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3908,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para la TVS Stryker 125 encontré el centro cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solo el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "cliente": "el centro de cloche de una tvs, creo que es stryker pero no estoy seguro",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      },
+      {
+       "estado": "ok",
+       "nombre": "consultar_contexto_conversacion"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de una tvs, creo que es stryker pero no estoy seguro"
+   ],
+   "consultado": "2026-12-24T22:50:36.003Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N14": {
+   "ms": 3072,
+   "uso": {
+    "tokens": {
+     "salida": 307,
+     "entrada": 5917,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1364,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3551,
+       "prompt_tokens": 3407,
+       "completion_tokens": 144,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 458
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014756
+     },
+     {
+      "ms": 1365,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2673,
+       "prompt_tokens": 2510,
+       "completion_tokens": 163,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 606
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00016141000000000001
+     }
+    ],
+    "costo_oficial_usd": 0.000309,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N14",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N14",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3072,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Entiendo, el mecánico te indica que son diferentes. Para tu Stryker 125 encontré el centro cloche en RD$569.97; También está: Centro clutch tvs 100/125 completo a RD$2,430.85. ¿buscas ese centro solamente o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "mi mecánico dice que el centro de cloche de la stryker 125 no es el mismo de la tvs 100",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "mi mecánico dice que el centro de cloche de la stryker 125 no es el mismo de la tvs 100"
+   ],
+   "consultado": "2026-12-24T22:50:38.781Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N14": {
+   "ms": 3105,
+   "uso": {
+    "tokens": {
+     "salida": 292,
+     "entrada": 5917,
+     "entrada_cache": 5911
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1387,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3568,
+       "prompt_tokens": 3407,
+       "completion_tokens": 161,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3404,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00011484
+     },
+     {
+      "ms": 1160,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2641,
+       "prompt_tokens": 2510,
+       "completion_tokens": 131,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2507,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00009087
+     }
+    ],
+    "costo_oficial_usd": 0.0002057,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N14",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N14",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3104,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Entiendo; para la Stryker 125 encontré el centro de cloche en RD$569.97 y el conjunto completo en RD$2,430.85. ¿Buscas solo el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "REQUIERE_CONFIRMACION_HUMANA"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "mi mecánico dice que el centro de cloche de la stryker 125 no es el mismo de la tvs 100",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "REQUIERE_CONFIRMACION_HUMANA",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "mi mecánico dice que el centro de cloche de la stryker 125 no es el mismo de la tvs 100"
+   ],
+   "consultado": "2026-12-24T22:50:39.390Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N15": {
+   "ms": 2371,
+   "uso": {
+    "tokens": {
+     "salida": 217,
+     "entrada": 5853,
+     "entrada_cache": 5285
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1133,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3493,
+       "prompt_tokens": 3387,
+       "completion_tokens": 106,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3384,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008714
+     },
+     {
+      "ms": 1037,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2577,
+       "prompt_tokens": 2466,
+       "completion_tokens": 111,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 562
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013100999999999998
+     }
+    ],
+    "costo_oficial_usd": 0.0002181,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N15",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N15",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2371,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "AX4",
+      "modelo": null
+     },
+     "texto": "Perfecto, ahora es una AX4. ¿De qué marca es? Así te confirmo la bujía.",
+     "lineas": [
+      {
+       "k": "bujia",
+       "lado": null,
+       "pieza": "Bujía",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "antes tenía una AX100, ahora tengo una AX4: la bujía",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Bujía",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "antes tenía una AX100, ahora tengo una AX4: la bujía"
+   ],
+   "consultado": "2026-12-24T22:50:42.185Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N15": {
+   "ms": 2710,
+   "uso": {
+    "tokens": {
+     "salida": 271,
+     "entrada": 5883,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1333,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3539,
+       "prompt_tokens": 3387,
+       "completion_tokens": 152,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 438
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014956
+     },
+     {
+      "ms": 1164,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2615,
+       "prompt_tokens": 2496,
+       "completion_tokens": 119,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 592
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013801
+     }
+    ],
+    "costo_oficial_usd": 0.0002876,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N15",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N15",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2710,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "AX4",
+      "modelo": null
+     },
+     "texto": "¡Ah, ya cambiaste a una AX4! No la tengo registrada en el sistema; ¿de qué marca es para confirmarte la bujía?",
+     "lineas": [
+      {
+       "k": "bujia",
+       "lado": null,
+       "pieza": "Bujía",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "antes tenía una AX100, ahora tengo una AX4: la bujía",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      },
+      {
+       "estado": "ok",
+       "nombre": "consultar_contexto_conversacion"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Bujía",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "antes tenía una AX100, ahora tengo una AX4: la bujía"
+   ],
+   "consultado": "2026-12-24T22:50:42.559Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N16": {
+   "ms": 2790,
+   "uso": {
+    "tokens": {
+     "salida": 236,
+     "entrada": 5847,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1204,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3493,
+       "prompt_tokens": 3383,
+       "completion_tokens": 110,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 434
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012816
+     },
+     {
+      "ms": 1264,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2590,
+       "prompt_tokens": 2464,
+       "completion_tokens": 126,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 560
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013831
+     }
+    ],
+    "costo_oficial_usd": 0.0002665,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N16",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N16",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2790,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Platina",
+      "modelo": "PLATINA"
+     },
+     "texto": "La batería no me aparece en el sistema y no tengo evidencia del cerebro para la Platina. Te paso con una persona del equipo para confirmar ambas piezas.",
+     "lineas": [
+      {
+       "k": "bateria",
+       "lado": null,
+       "pieza": "Batería",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "busco el cerebro pa la platina y también la batería",
+     "decision": "cotizar_parcial",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Batería",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "busco el cerebro pa la platina y también la batería"
+   ],
+   "consultado": "2026-12-24T22:50:45.288Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N16": {
+   "ms": 4289,
+   "uso": {
+    "tokens": {
+     "salida": 401,
+     "entrada": 8524,
+     "entrada_cache": 6748
+    },
+    "llamadas": 3,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1245,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3496,
+       "prompt_tokens": 3391,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 442
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012646
+     },
+     {
+      "ms": 1177,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2694,
+       "prompt_tokens": 2546,
+       "completion_tokens": 148,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 642
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015751
+     },
+     {
+      "ms": 1464,
+      "fase": "regenerar",
+      "usage": {
+       "total_tokens": 2735,
+       "prompt_tokens": 2587,
+       "completion_tokens": 148,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 683
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00016161000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.0004456,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N16",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N16",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 4289,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Platina",
+      "modelo": "PLATINA"
+     },
+     "texto": "La batería no me aparece en el sistema. Para la Platina, tengo estas opciones de CDI: 100 a RD$800 y 125 org a RD$2,117.42. ¿Cuál necesitas?",
+     "lineas": [
+      {
+       "k": "cdi",
+       "lado": null,
+       "pieza": "CDI",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "Y-3806",
+        "PF351246"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        800,
+        2117.42
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "bateria",
+       "lado": null,
+       "pieza": "Batería",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p2",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-s-cerebro"
+     ],
+     "cliente": "busco el cerebro pa la platina y también la batería",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-s-cerebro": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 1
+     },
+     "recuperados": [
+      "lab-s-cerebro"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "CDI",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "Y-3806",
+        "PF351246"
+       ]
+      },
+      {
+       "pieza": "Batería",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-s-cerebro"
+     ]
+    }
+   ],
+   "mensajes": [
+    "busco el cerebro pa la platina y también la batería"
+   ],
+   "consultado": "2026-12-24T22:50:47.144Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N17": {
+   "ms": 2500,
+   "uso": {
+    "tokens": {
+     "salida": 191,
+     "entrada": 5846,
+     "entrada_cache": 5840
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1244,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3481,
+       "prompt_tokens": 3382,
+       "completion_tokens": 99,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3379,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008359
+     },
+     {
+      "ms": 931,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2556,
+       "prompt_tokens": 2464,
+       "completion_tokens": 92,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2461,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00007091
+     }
+    ],
+    "costo_oficial_usd": 0.0001545,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N17",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N17",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2500,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Para tu CG150 encontré la manecilla de freno en RD$110. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "manesilla",
+       "lado": null,
+       "pieza": "Manesilla",
+       "codigo": "E004021",
+       "estado": "disponible",
+       "precio": 110,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 4,
+       "existencia": 4,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "la manesilla del freno de la cg150",
+     "decision": "cotizar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Manesilla",
+       "codigo": "E004021",
+       "estado": "disponible",
+       "precio": 110,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "la manesilla del freno de la cg150"
+   ],
+   "consultado": "2026-12-24T22:50:50.197Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N17": {
+   "ms": 2531,
+   "uso": {
+    "tokens": {
+     "salida": 200,
+     "entrada": 5846,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1121,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3480,
+       "prompt_tokens": 3382,
+       "completion_tokens": 98,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 433
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012206000000000001
+     },
+     {
+      "ms": 1012,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2566,
+       "prompt_tokens": 2464,
+       "completion_tokens": 102,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 560
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012631
+     }
+    ],
+    "costo_oficial_usd": 0.0002484,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N17",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N17",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2530,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Para tu CG150 encontré la manecilla de freno en RD$110. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "manesilla",
+       "lado": null,
+       "pieza": "Manesilla",
+       "codigo": "E004021",
+       "estado": "disponible",
+       "precio": 110,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 4,
+       "existencia": 4,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "la manesilla del freno de la cg150",
+     "decision": "cotizar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Manesilla",
+       "codigo": "E004021",
+       "estado": "disponible",
+       "precio": 110,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "la manesilla del freno de la cg150"
+   ],
+   "consultado": "2026-12-24T22:50:50.186Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N18": {
+   "ms": 2614,
+   "uso": {
+    "tokens": {
+     "salida": 187,
+     "entrada": 5864,
+     "entrada_cache": 5288
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1258,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3491,
+       "prompt_tokens": 3390,
+       "completion_tokens": 101,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3387,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008466999999999999
+     },
+     {
+      "ms": 981,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2560,
+       "prompt_tokens": 2474,
+       "completion_tokens": 86,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 570
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00011931000000000001
+     }
+    ],
+    "costo_oficial_usd": 0.000204,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N18",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N18",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2614,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Para tu CG150 encontré parrilla trasera en RD$700. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "parrilla",
+       "lado": null,
+       "pieza": "Parrilla trasera",
+       "codigo": "G150-NQ",
+       "estado": "disponible",
+       "precio": 700,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "trasero",
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "tienen la parrilla de la CG150? la de atrás",
+     "decision": "cotizar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Parrilla trasera",
+       "codigo": "G150-NQ",
+       "estado": "disponible",
+       "precio": 700,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "tienen la parrilla de la CG150? la de atrás"
+   ],
+   "consultado": "2026-12-24T22:50:53.163Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N18": {
+   "ms": 2413,
+   "uso": {
+    "tokens": {
+     "salida": 181,
+     "entrada": 5844,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 984,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3485,
+       "prompt_tokens": 3390,
+       "completion_tokens": 95,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 441
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012136000000000002
+     },
+     {
+      "ms": 1036,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2540,
+       "prompt_tokens": 2454,
+       "completion_tokens": 86,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 550
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00011731
+     }
+    ],
+    "costo_oficial_usd": 0.0002387,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N18",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N18",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2412,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "La parrilla trasera para la CG150 aparece agotada.",
+     "lineas": [
+      {
+       "k": "parrilla",
+       "lado": null,
+       "pieza": "Parrilla trasera",
+       "codigo": "7283",
+       "estado": "agotado",
+       "precio": 195.02,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "7283",
+        "242"
+       ],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [
+        195.02,
+        850
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-c-parrilla-no"
+     ],
+     "cliente": "tienen la parrilla de la CG150? la de atrás",
+     "decision": "responder",
+     "versiones": {
+      "lab-c-parrilla-no": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-c-parrilla-no"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "RESPONDER",
+     "usados_detalle": [
+      {
+       "id": "lab-c-parrilla-no",
+       "tipo": "compatibilidad",
+       "estado": "NO_COMPATIBLE",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Parrilla trasera",
+       "codigo": "7283",
+       "estado": "agotado",
+       "precio": 195.02,
+       "opciones": [
+        "7283",
+        "242"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "tienen la parrilla de la CG150? la de atrás"
+   ],
+   "consultado": "2026-12-24T22:50:53.008Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N19": {
+   "ms": 2986,
+   "uso": {
+    "tokens": {
+     "salida": 218,
+     "entrada": 5850,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1135,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3514,
+       "prompt_tokens": 3393,
+       "completion_tokens": 121,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 444
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013466
+     },
+     {
+      "ms": 1160,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2554,
+       "prompt_tokens": 2457,
+       "completion_tokens": 97,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 553
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012311
+     }
+    ],
+    "costo_oficial_usd": 0.0002578,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N19",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N19",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2986,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker",
+      "modelo": "STRYKER"
+     },
+     "texto": "Entendido: buscas el disco de cloche de la Stryker, no el centro. Ese disco aparece agotado.",
+     "lineas": [
+      {
+       "k": "disco_clutch",
+       "lado": null,
+       "pieza": "Disco de cloche",
+       "codigo": "008817",
+       "estado": "agotado",
+       "precio": 350,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "el disco de cloche de la stryker, no el centro",
+     "decision": "responder",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "RESPONDER",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Disco de cloche",
+       "codigo": "008817",
+       "estado": "agotado",
+       "precio": 350,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el disco de cloche de la stryker, no el centro"
+   ],
+   "consultado": "2026-12-24T22:50:56.615Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N19": {
+   "ms": 3276,
+   "uso": {
+    "tokens": {
+     "salida": 247,
+     "entrada": 5870,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1246,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3517,
+       "prompt_tokens": 3403,
+       "completion_tokens": 114,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 454
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013216
+     },
+     {
+      "ms": 1321,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2600,
+       "prompt_tokens": 2467,
+       "completion_tokens": 133,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 563
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014211
+     }
+    ],
+    "costo_oficial_usd": 0.0002743,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N19",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N19",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3275,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Sí, el disco de cloche de la Stryker 125; ese aparece agotado. No es el centro.",
+     "lineas": [
+      {
+       "k": "disco_clutch",
+       "lado": null,
+       "pieza": "Disco de cloche",
+       "codigo": "008817",
+       "estado": "agotado",
+       "precio": 350,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-moto-stryker"
+     ],
+     "cliente": "el disco de cloche de la stryker, no el centro",
+     "decision": "responder",
+     "versiones": {
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "RESPONDER",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Disco de cloche",
+       "codigo": "008817",
+       "estado": "agotado",
+       "precio": 350,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    }
+   ],
+   "mensajes": [
+    "el disco de cloche de la stryker, no el centro"
+   ],
+   "consultado": "2026-12-24T22:50:56.826Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "A-N20": {
+   "ms": 2910,
+   "uso": {
+    "tokens": {
+     "salida": 240,
+     "entrada": 5882,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1202,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3499,
+       "prompt_tokens": 3390,
+       "completion_tokens": 109,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 441
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012836000000000002
+     },
+     {
+      "ms": 1305,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2623,
+       "prompt_tokens": 2492,
+       "completion_tokens": 131,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 588
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014361000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.000272,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N20",
+   "modo": "A",
+   "tipo": "generalizacion312",
+   "clave": "A-N20",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2910,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para la Stryker 125 encontré el centro cloche a RD$569.97 y el centro clutch completo a RD$2,430.85. ¿Buscas solo el centro o el conjunto completo? La existencia no aparece confirmada.",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "qué precio tiene el centro del clutch stryker 125 y cuántos hay",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "qué precio tiene el centro del clutch stryker 125 y cuántos hay"
+   ],
+   "consultado": "2026-12-24T22:50:59.846Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "B-N20": {
+   "ms": 3292,
+   "uso": {
+    "tokens": {
+     "salida": 269,
+     "entrada": 5882,
+     "entrada_cache": 5876
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1200,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3501,
+       "prompt_tokens": 3390,
+       "completion_tokens": 111,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3387,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008966999999999999
+     },
+     {
+      "ms": 1497,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2650,
+       "prompt_tokens": 2492,
+       "completion_tokens": 158,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2489,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00010419
+     }
+    ],
+    "costo_oficial_usd": 0.0001939,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "N20",
+   "modo": "B",
+   "tipo": "generalizacion312",
+   "clave": "B-N20",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3292,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solo el centro o el conjunto completo? La existencia no aparece confirmada todavía.",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "qué precio tiene el centro del clutch stryker 125 y cuántos hay",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "qué precio tiene el centro del clutch stryker 125 y cuántos hay"
+   ],
+   "consultado": "2026-12-24T22:51:00.418Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  }
+ }
+}

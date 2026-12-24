@@ -150,7 +150,7 @@ describe('3.2 §11 visual', () => {
   });
   it('compararConReferencias valida el índice que devuelve el modelo y no llama sin referencias', async () => {
     let llamadas = 0;
-    const solicitar = async (cuerpo) => { llamadas++; expect(cuerpo.messages[1].content.filter((c) => c.type === 'image_url')).toHaveLength(3);
+    const solicitar = async (cuerpo) => { llamadas++; expect(cuerpo.messages[1].content.filter((c) => c.type === 'image_url')).toHaveLength(3); expect(cuerpo.messages[1].content[0].text).toMatch(/cliente/);
       return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ coincide: true, indice: 7, certeza: 'alta', diferencias: '', misma_familia: true }) } }] }) }; };
     const refs = [{ url: 'u1', codigo: 'A', descripcion: 'a' }, { url: 'u2', codigo: 'B', descripcion: 'b' }];
     const r = await compararConReferencias('m', { url: 'f' }, refs, solicitar);

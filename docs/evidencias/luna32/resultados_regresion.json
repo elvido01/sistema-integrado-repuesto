@@ -1,0 +1,271 @@
+{
+ "generado": "2026-12-24T23:02:50.679Z",
+ "examen": "A",
+ "regla": "primer resultado; la segunda corrida se muestra aparte",
+ "tipos": {
+  "piloto": {
+   "examenes": [
+    "EX-0125",
+    "EX-0143"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 5,
+   "totales": {
+    "APROBADA": 5
+   },
+   "segunda": {
+    "examen": "EX-0143",
+    "totales": {
+     "APROBADA": 5
+    }
+   }
+  },
+  "casos32": {
+   "examenes": [
+    "EX-0126",
+    "EX-0144"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 13,
+   "totales": {
+    "variantes_stryker": "9/10",
+    "pruss": "0/3",
+    "revision": {
+     "variantes_stryker": "9/10",
+     "pruss": "3/3",
+     "nota": "total de lo disponible aceptado; el oficial es el congelado"
+    }
+   },
+   "segunda": {
+    "examen": "EX-0144",
+    "totales": {
+     "variantes_stryker": "9/10",
+     "pruss": "0/3",
+     "revision": {
+      "variantes_stryker": "9/10",
+      "pruss": "3/3",
+      "nota": "total de lo disponible aceptado; el oficial es el congelado"
+     }
+    }
+   }
+  },
+  "stryker312": {
+   "examenes": [
+    "EX-0131",
+    "EX-0148"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 15,
+   "totales": {
+    "aprobados": 15,
+    "total": 15
+   },
+   "segunda": {
+    "examen": "EX-0148",
+    "totales": {
+     "aprobados": 15,
+     "total": 15
+    }
+   }
+  },
+  "compat312": {
+   "examenes": [
+    "EX-0132",
+    "EX-0147"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 10,
+   "totales": {
+    "aprobados": 9,
+    "total": 10
+   },
+   "segunda": {
+    "examen": "EX-0147",
+    "totales": {
+     "aprobados": 10,
+     "total": 10
+    }
+   }
+  },
+  "morla": {
+   "examenes": [
+    "EX-0133",
+    "EX-0149"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 13,
+   "totales": {
+    "APROBADA": 13
+   },
+   "segunda": {
+    "examen": "EX-0149",
+    "totales": {
+     "APROBADA": 13
+    }
+   }
+  },
+  "envio830": {
+   "examenes": [
+    "EX-0134",
+    "EX-0150"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 11,
+   "totales": {
+    "APROBADA": 11
+   },
+   "segunda": {
+    "examen": "EX-0150",
+    "totales": {
+     "APROBADA": 11
+    }
+   }
+  },
+  "aprendizaje54": {
+   "examenes": [
+    "EX-0135",
+    "EX-0151"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 105,
+   "totales": null,
+   "segunda": {
+    "examen": "EX-0151",
+    "totales": null
+   }
+  },
+  "integral311": {
+   "examenes": [
+    "EX-0136"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 8,
+   "totales": null,
+   "segunda": null
+  },
+  "generalizacion312": {
+   "examenes": [
+    "EX-0137",
+    "EX-0152"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 40,
+   "totales": {
+    "A": 18,
+    "B": 20,
+    "total": 20
+   },
+   "segunda": {
+    "examen": "EX-0152",
+    "totales": {
+     "A": 18,
+     "B": 20,
+     "total": 20
+    }
+   }
+  },
+  "examen20": {
+   "examenes": [
+    "EX-0138",
+    "EX-0153"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 20,
+   "totales": {
+    "FALLIDA": 2,
+    "PARCIAL": 4,
+    "APROBADA": 14
+   },
+   "segunda": {
+    "examen": "EX-0153",
+    "totales": {
+     "FALLIDA": 2,
+     "PARCIAL": 4,
+     "APROBADA": 14
+    }
+   }
+  },
+  "variantes": {
+   "examenes": [
+    "EX-0139"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 22,
+   "totales": {
+    "APROBADA": 21,
+    "PARCIAL": 1
+   },
+   "segunda": null
+  },
+  "memoria": {
+   "examenes": [
+    "EX-0140"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 53,
+   "totales": {
+    "HECHO": 53
+   },
+   "segunda": null
+  },
+  "generalizacion20": {
+   "examenes": [
+    "EX-0141"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 40,
+   "totales": null,
+   "segunda": null
+  },
+  "stryker311": {
+   "examenes": [
+    "EX-0142"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 14,
+   "totales": null,
+   "segunda": null
+  },
+  "examen100": {
+   "examenes": [
+    "EX-0130",
+    "EX-0154"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 100,
+   "totales": {
+    "APROBADA": 88,
+    "PARCIAL": 11,
+    "FALLIDA": 1
+   },
+   "segunda": {
+    "examen": "EX-0154",
+    "totales": {
+     "APROBADA": 88,
+     "PARCIAL": 11,
+     "FALLIDA": 1
+    }
+   }
+  },
+  "conocimiento100": {
+   "examenes": [
+    "EX-0129"
+   ],
+   "estado": "COMPLETO",
+   "completadas": 100,
+   "totales": {
+    "APROBADA": 81,
+    "PARCIAL": 18,
+    "FALLIDA": 1
+   },
+   "segunda": null
+  }
+ },
+ "deterministas": {
+  "compat200": null,
+  "motor311": null,
+  "motor312": null,
+  "motor312b": null
+ },
+ "vitest": "2620/2620 (24/12/2026, después de los arreglos)"
+}

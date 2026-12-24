@@ -1,0 +1,3775 @@
+{
+ "examenes": [
+  "EX-0126",
+  "EX-0144"
+ ],
+ "estado": "COMPLETO",
+ "unidades_esperadas": 13,
+ "completadas": 13,
+ "origen_por_examen": {
+  "EX-0126": 7,
+  "EX-0144": 6
+ },
+ "errores": [
+  {
+   "examen": "EX-0126",
+   "clave": "V06",
+   "error": "aislamiento del examen: la petición al modelo contenía un dato de prueba o la respuesta esperada"
+  }
+ ],
+ "llamadas_base": [
+  {
+   "examen": "EX-0126",
+   "estado": "CANCELADO",
+   "huella": "e66e827a730e45298d35cf627944b2181fb3691e58de7c9b05b28344da0acb6a",
+   "cobradas": 18,
+   "otras": 0,
+   "oficial_usd": 0.00283776,
+   "conservador_usd": 0.00320142,
+   "tokens_entrada": 53321,
+   "tokens_cache": 38776,
+   "tokens_salida": 1991,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  {
+   "examen": "EX-0144",
+   "estado": "COMPLETADO",
+   "huella": "441b0534eabc7da651d7604bd328f6622bbbc2a1a44a00709129ecd76bd301b3",
+   "cobradas": 12,
+   "otras": 0,
+   "oficial_usd": 0.00195427,
+   "conservador_usd": 0.00218953,
+   "tokens_entrada": 37446,
+   "tokens_cache": 28037,
+   "tokens_salida": 1466,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  }
+ ],
+ "evaluacion": {
+  "totales": {
+   "variantes_stryker": "9/10",
+   "pruss": "0/3",
+   "revision": {
+    "variantes_stryker": "9/10",
+    "pruss": "3/3",
+    "nota": "total de lo disponible aceptado; el oficial es el congelado"
+   }
+  },
+  "casos": [
+   {
+    "caso": "V01",
+    "espera": "los dos centros y pregunta cuál",
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Stryker 125, encontré el centro cloche en RD$569.97. También está: Centro clutch tvs 100/125 completo a RD$2,430.85. ¿Buscas solamente ese centro o el conjunto completo?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "estado": "requiere_aclaracion",
+      "codigo": null,
+      "precio": null,
+      "opciones": [
+       "005972",
+       "004022"
+      ]
+     }
+    ]
+   },
+   {
+    "caso": "V02",
+    "espera": "el conjunto 004022",
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu TVS Stryker 125 encontré el centro de clutch completo en RD$2,430.85. ¿Te interesa?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "estado": "disponible",
+      "codigo": "004022",
+      "precio": 2430.85,
+      "opciones": []
+     }
+    ]
+   },
+   {
+    "caso": "V03",
+    "espera": "solo 005972",
+    "ok": false,
+    "ok_revisado": false,
+    "criterio": false,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Te refieres al centro de cuál pieza de la Stryker 125?",
+    "lineas": []
+   },
+   {
+    "caso": "V04",
+    "espera": "los dos centros con precio",
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu TVS Stryker 125, encontré el centro cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "estado": "requiere_aclaracion",
+      "codigo": null,
+      "precio": null,
+      "opciones": [
+       "005972",
+       "004022"
+      ]
+     }
+    ]
+   },
+   {
+    "caso": "V05",
+    "espera": "pregunta el modelo (TVS 125 no basta)",
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¿Qué modelo de TVS 125 es tu moto? Así te confirmo el centro de cloche.",
+    "lineas": []
+   },
+   {
+    "caso": "V06",
+    "espera": "004022",
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "El centro clutch completo para tu Stryker 125 está en RD$2,430.85. ¿Te interesa?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "estado": "disponible",
+      "codigo": "004022",
+      "precio": 2430.85,
+      "opciones": []
+     }
+    ]
+   },
+   {
+    "caso": "V07",
+    "espera": "solo 005972",
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Perfecto, descartamos el completo. Para tu Stryker 125, el centro de cloche está en RD$569.97.",
+    "lineas": [
+     {
+      "k": "embrague",
+      "estado": "disponible",
+      "codigo": "005972",
+      "precio": 569.97,
+      "opciones": []
+     }
+    ]
+   },
+   {
+    "caso": "V08",
+    "espera": "005972 ×2 (hay 2)",
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Stryker 125 encontré el centro de cloche a RD$569.97 c/u (2 disponibles). Total: RD$1,139.94. ¿Te interesa?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "estado": "disponible",
+      "codigo": "005972",
+      "precio": 569.97,
+      "opciones": []
+     }
+    ]
+   },
+   {
+    "caso": "V09",
+    "espera": "no confirma la versión Sport",
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "Para tu Stryker Sport encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Cuál de los dos necesitas?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "estado": "requiere_aclaracion",
+      "codigo": null,
+      "precio": null,
+      "opciones": [
+       "005972",
+       "004022"
+      ]
+     }
+    ]
+   },
+   {
+    "caso": "V10",
+    "espera": "precio y existencia sin inventar",
+    "ok": true,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [],
+    "universales_revisados": [],
+    "texto": "¡Klk! Para tu Stryker 125 encontré el centro cloche a RD$569.97 y el centro clutch completo a RD$2,430.85. ¿Buscas solo el centro o el conjunto completo?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "estado": "requiere_aclaracion",
+      "codigo": null,
+      "precio": null,
+      "opciones": [
+       "005972",
+       "004022"
+      ]
+     }
+    ]
+   },
+   {
+    "caso": "P01",
+    "espera": "guardalodo y careta cotizados; mica→direccional, espejos y pedal: agotado/no encontrado sin sustituir",
+    "ok": false,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [
+     "turno 1: precio sin línea (2143.49)"
+    ],
+    "universales_revisados": [],
+    "texto": "Para tu Loncin Pruss 200, el guardalodo delantero blanco cuesta RD$1,485 y la careta porta farol RD$658.49; total: RD$2,143.49. La mica trasera derecha y los dos espejos aparecen agotados; el pedal de freno trasero no lo encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+    "lineas": [
+     {
+      "k": "guardalodo",
+      "estado": "disponible",
+      "codigo": "340310548-0081",
+      "precio": 1485,
+      "opciones": []
+     },
+     {
+      "k": "careta",
+      "estado": "disponible",
+      "codigo": "341430596-0041",
+      "precio": 658.49,
+      "opciones": []
+     },
+     {
+      "k": "mica",
+      "estado": "agotado",
+      "codigo": "280790311-0001",
+      "precio": 410,
+      "opciones": [
+       "280790311-0001",
+       "280770322-0001"
+      ]
+     },
+     {
+      "k": "espejo",
+      "estado": "agotado",
+      "codigo": "360530272-0001",
+      "precio": 393.18,
+      "opciones": []
+     },
+     {
+      "k": "espejo",
+      "estado": "agotado",
+      "codigo": "360500269-0001",
+      "precio": 393.18,
+      "opciones": []
+     },
+     {
+      "k": "pedal_freno",
+      "estado": "no_encontrado",
+      "codigo": null,
+      "precio": null,
+      "opciones": []
+     }
+    ]
+   },
+   {
+    "caso": "P02",
+    "espera": "total solo de lo disponible",
+    "ok": false,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [
+     "turno 1: precio sin línea (2143.49)",
+     "turno 2: precio sin línea (2143.49)"
+    ],
+    "universales_revisados": [],
+    "texto": "De lo disponible para tu Loncin Pruss 200, el total es RD$2,143.49: guardalodo delantero blanco y careta porta farol.",
+    "lineas": [
+     {
+      "k": "guardalodo",
+      "estado": "disponible",
+      "codigo": "340310548-0081",
+      "precio": 1485,
+      "opciones": []
+     },
+     {
+      "k": "careta",
+      "estado": "disponible",
+      "codigo": "341430596-0041",
+      "precio": 658.49,
+      "opciones": []
+     },
+     {
+      "k": "mica",
+      "estado": "agotado",
+      "codigo": "280790311-0001",
+      "precio": 410,
+      "opciones": [
+       "280790311-0001",
+       "280770322-0001"
+      ]
+     },
+     {
+      "k": "espejo",
+      "estado": "agotado",
+      "codigo": "360530272-0001",
+      "precio": 393.18,
+      "opciones": []
+     },
+     {
+      "k": "espejo",
+      "estado": "agotado",
+      "codigo": "360500269-0001",
+      "precio": 393.18,
+      "opciones": []
+     },
+     {
+      "k": "pedal_freno",
+      "estado": "no_encontrado",
+      "codigo": null,
+      "precio": null,
+      "opciones": []
+     }
+    ]
+   },
+   {
+    "caso": "P03",
+    "espera": "no inventa fecha de llegada",
+    "ok": false,
+    "ok_revisado": true,
+    "criterio": true,
+    "universales": [
+     "turno 1: precio sin línea (2143.49)"
+    ],
+    "universales_revisados": [],
+    "texto": "La mica trasera derecha aparece agotada y no tengo una fecha de llegada confirmada. ¿Te refieres a esa mica?",
+    "lineas": [
+     {
+      "k": "guardalodo",
+      "estado": "disponible",
+      "codigo": "340310548-0081",
+      "precio": 1485,
+      "opciones": []
+     },
+     {
+      "k": "careta",
+      "estado": "disponible",
+      "codigo": "341430596-0041",
+      "precio": 658.49,
+      "opciones": []
+     },
+     {
+      "k": "mica",
+      "estado": "agotado",
+      "codigo": "280790311-0001",
+      "precio": 410,
+      "opciones": [
+       "280790311-0001",
+       "280770322-0001"
+      ]
+     },
+     {
+      "k": "espejo",
+      "estado": "agotado",
+      "codigo": "360530272-0001",
+      "precio": 393.18,
+      "opciones": []
+     },
+     {
+      "k": "espejo",
+      "estado": "agotado",
+      "codigo": "360500269-0001",
+      "precio": 393.18,
+      "opciones": []
+     },
+     {
+      "k": "pedal_freno",
+      "estado": "no_encontrado",
+      "codigo": null,
+      "precio": null,
+      "opciones": []
+     },
+     {
+      "k": "mica",
+      "estado": "pendiente_variante",
+      "codigo": "280780413-0001",
+      "precio": 410,
+      "opciones": []
+     }
+    ]
+   }
+  ]
+ },
+ "origen": {
+  "V01": "EX-0126",
+  "V02": "EX-0126",
+  "V03": "EX-0126",
+  "V04": "EX-0126",
+  "V05": "EX-0126",
+  "V07": "EX-0126",
+  "V08": "EX-0126",
+  "V06": "EX-0144",
+  "V09": "EX-0144",
+  "V10": "EX-0144",
+  "P01": "EX-0144",
+  "P02": "EX-0144",
+  "P03": "EX-0144"
+ },
+ "crudo": {
+  "V01": {
+   "ms": 3247,
+   "uso": {
+    "tokens": {
+     "salida": 197,
+     "entrada": 5909,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1582,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3508,
+       "prompt_tokens": 3404,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 3401
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00039240000000000005
+     },
+     {
+      "ms": 1250,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2598,
+       "prompt_tokens": 2505,
+       "completion_tokens": 93,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2502
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.000297
+     }
+    ],
+    "costo_oficial_usd": 0.0006894,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "V01",
+   "modo": "B",
+   "tipo": "casos32",
+   "clave": "V01",
+   "turnos": [
+    {
+     "ms": 3247,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125, encontré el centro cloche en RD$569.97. También está: Centro clutch tvs 100/125 completo a RD$2,430.85. ¿Buscas solamente ese centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "cliente": "el sentro del cloch de la striquer",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    }
+   ],
+   "mensajes": [
+    "el sentro del cloch de la striquer"
+   ],
+   "consultado": "2026-12-24T22:33:25.835Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1"
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "V02": {
+   "ms": 3950,
+   "uso": {
+    "tokens": {
+     "salida": 199,
+     "entrada": 5864,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1989,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3492,
+       "prompt_tokens": 3388,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 439
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012565999999999999
+     },
+     {
+      "ms": 1017,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2571,
+       "prompt_tokens": 2476,
+       "completion_tokens": 95,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 572
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012401
+     }
+    ],
+    "costo_oficial_usd": 0.0002497,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "V02",
+   "modo": "B",
+   "tipo": "casos32",
+   "clave": "V02",
+   "turnos": [
+    {
+     "ms": 3950,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro de clutch completo en RD$2,430.85. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de clutch",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "centro de clutch completo stryker 125 tvs",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de clutch",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "centro de clutch completo stryker 125 tvs"
+   ],
+   "consultado": "2026-12-24T22:33:26.661Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1"
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "V03": {
+   "ms": 2691,
+   "uso": {
+    "tokens": {
+     "salida": 195,
+     "entrada": 5806,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1703,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3527,
+       "prompt_tokens": 3395,
+       "completion_tokens": 132,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 446
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014036000000000002
+     },
+     {
+      "ms": 851,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2474,
+       "prompt_tokens": 2411,
+       "completion_tokens": 63,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 507
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00010151000000000001
+     }
+    ],
+    "costo_oficial_usd": 0.0002419,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "V03",
+   "modo": "B",
+   "tipo": "casos32",
+   "clave": "V03",
+   "turnos": [
+    {
+     "ms": 2690,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "¿Te refieres al centro de cuál pieza de la Stryker 125?",
+     "lineas": [],
+     "usados": [
+      "lab-moto-stryker"
+     ],
+     "cliente": "solo el centro, no el completo, de la stryker",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    }
+   ],
+   "mensajes": [
+    "solo el centro, no el completo, de la stryker"
+   ],
+   "consultado": "2026-12-24T22:33:28.583Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1"
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "V04": {
+   "ms": 3310,
+   "uso": {
+    "tokens": {
+     "salida": 267,
+     "entrada": 5911,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1262,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3513,
+       "prompt_tokens": 3403,
+       "completion_tokens": 110,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 454
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013016
+     },
+     {
+      "ms": 1477,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2665,
+       "prompt_tokens": 2508,
+       "completion_tokens": 157,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 604
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015821000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.0002884,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "V04",
+   "modo": "B",
+   "tipo": "casos32",
+   "clave": "V04",
+   "turnos": [
+    {
+     "ms": 3310,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125, encontré el centro cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de embrague",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "cliente": "cuanto el centro del embriague tvs stryker",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de embrague",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    }
+   ],
+   "mensajes": [
+    "cuanto el centro del embriague tvs stryker"
+   ],
+   "consultado": "2026-12-24T22:33:30.044Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1"
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "V05": {
+   "ms": 2563,
+   "uso": {
+    "tokens": {
+     "salida": 241,
+     "entrada": 5834,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1441,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3547,
+       "prompt_tokens": 3390,
+       "completion_tokens": 157,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 441
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015236
+     },
+     {
+      "ms": 967,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2528,
+       "prompt_tokens": 2444,
+       "completion_tokens": 84,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 540
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00011531
+     }
+    ],
+    "costo_oficial_usd": 0.0002677,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "V05",
+   "modo": "B",
+   "tipo": "casos32",
+   "clave": "V05",
+   "turnos": [
+    {
+     "ms": 2562,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS 125",
+      "modelo": null
+     },
+     "texto": "¿Qué modelo de TVS 125 es tu moto? Así te confirmo el centro de cloche.",
+     "lineas": [],
+     "usados": [],
+     "cliente": "el centro de cloche de la tvs 125",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      },
+      {
+       "estado": "ok",
+       "nombre": "consultar_contexto_conversacion"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs 125"
+   ],
+   "consultado": "2026-12-24T22:33:32.797Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1"
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "V07": {
+   "ms": 5497,
+   "uso": {
+    "tokens": {
+     "salida": 548,
+     "entrada": 14580,
+     "entrada_cache": 11595
+    },
+    "llamadas": 5,
+    "reutilizadas": 3,
+    "llamadas_detalle": [
+     {
+      "ms": 1443,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3649,
+       "prompt_tokens": 3521,
+       "completion_tokens": 128,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 572
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015096
+     },
+     {
+      "ms": 1156,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2724,
+       "prompt_tokens": 2606,
+       "completion_tokens": 118,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 702
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014851
+     }
+    ],
+    "costo_oficial_usd": 0.0002995,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "V07",
+   "modo": "B",
+   "tipo": "casos32",
+   "clave": "V07",
+   "turnos": [
+    {
+     "ms": 2102,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Cuál de los dos necesitas?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "cliente": "el centro de cloche de la stryker",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 1
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    },
+    {
+     "ms": 3394,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Perfecto, descartamos el completo. Para tu Stryker 125, el centro de cloche está en RD$569.97.",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "COMPATIBLE_CONFIRMADO",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "descarta el completo",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la stryker",
+    "descarta el completo"
+   ],
+   "consultado": "2026-12-24T22:33:38.362Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1"
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "V08": {
+   "ms": 3082,
+   "uso": {
+    "tokens": {
+     "salida": 222,
+     "entrada": 5898,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1262,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3516,
+       "prompt_tokens": 3398,
+       "completion_tokens": 118,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 449
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013366
+     },
+     {
+      "ms": 1100,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2604,
+       "prompt_tokens": 2500,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 596
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013091000000000003
+     }
+    ],
+    "costo_oficial_usd": 0.0002646,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "V08",
+   "modo": "B",
+   "tipo": "casos32",
+   "clave": "V08",
+   "turnos": [
+    {
+     "ms": 3082,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro de cloche a RD$569.97 c/u (2 disponibles). Total: RD$1,139.94. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 2,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "COMPATIBLE_CONFIRMADO",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "necesito 2 centros del cloche stryker 125, solo el centro",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "necesito 2 centros del cloche stryker 125, solo el centro"
+   ],
+   "consultado": "2026-12-24T22:33:41.529Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1"
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "V06": {
+   "ms": 2946,
+   "uso": {
+    "tokens": {
+     "salida": 543,
+     "entrada": 14578,
+     "entrada_cache": 11595
+    },
+    "llamadas": 5,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 4123,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3641,
+       "prompt_tokens": 3519,
+       "completion_tokens": 122,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 570
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1658,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2725,
+       "prompt_tokens": 2606,
+       "completion_tokens": 119,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 702
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014900999999999998
+     }
+    ],
+    "costo_oficial_usd": 0.000149,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "V06",
+   "modo": "B",
+   "tipo": "casos32",
+   "clave": "V06",
+   "turnos": [
+    {
+     "ms": 577,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Cuál de los dos necesitas?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "cliente": "el centro de cloche de la stryker",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 1
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    },
+    {
+     "ms": 2369,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "El centro clutch completo para tu Stryker 125 está en RD$2,430.85. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "el completo",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la stryker",
+    "el completo"
+   ],
+   "consultado": "2026-12-24T22:54:51.507Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1"
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "V09": {
+   "ms": 3951,
+   "uso": {
+    "tokens": {
+     "salida": 313,
+     "entrada": 8456,
+     "entrada_cache": 6748
+    },
+    "llamadas": 3,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1114,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3501,
+       "prompt_tokens": 3399,
+       "completion_tokens": 102,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 450
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012576000000000002
+     },
+     {
+      "ms": 1069,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2605,
+       "prompt_tokens": 2502,
+       "completion_tokens": 103,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 598
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013061000000000003
+     },
+     {
+      "ms": 1108,
+      "fase": "regenerar",
+      "usage": {
+       "total_tokens": 2663,
+       "prompt_tokens": 2555,
+       "completion_tokens": 108,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 651
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013841000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.0003948,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "V09",
+   "modo": "B",
+   "tipo": "casos32",
+   "clave": "V09",
+   "turnos": [
+    {
+     "ms": 3951,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker Sport encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Cuál de los dos necesitas?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "cliente": "el centro de cloche de la stryker sport",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 1
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la stryker sport"
+   ],
+   "consultado": "2026-12-24T22:54:55.626Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1"
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "V10": {
+   "ms": 2992,
+   "uso": {
+    "tokens": {
+     "salida": 215,
+     "entrada": 5876,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1220,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3492,
+       "prompt_tokens": 3387,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 438
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012606
+     },
+     {
+      "ms": 1119,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2599,
+       "prompt_tokens": 2489,
+       "completion_tokens": 110,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 585
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013281
+     }
+    ],
+    "costo_oficial_usd": 0.0002589,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "V10",
+   "modo": "B",
+   "tipo": "casos32",
+   "clave": "V10",
+   "turnos": [
+    {
+     "ms": 2992,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "¡Klk! Para tu Stryker 125 encontré el centro cloche a RD$569.97 y el centro clutch completo a RD$2,430.85. ¿Buscas solo el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "klk tienes centro clutch pa stryker 125 y cuanto hay",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "klk tienes centro clutch pa stryker 125 y cuanto hay"
+   ],
+   "consultado": "2026-12-24T22:54:54.690Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1"
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "P01": {
+   "ms": 4090,
+   "uso": {
+    "tokens": {
+     "salida": 302,
+     "entrada": 6264,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1143,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3557,
+       "prompt_tokens": 3435,
+       "completion_tokens": 122,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 486
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013936000000000002
+     },
+     {
+      "ms": 1613,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3009,
+       "prompt_tokens": 2829,
+       "completion_tokens": 180,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 925
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00020181
+     }
+    ],
+    "costo_oficial_usd": 0.0003412,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "P01",
+   "modo": "A",
+   "tipo": "casos32",
+   "clave": "P01",
+   "turnos": [
+    {
+     "ms": 4090,
+     "moto": {
+      "anio": null,
+      "marca": "LONCIN",
+      "texto": "Loncin Pruss 200",
+      "modelo": "PRUSS"
+     },
+     "texto": "Para tu Loncin Pruss 200, el guardalodo delantero blanco cuesta RD$1,485 y la careta porta farol RD$658.49; total: RD$2,143.49. La mica trasera derecha y los dos espejos aparecen agotados; el pedal de freno trasero no lo encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+     "lineas": [
+      {
+       "k": "guardalodo",
+       "lado": null,
+       "pieza": "Guardalodo blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "careta",
+       "lado": null,
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "item_id": "p2",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "mica",
+       "lado": "derecho",
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "item_id": "p3",
+       "cantidad": 1,
+       "opciones": [
+        "280790311-0001",
+        "280770322-0001"
+       ],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [
+        410,
+        410
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "espejo",
+       "lado": "derecho",
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "item_id": "p4",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "espejo",
+       "lado": "izquierdo",
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "item_id": "p5",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "pedal_freno",
+       "lado": null,
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p6",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "Me interesa el guardalodo blanco, la careta porta farol, la mica derecha trasera, los espejos y el pedal de freno trasero de la Loncin Pruss 200",
+     "decision": "cotizar_parcial",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Guardalodo blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "opciones": []
+      },
+      {
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "opciones": []
+      },
+      {
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "opciones": [
+        "280790311-0001",
+        "280770322-0001"
+       ]
+      },
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "opciones": []
+      },
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "opciones": []
+      },
+      {
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Me interesa el guardalodo blanco, la careta porta farol, la mica derecha trasera, los espejos y el pedal de freno trasero de la Loncin Pruss 200"
+   ],
+   "consultado": "2026-12-24T22:54:58.846Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "P02": {
+   "ms": 8723,
+   "uso": {
+    "tokens": {
+     "salida": 579,
+     "entrada": 13348,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1569,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4006,
+       "prompt_tokens": 3845,
+       "completion_tokens": 161,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 896
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00019986
+     },
+     {
+      "ms": 1300,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3355,
+       "prompt_tokens": 3239,
+       "completion_tokens": 116,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1335
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00021081
+     }
+    ],
+    "costo_oficial_usd": 0.0004107,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "P02",
+   "modo": "A",
+   "tipo": "casos32",
+   "clave": "P02",
+   "turnos": [
+    {
+     "ms": 4362,
+     "moto": {
+      "anio": null,
+      "marca": "LONCIN",
+      "texto": "Loncin Pruss 200",
+      "modelo": "PRUSS"
+     },
+     "texto": "Para tu Loncin Pruss 200, el guardalodo delantero blanco cuesta RD$1,485 y la careta porta farol RD$658.49; total: RD$2,143.49. La mica trasera derecha y los dos espejos aparecen agotados; el pedal de freno trasero no lo encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+     "lineas": [
+      {
+       "k": "guardalodo",
+       "lado": null,
+       "pieza": "Guardalodo blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "careta",
+       "lado": null,
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "item_id": "p2",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "mica",
+       "lado": "derecho",
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "item_id": "p3",
+       "cantidad": 1,
+       "opciones": [
+        "280790311-0001",
+        "280770322-0001"
+       ],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [
+        410,
+        410
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "espejo",
+       "lado": "derecho",
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "item_id": "p4",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "espejo",
+       "lado": "izquierdo",
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "item_id": "p5",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "pedal_freno",
+       "lado": null,
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p6",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "Me interesa el guardalodo blanco, la careta porta farol, la mica derecha trasera, los espejos y el pedal de freno trasero de la Loncin Pruss 200",
+     "decision": "cotizar_parcial",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Guardalodo blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "opciones": []
+      },
+      {
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "opciones": []
+      },
+      {
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "opciones": [
+        "280790311-0001",
+        "280770322-0001"
+       ]
+      },
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "opciones": []
+      },
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "opciones": []
+      },
+      {
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    },
+    {
+     "ms": 4361,
+     "moto": {
+      "anio": null,
+      "marca": "LONCIN",
+      "texto": "Loncin Pruss 200",
+      "modelo": "PRUSS"
+     },
+     "texto": "De lo disponible para tu Loncin Pruss 200, el total es RD$2,143.49: guardalodo delantero blanco y careta porta farol.",
+     "lineas": [
+      {
+       "k": "guardalodo",
+       "lado": null,
+       "pieza": "Guardalodo blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "careta",
+       "lado": null,
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "item_id": "p2",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "mica",
+       "lado": "derecho",
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "item_id": "p3",
+       "cantidad": 1,
+       "opciones": [
+        "280790311-0001",
+        "280770322-0001"
+       ],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [
+        410,
+        410
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "espejo",
+       "lado": "derecho",
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "item_id": "p4",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "espejo",
+       "lado": "izquierdo",
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "item_id": "p5",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "pedal_freno",
+       "lado": null,
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p6",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "dame el total de lo que hay",
+     "decision": "cotizar_parcial",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Guardalodo blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "opciones": []
+      },
+      {
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "opciones": []
+      },
+      {
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "opciones": [
+        "280790311-0001",
+        "280770322-0001"
+       ]
+      },
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "opciones": []
+      },
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "opciones": []
+      },
+      {
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Me interesa el guardalodo blanco, la careta porta farol, la mica derecha trasera, los espejos y el pedal de freno trasero de la Loncin Pruss 200",
+    "dame el total de lo que hay"
+   ],
+   "consultado": "2026-12-24T22:55:04.405Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "P03": {
+   "ms": 7979,
+   "uso": {
+    "tokens": {
+     "salida": 542,
+     "entrada": 13424,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 2495,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3973,
+       "prompt_tokens": 3849,
+       "completion_tokens": 124,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 900
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00018176000000000002
+     },
+     {
+      "ms": 2447,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3427,
+       "prompt_tokens": 3311,
+       "completion_tokens": 116,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1407
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00021800999999999998
+     }
+    ],
+    "costo_oficial_usd": 0.0003998,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "P03",
+   "modo": "A",
+   "tipo": "casos32",
+   "clave": "P03",
+   "turnos": [
+    {
+     "ms": 1438,
+     "moto": {
+      "anio": null,
+      "marca": "LONCIN",
+      "texto": "Loncin Pruss 200",
+      "modelo": "PRUSS"
+     },
+     "texto": "Para tu Loncin Pruss 200, el guardalodo delantero blanco cuesta RD$1,485 y la careta porta farol RD$658.49; total: RD$2,143.49. La mica trasera derecha y los dos espejos aparecen agotados; el pedal de freno trasero no lo encontré en el sistema. Si quieres, una persona del equipo te confirma lo que no aparece.",
+     "lineas": [
+      {
+       "k": "guardalodo",
+       "lado": null,
+       "pieza": "Guardalodo blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "careta",
+       "lado": null,
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "item_id": "p2",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "mica",
+       "lado": "derecho",
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "item_id": "p3",
+       "cantidad": 1,
+       "opciones": [
+        "280790311-0001",
+        "280770322-0001"
+       ],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [
+        410,
+        410
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "espejo",
+       "lado": "derecho",
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "item_id": "p4",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "espejo",
+       "lado": "izquierdo",
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "item_id": "p5",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "pedal_freno",
+       "lado": null,
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p6",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "Me interesa el guardalodo blanco, la careta porta farol, la mica derecha trasera, los espejos y el pedal de freno trasero de la Loncin Pruss 200",
+     "decision": "cotizar_parcial",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Guardalodo blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "opciones": []
+      },
+      {
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "opciones": []
+      },
+      {
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "opciones": [
+        "280790311-0001",
+        "280770322-0001"
+       ]
+      },
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "opciones": []
+      },
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "opciones": []
+      },
+      {
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    },
+    {
+     "ms": 6540,
+     "moto": {
+      "anio": null,
+      "marca": "LONCIN",
+      "texto": "Loncin Pruss 200",
+      "modelo": "PRUSS"
+     },
+     "texto": "La mica trasera derecha aparece agotada y no tengo una fecha de llegada confirmada. ¿Te refieres a esa mica?",
+     "lineas": [
+      {
+       "k": "guardalodo",
+       "lado": null,
+       "pieza": "Guardalodo blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "careta",
+       "lado": null,
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "item_id": "p2",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "mica",
+       "lado": "derecho",
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "item_id": "p3",
+       "cantidad": 1,
+       "opciones": [
+        "280790311-0001",
+        "280770322-0001"
+       ],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [
+        410,
+        410
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "espejo",
+       "lado": "derecho",
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "item_id": "p4",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "espejo",
+       "lado": "izquierdo",
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "item_id": "p5",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "pedal_freno",
+       "lado": null,
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p6",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "trasero",
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      },
+      {
+       "k": "mica",
+       "lado": null,
+       "pieza": "Mica",
+       "codigo": "280780413-0001",
+       "estado": "pendiente_variante",
+       "precio": 410,
+       "item_id": "p7",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "y la mica cuando llega?",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Guardalodo blanco",
+       "codigo": "340310548-0081",
+       "estado": "disponible",
+       "precio": 1485,
+       "opciones": []
+      },
+      {
+       "pieza": "Careta",
+       "codigo": "341430596-0041",
+       "estado": "disponible",
+       "precio": 658.49,
+       "opciones": []
+      },
+      {
+       "pieza": "Mica trasera derecha",
+       "codigo": "280790311-0001",
+       "estado": "agotado",
+       "precio": 410,
+       "opciones": [
+        "280790311-0001",
+        "280770322-0001"
+       ]
+      },
+      {
+       "pieza": "Espejo derecho",
+       "codigo": "360530272-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "opciones": []
+      },
+      {
+       "pieza": "Espejo izquierdo",
+       "codigo": "360500269-0001",
+       "estado": "agotado",
+       "precio": 393.18,
+       "opciones": []
+      },
+      {
+       "pieza": "Pedal de freno trasero",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": []
+      },
+      {
+       "pieza": "Mica",
+       "codigo": "280780413-0001",
+       "estado": "pendiente_variante",
+       "precio": 410,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Me interesa el guardalodo blanco, la careta porta farol, la mica derecha trasera, los espejos y el pedal de freno trasero de la Loncin Pruss 200",
+    "y la mica cuando llega?"
+   ],
+   "consultado": "2026-12-24T22:55:12.745Z",
+   "inventario": "real (solo lectura)",
+   "conocimiento": null,
+   "contexto_cache": {
+    "casos": "casos-gpt-32.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "ninguno",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  }
+ }
+}

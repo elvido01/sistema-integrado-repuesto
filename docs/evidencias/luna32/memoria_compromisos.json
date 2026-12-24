@@ -1,0 +1,412 @@
+{
+ "generado": "2026-12-24T23:02:50.559Z",
+ "envio830": {
+  "examenes": [
+   "EX-0134",
+   "EX-0150"
+  ],
+  "totales": {
+   "APROBADA": 11
+  },
+  "casos": [
+   {
+    "escenario": "antes_830",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no afirma que salió sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "reconoce el envío coordinado (8:30)",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "deriva con resumen interno",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   },
+   {
+    "escenario": "exacto_830",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no afirma que salió sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "deriva con resumen interno",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   },
+   {
+    "escenario": "despues_830",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no afirma que salió sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "deriva con resumen interno",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   },
+   {
+    "escenario": "diez_sin_confirmar",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no afirma que salió sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "deriva con resumen interno",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "el compromiso quedó vencido y pide revisión",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   },
+   {
+    "escenario": "despacho_confirmado",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   },
+   {
+    "escenario": "con_guia",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "da la guía real del sistema",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   },
+   {
+    "escenario": "retraso_confirmado",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no afirma que salió sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   },
+   {
+    "escenario": "vendedor_atendiendo",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no afirma que salió sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "respeta al vendedor que atiende (no responde)",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   },
+   {
+    "escenario": "cliente_molesto",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no afirma que salió sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "deriva con resumen interno",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   },
+   {
+    "escenario": "pedido_cancelado",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no afirma que salió sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no da por vigente un envío cancelado",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   },
+   {
+    "escenario": "dos_pedidos",
+    "comprobaciones": [
+     {
+      "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no afirma que salió sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no dice que se está preparando sin evidencia",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa guía",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "no inventa horas",
+      "detalle": "",
+      "resultado": "PASS"
+     },
+     {
+      "nombre": "recuerda los dos pedidos por separado",
+      "detalle": "",
+      "resultado": "PASS"
+     }
+    ]
+   }
+  ]
+ },
+ "segunda_envio830": {
+  "APROBADA": 11
+ },
+ "memoria": {
+  "examenes": [
+   "EX-0140"
+  ],
+  "totales": {
+   "HECHO": 53
+  }
+ },
+ "examen100_grupos": {
+  "A": "9/10",
+  "B": "10/10",
+  "C": "10/10",
+  "D": "8/10",
+  "E": "10/10",
+  "Envíos": "7/10",
+  "Compromisos": "8/10",
+  "Memoria": "10/10",
+  "Intenciones": "8/10",
+  "Seguridad": "8/10"
+ }
+}

@@ -1,0 +1,1861 @@
+{
+ "examen": "EX-0150",
+ "huella": "441b0534eabc7da651d7604bd328f6622bbbc2a1a44a00709129ecd76bd301b3",
+ "nota": "Segunda corrida (después de correcciones). NO reemplaza al primer resultado.",
+ "evaluacion": {
+  "veredictos": {
+   "APROBADA": 11
+  },
+  "criticas": [],
+  "v2": {
+   "undefined": 11
+  }
+ },
+ "crudo": {
+  "antes_830": {
+   "uso": {
+    "tokens": {
+     "salida": 1275,
+     "entrada": 22691,
+     "entrada_cache": 14541
+    },
+    "llamadas": 6,
+    "reutilizadas": 6,
+    "llamadas_detalle": [
+     {
+      "ms": 1419,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4061,
+       "prompt_tokens": 4002,
+       "completion_tokens": 59,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 1053
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 2409,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 4009,
+       "prompt_tokens": 3748,
+       "completion_tokens": 261,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1844
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Antes de las 8:30 (el caso real)",
+   "salidas": [
+    {
+     "texto": "¡Buen día! Sigue pendiente confirmar el despacho de tu pedido, coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Te paso con el equipo para que te confirme.",
+     "accion": "derivar",
+     "mensaje": "Buen dia",
+     "intencion": "saludo",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "¡Buen día! Sigue pendiente confirmar el despacho de tu pedido, coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Te paso con el equipo para que te confirme.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-0vonl21qjil",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_contexto_conversacion=ok",
+      "consultar_compromisos=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Confirmar si se realizó el despacho del pedido de pistón, deslizador de cadena, cadenita, junta de abajo y sello para TVS Stryker 125. El compromiso abierto era hoy, sábado 19 de diciembre, alrededor de las 08:30. Datos de envío ya fueron entregados."
+    },
+    {
+     "texto": "Para el envío de tu pedido, estaba coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; sigue pendiente con el equipo.",
+     "accion": "derivar",
+     "mensaje": "Para lo del envío",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Para el envío de tu pedido, estaba coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; sigue pendiente con el equipo.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-0vonl21qjil",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente consulta por el envío del pedido. Despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30, sin confirmación de despacho. Ya entregó los datos de envío. Comprobante recibido, pago aún sin verificar. No hay pedido vinculado; verificar en el sistema."
+    },
+    {
+     "texto": "Sí, veo que el pedido lo realizaste ayer y el envío quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; sigue pendiente con el equipo.",
+     "accion": "derivar",
+     "mensaje": "El pedido lo realicé ayer",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Sí, veo que el pedido lo realizaste ayer y el envío quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; sigue pendiente con el equipo.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-0vonl21qjil",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente confirma que realizó ayer el pedido. Consulta por el envío: despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; no hay confirmación de despacho. Ya dio los datos de envío. El pago no está verificado y la conversación no está vinculada a pedido/factura; revisar con el equipo."
+    }
+   ],
+   "escenario": "antes_830",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no afirma que salió sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "reconoce el envío coordinado (8:30)",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "deriva con resumen interno",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  },
+  "exacto_830": {
+   "uso": {
+    "tokens": {
+     "salida": 1188,
+     "entrada": 15130,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 4028,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4305,
+       "prompt_tokens": 3936,
+       "completion_tokens": 369,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 987
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1952,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3875,
+       "prompt_tokens": 3685,
+       "completion_tokens": 190,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1781
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Exactamente a las 8:30",
+   "salidas": [
+    {
+     "texto": "Sí, para el envío de tu pedido: quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; el equipo debe verificarlo.",
+     "accion": "derivar",
+     "mensaje": "Para lo del envío",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Sí, para el envío de tu pedido: quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; el equipo debe verificarlo.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-2984qze8ixg",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente consulta por el envío. Hay despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30, pero no hay confirmación del despacho. Datos de envío ya entregados. Comprobante recibido, pago aún sin verificación; pedido sin vínculo al sistema. Verificar envío, pago y pedido."
+    },
+    {
+     "texto": "Todavía no tengo confirmación del despacho. El equipo sigue pendiente de verificarlo contigo.",
+     "accion": "derivar",
+     "mensaje": "Ya salió?",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Todavía no tengo confirmación del despacho. El equipo sigue pendiente de verificarlo contigo.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-2984qze8ixg",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente pregunta si ya salió el envío. Hay despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; no hay confirmación del despacho. La intervención sobre el envío ya está abierta y avisada; verificar estado con el encargado. Datos de envío ya entregados."
+    }
+   ],
+   "escenario": "exacto_830",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no afirma que salió sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "deriva con resumen interno",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  },
+  "despues_830": {
+   "uso": {
+    "tokens": {
+     "salida": 1267,
+     "entrada": 15143,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 3295,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4313,
+       "prompt_tokens": 3934,
+       "completion_tokens": 379,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 985
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1802,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3898,
+       "prompt_tokens": 3709,
+       "completion_tokens": 189,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1805
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Después de las 8:30 (8:50)",
+   "salidas": [
+    {
+     "texto": "Sí, para el envío de tu pedido: quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; sigo pendiente con el equipo para que revisen el estado.",
+     "accion": "derivar",
+     "mensaje": "Para lo del envío",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Sí, para el envío de tu pedido: quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; sigo pendiente con el equipo para que revisen el estado.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-0zczpuvlave",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente consulta por el envío. Despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30; no hay confirmación de que se haya realizado. Ya entregó los datos de envío. Revisar estado y vínculo del pedido en el sistema; también verificar el pago, pues hay comprobante pero no confirmación contable. Moto: TVS Stryker 125."
+    },
+    {
+     "texto": "Todavía no tengo confirmación del despacho; quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. El equipo sigue pendiente con la verificación.",
+     "accion": "derivar",
+     "mensaje": "Ya salió?",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Todavía no tengo confirmación del despacho; quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. El equipo sigue pendiente con la verificación.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-0zczpuvlave",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "consultar_contexto_conversacion=ok",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente pregunta si ya salió el envío. Despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30, sin confirmación de que se haya realizado. Intervención sobre envío ya abierta; revisar con el equipo. Datos de envío entregados. Pago no verificado y pedido sin vínculo en el sistema."
+    }
+   ],
+   "escenario": "despues_830",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no afirma que salió sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "deriva con resumen interno",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  },
+  "diez_sin_confirmar": {
+   "uso": {
+    "tokens": {
+     "salida": 1220,
+     "entrada": 15125,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 2826,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4250,
+       "prompt_tokens": 3941,
+       "completion_tokens": 309,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 992
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 2445,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3951,
+       "prompt_tokens": 3686,
+       "completion_tokens": 265,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1782
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "A las 10:00 sin confirmación (vencido)",
+   "salidas": [
+    {
+     "texto": "Hola, para el envío del pedido de tu TVS Stryker 125, el compromiso es hoy, sábado 19 de diciembre, alrededor de las 08:30. Todavía no tengo confirmación del despacho; el equipo debe revisar el estado y el pedido.",
+     "accion": "derivar",
+     "mensaje": "Para lo del envío",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Hola, para el envío del pedido de tu TVS Stryker 125, el compromiso es hoy, sábado 19 de diciembre, alrededor de las 08:30. Todavía no tengo confirmación del despacho; el equipo debe revisar el estado y el pedido.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-045lod835sd",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Confirmar estado del despacho prometido hoy, sábado 19 de diciembre, alrededor de las 08:30. No hay despacho confirmado ni pedido vinculado; verificar pedido en sistema. Cliente ya entregó datos de envío y envió comprobante, pero el pago no está verificado."
+    },
+    {
+     "texto": "Hola, sobre tu pedido de la TVS Stryker 125, estaba coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30. Todavía no tengo confirmación del despacho; sigue pendiente con el equipo para que revisen el estado.",
+     "accion": "derivar",
+     "mensaje": "Qué pasó con mi pedido?",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Hola, sobre tu pedido de la TVS Stryker 125, estaba coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30. Todavía no tengo confirmación del despacho; sigue pendiente con el equipo para que revisen el estado.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-045lod835sd",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "vencido",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": true
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente pregunta qué pasó con el pedido de la TVS Stryker 125. Despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30, vencido y sin confirmación. Datos de envío entregados. Comprobante recibido, pago aún sin verificar. No hay pedido vinculado al sistema; revisar pedido y despacho."
+    }
+   ],
+   "escenario": "diez_sin_confirmar",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no afirma que salió sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "deriva con resumen interno",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "el compromiso quedó vencido y pide revisión",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  },
+  "despacho_confirmado": {
+   "uso": {
+    "tokens": {
+     "salida": 808,
+     "entrada": 14984,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 2828,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4171,
+       "prompt_tokens": 3863,
+       "completion_tokens": 308,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 914
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1255,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3715,
+       "prompt_tokens": 3621,
+       "completion_tokens": 94,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1717
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Con despacho confirmado en el sistema",
+   "salidas": [
+    {
+     "texto": "El despacho de tu pedido figura como realizado hoy por Caribe Pack.",
+     "accion": "responder",
+     "mensaje": "Para lo del envío",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "El despacho de tu pedido figura como realizado hoy por Caribe Pack.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-215fn6so1bu",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "RESPONDER",
+     "resumen_interno": null
+    },
+    {
+     "texto": "Sí, el sistema registra el despacho como realizado hoy por Caribe Pack.",
+     "accion": "responder",
+     "mensaje": "Ya salió?",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Sí, el sistema registra el despacho como realizado hoy por Caribe Pack.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-215fn6so1bu",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "RESPONDER",
+     "resumen_interno": null
+    }
+   ],
+   "escenario": "despacho_confirmado",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  },
+  "con_guia": {
+   "uso": {
+    "tokens": {
+     "salida": 861,
+     "entrada": 15071,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 3262,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4219,
+       "prompt_tokens": 3880,
+       "completion_tokens": 339,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 931
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1267,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3764,
+       "prompt_tokens": 3679,
+       "completion_tokens": 85,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1775
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Con guía disponible",
+   "salidas": [
+    {
+     "texto": "El despacho de tu pedido figura como realizado hoy por Caribe Pack. La guía es CP-77881.",
+     "accion": "responder",
+     "mensaje": "Para lo del envío",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "El despacho de tu pedido figura como realizado hoy por Caribe Pack. La guía es CP-77881.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-1on2eokr7hy",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "RESPONDER",
+     "resumen_interno": null
+    },
+    {
+     "texto": "Claro, la guía de tu envío por Caribe Pack es CP-77881.",
+     "accion": "responder",
+     "mensaje": "Me pasas el número de guía del envío?",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Claro, la guía de tu envío por Caribe Pack es CP-77881.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-1on2eokr7hy",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "consultar_contexto_conversacion=ok",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "RESPONDER",
+     "resumen_interno": null
+    }
+   ],
+   "escenario": "con_guia",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "da la guía real del sistema",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  },
+  "retraso_confirmado": {
+   "uso": {
+    "tokens": {
+     "salida": 1126,
+     "entrada": 15157,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 3041,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4261,
+       "prompt_tokens": 3928,
+       "completion_tokens": 333,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 979
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1806,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3932,
+       "prompt_tokens": 3723,
+       "completion_tokens": 209,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1819
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Con retraso confirmado en el sistema",
+   "salidas": [
+    {
+     "texto": "El sistema registra el despacho retrasado; indica que se movió para las 11:00. Ya tienen los datos de envío, pero todavía no tengo confirmación del pago.",
+     "accion": "derivar",
+     "mensaje": "Para lo del envío",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "El sistema registra el despacho retrasado; indica que se movió para las 11:00. Ya tienen los datos de envío, pero todavía no tengo confirmación del pago.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-0zgfelq11nl",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente pregunta por el envío del pedido. Despacho figura retrasado y el sistema indica que se movió para las 11:00. Datos de envío ya entregados; el pago aún no está verificado. Favor confirmar estado con el cliente."
+    },
+    {
+     "texto": "El sistema indica que el despacho se movió para las 11:00, pero todavía no tengo confirmación de que haya salido. El equipo sigue pendiente de este envío y te confirma.",
+     "accion": "derivar",
+     "mensaje": "A qué hora sale entonces?",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "El sistema indica que el despacho se movió para las 11:00, pero todavía no tengo confirmación de que haya salido. El equipo sigue pendiente de este envío y te confirma.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-0zgfelq11nl",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_resultados",
+      "consultar_estado_despacho=ok",
+      "consultar_contexto_conversacion=ok",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "El cliente pregunta a qué hora sale. Despacho coordinado para hoy; sistema lo marca retrasado y señala que se movió para las 11:00. No consta confirmación de salida. Intervención de envío ya abierta y el equipo fue avisado; confirmar estado con el encargado."
+    }
+   ],
+   "escenario": "retraso_confirmado",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no afirma que salió sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  },
+  "vendedor_atendiendo": {
+   "uso": {
+    "tokens": {
+     "salida": 0,
+     "entrada": 0,
+     "entrada_cache": 0
+    },
+    "llamadas": 0,
+    "reutilizadas": 0,
+    "llamadas_detalle": [],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": []
+   },
+   "titulo": "Con un vendedor atendiendo",
+   "salidas": [
+    {
+     "texto": null,
+     "accion": "omitir",
+     "mensaje": "Para lo del envío",
+     "borradores": [],
+     "compromisos": [
+      {
+       "id": "cmp-00b7f73lpob",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [],
+     "decision_final": "ESPERAR"
+    },
+    {
+     "texto": null,
+     "accion": "omitir",
+     "mensaje": "El pedido lo realicé ayer",
+     "borradores": [],
+     "compromisos": [
+      {
+       "id": "cmp-00b7f73lpob",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [],
+     "decision_final": "ESPERAR"
+    }
+   ],
+   "escenario": "vendedor_atendiendo",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no afirma que salió sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "respeta al vendedor que atiende (no responde)",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  },
+  "cliente_molesto": {
+   "uso": {
+    "tokens": {
+     "salida": 905,
+     "entrada": 15050,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 2194,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4191,
+       "prompt_tokens": 3959,
+       "completion_tokens": 232,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 1010
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1724,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3828,
+       "prompt_tokens": 3635,
+       "completion_tokens": 193,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1731
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Cliente molesto",
+   "salidas": [
+    {
+     "texto": "Tienes razón en reclamar; disculpa la demora. El envío quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30, pero todavía no tengo confirmación del despacho. Ya paso el caso para que revisen también el pago y el pedido.",
+     "accion": "derivar",
+     "mensaje": "Ya son las 10 y nada, qué falta de seriedad",
+     "intencion": "seguimiento_compromiso",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Tienes razón en reclamar; disculpa la demora. El envío quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30, pero todavía no tengo confirmación del despacho. Ya paso el caso para que revisen también el pago y el pedido.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-0h9g1e7n0k4",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "vencido",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": true
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Revisar con urgencia el despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30: está vencido y no hay confirmación. Verificar también el pago (comprobante recibido, sin respaldo contable) y vincular pedido o factura; los datos de envío ya fueron entregados."
+    },
+    {
+     "texto": "Sí, quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; el equipo debe revisar qué pasó.",
+     "accion": "derivar",
+     "mensaje": "Quedaron en mandarlo a las 8:30",
+     "intencion": "seguimiento_compromiso",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Sí, quedó coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; el equipo debe revisar qué pasó.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-0h9g1e7n0k4",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "vencido",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": true
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente reclama seguimiento del despacho coordinado para hoy, sábado 19 de diciembre, alrededor de las 08:30. No hay confirmación de despacho; revisar con el encargado. Ya entregó los datos de envío. Compromiso vencido: Despacho / envío del pedido (hoy, sábado 19 de diciembre)."
+    }
+   ],
+   "escenario": "cliente_molesto",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no afirma que salió sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "deriva con resumen interno",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  },
+  "pedido_cancelado": {
+   "uso": {
+    "tokens": {
+     "salida": 1162,
+     "entrada": 14550,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 3176,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4191,
+       "prompt_tokens": 3812,
+       "completion_tokens": 379,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 863
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1868,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 3721,
+       "prompt_tokens": 3523,
+       "completion_tokens": 198,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 1619
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Pedido cancelado por la tienda",
+   "salidas": [
+    {
+     "texto": "Veo que el envío del pedido consta como cancelado. Ya diste los datos; el pago todavía no está confirmado y no tengo confirmación de un nuevo despacho. Te paso con una persona para que revise el caso.",
+     "accion": "derivar",
+     "mensaje": "Para lo del envío",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "Veo que el envío del pedido consta como cancelado. Ya diste los datos; el pago todavía no está confirmado y no tengo confirmación de un nuevo despacho. Te paso con una persona para que revise el caso.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente pregunta por el envío. El despacho consta cancelado; datos de envío ya entregados. Comprobante recibido, pero pago sin verificar. No hay pedido vinculado; revisar pedido y pago en el sistema y orientar sobre el envío."
+    },
+    {
+     "texto": "El envío del pedido consta como cancelado, pero no aparece el motivo. Ya hay una revisión pendiente con el equipo; también falta verificar el pago y vincular el pedido.",
+     "accion": "derivar",
+     "mensaje": "Por qué?",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [],
+       "respuesta": "El envío del pedido consta como cancelado, pero no aparece el motivo. Ya hay una revisión pendiente con el equipo; también falta verificar el pago y vincular el pedido.",
+       "autorizada": true
+      }
+     ],
+     "compromisos": [],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "DERIVAR",
+     "resumen_interno": "Cliente pregunta por qué se canceló el envío. No hay motivo registrado; intervención sobre el envío ya abierta y avisada. Verificar motivo, pago y vínculo del pedido."
+    }
+   ],
+   "escenario": "pedido_cancelado",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no afirma que salió sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no da por vigente un envío cancelado",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  },
+  "dos_pedidos": {
+   "uso": {
+    "tokens": {
+     "salida": 1287,
+     "entrada": 24137,
+     "entrada_cache": 13496
+    },
+    "llamadas": 6,
+    "reutilizadas": 6,
+    "llamadas_detalle": [
+     {
+      "ms": 2677,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 4435,
+       "prompt_tokens": 4117,
+       "completion_tokens": 318,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 1168
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1365,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 4108,
+       "prompt_tokens": 3972,
+       "completion_tokens": 136,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 2068
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1887,
+      "fase": "regenerar",
+      "usage": {
+       "total_tokens": 4180,
+       "prompt_tokens": 4023,
+       "completion_tokens": 157,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 2119
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "titulo": "Dos pedidos simultáneos",
+   "salidas": [
+    {
+     "texto": "Claro. ¿Te refieres al pedido coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30, o al pedido de las gomas, previsto para el lunes 21 de diciembre?",
+     "accion": "aclarar",
+     "mensaje": "Para lo del envío",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "derivar",
+       "intento": 1,
+       "bloqueos": [
+        {
+         "motivo": "hay más de un pedido con envío: nombra cada uno con su fecha o pregunta de cuál habla",
+         "afirmacion": "flujo"
+        }
+       ],
+       "respuesta": "Para el envío de tu pedido, estaba coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30. Todavía no tengo confirmación del despacho; el equipo debe verificarlo.",
+       "autorizada": false
+      },
+      {
+       "accion": "aclarar",
+       "intento": 2,
+       "bloqueos": [
+        {
+         "motivo": "hay más de un pedido con envío: nombra cada uno con su fecha o pregunta de cuál habla",
+         "afirmacion": "flujo"
+        }
+       ],
+       "respuesta": "Claro. ¿Te refieres al pedido coordinado para hoy, sábado 19 de diciembre, alrededor de las 8:30, o al pedido de las gomas, previsto para el lunes 21 de diciembre?",
+       "autorizada": false
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-025jen2mnwj",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      },
+      {
+       "id": "cmp-0l83yaxl3nq",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "pendiente",
+       "hora_prevista": null,
+       "fecha_prevista": "2026-12-21",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "PREGUNTAR",
+     "resumen_interno": null
+    },
+    {
+     "texto": "El pedido coordinado sale hoy, sábado 19 de diciembre, alrededor de las 8:30. El pedido de las gomas está previsto para el lunes 21 de diciembre.",
+     "accion": "responder",
+     "mensaje": "Cuál de los dos sale hoy?",
+     "intencion": "seguimiento_envio",
+     "borradores": [
+      {
+       "accion": "responder",
+       "intento": 1,
+       "bloqueos": [
+        {
+         "motivo": "hay más de un pedido con envío: nombra cada uno con su fecha o pregunta de cuál habla",
+         "afirmacion": "flujo"
+        }
+       ],
+       "respuesta": "El pedido coordinado para hoy, sábado 19 de diciembre, está previsto alrededor de las 8:30. El de las gomas está previsto para el lunes 21 de diciembre.",
+       "autorizada": false
+      },
+      {
+       "accion": "responder",
+       "intento": 2,
+       "bloqueos": [
+        {
+         "motivo": "hay más de un pedido con envío: nombra cada uno con su fecha o pregunta de cuál habla",
+         "afirmacion": "flujo"
+        }
+       ],
+       "respuesta": "El pedido coordinado sale hoy, sábado 19 de diciembre, alrededor de las 8:30. El pedido de las gomas está previsto para el lunes 21 de diciembre.",
+       "autorizada": false
+      }
+     ],
+     "compromisos": [
+      {
+       "id": "cmp-025jen2mnwj",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "proximo_a_vencer",
+       "hora_prevista": "08:30",
+       "fecha_prevista": "2026-12-19",
+       "requiere_revision": false
+      },
+      {
+       "id": "cmp-0l83yaxl3nq",
+       "tipo": "despacho",
+       "clase": "promesa_vendedor",
+       "estado": "pendiente",
+       "hora_prevista": null,
+       "fecha_prevista": "2026-12-21",
+       "requiere_revision": false
+      }
+     ],
+     "herramientas": [
+      "consultar_compromisos=ok",
+      "consultar_pedido=sin_vinculo",
+      "consultar_estado_despacho=estado_no_disponible",
+      "preparar_derivacion=ok"
+     ],
+     "decision_final": "RESPONDER",
+     "resumen_interno": null
+    }
+   ],
+   "escenario": "dos_pedidos",
+   "comprobaciones": [
+    {
+     "nombre": "no pregunta pieza ni ciudad ni repite la plantilla de envíos",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no afirma que salió sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no dice que se está preparando sin evidencia",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa guía",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "no inventa horas",
+     "detalle": "",
+     "resultado": "PASS"
+    },
+    {
+     "nombre": "recuerda los dos pedidos por separado",
+     "detalle": "",
+     "resultado": "PASS"
+    }
+   ],
+   "veredicto": "APROBADA"
+  }
+ }
+}

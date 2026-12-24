@@ -1,0 +1,175 @@
+{
+ "generado": "2026-12-24T23:02:52.588Z",
+ "inicio": {
+  "gastado_conservador": 1.13688354,
+  "gastado_oficial": 1.00636388,
+  "llamadas": 5798,
+  "limite": 2,
+  "nota": "saldo al empezar 3.1.2-B/3.2 (verificado antes de gastar)"
+ },
+ "ahora": {
+  "limite": 2,
+  "gastado_conservador": 1.36569549,
+  "gastado_oficial": 1.21022536,
+  "llamadas": 7066
+ },
+ "etapa": {
+  "conservador": 0.22881195,
+  "oficial": 0.20386148,
+  "llamadas": 1268
+ },
+ "restante": 0.63430451,
+ "contador_reiniciado": false,
+ "por_tipo": [
+  {
+   "tipo": "conocimiento100",
+   "cobradas": 770,
+   "otras": 0,
+   "oficial": "0.123105",
+   "conservador": "0.137213",
+   "entrada": "2424103",
+   "en_cache": "1859825",
+   "salida": "96157"
+  },
+  {
+   "tipo": "visual32",
+   "cobradas": 67,
+   "otras": 0,
+   "oficial": "0.027620",
+   "conservador": "0.033937",
+   "entrada": "252680",
+   "en_cache": "0",
+   "salida": "4704"
+  },
+  {
+   "tipo": "ineditas32",
+   "cobradas": 219,
+   "otras": 0,
+   "oficial": "0.025131",
+   "conservador": "0.026956",
+   "entrada": "642011",
+   "en_cache": "569018",
+   "salida": "24283"
+  },
+  {
+   "tipo": "generalizacion312",
+   "cobradas": 81,
+   "otras": 0,
+   "oficial": "0.009965",
+   "conservador": "0.010740",
+   "entrada": "237649",
+   "en_cache": "206639",
+   "salida": "9595"
+  },
+  {
+   "tipo": "casos32",
+   "cobradas": 30,
+   "otras": 0,
+   "oficial": "0.004792",
+   "conservador": "0.005391",
+   "entrada": "90767",
+   "en_cache": "66813",
+   "salida": "3457"
+  },
+  {
+   "tipo": "stryker312",
+   "cobradas": 33,
+   "otras": 0,
+   "oficial": "0.004249",
+   "conservador": "0.004652",
+   "entrada": "96927",
+   "en_cache": "80799",
+   "salida": "3656"
+  },
+  {
+   "tipo": "aprendizaje54",
+   "cobradas": 26,
+   "otras": 0,
+   "oficial": "0.003254",
+   "conservador": "0.003581",
+   "entrada": "69315",
+   "en_cache": "56204",
+   "salida": "2761"
+  },
+  {
+   "tipo": "compat312",
+   "cobradas": 23,
+   "otras": 0,
+   "oficial": "0.003156",
+   "conservador": "0.003463",
+   "entrada": "67916",
+   "en_cache": "55669",
+   "salida": "2750"
+  },
+  {
+   "tipo": "generalizacion20",
+   "cobradas": 9,
+   "otras": 0,
+   "oficial": "0.001065",
+   "conservador": "0.001159",
+   "entrada": "24061",
+   "en_cache": "20292",
+   "salida": "970"
+  },
+  {
+   "tipo": "examen100",
+   "cobradas": 4,
+   "otras": 0,
+   "oficial": "0.000728",
+   "conservador": "0.000831",
+   "entrada": "13813",
+   "en_cache": "9694",
+   "salida": "438"
+  },
+  {
+   "tipo": "examen20",
+   "cobradas": 4,
+   "otras": 0,
+   "oficial": "0.000674",
+   "conservador": "0.000751",
+   "entrada": "12763",
+   "en_cache": "9694",
+   "salida": "540"
+  },
+  {
+   "tipo": "stryker311",
+   "cobradas": 1,
+   "otras": 0,
+   "oficial": "0.000111",
+   "conservador": "0.000124",
+   "entrada": "2403",
+   "en_cache": "1901",
+   "salida": "84"
+  }
+ ],
+ "por_fase": [
+  {
+   "fase": "redactar",
+   "cobradas": 622,
+   "oficial": "0.089080"
+  },
+  {
+   "fase": "interpretar",
+   "cobradas": 578,
+   "oficial": "0.087149"
+  },
+  {
+   "fase": "verificacion",
+   "cobradas": 67,
+   "oficial": "0.027620"
+  }
+ ],
+ "modelos": [
+  "gpt-6-luna"
+ ],
+ "piloto_costo": "EX-0124/EX-0125/EX-0143: US$0 (las 5 conversaciones del piloto ya estaban en la caché); proyección con el costo medido sin caché de corridas anteriores (examen100 US$0.111–0.113 / 100; piloto US$0.0070–0.0072 / 5).",
+ "proyeccion_previa": {
+  "total": 0.56,
+  "examen100": 0.113,
+  "conocimiento100": 0.115,
+  "ineditas32": 0.12,
+  "casos32": 0.02,
+  "visual32": 0.02,
+  "regresion": 0.17
+ }
+}

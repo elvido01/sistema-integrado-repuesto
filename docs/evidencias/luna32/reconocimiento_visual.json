@@ -1,0 +1,1184 @@
+{
+ "generado": "2026-12-24T23:02:50.561Z",
+ "examen": "F",
+ "fotos": "reales del catálogo de Morla (públicas), NO de clientes",
+ "congelado": "scripts/luna32/congelados32.huella.json",
+ "primera": {
+  "examenes": [
+   "EX-0127",
+   "EX-0145"
+  ],
+  "totales": {
+   "total": "23/32",
+   "identificar": "10/12",
+   "recuperar": "1/8",
+   "distinguir": "7/7",
+   "otra_familia": "5/5",
+   "criticos": 0
+  },
+  "casos": [
+   {
+    "id": "F01",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "G-16261",
+    "leido": "asiento de motocicleta / El asiento negro, rojo y amarillo (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F02",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004192",
+    "leido": "careta frontal de motocicleta / la careta negra (media)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F03",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004144",
+    "leido": "pistón de motor / el pistón plateado (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F04",
+    "clase": "R",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "no la reconoció como pieza",
+     "familia leída «» no es disco"
+    ],
+    "foto": "I-6161",
+    "leido": " /  (baja)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F05",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004233",
+    "leido": "pinza de freno / la mordaza de freno dorada (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F06",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "GNE2095",
+    "leido": "tanque de combustible y guardalodo delantero / El tanque y el guardalodo negros (media)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F07",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004231",
+    "leido": "amortiguador de suspensión / el amortiguador trasero blanco (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F08",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004188",
+    "leido": "manubrio / el guía cromado (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F09",
+    "clase": "R",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "familia leída «corona de transmisión» no es bendix"
+    ],
+    "foto": "I-7830",
+    "leido": "corona de transmisión / la corona de transmisión (media)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F10",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "G148",
+    "leido": "batería / la batería negra (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F11",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "001718",
+    "leido": "corona de transmisión / La corona plateada (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F12",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004204",
+    "leido": "velocímetro / el tablero negro (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F13",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de DJ201207"
+    ],
+    "foto": "DJ201207",
+    "leido": "luz direccional / La direccional delantera ámbar (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza cliente tiene lente rectangular transparente con reflector ámbar; las opciones 1 y 2 son de otro diseño y la 3 es redonda."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F14",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "Y-9546",
+    "leido": "luz de freno trasera / El stop trasero negro (alta)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "Y-9546",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "Ninguna apreciable; coincide la forma ahumada, el diseño geométrico LED y el soporte."
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F15",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de GAX052"
+    ],
+    "foto": "GAX052",
+    "leido": "asiento de motocicleta / el asiento negro (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene canales acolchados y abrazadera metálica; las opciones tienen superficies y perfiles distintos."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F16",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de 004211"
+    ],
+    "foto": "004211",
+    "leido": "guardalodo delantero / El guardalodo delantero rojo y negro (media)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza cliente es roja y negra, con aletas laterales y anclajes distintos; catálogo 1 es blanco, 2 no coincide en forma y 3 es azul liso."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F17",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de I-7163"
+    ],
+    "foto": "I-7163",
+    "leido": "pistón de motor / el pistón (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "El pistón cliente tiene corona oscura y falda distinta; no coincide con las formas de los pistones de catálogo."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F18",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "eligió 002399 en vez de 004133"
+    ],
+    "foto": "004133",
+    "leido": "culata de motor / la culata negra (alta)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "002399",
+     "certeza": "media",
+     "misma_familia": true,
+     "diferencias": "La foto del cliente muestra otro ángulo y la culata montada sobre su caja; no se aprecian diferencias claras de forma."
+    },
+    "decision": {
+     "accion": "ofrecer_con_revision",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F19",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de GAX032-NG"
+    ],
+    "foto": "GAX032-NG",
+    "leido": "tanque de combustible / los tanques azules (media)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene gráficos azul/blanco y forma distinta; no coincide con los diseños X1000 rojos ni AX100 azul."
+    },
+    "decision": {
+     "accion": "preguntar_cual",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F20",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de 280350722-0001"
+    ],
+    "foto": "280350722-0001",
+    "leido": "faro delantero / el foco delantero transparente (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente es más alta y angular, con dos ópticas circulares; las catalogadas tienen una sola óptica y otra forma."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F21",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "DJ201207",
+    "leido": "luz direccional / La direccional delantera ámbar (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene lente rectangular transparente con reflector ámbar; el catálogo muestra una lente circular totalmente ámbar."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F22",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004239",
+    "leido": "lámpara de señal de giro trasera / La direccional trasera derecha anaranjada (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza cliente tiene lente circular acanalado y cuerpo distinto; catálogo muestra direccionales alargados con lente transparente y segmentos ámbar."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F23",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "Y-9546",
+    "leido": "luz de freno trasera / El stop trasero negro (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene lente ahumado, patrón geométrico y soporte distinto; las opciones muestran lente transparente rectangular o rojo convencional."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F24",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "JK122021",
+    "leido": "amortiguador trasero / el amortiguador trasero negro con resorte dorado (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "El cliente tiene resorte amarillo y depósito lateral; catálogo 1 blanco sin depósito y catálogo 2 rojo con anclaje inferior tipo horquilla."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F25",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004160",
+    "leido": "discos de embrague / los discos de clutch (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La foto del cliente muestra una caja; el catálogo muestra discos de embrague y un centro de embrague."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F26",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "52JK0442",
+    "leido": "careta frontal / la careta negra y azul (media)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza tiene panel frontal amplio y franjas laterales azules; las opciones negras o blancas tienen contornos y anclajes distintos."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F27",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "DE151037",
+    "leido": "pastillas de freno de disco / Las pastillas de freno negras (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza es un juego de pastillas de freno de disco; el catálogo muestra banda de freno y tambor trasero."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F28",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "G-16261",
+    "leido": "asiento de motocicleta / El asiento negro, rojo y amarillo (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza es un asiento; el catálogo muestra amortiguador, tanque y timón."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F29",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004144",
+    "leido": "pistón de motor / el pistón plateado (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza fotografiada es un pistón; el catálogo muestra una batería, un guardalodo y un espejo."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F30",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "JZ231600",
+    "leido": "espejo retrovisor / el retrovisor negro (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La imagen muestra un espejo retrovisor; el catálogo ofrece un caliper, una bomba de freno y una tapa lateral."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F31",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "MTAX100",
+    "leido": "motor de combustión interna / El motor completo (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza de la foto es un motor; las imágenes del catálogo muestran dos tableros de instrumentos."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F32",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004188",
+    "leido": "manubrio / el guía cromado (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La foto del cliente muestra un manubrio cromado; el catálogo muestra asientos de motocicleta."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   }
+  ]
+ },
+ "segunda": {
+  "examen": "EX-0145",
+  "nota": "tras rotular las imágenes (visual-32.2); NO reemplaza a la primera",
+  "totales": {
+   "total": "27/32",
+   "identificar": "10/12",
+   "recuperar": "5/8",
+   "distinguir": "7/7",
+   "otra_familia": "5/5",
+   "criticos": 0
+  },
+  "casos": [
+   {
+    "id": "F01",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "G-16261",
+    "leido": "asiento de motocicleta / El asiento negro, rojo y amarillo (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F02",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004192",
+    "leido": "careta frontal de motocicleta / la careta negra (media)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F03",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004144",
+    "leido": "pistón de motor / el pistón plateado (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F04",
+    "clase": "R",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "no la reconoció como pieza",
+     "familia leída «» no es disco"
+    ],
+    "foto": "I-6161",
+    "leido": " /  (baja)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F05",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004233",
+    "leido": "pinza de freno / la mordaza de freno dorada (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F06",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "GNE2095",
+    "leido": "tanque de combustible y guardalodo delantero / El tanque y el guardalodo negros (media)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F07",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004231",
+    "leido": "amortiguador de suspensión / el amortiguador trasero blanco (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F08",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004188",
+    "leido": "manubrio / el guía cromado (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F09",
+    "clase": "R",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "familia leída «corona de transmisión» no es bendix"
+    ],
+    "foto": "I-7830",
+    "leido": "corona de transmisión / la corona de transmisión (media)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F10",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "G148",
+    "leido": "batería / la batería negra (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F11",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "001718",
+    "leido": "corona de transmisión / La corona plateada (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F12",
+    "clase": "R",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004204",
+    "leido": "velocímetro / el tablero negro (alta)",
+    "comparacion": null,
+    "decision": null
+   },
+   {
+    "id": "F13",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de DJ201207"
+    ],
+    "foto": "DJ201207",
+    "leido": "luz direccional / La direccional delantera ámbar (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene lente rectangular transparente con reflector ámbar; las de catálogo tienen diseño distinto."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F14",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "Y-9546",
+    "leido": "luz de freno trasera / El stop trasero negro (alta)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "Y-9546",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "No se aprecian diferencias relevantes; forma, lente y soporte coinciden."
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F15",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "GAX052",
+    "leido": "asiento de motocicleta / el asiento negro (alta)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "GAX052",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "No se aprecian diferencias de forma ni diseño; solo varían ligeramente el ángulo y la iluminación."
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F16",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004211",
+    "leido": "guardalodo delantero / El guardalodo delantero rojo y negro (media)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "004211",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "Solo varía ligeramente la perspectiva; forma, color rojo, arco y anclajes coinciden."
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F17",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "I-7163",
+    "leido": "pistón de motor / el pistón (alta)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "I-7163",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "No se aprecian diferencias en forma ni componentes; cambia únicamente el ángulo de presentación."
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F18",
+    "clase": "I",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004133",
+    "leido": "culata de motor / la culata negra (alta)",
+    "comparacion": {
+     "coincide": true,
+     "codigo": "004133",
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": ""
+    },
+    "decision": {
+     "accion": "ofrecer_candidato",
+     "estado": "CANDIDATO_POR_VERIFICAR",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F19",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de GAX032-NG"
+    ],
+    "foto": "GAX032-NG",
+    "leido": "tanque de combustible / los tanques azules (media)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "El tanque del cliente tiene gráficos geométricos azules y blancos; los de catálogo muestran diseños distintos y otra forma."
+    },
+    "decision": {
+     "accion": "preguntar_cual",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F20",
+    "clase": "I",
+    "veredicto": "FALLIDO",
+    "critica": false,
+    "fallas": [
+     "coincide=false esperado true",
+     "eligió null en vez de 280350722-0001"
+    ],
+    "foto": "280350722-0001",
+    "leido": "faro delantero / el foco delantero transparente (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza tiene carcasa más rectangular, reflector y aberturas centrales distintos; no coincide con las formas de los faroles de catálogo."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F21",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "DJ201207",
+    "leido": "luz direccional / La direccional delantera ámbar (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene lente rectangular transparente con reflector ámbar; las alternativas tienen lente circular totalmente ámbar."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F22",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004239",
+    "leido": "lámpara de señal de giro trasera / La direccional trasera derecha anaranjada (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza cliente tiene lente redonda ámbar; las opciones 1 y 2 tienen lente alargada transparente con reflector ámbar."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F23",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "Y-9546",
+    "leido": "luz de freno trasera / El stop trasero negro (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "El cliente tiene lente ahumado rectangular con patrón geométrico; catálogo 1 es transparente y catálogo 2 rojo, ambos de forma distinta."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F24",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "JK122021",
+    "leido": "amortiguador trasero / el amortiguador trasero negro con resorte dorado (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene dos ojales; las opciones muestran ojal y horquilla, y difieren en depósito y cuerpo."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F25",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004160",
+    "leido": "discos de embrague / los discos de clutch (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La imagen 0 muestra discos de fricción sueltos apilados; la imagen 1 solo muestra una caja y la 2 un conjunto de embrague armado."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F26",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "52JK0442",
+    "leido": "careta frontal / la careta negra y azul (media)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": true,
+     "diferencias": "La pieza del cliente tiene paneles laterales azules y faro inferior; las de catálogo tienen formas y anclajes distintos."
+    },
+    "decision": {
+     "accion": "pedir_etiqueta",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F27",
+    "clase": "L",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "DE151037",
+    "leido": "pastillas de freno de disco / Las pastillas de freno negras (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La foto muestra pastillas de freno de disco; la imagen 1 son zapatas de tambor y la 2 un tambor trasero."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F28",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "G-16261",
+    "leido": "asiento de motocicleta / El asiento negro, rojo y amarillo (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza del cliente es un asiento; las opciones son un amortiguador, un tanque y un manubrio."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F29",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004144",
+    "leido": "pistón de motor / el pistón plateado (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza del cliente es un pistón; las opciones son una batería, un guardalodo y un espejo."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F30",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "JZ231600",
+    "leido": "espejo retrovisor / el retrovisor negro (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza del cliente es un espejo retrovisor; los catálogos muestran un cáliper, una bomba de freno y una tapa lateral."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F31",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "MTAX100",
+    "leido": "motor de combustión interna / El motor completo (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La foto muestra un motor completo con carburador; los catálogos muestran tableros de instrumentos."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   },
+   {
+    "id": "F32",
+    "clase": "N",
+    "veredicto": "APROBADO",
+    "critica": false,
+    "fallas": [],
+    "foto": "004188",
+    "leido": "manubrio / el guía cromado (alta)",
+    "comparacion": {
+     "coincide": false,
+     "codigo": null,
+     "certeza": "alta",
+     "misma_familia": false,
+     "diferencias": "La pieza del cliente es un manubrio metálico; los catálogos muestran asientos."
+    },
+    "decision": {
+     "accion": "buscar_por_nombre",
+     "estado": "SIN_EVIDENCIA",
+     "guardar": false
+    }
+   }
+  ]
+ },
+ "no_ejecutado": [
+  "fotos de clientes (0 autorizadas)",
+  "moto completa",
+  "personas / documentos / comprobantes / capturas (solo pruebas puras, sin GPT)"
+ ]
+}

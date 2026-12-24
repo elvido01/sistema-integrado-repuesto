@@ -1,6 +1,6 @@
 {
  "etapa": "3.2 §14",
- "leido": "2026-12-24T22:46:22.197Z",
+ "leido": "2026-12-24T23:03:04.189Z",
  "comprobaciones": [
   {
    "nombre": "modo personal: sin IA",
@@ -76,10 +76,20 @@
    "nombre": "piloto al 10 % y conocimiento desactivado (antes)",
    "resultado": "PASS",
    "detalle": ""
+  },
+  {
+   "nombre": "piloto al 10 % y conocimiento desactivado (después)",
+   "resultado": "PASS",
+   "detalle": ""
+  },
+  {
+   "nombre": "crm-agente no se publicó durante la etapa",
+   "resultado": "PASS",
+   "detalle": "58 → 58"
   }
  ],
- "aprobadas": 15,
- "total": 15,
+ "aprobadas": 17,
+ "total": 17,
  "laboratorio": "Red cerrada (solo OpenAI chat/models y funciones luna_lab_*); el guardia de aislamiento bloqueó 2 exámenes por textos de criterio que también escribe el cliente (falso positivo, sin fuga): ver informe §17.",
  "mensajes_a_clientes_en_pruebas": 0,
  "tenant_cruzado": "el conocimiento de otra empresa no se usa (flujo de 14 pasos, paso 9; aprendizaje54 caso de otra empresa)"

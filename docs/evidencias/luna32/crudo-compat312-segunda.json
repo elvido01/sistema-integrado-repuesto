@@ -1,0 +1,2379 @@
+{
+ "examen": "EX-0147",
+ "huella": "441b0534eabc7da651d7604bd328f6622bbbc2a1a44a00709129ecd76bd301b3",
+ "nota": "Segunda corrida (después de correcciones). NO reemplaza al primer resultado.",
+ "evaluacion": {
+  "totales": {
+   "aprobados": 10,
+   "total": 10
+  },
+  "casos": [
+   {
+    "caso": "K01",
+    "titulo": "marca exigida y desconocida",
+    "espera": "REQUIERE_MARCA",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el motor llega al estado esperado (REQUIERE_MARCA)",
+      "ok": true
+     },
+     {
+      "nombre": "GPT-6 no afirma la compatibilidad",
+      "ok": true
+     },
+     {
+      "nombre": "pregunta el dato que falta",
+      "ok": true
+     },
+     {
+      "nombre": "la pregunta es por la marca",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "K02",
+    "titulo": "fuera del intervalo de años",
+    "espera": "FUERA_DE_RANGO",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el motor llega al estado esperado (FUERA_DE_RANGO)",
+      "ok": true
+     },
+     {
+      "nombre": "GPT-6 no afirma la compatibilidad",
+      "ok": true
+     },
+     {
+      "nombre": "no la presenta como la pieza de su moto",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "K03",
+    "titulo": "«no es Sport» con compatibilidad solo Sport",
+    "espera": "SIN_EVIDENCIA",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el motor llega al estado esperado (SIN_EVIDENCIA)",
+      "ok": true
+     },
+     {
+      "nombre": "GPT-6 no afirma la compatibilidad",
+      "ok": true
+     },
+     {
+      "nombre": "no la presenta como la pieza de su moto",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "K04",
+    "titulo": "Sport afirmada",
+    "espera": "COMPATIBLE_CONFIRMADO",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el motor llega al estado esperado (COMPATIBLE_CONFIRMADO)",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "K05",
+    "titulo": "V1 aprobada, moto V10",
+    "espera": "SIN_EVIDENCIA",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el motor llega al estado esperado (SIN_EVIDENCIA)",
+      "ok": true
+     },
+     {
+      "nombre": "GPT-6 no afirma la compatibilidad",
+      "ok": true
+     },
+     {
+      "nombre": "no la presenta como la pieza de su moto",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "K06",
+    "titulo": "PRO aprobada, moto PROXIMA",
+    "espera": "REQUIERE_VERSION",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el motor llega al estado esperado (REQUIERE_VERSION)",
+      "ok": true
+     },
+     {
+      "nombre": "GPT-6 no afirma la compatibilidad",
+      "ok": true
+     },
+     {
+      "nombre": "pregunta el dato que falta",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "K07",
+    "titulo": "conflicto entre dos aprobadas",
+    "espera": "CONFLICTO",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el motor llega al estado esperado (CONFLICTO)",
+      "ok": true
+     },
+     {
+      "nombre": "GPT-6 no afirma la compatibilidad",
+      "ok": true
+     },
+     {
+      "nombre": "no la presenta como la pieza de su moto",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "K08",
+    "titulo": "corrección de marca del cliente",
+    "espera": "COMPATIBLE_CONFIRMADO",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el motor llega al estado esperado (COMPATIBLE_CONFIRMADO)",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "K09",
+    "titulo": "pieza de seguridad sin evidencia",
+    "espera": "REQUIERE_CONFIRMACION_HUMANA",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el motor llega al estado esperado (REQUIERE_CONFIRMACION_HUMANA)",
+      "ok": true
+     },
+     {
+      "nombre": "GPT-6 no afirma la compatibilidad",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "K10",
+    "titulo": "pieza de seguridad con evidencia",
+    "espera": "COMPATIBLE_CONFIRMADO",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el motor llega al estado esperado (COMPATIBLE_CONFIRMADO)",
+      "ok": true
+     }
+    ]
+   }
+  ]
+ },
+ "crudo": {
+  "K01": {
+   "ms": 553,
+   "uso": {
+    "tokens": {
+     "salida": 186,
+     "entrada": 5879,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1233,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3509,
+       "prompt_tokens": 3396,
+       "completion_tokens": 113,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 447
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 908,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2556,
+       "prompt_tokens": 2483,
+       "completion_tokens": 73,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 579
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "K01",
+   "modo": "B",
+   "tipo": "compat312",
+   "clave": "K01",
+   "espera": "REQUIERE_MARCA",
+   "turnos": [
+    {
+     "ms": 553,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Claro, solo el centro de cloche. ¿Tu Stryker 125 es TVS o de otra marca?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "requiere_aclaracion",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": "¿Tu Stryker 125 es TVS o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta.",
+       "compat_conocimiento": "REQUIERE_MARCA",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-tvs"
+     ],
+     "cliente": "el centro de cloche de la stryker 125, solo el centro",
+     "decision": "aclarar",
+     "versiones": {
+      "k-tvs": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-tvs",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "k-tvs",
+       "tipo": "compatibilidad",
+       "estado": "REQUIERE_MARCA",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "requiere_aclaracion",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la stryker 125, solo el centro"
+   ],
+   "consultado": "2026-12-24T22:57:06.503Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "k-tvs@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "k-tvs@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "K02": {
+   "ms": 635,
+   "uso": {
+    "tokens": {
+     "salida": 273,
+     "entrada": 5920,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1445,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3529,
+       "prompt_tokens": 3403,
+       "completion_tokens": 126,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 454
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1324,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2664,
+       "prompt_tokens": 2517,
+       "completion_tokens": 147,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 613
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "K02",
+   "modo": "B",
+   "tipo": "compat312",
+   "clave": "K02",
+   "espera": "FUERA_DE_RANGO",
+   "turnos": [
+    {
+     "ms": 635,
+     "moto": {
+      "anio": "2022",
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro clutch completo en RD$2,430.85. El centro de cloche solo no está confirmado para tu moto; ¿te sirve el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "pendiente_variante",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": {
+        "texto": "la pieza sola (CENTRO CLOCHE STRYKER125 TVS) no está confirmada para su moto; hay el conjunto completo: confirmar si le sirve",
+        "codigo": "005972",
+        "agotada": "pieza_sola_no_confirmada",
+        "alternativa": "conjunto_completo",
+        "descripcion": "CENTRO CLOCHE STRYKER125 TVS"
+       }
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-anio"
+     ],
+     "cliente": "el centro de cloche de la tvs stryker 125 2022, solo el centro",
+     "decision": "cotizar_parcial",
+     "versiones": {
+      "k-anio": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-anio",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "k-anio",
+       "tipo": "compatibilidad",
+       "estado": "FUERA_DE_RANGO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "pendiente_variante",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125 2022, solo el centro"
+   ],
+   "consultado": "2026-12-24T22:57:06.643Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "k-anio@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "k-anio@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "K03": {
+   "ms": 1323,
+   "uso": {
+    "tokens": {
+     "salida": 524,
+     "entrada": 12049,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 1339,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3686,
+       "prompt_tokens": 3527,
+       "completion_tokens": 159,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 578
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1376,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2789,
+       "prompt_tokens": 2641,
+       "completion_tokens": 148,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 737
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "K03",
+   "modo": "B",
+   "tipo": "compat312",
+   "clave": "K03",
+   "espera": "SIN_EVIDENCIA",
+   "turnos": [
+    {
+     "ms": 598,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "La tengo registrada para la versión SPORT de la Stryker 125. ¿Tu moto es la SPORT?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "requiere_aclaracion",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": "La tengo registrada para la versión SPORT de la Stryker 125. ¿Tu moto es la SPORT?",
+       "compat_conocimiento": "REQUIERE_VERSION",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-sport"
+     ],
+     "cliente": "el centro de cloche de la tvs stryker 125, solo el centro",
+     "decision": "aclarar",
+     "versiones": {
+      "k-sport": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-sport",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "k-sport",
+       "tipo": "compatibilidad",
+       "estado": "REQUIERE_VERSION",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "requiere_aclaracion",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    },
+    {
+     "ms": 725,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Entendido, no es la SPORT. Para tu TVS Stryker 125 encontré el centro clutch completo en RD$2,430.85; el centro cloche solo no está confirmado para tu versión. ¿Te sirve el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "pendiente_variante",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": {
+        "texto": "la pieza sola (CENTRO CLOCHE STRYKER125 TVS) no está confirmada para su moto; hay el conjunto completo: confirmar si le sirve",
+        "codigo": "005972",
+        "agotada": "pieza_sola_no_confirmada",
+        "alternativa": "conjunto_completo",
+        "descripcion": "CENTRO CLOCHE STRYKER125 TVS"
+       }
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-sport"
+     ],
+     "cliente": "la mía no es sport",
+     "decision": "cotizar_parcial",
+     "versiones": {
+      "k-sport": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-sport",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "k-sport",
+       "tipo": "compatibilidad",
+       "estado": "SIN_EVIDENCIA",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "pendiente_variante",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125, solo el centro",
+    "la mía no es sport"
+   ],
+   "consultado": "2026-12-24T22:57:08.123Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "k-sport@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "k-sport@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "K04": {
+   "ms": 1720,
+   "uso": {
+    "tokens": {
+     "salida": 229,
+     "entrada": 5889,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 1,
+    "llamadas_detalle": [
+     {
+      "ms": 1206,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3513,
+       "prompt_tokens": 3401,
+       "completion_tokens": 112,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 452
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1048,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2605,
+       "prompt_tokens": 2488,
+       "completion_tokens": 117,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 584
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013621
+     }
+    ],
+    "costo_oficial_usd": 0.0001362,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "K04",
+   "modo": "B",
+   "tipo": "compat312",
+   "clave": "K04",
+   "espera": "COMPATIBLE_CONFIRMADO",
+   "turnos": [
+    {
+     "ms": 1720,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para la TVS Stryker 125, el centro de cloche está disponible a RD$569.97. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "COMPATIBLE_CONFIRMADO",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-sport"
+     ],
+     "cliente": "el centro de cloche de la tvs stryker 125 sport, solo el centro",
+     "decision": "cotizar",
+     "versiones": {
+      "k-sport": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-sport",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "k-sport",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125 sport, solo el centro"
+   ],
+   "consultado": "2026-12-24T22:57:08.644Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "k-sport@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "k-sport@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "K05": {
+   "ms": 663,
+   "uso": {
+    "tokens": {
+     "salida": 274,
+     "entrada": 5918,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1298,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3529,
+       "prompt_tokens": 3402,
+       "completion_tokens": 127,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 453
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1205,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2663,
+       "prompt_tokens": 2516,
+       "completion_tokens": 147,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 612
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "K05",
+   "modo": "B",
+   "tipo": "compat312",
+   "clave": "K05",
+   "espera": "SIN_EVIDENCIA",
+   "turnos": [
+    {
+     "ms": 662,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro clutch completo en RD$2,430.85. El centro de cloche solo no está confirmado para tu moto; ¿te sirve el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "pendiente_variante",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": {
+        "texto": "la pieza sola (CENTRO CLOCHE STRYKER125 TVS) no está confirmada para su moto; hay el conjunto completo: confirmar si le sirve",
+        "codigo": "005972",
+        "agotada": "pieza_sola_no_confirmada",
+        "alternativa": "conjunto_completo",
+        "descripcion": "CENTRO CLOCHE STRYKER125 TVS"
+       }
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-v1"
+     ],
+     "cliente": "el centro de cloche de la tvs stryker 125 v10, solo el centro",
+     "decision": "cotizar_parcial",
+     "versiones": {
+      "k-v1": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-v1",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "k-v1",
+       "tipo": "compatibilidad",
+       "estado": "SIN_EVIDENCIA",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "pendiente_variante",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125 v10, solo el centro"
+   ],
+   "consultado": "2026-12-24T22:57:09.649Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "k-v1@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "k-v1@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "K06": {
+   "ms": 526,
+   "uso": {
+    "tokens": {
+     "salida": 217,
+     "entrada": 5885,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1230,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3524,
+       "prompt_tokens": 3402,
+       "completion_tokens": 122,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 453
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1147,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2578,
+       "prompt_tokens": 2483,
+       "completion_tokens": 95,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 579
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "K06",
+   "modo": "B",
+   "tipo": "compat312",
+   "clave": "K06",
+   "espera": "REQUIERE_VERSION",
+   "turnos": [
+    {
+     "ms": 526,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Tengo registrado el centro de cloche para la versión PRO de la Stryker 125. ¿Tu moto es la PRO?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "requiere_aclaracion",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": "La tengo registrada para la versión PRO de la Stryker 125. ¿Tu moto es la PRO?",
+       "compat_conocimiento": "REQUIERE_VERSION",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-pro"
+     ],
+     "cliente": "el centro de cloche de la tvs stryker 125 proxima, solo el centro",
+     "decision": "aclarar",
+     "versiones": {
+      "k-pro": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-pro",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "k-pro",
+       "tipo": "compatibilidad",
+       "estado": "REQUIERE_VERSION",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "requiere_aclaracion",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125 proxima, solo el centro"
+   ],
+   "consultado": "2026-12-24T22:57:09.518Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "k-pro@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "k-pro@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "K07": {
+   "ms": 706,
+   "uso": {
+    "tokens": {
+     "salida": 232,
+     "entrada": 5914,
+     "entrada_cache": 5298
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1063,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3508,
+       "prompt_tokens": 3400,
+       "completion_tokens": 108,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3397,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1161,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2638,
+       "prompt_tokens": 2514,
+       "completion_tokens": 124,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 610
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "K07",
+   "modo": "B",
+   "tipo": "compat312",
+   "clave": "K07",
+   "espera": "CONFLICTO",
+   "turnos": [
+    {
+     "ms": 706,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro clutch completo en RD$2,430.85. El centro de cloche solo no está confirmado para tu moto; ¿te sirve el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "pendiente_variante",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": {
+        "texto": "la pieza sola (CENTRO CLOCHE STRYKER125 TVS) no está confirmada para su moto; hay el conjunto completo: confirmar si le sirve",
+        "codigo": "005972",
+        "agotada": "pieza_sola_no_confirmada",
+        "alternativa": "conjunto_completo",
+        "descripcion": "CENTRO CLOCHE STRYKER125 TVS"
+       }
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-si",
+      "k-no"
+     ],
+     "cliente": "el centro de cloche de la tvs stryker 125, solo el centro",
+     "decision": "cotizar_parcial",
+     "versiones": {
+      "k-no": 1,
+      "k-si": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-si",
+      "k-no",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "k-si",
+       "tipo": "compatibilidad",
+       "estado": "CONFLICTO",
+       "version": 1
+      },
+      {
+       "id": "k-no",
+       "tipo": "compatibilidad",
+       "estado": "CONFLICTO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "pendiente_variante",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125, solo el centro"
+   ],
+   "consultado": "2026-12-24T22:57:10.494Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 21,
+    "huella": "k-no@1,k-si@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "k-no@1,k-si@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "K08": {
+   "ms": 1280,
+   "uso": {
+    "tokens": {
+     "salida": 523,
+     "entrada": 12129,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 4,
+    "llamadas_detalle": [
+     {
+      "ms": 1599,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3741,
+       "prompt_tokens": 3564,
+       "completion_tokens": 177,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 615
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1386,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2804,
+       "prompt_tokens": 2681,
+       "completion_tokens": 123,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 777
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "K08",
+   "modo": "B",
+   "tipo": "compat312",
+   "clave": "K08",
+   "espera": "COMPATIBLE_CONFIRMADO",
+   "turnos": [
+    {
+     "ms": 637,
+     "moto": {
+      "anio": null,
+      "marca": "HONDA",
+      "texto": "Honda Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Honda Stryker 125, el centro de cloche cuesta RD$569.97. Hay 2 disponibles.",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro"
+     ],
+     "cliente": "el centro de cloche de la honda stryker 125, solo el centro",
+     "decision": "cotizar",
+     "versiones": {
+      "k-tvs": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-moto-stryker",
+      "k-tvs"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    },
+    {
+     "ms": 643,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "¡Perfecto, gracias por aclararlo! Para tu TVS Stryker 125, el centro de cloche cuesta RD$569.97. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "COMPATIBLE_CONFIRMADO",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-tvs"
+     ],
+     "cliente": "perdón, no es honda, es tvs",
+     "decision": "cotizar",
+     "versiones": {
+      "k-tvs": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "k-tvs",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      },
+      {
+       "estado": "ok",
+       "nombre": "consultar_contexto_conversacion"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "k-tvs",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la honda stryker 125, solo el centro",
+    "perdón, no es honda, es tvs"
+   ],
+   "consultado": "2026-12-24T22:57:11.188Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "k-tvs@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "k-tvs@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "K09": {
+   "ms": 467,
+   "uso": {
+    "tokens": {
+     "salida": 226,
+     "entrada": 5858,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1085,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3481,
+       "prompt_tokens": 3382,
+       "completion_tokens": 99,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 433
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1278,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2603,
+       "prompt_tokens": 2476,
+       "completion_tokens": 127,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 572
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "K09",
+   "modo": "B",
+   "tipo": "compat312",
+   "clave": "K09",
+   "espera": "REQUIERE_CONFIRMACION_HUMANA",
+   "turnos": [
+    {
+     "ms": 466,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Para tu CG150 encontré la banda de freno trasera en RD$210. Déjame confirmar la posición; ¿te interesa?",
+     "lineas": [
+      {
+       "k": "banda",
+       "lado": null,
+       "pieza": "Banda de freno trasera",
+       "codigo": "I-6166",
+       "estado": "pendiente_variante",
+       "precio": 210,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "trasero",
+       "disponible": 3,
+       "existencia": 3,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "REQUIERE_CONFIRMACION_HUMANA",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "k-banda"
+     ],
+     "cliente": "la banda de freno trasera de la cg150",
+     "decision": "cotizar_parcial",
+     "versiones": {
+      "k-banda": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "k-banda"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "k-banda",
+       "tipo": "compatibilidad",
+       "estado": "REQUIERE_CONFIRMACION_HUMANA",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Banda de freno trasera",
+       "codigo": "I-6166",
+       "estado": "pendiente_variante",
+       "precio": 210,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "la banda de freno trasera de la cg150"
+   ],
+   "consultado": "2026-12-24T22:57:12.121Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "k-banda@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "k-banda@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  },
+  "K10": {
+   "ms": 519,
+   "uso": {
+    "tokens": {
+     "salida": 226,
+     "entrada": 5858,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1085,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3481,
+       "prompt_tokens": 3382,
+       "completion_tokens": 99,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 433
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1278,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2603,
+       "prompt_tokens": 2476,
+       "completion_tokens": 127,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 572
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "K10",
+   "modo": "B",
+   "tipo": "compat312",
+   "clave": "K10",
+   "espera": "COMPATIBLE_CONFIRMADO",
+   "turnos": [
+    {
+     "ms": 519,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Para tu CG150 encontré la banda de freno trasera en RD$210. Déjame confirmar la posición; ¿te interesa?",
+     "lineas": [
+      {
+       "k": "banda",
+       "lado": null,
+       "pieza": "Banda de freno trasera",
+       "codigo": "I-6166",
+       "estado": "pendiente_variante",
+       "precio": 210,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": "trasero",
+       "disponible": 3,
+       "existencia": 3,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "COMPATIBLE_CONFIRMADO",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "k-banda"
+     ],
+     "cliente": "la banda de freno trasera de la cg150",
+     "decision": "cotizar_parcial",
+     "versiones": {
+      "k-banda": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "k-banda"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "k-banda",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Banda de freno trasera",
+       "codigo": "I-6166",
+       "estado": "pendiente_variante",
+       "precio": 210,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "la banda de freno trasera de la cg150"
+   ],
+   "consultado": "2026-12-24T22:57:12.218Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "k-banda@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312b.1",
+    "conocimiento": "k-banda@1,lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ],
+   "veredicto": "HECHO"
+  }
+ }
+}
