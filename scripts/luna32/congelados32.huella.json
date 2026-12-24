@@ -1,0 +1,10 @@
+{
+ "congelado": "2026-12-24",
+ "nota": "Congelados ANTES de la primera ejecución con GPT-6 Luna. Antes hubo UNA corrida en seco (proveedor simulado, US$0) para descartar errores de código: ineditas32 78/100, casos32 12/13; NO se corrigió el motor después de verla. Se conserva el primer resultado real.",
+ "sha256_lf": {
+  "scripts/luna32/ineditas32.mjs": "46b5d4a02e71a23692e5addfa319103f25596e9bfaede8369c2e607680760d5a",
+  "scripts/luna32/casos32.mjs": "525215c915589e63dee113c774dbab376feda742e32ceb692d0703fdadd39d9e",
+  "scripts/luna32/casos-visual32.mjs": "c89e3f0423fb0455a7c982ea0172f08d3412bb3111a9b3798fccbc00c87cb0a8",
+  "scripts/luna32/fotos-catalogo.mjs": "3e02a6d9e08b2032b814afa85e149c23c5a160fb6dbc8f0970de0624ad023834"
+ }
+}

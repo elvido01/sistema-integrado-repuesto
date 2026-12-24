@@ -110,7 +110,7 @@ export function prohibidosDe312(plan) {
   return [...new Set([...ids.map(String), IDENTIDAD_LAB, ...(plan.prohibidos || [])].filter((x) => x && x.length >= 6))];
 }
 
-function vista(r, ix, mensajes, extra) {
+export function vista(r, ix, mensajes, extra) {
   const lineas = (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, k: l.k, estado: l.estado, codigo: l.codigo || null, opciones: (l.opciones || []).map((o) => o.codigo),
     precio: l.precio_unitario == null ? null : l.precio_unitario / 100, compat_conocimiento: l.compat_conocimiento || null, pregunta_compat: l.pregunta_compat || null, item_id: l.item_id,
     aviso_disponibilidad: l.aviso_disponibilidad || null, lado: l.lado || null, posicion: l.posicion || null, cantidad: l.cantidad_solicitada ?? null, disponible: l.cantidad_disponible ?? null,

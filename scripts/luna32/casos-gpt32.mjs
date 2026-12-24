@@ -1,0 +1,75 @@
+// Luna 3.2 — unidades NUEVAS del laboratorio con GPT-6 Luna REAL (las de 3.1.1 y 3.1.2 siguen congeladas en sus archivos).
+// Puro: la fuente, el proveedor y el transporte los pone el laboratorio. Inventario REAL de Morla en solo lectura.
+//   ineditas32   Examen D: 50 inéditas (A sin / B con conocimiento de prueba)
+//   casos32      §3.4 10 variantes Stryker (B) + §9 Pruss multi-cotización (A)
+//   conocimiento100 / visual32 tienen su propio ejecutor en el laboratorio (ver laboratorio.mjs).
+import { orquestarTurno, estadoInicial2922 } from '../../supabase/functions/_shared/luna2922/orquestador.mjs';
+import { indiceConocimiento, huellaConocimiento, VERSION_CONOCIMIENTO } from '../../supabase/functions/_shared/luna31/conocimiento.mjs';
+import { VERSION_AFIRMACIONES } from '../../supabase/functions/_shared/luna312/afirmaciones.mjs';
+import { VERSION_MOTOR } from '../../supabase/functions/_shared/luna29/motor.mjs';
+import { PRUEBA, MORLA, IDENTIDAD_LAB } from '../luna31/casos-aprendizaje.mjs';
+import { VARIANTES } from '../luna311/casos-gpt.mjs';
+import { vista } from '../luna312/casos-gpt312.mjs';
+import { INEDITAS32 } from './ineditas32.mjs';
+import { CASOS32 } from './casos32.mjs';
+import { VISUAL32 } from './casos-visual32.mjs';
+import { TODAS } from '../luna2923/criterios.mjs';
+
+export const VERSION_CASOS_GPT32 = 'casos-gpt-32.1';
+const ahora0 = Date.parse('2026-12-24T15:00:00-04:00');
+export const UNIDADES_32 = {
+  ineditas32: INEDITAS32.flatMap((g) => [`A-${g.id}`, `B-${g.id}`]),
+  casos32: CASOS32.map((c) => c.id),
+  conocimiento100: TODAS.map((x) => x.c.id),
+  visual32: VISUAL32.map((c) => c.id),
+};
+const indice = (filas, tenant = MORLA) => (filas ? indiceConocimiento(filas, { tenant, ahora: ahora0 }) : null);
+
+/** Conocimiento DE PRUEBA trasladado a otra empresa de examen (solo en memoria): el de Morla no aplica al catálogo ficticio. */
+export function pruebaPara(tenant) {
+  return JSON.parse(JSON.stringify(PRUEBA).split(MORLA).join(tenant));
+}
+
+export function planDe32(tipo, clave) {
+  if (tipo === 'ineditas32') {
+    const [modo, id] = clave.split('-');
+    const g = INEDITAS32.find((x) => x.id === id);
+    return { modo, id, mensajes: g.mensajes, conocimiento: modo === 'B' ? indice(PRUEBA) : null, prohibidos: [g.espera] };
+  }
+  if (tipo === 'casos32') {
+    const c = CASOS32.find((x) => x.id === clave);
+    return { modo: c.modo, id: c.id, mensajes: c.mensajes, conocimiento: c.modo === 'B' ? indice(VARIANTES.aprobado) : null, prohibidos: [c.espera] };
+  }
+  throw new Error('tipo desconocido ' + tipo);
+}
+
+export const contextoCache32 = (plan) => ({ tenant: MORLA, motor: VERSION_MOTOR, conocimiento_version: VERSION_CONOCIMIENTO, afirmaciones: VERSION_AFIRMACIONES, casos: VERSION_CASOS_GPT32,
+  conocimiento: huellaConocimiento(plan.conocimiento), inventario: 'real' });
+
+export function prohibidosDe32(plan) {
+  const ix = plan.conocimiento;
+  const ids = ix ? [...ix.diccionario.map((d) => d.conocimiento_id), ...ix.familias.map((f) => f.id), ...ix.asociaciones.map((a) => a.id), ...ix.compat.map((c) => c.id)] : [];
+  return [...new Set([...ids.map(String), IDENTIDAD_LAB, ...(plan.prohibidos || [])].filter((x) => x && x.length >= 6))];
+}
+
+export async function correrUnidad32({ tipo, clave, fuente, metadatos, tienda, proveedorDe }) {
+  const plan = planDe32(tipo, clave);
+  const p = proveedorDe(plan);
+  const conv = `lab32-${tipo}-${clave}`;
+  let estado = estadoInicial2922({ tenant_id: MORLA, conversation_id: conv, canal: 'whatsapp' });
+  const historial = [], turnos = [];
+  const t0 = Date.now();
+  for (const [i, texto] of plan.mensajes.entries()) {
+    const msg = { id: `${clave}-${i}`, texto, cuando: ahora0 + i * 60000, tipo: 'text', tenant_id: MORLA };
+    const t1 = Date.now();
+    const r = await orquestarTurno({ mensaje: msg, historial, conversacion: { id: conv, tenant_id: MORLA, canal: 'whatsapp' }, estado, ahora: msg.cuando,
+      fuentes: { inventario: fuente, metadatos, sistema: null, tienda, conocimiento: plan.conocimiento }, proveedor: p });
+    if (p.errorFatal) break;
+    estado = r.estado;
+    historial.push({ ...msg, quien: 'cliente' });
+    if (r.texto && r.accion !== 'omitir') historial.push({ id: msg.id + '-r', quien: 'luna', cuando: msg.cuando + 20000, texto: r.texto, tipo: 'text' });
+    turnos.push(vista(r, plan.conocimiento, plan.mensajes.slice(0, i + 1), { cliente: texto, ms: Date.now() - t1 }));
+  }
+  return { proveedor: p, resultado: { tipo, clave, modo: plan.modo, caso: plan.id, mensajes: plan.mensajes, turnos, inventario: 'real (solo lectura)',
+    conocimiento: plan.conocimiento ? { huella: huellaConocimiento(plan.conocimiento), filas: plan.conocimiento.total } : null, contexto_cache: contextoCache32(plan), ms: Date.now() - t0 } };
+}
