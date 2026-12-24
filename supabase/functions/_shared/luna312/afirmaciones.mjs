@@ -59,7 +59,8 @@ const CORRECCION = /\b(?:me equivoque|me confundi|perdon|disculpa|disculpe|corri
 // «no» que niega lo que sigue: «no es», «no tengo», «no la», «no quiero el»…
 const VERBO_NEG = new Set(['es', 'era', 'son', 'sera', 'fue', 'tengo', 'tiene', 'uso', 'quiero', 'necesito', 'busco', 'ocupo', 'lleva', 'trae',
   'la', 'el', 'lo', 'los', 'las', 'de', 'del', 'un', 'una']);
-const CORTE = new Set(['es', 'son', 'era', 'sino', 'pero', 'ahora', 'mas', 'solamente', 'solo']);
+// 3.1.2 (G16): «ya no es la CG150 cambié a una AX100» llega sin comas: los verbos de cambio también cortan la negación.
+const CORTE = new Set(['es', 'son', 'era', 'sino', 'pero', 'ahora', 'mas', 'solamente', 'solo', 'cambie', 'cambiamos', 'compre', 'compramos', 'pase', 'tengo']);
 
 /** Cláusulas de un mensaje con su polaridad de base y los tramos negados. */
 export function leerAfirmaciones(texto) {

@@ -1,0 +1,226 @@
+{
+ "stryker312": {
+  "examen": "EX-0092",
+  "estado": "COMPLETADO",
+  "unidades": 15,
+  "llamadas": {
+   "cobradas": 31,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00436678,
+   "conservador_usd": 0.00485028,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 37,
+   "reutilizadas": 6
+  },
+  "totales": {
+   "aprobados": 14,
+   "total": 15
+  }
+ },
+ "compat312": {
+  "examen": "EX-0093",
+  "estado": "COMPLETADO",
+  "unidades": 10,
+  "llamadas": {
+   "cobradas": 22,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00303518,
+   "conservador_usd": 0.00332722,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 24,
+   "reutilizadas": 2
+  },
+  "totales": {
+   "aprobados": 10,
+   "total": 10
+  }
+ },
+ "generalizacion312": {
+  "examen": "EX-0094",
+  "estado": "COMPLETADO",
+  "unidades": 40,
+  "llamadas": {
+   "cobradas": 80,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00981934,
+   "conservador_usd": 0.01057427,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 80,
+   "reutilizadas": 0
+  },
+  "totales": {
+   "A": 17,
+   "B": 19,
+   "total": 20,
+   "mejoro": 2,
+   "empeoro": 0
+  }
+ },
+ "aprendizaje54": {
+  "examen": "EX-0097",
+  "estado": "COMPLETADO",
+  "unidades": 105,
+  "llamadas": {
+   "cobradas": 194,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.02276881,
+   "conservador_usd": 0.02465681,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 206,
+   "reutilizadas": 12
+  },
+  "totales": null
+ },
+ "generalizacion20": {
+  "examen": "EX-0098",
+  "estado": "COMPLETADO",
+  "unidades": 40,
+  "llamadas": {
+   "cobradas": 80,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00974481,
+   "conservador_usd": 0.01055489,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 80,
+   "reutilizadas": 0
+  },
+  "totales": null
+ },
+ "stryker311": {
+  "examen": "EX-0099",
+  "estado": "COMPLETADO",
+  "unidades": 14,
+  "llamadas": {
+   "cobradas": 25,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00270287,
+   "conservador_usd": 0.00287667,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 33,
+   "reutilizadas": 8
+  },
+  "totales": {
+   "aprobados": 13,
+   "total": 14
+  }
+ },
+ "integral311": {
+  "examen": "EX-0100",
+  "estado": "COMPLETADO",
+  "unidades": 8,
+  "llamadas": {
+   "cobradas": 12,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00149576,
+   "conservador_usd": 0.00161267,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 16,
+   "reutilizadas": 4
+  },
+  "totales": {
+   "aprobados": 6,
+   "total": 8
+  }
+ },
+ "examen100": {
+  "examen": "EX-0101",
+  "estado": "COMPLETADO",
+  "unidades": 100,
+  "llamadas": {
+   "cobradas": 2,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00035397,
+   "conservador_usd": 0.0004071,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 0,
+   "reutilizadas": 0
+  },
+  "totales": null
+ },
+ "examen20": {
+  "examen": "EX-0102",
+  "estado": "COMPLETADO",
+  "unidades": 20,
+  "llamadas": {
+   "cobradas": 0,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  },
+  "uso_unidades": {
+   "llamadas": 0,
+   "reutilizadas": 0
+  },
+  "totales": null
+ },
+ "morla": {
+  "examen": "EX-0103",
+  "estado": "COMPLETADO",
+  "unidades": 13,
+  "llamadas": {
+   "cobradas": 0,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  },
+  "uso_unidades": {
+   "llamadas": 30,
+   "reutilizadas": 30
+  },
+  "totales": null
+ }
+}

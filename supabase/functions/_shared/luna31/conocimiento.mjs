@@ -33,6 +33,26 @@ export const VERSION_CONOCIMIENTO = 'conocimiento-31.2';
 export const RELACIONES_REEMPLAZO = new Set(['sinonimo_exacto', 'nombre_alternativo', 'error_escritura', 'coloquial']);
 export const RELACIONES = ['sinonimo_exacto', 'nombre_alternativo', 'error_escritura', 'coloquial', 'componente_relacionado', 'conjunto_completo', 'variante', 'compatibilidad'];
 export const COMPAT = ['compatible', 'compatible_condicion', 'segun_anio', 'segun_version', 'segun_medida', 'requiere_adaptacion', 'no_compatible', 'pendiente'];
+/** Formas de escribir la misma expresión (máx. 12): «posapies» → «posapie»; «suelas del freno» → «suelitas de freno»; «cerebro» → «serebro». */
+export function formasDe(expresion) {
+  const ws = String(expresion || '').split(' ').filter(Boolean);
+  if (!ws.length || ws.length > 4) return [];
+  const pal = (w) => {
+    if (w.length < 4 || ['de', 'del', 'la', 'el', 'los', 'las'].includes(w)) return [w];
+    const f = new Set([w]);
+    const sing = /[aeo]s$/.test(w) ? w.slice(0, -1) : w, plur = /[aeo]$/.test(w) ? w + 's' : w;
+    for (const x of [sing, plur]) f.add(x);
+    const m = sing.match(/^(.{3,})([ao])$/);
+    if (m) { f.add(m[1] + 'it' + m[2]); f.add(m[1] + 'it' + m[2] + 's'); }
+    for (const x of [...f]) { const ses = x.replace(/c(?=[ei])/g, 's').replace(/z/g, 's'); if (ses !== x) f.add(ses); }
+    return [...f];
+  };
+  // Solo cambia el núcleo (la primera palabra) y «de»/«del»; el resto queda como lo aprobó el dueño.
+  const resto = ws.slice(1);
+  const restos = resto.includes('del') ? [resto.join(' '), resto.map((w) => (w === 'del' ? 'de' : w)).join(' ')] : resto.includes('de') ? [resto.join(' '), resto.map((w) => (w === 'de' ? 'del' : w)).join(' ')] : [resto.join(' ')];
+  const out = pal(ws[0]).flatMap((h) => restos.map((r) => (r ? h + ' ' + r : h)));
+  return [...new Set(out)].filter((x) => x !== expresion).slice(0, 12);
+}
 export const TIPOS_MOTOR = new Set(['expresion', 'moto', 'familia', 'asociacion']);
 /** Estados de una compatibilidad evaluada para (producto, moto del cliente). */
 export const ESTADOS_COMPAT = ['COMPATIBLE_CONFIRMADO', 'COMPATIBLE_CONDICIONAL', 'REQUIERE_MARCA', 'REQUIERE_MODELO', 'REQUIERE_ANIO', 'REQUIERE_VERSION',
@@ -100,6 +120,9 @@ export function indiceConocimiento(filas = {}, { tenant = null, ahora = Date.now
       const ambito = AMBITOS.has(d.ambito) ? d.ambito : 'pieza';
       if (!expresion || !interpretacion || expresion === interpretacion || !RELACIONES_REEMPLAZO.has(d.relacion)) { ignorar('datos incompletos o relación que no reemplaza'); continue; }
       ix.diccionario.push({ expresion, interpretacion, ambito, tipo: TIPO_DICC[d.relacion], confianza: 0.92, ambiguo: false, estado: 'aprobada', fuente: 'empresa', conocimiento_id: f.id, version });
+      // 3.1.2 (G1/G2/G5): la MISMA expresión aprobada dicha de otra forma: singular/plural, diminutivo, seseo, «de»/«del».
+      // No es un sinónimo nuevo (no se guarda nada): son formas de lo que el dueño ya aprobó, con menos confianza.
+      for (const v of formasDe(expresion)) if (v !== interpretacion && !ix.diccionario.some((x) => x.expresion === v)) ix.diccionario.push({ expresion: v, interpretacion, ambito, tipo: TIPO_DICC[d.relacion], confianza: 0.85, ambiguo: false, estado: 'aprobada', fuente: 'empresa', conocimiento_id: f.id, version, forma_de: expresion });
     } else if (f.tipo === 'moto') {
       const modelo = palabra(d.modelo, 40);
       if (!modelo) { ignorar('datos incompletos'); continue; }

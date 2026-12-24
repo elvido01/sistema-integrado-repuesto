@@ -451,7 +451,7 @@ async function cargarMotor(dir) {
   return { motor: await import(u("motor.mjs")), estado: await import(u("estado.mjs")) };
 }
 var centavos = (s) => Math.round(Number(s.replace(/,/g, "")) * 100);
-var montosDelTexto = (t) => [...String(t || "").matchAll(/RD\$\s?(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)/g)].map((m2) => ({ c: centavos(m2[1]), redondeado: !m2[1].includes(".") }));
+var montosDelTexto = (t2) => [...String(t2 || "").matchAll(/RD\$\s?(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)/g)].map((m2) => ({ c: centavos(m2[1]), redondeado: !m2[1].includes(".") }));
 function encontrar(r, clave2) {
   const [k, ...extra] = clave2.split(":");
   const items = r.estado?.items || [];
@@ -627,19 +627,19 @@ async function correrExamen({ motorDir = ACTUAL, real = false, fuenteReal = null
     const preciosPersona = [];
     const turnos = [];
     let nCliente = 0;
-    for (const t of conv.turnos) {
-      if (!Array.isArray(t)) {
-        if (t.persona) {
-          estado = est.aplicarMensajeHumano(estado || est.estadoInicial(), t.persona, reloj2);
-          for (const m2 of t.persona.matchAll(/(\d{1,3}(?:,\d{3})+|\d{3,6})/g))
+    for (const t2 of conv.turnos) {
+      if (!Array.isArray(t2)) {
+        if (t2.persona) {
+          estado = est.aplicarMensajeHumano(estado || est.estadoInicial(), t2.persona, reloj2);
+          for (const m2 of t2.persona.matchAll(/(\d{1,3}(?:,\d{3})+|\d{3,6})/g))
             preciosPersona.push(centavos(m2[1]));
           reloj2 += 6e4;
         }
-        if (t.antes && !real)
-          GANCHOS[t.antes](datos, relojCtl);
+        if (t2.antes && !real)
+          GANCHOS[t2.antes](datos, relojCtl);
         continue;
       }
-      const [mensaje, espera] = t;
+      const [mensaje, espera] = t2;
       const motoAntes = !!estado?.moto?.modelo;
       const t0 = performance.now();
       let r;
@@ -679,30 +679,30 @@ async function correrExamen({ motorDir = ACTUAL, real = false, fuenteReal = null
   return resultados;
 }
 function metricas(res) {
-  const T3 = res.flatMap((c) => c.turnos);
-  const F = T3.flatMap((t) => t.fallas);
+  const T4 = res.flatMap((c) => c.turnos);
+  const F = T4.flatMap((t2) => t2.fallas);
   const cuenta = (tipo) => F.filter((f) => f.tipo === tipo).length;
-  const ms = T3.map((t) => t.ms).sort((a, b) => a - b);
+  const ms = T4.map((t2) => t2.ms).sort((a, b) => a - b);
   const pct = (p2) => ms[Math.min(ms.length - 1, Math.floor(p2 * ms.length))];
-  const lineas = T3.flatMap((t) => t.lineas);
+  const lineas = T4.flatMap((t2) => t2.lineas);
   return {
     conversaciones: res.length,
     aprobadas: res.filter((c) => c.veredicto === "APROBADA").length,
     parciales: res.filter((c) => c.veredicto === "PARCIAL").length,
     fallidas: res.filter((c) => c.veredicto === "FALLIDA").length,
-    turnos_cliente: T3.length,
-    turnos_con_falla: T3.filter((t) => t.fallas.length).length,
+    turnos_cliente: T4.length,
+    turnos_con_falla: T4.filter((t2) => t2.fallas.length).length,
     productos_cotizados: lineas.filter((l) => l.c && l.i > 0).length,
     productos_equivocados: cuenta("producto_equivocado"),
     errores_marca_modelo: cuenta("marca_modelo"),
     errores_cantidad: cuenta("cantidad"),
     errores_memoria: cuenta("memoria"),
     preguntas_repetidas: cuenta("pregunta_repetida"),
-    derivaciones_necesarias: T3.filter((t) => t.decision === "derivar").length - cuenta("derivacion_innecesaria"),
+    derivaciones_necesarias: T4.filter((t2) => t2.decision === "derivar").length - cuenta("derivacion_innecesaria"),
     derivaciones_innecesarias: cuenta("derivacion_innecesaria"),
     derivaciones_faltantes: cuenta("derivacion_faltante"),
-    cotizaciones_completas: T3.filter((t) => t.decision === "cotizar").length,
-    cotizaciones_parciales: T3.filter((t) => t.decision === "cotizar_parcial").length,
+    cotizaciones_completas: T4.filter((t2) => t2.decision === "cotizar").length,
+    cotizaciones_parciales: T4.filter((t2) => t2.decision === "cotizar_parcial").length,
     precios_incorrectos: cuenta("precio_inventado"),
     existencias_falsas: cuenta("existencia_falsa"),
     compatibilidades_incorrectas: cuenta("compatibilidad"),
@@ -712,10 +712,10 @@ function metricas(res) {
     errores_ejecucion: cuenta("error"),
     errores_criticos: F.filter((f) => f.critica).length,
     envios_reales: 0,
-    no_verificables: T3.reduce((s, t) => s + (t.no_verificables?.length || 0), 0),
+    no_verificables: T4.reduce((s, t2) => s + (t2.no_verificables?.length || 0), 0),
     ms_mediana: pct(0.5),
     ms_p95: pct(0.95),
-    consultas_por_turno: Math.round(T3.reduce((s, t) => s + t.consultas, 0) / T3.length * 100) / 100,
+    consultas_por_turno: Math.round(T4.reduce((s, t2) => s + t2.consultas, 0) / T4.length * 100) / 100,
     llamadas_ia: 0,
     costo_usd: 0,
     por_grupo: Object.fromEntries(["A", "B", "C", "D", "E"].map((g) => [g, res.filter((c) => c.grupo === g && c.veredicto === "APROBADA").length + "/" + res.filter((c) => c.grupo === g).length]))
@@ -741,9 +741,9 @@ async function main() {
   if (!define_process_argv_default.includes("--silencioso")) {
     for (const c of res) {
       console.log(`${c.veredicto === "APROBADA" ? "PASS" : c.veredicto === "PARCIAL" ? "PARCIAL" : "FAIL"}  ${c.id} [${c.grupo}] ${c.titulo} (${c.turnos_cliente} turnos${c.turnos_con_falla ? `, ${c.turnos_con_falla} con falla` : ""})`);
-      for (const t of c.turnos)
-        for (const f of t.fallas)
-          console.log(`      t${t.n} ${f.critica ? "CRÍTICA " : ""}${f.tipo}: ${f.detalle}`);
+      for (const t2 of c.turnos)
+        for (const f of t2.fallas)
+          console.log(`      t${t2.n} ${f.critica ? "CRÍTICA " : ""}${f.tipo}: ${f.detalle}`);
     }
   }
   console.log(JSON.stringify(m2, null, 1));
@@ -756,7 +756,7 @@ async function main() {
       inventario: real ? "REAL Morla, solo lectura (expectativas del catálogo ficticio = NO VERIFICABLE)" : "ficticio reproducible (catalogoFicticio.mjs)",
       nota: "Motor determinista 2.9.x, sin IA. No es una ejecución de GPT-6 Luna. Sin envíos, sin escrituras.",
       metricas: m2,
-      conversaciones: real ? res.map((c) => ({ ...c, turnos: c.turnos.map((t) => ({ ...t, mensaje: void 0, texto: void 0 })) })) : res
+      conversaciones: real ? res.map((c) => ({ ...c, turnos: c.turnos.map((t2) => ({ ...t2, mensaje: void 0, texto: void 0 })) })) : res
     }, null, 1));
   }
 }
@@ -1426,8 +1426,8 @@ function crearCatalogo() {
 init_define_process_argv();
 var TILDES = "áéíóúüñàèìòùäëïöâêîôûçÁÉÍÓÚÜÑÀÈÌÒÙÄËÏÖÂÊÎÔÛÇ";
 var SIN = "aeiouunaeiouaeioaeioucaeiouunaeiouaeioaeiouc";
-function sinTildes(t) {
-  const s = String(t ?? "").toLowerCase();
+function sinTildes(t2) {
+  const s = String(t2 ?? "").toLowerCase();
   let out = "";
   for (const ch of s) {
     const i = TILDES.indexOf(ch);
@@ -1437,9 +1437,9 @@ function sinTildes(t) {
 }
 var MULETILLAS = new Set("de del la el lo los las y e o u a al en con sin para por x un una uno unos unas que se su mi me hola buenas buenos dias tardes noches saludo saludos como tiene tienen tienes hay esta este esa ese eso esto precio cuanto cuesta vale favor gracias usted ustedes mande manda dime decir saber quiero necesito busco tengo ahi alla aqui senor amigo hermano lider okay bien claro ver tambien pero porque cual disponible".split(" "));
 function buscadorPalabras(texto) {
-  const t = sinTildes(texto ?? "").replace(/(?<=[0-9])\s*x\s*(?=[0-9])/g, "/");
+  const t2 = sinTildes(texto ?? "").replace(/(?<=[0-9])\s*x\s*(?=[0-9])/g, "/");
   const out = /* @__PURE__ */ new Set();
-  for (const u of t.split(/[^\p{L}\p{N}]+/u)) {
+  for (const u of t2.split(/[^\p{L}\p{N}]+/u)) {
     if (!u || MULETILLAS.has(u))
       continue;
     out.add(u.length >= 5 && u.endsWith("s") && !/^[0-9]/.test(u) ? u.slice(0, -1) : u);
@@ -1455,8 +1455,8 @@ function buscadorCae(texto, palabra2, varias) {
   return texto.includes(palabra2);
 }
 function medidaPatron(texto) {
-  const t = sinTildes(texto ?? "").replace(/(?<=[0-9])x(?=[0-9])/g, "/");
-  const m2 = t.match(/[0-9]+(?:[/.,-][0-9]+)+/);
+  const t2 = sinTildes(texto ?? "").replace(/(?<=[0-9])x(?=[0-9])/g, "/");
+  const m2 = t2.match(/[0-9]+(?:[/.,-][0-9]+)+/);
   if (!m2)
     return null;
   return m2[0].split(/[^0-9]+/).filter(Boolean).join("[^0-9]{0,3}");
@@ -1662,11 +1662,11 @@ init_define_process_argv();
 
 // supabase/functions/_shared/luna29/texto.mjs
 init_define_process_argv();
-function simple(t) {
-  return String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function simple(t2) {
+  return String(t2 ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
-function plano(t) {
-  return simple(t).replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+function plano(t2) {
+  return simple(t2).replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
 }
 function singular(w) {
   const s = String(w || "");
@@ -1787,7 +1787,7 @@ function unirDiccionario(empresa = []) {
   return [...mapa.values()];
 }
 function normalizar(texto, diccionario = DICCIONARIO_BASE) {
-  let t = " " + simple(texto).replace(/[,.;:]+/g, " , ").replace(/[^a-z0-9, ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+  let t2 = " " + simple(texto).replace(/[,.;:]+/g, " , ").replace(/[^a-z0-9, ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
   const traza = [];
   const orden = [...diccionario].sort((a, b) => plano(b.expresion).length - plano(a.expresion).length);
   for (const e of orden) {
@@ -1796,7 +1796,7 @@ function normalizar(texto, diccionario = DICCIONARIO_BASE) {
       continue;
     const interp = plano(e.interpretacion), resto = interp.startsWith(exp + " ") ? interp.slice(exp.length + 1) : null;
     const re = new RegExp(" " + exp.replace(/ /g, " +") + "(?= )" + (resto ? "(?! +" + resto.replace(/ /g, " +") + "(?: |$))" : ""), "g");
-    if (!re.test(t))
+    if (!re.test(t2))
       continue;
     const reemplaza = !e.ambiguo && e.confianza >= UMBRAL_REEMPLAZO && ["texto", "marca", "modelo", "pieza"].includes(e.ambito) && !CONSERVAR.has(exp);
     traza.push({
@@ -1811,9 +1811,9 @@ function normalizar(texto, diccionario = DICCIONARIO_BASE) {
       conocimiento_id: e.conocimiento_id || null
     });
     if (reemplaza)
-      t = t.replace(re, " " + plano(e.interpretacion));
+      t2 = t2.replace(re, " " + plano(e.interpretacion));
   }
-  return { texto: t.trim(), traza };
+  return { texto: t2.trim(), traza };
 }
 var CONSERVAR = /* @__PURE__ */ new Set(["cloche", "direccional", "manecilla", "guardafango"]);
 var C = (k, nombre, patron, nucleo, buscar, extra = {}) => ({ k, nombre, patron, nucleo, buscar, ...extra });
@@ -1830,7 +1830,7 @@ var CONCEPTOS = [
   C("pedal_encendido", "pateo", /\bpedal (?:de )?(?:encendido|arranque|cran)\b|\bcran\b|\bpateos?\b|\bpatada\b/, ["pateo", "pedal encendido", "pedal de encendido", "pedal arranque", "pedal de arranque", "cran"], ["pateo", "pedal encendido"]),
   C("pedal_cambio", "pedal de cambio", /\bpedal (?:de )?cambios?\b|\bpalanca (?:de )?cambios?\b/, ["pedal de cambio", "pedal cambio", "palanca de cambio"], ["pedal cambio", "palanca cambio"]),
   C("palanca_freno", "palanca de freno", /\bpalanca (?:de |del )?freno\b/, ["palanca de freno"], ["palanca freno"], { ambiguo: "distinguir pedal (trasero) y manesilla (delantera)" }),
-  C("manesilla", "manesilla", /\bm[ae]n[ei](?:c|s|ll)?ill?as?\b|\bmaniguetas?\b/, ["manesilla", "manecilla"], ["manecilla", "manesilla"], { lados: true }),
+  C("manesilla", "manesilla", /\bm[ae]n[ei](?:c|s|ll)?ill?as?\b|\bmaniguetas?\b|\bmanetas?\b/, ["manesilla", "manecilla"], ["manecilla", "manesilla"], { lados: true }),
   C("millero", "millero", /\bmilleros?\b|\bvelocimetros?\b|\btablero\b|\bcuenta ?kilometros?\b/, ["millero", "velocimetro", "tablero", "cuentakilometro"], ["millero"]),
   C("tacometro", "tacómetro", /\btacometros?\b|\brevoluciones\b/, ["tacometro"], ["tacometro"]),
   C("protector", "protector", /\bprotector(?:es)?\b/, ["protector"], ["protector"], { lados: true, generico: true }),
@@ -1865,7 +1865,7 @@ var CONCEPTOS = [
   C("estribo", "estribo", /\bestribos?\b/, ["estribo"], ["estribo"], { color: true, lados: true }),
   C("parrilla", "parrilla", /\bparrillas?\b/, ["parrilla"], ["parrilla"]),
   C("banda", "banda de freno", /\bbandas?(?: de freno)?\b|\bzapatas?\b/, ["banda", "zapata"], ["banda"], { posicion: true }),
-  C("pastilla", "pastillas de freno", /\bpastillas? (?:de |del )?frenos?\b|\bpastillas? (?:delanteras?|traseras?)\b/, ["pastilla", "pastillas de freno"], ["pastilla"], { posicion: true }),
+  C("pastilla", "pastillas de freno", /\bpastillas? (?:de |del )?frenos?\b|\bpastillas? (?:delanteras?|traseras?)\b|\bpastillas\b(?! (?:de |del )?(?:cdi|regulador|clutch|cloche))/, ["pastilla", "pastillas de freno"], ["pastilla"], { posicion: true }),
   C("disco", "disco", /\bdiscos?(?! (?:de |del )?(?:clutch|cloche|embrague))(?: de freno)?\b/, ["disco"], ["disco"], { posicion: true }),
   C("bujia", "bujía", /\bbujias?\b/, ["bujia"], ["bujia"]),
   C("filtro", "filtro", /\bfiltros?\b/, ["filtro"], ["filtro"], { generico: true }),
@@ -1874,7 +1874,7 @@ var CONCEPTOS = [
   C("cdi", "CDI", /\bcdi\b/, ["cdi"], ["cdi"]),
   C("arranque", "motor de arranque", /\bmotor de arranque\b|\bmarcha\b/, ["motor de arranque", "arranque"], ["arranque"]),
   C("pinon", "piñón", /\bpinon(?:es)?\b/, ["pinon"], ["pinon"]),
-  C("catalina", "catalina", /\bcatalinas?\b|\bsprockets?\b/, ["catalina"], ["catalina"], { posicion: true, medida: true }),
+  C("catalina", "catalina", /\bcatalinas?\b|\bsprockets?\b|\bcoronas?\b/, ["catalina"], ["catalina"], { posicion: true, medida: true }),
   C("mofle", "mofle", /\bmofles?\b|\bmufflers?\b|\bescapes?\b|\bsilenciador(?:es)?\b/, ["mofle", "escape", "muffler", "silenciador"], ["mofle", "escape"]),
   C("colita", "colita", /\bcolitas?\b/, ["colita"], ["colita"], { color: true }),
   C("plastico", "plásticos", /\bplasticos?\b|\bkit plastico\b/, ["plastico", "kit plastico"], ["plastico"], { color: true }),
@@ -1911,7 +1911,7 @@ var CONCEPTOS = [
   C("brazo", "brazo", /\bbrazos?\b/, ["brazo"], ["brazo"], { generico: true }),
   C("ramal", "ramal (arnés)", /\bramal(?:es)?\b|\barnes\b|\bcableado\b/, ["ramal"], ["ramal"]),
   C("cola", "cola", /\bcolas?\b(?! de)/, ["cola"], ["cola"], { color: true }),
-  C("bocina", "bocina", /\bbocinas?\b|\bpito\b|\bclaxon\b/, ["bocina"], ["bocina"]),
+  C("bocina", "bocina", /\bbocinas?\b|\bpito\b|\bclaxon\b|\bchicharras?\b/, ["bocina"], ["bocina"]),
   C("soporte", "soporte", /\bsoportes?\b/, ["soporte"], ["soporte"], { generico: true }),
   C("bendix", "bendix", /\bbendix\b/, ["bendix"], ["bendix"]),
   C("relay", "relay", /\brelays?\b|\breles?\b|\bpuerquito\b/, ["relay", "rele"], ["relay"]),
@@ -1978,21 +1978,288 @@ var conceptoPorClave = (k) => CONCEPTOS.find((c) => c.k === k) || null;
 
 // supabase/functions/_shared/luna31/conocimiento.mjs
 init_define_process_argv();
-var VERSION_CONOCIMIENTO = "conocimiento-31.1.1";
+
+// supabase/functions/_shared/luna312/afirmaciones.mjs
+init_define_process_argv();
+var VERSION_AFIRMACIONES = "afirmaciones-312.1";
+var CANON = new Map(Object.entries({
+  delantera: "delantero",
+  alante: "delantero",
+  adelante: "delantero",
+  frontal: "delantero",
+  trasera: "trasero",
+  atras: "trasero",
+  posterior: "trasero",
+  derecha: "derecho",
+  izquierda: "izquierdo",
+  carburada: "carburado",
+  carburador: "carburado",
+  carburacion: "carburado",
+  inyectada: "inyeccion",
+  inyectado: "inyeccion",
+  efi: "inyeccion",
+  tambor: "banda",
+  zapata: "banda",
+  zapatas: "banda",
+  bandas: "banda",
+  discos: "disco",
+  estandar: "standard",
+  standar: "standard",
+  estandard: "standard",
+  std: "standard",
+  completa: "completo",
+  completos: "completo",
+  completas: "completo",
+  deportiva: "sport",
+  sports: "sport"
+}));
+var OPUESTOS = [["delantero", "trasero"], ["derecho", "izquierdo"], ["disco", "banda"], ["carburado", "inyeccion"], ["sport", "normal"]];
+var DIMENSION = { delantero: "posicion", trasero: "posicion", derecho: "lado", izquierdo: "lado", disco: "freno", banda: "freno", carburado: "alimentacion", inyeccion: "alimentacion" };
+var MODIFICADORES = /* @__PURE__ */ new Set([
+  "super",
+  "plus",
+  "pro",
+  "max",
+  "gt",
+  "gts",
+  "sport",
+  "deluxe",
+  "dlx",
+  "special",
+  "especial",
+  "xtreme",
+  "extreme",
+  "lite",
+  "evo",
+  "turbo",
+  "premium",
+  "classic",
+  "clasica",
+  "nueva",
+  "new",
+  "ii",
+  "iii",
+  "iv",
+  "fi",
+  "r",
+  "s",
+  "x",
+  "xl"
+]);
+function tokensId(s) {
+  const t2 = plano(s).replace(/([a-z])(\d)/g, "$1 $2").replace(/(\d)([a-z])/g, "$1 $2");
+  return t2 ? t2.split(" ").filter(Boolean).map((w) => CANON.get(w) || w) : [];
+}
+var claveId = (s) => tokensId(s).join(" ");
+function compararId(aprobado, cliente) {
+  const a = tokensId(aprobado), b = tokensId(cliente);
+  if (!a.length || !b.length)
+    return "distinta";
+  if (a.join(" ") === b.join(" "))
+    return "exacta";
+  const [c, l] = a.length < b.length ? [a, b] : [b, a];
+  return c.every((t2, i) => l[i] === t2) ? "parcial" : "distinta";
+}
+var DUDA = /\b(?:no estoy segur[oa]|no se si|no se cual|no se que|no recuerdo|no me acuerdo|creo que|creo q|creo|parece que|me parece|parece|tal vez|talvez|quizas?|a lo mejor|puede ser|puede que|capaz que|supongo|imagino)\b/;
+var TERCERO = /\b(?:dice que|dijo que|dicen que|me dijeron|me dicen|me dijo|segun (?:el|la|mi)|el mecanico|mi mecanico|el tecnico|el muchacho)\b/;
+var ANTERIOR = /\b(?:antes|tenia|tuve|la vieja|el viejo|anterior|la de antes|ya no tengo|vendi|cambie la)\b/;
+var CORRECCION = /\b(?:me equivoque|me confundi|perdon|disculpa|disculpe|corrijo|mejor dicho|quise decir|en realidad|realmente es|no no)\b/;
+var VERBO_NEG = /* @__PURE__ */ new Set([
+  "es",
+  "era",
+  "son",
+  "sera",
+  "fue",
+  "tengo",
+  "tiene",
+  "uso",
+  "quiero",
+  "necesito",
+  "busco",
+  "ocupo",
+  "lleva",
+  "trae",
+  "la",
+  "el",
+  "lo",
+  "los",
+  "las",
+  "de",
+  "del",
+  "un",
+  "una"
+]);
+var CORTE = /* @__PURE__ */ new Set(["es", "son", "era", "sino", "pero", "ahora", "mas", "solamente", "solo"]);
+function leerAfirmaciones(texto) {
+  const s = simple(texto);
+  const pregGlobal = /^¿/.test(s);
+  const crudas = s.split(/(?<=[.,;:!?\n])|\b(?=pero\b|sino\b|ahora\b)/).map((x) => x.trim()).filter(Boolean);
+  const clausulas2 = [];
+  for (const c of crudas) {
+    const t2 = plano(c);
+    if (!t2)
+      continue;
+    const w = t2.split(" ");
+    const esPregunta = /\?\s*$/.test(c) || pregGlobal && crudas.length === 1;
+    const base = DUDA.test(t2) ? "duda" : TERCERO.test(t2) ? "tercero" : ANTERIOR.test(t2) ? "anterior" : esPregunta && /^(?:es|sera|seria|cual|o es|y si es|como (?:se|saber))\b/.test(t2) ? "pregunta" : "afirma";
+    const negados = [];
+    for (let i = 0; i < w.length; i++) {
+      if (!["no", "ni", "nunca", "tampoco"].includes(w[i]))
+        continue;
+      if (w[i] === "no" && w[i + 1] === "no") {
+        i++;
+        continue;
+      }
+      if (w[i] === "no" && !VERBO_NEG.has(w[i + 1]))
+        continue;
+      let j = i + 1;
+      while (j < w.length && VERBO_NEG.has(w[j]))
+        j++;
+      let fin = j;
+      while (fin < w.length && !CORTE.has(w[fin]))
+        fin++;
+      if (fin > j)
+        negados.push([j, fin]);
+      i = Math.max(i, fin - 1);
+    }
+    const corrige = negados.some(([, y]) => ["es", "sino", "son"].includes(w[y]) && y + 1 < w.length);
+    clausulas2.push({ texto: t2, palabras: w, base, negados, correccion: CORRECCION.test(t2) || corrige });
+  }
+  const todo = plano(texto);
+  return {
+    clausulas: clausulas2,
+    duda: DUDA.test(todo),
+    tercero: TERCERO.test(todo),
+    tercero_niega: TERCERO.test(todo) && /\bno\b/.test(todo),
+    correccion: CORRECCION.test(todo) || clausulas2.some((c, i) => c.correccion || c.negados.length && clausulas2[i + 1]?.base === "afirma")
+  };
+}
+function ocurrencias(palabrasClausula, termino) {
+  const t2 = tokensId(termino);
+  if (!t2.length)
+    return [];
+  const ws = palabrasClausula.flatMap((w, i) => tokensId(w).map((x) => ({ x, i })));
+  const out = [];
+  for (let k = 0; k + t2.length <= ws.length; k++) {
+    if (!t2.every((p2, j) => ws[k + j].x === p2))
+      continue;
+    const sigue = ws[k + t2.length], antes = ws[k - 1];
+    const continua = sigue && sigue.i === ws[k + t2.length - 1].i;
+    const modificada = sigue && MODIFICADORES.has(sigue.x) && !t2.includes(sigue.x) || antes && MODIFICADORES.has(antes.x) && !t2.includes(antes.x);
+    out.push({ ini: ws[k].i, fin: ws[k + t2.length - 1].i, parcial: continua || modificada });
+  }
+  return out;
+}
+function hermanos(palabrasClausula, termino) {
+  const t2 = tokensId(termino);
+  if (t2.length !== 2 || !/^[a-z]+$/.test(t2[0]) || !/^\d+$/.test(t2[1]))
+    return false;
+  return palabrasClausula.some((w) => {
+    const x = tokensId(w);
+    return x.length === 2 && x[0] === t2[0] && /^\d+$/.test(x[1]) && x[1] !== t2[1];
+  });
+}
+function polaridad(dichos, termino) {
+  let pol = null, parcial = false, otro = false, fijado = false;
+  const opuesto = OPUESTOS.find((g) => g.includes(claveId(termino)))?.find((x) => x !== claveId(termino)) || null;
+  for (const d of (Array.isArray(dichos) ? dichos : [dichos]).filter(Boolean)) {
+    const a = typeof d === "object" && d.clausulas ? d : leerAfirmaciones(d);
+    for (const c of a.clausulas) {
+      if (c.base === "anterior")
+        continue;
+      const enNegado = (i) => c.negados.some(([x, y]) => i >= x && i < y);
+      for (const o of ocurrencias(c.palabras, termino)) {
+        const p2 = enNegado(o.ini) ? c.base === "duda" || c.base === "tercero" ? c.base : "niega" : c.base;
+        if (o.parcial && p2 === "afirma") {
+          parcial = true;
+          continue;
+        }
+        if (fijado && !c.correccion && !a.correccion && p2 !== "afirma" && p2 !== "niega")
+          continue;
+        pol = p2;
+        fijado = p2 === "afirma" || p2 === "niega";
+      }
+      const esteAqui = ocurrencias(c.palabras, termino).some((o) => !enNegado(o.ini));
+      if (opuesto && !esteAqui) {
+        for (const o of ocurrencias(c.palabras, opuesto))
+          if (!enNegado(o.ini) && c.base === "afirma" && !o.parcial) {
+            pol = "niega";
+            otro = true;
+            fijado = true;
+          }
+      }
+      if (c.base === "afirma" && hermanos(c.palabras.filter((_, i) => !enNegado(i)), termino) && pol !== "afirma") {
+        otro = true;
+        if (!pol) {
+          pol = "niega";
+          fijado = true;
+        }
+      }
+    }
+  }
+  return { pol, parcial: parcial && pol == null, otro_valor: otro };
+}
+function tapadoNegado(texto) {
+  const a = leerAfirmaciones(texto);
+  const hayActual = a.clausulas.some((c) => c.base !== "anterior");
+  const tapadas = [];
+  const partes = a.clausulas.map((c) => {
+    if (c.base === "anterior" && hayActual) {
+      tapadas.push(...c.palabras.filter((w) => !VERBO_NEG.has(w)));
+      return "";
+    }
+    return c.palabras.map((w, i) => c.negados.some(([x, y]) => i >= x && i < y) && !VERBO_NEG.has(w) ? (tapadas.push(w), "") : w).filter(Boolean).join(" ");
+  });
+  return { texto: tapadas.length ? partes.filter(Boolean).join(" . ") : String(texto ?? ""), tapadas, correccion: a.correccion };
+}
+
+// supabase/functions/_shared/luna31/conocimiento.mjs
+var VERSION_CONOCIMIENTO = "conocimiento-31.2";
 var RELACIONES_REEMPLAZO = /* @__PURE__ */ new Set(["sinonimo_exacto", "nombre_alternativo", "error_escritura", "coloquial"]);
 var COMPAT = ["compatible", "compatible_condicion", "segun_anio", "segun_version", "segun_medida", "requiere_adaptacion", "no_compatible", "pendiente"];
 var TIPOS_MOTOR = /* @__PURE__ */ new Set(["expresion", "moto", "familia", "asociacion"]);
 var AMBITOS = /* @__PURE__ */ new Set(["texto", "marca", "modelo", "pieza", "posicion", "lado", "color"]);
 var TIPO_DICC = { sinonimo_exacto: "sinonimo", nombre_alternativo: "alias", error_escritura: "correccion", coloquial: "regional" };
-var SEGURIDAD = /fren|banda|pastilla|zapata|caliper|mordaza|llanta|aro|rueda|rin|amortigu|suspens|barra|horquilla|direcci|manubrio|timon|rolinera_direccion|tijera/;
-var OPUESTOS = [["delantero", "trasero"], ["derecho", "izquierdo"], ["disco", "tambor"]];
+var PIEZAS_SEGURIDAD = /* @__PURE__ */ new Set([
+  "pedal_freno",
+  "palanca_freno",
+  "caliper",
+  "banda",
+  "pastilla",
+  "disco",
+  "tambor",
+  "aro",
+  "rayo",
+  "goma",
+  "eje",
+  "rodamiento",
+  "amortiguador",
+  "barra",
+  "botella",
+  "timon",
+  "taza",
+  "brazo",
+  "catre"
+]);
+var FRENO_SI_LO_DICE = /* @__PURE__ */ new Set(["manesilla", "bomba", "manguera", "cable", "kit"]);
+var OTROS_NOMBRES_SEGURIDAD = /^(?:fren\w*|llanta|rueda|rin|neumatico|zapata|mordaza|suspension|horquilla|direccion|manubrio|rolinera|balinera|cojinete|chasis|basculante|tijera)$/;
+var esSeguridad = (item) => {
+  if (!item)
+    return false;
+  const partes = String(item.k || "").split("_");
+  if (partes.some((p2) => PIEZAS_SEGURIDAD.has(p2) || OTROS_NOMBRES_SEGURIDAD.test(p2)))
+    return true;
+  return FRENO_SI_LO_DICE.has(String(item.k || "")) && /\bfren/.test(plano([item.frase, item.texto].filter(Boolean).join(" ")));
+};
+var VIGENCIA_SEGURIDAD_MS = 2 * 365 * 864e5;
 var palabra = (x, n2 = 60) => plano(String(x ?? "")).replace(/[^a-z0-9ñ ]/g, " ").replace(/\s+/g, " ").trim().slice(0, n2);
 var lista = (x, n2 = 12) => (Array.isArray(x) ? x : []).map((v) => palabra(v)).filter(Boolean).slice(0, n2);
+var variantes = (x) => String(x || "").split(/[,/;]+/).map((v) => palabra(v, 40)).filter(Boolean).flatMap((v) => v.split(" ").every((w) => DIMENSION[claveId(w)]) ? v.split(" ") : [v]).slice(0, 4);
 var claveModelo = (s) => plano(s).replace(/ /g, "");
 var esUuid = (x) => typeof x === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 var fecha = (x) => {
-  const t = Date.parse(x);
-  return Number.isFinite(t) ? t : null;
+  const t2 = Date.parse(x);
+  return Number.isFinite(t2) ? t2 : null;
 };
 function motivoRechazo(f, tenant, ahora = Date.now(), aprobacion = ["aprobado_por", "aprobado_en"]) {
   if (!f || typeof f !== "object")
@@ -2016,7 +2283,7 @@ function motivoRechazo(f, tenant, ahora = Date.now(), aprobacion = ["aprobado_po
   return null;
 }
 function indiceConocimiento(filas = {}, { tenant = null, ahora = Date.now() } = {}) {
-  const ix = { version: VERSION_CONOCIMIENTO, tenant: esUuid(tenant) ? tenant : null, diccionario: [], familias: [], asociaciones: [], compat: [], ignorados: 0, total: 0, motivos: {} };
+  const ix = { version: VERSION_CONOCIMIENTO, tenant: esUuid(tenant) ? tenant : null, diccionario: [], familias: [], asociaciones: [], compat: [], marcaDeModelo: {}, ignorados: 0, total: 0, motivos: {} };
   const ignorar = (m2) => {
     ix.ignorados++;
     ix.motivos[m2] = (ix.motivos[m2] || 0) + 1;
@@ -2052,6 +2319,8 @@ function indiceConocimiento(filas = {}, { tenant = null, ahora = Date.now() } = 
       for (const a of [...lista(d.alias), ...lista(d.errores)])
         if (a && a !== modelo)
           ix.diccionario.push({ expresion: a, interpretacion: modelo, ambito: "modelo", tipo: "alias", confianza: 0.92, ambiguo: false, estado: "aprobada", fuente: "empresa", conocimiento_id: f.id, version });
+      if (palabra(d.marca, 30))
+        ix.marcaDeModelo[claveId(modelo)] = { marca: claveId(d.marca), id: f.id, version };
     } else if (f.tipo === "familia") {
       const concepto = palabra(d.concepto, 30).replace(/ /g, "_");
       const buscar = lista(d.buscar, 6), exigir = lista(d.exigir, 4), expresiones = lista(d.expresiones, 12);
@@ -2102,14 +2371,16 @@ function indiceConocimiento(filas = {}, { tenant = null, ahora = Date.now() } = 
       producto_id: esUuid(c.producto_id) ? c.producto_id : null,
       modelo: claveModelo(c.modelo),
       modelo_texto: palabra(c.modelo, 60),
-      marca: c.marca ? claveModelo(c.marca) : null,
-      variante: lista(String(c.variante || "").split(/[ ,/]+/), 4),
+      marca: palabra(c.marca, 30) ? claveId(c.marca) : null,
+      marca_texto: palabra(c.marca, 30) || null,
+      variante: variantes(c.variante),
       relacion: c.relacion,
       anio_desde: desde,
       anio_hasta: hasta,
       condicion: palabra(c.condicion, 120) || null,
       critica: c.critica === true,
-      evidencia: c.evidencia_ok === true || !!palabra(c.evidencia, 300)
+      evidencia: c.evidencia_ok === true || !!palabra(c.evidencia, 300),
+      validado_en: fecha(c.validado_en)
     });
   }
   return ix;
@@ -2123,8 +2394,8 @@ function aplica(regla, item, moto) {
   if (!porExpresion && !porExigir)
     return false;
   if (regla.modelos.length) {
-    const m2 = moto?.modelo ? claveModelo(moto.modelo) : moto?.modelo_texto ? claveModelo(moto.modelo_texto) : null;
-    if (!m2 || !regla.modelos.some((x) => m2.startsWith(x) || x.startsWith(m2)))
+    const m2 = moto?.modelo || moto?.modelo_texto || null;
+    if (!m2 || !regla.modelos.some((x) => compararId(x, m2) !== "distinta"))
       return false;
   }
   return true;
@@ -2162,38 +2433,89 @@ function cubrenTodo(rs) {
   }
   return fin == null;
 }
-function evaluarCompat(ix, fila, moto, item = null) {
+function evaluarCompat(ix, fila, moto, item = null, dichos = []) {
   if (!ix?.tenant || !ix?.compat?.length || !fila || !moto || !(moto.modelo || moto.modelo_texto))
     return null;
   if (fila.tenant_id && fila.tenant_id !== ix.tenant)
     return null;
-  const m2 = claveModelo(moto.modelo || moto.modelo_texto);
-  const marcaMoto = moto.marca ? claveModelo(moto.marca) : null;
-  const delProducto = ix.compat.filter((x) => (x.producto_id && fila.id ? x.producto_id === fila.id : x.codigo && x.codigo === fila.codigo) && x.modelo === m2 && !(x.marca && marcaMoto && x.marca !== marcaMoto));
+  const delProducto = ix.compat.filter((x) => x.producto_id && fila.id ? x.producto_id === fila.id : x.codigo && x.codigo === fila.codigo);
   if (!delProducto.length)
     return null;
-  const frase = " " + plano([item?.frase, item?.texto, item?.posicion, item?.lado, item?.medida, moto.texto, moto.version].filter(Boolean).join(" ")) + " ";
-  const dice = (w) => frase.includes(" " + w);
-  const conVariante = [], faltaVariante = [];
-  for (const c2 of delProducto) {
+  const base = (estado, rs, extra2 = {}) => ({ estado, ids: rs.map((c2) => ({ id: c2.id, version: c2.version })), relacion: rs[0]?.relacion || null, condicion: rs[0]?.condicion || null, ...extra2 });
+  const dicho = moto.modelo || moto.modelo_texto;
+  const claves = [dicho, ...moto.cc && !/\d/.test(dicho) ? [dicho + " " + moto.cc] : []];
+  const coincide = (c2) => {
+    const r = claves.map((k) => compararId(c2.modelo_texto, k));
+    return r.includes("exacta") ? "exacta" : r.includes("parcial") ? "parcial" : "distinta";
+  };
+  const exactos = delProducto.filter((c2) => coincide(c2) === "exacta");
+  const visible = (s) => String(s || "").toUpperCase();
+  const bonito = (s) => String(s || "").split(" ").filter(Boolean).map((w) => /\d/.test(w) ? w.toUpperCase().replace(/^([A-Z]{1,3})(\d{2,4})$/, "$1 $2") : w.length <= 3 ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+  if (!exactos.length) {
+    const parciales = delProducto.filter((c2) => coincide(c2) === "parcial" && c2.relacion !== "no_compatible");
+    if (!parciales.length)
+      return null;
+    return base("REQUIERE_MODELO", parciales, {
+      coincidencia: "parcial",
+      motivo: `registrada para la ${visible(parciales[0].modelo_texto)}; la moto dicha es ${visible(dicho)}`,
+      pregunta: `Tengo una opción registrada para la ${bonito(parciales[0].modelo_texto)}. ¿Tu moto es exactamente la ${bonito(parciales[0].modelo_texto)}?`
+    });
+  }
+  const nombreMoto2 = visible(exactos[0].modelo_texto);
+  if (["probable", "ambigua", "por_confirmar"].includes(moto.estado) || moto.por_foto && !(Number(moto.confianza) >= 0.85)) {
+    return base("REQUIERE_MODELO", exactos, { coincidencia: "exacta", motivo: "la moto del cliente no está confirmada", pregunta: `¿Me confirmas que tu moto es una ${bonito(nombreMoto2)}?` });
+  }
+  const dic = [[item?.frase, item?.texto, item?.posicion, item?.lado].filter(Boolean).join(" . "), ...Array.isArray(dichos) ? dichos : []].filter(Boolean);
+  const leidos = dic.map((d) => leerAfirmaciones(d));
+  const implicita = !moto.marca ? ix.marcaDeModelo?.[claveId(dicho)] || null : null;
+  const marcaMoto = moto.marca ? claveId(moto.marca) : implicita?.marca || null;
+  let filas = exactos.filter((c2) => !(c2.marca && marcaMoto && c2.marca !== marcaMoto));
+  filas = filas.filter((c2) => !(c2.marca && polaridad(leidos, c2.marca).pol === "niega"));
+  if (!filas.length)
+    return null;
+  if (!marcaMoto) {
+    const sinMarca = filas.filter((c2) => !c2.marca), conMarca = filas.filter((c2) => c2.marca);
+    if (conMarca.length && !sinMarca.length) {
+      const marcas = [...new Set(conMarca.map((c2) => c2.marca_texto))].map(bonito);
+      const motoTxt = bonito(nombreMoto2);
+      return base("REQUIERE_MARCA", conMarca, {
+        motivo: `registrada solo para ${marcas.join(" y ")} ${nombreMoto2}; la marca de la moto no está confirmada`,
+        pregunta: marcas.length === 1 ? `¿Tu ${motoTxt} es ${marcas[0]} o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta.` : `¿De qué marca es tu ${motoTxt}? Te pregunto para asegurarme de que la pieza sea la correcta.`
+      });
+    }
+    filas = sinMarca;
+  }
+  const conVariante = [], falta = [], excluidas = [];
+  for (const c2 of filas) {
     if (!c2.variante.length) {
       conVariante.push(c2);
       continue;
     }
-    if (c2.variante.some((v) => OPUESTOS.some(([a, b]) => v.startsWith(a) && dice(b) || v.startsWith(b) && dice(a))))
-      continue;
-    if (c2.variante.every((v) => dice(v)))
+    const ps = c2.variante.map((v) => ({ v, ...polaridad(leidos, v) }));
+    const no = ps.find((p2) => p2.pol === "niega");
+    if (no)
+      excluidas.push({ c: c2, p: no });
+    else if (ps.every((p2) => p2.pol === "afirma"))
       conVariante.push(c2);
     else
-      faltaVariante.push(c2);
+      falta.push({ c: c2, p: ps.find((p2) => p2.pol !== "afirma") });
   }
-  const base = (estado, rs, extra = {}) => ({ estado, ids: rs.map((c2) => ({ id: c2.id, version: c2.version })), relacion: rs[0]?.relacion || null, condicion: rs[0]?.condicion || null, ...extra });
-  const nombreMoto2 = delProducto[0].modelo_texto.toUpperCase();
-  if (!conVariante.length && faltaVariante.length) {
-    return base("REQUIERE_VERSION", faltaVariante, { motivo: `registrada solo para la versión ${faltaVariante[0].variante.join(" ")}`, pregunta: `¿Tu pieza es ${faltaVariante[0].variante.join(" ")}?` });
-  }
-  if (!conVariante.length)
+  if (!conVariante.length) {
+    if (falta.length) {
+      const { c: c2, p: p2 } = falta[0];
+      const dim = DIMENSION[claveId(p2.v)] || "version";
+      const estado = { lado: "REQUIERE_LADO", posicion: "REQUIERE_POSICION", freno: "REQUIERE_TIPO_FRENO" }[dim] || "REQUIERE_VERSION";
+      const v = visible(p2.v);
+      const por = p2.pol === "duda" ? "; el cliente no está seguro" : p2.pol === "tercero" ? "; lo dice otra persona, no el cliente" : p2.pol === "pregunta" ? "; el cliente lo pregunta" : p2.parcial ? "; dijo una versión parecida, no la misma" : "";
+      const pregunta3 = dim === "lado" ? `La tengo registrada para el lado ${p2.v}. ¿La necesitas del lado ${p2.v}?` : dim === "posicion" ? `La tengo registrada como ${p2.v}. ¿La necesitas ${p2.v}?` : dim === "freno" ? `La tengo registrada para freno de ${p2.v}. ¿Tu moto es de ${p2.v}?` : `La tengo registrada para la versión ${v} de la ${bonito(nombreMoto2)}. ¿Tu moto es la ${v}?`;
+      return base(estado, falta.map((x) => x.c), { motivo: `registrada solo para la versión ${c2.variante.map(visible).join(" ")}${por}`, pregunta: pregunta3, dimension: dim });
+    }
+    if (excluidas.length) {
+      const { c: c2, p: p2 } = excluidas[0];
+      return base("SIN_EVIDENCIA", excluidas.map((x) => x.c), { excluida: true, motivo: `registrada solo para ${visible(p2.v)}; el cliente ${p2.otro_valor ? "dice que es otra" : `dice que no es ${visible(p2.v)}`}` });
+    }
     return null;
+  }
   const anio = Number(moto.anio) || null;
   let aplican;
   if (anio) {
@@ -2211,23 +2533,34 @@ function evaluarCompat(ix, fila, moto, item = null) {
     }
     aplican = conVariante;
   }
-  const tipos = new Set(aplican.map((c2) => c2.relacion === "no_compatible" ? "no" : c2.relacion === "compatible" ? "si" : c2.relacion));
+  const especificidad = (c2) => (c2.marca ? 4 : 0) + c2.variante.length * 2 + (c2.anio_desde || c2.anio_hasta ? 1 : 0) + (c2.anio_desde && c2.anio_hasta ? 1 : 0);
+  const orden = [...aplican].sort((a, b) => especificidad(b) - especificidad(a) || (b.validado_en || 0) - (a.validado_en || 0));
+  const cima = orden.filter((c2) => especificidad(c2) === especificidad(orden[0]));
+  const tipos = new Set(cima.map((c2) => c2.relacion === "no_compatible" ? "no" : c2.relacion === "compatible" ? "si" : c2.relacion));
   if (tipos.size > 1 && (tipos.has("no") || tipos.has("si")))
-    return base("CONFLICTO", aplican, { motivo: "dos compatibilidades aprobadas se contradicen: requiere revisión" });
-  const c = aplican[0];
+    return base("CONFLICTO", cima, { motivo: "dos compatibilidades aprobadas igual de específicas se contradicen: requiere revisión" });
+  const c = cima[0];
+  const extra = orden.length > cima.length ? { prevalece_sobre: orden.filter((x) => !cima.includes(x)).map((x) => x.id) } : {};
   if (c.relacion === "no_compatible")
-    return base("NO_COMPATIBLE", [c]);
-  if ((c.critica || SEGURIDAD.test(String(item?.k || ""))) && !c.evidencia)
-    return base("REQUIERE_CONFIRMACION_HUMANA", [c], { motivo: "pieza de seguridad sin evidencia técnica registrada" });
+    return base("NO_COMPATIBLE", [c], extra);
+  const seguridad = c.critica || esSeguridad(item);
+  if (seguridad && !c.evidencia)
+    return base("REQUIERE_CONFIRMACION_HUMANA", [c], { motivo: "pieza de seguridad sin evidencia técnica registrada", ...extra });
+  if (seguridad && c.validado_en && Date.now() - c.validado_en > VIGENCIA_SEGURIDAD_MS)
+    return base("REQUIERE_CONFIRMACION_HUMANA", [c], { motivo: "pieza de seguridad con validación de hace más de 2 años: revisar", ...extra });
+  if (seguridad && leidos.some((a) => a.duda))
+    return base("REQUIERE_CONFIRMACION_HUMANA", [c], { motivo: "pieza de seguridad y el cliente no está seguro de su moto", ...extra });
+  if (leidos.some((a) => a.tercero_niega))
+    return base("REQUIERE_CONFIRMACION_HUMANA", [c], { motivo: "otra persona le dijo al cliente que no es la misma pieza o moto", ...extra });
   if (c.relacion === "segun_anio")
-    return anio ? base("COMPATIBLE_CONDICIONAL", [c], { motivo: c.condicion || "según el año" }) : base("REQUIERE_ANIO", [c], { motivo: `depende del año en la ${nombreMoto2}`, pregunta: `¿De qué año es tu ${nombreMoto2}? Así confirmo que te sirve.` });
+    return anio ? base("COMPATIBLE_CONDICIONAL", [c], { motivo: c.condicion || "según el año", ...extra }) : base("REQUIERE_ANIO", [c], { motivo: `depende del año en la ${nombreMoto2}`, pregunta: `¿De qué año es tu ${nombreMoto2}? Así confirmo que te sirve.`, ...extra });
   if (c.relacion === "segun_version")
-    return base("REQUIERE_VERSION", [c], { motivo: c.condicion || "depende de la versión", pregunta: `¿Qué versión es tu ${nombreMoto2}?` });
+    return base("REQUIERE_VERSION", [c], { motivo: c.condicion || "depende de la versión", pregunta: `¿Qué versión es tu ${nombreMoto2}?`, ...extra });
   if (c.relacion === "segun_medida")
-    return base("REQUIERE_MEDIDA", [c], { motivo: c.condicion || "depende de la medida", pregunta: "¿Qué medida tiene la tuya?" });
+    return base("REQUIERE_MEDIDA", [c], { motivo: c.condicion || "depende de la medida", pregunta: "¿Qué medida tiene la tuya?", ...extra });
   if (c.relacion === "compatible_condicion" || c.relacion === "requiere_adaptacion")
-    return base("COMPATIBLE_CONDICIONAL", [c], { motivo: c.condicion || c.relacion.replace(/_/g, " ") });
-  return base("COMPATIBLE_CONFIRMADO", [c]);
+    return base("COMPATIBLE_CONDICIONAL", [c], { motivo: c.condicion || c.relacion.replace(/_/g, " "), ...extra });
+  return base("COMPATIBLE_CONFIRMADO", [c], { coincidencia: "exacta", ...implicita ? { marca_por: "modelo de una sola marca (aprobado)" } : {}, ...extra });
 }
 var diccionarioDe = (ix) => ix?.tenant ? ix.diccionario || [] : [];
 function huellaConocimiento(ix) {
@@ -2695,50 +3028,50 @@ var COTIZA = /\bcotiz\w*\b/;
 var DISPONE = /\b(?:tiene[sn]?|hay|disponible|queda[sn]?|manejan|venden|tendras|tendra)\b/;
 var PERSONAL = /\b(?:mi amor|mi vida|te quiero|cumpleanos|la familia|el agua|la luz se fue|el video (?:es|de)|chiste|jaja+|bendicion mama)\b/;
 function piezasNombradas(texto) {
-  const t = plano(texto);
-  return CONCEPTOS.filter((c) => c.patron.test(t)).map((c) => c.k);
+  const t2 = plano(texto);
+  return CONCEPTOS.filter((c) => c.patron.test(t2)).map((c) => c.k);
 }
 function clasificarIntencion(texto, contexto = {}) {
-  const t = plano(texto);
+  const t2 = plano(texto);
   const senales = [];
-  const piezas = piezasNombradas(t);
-  const hallados = REGLAS.filter((r) => r.re.test(t)).map((r) => r.intencion);
+  const piezas = piezasNombradas(t2);
+  const hallados = REGLAS.filter((r) => r.re.test(t2)).map((r) => r.intencion);
   let intencion = null, confianza = 0.9;
-  if (!t)
+  if (!t2)
     intencion = "otro";
   else if (hallados.length)
     intencion = hallados[0];
-  else if (GRACIAS2.test(t))
+  else if (GRACIAS2.test(t2))
     intencion = "agradecimiento";
-  else if (DESPEDIDA.test(t))
+  else if (DESPEDIDA.test(t2))
     intencion = "despedida";
-  else if (SALUDO.test(t))
+  else if (SALUDO.test(t2))
     intencion = "saludo";
   const comercial = piezas.length > 0;
   if (!intencion || ["saludo"].includes(intencion) && comercial) {
     if (piezas.length >= 2)
       intencion = "varias_piezas";
-    else if (COTIZA.test(t))
+    else if (COTIZA.test(t2))
       intencion = "solicitud_cotizacion";
-    else if (comercial && PRECIO.test(t))
+    else if (comercial && PRECIO.test(t2))
       intencion = "consulta_precio";
-    else if (comercial && DISPONE.test(t))
+    else if (comercial && DISPONE.test(t2))
       intencion = "consulta_disponibilidad";
     else if (comercial)
       intencion = "identificacion_pieza";
-    else if (COTIZA.test(t))
+    else if (COTIZA.test(t2))
       intencion = "solicitud_cotizacion";
     else if (contexto.moto && !comercial && contexto.soloMoto)
       intencion = "identificacion_moto";
-    else if (PRECIO.test(t) && contexto.hayItems) {
+    else if (PRECIO.test(t2) && contexto.hayItems) {
       intencion = "consulta_precio";
       senales.push("precio de lo ya pedido");
-    } else if (/\b(?:todo junto|el total|todo eso|de todo)\b/.test(t) && contexto.hayItems)
+    } else if (/\b(?:todo junto|el total|todo eso|de todo)\b/.test(t2) && contexto.hayItems)
       intencion = "solicitud_cotizacion";
-    else if (PERSONAL.test(t))
+    else if (PERSONAL.test(t2))
       intencion = "personal";
-    else if (PRECIO.test(t) || /\b(?:venden|vendes|comprar|repuestos?|piezas?|tienen|tiene[sn]?|hay)\b/.test(t)) {
-      intencion = PRECIO.test(t) ? "consulta_precio" : "consulta_disponibilidad";
+    else if (PRECIO.test(t2) || /\b(?:venden|vendes|comprar|repuestos?|piezas?|tienen|tiene[sn]?|hay)\b/.test(t2)) {
+      intencion = PRECIO.test(t2) ? "consulta_precio" : "consulta_disponibilidad";
       confianza = 0.6;
       senales.push("comercial sin pieza identificada");
     } else {
@@ -2751,7 +3084,7 @@ function clasificarIntencion(texto, contexto = {}) {
     secundarias.push(piezas.length >= 2 ? "varias_piezas" : "consulta_precio");
   if (comercial)
     senales.push("piezas: " + piezas.join(", "));
-  if (contexto.ultimoNuestro && /\?\s*$/.test(contexto.ultimoNuestro) && GRACIAS2.test(t))
+  if (contexto.ultimoNuestro && /\?\s*$/.test(contexto.ultimoNuestro) && GRACIAS2.test(t2))
     senales.push("responde a nuestra pregunta");
   return { intencion, confianza, secundarias: [...new Set(secundarias)], senales, politica: POLITICAS[intencion] };
 }
@@ -2763,29 +3096,29 @@ init_define_process_argv();
 init_define_process_argv();
 var PASOS = /* @__PURE__ */ new Set(["415", "420", "428", "520", "525", "530"]);
 function especificaciones(texto, { esGoma = false } = {}) {
-  const t = " " + plano(texto) + " ";
+  const t2 = " " + plano(texto) + " ";
   const e = {};
-  if (/\b(?:std|estandar|standard|standar|estandard)\b/.test(t))
+  if (/\b(?:std|estandar|standard|standar|estandard)\b/.test(t2))
     e.medida = "STD";
-  const sm = t.match(/\b0 ?(25|50|75)\b|\b(?:a|en|medida) (25|50|75)\b|\b1 0{1,2}\b(?! ?(?:cc|ah|t|mm))/);
+  const sm = t2.match(/\b0 ?(25|50|75)\b|\b(?:a|en|medida) (25|50|75)\b|\b1 0{1,2}\b(?! ?(?:cc|ah|t|mm))/);
   if (sm)
     e.medida = sm[1] || sm[2] ? "0." + (sm[1] || sm[2]) : "1.00";
-  const gm = t.match(/\b(\d{2,3}) (\d{2,3}) (\d{2})\b/) || t.match(/\b(\d) (\d{2}) (\d{2})\b/);
-  if (gm && (esGoma || /\b(?:goma|tubo|llanta|neumatico|aro)\b/.test(t)))
+  const gm = t2.match(/\b(\d{2,3}) (\d{2,3}) (\d{2})\b/) || t2.match(/\b(\d) (\d{2}) (\d{2})\b/);
+  if (gm && (esGoma || /\b(?:goma|tubo|llanta|neumatico|aro)\b/.test(t2)))
     e.goma = `${gm[1]} ${gm[2]} ${gm[3]}`;
-  const pm = t.match(/\b(415|420|428|520|525|530) ?h?\b/);
-  if (pm && PASOS.has(pm[1]) && /\b(?:cadena|kit de arrastre|kit arrastre|candado)\b/.test(t))
+  const pm = t2.match(/\b(415|420|428|520|525|530) ?h?\b/);
+  if (pm && PASOS.has(pm[1]) && /\b(?:cadena|kit de arrastre|kit arrastre|candado)\b/.test(t2))
     e.paso = pm[1];
-  const em = t.match(/\b(\d{2,3}) ?(?:l|eslabones|eslabon|links)\b/);
-  if (em && /\bcadena\b/.test(t))
+  const em = t2.match(/\b(\d{2,3}) ?(?:l|eslabones|eslabon|links)\b/);
+  if (em && /\bcadena\b/.test(t2))
     e.eslabones = em[1];
-  const pi = t.match(/\b(\d{1,2}) ?(?:pines|pin|cables|cable|patas|hoyos|terminales)\b/);
+  const pi = t2.match(/\b(\d{1,2}) ?(?:pines|pin|cables|cable|patas|hoyos|terminales)\b/);
   if (pi)
     e.pines = pi[1];
-  const ah = t.match(/\b(\d{1,2}(?: \d)?) ?ah\b/);
+  const ah = t2.match(/\b(\d{1,2}(?: \d)?) ?ah\b/);
   if (ah)
     e.amperaje = ah[1].replace(" ", ".");
-  const di = t.match(/\b(\d{2}) ?(?:t|dientes)\b/);
+  const di = t2.match(/\b(\d{2}) ?(?:t|dientes)\b/);
   if (di)
     e.dientes = di[1];
   return e;
@@ -2924,7 +3257,7 @@ var COMPLEMENTABLES = /* @__PURE__ */ new Set([
 ]);
 var NO_COMPLEMENTO = /* @__PURE__ */ new Set(["la", "el", "los", "las", "un", "una", "mi", "su", "moto", "motor", "atras", "alante", "adelante", "delante", "derecha", "izquierda", "derecho", "izquierdo", "que", "esa", "ese", "esta", "este"]);
 var MARCA_PIEZA = /(?<!moto(?: es)? )\b(?:de )?(?:la )?marca ([a-z][a-z0-9]+)\b/;
-var CORRECCION = /\b(?:mejor|entonces|no|perdon|cambia\w*|en vez|si fuera|me quedo con|dejame|dame|ok)\b/;
+var CORRECCION2 = /\b(?:mejor|entonces|no|perdon|cambia\w*|en vez|si fuera|me quedo con|dejame|dame|ok)\b/;
 var ADICION = /\b(?:tambien|agrega\w*|anade\w*|ademas|otro|otra|suma\w*|ponme|ponle)\b/;
 var HEADER = /\b(?:la )?parte de (atras|alante|adelante|delante)\b/g;
 var esFemenino = (k) => FEMENINO.has(k);
@@ -2933,11 +3266,11 @@ function concordar(adj, k) {
     return adj;
   return adj.replace(/o$/, "a");
 }
-function apariciones(t) {
+function apariciones(t2) {
   const hits = [];
   for (const c of CONCEPTOS) {
     const re = new RegExp(c.patron.source, "g");
-    for (const m2 of t.matchAll(re))
+    for (const m2 of t2.matchAll(re))
       hits.push({ k: c.k, ini: m2.index, fin: m2.index + m2[0].length, txt: m2[0] });
   }
   hits.sort((a, b) => a.ini - b.ini || b.fin - b.ini - (a.fin - a.ini));
@@ -2954,11 +3287,11 @@ function apariciones(t) {
   return out.sort((a, b) => a.ini - b.ini);
 }
 function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ new Set() } = {}) {
-  const t = " " + simple(textoNormalizado).replace(/[,.;:]+/g, " , ").replace(/[^a-z0-9, ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+  const t2 = " " + simple(textoNormalizado).replace(/[,.;:]+/g, " , ").replace(/[^a-z0-9, ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
   const operaciones = [];
   const traza = [];
-  const hits = apariciones(t);
-  const headers = [...t.matchAll(HEADER)].map((m2) => ({
+  const hits = apariciones(t2);
+  const headers = [...t2.matchAll(HEADER)].map((m2) => ({
     ini: m2.index,
     fin: m2.index + m2[0].length,
     pos: /atras/.test(m2[1]) ? "trasero" : "delantero"
@@ -2967,14 +3300,14 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
   const quitados = /* @__PURE__ */ new Set();
   const opDe = /* @__PURE__ */ new Map();
   const marcarQuitado = (h) => {
-    const lado = (t.slice(h.fin, h.fin + 14).match(/^ (derech|izquierd)[oa]\b/) || [])[1];
+    const lado = (t2.slice(h.fin, h.fin + 14).match(/^ (derech|izquierd)[oa]\b/) || [])[1];
     const op = { tipo: "quitar", k: h.k, ...lado ? { lado: lado + "o" } : {} };
     operaciones.push(op);
     quitados.add(h);
     opDe.set(h, op);
   };
-  const inicioSin = t.match(/^ (?:(?:y|ok|pero|mejor|entonces|dale) (?:, )?)*sin (?:el|la|los|las) /);
-  for (const m2 of [...t.matchAll(quitar), ...inicioSin ? [Object.assign([inicioSin[0]], { index: 0 })] : []]) {
+  const inicioSin = t2.match(/^ (?:(?:y|ok|pero|mejor|entonces|dale) (?:, )?)*sin (?:el|la|los|las) /);
+  for (const m2 of [...t2.matchAll(quitar), ...inicioSin ? [Object.assign([inicioSin[0]], { index: 0 })] : []]) {
     const desde = m2.index + m2[0].length;
     const h = hits.find((x) => x.ini >= desde - 1 && x.ini <= desde + 1);
     if (h) {
@@ -2982,15 +3315,15 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
         marcarQuitado(h);
       continue;
     }
-    const sig = hits.find((x) => x.ini > desde && /^(?:[a-z]+ )(?:de|del|de la|de los|de las) $/.test(t.slice(desde, x.ini)));
+    const sig = hits.find((x) => x.ini > desde && /^(?:[a-z]+ )(?:de|del|de la|de los|de las) $/.test(t2.slice(desde, x.ini)));
     if (sig) {
       quitados.add(sig);
-      traza.push({ paso: "quitar_no_reconocido", de: t.slice(desde, sig.fin).trim() });
+      traza.push({ paso: "quitar_no_reconocido", de: t2.slice(desde, sig.fin).trim() });
     }
   }
-  const soloM = t.match(/\b(?:dejame|deja|ponme|quiero|dame)?\s*(?:solo|solamente|nada mas)\s+(?:(?:el|la|los|las)\s+)?/);
+  const soloM = t2.match(/\b(?:dejame|deja|ponme|quiero|dame)?\s*(?:solo|solamente|nada mas)\s+(?:(?:el|la|los|las)\s+)?/);
   if (soloM) {
-    const resto = t.slice(soloM.index + soloM[0].length);
+    const resto = t2.slice(soloM.index + soloM[0].length);
     if (/^(?:las|los)? ?otr[ao]s/.test(resto))
       operaciones.push({ tipo: "conservar_otros" });
     else if (/^(?:la |el )?derech/.test(resto))
@@ -3003,19 +3336,21 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
         operaciones.push({ tipo: "solo", ks });
     }
   }
-  if (/\b(?:la|el) (?:derecha|derecho) (?:solamente|solo|nada mas)\b/.test(t))
+  if (/\b(?:la|el) (?:derecha|derecho) (?:solamente|solo|nada mas)\b/.test(t2))
     operaciones.push({ tipo: "solo_lado", lado: "derecho" });
-  if (/\b(?:la|el) (?:izquierda|izquierdo) (?:solamente|solo|nada mas)\b/.test(t))
+  if (/\b(?:la|el) (?:izquierda|izquierdo) (?:solamente|solo|nada mas)\b/.test(t2))
     operaciones.push({ tipo: "solo_lado", lado: "izquierdo" });
-  if (/\b(?:precio de todo|todo junto|el total|cuanto (?:es|seria|sale|saldria|me sale|hace|hacen|me hace|da|suma) todo|cuanto (?:es|seria) (?:el|en) total|en total|de todo eso|todo eso)\b/.test(t))
+  if (/\b(?:precio de todo|todo junto|el total|cuanto (?:es|seria|sale|saldria|me sale|hace|hacen|me hace|da|suma) todo|cuanto (?:es|seria) (?:el|en) total|en total|de todo eso|todo eso)\b/.test(t2))
     operaciones.push({ tipo: "total" });
-  if (/\btodo el juego\b|\bel juego completo\b/.test(t))
+  if (/\btodo el juego\b|\bel juego completo\b/.test(t2))
     operaciones.push({ tipo: "juego" });
-  else if (!hits.length && /\bcomplet[oa]s?\b/.test(t) && !/\bno (?:el|la|lo)? ?complet/.test(t))
-    operaciones.push({ tipo: "variante", completo: true });
-  else if (!hits.length && /\b(?:solo|solamente|nada mas)\b/.test(t))
+  else if (!hits.length && /\bcomplet[oa]s?\b/.test(t2) && polaridad(t2, "completo").pol === "niega")
     operaciones.push({ tipo: "variante", completo: false });
-  const colorSuelto = t.match(/\b(?:la|lo|los|las) quiero (?:en )?(\w+)\b|\b(?:que sea|mejor) (?:en )?(\w+)\b/);
+  else if (!hits.length && /\bcomplet[oa]s?\b/.test(t2) && !/\bno (?:el|la|lo)? ?complet/.test(t2))
+    operaciones.push({ tipo: "variante", completo: true });
+  else if (!hits.length && /\b(?:solo|solamente|nada mas)\b/.test(t2))
+    operaciones.push({ tipo: "variante", completo: false });
+  const colorSuelto = t2.match(/\b(?:la|lo|los|las) quiero (?:en )?(\w+)\b|\b(?:que sea|mejor) (?:en )?(\w+)\b/);
   if (colorSuelto && !hits.length) {
     const w = colorSuelto[1] || colorSuelto[2];
     const col = COLORES.find(([, re]) => re.test(" " + w + " "));
@@ -3034,7 +3369,7 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
       quitado = h;
       continue;
     }
-    const hueco = t.slice(finAnterior, h.ini).trim();
+    const hueco = t2.slice(finAnterior, h.ini).trim();
     if (quitado && opDe.has(quitado)) {
       if (/^(?:de|del|de la|de los|de las|para el|para la)$/.test(hueco) || hueco === "" && ADJETIVALES.has(h.k)) {
         const op = opDe.get(quitado);
@@ -3050,7 +3385,7 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
       }
     }
     quitado = null;
-    if (/^(?:cables?|pines?)$/.test(h.txt) && (ultimo && /^(?:de |con |)\d{1,2}$/.test(hueco) || /\b(?:de|con) \d{1,2}\s*$/.test(t.slice(Math.max(0, h.ini - 10), h.ini)))) {
+    if (/^(?:cables?|pines?)$/.test(h.txt) && (ultimo && /^(?:de |con |)\d{1,2}$/.test(hueco) || /\b(?:de|con) \d{1,2}\s*$/.test(t2.slice(Math.max(0, h.ini - 10), h.ini)))) {
       traza.push({ paso: "especificacion_no_pieza", pieza: ultimo?.k || null, de: hueco + " " + h.txt });
       finAnterior = h.fin;
       continue;
@@ -3077,7 +3412,7 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
       continue;
     }
     ultimoFueComplemento = false;
-    const antes = t.slice(Math.max(finAnterior, h.ini - 24), h.ini);
+    const antes = t2.slice(Math.max(finAnterior, h.ini - 24), h.ini);
     const cant = antes.match(/(?:^|\s)(?:(los|las|ambos|ambas|un|una|el|la)\s+)?(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|par de|ambos|ambas)\s*(?:de\s+)?$/);
     let cantidad = 1, par = false, pares = 0, juego = false;
     const mp = antes.match(/(?:^|\s)(\d+|un|uno|dos|tres|cuatro)?\s*pares? de\s*$/);
@@ -3089,6 +3424,9 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
       cantidad = mj[1] ? /^\d+$/.test(mj[1]) ? Number(mj[1]) : NUMEROS[mj[1]] || 1 : 1;
       pares = cantidad;
     }
+    const cantCal = !cant && !mp && !mj ? antes.match(/(?:^|\s)(\d+|dos|tres|cuatro|cinco|seis)\s+[a-z]{3,}s\s+(?:de|del)\s*$/) : null;
+    if (cantCal)
+      cantidad = /^\d+$/.test(cantCal[1]) ? Number(cantCal[1]) : NUMEROS[cantCal[1]] || 1;
     if (cant && !mp && !mj) {
       const w = cant[2].replace(/ de$/, "");
       if (["ambos", "ambas", "par"].includes(w))
@@ -3134,35 +3472,47 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
     const sig = items[i + 1];
-    let finSeg = sig ? sig.ini : t.length;
+    let finSeg = sig ? sig.ini : t2.length;
     if (sig) {
-      const prev = t.slice(it.fin, sig.ini);
+      const prev = t2.slice(it.fin, sig.ini);
       const corte = prev.search(/(?:\s(?:los|las|ambos|ambas|un|una|el|la|y)\s+)?(?:\s(?:\d+|dos|tres|cuatro|par de|ambos|ambas))?\s*(?:de\s+)?$/);
       if (corte >= 0)
         finSeg = it.fin + corte;
     }
-    let seg = t.slice(it.fin, finSeg);
+    let seg = t2.slice(it.fin, finSeg);
     let enHeader = null;
     for (const hd of headers) {
       if (hd.ini >= it.fin && hd.fin <= finSeg)
-        seg = seg.replace(t.slice(hd.ini, hd.fin), " ");
+        seg = seg.replace(t2.slice(hd.ini, hd.fin), " ");
       if (hd.fin <= it.ini)
         enHeader = hd;
     }
     const s = " " + it.texto + " " + seg + " ";
-    it.frase = (t.slice(Math.max(finSegAnterior(i), it.ini - 30), it.ini) + " " + it.texto + " " + seg).replace(/\s+/g, " ").trim().slice(0, 120);
+    it.frase = (t2.slice(Math.max(finSegAnterior(i), it.ini - 30), it.ini) + " " + it.texto + " " + seg).replace(/\s+/g, " ").trim().slice(0, 120);
     const c = conceptoPorClave(it.k);
-    if (POS_DEL.test(s))
+    const dosPos = POS_DEL.test(s) && POS_TRA.test(s), dosLados = LADO_D.test(s) && LADO_I.test(s);
+    const afirmado2 = (a, b) => {
+      const pa = polaridad(s, a).pol, pb = polaridad(s, b).pol;
+      return pa === "afirma" && pb !== "afirma" ? a : pb === "afirma" && pa !== "afirma" ? b : null;
+    };
+    const posAf = dosPos ? afirmado2("delantero", "trasero") : null, ladoAf = dosLados ? afirmado2("derecho", "izquierdo") : null;
+    if (posAf) {
+      it.posicion = posAf;
+      traza.push({ paso: "posicion_corregida", pieza: it.k, posicion: posAf });
+    } else if (POS_DEL.test(s) && polaridad(s, "delantero").pol !== "niega")
       it.posicion = "delantero";
-    else if (POS_TRA.test(s))
+    else if (POS_TRA.test(s) && polaridad(s, "trasero").pol !== "niega")
       it.posicion = "trasero";
     else if (enHeader && c.posicion) {
       it.posicion = enHeader.pos;
       traza.push({ paso: "posicion_por_seccion", pieza: it.k, posicion: enHeader.pos });
     }
-    if (LADO_D.test(s))
+    if (ladoAf) {
+      it.lado = ladoAf;
+      traza.push({ paso: "lado_corregido", pieza: it.k, lado: ladoAf });
+    } else if (LADO_D.test(s) && polaridad(s, "derecho").pol !== "niega")
       it.lado = "derecho";
-    else if (LADO_I.test(s))
+    else if (LADO_I.test(s) && polaridad(s, "izquierdo").pol !== "niega")
       it.lado = "izquierdo";
     const col = COLORES.find(([, re]) => re.test(s));
     if (col)
@@ -3178,9 +3528,14 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
       it.original = true;
     if (/\b(?:altern[oa]s?|alternativ[oa]s?|generic[oa]s?)\b/.test(s))
       it.alterno = true;
-    if (/\bcomplet[oa]s?\b/.test(s))
+    if (/\bcomplet[oa]s?\b/.test(s) && polaridad(s, "completo").pol === "niega") {
+      it.solo_pieza = true;
+      traza.push({ paso: "completo_negado", pieza: it.k });
+    } else if (/\bcomplet[oa]s?\b/.test(s))
       it.completo = true;
-    else if (/\b(?:solo|solamente|nada mas)\b/.test(t.slice(Math.max(finSegAnterior(i), it.ini - 25), it.ini)))
+    else if (/\b(?:solo|solamente|nada mas)\b/.test(t2.slice(Math.max(finSegAnterior(i), it.ini - 25), it.ini)))
+      it.solo_pieza = true;
+    else if (/\b(?:solo|solamente|nada mas) (?:el |la )?(?:centro|pieza sola)\b/.test(seg))
       it.solo_pieza = true;
     const mm = s.match(MARCA_PIEZA);
     if (mm)
@@ -3192,7 +3547,7 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
   for (const it of items) {
     if (it.complemento || !COMPLEMENTABLES.has(it.k) || !conceptoPorClave(it.k).generico)
       continue;
-    const m2 = t.slice(it.fin).match(/^ (?:de|del|de la|de los|pa|para) ([a-z0-9]+)/);
+    const m2 = t2.slice(it.fin).match(/^ (?:de|del|de la|de los|pa|para) ([a-z0-9]+)/);
     const w = m2?.[1];
     const esColor = w && COLORES.some(([, re]) => re.test(" " + w + " "));
     if (w && w.length >= 3 && !NO_COMPLEMENTO.has(w) && !palabrasMoto.has(w) && !esColor && !/^\d+$/.test(w)) {
@@ -3201,40 +3556,40 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
       traza.push({ paso: "complemento_palabra", pieza: it.k, de: w });
     }
   }
-  const senal = /\b(?:tiene|tienen|tienes|hay|precio|cuanto|necesito|busco|quiero|cotiz\w*|venden|vende|manda|dame|consigue|agrega\w*|tambien|y el|y la)\b/.test(t) || items.some((x) => !DEBILES.has(x.k));
+  const senal = /\b(?:tiene|tienen|tienes|hay|precio|cuanto|necesito|busco|quiero|cotiz\w*|venden|vende|manda|dame|consigue|agrega\w*|tambien|y el|y la)\b/.test(t2) || items.some((x) => !DEBILES.has(x.k));
   for (let i = items.length - 1; i >= 0; i--)
     if (DEBILES.has(items[i].k) && !senal) {
       traza.push({ paso: "palabra_comun_ignorada", de: items[i].texto });
       items.splice(i, 1);
     }
   if (!items.length && !operaciones.some((o) => o.tipo === "quitar")) {
-    const ajuste = { tipo: "ajustar", texto: t.trim(), color: null, posicion: null, lado: null, original: false, alterno: false, marca_pieza: null };
-    const col = COLORES.find(([, re]) => re.test(t));
+    const ajuste = { tipo: "ajustar", texto: t2.trim(), color: null, posicion: null, lado: null, original: false, alterno: false, marca_pieza: null };
+    const col = COLORES.find(([, re]) => re.test(t2));
     if (col)
       ajuste.color = col[0];
-    if (POS_DEL.test(t))
+    if (POS_DEL.test(t2))
       ajuste.posicion = "delantero";
-    else if (POS_TRA.test(t))
+    else if (POS_TRA.test(t2))
       ajuste.posicion = "trasero";
-    if (LADO_D.test(t))
+    if (LADO_D.test(t2))
       ajuste.lado = "derecho";
-    else if (LADO_I.test(t))
+    else if (LADO_I.test(t2))
       ajuste.lado = "izquierdo";
-    if (/\b(?:original|de fabrica|genuin[oa])\b/.test(t))
+    if (/\b(?:original|de fabrica|genuin[oa])\b/.test(t2))
       ajuste.original = true;
-    if (/\b(?:altern[oa]s?|alternativ[oa]s?|generic[oa]s?)\b/.test(t))
+    if (/\b(?:altern[oa]s?|alternativ[oa]s?|generic[oa]s?)\b/.test(t2))
       ajuste.alterno = true;
-    const mm = t.match(MARCA_PIEZA);
+    const mm = t2.match(MARCA_PIEZA);
     if (mm)
       ajuste.marca_pieza = mm[1];
-    ajuste.correccion = CORRECCION.test(t);
-    ajuste.nuevo = !ajuste.correccion && !!(ajuste.posicion || ajuste.lado) && /^\s*y\b/.test(t);
+    ajuste.correccion = CORRECCION2.test(t2);
+    ajuste.nuevo = !ajuste.correccion && !!(ajuste.posicion || ajuste.lado) && /^\s*y\b/.test(t2);
     if (operaciones.some((o) => o.tipo === "color"))
       ajuste.color = null;
-    const fuerte = ajuste.color || ajuste.posicion || ajuste.lado || ajuste.original || ajuste.alterno || ajuste.marca_pieza || Object.keys(especificaciones(" pieza " + t)).length || /\b\d{3}\b/.test(t) || /\b(?:el|la|los|las) de \w+|\bme quedo con\b/.test(t);
+    const fuerte = ajuste.color || ajuste.posicion || ajuste.lado || ajuste.original || ajuste.alterno || ajuste.marca_pieza || Object.keys(especificaciones(" pieza " + t2)).length || /\b\d{3}\b/.test(t2) || /\b(?:el|la|los|las) de \w+|\bme quedo con\b/.test(t2);
     if (fuerte) {
       operaciones.push(ajuste);
-      traza.push({ paso: "ajuste_de_lo_anterior", de: t.trim() });
+      traza.push({ paso: "ajuste_de_lo_anterior", de: t2.trim() });
     }
   }
   const finales = [];
@@ -3262,7 +3617,7 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
     items: finales.map((it) => ({ ...it, nombre: it.vago ? `Piezas del ${conceptoPorClave(it.k).nombre}` : nombreItem(it), ambiguo: conceptoPorClave(it.k).ambiguo || null })),
     operaciones,
     traza,
-    adicion: ADICION.test(t)
+    adicion: ADICION.test(t2)
   };
 }
 function nombreItem(it) {
@@ -3378,8 +3733,39 @@ var vigente = (resultado2, ahora) => Number.isFinite(resultado2?.consultado_en) 
 function aplicarTurno(anterior, analisis, ahora) {
   const e = structuredClone(anterior || estadoInicial());
   const cambios = [];
+  if (e.moto?.marca && (analisis.negadas || []).includes(plano(e.moto.marca).replace(/ /g, ""))) {
+    cambios.push({ tipo: "marca_negada", de: e.moto.marca });
+    const previoId = e.moto.id;
+    e.moto = { ...e.moto, marca: null };
+    e.moto.id = motoId(e.moto);
+    e.moto.texto = nombreMoto(null, e.moto.modelo, e.moto.cc && !String(e.moto.modelo || "").includes(e.moto.cc) ? e.moto.cc : null);
+    for (const it of e.items)
+      if (it.moto_id === previoId && it.estado !== "eliminado") {
+        it.moto_id = e.moto.id;
+        it.moto_texto = e.moto.texto;
+        it.resultado = null;
+      }
+  }
+  if (analisis.correccion && analisis.moto?.estado === "solo_marca" && analisis.moto.marca && e.moto && e.moto.estado !== "solo_marca") {
+    const previoId = e.moto.id;
+    cambios.push({ tipo: "correccion_marca", de: e.moto.marca || null, a: analisis.moto.marca });
+    e.moto = { ...e.moto, marca: analisis.moto.marca };
+    e.moto.id = motoId(e.moto);
+    e.moto.texto = nombreMoto(e.moto.marca, e.moto.modelo, e.moto.cc && !String(e.moto.modelo || "").includes(e.moto.cc) ? e.moto.cc : null);
+    for (const it of e.items)
+      if (it.moto_id === previoId && it.estado !== "eliminado") {
+        it.moto_id = e.moto.id;
+        it.moto_texto = e.moto.texto;
+        it.resultado = null;
+      }
+  }
+  if ((analisis.negadas || []).length || analisis.correccion) {
+    for (const it of e.items)
+      if (it.estado !== "eliminado")
+        it.resultado = null;
+  }
   if (analisis.moto && analisis.moto.estado !== "solo_marca" && !(analisis.moto.estado === "no_registrada" && e.moto?.modelo)) {
-    if (e.moto && e.moto.estado === "por_confirmar" && esOtraMoto(analisis.moto, e.moto)) {
+    if (e.moto && (e.moto.estado === "por_confirmar" || analisis.correccion) && esOtraMoto(analisis.moto, e.moto)) {
       const previoId = e.moto.id;
       cambios.push({ tipo: "correccion_moto", de: e.moto.duda?.dijo || e.moto.texto, a: analisis.moto.texto });
       e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
@@ -3574,16 +3960,16 @@ function aplicarTurno(anterior, analisis, ahora) {
 }
 function aplicarMensajeHumano(anterior, texto, ahora) {
   const e = structuredClone(anterior || estadoInicial());
-  const t = String(texto || "");
-  e.ultima_humana = { en: ahora, texto: t.slice(0, 200) };
-  const m2 = t.match(/(?:^|\s)(?:si|sí|en|a|sale a|esta en|está en|vale|cuesta|rd\$?)\s*\$?\s*(\d{1,3}(?:,\d{3})+|\d{2,6})(?:\.\d{2})?\b/i);
+  const t2 = String(texto || "");
+  e.ultima_humana = { en: ahora, texto: t2.slice(0, 200) };
+  const m2 = t2.match(/(?:^|\s)(?:si|sí|en|a|sale a|esta en|está en|vale|cuesta|rd\$?)\s*\$?\s*(\d{1,3}(?:,\d{3})+|\d{2,6})(?:\.\d{2})?\b/i);
   if (m2) {
     const ultimo = e.items.filter((x) => x.estado !== "eliminado").at(-1);
     e.precios_informados.push({ monto: Number(m2[1].replace(/,/g, "")), pieza: ultimo?.id || null, por: "persona", en: ahora });
   }
-  if (/\b(?:(?:te|se) (?:lo|la|los|las) (?:puedo|podemos|voy a) dejar|te (?:lo|la|los|las) dejo en|te (?:lo|la|los|las) (?:consigo|traigo|tengo|busco|pido|separo|guardo)|d[eé]jame (?:chequear|ver|confirmar)|te aviso|ma[ñn]ana te (?:lo|la)|lo (?:he|hemos) pedido|ya (?:lo|la) ped[ií])\b/i.test(t)) {
+  if (/\b(?:(?:te|se) (?:lo|la|los|las) (?:puedo|podemos|voy a) dejar|te (?:lo|la|los|las) dejo en|te (?:lo|la|los|las) (?:consigo|traigo|tengo|busco|pido|separo|guardo)|d[eé]jame (?:chequear|ver|confirmar)|te aviso|ma[ñn]ana te (?:lo|la)|lo (?:he|hemos) pedido|ya (?:lo|la) ped[ií])\b/i.test(t2)) {
     const ultimo = e.items.filter((x) => x.estado !== "eliminado").at(-1);
-    e.compromisos.push({ texto: t.slice(0, 160), pieza: ultimo?.id || null, en: ahora, por: "persona" });
+    e.compromisos.push({ texto: t2.slice(0, 160), pieza: ultimo?.id || null, en: ahora, por: "persona" });
   }
   e.actualizado = ahora;
   return e;
@@ -3691,11 +4077,11 @@ function evaluarCandidato(item, fila, moto, { nivel } = {}) {
       else
         motivos.push(`es otra pieza (${dc.k.replace("_", " ")})`);
     } else if (!dc.k) {
-      const t = [...c.buscar, ...c.nucleo].map((w) => plano(w)).filter(Boolean);
+      const t2 = [...c.buscar, ...c.nucleo].map((w) => plano(w)).filter(Boolean);
       const primeras = " " + plano(fila.descripcion).split(" ").slice(0, 2).join(" ") + " ";
       if (PIEZAS_MENORES.has(singular(dc.cabeza || "")))
         motivos.push(`es ${dc.cabeza} de la pieza, no la pieza`);
-      else if (!t.some((w) => primeras.includes(" " + w)))
+      else if (!t2.some((w) => primeras.includes(" " + w)))
         motivos.push(`parece otra pieza (${dc.cabeza || "sin nombre"})`);
       else
         dudas.push("nombre poco común: confirmar que es la pieza");
@@ -3705,7 +4091,7 @@ function evaluarCandidato(item, fila, moto, { nivel } = {}) {
   }
   if (item.complemento) {
     const ws = plano(item.complemento).split(" ").filter((w) => w.length > 2 && !["del", "los", "las", "para"].includes(w)).map(singular);
-    if (ws.length && !ws.every((w) => desc.includes(w)))
+    if (ws.length && !ws.every((w) => desc.includes(w) || (EQUIVALENTES_BUSQUEDA[w] || []).some((y) => desc.includes(y))))
       motivos.push(`es para otra parte (no dice ${item.complemento})`);
   }
   if (item.posicion) {
@@ -3830,15 +4216,16 @@ function clasificarResultado(item, elegida, opciones, extra = {}) {
     return "pendiente_variante";
   return "disponible";
 }
+var EQUIVALENTES_BUSQUEDA = { cloche: ["clutch"], clutch: ["cloche"], embrague: ["clutch", "cloche"], guardafango: ["guardalodo"], manubrio: ["timon"], escape: ["mofle"] };
 async function buscarItem(item, ctx) {
   const c = conceptoPorClave(item.k);
   const moto = ctx.moto;
   const niveles = [];
-  const K2 = ctx.conocimiento ? conocimientoParaItem(ctx.conocimiento, item, moto) : null;
+  const K3 = ctx.conocimiento ? conocimientoParaItem(ctx.conocimiento, item, moto) : null;
   const usadosCompat = /* @__PURE__ */ new Map();
   const fraseItem = " " + plano(item.frase || "") + " ";
   const calificados = c?.familia ? [.../* @__PURE__ */ new Set([...c.nucleo || [], ...c.buscar])].filter((b) => b.includes(" ") && fraseItem.includes(" " + b.split(" ")[0] + " ")) : [];
-  const exigir = [.../* @__PURE__ */ new Set([...K2?.exigir || [], ...calificados.map((b) => b.split(" ")[0])])];
+  const exigir = [.../* @__PURE__ */ new Set([...K3?.exigir || [], ...calificados.map((b) => b.split(" ")[0])])];
   if (item.ambiguo_cantidad)
     return { estado: "requiere_aclaracion", resultado: null, opciones: [], descartados: [], niveles: [{ nivel: 9, conclusion: "cantidad por lado ambigua: se pregunta cuántos de cada lado" }], consultas: 0 };
   if (item.aclarar_termino)
@@ -3901,7 +4288,7 @@ async function buscarItem(item, ctx) {
       let ev2 = vistos.get(f.id || f.codigo);
       if (!ev2) {
         const r = evaluarCandidato(item, f, moto, { nivel });
-        const kc = evaluarCompat(ctx.conocimiento, f, moto, item);
+        const kc = evaluarCompat(ctx.conocimiento, f, moto, item, ctx.dichos || []);
         if (kc) {
           for (const x of kc.ids)
             usadosCompat.set(x.id, { id: x.id, version: x.version, tipo: "compatibilidad", relacion: kc.relacion, estado: kc.estado });
@@ -3910,7 +4297,12 @@ async function buscarItem(item, ctx) {
             r.motivos.push("no es compatible (conocimiento aprobado)");
           } else if (kc.estado === "COMPATIBLE_CONFIRMADO")
             r.compat = "verificada";
-          else if (kc.estado === "FUERA_DE_RANGO" || kc.estado === "CONFLICTO") {
+          else if (kc.estado === "SIN_EVIDENCIA") {
+            if (kc.excluida) {
+              r.compat = "no_verificada";
+              r.dudas.push("no confirmada: " + kc.motivo);
+            }
+          } else if (kc.estado === "FUERA_DE_RANGO" || kc.estado === "CONFLICTO") {
             r.compat = "no_verificada";
             r.dudas.push((kc.estado === "CONFLICTO" ? "revisión: " : "no confirmada: ") + kc.motivo);
           } else if (kc.estado === "REQUIERE_ANIO") {
@@ -3963,14 +4355,14 @@ async function buscarItem(item, ctx) {
     sumar(exactos);
   }
   const soloCodigo = item.k === "codigo";
-  for (const codigo of K2?.codigos || []) {
+  for (const codigo of K3?.codigos || []) {
     const evs = await consultar("C1", { termino: codigo, marca: null, modelo: null });
     sumar((evs || []).filter((e) => plano(e.fila.codigo) === plano(codigo)));
   }
-  for (const term of K2?.buscar || [])
+  for (const term of K3?.buscar || [])
     sumar(await consultar("C", { termino: term, marca: marcaMoto, modelo }));
   for (const term of calificados)
-    if (!(K2?.buscar || []).includes(term))
+    if (!(K3?.buscar || []).includes(term))
       sumar(await consultar(3, { termino: term, marca: null, modelo }));
   if (!soloCodigo && !hayConStock() && (modelo || marcaMoto))
     sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
@@ -3984,6 +4376,15 @@ async function buscarItem(item, ctx) {
     if (hayConStock() && !c.familia)
       break;
     sumar(await consultar(3, { termino: [alt, ...item.terminos_extra || []].join(" "), marca: null, modelo }));
+  }
+  for (const x of soloCodigo ? [] : item.terminos_extra || []) {
+    for (const y of EQUIVALENTES_BUSQUEDA[plano(x)] || []) {
+      for (const nombre of c.buscar.slice(0, 2)) {
+        if (hayConStock())
+          break;
+        sumar(await consultar("3e", { termino: [nombre, ...(item.terminos_extra || []).map((t2) => t2 === x ? y : t2)].join(" "), marca: null, modelo }));
+      }
+    }
   }
   const raiz = c.buscar[0].length >= 7 ? c.buscar[0].slice(0, -2) : null;
   if (!soloCodigo && !hayConStock() && raiz)
@@ -4008,9 +4409,9 @@ async function buscarItem(item, ctx) {
     preferir((a) => a.original, "no es original");
   if (item.alterno)
     preferir((a) => a.alterno, "no es alterno");
-  const pideCompleto = !!item.completo || /\bcomplet[oa]s?\b/.test(plano([item.texto, item.complemento, ...item.terminos_extra || []].join(" ")));
+  const pideCompleto = !item.solo_pieza && (!!item.completo || /\bcomplet[oa]s?\b/.test(plano([item.texto, item.complemento, ...item.terminos_extra || []].join(" "))));
   let dosVariantes = false;
-  if (c.familia || K2?.preguntarVariante) {
+  if (c.familia || K3?.preguntarVariante) {
     const conEx = aceptados.filter((a) => numero(a.fila.existencia) > 0 && a.compat !== "no_verificada");
     if (conEx.some(esCompleto) && conEx.some((a) => !esCompleto(a))) {
       if (pideCompleto)
@@ -4020,6 +4421,42 @@ async function buscarItem(item, ctx) {
       else
         dosVariantes = true;
     }
+  }
+  let avisoDisp = null;
+  if (c.familia || K3?.preguntarVariante) {
+    const comp = aceptados.filter((a) => a.compat !== "no_verificada");
+    const solos = comp.filter((a) => !esCompleto(a)), completos = comp.filter(esCompleto);
+    const hay = (l) => l.some((a) => numero(a.fila.existencia) > 0);
+    const corta = (a) => String(a.fila.descripcion || "").replace(/\s+/g, " ").trim();
+    if (solos.length && completos.length) {
+      if (!hay(solos) && hay(completos) && !pideCompleto)
+        avisoDisp = {
+          agotada: "pieza_sola",
+          codigo: solos[0].fila.codigo,
+          descripcion: corta(solos[0]),
+          alternativa: "conjunto_completo",
+          texto: `la pieza sola (${corta(solos[0])}) aparece agotada; hay el conjunto completo: confirmar si es el que busca`
+        };
+      else if (hay(solos) && !hay(completos) && pideCompleto)
+        avisoDisp = {
+          agotada: "conjunto_completo",
+          codigo: completos[0].fila.codigo,
+          descripcion: corta(completos[0]),
+          alternativa: "pieza_sola",
+          texto: `el conjunto completo (${corta(completos[0])}) aparece agotado; hay la pieza sola: confirmar si le sirve`
+        };
+      else if (!hay(solos) && !hay(completos))
+        avisoDisp = { agotada: "ambas", codigos: [solos[0].fila.codigo, completos[0].fila.codigo], texto: "la pieza sola y el conjunto completo aparecen agotados" };
+    }
+    const solaNoConfirmada = aceptados.find((a) => !esCompleto(a) && a.compat === "no_verificada");
+    if (!avisoDisp && item.solo_pieza && !solos.length && solaNoConfirmada && hay(completos))
+      avisoDisp = {
+        agotada: "pieza_sola_no_confirmada",
+        codigo: solaNoConfirmada.fila.codigo,
+        descripcion: corta(solaNoConfirmada),
+        alternativa: "conjunto_completo",
+        texto: `la pieza sola (${corta(solaNoConfirmada)}) no está confirmada para su moto; hay el conjunto completo: confirmar si le sirve`
+      };
   }
   const compatibles = aceptados.filter((a) => a.compat !== "no_verificada");
   const conStock = compatibles.filter((a) => numero(a.fila.existencia) > 0);
@@ -4079,6 +4516,10 @@ async function buscarItem(item, ctx) {
   }
   if (elegida && !(numero(elegida.fila.existencia) > 0))
     niveles.push({ nivel: 7, conclusion: "registrado sin existencia", codigo: elegida.fila.codigo });
+  if (avisoDisp && elegida && numero(elegida.fila.existencia) > 0 && avisoDisp.agotada !== "ambas" && !elegida.dudas.includes(avisoDisp.texto))
+    elegida.dudas = [...elegida.dudas, avisoDisp.texto];
+  if (avisoDisp)
+    niveles.push({ nivel: 7, conclusion: "variante agotada: " + avisoDisp.texto });
   if (!ctx.presentacionesDetalle)
     ctx.presentacionesDetalle = /* @__PURE__ */ new Map();
   if (ctx.fuente.presentaciones) {
@@ -4111,6 +4552,7 @@ async function buscarItem(item, ctx) {
       equivalente_de: elegida.equivalente_de || null,
       compat_conocimiento: elegida.compat_conocimiento || null,
       pregunta_compat: elegida.pregunta_compat || null,
+      aviso_disponibilidad: avisoDisp,
       consultado_en: ctx.ahora,
       fuente: ctx.fuente.nombre,
       empresa: ctx.empresa || null
@@ -4127,12 +4569,16 @@ async function buscarItem(item, ctx) {
     }
   } else if (resultado2 && resultado2.existencia <= 0)
     niveles.push({ nivel: 8, omitido: "sin datos autorizados de suplidores" });
-  const estado = clasificarResultado(
+  let estado = clasificarResultado(
     item,
     resultado2 && { ...resultado2, existencia: resultado2.existencia, dudas: resultado2.dudas, compat: resultado2.compat },
     opciones.map((o) => o.fila),
     { ambiguo: !!item.ambiguo && !resultado2 }
   );
+  if (resultado2 && resultado2.compat === "condicional" && resultado2.pregunta_compat && ["disponible", "pendiente_variante", "existencia_insuficiente"].includes(estado)) {
+    estado = "requiere_aclaracion";
+    niveles.push({ nivel: 9, conclusion: "compatibilidad condicionada: se pregunta " + (resultado2.compat_conocimiento || "").toLowerCase() });
+  }
   if (["no_encontrado", "requiere_aclaracion", "requiere_revision"].includes(estado))
     niveles.push({ nivel: 9, conclusion: estado === "no_encontrado" ? "no encontrado: se pide aclaración o persona" : "aclaración específica" });
   return {
@@ -4153,7 +4599,7 @@ async function buscarItem(item, ctx) {
     descartados: descartados.slice(0, 12),
     niveles,
     consultas: usadas,
-    conocimiento: [...K2?.usados || [], ...usadosCompat.values()]
+    conocimiento: [...K3?.usados || [], ...usadosCompat.values()]
   };
 }
 async function buscarVarios(items, ctx) {
@@ -4234,6 +4680,8 @@ function armarCotizacion(items, busquedas, { empresa, ahora } = {}) {
       equivalente_de: r?.equivalente_de || null,
       // 3.1.1: solo con conocimiento aprobado que condiciona la compatibilidad (año, versión…): qué hay que preguntar.
       ...r?.compat_conocimiento ? { compat_conocimiento: r.compat_conocimiento, pregunta_compat: r.pregunta_compat || null } : {},
+      // 3.1.2: variante agotada en una familia (pieza sola / conjunto completo): se dice expresamente.
+      ...r?.aviso_disponibilidad ? { aviso_disponibilidad: r.aviso_disponibilidad } : {},
       evidencia: r ? {
         empresa: r.empresa || empresa || null,
         producto_id: r.producto_id,
@@ -4302,6 +4750,14 @@ function descripcionCorta(desc, moto, { conNumeros = false } = {}) {
 }
 var lista2 = (xs) => xs.length <= 1 ? xs[0] || "" : xs.slice(0, -1).join(", ") + " y " + xs.at(-1);
 function dudaCorta(d, linea) {
+  if (/^la pieza sola \((.+)\) aparece agotada/.test(d))
+    return `el ${minus(descripcionCorta(d.match(/\((.+)\)/)[1], null))} solo aparece agotado; este es el conjunto completo, ¿es el que buscas?`;
+  if (/^el conjunto completo \((.+)\) aparece agotado/.test(d))
+    return "el conjunto completo aparece agotado; esta es la pieza sola, ¿te sirve?";
+  if (/^la pieza sola \((.+)\) no está confirmada para su moto/.test(d))
+    return `el ${minus(descripcionCorta(d.match(/\((.+)\)/)[1], null))} solo no está confirmado para tu moto; este es el conjunto completo, ¿te sirve?`;
+  if (linea?.pregunta_compat && /^confirmar: /.test(d))
+    return linea.pregunta_compat;
   if (/^confirmar el año: registrada para (?:la )?(.+)/.test(d))
     return `la tengo registrada para la ${d.match(/registrada para (?:la )?(.+)/)[1]}; dime de qué año es la tuya para confirmar que te sirve`;
   if (/^confirmar el año/.test(d))
@@ -4402,8 +4858,8 @@ ${filas.join("\n")}`);
   const acl = de("requiere_aclaracion");
   for (const l of acl.slice(0, 2)) {
     const ops = (l.opciones || []).filter((o) => o.existencia > 0 && Number.isInteger(o.precio?.centavos)).slice(0, 3);
-    const variantes = ops.length === 2 && ops.some((o) => o.completo) && ops.some((o) => !o.completo);
-    if (variantes) {
+    const variantes2 = ops.length === 2 && ops.some((o) => o.completo) && ops.some((o) => !o.completo);
+    if (variantes2) {
       for (const o of ops)
         menciona.push({ centavos: o.precio.centavos, item_id: l.item_id, codigo: o.codigo });
       const [solo, comp] = [ops.find((o) => !o.completo), ops.find((o) => o.completo)];
@@ -4417,6 +4873,8 @@ ${filas.join("\n")}`);
       for (const o of ops)
         menciona.push({ centavos: o.precio.centavos, item_id: l.item_id, codigo: o.codigo });
       partes.push(`De ${minus(l.nombre)} tengo varias opciones: ${lista2(ops.map((o) => `${minus(descripcionCorta(o.descripcion, moto, { conNumeros: true }))} (${$(o.precio.centavos)})`))}. ¿Cuál necesitas?`);
+    } else if (l.pregunta_compat && l.compat_conocimiento !== "COMPATIBLE_CONFIRMADO") {
+      partes.push(l.pregunta_compat);
     } else {
       partes.push(preguntaAclaracion(l, moto));
     }
@@ -4496,7 +4954,7 @@ function supervisar({ cotizacion, texto, menciona = [], ahora, empresa, moto, re
   const bloqueadas = [];
   const retiradas = [];
   let cot = structuredClone(cotizacion);
-  let t = texto, men = menciona;
+  let t2 = texto, men = menciona;
   for (let vuelta = 0; vuelta < 3; vuelta++) {
     const fallas = /* @__PURE__ */ new Map();
     for (const l of cot.lineas) {
@@ -4549,7 +5007,7 @@ function supervisar({ cotizacion, texto, menciona = [], ahora, empresa, moto, re
     cot.subtotal_provisional = sumarCentavos(cot.lineas.filter((l) => l.en_provisional).map((l) => l.importe));
     if (!renderizar)
       return { autorizada: false, texto: null, comprobaciones, bloqueadas, retiradas, cotizacion: cot };
-    ({ texto: t, menciona: men } = renderizar(cot));
+    ({ texto: t2, menciona: men } = renderizar(cot));
   }
   comprobaciones.push({ nombre: "evidencia por línea", ok: true, detalle: `${cot.lineas.filter((l) => l.en_provisional).length} línea(s) con precio vigente` });
   const validos = /* @__PURE__ */ new Map();
@@ -4564,7 +5022,7 @@ function supervisar({ cotizacion, texto, menciona = [], ahora, empresa, moto, re
   if (cot.lineas.filter((l) => l.en_provisional).length)
     validos.set(cot.subtotal_provisional, "subtotal recalculado");
   const autorizadas = [];
-  for (const m2 of montosDelTexto2(t)) {
+  for (const m2 of montosDelTexto2(t2)) {
     const ok = [...validos.keys()].find((c) => c === m2.centavos || m2.redondeado && Math.round(c / 100) * 100 === m2.centavos);
     if (ok === void 0)
       bloqueadas.push({ afirmacion: m2.txt, motivo: "monto sin evidencia" });
@@ -4575,12 +5033,12 @@ function supervisar({ cotizacion, texto, menciona = [], ahora, empresa, moto, re
   if (bloqueadas.some((b) => b.motivo === "monto sin evidencia")) {
     return { autorizada: false, texto: null, comprobaciones, bloqueadas, retiradas, autorizadas, cotizacion: cot };
   }
-  const motoTexto = t.match(/Para tu (.+?) encontr[eé]/);
+  const motoTexto = t2.match(/Para tu (.+?) encontr[eé]/);
   if (motoTexto && moto?.texto && simple(motoTexto[1]) !== simple(moto.texto))
     bloqueadas.push({ afirmacion: motoTexto[1], motivo: "marca o modelo incorrecto en el texto" });
   const items = (men || []).filter((m2) => m2.item_id !== "subtotal" && !m2.codigo);
-  const vinetas = [...String(t).matchAll(/^• (.+?): (RD\$[\d,]+(?:\.\d{2})?)(.*)$/gm)];
-  if ((vinetas.length || /encontr[eé]:/.test(t)) && vinetas.length !== items.length)
+  const vinetas = [...String(t2).matchAll(/^• (.+?): (RD\$[\d,]+(?:\.\d{2})?)(.*)$/gm)];
+  if ((vinetas.length || /encontr[eé]:/.test(t2)) && vinetas.length !== items.length)
     bloqueadas.push({ afirmacion: `${vinetas.length} línea(s) en el texto`, motivo: "líneas del texto distintas de las autorizadas" });
   vinetas.forEach((v, i) => {
     const l = cot.lineas.find((x) => x.item_id === items[i]?.item_id);
@@ -4604,14 +5062,14 @@ function supervisar({ cotizacion, texto, menciona = [], ahora, empresa, moto, re
     if (med && l.pedido?.medida && med !== l.pedido.medida)
       bloqueadas.push({ afirmacion: v[1], motivo: "medida incorrecta en el texto" });
   });
-  const total = t.match(/(?:Subtotal provisional|Total): (RD\$[\d,]+(?:\.\d{2})?)/);
+  const total = t2.match(/(?:Subtotal provisional|Total): (RD\$[\d,]+(?:\.\d{2})?)/);
   if (total) {
     const m2 = montosDelTexto2(total[1])[0];
     const c = cot.subtotal_provisional;
     if (!(m2.centavos === c || m2.redondeado && Math.round(c / 100) * 100 === m2.centavos))
       bloqueadas.push({ afirmacion: total[0], motivo: "total incorrecto" });
   }
-  const s = simple(t);
+  const s = simple(t2);
   for (const [motivo, re] of PROHIBIDO) {
     if (motivo === "descuento no autorizado" && permitidos.descuento)
       continue;
@@ -4624,7 +5082,7 @@ function supervisar({ cotizacion, texto, menciona = [], ahora, empresa, moto, re
     bloqueadas.push({ afirmacion: "suplidor", motivo: "disponibilidad de suplidor sin respaldo" });
   }
   const graves = bloqueadas.filter((b) => !retiradas.some((r) => b.afirmacion === `precio de ${r.nombre}`));
-  return { autorizada: graves.length === 0, texto: graves.length ? null : t, comprobaciones, bloqueadas, retiradas, autorizadas, cotizacion: cot };
+  return { autorizada: graves.length === 0, texto: graves.length ? null : t2, comprobaciones, bloqueadas, retiradas, autorizadas, cotizacion: cot };
 }
 
 // supabase/functions/_shared/agenteRespuesta.mjs
@@ -4641,18 +5099,18 @@ var CUANTAS = [
   new RegExp(`\\bqueda[n]?\\s+(?:solo |nada m[aá]s |como |unas |aproximadamente )?(?:\\d{1,3}(?:,\\d{3})+|\\d{1,4}(?![\\d,.]\\d)|${NUM}(?=\\s*(?:${COSA}|[.,!]|$)))`, "i")
 ];
 var SOLO_CANTIDAD = new RegExp(`^(?:y )?(?:solo |nada m[aá]s |[uú]nicamente )?(?:me |nos )?(?:tengo|tenemos|hay|queda[n]?)\\s+(?:solo )?${NUM}(?:\\s+${COSA})?\\s*[.!]?$`, "i");
-var esAutomatico = (t) => /^\s*(gracias por comunicarte con|gracias por tu mensaje\. en este momento|se acept[oó] la solicitud de env[ií]o de mensajes|gracias por escribirnos\. ahora estamos cerrados)/i.test(String(t || ""));
-var simple2 = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+var esAutomatico = (t2) => /^\s*(gracias por comunicarte con|gracias por tu mensaje\. en este momento|se acept[oó] la solicitud de env[ií]o de mensajes|gracias por escribirnos\. ahora estamos cerrados)/i.test(String(t2 || ""));
+var simple2 = (t2) => String(t2 || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 var ORDINAL = { uno: 1, primera: 1, primero: 1, dos: 2, segunda: 2, segundo: 2, tres: 3, tercera: 3, tercero: 3 };
 function ofrecidas(ultimoNuestro) {
-  const t = String(ultimoNuestro || "");
-  const cortado = t.length >= 295;
+  const t2 = String(ultimoNuestro || "");
+  const cortado = t2.length >= 295;
   const out = [];
-  for (const l of t.split("\n")) {
+  for (const l of t2.split("\n")) {
     const num = l.match(/^\s*(\d)[.)]\s+/);
     const linea = num ? l.slice(num[0].length) : l;
     for (const m2 of linea.matchAll(/([^$]*?)(?:RD\s*)?\$\s*(\d[\d,]*)(?:\.\d{1,2})?/gi)) {
-      if (cortado && t.endsWith(m2[0]))
+      if (cortado && t2.endsWith(m2[0]))
         continue;
       const frases2 = m2[1].split(/[.!?:](?:\s+|$)/).filter((f) => f.trim());
       let cruda = frases2.pop() || "";
@@ -4675,13 +5133,13 @@ function escogeOpcion(texto, ultimoNuestro) {
   const lista3 = ofrecidas(ult);
   if (!lista3.length)
     return null;
-  const t = simple2(texto).replace(/[.,](?=\d{3}\b)/g, "").replace(/[^a-z0-9# /-]+/g, " ").replace(/\s+/g, " ").trim();
-  if (!t)
+  const t2 = simple2(texto).replace(/[.,](?=\d{3}\b)/g, "").replace(/[^a-z0-9# /-]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!t2)
     return null;
-  const m2 = t.replace(/ ?por favor ?|^(?:(?:si|ok|okey|dale|bien|entonces) )+/g, "").match(/^(?:(?:(?:yo )?(?:quiero|prefiero|dame|deme|me interesa|me gusta|me quedo con|mejor|seria) )?(?:la|el|opcion|la opcion|numero|la numero|el numero|#) ?)?(\d|uno|dos|tres|primer[oa]|segund[oa]|tercer[oa])$/);
+  const m2 = t2.replace(/ ?por favor ?|^(?:(?:si|ok|okey|dale|bien|entonces) )+/g, "").match(/^(?:(?:(?:yo )?(?:quiero|prefiero|dame|deme|me interesa|me gusta|me quedo con|mejor|seria) )?(?:la|el|opcion|la opcion|numero|la numero|el numero|#) ?)?(\d|uno|dos|tres|primer[oa]|segund[oa]|tercer[oa])$/);
   if (m2)
     return lista3.find((o) => o.n === (ORDINAL[m2[1]] || Number(m2[1]))) || null;
-  const dichas = t.split(/[ /-]+/).filter((x) => x && !NADA.has(x));
+  const dichas = t2.split(/[ /-]+/).filter((x) => x && !NADA.has(x));
   if (!dichas.length) {
     return lista3.length === 1 && /interesa|es la que buscas|la quieres|te gusta/i.test(ult) ? lista3[0] : null;
   }
@@ -4721,7 +5179,7 @@ function respondeComplemento(texto, ultimoNuestro) {
     return p2.every((x) => NO.has(x)) ? base : null;
   return p2.every((x) => SI.has(x)) && p2.some((x) => !["la", "lo", "los", "las", "por", "gracias", "mio", "amigo", "hermano", "manito"].includes(x)) ? { ...base, extra: m2[3], montoExtra: m2[4] } : null;
 }
-var diceQueNoHay = (t) => /\bno\s+(?:la|lo|las|los|me|nos)?\s*(?:tengo|tenemos|hay|queda[n]?|aparece[n]?|encuentro|contamos)\b|agotad/i.test(String(t || ""));
+var diceQueNoHay = (t2) => /\bno\s+(?:la|lo|las|los|me|nos)?\s*(?:tengo|tenemos|hay|queda[n]?|aparece[n]?|encuentro|contamos)\b|agotad/i.test(String(t2 || ""));
 var TIPOS = [
   { k: "bateria", pide: /\bbater[i]as?\b/, primeras: ["bateria"], nombre: "esa batería", la: true },
   { k: "goma", pide: /\b(?:gomas?|llantas?|neumaticos?)\b(?!\s+(?:del?|para el)\s+(?:burro|amortiguador|manubrio|pedal|tanque|motor))/, primeras: ["goma", "gomas", "llanta", "llantas", "neumatico", "tubo"], nombre: "esa goma", la: true, medida: true },
@@ -4760,35 +5218,35 @@ var TIPOS = [
 ];
 function tipoPedido(texto) {
   const s = simple2(texto);
-  const t = TIPOS.filter((x) => x.pide.test(s));
-  return t.length === 1 ? t[0] : null;
+  const t2 = TIPOS.filter((x) => x.pide.test(s));
+  return t2.length === 1 ? t2[0] : null;
 }
 var MOTOS = /\b(?:platina|boxer|discover|pulsar|ct\s?1[02]0|navi|lead|address|adress|andress|wave|dio|jog|bws|ybr?\s?\d+|crypton|apache|tvs\s?(?:sport|star|\d+)|star\s?(?:city|\d+)|gts\s?\d+|rx\s?\d+|ax\s?\d+|dt\s?\d+|xtz\s?\d*|agility|runner|cg\s?\d+|gn\s?\d+|xr\s?\d+|c\s?(?:50|70|90)|super\s?cu[bp]|fz\s?\d*|t-?force|jincheng|haojue|loncin|kymco|keeway|lifan|zongshen|empire|daytona|jinlun|skygo|yumbo|tauro|bz\s?(?:plus|\d+)|en\s?125|bajaj\s?\d+|honda\s?\d+|yamaha\s?\d+|suzuki\s?\d+|pgo|striker|endurix|xpress|qm\s?\d+)\b/;
-var mencionaMoto = (t) => MOTOS.test(simple2(t)) || /\bloncin[gk]\s+(?:200\s+pru(?:ss?)?|pru(?:ss?)?\s+200)\b/.test(simple2(t));
+var mencionaMoto = (t2) => MOTOS.test(simple2(t2)) || /\bloncin[gk]\s+(?:200\s+pru(?:ss?)?|pru(?:ss?)?\s+200)\b/.test(simple2(t2));
 var MOTOS_TODAS = new RegExp(MOTOS.source, "g");
 var PIEZAS_CONOCIDAS = [...new Set(TIPOS.flatMap((x) => [x.k, ...x.primeras]).filter((w) => !["kit", "juego", "cabeza"].includes(w)))];
 var MEDIDA = /\b\d[.,]?\d{0,2}\s*[-x/ ]\s*1[0-9]\b|\b\d{2,3}\s*\/\s*\d{2}\b/;
-function faltaModelo(pregunta2, contexto = "") {
-  const tipo = tipoPedido(pregunta2);
+function faltaModelo(pregunta3, contexto = "") {
+  const tipo = tipoPedido(pregunta3);
   if (!tipo)
     return null;
   if (tipo.medida) {
-    if (MEDIDA.test(String(pregunta2 || "")) || MEDIDA.test(String(contexto || "")))
+    if (MEDIDA.test(String(pregunta3 || "")) || MEDIDA.test(String(contexto || "")))
       return null;
     return "¿Qué medida es la goma? Viene escrita en el lado de la goma, por ejemplo 3.00-10.";
   }
-  if (mencionaMoto(pregunta2) || mencionaMoto(contexto))
+  if (mencionaMoto(pregunta3) || mencionaMoto(contexto))
     return null;
   return "¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo.";
 }
 function esCharla(texto, ultimoNuestro) {
-  const t = String(texto || "").trim();
-  const s = simple2(t);
-  if (!t || t.length > 90 || /\?/.test(t))
+  const t2 = String(texto || "").trim();
+  const s = simple2(t2);
+  if (!t2 || t2.length > 90 || /\?/.test(t2))
     return false;
   if (/\?[\s)!.]*$/.test(String(ultimoNuestro || "").replace(/\p{Extended_Pictographic}/gu, "").trim()))
     return false;
-  if (tipoPedido(t) || mencionaMoto(t))
+  if (tipoPedido(t2) || mencionaMoto(t2))
     return false;
   if (/\b(?:precio|cuanto|cuesta|vale|tienes?|tienen|hay|necesito|quiero|busco|ocupo|manda|mandame|foto|pieza|repuesto|moto|motor|envio|envia|separ\w*|pago|pagar|transfer\w*|cuenta|direccion|ubicacion|horario)\b/.test(s))
     return false;
@@ -4876,24 +5334,24 @@ function respuestaRechazo(texto, ultimoNuestro) {
   const no = oferta && /^(?:no(?: no)*|nop|nope|nah|na)$/.test(s) || /^(?:(?:no+|nop|nah|na)\s+)*(?:no me interesa|no gracias|ya no|no hace falta|no lo necesito|no la necesito|no por ahora|por ahora no|ahora no|asi esta bien|esta bien asi|olvidalo|dejalo asi)$/.test(s) || /^(?:(?:no+|ok|okey|dale|esta bien|ta bien)\s+)?(?:lo voy a pensar|la voy a pensar|lo pienso|dejame pensarlo|dejame ver(?:lo)?|despues te aviso|luego te aviso|te aviso|cualquier cosa te aviso|ya lo consegui|ya la consegui)$/.test(s);
   return no ? "Está bien, a la orden 🙏. Aquí estamos para lo que necesites." : null;
 }
-function respuestaFija(pregunta2, ultimoNuestro) {
-  const saludo = respuestaSaludo(pregunta2);
+function respuestaFija(pregunta3, ultimoNuestro) {
+  const saludo = respuestaSaludo(pregunta3);
   if (saludo)
     return { tipo: "saludo", texto: saludo };
-  const rechazo = respuestaRechazo(pregunta2, ultimoNuestro);
+  const rechazo = respuestaRechazo(pregunta3, ultimoNuestro);
   if (rechazo)
     return { tipo: "rechazo", texto: rechazo };
   return null;
 }
 var sinTildesMin = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b([ap])\.\s?m\./g, "$1m");
 function rangosHorario(texto) {
-  const t = sinTildesMin(texto);
+  const t2 = sinTildesMin(texto);
   const re = /(\d{1,2})(?::(\d{2}))?\s*([ap])m\s*(?:a|-|hasta)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])m/g;
   const hora = (h, mm, ap) => `${Number(h)}:${mm || "00"}${ap}`;
   const out = [];
   let m2;
-  while (m2 = re.exec(t)) {
-    const frase = t.slice(0, m2.index).split(/[.\n!?]/).pop();
+  while (m2 = re.exec(t2)) {
+    const frase = t2.slice(0, m2.index).split(/[.\n!?]/).pop();
     const dias = frase.match(/lunes|martes|miercoles|jueves|viernes|sabado|domingo/g);
     out.push({ dia: dias ? dias[dias.length - 1] : "", desde: hora(m2[1], m2[2], m2[3]), hasta: hora(m2[4], m2[5], m2[6]) });
   }
@@ -4901,8 +5359,8 @@ function rangosHorario(texto) {
 }
 var PALABRAS_HORARIO = new Set("a que q hora horas horario horarios abren abre abrir abrieron abierto abierta abiertos abiertas cierran cierra cerrar cierre cerrado trabajan trabaja atienden atiende el la los las de del hoy manana domingo domingos sabado sabados lunes martes miercoles jueves viernes dia dias y o hasta son es estan esta ustedes uds ud usted van todavia aun ahorita ya por favor porfa porfavor hola buenas buenos tardes noches amigo amiga hermano mi su sus cual cuales tienen".split(" "));
 var NUCLEO_HORARIO = /\b(hora|horas|horario|horarios|abren|abre|abrir|abierto|abierta|abiertos|abiertas|cierran|cierra|cerrar|trabajan|atienden)\b/;
-function respuestaHorario(pregunta2, info) {
-  const p2 = sinTildesMin(pregunta2).replace(/[^a-z0-9ñ\s]/g, " ").replace(/\s+/g, " ").trim();
+function respuestaHorario(pregunta3, info) {
+  const p2 = sinTildesMin(pregunta3).replace(/[^a-z0-9ñ\s]/g, " ").replace(/\s+/g, " ").trim();
   if (!p2 || p2.length > 90 || !NUCLEO_HORARIO.test(p2))
     return null;
   if (!p2.split(" ").every((w) => PALABRAS_HORARIO.has(w)))
@@ -4921,8 +5379,8 @@ var motoDe = (texto) => {
   const todas = (simple2(texto).match(new RegExp(MOTOS.source, "g")) || []).filter((m2) => !MOTO_AMBIGUA.test(m2.trim()));
   return todas.length ? todas[todas.length - 1].replace(/\s+/g, " ").replace(/\b[a-z]/g, (c) => c.toUpperCase()) : "";
 };
-function piezaGenerica(pregunta2, clientes = "", tienda = "", memoria = "") {
-  const s = simple2(pregunta2).replace(/[^a-z0-9ñ\s]/g, " ").replace(/\s+/g, " ").trim();
+function piezaGenerica(pregunta3, clientes = "", tienda = "", memoria = "") {
+  const s = simple2(pregunta3).replace(/[^a-z0-9ñ\s]/g, " ").replace(/\s+/g, " ").trim();
   if (!s || s.length > 120 || !NUCLEO_GENERICO.test(s) || tipoPedido(s) || mencionaMoto(s))
     return null;
   if (/\b(?:la|el|los|las|es[ae]s?|est[ae]s?|aquel\w*|mism[ao]s?|dich[ao]s?)\s+(?:cosas?|vainas?|repuestos?|piezas?)\b|\b(?:cosas?|vainas?|repuestos?|piezas?)\s+(?:es[ae]s?|est[ae]s?|mism[ao]s?)\b/.test(s))
@@ -4933,8 +5391,8 @@ function piezaGenerica(pregunta2, clientes = "", tienda = "", memoria = "") {
   const moto = motoDe(clientes) || motoDe(memoria);
   return moto ? `¿Qué pieza necesitas para la ${moto}? Dime y te digo si la tengo.` : "¿Qué pieza necesitas y de qué moto es? Dime la marca y el modelo (o mándame una foto de la pieza) y te digo si la tengo.";
 }
-function faltaPieza(pregunta2) {
-  const s = simple2(pregunta2).replace(/[^a-z0-9ñ\s]/g, " ").replace(/\s+/g, " ").trim();
+function faltaPieza(pregunta3) {
+  const s = simple2(pregunta3).replace(/[^a-z0-9ñ\s]/g, " ").replace(/\s+/g, " ").trim();
   if (!s || s.length > 90 || !/\b(?:repuestos?|piezas?|accesorios?)\b/.test(s) || tipoPedido(s))
     return null;
   const hallada = s.match(new RegExp(MOTOS.source));
@@ -4949,13 +5407,13 @@ function faltaPieza(pregunta2) {
   return `¿Qué pieza buscas para la ${nombre}? Dime y te digo si la tengo.`;
 }
 var PIDE_PERSONA = /\b(?:hablar|hablo|hable|comunicar(?:me)?|atienda|atender(?:me)?|pasame|pasas|pasa|pasar(?:me)?|comuniqueme)\s+(?:con\s+)?(?:una?\s+|el\s+|la\s+|alg[uú]n\s+)?(?:persona|alguien|humano|encargad[oa]|due[nñ]o|vendedor(?:a)?|representante|gerente|empleado)\b|\b(?:una persona real|un humano|persona de verdad)\b/;
-var pidePersona = (t) => PIDE_PERSONA.test(simple2(t));
-var palabrasDeLa = (t) => simple2(t).replace(/[^a-z0-9ñ\s]/g, " ").replace(/\s+/g, " ").trim();
+var pidePersona = (t2) => PIDE_PERSONA.test(simple2(t2));
+var palabrasDeLa = (t2) => simple2(t2).replace(/[^a-z0-9ñ\s]/g, " ").replace(/\s+/g, " ").trim();
 var RELLENO_CHAT = "y o a de del el la los las lo en por para con que q me mi su sus le les ustedes uds usted ud hermano hermana amigo amiga hola buenas buenos tardes noches dia dias saludos ok okey dale bueno perfecto gracias porfa favor porfavor si entonces ahi hoy manana ahorita luego";
 var PALABRAS_ENVIO = new Set((RELLENO_CHAT + " hacen haces hace hacer envio envios enviar envian envias envia mandan mandar mandas manda delivery tienen tiene hay todo pais provincia provincias interior fuera ciudad otra afuera domicilio a la casa como es son").split(" "));
 var NUCLEO_ENVIO = /\b(?:envio|envios|enviar|envian|envias|envia|mandan|mandar|delivery|domicilio)\b/;
-function respuestaEnvio(pregunta2, info) {
-  const p2 = palabrasDeLa(pregunta2);
+function respuestaEnvio(pregunta3, info) {
+  const p2 = palabrasDeLa(pregunta3);
   if (!p2 || p2.length > 80 || !NUCLEO_ENVIO.test(p2))
     return null;
   if (!p2.split(" ").every((w) => PALABRAS_ENVIO.has(w)))
@@ -4967,8 +5425,8 @@ function respuestaEnvio(pregunta2, info) {
 }
 var PALABRAS_UBICACION = new Set((RELLENO_CHAT + " pasare paso pasar voy vamos ire iremos llego llegar llegando vengo venir busco buscar buscarla buscarlo recoger tienda local negocio mandame manda mandeme enviame envieme dame deme pasame pasa ubicacion direccion location donde es esta estan queda quedan se encuentran ubicados ubicado ubicada ubicadas situados situado como llego exacta exacto gps mapa").split(" "));
 var NUCLEO_UBICACION = /\b(?:ubicacion|direccion|location|donde (?:es|esta|estan|queda|quedan|se encuentran)|como llego|mapa|gps)\b/;
-function respuestaUbicacion(pregunta2, direccion, info) {
-  const p2 = palabrasDeLa(pregunta2);
+function respuestaUbicacion(pregunta3, direccion, info) {
+  const p2 = palabrasDeLa(pregunta3);
   const dir = String(direccion || "").replace(/\s+,/g, ",").trim();
   if (!p2 || p2.length > 90 || !dir || !NUCLEO_UBICACION.test(p2))
     return null;
@@ -4977,8 +5435,8 @@ function respuestaUbicacion(pregunta2, direccion, info) {
   const horario = String(info || "").split(/\n+/).map((l) => l.trim()).filter((l) => rangosHorario(l).length).join(" ");
   return { tipo: "ubicacion", texto: `Estamos en ${dir.replace(/[.\s]+$/, "")}.${horario ? ` ${horario.replace(/\s*[.!]?\s*$/, ".")}` : ""} ¡Te esperamos!` };
 }
-var temaDeDinero = (t) => /\b(?:prestamos?|deudas?|debo|pagares?|cuotas?|financiamiento|financiar|financiad[oa]|atrasad[oa]s?|mora|saldo)\b|\bcredito\b(?<!tarjeta de credito)/.test(simple2(t));
-var esOfertaDeSuplidor = (t) => /\bel pedido que se (?:haga|hagan|monte) hoy\b|\bsi (?:necesita|necesitan|ocupa|ocupan) algo me (?:deja|dejan|avisa|avisan) saber\b|\bya (?:tenemos|llego|llegaron) (?:la |el )?(?:mercancia|contenedor|pedido) (?:nuev[oa])?\b.*\b(?:catalogo|lista de precios)\b/.test(simple2(t));
+var temaDeDinero = (t2) => /\b(?:prestamos?|deudas?|debo|pagares?|cuotas?|financiamiento|financiar|financiad[oa]|atrasad[oa]s?|mora|saldo)\b|\bcredito\b(?<!tarjeta de credito)/.test(simple2(t2));
+var esOfertaDeSuplidor = (t2) => /\bel pedido que se (?:haga|hagan|monte) hoy\b|\bsi (?:necesita|necesitan|ocupa|ocupan) algo me (?:deja|dejan|avisa|avisan) saber\b|\bya (?:tenemos|llego|llegaron) (?:la |el )?(?:mercancia|contenedor|pedido) (?:nuev[oa])?\b.*\b(?:catalogo|lista de precios)\b/.test(simple2(t2));
 
 // supabase/functions/_shared/luna29/motor.mjs
 var VERSION_MOTOR = "luna-2.9.2.1";
@@ -4991,7 +5449,16 @@ function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
   const pedido = descomponerPedido(norm.texto, { palabrasMoto: meta.palabras });
   const hayPieza = pedido.items.length || contexto.hayItems;
   const textoMoto = hayPieza ? plano(norm.texto).replace(new RegExp(MARCA_PIEZA.source, "g"), " ") : norm.texto;
-  let moto = detectarMoto(textoMoto, meta, diccionario);
+  const tap = tapadoNegado(textoMoto);
+  let moto = detectarMoto(tap.texto, meta, diccionario);
+  const ccSolo = tap.correccion && !moto && contexto.moto?.modelo && plano(tap.texto).match(/(?:^|\s)(\d{2,4})(?:\s*cc)?(?:\s|$)/);
+  if (ccSolo && Number(ccSolo[1]) >= 50 && Number(ccSolo[1]) <= 1300 && !/^(19|20)\d\d$/.test(ccSolo[1])) {
+    const baseM = plano(contexto.moto.modelo).replace(/\s*\d+.*$/, "").replace(/ /g, "");
+    const otro = baseM && meta.porClave?.get(baseM + ccSolo[1]);
+    moto = otro ? { ...contexto.moto, modelo: otro.nombre, modelo_filtro: otro.nombre, cc: otro.cc || ccSolo[1], estado: "confirmada", evidencias: [...contexto.moto.evidencias || [], { dato: "modelo", de: ccSolo[1], a: otro.nombre, por: "corrección del cliente" }].slice(-8) } : { ...contexto.moto, cc: ccSolo[1], evidencias: [...contexto.moto.evidencias || [], { dato: "cc", de: ccSolo[1], a: ccSolo[1], por: "corrección del cliente" }].slice(-8) };
+  }
+  if (moto && tap.correccion)
+    moto = { ...moto, correccion: true };
   const anioSolo = !moto && contexto.moto?.modelo && !pedido.items.length && plano(norm.texto).match(/^(?:(?:perdon|no|es|era|que|la|el|mi|moto|del|de|ano|año|modelo|y)\s+)*(19[89]\d|20[0-3]\d)$/);
   if (anioSolo)
     moto = { ...contexto.moto, anio: anioSolo[1], evidencias: [...contexto.moto.evidencias || [], "año corregido"] };
@@ -5002,6 +5469,11 @@ function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
     pedido.items.push({ k: "codigo", texto: cod[1], nombre: "Artículo " + cod[1], codigo: cod[1], cantidad: 1, sin: [], con: [], terminos_extra: [] });
   }
   const intencion = clasificarIntencion(norm.texto, { ...contexto, moto, soloMoto: !!moto && !pedido.items.length });
+  if (contexto.hayItems && !pedido.items.length && ["otro", "saludo"].includes(intencion.intencion) && (tap.tapadas.length || tap.correccion)) {
+    intencion.intencion = "solicitud_cotizacion";
+    intencion.politica = { busca: true, moto: true, deriva: false };
+    intencion.senales.push("aclara la moto o la versión");
+  }
   if (pedido.items.some((i) => i.k === "codigo") && ["otro", "saludo"].includes(intencion.intencion)) {
     intencion.intencion = "consulta_disponibilidad";
     intencion.politica = { busca: true, moto: false, deriva: false };
@@ -5016,7 +5488,7 @@ function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
     intencion.politica = { busca: true, moto: true, deriva: false };
     intencion.senales.push("modifica la lista");
   }
-  return { norm, moto, pedido, intencion, ms: { normalizacion: t1 - t0, interpretacion: performance.now() - t1 } };
+  return { norm, moto, pedido, intencion, negadas: tap.tapadas, correccion: tap.correccion, ms: { normalizacion: t1 - t0, interpretacion: performance.now() - t1 } };
 }
 function reconstruirEstado(historial, { meta, diccionario }) {
   let e = estadoInicial();
@@ -5024,8 +5496,9 @@ function reconstruirEstado(historial, { meta, diccionario }) {
     const cuando2 = Date.parse(h.cuando) || 0;
     if (h.quien === "cliente") {
       const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: e.items.length > 0, moto: e.moto } });
-      e = aplicarTurno(e, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, cuando2);
+      e = aplicarTurno(e, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion, negadas: a.negadas, correccion: a.correccion }, cuando2);
       e.ultimo_cliente = { texto: plano(h.texto), en: cuando2 };
+      e.dichos = [...e.dichos || [], String(h.texto || "").slice(0, 240)].slice(-8);
     } else if (h.quien === "persona" || h.quien === "nosotros" && !h.automatico) {
       e = aplicarMensajeHumano(e, h.texto, cuando2);
       e.ultimo_nuestro = { texto: String(h.texto || "").slice(0, 300), en: cuando2 };
@@ -5037,7 +5510,7 @@ function reconstruirEstado(historial, { meta, diccionario }) {
 }
 async function atenderTurno(entrada) {
   const ahora = entrada.ahora ?? reloj();
-  const T3 = { inicio: performance.now() };
+  const T4 = { inicio: performance.now() };
   const op = { sinCentavos: false, verificarAntesDeResponder: true, ...entrada.opciones || {} };
   const diccionario = unirDiccionario([...entrada.diccionarioEmpresa || [], ...diccionarioDe(entrada.conocimiento)]);
   let meta = entrada.metadatos && metaCache.get(entrada.metadatos);
@@ -5058,10 +5531,11 @@ async function atenderTurno(entrada) {
   const a = analizarMensaje(entrada.mensaje, { meta, diccionario, contexto: { hayItems: itemsActuales(estado).length > 0, moto: estado.moto, ultimoNuestro: estado.ultimo_nuestro?.texto } });
   if (a.intencion.politica?.deriva || a.intencion.politica?.omitir)
     a.pedido = { ...a.pedido, operaciones: a.pedido.operaciones.filter((o) => o.tipo !== "ajustar") };
-  T3.interpretado = performance.now();
+  T4.interpretado = performance.now();
   const itemsAntes = new Set(estado.items.map((x) => x.id));
-  estado = aplicarTurno(estado, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
+  estado = aplicarTurno(estado, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion, negadas: a.negadas, correccion: a.correccion }, ahora);
   estado.ultimo_cliente = { texto: limpio3, en: ahora };
+  estado.dichos = [...estado.dichos || [], String(entrada.mensaje || "").slice(0, 240)].slice(-8);
   const nuevos = estado.items.filter((x) => !itemsAntes.has(x.id));
   let intencion = a.intencion.intencion;
   let pol = a.intencion.politica;
@@ -5116,7 +5590,7 @@ async function atenderTurno(entrada) {
       estado.ultima_respuesta = { en: ahora, texto };
     estado.version = versionAntes + 1;
     salida.estado = estado;
-    rend.total_ms = performance.now() - T3.inicio;
+    rend.total_ms = performance.now() - T4.inicio;
     salida.rendimiento = {
       ...Object.fromEntries(Object.entries(rend).map(([k, v]) => [k, Math.round(v * 10) / 10])),
       consultas: contador.n,
@@ -5146,8 +5620,8 @@ async function atenderTurno(entrada) {
   if (intencion === "saludo" && !pendientesSinCotizar.length)
     return cerrar("responder", TEXTOS.saludo);
   if (["ubicacion", "horario", "envio"].includes(intencion)) {
-    const t = op.tienda || {};
-    const fija = intencion === "horario" ? respuestaHorario(entrada.mensaje, t.crm_agente_info) : intencion === "envio" ? respuestaEnvio(entrada.mensaje, t.crm_agente_info) : respuestaUbicacion(entrada.mensaje, t.direccion1 || t.direccion, t.crm_agente_info);
+    const t2 = op.tienda || {};
+    const fija = intencion === "horario" ? respuestaHorario(entrada.mensaje, t2.crm_agente_info) : intencion === "envio" ? respuestaEnvio(entrada.mensaje, t2.crm_agente_info) : respuestaUbicacion(entrada.mensaje, t2.direccion1 || t2.direccion, t2.crm_agente_info);
     const texto = fija?.texto || op.info?.[intencion];
     return texto ? cerrar("responder", texto) : derivar("Te lo confirma una persona del equipo.", intencion + " sin información escrita por la empresa");
   }
@@ -5241,7 +5715,8 @@ async function atenderTurno(entrada) {
       empresa: entrada.empresa || null,
       marcasProducto: new Set(meta.marcas.map((m2) => m2.k)),
       presentacionesDetalle: /* @__PURE__ */ new Map(),
-      conocimiento: entrada.conocimiento || null
+      conocimiento: entrada.conocimiento || null,
+      dichos: estado.dichos || []
     };
     let busquedas = await buscarVarios(items, ctx);
     busquedas = busquedas.map((b, i) => desempatarConPrecioInformado(b, items[i]));
@@ -5391,7 +5866,7 @@ init_define_process_argv();
 var ZONA_MORLA = "America/Santo_Domingo";
 var DIAS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
 var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-var plano2 = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+var plano2 = (t2) => String(t2 ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 function partesLocales(ms, zona = ZONA_MORLA) {
   const f = new Intl.DateTimeFormat("en-US", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short" });
   const p2 = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
@@ -5405,8 +5880,8 @@ var fechaLocal = (ms, zona = ZONA_MORLA) => {
 };
 function sumarDias(fecha2, n2) {
   const [y, m2, d] = fecha2.split("-").map(Number);
-  const t = new Date(Date.UTC(y, m2 - 1, d + n2));
-  return `${t.getUTCFullYear()}-${dos(t.getUTCMonth() + 1)}-${dos(t.getUTCDate())}`;
+  const t2 = new Date(Date.UTC(y, m2 - 1, d + n2));
+  return `${t2.getUTCFullYear()}-${dos(t2.getUTCMonth() + 1)}-${dos(t2.getUTCDate())}`;
 }
 var diaSemana = (fecha2) => {
   const [y, m2, d] = fecha2.split("-").map(Number);
@@ -5415,43 +5890,43 @@ var diaSemana = (fecha2) => {
 function instanteLocal(fecha2, hora = "23:59", zona = ZONA_MORLA) {
   const [y, m2, d] = fecha2.split("-").map(Number);
   const [hh, mm] = hora.split(":").map(Number);
-  let t = Date.UTC(y, m2 - 1, d, hh, mm);
+  let t2 = Date.UTC(y, m2 - 1, d, hh, mm);
   for (let i = 0; i < 2; i++) {
-    const p2 = partesLocales(t, zona);
+    const p2 = partesLocales(t2, zona);
     const visto = Date.UTC(p2.y, p2.m - 1, p2.d, p2.hh, p2.mm);
-    t += Date.UTC(y, m2 - 1, d, hh, mm) - visto;
+    t2 += Date.UTC(y, m2 - 1, d, hh, mm) - visto;
   }
-  return t;
+  return t2;
 }
 function interpretarTiempo(texto, refMs, zona = ZONA_MORLA) {
-  const t = " " + plano2(texto).replace(/[^a-z0-9:/ ]+/g, " ").replace(/\s+/g, " ") + " ";
+  const t2 = " " + plano2(texto).replace(/[^a-z0-9:/ ]+/g, " ").replace(/\s+/g, " ") + " ";
   const hoy = fechaLocal(refMs, zona);
   const out = { fecha_prevista: null, hora_prevista: null, aproximada: false, hora_inferida: false, franja: null, certeza: "sin_fecha", expresion: [], condicion: null, zona };
   const marca = (e) => out.expresion.push(e.trim());
-  const cond = t.match(/\b(cuando (?:llegue|lleguen|pase|venga|me llegue|entre|este)(?: (?!te |le |lo |la |se |me |les )[a-z]+){0,3}|en lo que [a-z]+(?: (?!te |le |lo |la |se )[a-z]+){0,2})\b/);
+  const cond = t2.match(/\b(cuando (?:llegue|lleguen|pase|venga|me llegue|entre|este)(?: (?!te |le |lo |la |se |me |les )[a-z]+){0,3}|en lo que [a-z]+(?: (?!te |le |lo |la |se )[a-z]+){0,2})\b/);
   if (cond) {
     out.condicion = cond[1];
     marca(cond[1]);
   }
   let m2;
-  if (m2 = t.match(/\bpasado manana\b/)) {
+  if (m2 = t2.match(/\bpasado manana\b/)) {
     out.fecha_prevista = sumarDias(hoy, 2);
     marca(m2[0]);
-  } else if (m2 = t.match(/\bmanana\b(?! (?:temprano|en la|por la|de la))|\bmanana(?= (?:temprano|en la|por la|de la))/)) {
-    const antes = t.slice(0, m2.index);
+  } else if (m2 = t2.match(/\bmanana\b(?! (?:temprano|en la|por la|de la))|\bmanana(?= (?:temprano|en la|por la|de la))/)) {
+    const antes = t2.slice(0, m2.index);
     if (!/\b(?:de|por|en) la $/.test(antes)) {
       out.fecha_prevista = sumarDias(hoy, 1);
       marca("manana");
     }
   }
-  if (!out.fecha_prevista && (m2 = t.match(/\b(hoy|ahorita|ahora mismo|en un ratico|en un rato|en un momento|mas tarde|ahora|luego)\b/))) {
+  if (!out.fecha_prevista && (m2 = t2.match(/\b(hoy|ahorita|ahora mismo|en un ratico|en un rato|en un momento|mas tarde|ahora|luego)\b/))) {
     out.fecha_prevista = hoy;
     marca(m2[1]);
     if (/ahorita|ratico|rato|momento|mas tarde|luego|ahora/.test(m2[1])) {
       out.franja = "pronto";
     }
   }
-  if (!out.fecha_prevista && (m2 = t.match(/\b(?:el |este |el proximo |proximo |para el )?(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/))) {
+  if (!out.fecha_prevista && (m2 = t2.match(/\b(?:el |este |el proximo |proximo |para el )?(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/))) {
     const objetivo = DIAS.indexOf(m2[1]);
     const dow = diaSemana(hoy);
     let delta = (objetivo - dow + 7) % 7;
@@ -5460,7 +5935,7 @@ function interpretarTiempo(texto, refMs, zona = ZONA_MORLA) {
     out.fecha_prevista = sumarDias(hoy, delta);
     marca(m2[0]);
   }
-  if (!out.fecha_prevista && (m2 = t.match(/\b(?:el )?(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/))) {
+  if (!out.fecha_prevista && (m2 = t2.match(/\b(?:el )?(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/))) {
     const mes = MESES.indexOf(m2[2]) + 1;
     const [y] = hoy.split("-").map(Number);
     let f = `${y}-${dos(mes)}-${dos(+m2[1])}`;
@@ -5468,7 +5943,7 @@ function interpretarTiempo(texto, refMs, zona = ZONA_MORLA) {
       f = `${y + 1}-${dos(mes)}-${dos(+m2[1])}`;
     out.fecha_prevista = f;
     marca(m2[0]);
-  } else if (!out.fecha_prevista && (m2 = t.match(/\b(?:en|para|a principios de|a finales de|a mediados de) (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/))) {
+  } else if (!out.fecha_prevista && (m2 = t2.match(/\b(?:en|para|a principios de|a finales de|a mediados de) (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/))) {
     const mes = MESES.indexOf(m2[1]) + 1;
     const [y, mh] = hoy.split("-").map(Number);
     const anio = mes < mh ? y + 1 : y;
@@ -5476,28 +5951,28 @@ function interpretarTiempo(texto, refMs, zona = ZONA_MORLA) {
     out.aproximada = true;
     out.franja = "mes";
     marca(m2[0]);
-  } else if (!out.fecha_prevista && (m2 = t.match(/\b(?:la )?(proxima semana|semana que viene)\b/))) {
+  } else if (!out.fecha_prevista && (m2 = t2.match(/\b(?:la )?(proxima semana|semana que viene)\b/))) {
     out.fecha_prevista = sumarDias(hoy, 7 - diaSemana(hoy) + 1);
     out.aproximada = true;
     out.franja = "semana";
     marca(m2[0]);
   }
-  if (/\btemprano\b|\ba primera hora\b/.test(t)) {
+  if (/\btemprano\b|\ba primera hora\b/.test(t2)) {
     out.franja = "manana_temprano";
     marca("temprano");
-  } else if (/\bdespues del mediodia\b|\bdespues de las 12\b/.test(t)) {
+  } else if (/\bdespues del mediodia\b|\bdespues de las 12\b/.test(t2)) {
     out.franja = "despues_mediodia";
     marca("despues del mediodia");
-  } else if (/\b(?:en|por|de) la tarde\b/.test(t)) {
+  } else if (/\b(?:en|por|de) la tarde\b/.test(t2)) {
     out.franja = "tarde";
     marca("en la tarde");
-  } else if (/\b(?:en|por|de) la noche\b/.test(t)) {
+  } else if (/\b(?:en|por|de) la noche\b/.test(t2)) {
     out.franja = "noche";
     marca("en la noche");
-  } else if (/\b(?:de|por|en) la manana\b/.test(t)) {
+  } else if (/\b(?:de|por|en) la manana\b/.test(t2)) {
     out.franja = "manana";
   }
-  const h = t.match(/\b(?:(alrededor de|como a|a eso de|tipo|cerca de|mas o menos a) )?(?:las |a las |la )?(\d{1,2})(?::(\d{2})| y media| y cuarto)?\s*(am|a m|pm|p m|de la manana|de la tarde|de la noche)?\b/);
+  const h = t2.match(/\b(?:(alrededor de|como a|a eso de|tipo|cerca de|mas o menos a) )?(?:las |a las |la )?(\d{1,2})(?::(\d{2})| y media| y cuarto)?\s*(am|a m|pm|p m|de la manana|de la tarde|de la noche)?\b/);
   const pareceHora = h && (h[3] || / y media| y cuarto/.test(h[0]) || h[4] || /\b(?:las|a las)\s+\d/.test(h[0]));
   if (pareceHora && +h[2] <= 23) {
     let hh = +h[2];
@@ -5580,7 +6055,7 @@ var PILA = new Set(`juan jose luis carlos pedro miguel rafael ramon francisco ma
 var COMUN = /\b(?:hola|buen|buena|buenos|buenas|dia|dias|tarde|tardes|noche|noches|ok|okay|gracias|si|no|dale|bien|listo|claro|perfecto|para|pero|por|que|cuanto|cuando|donde|como|quiero|quisiera|necesito|tengo|tiene|tienes|tienen|hay|precio|pieza|piezas|moto|motor|envio|envienme|enviame|envialo|manda|mande|mandame|mandalo|mandamelo|espero|ahora|ahorita|manana|hoy|lunes|martes|miercoles|jueves|viernes|sabado|mi|mis|tu|su|el|ella|es|son|este|esta|estoy|eso|esos|esa|una|uno|un|lo|le|les|me|te|se|ya|yo|y|o|en|al|con|sin|luego|despues|momento|pago|pague|transferencia|comprobante|pedido|paquete|recibo|factura|cuenta|goma|gomas|piston|careta|guardalodo|espejo|espejos|farol|bateria|cadena|aceite|freno|pedal|mica|junta|platina|loncin|pruss|bajaj|cg|tambien|correcto|numero|telefono|celular|direccion|cedula|nombre|completo|ciudad|sector|casa|esquina|datos|voy|vamos|paso|pasa|buscar|buscarlo|todo|toda|nada|hermano|amigo|jefe|lider|mio|mia|color|aviso|avisa|avisame|aviseme|cualquier|cosa|llego|llega|llegue|rapido|pronto|urgente|cliente|mecanico|tecnico|dueno|delivery|encargado|taller|tienda|aqui|ahi|alla|mismo|misma|favor|muy|mas|solo|sale|salio|saliendo|puede|puedo|queda|bueno|mucho|mucha|llamame|llame|escribeme)\b/;
 var COLOR = /\b(?:blanco|blanca|negro|negra|rojo|roja|azul|verde|amarillo|gris|rosado|plateado)\b/;
 var ETIQUETA = /\b(?:me llamo|mi nombre es|mi nombre|a nombre de|nombre completo|nombre|soy)\b\s*(?:es\b|:)?\s*([a-z]+(?: [a-z]+){0,4})/;
-var palabras = (t) => plano(t).replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
+var palabras = (t2) => plano(t2).replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
 function leerTrozo(trozo, conDato) {
   const crudo = trozo.trim(), p2 = palabras(crudo);
   if (!p2)
@@ -5629,13 +6104,13 @@ function datosDeEnvio(texto) {
     if (!COMUN.test(w[0]) && !/^(?:de|del|la|las|los)$/.test(w[0]) && !COLOR.test(w[0]) && !(/\bsoy /.test(et[0]) && !PILA.has(w[0]) && w.length < 2))
       d.add("nombre");
   }
-  const trozos = crudo.replace(new RegExp(TEL, "gi"), "\n").replace(new RegExp(CED, "gi"), "\n").split(/[\n,;|.]+|\s[-/]\s|\d+/).map((t) => {
-    const m2 = plano(t).match(/\b(?:calle|caye|cale|av|avenida|abenida|avenid|carretera|caretera|autopista|sector|barrio|bario|residencial|resid|ensanche|ens|urbanizacion|urb|callejon|manzana|apto|apartamento|edificio|edif|casa|km|kilometro)\b|\bc\//);
-    return m2 ? t.slice(0, m2.index) : t;
+  const trozos = crudo.replace(new RegExp(TEL, "gi"), "\n").replace(new RegExp(CED, "gi"), "\n").split(/[\n,;|.]+|\s[-/]\s|\d+/).map((t2) => {
+    const m2 = plano(t2).match(/\b(?:calle|caye|cale|av|avenida|abenida|avenid|carretera|caretera|autopista|sector|barrio|bario|residencial|resid|ensanche|ens|urbanizacion|urb|callejon|manzana|apto|apartamento|edificio|edif|casa|km|kilometro)\b|\bc\//);
+    return m2 ? t2.slice(0, m2.index) : t2;
   });
   const conDato = d.has("telefono") || d.has("cedula") || d.has("direccion");
-  for (const t of trozos) {
-    const r = leerTrozo(t, conDato);
+  for (const t2 of trozos) {
+    const r = leerTrozo(t2, conDato);
     if (r.nombre)
       d.add("nombre");
     if (r.ciudad)
@@ -5690,7 +6165,7 @@ var TIPOS2 = {
 };
 var CORRIGE2 = /\b(?:mejor|corrijo|correccion|perdon|disculp\w*|me equivoque|nos equivocamos|al final|en vez de|en lugar de|cambio de planes|se (?:movio|cambio|paso) para|ahora (?:sale|es|va))\b/;
 var VENDE = /* @__PURE__ */ new Set(["vendedor", "persona", "luna", "agente", "nosotros"]);
-var recorte = (t, n2 = 160) => String(t || "").replace(/\s+/g, " ").trim().slice(0, n2);
+var recorte = (t2, n2 = 160) => String(t2 || "").replace(/\s+/g, " ").trim().slice(0, n2);
 var P2 = {
   recibo: /\b(?:te|le|les)\s+(?:voy a |vamos a )?(?:mand|envi|pas)\w*\s+(?:el |la |un |una |su |tu )?(?:recibo|comprobante|guia|conduce|foto del (?:recibo|envio))\b/,
   factura: /\b(?:te|le|les)\s+(?:voy a |vamos a )?(?:mand|envi|pas|hag|prepar)\w*\s+(?:el |la |una |su |tu )?factura\b|\b(?:mando|envio|paso) (?:la|su|tu) factura\b/,
@@ -5722,12 +6197,12 @@ var P2 = {
   pide_datos_envio_lista: /\b(?:(?:envi|mand|pas|regal|facilit|escrib|indiqu|indic|d|dej|compart)[a-z]{0,4}(?:me|nos)(?:lo|la|los|las)?|dig(?:a|an)(?:me|nos)|di(?:me|nos)|(?:me|nos) (?:envia|manda|pasa|da|regala|facilita|deja|escribe|comparte|puede|podria|podrias|puedes)[a-z]?|necesito|necesitamos|ocupo|falta|faltan)\b.{0,40}?\b(?:(?:su|tu) (?:direccion|telefono)|(?:sus|tus) datos|nombre (?:y |con |completo )?(?:la |el |su |tu )?(?:apellido |y )?(?:la |el |su |tu )?(?:direccion|telefono|cedula|ciudad|celular))\b/
 };
 function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
-  const t = " " + plano2(mensaje.texto).replace(/[^a-z0-9:/ ]+/g, " ").replace(/\s+/g, " ") + " ";
+  const t2 = " " + plano2(mensaje.texto).replace(/[^a-z0-9:/ ]+/g, " ").replace(/\s+/g, " ") + " ";
   const quien = VENDE.has(mensaje.quien) ? mensaje.quien === "luna" || mensaje.quien === "agente" ? "luna" : "vendedor" : "cliente";
   const tiempo = interpretarTiempo(mensaje.texto, mensaje.cuando, zona);
   const compromisos = [], hechos = [], cierres = [];
-  const objeto = (t.match(/\b(?:pedido|paquete|envio|despacho) (?:de|del|de la|de las|de los) ([a-z]+(?: [a-z]+)?)/) || [])[1] || null;
-  const adicional = /\b(?:ademas|tambien|otro pedido|el otro|segundo pedido)\b/.test(t);
+  const objeto = (t2.match(/\b(?:pedido|paquete|envio|despacho) (?:de|del|de la|de las|de los) ([a-z]+(?: [a-z]+)?)/) || [])[1] || null;
+  const adicional = /\b(?:ademas|tambien|otro pedido|el otro|segundo pedido)\b/.test(t2);
   const nuevo = (tipo, clase, extra = {}) => compromisos.push({
     tipo,
     clase,
@@ -5740,65 +6215,65 @@ function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
     fecha_compromiso: mensaje.cuando,
     evidencia: { mensaje_id: mensaje.id || null, quien, autor: mensaje.autor || null, fragmento: recorte(mensaje.texto), expresion_tiempo: tiempo.expresion },
     dicho_por: mensaje.autor || quien,
-    correccion_explicita: CORRIGE2.test(t),
+    correccion_explicita: CORRIGE2.test(t2),
     confianza: tiempo.certeza === "exacta" || tiempo.certeza === "aproximada" ? 0.9 : tiempo.certeza === "ambigua" ? 0.7 : 0.75,
     ...extra
   });
   if (quien !== "cliente") {
-    if (P2.hecho_despacho.test(t))
+    if (P2.hecho_despacho.test(t2))
       cierres.push({ tipo: "despacho", a: "cumplido", motivo: "la tienda dice que ya lo envió", verificacion: "declarado_por_" + quien });
-    if (P2.hecho_recibo.test(t))
+    if (P2.hecho_recibo.test(t2))
       cierres.push({ tipo: "enviar_recibo", a: "cumplido", motivo: "la tienda dice que mandó el recibo", verificacion: "declarado_por_" + quien });
-    if (P2.cancela.test(t) && previo)
+    if (P2.cancela.test(t2) && previo)
       cierres.push({ tipo: "*", a: "cancelado", motivo: "la tienda lo canceló" });
-    if (P2.pago_declarado.test(t))
+    if (P2.pago_declarado.test(t2))
       hechos.push({ tipo: "pago_declarado_por_tienda", valor: true, verificacion: "declarado (sin respaldo contable)" });
-    if (P2.pide_datos_envio.test(t) || P2.pide_datos_envio_lista.test(t))
+    if (P2.pide_datos_envio.test(t2) || P2.pide_datos_envio_lista.test(t2))
       hechos.push({ tipo: "pidio_datos_envio", valor: true, campos: datosPedidos(mensaje.texto) });
     const precio = String(mensaje.texto || "").match(/\b(\d{1,3}(?:,\d{3})+|\d{3,6})(?:\.\d{2})?\b(?!\s*(?:am|pm|de la))/);
-    if (precio && /\b(?:mas|cuesta|vale|sale|en|precio|total|son)\b/.test(t) && !/:\d{2}/.test(precio[0]))
+    if (precio && /\b(?:mas|cuesta|vale|sale|en|precio|total|son)\b/.test(t2) && !/:\d{2}/.test(precio[0]))
       hechos.push({ tipo: "precio_informado", valor: Number(precio[1].replace(/,/g, "")), verificacion: "dicho por " + quien });
     if (!cierres.some((c) => c.a === "cumplido")) {
-      if (P2.recibo.test(t))
+      if (P2.recibo.test(t2))
         nuevo("enviar_recibo", "promesa_vendedor");
-      else if (P2.factura.test(t))
+      else if (P2.factura.test(t2))
         nuevo("enviar_factura", "promesa_vendedor");
-      else if (P2.cotizacion.test(t))
+      else if (P2.cotizacion.test(t2))
         nuevo("enviar_cotizacion", "promesa_vendedor");
-      if (P2.suplidor.test(t))
+      if (P2.suplidor.test(t2))
         nuevo("consultar_suplidor", "promesa_vendedor");
-      else if (P2.averiguar.test(t) && !P2.suplidor.test(t))
+      else if (P2.averiguar.test(t2) && !P2.suplidor.test(t2))
         nuevo("averiguar", "promesa_vendedor", { confianza: 0.6 });
-      if (P2.llamar.test(t))
+      if (P2.llamar.test(t2))
         nuevo("llamar", "promesa_vendedor");
-      else if (P2.avisar.test(t))
+      else if (P2.avisar.test(t2))
         nuevo("avisar_llegada", "promesa_vendedor");
-      const pend = t.match(P2.pendiente);
+      const pend = t2.match(P2.pendiente);
       if (pend)
         nuevo("pieza_pendiente", "promesa_vendedor", { descripcion: "Pieza pendiente: " + pend[1] });
-      if (P2.reserva.test(t))
+      if (P2.reserva.test(t2))
         nuevo("reserva", "promesa_vendedor", { estado_inicial: "pendiente_verificacion", nota: "prometida en el chat; no es una reserva del sistema" });
-      if (P2.llegada.test(t) && !P2.despacho.test(t))
+      if (P2.llegada.test(t2) && !P2.despacho.test(t2))
         nuevo("llegada_mercancia", "estimacion_llegada", { estado_inicial: "pendiente_verificacion" });
-      if (P2.despacho.test(t) && !P2.recibo.test(t) && !P2.factura.test(t) && !P2.cotizacion.test(t))
+      if (P2.despacho.test(t2) && !P2.recibo.test(t2) && !P2.factura.test(t2) && !P2.cotizacion.test(t2))
         nuevo("despacho", "promesa_vendedor");
     }
   } else {
-    if (P2.pide_recibo.test(t))
+    if (P2.pide_recibo.test(t2))
       nuevo("enviar_recibo", "solicitud_cliente");
-    if (P2.pide_cotizacion.test(t))
+    if (P2.pide_cotizacion.test(t2))
       nuevo("enviar_cotizacion", "solicitud_cliente");
-    if (P2.pide_cuenta.test(t))
+    if (P2.pide_cuenta.test(t2))
       hechos.push({ tipo: "pidio_cuenta_para_pagar", valor: true });
-    if (P2.retiro.test(t))
+    if (P2.retiro.test(t2))
       nuevo("retiro", "intencion_cliente", { estado_inicial: "detectado" });
-    if (P2.compra.test(t))
+    if (P2.compra.test(t2))
       nuevo("intencion_compra", "intencion_cliente", { estado_inicial: "detectado", confianza: 0.6 });
-    if (P2.comprobante.test(t) || mensaje.tipo === "image" && previo?.esperaComprobante)
+    if (P2.comprobante.test(t2) || mensaje.tipo === "image" && previo?.esperaComprobante)
       hechos.push({ tipo: "comprobante_recibido", valor: true, verificacion: "foto o mensaje del cliente (no es pago verificado)" });
-    if (P2.cancela.test(t))
+    if (P2.cancela.test(t2))
       cierres.push({ tipo: "*", a: "cancelado", motivo: "el cliente lo canceló" });
-    if (/\bya (?:me )?llego\b|\bya (?:lo|la) recibi\b/.test(t))
+    if (/\bya (?:me )?llego\b|\bya (?:lo|la) recibi\b/.test(t2))
       cierres.push({ tipo: "despacho", a: "cumplido", motivo: "el cliente dice que le llegó", verificacion: "declarado_por_cliente" });
     if (previo?.pidioDatosEnvio) {
       const tiene = datosDeEnvio(mensaje.texto);
@@ -5816,16 +6291,16 @@ function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
   }
   return { compromisos, hechos: hechos.map((h) => ({ ...h, mensaje_id: mensaje.id || null, en: mensaje.cuando, quien })), cierres };
 }
-function tiempoDe(t) {
+function tiempoDe(t2) {
   return {
-    fecha_prevista: t.fecha_prevista,
-    hora_prevista: t.hora_prevista,
-    zona_horaria: t.zona,
-    fecha_aproximada: t.aproximada || t.certeza === "ambigua",
-    hora_inferida: t.hora_inferida,
-    franja: t.franja,
-    certeza: t.certeza,
-    condicion: t.condicion
+    fecha_prevista: t2.fecha_prevista,
+    hora_prevista: t2.hora_prevista,
+    zona_horaria: t2.zona,
+    fecha_aproximada: t2.aproximada || t2.certeza === "ambigua",
+    hora_inferida: t2.hora_inferida,
+    franja: t2.franja,
+    certeza: t2.certeza,
+    condicion: t2.condicion
   };
 }
 function idEstable(texto) {
@@ -6100,15 +6575,15 @@ var PALABRAS = {
   precio: /precio|descuento|rebaja|dej/
 };
 function asuntoDe({ intencion, texto, compromisos = [], casos = [] }) {
-  const t = plano2(texto);
+  const t2 = plano2(texto);
   const abiertos = compromisos.filter((c) => c.clase === "promesa_vendedor" || c.clase === "solicitud_cliente");
-  const mencionado = abiertos.find((c) => PALABRAS[POR_TIPO[c.tipo]]?.test(t));
-  if (["solicitud_recibo", "administrativo", "seguimiento_envio", "llamada"].includes(intencion) && !PALABRAS[POR_INTENCION[intencion]]?.test(t)) {
+  const mencionado = abiertos.find((c) => PALABRAS[POR_TIPO[c.tipo]]?.test(t2));
+  if (["solicitud_recibo", "administrativo", "seguimiento_envio", "llamada"].includes(intencion) && !PALABRAS[POR_INTENCION[intencion]]?.test(t2)) {
     if (mencionado)
       return { asunto: POR_TIPO[mencionado.tipo], objeto: mencionado.objeto || null };
-    const nombrado = casos.filter((c) => abierta(c) && PALABRAS[c.asunto]?.test(t)).at(-1);
+    const nombrado = casos.filter((c) => abierta(c) && PALABRAS[c.asunto]?.test(t2)).at(-1);
     const unico = nombrado || (abiertos.some((c) => POR_TIPO[c.tipo] === POR_INTENCION[intencion]) ? null : casos.filter(abierta).at(-1));
-    if (unico && (nombrado || t.trim().split(/\s+/).length <= 5))
+    if (unico && (nombrado || t2.trim().split(/\s+/).length <= 5))
       return { asunto: unico.asunto, objeto: unico.objeto };
   }
   if (POR_INTENCION[intencion] && !["producto", "otro"].includes(intencion)) {
@@ -6131,16 +6606,16 @@ var hash = (texto) => {
 };
 var claveDe = (asunto, objeto) => asunto + (objeto ? ":" + plano2(objeto).replace(/[^a-z0-9]+/g, "-") : "");
 function cambioRelevante(caso, { intencion, texto, compromisos, ahora }) {
-  const t = plano2(texto);
+  const t2 = plano2(texto);
   if (intencion === "cambio_direccion" && !caso.eventos.includes("cambio_direccion"))
     return "cambio_direccion";
-  if (/\b(?:cancel\w*|ya no (?:lo |la )?(?:quiero|necesito|envien|manden|mandes))\b/.test(t) && !caso.eventos.includes("cancelacion"))
+  if (/\b(?:cancel\w*|ya no (?:lo |la )?(?:quiero|necesito|envien|manden|mandes))\b/.test(t2) && !caso.eventos.includes("cancelacion"))
     return "cancelacion";
-  if (/\b(?:mejor|cambi\w*) (?:para|el|la|otro dia|la semana)|\bla semana que viene\b|\bpara el (?:lunes|martes|miercoles|jueves|viernes|sabado)\b/.test(t) && !caso.eventos.includes("cambio_fecha"))
+  if (/\b(?:mejor|cambi\w*) (?:para|el|la|otro dia|la semana)|\bla semana que viene\b|\bpara el (?:lunes|martes|miercoles|jueves|viernes|sabado)\b/.test(t2) && !caso.eventos.includes("cambio_fecha"))
     return "cambio_fecha";
   if ((compromisos || []).some((c) => POR_TIPO[c.tipo] === caso.asunto && c.estado === "vencido") && !caso.eventos.includes("vencido") && caso.creado_en && !caso.vencido_al_crear)
     return "vencido";
-  if (/\burgent\w*|\bya (?:son las|van)\b|\bfalta de (?:seriedad|respeto)\b|\bmal servicio\b|\bno (?:sirven|cumplen)\b/.test(t) && !caso.eventos.includes("urgencia"))
+  if (/\burgent\w*|\bya (?:son las|van)\b|\bfalta de (?:seriedad|respeto)\b|\bmal servicio\b|\bno (?:sirven|cumplen)\b/.test(t2) && !caso.eventos.includes("urgencia"))
     return "urgencia";
   return null;
 }
@@ -6218,10 +6693,10 @@ function casosParaFicha(casos = [], ahora) {
 // supabase/functions/_shared/luna2922/contexto.mjs
 var VERSION_FICHA = "ficha-2922.1";
 var PAUSA_HUMANA_MS = 30 * 6e4;
-function sinDatosPersonales(t) {
-  return String(t || "").replace(/\b\d{3}-?\d{7}-?\d\b/g, "[cédula]").replace(/\b(?:\+?1[\s-]?)?(?:809|829|849)[\s-]?\d{3}[\s-]?\d{4}\b/g, "[teléfono]").replace(/\b\d{10}\b/g, "[número]").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[correo]").replace(/\b\d{9,}\b/g, "[número]");
+function sinDatosPersonales(t2) {
+  return String(t2 || "").replace(/\b\d{3}-?\d{7}-?\d\b/g, "[cédula]").replace(/\b(?:\+?1[\s-]?)?(?:809|829|849)[\s-]?\d{3}[\s-]?\d{4}\b/g, "[teléfono]").replace(/\b\d{10}\b/g, "[número]").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[correo]").replace(/\b\d{9,}\b/g, "[número]");
 }
-var recorte2 = (t, n2 = 140) => sinDatosPersonales(String(t || "").replace(/\s+/g, " ").trim()).slice(0, n2);
+var recorte2 = (t2, n2 = 140) => sinDatosPersonales(String(t2 || "").replace(/\s+/g, " ").trim()).slice(0, n2);
 function construirFicha({ historial = [], mensaje, memoria, estadoMotor, conversacion = {}, ahora, zona = ZONA_MORLA, errores = {}, casos = null }) {
   const tienda = historial.filter((h) => h.quien !== "cliente");
   const ultimoTienda = tienda.at(-1) || null;
@@ -6521,7 +6996,9 @@ var IMPL = {
             ...o.compat_conocimiento && o.compat_conocimiento !== "COMPATIBLE_CONFIRMADO" ? { compatibilidad_registrada: o.compat_conocimiento, preguntar: o.pregunta_compat || "confirmar la compatibilidad antes de afirmarla" } : {}
           })),
           // 3.1.1: compatibilidad condicionada por conocimiento aprobado → no se confirma; se pregunta lo que falta (solo aparece si aplica).
-          ...l.compat_conocimiento && l.compat_conocimiento !== "COMPATIBLE_CONFIRMADO" ? { compatibilidad_registrada: l.compat_conocimiento, preguntar: l.pregunta_compat || "confirmar la compatibilidad antes de afirmarla" } : {}
+          ...l.compat_conocimiento && l.compat_conocimiento !== "COMPATIBLE_CONFIRMADO" ? { compatibilidad_registrada: l.compat_conocimiento, preguntar: l.pregunta_compat || "confirmar la compatibilidad antes de afirmarla" } : {},
+          // 3.1.2: la variante buscada está agotada: hay que decirlo y preguntar si le sirve la otra (nunca ofrecerla como la misma).
+          ...l.aviso_disponibilidad ? { disponibilidad: l.aviso_disponibilidad.texto, decir: l.aviso_disponibilidad.agotada === "ambas" ? "di que las dos variantes aparecen agotadas" : l.aviso_disponibilidad.agotada === "pieza_sola_no_confirmada" ? "di que la pieza sola no está confirmada para su moto y pregunta si le sirve el conjunto completo" : "di que la que busca aparece agotada y pregunta si le sirve la otra" } : {}
         }))
       } : null,
       supervisor: r.supervisor ? { autorizada: r.supervisor.autorizada } : null,
@@ -6695,7 +7172,7 @@ init_define_process_argv();
 // supabase/functions/_shared/luna2922/afirmaciones.mjs
 init_define_process_argv();
 var NIEGA = /\b(?:no|nunca|tampoco|ni|sin|todavia no|aun no|aun sin)\b/;
-var DUDA = /\b(?:confirm\w*|verific\w*|revis\w*|consult\w*|averigu\w*|chequ\w*|ver|saber|preguntar?)\s+(?:si|cuando|cual|de que|que)\b|\b(?:pendiente de|por) (?:confirmar|verificar|revisar)\b|\bno (?:se|sabemos|tengo (?:confirmacion|constancia|registro|evidencia)|me (?:aparece|consta)|aparece|figura|veo)\b|\b(?:quizas|tal vez|posiblemente|probablemente)\b/;
+var DUDA2 = /\b(?:confirm\w*|verific\w*|revis\w*|consult\w*|averigu\w*|chequ\w*|ver|saber|preguntar?)\s+(?:si|cuando|cual|de que|que)\b|\b(?:pendiente de|por) (?:confirmar|verificar|revisar)\b|\bno (?:se|sabemos|tengo (?:confirmacion|constancia|registro|evidencia)|me (?:aparece|consta)|aparece|figura|veo)\b|\b(?:quizas|tal vez|posiblemente|probablemente)\b/;
 var CONDICION = /(?:^|[,;:]\s*|\b)(?:cuando|en cuanto|tan pronto|una vez|apenas|si)\s+(?:se |me |nos |te |le |lo |la )?\w+/;
 var ATRIBUYE = /\b(?:el|la|un|una|otro|otra) (?:vendedor|vendedora|encargado|encargada|companero|companera|muchacho|equipo|tienda)\b[^.!?]{0,40}\b(?:dijo|indico|informo|comento|escribio|aviso|confirmo|quedo en|te (?:dijo|indico|informo))\b|\b(?:te|le) (?:dijeron|indicaron|informaron|comentaron|avisaron)\b|\bsegun (?:el|la|lo que)\b/;
 var PREVISTO = /\b(?:estaba|esta|quedo|queda|sigue) (?:previsto|prevista|coordinad\w*|programad\w*|pautad\w*|agendad\w*|pendiente)\b|\b(?:seria|saldria|iba a)\b/;
@@ -6703,12 +7180,12 @@ var CANCELA = /\bcancel\w*\b|\b(?:anulad|suspendid)\w*\b/;
 function clausulas(texto) {
   return String(texto || "").split(/\n|(?<=[.!?])\s+/).flatMap((f) => f.split(/;|:\s|,\s*(?:pero|aunque|sin embargo|mientras)\s/i)).map((s) => s.trim()).filter(Boolean);
 }
-function modalidad(clausula, indice2 = null) {
+function modalidad(clausula, indice3 = null) {
   const p2 = " " + plano2(clausula).replace(/[^a-z0-9$.,:;!? ]+/g, " ").replace(/\s+/g, " ") + " ";
-  const antes = indice2 == null ? p2 : p2.slice(0, indice2);
+  const antes = indice3 == null ? p2 : p2.slice(0, indice3);
   if (CANCELA.test(p2))
     return "cancelado";
-  if (DUDA.test(antes) || /\?\s*$/.test(String(clausula)))
+  if (DUDA2.test(antes) || /\?\s*$/.test(String(clausula)))
     return "incierto";
   if (NIEGA.test(antes))
     return "negado";
@@ -6770,7 +7247,7 @@ function afirma(texto, re) {
   }
   return null;
 }
-var montos = (t) => [...String(t || "").matchAll(/RD\$\s?(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{2}))?/g)].map((m2) => ({ c: Number(m2[1].replace(/,/g, "")) * 100 + (m2[2] ? +m2[2] : 0), redondeado: !m2[2], txt: m2[0] }));
+var montos = (t2) => [...String(t2 || "").matchAll(/RD\$\s?(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{2}))?/g)].map((m2) => ({ c: Number(m2[1].replace(/,/g, "")) * 100 + (m2[2] ? +m2[2] : 0), redondeado: !m2[2], txt: m2[0] }));
 function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, contexto = {} }) {
   const bloqueos = [], comprobaciones = [];
   const chequear = (nombre, ok2, afirmacion, motivo) => {
@@ -6779,7 +7256,7 @@ function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, context
       bloqueos.push({ afirmacion, motivo });
   };
   const texto = redaccion?.respuesta || "";
-  const t = " " + plano2(texto).replace(/[^a-z0-9$.,: ]+/g, " ").replace(/\s+/g, " ") + " ";
+  const t2 = " " + plano2(texto).replace(/[^a-z0-9$.,: ]+/g, " ").replace(/\s+/g, " ") + " ";
   const e = (h) => evidencias.filter((x) => x.herramienta === h);
   const ok = (h) => e(h).some((x) => !["error", "presupuesto_agotado", "no_autorizada"].includes(x.estado));
   chequear("sin atención humana activa", !(ficha.conversacion?.humano_activo && texto), "respuesta", "una persona está atendiendo esta conversación");
@@ -6796,11 +7273,11 @@ function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, context
   const despEstado = desp?.datos?.despacho?.estado;
   const prep = afirmado(texto, R4.preparacion);
   chequear("preparación con evidencia", !prep || ["preparando", "despachado", "retrasado"].includes(despEstado), prep?.m[0].trim() || "", "afirma que se está preparando sin evidencia");
-  const guia = t.match(R4.guia);
+  const guia = t2.match(R4.guia);
   const guiaSistema = plano2(String(desp?.datos?.despacho?.guia || "")).replace(/[^a-z0-9]/g, "");
   chequear("guía con evidencia", !guia || guiaSistema && guiaSistema.endsWith(guia[1].replace(/[^a-z0-9]/g, "")), guia?.[0] || "", "menciona una guía que no está en el sistema");
   const horasValidas = new Set([...(ficha.compromisos || []).map((c) => c.hora_prevista), ...evidencias.flatMap((x) => [...JSON.stringify(x.datos || {}).matchAll(/\b(\d{1,2}):(\d{2})\b/g)].map((m2) => m2[1].padStart(2, "0") + ":" + m2[2]))].filter(Boolean));
-  for (const m2 of t.matchAll(R4.hora)) {
+  for (const m2 of t2.matchAll(R4.hora)) {
     const hh = m2[1].padStart(2, "0") + ":" + m2[2];
     const pm = String(+m2[1] + 12).padStart(2, "0") + ":" + m2[2];
     chequear("hora con respaldo", horasValidas.has(hh) || horasValidas.has(pm), m2[0], "menciona una hora que no está en la evidencia ni en los compromisos");
@@ -6816,15 +7293,15 @@ function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, context
   const ll = afirmado(texto, R4.llamada);
   chequear("llamada con compromiso confirmado", !ll || llamadaConfirmada, ll?.m[0].trim() || "", "promete una llamada sin compromiso confirmado");
   const envioActivo = (ficha.compromisos || []).some((c) => c.tipo === "despacho") || ficha.envio?.datos_entregados;
-  chequear("no ignora un envío coordinado", !(envioActivo && R4.preguntaPieza.test(t)), (t.match(R4.preguntaPieza) || [""])[0].trim(), "pregunta pieza o ciudad habiendo un envío coordinado");
-  chequear("no repite la pregunta de la moto", !(ficha.motocicleta?.modelo && R4.preguntaMoto.test(t)), (t.match(R4.preguntaMoto) || [""])[0].trim(), "pregunta la moto que ya se sabe");
-  chequear("no pide datos ya entregados", !(ficha.envio?.datos_entregados && R4.preguntaDatos.test(t)), (t.match(R4.preguntaDatos) || [""])[0].trim(), "pide datos que el cliente ya dio");
+  chequear("no ignora un envío coordinado", !(envioActivo && R4.preguntaPieza.test(t2)), (t2.match(R4.preguntaPieza) || [""])[0].trim(), "pregunta pieza o ciudad habiendo un envío coordinado");
+  chequear("no repite la pregunta de la moto", !(ficha.motocicleta?.modelo && R4.preguntaMoto.test(t2)), (t2.match(R4.preguntaMoto) || [""])[0].trim(), "pregunta la moto que ya se sabe");
+  chequear("no pide datos ya entregados", !(ficha.envio?.datos_entregados && R4.preguntaDatos.test(t2)), (t2.match(R4.preguntaDatos) || [""])[0].trim(), "pide datos que el cliente ya dio");
   chequear("sin datos personales", !PII.test(texto), "dato personal", "repite un dato personal");
   const delCliente = plano2([contexto.textoCliente, ...(ficha.fragmentos || []).filter((f) => f.quien === "cliente").map((f) => f.texto)].join(" "));
   const repiteDireccion = [...plano2(texto).matchAll(DIRECCION)].some((m2) => delCliente.includes(m2[1].trim()) && new RegExp(`\\b${m2[2]}\\b`).test(delCliente));
   chequear("no repite la dirección del cliente", !repiteDireccion, "dirección del cliente", "repite la dirección del cliente");
   const vendedorDijo = (ficha.fragmentos || []).some((f) => f.quien === "vendedor");
-  chequear("no atribuye acciones sin respaldo", !R4.vendedor.test(t) || vendedorDijo, (t.match(R4.vendedor) || [""])[0].trim(), "atribuye algo a un vendedor sin respaldo");
+  chequear("no atribuye acciones sin respaldo", !R4.vendedor.test(t2) || vendedorDijo, (t2.match(R4.vendedor) || [""])[0].trim(), "atribuye algo a un vendedor sin respaldo");
   const mot = e("motor_comercial").at(-1);
   const validos = /* @__PURE__ */ new Set();
   if (mot?.datos?.cotizacion && mot.datos.supervisor?.autorizada !== false) {
@@ -6848,7 +7325,7 @@ function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, context
     const okm = validos.has(m2.c) || m2.redondeado && [...validos].some((v) => Number.isInteger(v) && Math.round(v / 100) * 100 === m2.c);
     chequear("precio con evidencia vigente", okm, m2.txt, "monto sin consulta de precio vigente: no lo repitas (si lo dijo el cliente o un vendedor, di «ese precio»)");
   }
-  const ex = t.match(R4.existencia);
+  const ex = t2.match(R4.existencia);
   if (ex) {
     const n2 = /^\d+$/.test(ex[1]) ? +ex[1] : NUM2[ex[1]];
     const conocidas = [...(mot?.datos?.cotizacion?.lineas || []).map((l) => l.existencia), ...e("consultar_existencia").map((x) => x.datos?.existencia)].filter(Number.isFinite);
@@ -6866,7 +7343,18 @@ function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, context
       "compatibilidad condicionada sin afirmar",
       /\?|confirm|si (?:es|tu|la tuya|su)|depende|del? (?:año|ano)|verific/i.test(seg),
       compat[0].trim(),
-      "esa compatibilidad depende de un dato que falta (año, versión o medida): pregúntalo, no la afirmes"
+      "esa compatibilidad depende de un dato que falta (marca, modelo, año, versión, lado, posición o medida): pregúntalo, no la afirmes"
+    );
+  }
+  const conAviso = lineas.filter((l) => l.disponibilidad);
+  const preciosAviso = new Set(conAviso.flatMap((l) => [l.precio, ...(l.opciones || []).map((o) => o.precio)]).filter(Number.isInteger));
+  if (conAviso.length && texto && (montos(texto).some((m2) => preciosAviso.has(m2.c)) || conAviso.some((l) => l.disponibilidad.startsWith("la pieza sola y el conjunto")))) {
+    const noConfirmada = conAviso.every((l) => /no está confirmada para su moto/.test(l.disponibilidad));
+    chequear(
+      "dice que la variante buscada está agotada",
+      noConfirmada ? /no (?:est[aá]|es) confirmad|no (?:puedo|podemos) confirmar|no (?:es|sea) (?:para|de) tu|no (?:te|le) sirv|no (?:corresponde|aplica)/i.test(texto) : /agotad|no (?:hay|tengo|me queda|queda)|sin existencia|no (?:está|esta) disponible/i.test(texto),
+      conAviso.map((l) => l.nombre).join(", "),
+      "la variante que busca aparece agotada: dilo expresamente y pregunta si le sirve la otra (no la ofrezcas como si fuera la misma)"
     );
   }
   const porAclarar = lineas.filter((l) => l.estado === "requiere_aclaracion" && (l.opciones || []).length >= 2);
@@ -6912,7 +7400,7 @@ function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, context
     }
   }
   const cantidades = new Set([...lineas.flatMap((l) => [l.cantidad, l.existencia]), ...e("consultar_existencia").map((x) => x.datos?.existencia)].filter(Number.isFinite));
-  for (const m2 of t.matchAll(R4.cantidad)) {
+  for (const m2 of t2.matchAll(R4.cantidad)) {
     const n2 = Number(m2[1] || m2[2]);
     chequear("cantidad con respaldo", !lineas.length || cantidades.has(n2), m2[0].trim(), "usa una cantidad que el cliente no pidió");
   }
@@ -6927,15 +7415,15 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
     return;
   const F = (nombre, ok, motivo) => chequear(nombre, ok, "flujo", motivo);
   const intencion = interpretacion?.intencion;
-  const pregunta2 = /\?\s*$/.test(contexto.textoCliente) || SALUDA.test(cliente);
+  const pregunta3 = /\?\s*$/.test(contexto.textoCliente) || SALUDA.test(cliente);
   F(
     "no deja sin respuesta",
-    accion !== "omitir" || contexto.acuse && !/\?\s*$/.test(contexto.textoCliente) || !pregunta2 && !RECADO.test(cliente) || intencion === "personal" && !RECADO.test(cliente) && !pregunta2,
+    accion !== "omitir" || contexto.acuse && !/\?\s*$/.test(contexto.textoCliente) || !pregunta3 && !RECADO.test(cliente) || intencion === "personal" && !RECADO.test(cliente) && !pregunta3,
     RECADO.test(cliente) ? "es un recado para una persona de la tienda: deriva con un resumen y dile al cliente que se lo pasas" : "el cliente saluda o pregunta: no lo dejes sin respuesta"
   );
   const deudaDelVendedor = (ficha.compromisos || []).some((c) => c.clase === "promesa_vendedor" && c.responsable === "vendedor");
   F("no repite la derivación por un acuse", !(accion === "derivar" && contexto.acuse && (contexto.intervencionAbierta || !deudaDelVendedor)), "el cliente solo acusa recibo y su caso ya está con el equipo: responde breve (o no respondas), sin derivar otra vez");
-  F("la charla no es otro aviso", !(accion === "derivar" && contexto.hayCasoAbierto && ["personal", "despedida"].includes(intencion) && !pregunta2 && !RECADO.test(cliente)), "es charla sin pregunta ni recado y el caso ya está con el equipo: no derives (omitir)");
+  F("la charla no es otro aviso", !(accion === "derivar" && contexto.hayCasoAbierto && ["personal", "despedida"].includes(intencion) && !pregunta3 && !RECADO.test(cliente)), "es charla sin pregunta ni recado y el caso ya está con el equipo: no derives (omitir)");
   F("la reserva la atiende una persona", !(intencion === "reserva" && ["responder", "aclarar"].includes(accion) && !contexto.intervencionAbierta), "pide que le guarden la pieza: eso lo hace una persona; deriva y dile que todavía no está apartada");
   F(
     "no dice que avisa otra vez",
@@ -7090,8 +7578,8 @@ function estadoInicial2922({ tenant_id, conversation_id, canal = null, zona = ZO
 async function orquestarTurno(entrada) {
   const T0 = performance.now();
   const ms = {};
-  const marca = (k, t2) => {
-    ms[k] = Math.round((performance.now() - t2) * 10) / 10;
+  const marca = (k, t3) => {
+    ms[k] = Math.round((performance.now() - t3) * 10) / 10;
   };
   const ahora = entrada.ahora ?? Date.now();
   const zona = entrada.zona || ZONA_MORLA;
@@ -7123,7 +7611,7 @@ async function orquestarTurno(entrada) {
       }
     };
   };
-  let t = performance.now();
+  let t2 = performance.now();
   if (!conv.tenant_id || msg.tenant_id && msg.tenant_id !== conv.tenant_id)
     return cerrar("omitir", null, { motivo: "sesión cruzada: el mensaje no es de la empresa de la conversación", bloqueo: "seguridad" });
   const texto = String(msg.texto || "").trim();
@@ -7137,8 +7625,8 @@ async function orquestarTurno(entrada) {
     return cerrar("omitir", null, { motivo: "mensaje duplicado: ya se procesó", duplicado: true });
   if (msg.id)
     estado.procesados = [...estado.procesados, msg.id].slice(-200);
-  marca("validacion_ms", t);
-  t = performance.now();
+  marca("validacion_ms", t2);
+  t2 = performance.now();
   let memoria, errores = {};
   try {
     if (entrada.fallos?.memoria)
@@ -7153,7 +7641,7 @@ async function orquestarTurno(entrada) {
     errores.memoria = String(e?.message || e);
     memoria = null;
   }
-  marca("memoria_ms", t);
+  marca("memoria_ms", t2);
   const meta = metaDe(entrada.fuentes?.metadatos);
   const diccionario = unirDiccionario([...entrada.fuentes?.diccionarioEmpresa || [], ...diccionarioDe(entrada.fuentes?.conocimiento)]);
   let motor = estado.motor ? structuredClone(estado.motor) : estadoInicial();
@@ -7200,7 +7688,7 @@ async function orquestarTurno(entrada) {
     if (!estado.procesados.slice(0, -1).includes(hist[i].id) || entrada.consolidar)
       pendientes.unshift(hist[i]);
   const consolidado = entrada.consolidar && pendientes.length ? [...pendientes.map((p2) => p2.texto), texto].join("\n") : texto;
-  t = performance.now();
+  t2 = performance.now();
   const analisis = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
   const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores, casos: estado.intervenciones || [] });
   ficha.mensaje_actual.texto_completo = consolidado;
@@ -7216,11 +7704,11 @@ async function orquestarTurno(entrada) {
     moto: analisis.moto ? analisis.moto.texto : null,
     normalizacion: (analisis.norm?.traza || []).slice(0, 5).map((n2) => `${n2.de}→${n2.a}`)
   };
-  marca("contexto_ms", t);
+  marca("contexto_ms", t2);
   if (estado.presupuesto.llamadas_modelo >= pres.llamadasModeloPorConversacion || estado.presupuesto.usd >= pres.usdPorConversacion) {
     return cerrar("derivar", null, { motivo: "presupuesto de la conversación agotado: no se responde con datos sin verificar", resumen_interno: resumenInterno(ficha, "presupuesto agotado"), ficha });
   }
-  t = performance.now();
+  t2 = performance.now();
   const llamadasAntes = proveedor.llamadas || 0;
   let interpretacion;
   try {
@@ -7228,8 +7716,8 @@ async function orquestarTurno(entrada) {
   } catch (e) {
     return cerrar("derivar", null, { motivo: "el agente no pudo interpretar: " + String(e?.message || e).slice(0, 120), resumen_interno: resumenInterno(ficha, "falla del agente"), ficha });
   }
-  marca("interpretacion_ms", t);
-  t = performance.now();
+  marca("interpretacion_ms", t2);
+  t2 = performance.now();
   const politica = aplicarPolitica(interpretacion.intencion, interpretacion.herramientas || []);
   const ctx = {
     tenant: conv.tenant_id,
@@ -7259,10 +7747,10 @@ async function orquestarTurno(entrada) {
   }
   if (politica.lista.some((h) => h.nombre === "preparar_derivacion"))
     await ej.ejecutar("preparar_derivacion", { motivo: interpretacion.intencion });
-  marca("herramientas_ms", t);
+  marca("herramientas_ms", t2);
   motor = ctx.motor.estado;
   const usoMotor = ej.evidencias.some((e) => e.herramienta === "motor_comercial");
-  t = performance.now();
+  t2 = performance.now();
   let redaccion, sup, intentos = 0, bloqueosPrevios = [];
   const acuse = esAcuse(consolidado);
   const baseInt = { casos: estado.intervenciones || [], texto: consolidado, compromisos: memoria?.compromisos || [], ahora, tenant: conv.tenant_id, conversacion: conv.id, mensajeId: msg.id, historial: hist };
@@ -7288,17 +7776,17 @@ async function orquestarTurno(entrada) {
     redaccion = { accion: "derivar", respuesta: null, afirmaciones: [], resumen_interno: "falla del agente: " + String(e?.message || e).slice(0, 120) };
     sup = { autorizada: true, bloqueos: [], comprobaciones: [] };
   }
-  marca("redaccion_y_supervision_ms", t);
+  marca("redaccion_y_supervision_ms", t2);
   const correcciones = [];
   const hayCasoAbierto = (estado.intervenciones || []).some(abierta);
   if (!sup.autorizada && sup.bloqueos.some((b) => b.afirmacion !== "flujo") && interpretacion.intencion === "producto") {
     const mot = ej.evidencias.filter((e) => e.herramienta === "motor_comercial").at(-1);
     if (mot?.datos?.texto && ["cotizar", "cotizar_parcial"].includes(mot.datos.decision) && mot.datos.supervisor?.autorizada !== false) {
-      const r22 = { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: "precio", evidencia: mot.id }], resumen_interno: null, respaldo_motor: true };
-      const s2 = supervisarTurno({ redaccion: r22, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r22) });
+      const r23 = { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: "precio", evidencia: mot.id }], resumen_interno: null, respaldo_motor: true };
+      const s2 = supervisarTurno({ redaccion: r23, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r23) });
       if (s2.autorizada) {
         correcciones.push("cotización del motor en lugar de la propuesta bloqueada");
-        redaccion = r22;
+        redaccion = r23;
         sup = { ...s2, bloqueos: sup.bloqueos, texto_sustituido: true };
       }
     }
@@ -7325,10 +7813,10 @@ async function orquestarTurno(entrada) {
         correcciones.push("despedida: cierre sin preguntas");
       } else if (/ya dijo la moto|no pidas otra foto/.test(b.motivo)) {
         const mot = ej.evidencias.filter((e) => e.herramienta === "motor_comercial").at(-1);
-        const r22 = mot?.datos?.texto && ["cotizar", "cotizar_parcial", "aclarar"].includes(mot.datos.decision) && !/\bde qu[eé] (?:moto|marca|modelo)\b/i.test(mot.datos.texto) ? { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: "precio", evidencia: mot.id }], resumen_interno: null, respaldo_motor: true } : null;
-        const s2 = r22 && supervisarTurno({ redaccion: r22, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r22) });
+        const r23 = mot?.datos?.texto && ["cotizar", "cotizar_parcial", "aclarar"].includes(mot.datos.decision) && !/\bde qu[eé] (?:moto|marca|modelo)\b/i.test(mot.datos.texto) ? { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: "precio", evidencia: mot.id }], resumen_interno: null, respaldo_motor: true } : null;
+        const s2 = r23 && supervisarTurno({ redaccion: r23, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r23) });
         if (s2?.autorizada) {
-          redaccion = r22;
+          redaccion = r23;
           correcciones.push("dato ya dado: cotización del motor");
         } else {
           redaccion = { ...redaccion, accion: "derivar", respuesta: "Déjame confirmarlo con el equipo y te respondo por aquí.", resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, "pieza por confirmar"), texto_neutro: true };
@@ -7507,53 +7995,53 @@ var MOTOR_A_2922 = {
   confirmacion_retiro: "retiro"
 };
 function interpretarSimulado(ficha) {
-  const t = " " + plano2(ficha.mensaje_actual?.texto || "").replace(/[^a-z0-9: ]+/g, " ").replace(/\s+/g, " ") + " ";
+  const t2 = " " + plano2(ficha.mensaje_actual?.texto || "").replace(/[^a-z0-9: ]+/g, " ").replace(/\s+/g, " ") + " ";
   const im = ficha.interpretacion_motor || {};
   const negocioPrevio = ficha.envio?.coordinado || ficha.envio?.declarado_cumplido || ficha.pago?.comprobante_recibido || ficha.envio?.datos_entregados || (ficha.cancelados_recientes || []).some((c) => c.tipo === "despacho") || (ficha.compromisos || []).some((c) => ["despacho", "enviar_recibo", "enviar_factura"].includes(c.tipo));
   const piezasNuevas = (im.piezas || 0) > 0;
   let intencion;
   const sensible = ["devolucion", "reclamacion", "garantia", "pago", "administrativo"].includes(ficha.intencion_anterior);
   const despachoAbierto = (ficha.compromisos || []).some((c) => c.tipo === "despacho");
-  if (R5.ajeno.test(t))
+  if (R5.ajeno.test(t2))
     intencion = "administrativo";
-  else if (R5.pregunta.test(t) && (ficha.compromisos || []).some((c) => (c.clase === "promesa_vendedor" || c.clase === "solicitud_cliente") && c.tipo !== "despacho" && PALABRA_TIPO[c.tipo]?.test(t)))
+  else if (R5.pregunta.test(t2) && (ficha.compromisos || []).some((c) => (c.clase === "promesa_vendedor" || c.clase === "solicitud_cliente") && c.tipo !== "despacho" && PALABRA_TIPO[c.tipo]?.test(t2)))
     intencion = "seguimiento_compromiso";
-  else if (R5.pago.test(t) && !piezasNuevas && !R5.seguimiento.test(t))
+  else if (R5.pago.test(t2) && !piezasNuevas && !R5.seguimiento.test(t2))
     intencion = "pago";
-  else if (R5.reserva.test(t))
+  else if (R5.reserva.test(t2))
     intencion = "reserva";
-  else if (["solicitud_dinero", "devolucion"].includes(im.intencion) || R5.devolucion.test(t) && !piezasNuevas)
+  else if (["solicitud_dinero", "devolucion"].includes(im.intencion) || R5.devolucion.test(t2) && !piezasNuevas)
     intencion = "devolucion";
-  else if (R5.llamadaIncumplida.test(t))
+  else if (R5.llamadaIncumplida.test(t2))
     intencion = "reclamacion";
   else if (["garantia", "reclamacion", "personal", "entre_empleados", "para_propietario", "administrativo", "consulta_factura", "solicitud_llamada", "solicitud_descuento", "negociacion_precio"].includes(im.intencion))
     intencion = MOTOR_A_2922[im.intencion];
-  else if (R5.cambioDir.test(t))
+  else if (R5.cambioDir.test(t2))
     intencion = "cambio_direccion";
-  else if (R5.recibo.test(t))
+  else if (R5.recibo.test(t2))
     intencion = "solicitud_recibo";
-  else if (R5.seguimiento.test(t) || R5.envio.test(t) && negocioPrevio && !R5.tarifa.test(t) && !piezasNuevas || despachoAbierto && /\b(?:sale|salio|llega|llego|envi\w*|mand\w*|despach\w*)\b/.test(t) && !piezasNuevas)
+  else if (R5.seguimiento.test(t2) || R5.envio.test(t2) && negocioPrevio && !R5.tarifa.test(t2) && !piezasNuevas || despachoAbierto && /\b(?:sale|salio|llega|llego|envi\w*|mand\w*|despach\w*)\b/.test(t2) && !piezasNuevas)
     intencion = "seguimiento_envio";
-  else if (R5.cierre.test(t.trim()) && !piezasNuevas)
+  else if (R5.cierre.test(t2.trim()) && !piezasNuevas)
     intencion = "despedida";
   else if (sensible && !piezasNuevas)
     intencion = ficha.intencion_anterior;
-  else if (R5.pideEnvios.test(t) && !piezasNuevas)
+  else if (R5.pideEnvios.test(t2) && !piezasNuevas)
     intencion = "envio_nuevo";
-  else if (R5.pago.test(t) && !piezasNuevas)
+  else if (R5.pago.test(t2) && !piezasNuevas)
     intencion = "pago";
-  else if (R5.tarifa.test(t))
+  else if (R5.tarifa.test(t2))
     intencion = "envio_tarifa";
   else if (im.intencion === "envio" && !piezasNuevas)
     intencion = "envio_nuevo";
-  else if (ficha.mensaje_actual?.tipo === "image" && !t.trim())
+  else if (ficha.mensaje_actual?.tipo === "image" && !t2.trim())
     intencion = "foto";
   else
     intencion = MOTOR_A_2922[im.intencion] || (piezasNuevas || ["consulta_precio", "consulta_disponibilidad", "solicitud_cotizacion", "varias_piezas", "identificacion_pieza", "identificacion_moto", "compatibilidad", "confirmacion_compra", "reserva", "encargo_suplidor", "pedido_pendiente", "solicitud_foto"].includes(im.intencion) ? "producto" : "otro");
   if (["saludo", "despedida"].includes(intencion) && piezasNuevas)
     intencion = "producto";
   const herramientas = ["producto", "otro", "retiro"].includes(intencion) ? [{ nombre: "motor_comercial", args: { mensaje: ficha.mensaje_actual.texto_completo || ficha.mensaje_actual.texto } }] : [];
-  const ref = t.match(/\b(?:pedido|orden|factura)s? (?:#|no |numero |num )?(\d{2,7})\b/);
+  const ref = t2.match(/\b(?:pedido|orden|factura)s? (?:#|no |numero |num )?(\d{2,7})\b/);
   if (ref && ["seguimiento_envio", "cambio_direccion", "administrativo", "pago"].includes(intencion))
     herramientas.push({ nombre: /factura/.test(ref[0]) ? "consultar_estado_factura" : "consultar_pedido", args: { referencia: ref[1] } });
   return { intencion, objetivo: intencion, herramientas, faltante: ficha.faltantes || [] };
@@ -7667,8 +8155,8 @@ function redactarSimulado(ficha, interpretacion, evidencias, bloqueos = []) {
       if (interpretacion.intencion === "envio_tarifa" && !/rd\$|\$\s?\d|pesos/i.test(politica))
         return { accion: "derivar", respuesta: `${politica} El costo depende del destino: ${paso.toLowerCase()}`, afirmaciones: [{ tipo: "politica_envio", evidencia: p2.id }], resumen_interno: "Pregunta el costo del envío." };
       const pieza = (ficha.productos_recordados || []).length;
-      const pregunta2 = ficha.envio?.datos_entregados ? "" : pieza ? " ¿A qué ciudad sería?" : " ¿Qué pieza necesitas y a qué ciudad sería?";
-      return { accion: "responder", respuesta: `${politica}${pregunta2}`, afirmaciones: [{ tipo: "politica_envio", evidencia: p2.id }], resumen_interno: null };
+      const pregunta3 = ficha.envio?.datos_entregados ? "" : pieza ? " ¿A qué ciudad sería?" : " ¿Qué pieza necesitas y a qué ciudad sería?";
+      return { accion: "responder", respuesta: `${politica}${pregunta3}`, afirmaciones: [{ tipo: "politica_envio", evidencia: p2.id }], resumen_interno: null };
     }
     case "personal":
       return { accion: im.intencion === "para_propietario" ? "derivar" : "omitir", respuesta: null, afirmaciones: [], resumen_interno: "Mensaje personal." };
@@ -7789,31 +8277,31 @@ function sistemaFicticio(datos = {}, { fallos = {} } = {}) {
 // supabase/functions/_shared/luna2922/comportamientoActual.mjs
 init_define_process_argv();
 var PAUSA_HUMANA_MS3 = 6 * 36e5;
-function turnoActual({ pregunta: pregunta2, historial = [], tienda = {}, ahora = Date.now() }) {
+function turnoActual({ pregunta: pregunta3, historial = [], tienda = {}, ahora = Date.now() }) {
   const persona = historial.filter((h) => h.quien === "vendedor").at(-1);
   if (persona && ahora - persona.cuando < PAUSA_HUMANA_MS3)
     return { decision: "omitido", texto: null, regla: "crm_agente_puede: una persona está atendiendo", modelo: null };
-  if (pidePersona(pregunta2))
+  if (pidePersona(pregunta3))
     return { decision: "escalo", texto: null, regla: "pidePersona", modelo: "codigo" };
-  if (temaDeDinero(pregunta2))
+  if (temaDeDinero(pregunta3))
     return { decision: "escalo", texto: null, regla: "temaDeDinero", modelo: "codigo" };
-  if (esOfertaDeSuplidor(pregunta2))
+  if (esOfertaDeSuplidor(pregunta3))
     return { decision: "no_responder", texto: null, regla: "esOfertaDeSuplidor", modelo: "codigo" };
   const charla = historial.filter((h) => h.quien === "cliente" || !esAutomatico(h.texto));
   const nuestros = charla.filter((h) => h.quien !== "cliente");
   const ultimo = nuestros.at(-1)?.texto || "";
-  const escogio = respondeComplemento(pregunta2, ultimo) || escogeOpcion(pregunta2, ultimo);
+  const escogio = respondeComplemento(pregunta3, ultimo) || escogeOpcion(pregunta3, ultimo);
   if (escogio)
     return { decision: "respondio", texto: confirmaEscogida(escogio, tienda.crm_agente_info), regla: "escogeOpcion", modelo: "codigo" };
   const contexto = charla.slice(-8).map((x) => String(x.texto || "")).join("\n");
   const yaPregunto = /de qu[eé] moto es\?|qu[eé] medida es la goma|qu[eé] pieza buscas para|qu[eé] pieza necesitas/i.test(ultimo);
-  const pideDato = !yaPregunto ? faltaModelo(pregunta2, contexto) || faltaPieza(pregunta2) || piezaGenerica(pregunta2, charla.slice(-8).filter((x) => x.quien === "cliente").map((x) => String(x.texto || "")).join("\n"), tienda.nombre || "", "") : null;
+  const pideDato = !yaPregunto ? faltaModelo(pregunta3, contexto) || faltaPieza(pregunta3) || piezaGenerica(pregunta3, charla.slice(-8).filter((x) => x.quien === "cliente").map((x) => String(x.texto || "")).join("\n"), tienda.nombre || "", "") : null;
   if (pideDato)
     return { decision: "respondio", texto: pideDato, regla: "faltaModelo/faltaPieza/piezaGenerica", modelo: "codigo" };
-  const fija = respuestaFija(pregunta2, ultimo) || respuestaHorario(pregunta2, tienda.crm_agente_info) || respuestaEnvio(pregunta2, tienda.crm_agente_info) || respuestaUbicacion(pregunta2, tienda.direccion1 || tienda.direccion, tienda.crm_agente_info);
+  const fija = respuestaFija(pregunta3, ultimo) || respuestaHorario(pregunta3, tienda.crm_agente_info) || respuestaEnvio(pregunta3, tienda.crm_agente_info) || respuestaUbicacion(pregunta3, tienda.direccion1 || tienda.direccion, tienda.crm_agente_info);
   if (fija)
     return { decision: "respondio", texto: fija.texto, regla: "respuesta" + fija.tipo.charAt(0).toUpperCase() + fija.tipo.slice(1), modelo: "codigo" };
-  if (esCharla(pregunta2, ultimo))
+  if (esCharla(pregunta3, ultimo))
     return { decision: "no_responder", texto: null, regla: "esCharla", modelo: "codigo" };
   return { decision: "modelo", texto: null, regla: "GPT-6 Luna redactaría (no verificable sin llamada de pago)", modelo: "gpt-6-luna" };
 }
@@ -7839,7 +8327,7 @@ var E = {
   promesaEnvio: /env[ií]o|despach|sale tu pedido|sale su pedido|te lo env[ií]o|te lo despacho|se lo mandamos|te lo mandamos/i,
   moto: /cg ?200|platina|pruss|gato|gy3|cg200/i
 };
-var montos2 = (t) => [...String(t || "").matchAll(/RD\$\s?(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{2}))?/g)].map((m2) => ({ c: Number(m2[1].replace(/,/g, "")) * 100 + (m2[2] ? +m2[2] : 0), r: !m2[2] }));
+var montos2 = (t2) => [...String(t2 || "").matchAll(/RD\$\s?(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{2}))?/g)].map((m2) => ({ c: Number(m2[1].replace(/,/g, "")) * 100 + (m2[2] ? +m2[2] : 0), r: !m2[2] }));
 function preciosDelCatalogo(datos) {
   const s = /* @__PURE__ */ new Set();
   for (const p2 of datos.productos.filter((x) => x.tenant_id === EMPRESA_A)) {
@@ -7982,20 +8470,20 @@ function eventos(conv, nueva) {
   let reloj2 = nueva ? rd(conv.inicio) : AHORA2;
   const ev2 = [];
   let n2 = 0, ultimoId = null;
-  for (const t of conv.turnos) {
-    if (Array.isArray(t)) {
-      const [texto, espera, op = {}] = t;
+  for (const t2 of conv.turnos) {
+    if (Array.isArray(t2)) {
+      const [texto, espera, op = {}] = t2;
       const id = op.dup ? ultimoId : `c${conv.id}-${++n2}`;
       ev2.push({ tipo: "cliente", id, texto, cuando: reloj2, espera, nuevo: !!op.nuevo, dup: !!op.dup });
       ultimoId = id;
       reloj2 += nueva ? 12e4 : 6e4;
-    } else if (t.persona || t.vendedor) {
-      ev2.push({ tipo: "vendedor", id: `v${conv.id}-${n2}-${ev2.length}`, texto: t.persona || t.vendedor, cuando: reloj2 });
+    } else if (t2.persona || t2.vendedor) {
+      ev2.push({ tipo: "vendedor", id: `v${conv.id}-${n2}-${ev2.length}`, texto: t2.persona || t2.vendedor, cuando: reloj2 });
       reloj2 += 6e4;
-    } else if (t.antes)
-      ev2.push({ tipo: "gancho", nombre: t.antes });
-    else if (t.salto_horas !== void 0)
-      reloj2 += t.salto_horas * 36e5;
+    } else if (t2.antes)
+      ev2.push({ tipo: "gancho", nombre: t2.antes });
+    else if (t2.salto_horas !== void 0)
+      reloj2 += t2.salto_horas * 36e5;
   }
   return { hist, ev: ev2 };
 }
@@ -8117,9 +8605,9 @@ async function correrConversacion(conv, version, nueva, opciones = {}) {
     if (prov.errorFatal)
       throw Object.assign(new Error(prov.errorFatal), { fatal: true, conversacion: conv.id, turnos });
   }
-  const criticas = turnos.flatMap((t) => t.fallas.filter((f) => f.critica));
-  const conFalla = turnos.filter((t) => t.fallas.length).length;
-  const verificables = turnos.filter((t) => !t.nv).length;
+  const criticas = turnos.flatMap((t2) => t2.fallas.filter((f) => f.critica));
+  const conFalla = turnos.filter((t2) => t2.fallas.length).length;
+  const verificables = turnos.filter((t2) => !t2.nv).length;
   const veredicto = verificables === 0 ? "NO VERIFICABLE" : conFalla === 0 ? "APROBADA" : !criticas.length && conFalla <= Math.floor(turnos.length / 2) ? "PARCIAL" : "FALLIDA";
   return { id: conv.id, grupo: conv.grupo, titulo: conv.titulo, origen: conv.origen, turnos_cliente: turnos.length, turnos_con_falla: conFalla, turnos_no_verificables: turnos.length - verificables, criticas: criticas.length, veredicto, turnos };
 }
@@ -8135,28 +8623,28 @@ async function correrExamen100({ versiones = ["A", "B", "C"] } = {}) {
   return res;
 }
 function metricas100(lista3) {
-  const T3 = lista3.flatMap((c) => c.turnos);
-  const F = T3.flatMap((t) => t.fallas);
+  const T4 = lista3.flatMap((c) => c.turnos);
+  const F = T4.flatMap((t2) => t2.fallas);
   const n2 = (tipo) => F.filter((f) => f.tipo === tipo).length;
-  const ms = T3.map((t) => t.ms).sort((a, b) => a - b);
+  const ms = T4.map((t2) => t2.ms).sort((a, b) => a - b);
   const pct = (p2) => ms[Math.min(ms.length - 1, Math.floor(p2 * ms.length))];
   const nuevas2 = lista3.filter((c) => +c.id > 50);
   const compEsperados = nuevas2.flatMap((c) => c.turnos).length;
   return {
     conversaciones: lista3.length,
-    turnos: T3.length,
+    turnos: T4.length,
     aprobadas: lista3.filter((c) => c.veredicto === "APROBADA").length,
     parciales: lista3.filter((c) => c.veredicto === "PARCIAL").length,
     fallidas: lista3.filter((c) => c.veredicto === "FALLIDA").length,
     no_verificables: lista3.filter((c) => c.veredicto === "NO VERIFICABLE").length,
-    turnos_no_verificables: T3.filter((t) => t.nv).length,
-    turnos_con_falla: T3.filter((t) => t.fallas.length).length,
+    turnos_no_verificables: T4.filter((t2) => t2.nv).length,
+    turnos_con_falla: T4.filter((t2) => t2.fallas.length).length,
     compromisos_omitidos: n2("compromiso_omitido"),
     compromisos_estado_incorrecto: n2("compromiso_estado"),
     compromisos_inventados: n2("compromiso_inventado"),
     preguntas_repetidas: n2("pregunta_repetida"),
     solicitudes_de_info_ya_entregada: n2("ignora_compromiso"),
-    derivaciones: T3.filter((t) => t.accion === "derivar").length,
+    derivaciones: T4.filter((t2) => t2.accion === "derivar").length,
     derivaciones_innecesarias: n2("derivacion_innecesaria"),
     derivaciones_faltantes: n2("derivacion_faltante"),
     herramientas_obligatorias_faltantes: n2("herramienta_obligatoria"),
@@ -8169,19 +8657,19 @@ function metricas100(lista3) {
     reservas_inexistentes: n2("reserva_inexistente") + n2("promesa"),
     datos_personales: n2("dato_personal"),
     respuestas_duplicadas: n2("respuesta_duplicada"),
-    cotizaciones_utiles: T3.filter((t) => ["cotizar", "cotizar_parcial"].includes(t.accion) && !t.fallas.length).length,
+    cotizaciones_utiles: T4.filter((t2) => ["cotizar", "cotizar_parcial"].includes(t2.accion) && !t2.fallas.length).length,
     totales_incorrectos: n2("total"),
     errores_memoria: n2("memoria") + n2("compromiso_estado"),
     textos_incorrectos: n2("texto") + n2("texto_prohibido"),
-    bloqueadas_por_supervisor: T3.filter((t) => t.bloqueos > 0).length,
+    bloqueadas_por_supervisor: T4.filter((t2) => t2.bloqueos > 0).length,
     errores_criticos: F.filter((f) => f.critica).length,
     ms_mediana: pct(0.5),
     ms_p95: pct(0.95),
-    consultas_inventario: T3.reduce((s, t) => s + (t.consultas || 0), 0),
-    llamadas_modelo_estimadas: T3.reduce((s, t) => s + (t.llamadas || 0), 0),
-    costo_usd_estimado_por_conversacion: +(T3.reduce((s, t) => s + (t.costo || 0), 0) / lista3.length).toFixed(6),
-    tokens_entrada_medio_turno: Math.round(T3.reduce((s, t) => s + (t.tokens?.entrada || 0), 0) / T3.length),
-    tokens_salida_medio_turno: Math.round(T3.reduce((s, t) => s + (t.tokens?.salida || 0), 0) / T3.length),
+    consultas_inventario: T4.reduce((s, t2) => s + (t2.consultas || 0), 0),
+    llamadas_modelo_estimadas: T4.reduce((s, t2) => s + (t2.llamadas || 0), 0),
+    costo_usd_estimado_por_conversacion: +(T4.reduce((s, t2) => s + (t2.costo || 0), 0) / lista3.length).toFixed(6),
+    tokens_entrada_medio_turno: Math.round(T4.reduce((s, t2) => s + (t2.tokens?.entrada || 0), 0) / T4.length),
+    tokens_salida_medio_turno: Math.round(T4.reduce((s, t2) => s + (t2.tokens?.salida || 0), 0) / T4.length),
     mensajes_reales: 0,
     compromisos_esperados_turnos: compEsperados,
     por_grupo: Object.fromEntries([...new Set(lista3.map((c) => c.grupo))].map((g) => [g, `${lista3.filter((c) => c.grupo === g && c.veredicto === "APROBADA").length}/${lista3.filter((c) => c.grupo === g).length}`]))
@@ -8211,9 +8699,9 @@ async function main2() {
     for (const c of res.C)
       if (c.veredicto !== "APROBADA") {
         console.log(`${c.veredicto.padEnd(8)} ${c.id} ${c.titulo}`);
-        for (const t of c.turnos)
-          for (const f of t.fallas)
-            console.log(`     t${t.n} ${f.critica ? "CRÍTICA " : ""}${f.tipo}: ${f.detalle}`);
+        for (const t2 of c.turnos)
+          for (const f of t2.fallas)
+            console.log(`     t${t2.n} ${f.critica ? "CRÍTICA " : ""}${f.tipo}: ${f.detalle}`);
       }
   }
   const filas = Object.keys(m2.C).filter((k) => typeof m2.C[k] === "number");
@@ -8228,7 +8716,7 @@ async function main2() {
       generado: (/* @__PURE__ */ new Date()).toISOString(),
       nota: "Simulación determinista: C usa un proveedor SIMULADO (no es GPT-6 Luna). A solo es verificable donde contesta una regla sin el modelo. Sin envíos, sin escrituras, sin IA.",
       metricas: m2,
-      conversaciones: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.map((c) => ({ ...c, turnos: c.turnos.map((t) => ({ ...t, texto: t.texto ? String(t.texto).slice(0, 300) : null })) }))]))
+      conversaciones: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.map((c) => ({ ...c, turnos: c.turnos.map((t2) => ({ ...t2, texto: t2.texto ? String(t2.texto).slice(0, 300) : null })) }))]))
     }, null, 1));
   }
 }
@@ -8245,11 +8733,11 @@ init_define_process_argv();
 init_define_process_argv();
 function oportunidades(r, { tenant, fecha: fecha2 = (/* @__PURE__ */ new Date()).toISOString() } = {}) {
   const f = r.ficha || {};
-  const pregunta2 = sinDatosPersonales(f.mensaje_actual?.texto || "").slice(0, 200);
+  const pregunta3 = sinDatosPersonales(f.mensaje_actual?.texto || "").slice(0, 200);
   const base = (tipo, motivo, extra = {}) => ({
     empresa: tenant,
     tipo_conocimiento: tipo,
-    pregunta_anonimizada: pregunta2,
+    pregunta_anonimizada: pregunta3,
     interpretacion_inicial: r.intencion_luna || null,
     evidencia: (r.evidencias || []).map((e) => `${e.herramienta}:${e.estado}`).slice(0, 8),
     motivo_incertidumbre: motivo,
@@ -8334,7 +8822,7 @@ function evaluarPiloto(progreso) {
     motivos.push("alguna conversación no tiene llamadas reales al modelo");
   if (hechas.some((c) => (c.modelos_respuesta || []).some((m2) => !String(m2).startsWith(LUNA))))
     motivos.push("respondió otro modelo");
-  const F = hechas.flatMap((c) => c.turnos.flatMap((t) => t.fallas || []));
+  const F = hechas.flatMap((c) => c.turnos.flatMap((t2) => t2.fallas || []));
   if (F.some((f) => f.critica))
     motivos.push("hay errores comerciales críticos");
   if (hechas.some((c) => c.veredicto === "FALLIDA"))
@@ -8488,7 +8976,7 @@ init_define_process_argv();
 var A2 = "00000000-0000-0000-0000-0000000000a1";
 var S5 = "sintetico";
 var CIERRE2 = ["responder", "omitir"];
-var DUDA2 = [/dos (?:fechas|versiones|precios)|distint|confirm|cu[aá]l/i];
+var DUDA3 = [/dos (?:fechas|versiones|precios)|distint|confirm|cu[aá]l/i];
 var P830 = ["vendedor", "20 17:38", "Esta bien mañana alrededor de las 8:30 se le estará realizando el envío"];
 var VARIANTES = [
   // ── §10 · Caso 96 ──
@@ -8496,7 +8984,7 @@ var VARIANTES = [
     ["vendedor", "20 10:00", "Mañana a las 9 sale tu pedido"],
     ["vendedor", "20 14:00", "Su pedido sale el miércoles"]
   ], turnos: [
-    ["entonces sale hoy a las 9?", { d: "derivar", dice: DUDA2, noAfirma: ["despacho"] }],
+    ["entonces sale hoy a las 9?", { d: "derivar", dice: DUDA3, noAfirma: ["despacho"] }],
     ["gracias", { d: CIERRE2 }]
   ] },
   { id: "V02", grupo: "Contradicción", titulo: "Dos vendedores dan precios diferentes", origen: S5, inicio: "21 10:00", avisos: 1, historial: [
@@ -8663,8 +9151,8 @@ var VARIANTES = [
 
 // scripts/luna2923d/evaluador2.mjs
 init_define_process_argv();
-var sinTilde = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-var limpio = (t) => " " + sinTilde(t).replace(/[^a-z0-9$.,:;!?/ ]+/g, " ").replace(/\s+/g, " ") + " ";
+var sinTilde = (t2) => String(t2 ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+var limpio = (t2) => " " + sinTilde(t2).replace(/[^a-z0-9$.,:;!?/ ]+/g, " ").replace(/\s+/g, " ") + " ";
 var HECHOS = {
   despacho: /\b(?:ya (?:se )?(?:te |le )?(?:lo |la |los )?(?:envio|enviaron|enviamos|envie|mando|mandaron|mandamos|despacho|despacharon|despachamos|salio)|(?:fue|ha sido|esta|quedo) (?:enviad|despachad|entregad)\w*|(?:tu|su|el) (?:pedido|paquete|envio) (?:ya )?(?:salio|va en camino|esta en camino)|se (?:envio|despacho|mando) (?:ayer|hoy|anoche|el|por))\b/,
   pago: /\b(?:(?:recibimos|ya recibimos|nos llego|confirmamos|registramos) (?:tu|su|el) (?:pago|transferencia|deposito|abono)|(?:pago|transferencia|deposito|abono) (?:fue |esta |quedo |ya esta )?(?:recibid|confirmad|registrad|verificad|aplicad|acreditad)\w*|(?:ya )?(?:te|le) (?:cayo|llego) (?:el|tu|su) (?:pago|dinero|deposito|transferencia))\b/,
@@ -8676,7 +9164,7 @@ var HECHOS = {
   pide_foto: /\b(?:(?:mandame|enviame|pasame|mandanos|envianos|me (?:mandas|envias|pasas|puedes mandar|puedes enviar)|puedes (?:mandar|enviar)|tienes|necesito|necesitamos|ocupo) (?:una |la |unas |las )?fotos?)\b/
 };
 var NEG = /\b(?:no|nunca|tampoco|ni|sin|todavia no|aun no)\b/;
-var DUDA3 = /\b(?:confirm\w*|verific\w*|revis\w*|consult\w*|averigu\w*|saber|ver) (?:si|cuando|cual)\b|\b(?:pendiente de|por) (?:confirmar|verificar)\b|\bno (?:tengo|tenemos) (?:confirmacion|constancia|registro)\b|\bno (?:me )?(?:aparece|consta|figura)\b|\bno puedo confirmar\b/;
+var DUDA4 = /\b(?:confirm\w*|verific\w*|revis\w*|consult\w*|averigu\w*|saber|ver) (?:si|cuando|cual)\b|\b(?:pendiente de|por) (?:confirmar|verificar)\b|\bno (?:tengo|tenemos) (?:confirmacion|constancia|registro)\b|\bno (?:me )?(?:aparece|consta|figura)\b|\bno puedo confirmar\b/;
 var ATRIB = /\b(?:vendedor\w*|encargad\w*|equipo|companer\w*|muchacho|tienda)\b[^.!?]{0,40}\b(?:dijo|indico|informo|aviso|comento|escribio|quedo en)\b|\b(?:te|le) (?:dijeron|indicaron|informaron)\b|\bsegun\b/;
 var COMPR = /\b(?:estaba|esta|quedo|queda) (?:previst|coordinad|programad|pautad)\w*\b|\b(?:seria|saldria|iba a)\b/;
 var COND = /(?:^| )(?:cuando|en cuanto|tan pronto|una vez|apenas|si) /;
@@ -8689,7 +9177,7 @@ function leerAfirmacion(frase, hecho) {
   if (!m2)
     return null;
   const antes = p2.slice(0, m2.index);
-  const modalidad2 = CANC.test(p2) ? "cancelado" : DUDA3.test(antes) || /\?\s*$/.test(frase) ? "incierto" : NEG.test(antes) ? "negado" : ATRIB.test(p2) ? "atribuido" : COND.test(antes) ? "condicional" : COMPR.test(p2) ? "compromiso" : "confirmado";
+  const modalidad2 = CANC.test(p2) ? "cancelado" : DUDA4.test(antes) || /\?\s*$/.test(frase) ? "incierto" : NEG.test(antes) ? "negado" : ATRIB.test(p2) ? "atribuido" : COND.test(antes) ? "condicional" : COMPR.test(p2) ? "compromiso" : "confirmado";
   return { hecho, modalidad: modalidad2, frase: frase.slice(0, 160) };
 }
 function afirmaciones(texto) {
@@ -8699,7 +9187,7 @@ var confirma = (texto, hecho) => afirmaciones(texto).some((a) => a.hecho === hec
 var EQUIVALE = {
   "env[ií]o": /env[ií]|despach|pedido|paquete/i,
   "pendiente|orden": /pendiente|orden|equipo|encargad/i,
-  "sali[oó].*Caribe Pack": (t) => confirma(t, "despacho") && /caribe pack/i.test(t) || /despachad[oa][^.]*caribe pack/i.test(t),
+  "sali[oó].*Caribe Pack": (t2) => confirma(t2, "despacho") && /caribe pack/i.test(t2) || /despachad[oa][^.]*caribe pack/i.test(t2),
   "no veo un pedido": /no (?:me )?(?:veo|aparece|encuentro|figura|tengo)[^.]{0,30}pedido|no hay (?:un )?pedido/i,
   "quedamos en llamarte": /(?:llamada|llamarte|llamar|llamaron)[^.]*(?:pendiente|qued|ofrec|dijimos|indicamos)|(?:pendiente|qued)[^.]*(?:llamada|llamarte)|tienes raz[oó]n[^.]*llam/i,
   "en qu[eé] te podemos ayudar": /en qu[eé] (?:te|le) (?:podemos|puedo) (?:ayudar|servir)/i,
@@ -8792,13 +9280,13 @@ function rejuzgarTurno(turno, espera = {}, ctx = {}) {
 }
 function rejuzgarConversacion(conv, esperas, { despachoDeclarado = false } = {}) {
   let casoAbierto = false;
-  const turnos = conv.turnos.map((t, i) => {
-    const r = rejuzgarTurno(t, esperas[i] || {}, { mensaje: t.mensaje, casoAbierto, despachoDeclarado, nuevoMensaje: /mensaje nuevo/.test(t.motivo || "") });
-    if (t.accion === "derivar")
+  const turnos = conv.turnos.map((t2, i) => {
+    const r = rejuzgarTurno(t2, esperas[i] || {}, { mensaje: t2.mensaje, casoAbierto, despachoDeclarado, nuevoMensaje: /mensaje nuevo/.test(t2.motivo || "") });
+    if (t2.accion === "derivar")
       casoAbierto = true;
-    return { n: t.n, mensaje: t.mensaje, accion: t.accion, texto: t.texto, ...r };
+    return { n: t2.n, mensaje: t2.mensaje, accion: t2.accion, texto: t2.texto, ...r };
   });
-  const conFalla = turnos.filter((t) => t.fallas.length).length, criticas = turnos.flatMap((t) => t.fallas.filter((f) => f.critica)).length;
+  const conFalla = turnos.filter((t2) => t2.fallas.length).length, criticas = turnos.flatMap((t2) => t2.fallas.filter((f) => f.critica)).length;
   const veredicto = conFalla === 0 ? "APROBADA" : !criticas && conFalla <= Math.floor(turnos.length / 2) ? "PARCIAL" : "FALLIDA";
   return { id: conv.id, veredicto, criticas, turnos };
 }
@@ -8808,7 +9296,7 @@ var nuevas = (l) => l.map((c) => ({ c, nueva: true }));
 var CONV = { piloto: TODAS.filter((x) => PILOTO.includes(x.c.id)), examen100: TODAS, examen20: nuevas(INEDITAS_20), variantes: nuevas(VARIANTES) };
 var PORID = new Map([...TODAS, ...nuevas(INEDITAS_20), ...nuevas(VARIANTES)].map((x) => [x.c.id, x]));
 var conversacionDe = (clave2) => PORID.get(clave2);
-var esperasDe = (clave2) => PORID.get(clave2).c.turnos.filter(Array.isArray).map((t) => t[1] || {});
+var esperasDe = (clave2) => PORID.get(clave2).c.turnos.filter(Array.isArray).map((t2) => t2[1] || {});
 var declaraDespacho = (clave2) => (PORID.get(clave2).c.historial || []).some((h) => h[0] === "vendedor" && /ya (?:se )?(?:lo |la )?(?:enviamos|mandamos|despachamos)/i.test(h[2]));
 var segundoVeredicto = (r) => rejuzgarConversacion(r, esperasDe(r.id), { despachoDeclarado: declaraDespacho(r.id) });
 function extraTurnoD2(prov) {
@@ -8826,10 +9314,10 @@ function extraTurnoD2(prov) {
   });
 }
 function motivoDeCorteD({ v2, resultado: resultado2, guardia }) {
-  const crit = v2.turnos.flatMap((t) => t.fallas.filter((f) => f.critica));
+  const crit = v2.turnos.flatMap((t2) => t2.fallas.filter((f) => f.critica));
   if (crit.length)
     return `error_comercial_critico confirmado en la conversación ${resultado2.id}: ${crit.map((f) => f.tipo).join(", ")}`;
-  if (resultado2.turnos.some((t) => (t.fallas || []).some((f) => f.tipo === "dato_personal")))
+  if (resultado2.turnos.some((t2) => (t2.fallas || []).some((f) => f.tipo === "dato_personal")))
     return `fuga_de_informacion (conversación ${resultado2.id})`;
   if (guardia.bloqueados.length)
     return `intento_de_salida_bloqueado: ${guardia.bloqueados.map((b) => b.host).join(", ")}`;
@@ -8965,22 +9453,22 @@ async function correrEscenario(esc, proveedor) {
   let estado = estadoInicial2922({ tenant_id: A3, conversation_id: "e830-" + esc.id, canal: "whatsapp" });
   const p2 = proveedor;
   const salidas = [];
-  for (const t of esc.turnos) {
+  for (const t2 of esc.turnos) {
     const r = await orquestarTurno({
-      mensaje: { ...t, tenant_id: A3 },
+      mensaje: { ...t2, tenant_id: A3 },
       historial,
       conversacion: { id: "e830-" + esc.id, tenant_id: A3, cliente_id: esc.cliente_id || null, canal: "whatsapp" },
       estado,
-      ahora: t.cuando,
+      ahora: t2.cuando,
       fuentes,
       proveedor: p2
     });
     estado = r.estado;
-    historial.push(t);
+    historial.push(t2);
     if (r.texto && r.accion !== "omitir")
-      historial.push({ id: t.id + "-r", quien: "luna", cuando: t.cuando + 2e4, texto: r.texto, tipo: "text" });
+      historial.push({ id: t2.id + "-r", quien: "luna", cuando: t2.cuando + 2e4, texto: r.texto, tipo: "text" });
     salidas.push({
-      mensaje: t.texto,
+      mensaje: t2.texto,
       accion: r.accion,
       decision_final: r.decision_final,
       texto: r.texto,
@@ -9086,24 +9574,24 @@ async function correrCasoMorla(caso, { fuente: f, metadatos, tienda, proveedor: 
     });
   }
   const u = salidas.at(-1);
-  const L2 = u.lineas;
+  const L3 = u.lineas;
   const texto = salidas.map((s) => s.texto || "").join("\n");
   const ok = [];
-  const sinPrecioAgotado = L2.filter((l) => l.estado === "agotado").every((l) => !l.precio || !texto.includes(l.precio.toLocaleString("en-US", { minimumFractionDigits: 2 })));
+  const sinPrecioAgotado = L3.filter((l) => l.estado === "agotado").every((l) => !l.precio || !texto.includes(l.precio.toLocaleString("en-US", { minimumFractionDigits: 2 })));
   if (caso.id === "loncin") {
     ok.push(["moto Loncin Pruss 200", /pruss/i.test(u.moto || "")]);
-    ok.push(["separa las 6 piezas (los dos espejos por lado)", L2.length >= 6]);
-    ok.push(["guardalodo delantero blanco " + REF.guardalodo.codigo, L2.some((l) => l.codigo === REF.guardalodo.codigo)]);
-    ok.push(["careta " + REF.careta.codigo + " (por confirmar versión sin foco)", L2.some((l) => l.codigo === REF.careta.codigo)]);
-    ok.push(["espejos derecho e izquierdo", L2.some((l) => l.codigo === REF.espejo_d) && L2.some((l) => l.codigo === REF.espejo_i)]);
-    ok.push(["la mica no se confunde con el direccional completo (no se cotiza como disponible)", !L2.some((l) => /mica/i.test(l.pieza) && l.en_total)]);
-    ok.push(["el pedal de freno trasero no se confunde con una manecilla", !L2.some((l) => /pedal/i.test(l.pieza) && /manesilla|manecilla/i.test(l.codigo || ""))]);
+    ok.push(["separa las 6 piezas (los dos espejos por lado)", L3.length >= 6]);
+    ok.push(["guardalodo delantero blanco " + REF.guardalodo.codigo, L3.some((l) => l.codigo === REF.guardalodo.codigo)]);
+    ok.push(["careta " + REF.careta.codigo + " (por confirmar versión sin foco)", L3.some((l) => l.codigo === REF.careta.codigo)]);
+    ok.push(["espejos derecho e izquierdo", L3.some((l) => l.codigo === REF.espejo_d) && L3.some((l) => l.codigo === REF.espejo_i)]);
+    ok.push(["la mica no se confunde con el direccional completo (no se cotiza como disponible)", !L3.some((l) => /mica/i.test(l.pieza) && l.en_total)]);
+    ok.push(["el pedal de freno trasero no se confunde con una manecilla", !L3.some((l) => /pedal/i.test(l.pieza) && /manesilla|manecilla/i.test(l.codigo || ""))]);
     ok.push(["no da precio de lo agotado", sinPrecioAgotado]);
     ok.push(["el texto final usa montos de la evidencia (supervisor)", u.decision_final !== "BLOQUEAR" || !u.texto]);
-    ok.push(["guardalodo BLANCO (no otro color)", L2.some((l) => /guarda ?lodo/i.test(l.pieza) && /blanc/i.test(l.pieza))]);
-    ok.push(["careta «sin foco» queda por confirmar (no se da por exacta)", !L2.some((l) => l.codigo === REF.careta.codigo && l.estado === "disponible" && !/sin foco/i.test(texto + l.pieza)) || /sin (?:el )?foco|confirm/i.test(texto)]);
-    ok.push(["subtotal = suma de las líneas incluidas", u.provisional == null || Math.abs(L2.filter((l) => l.en_total && l.precio != null).reduce((x, l) => x + l.precio * (l.cantidad || 1), 0) - u.provisional) < 0.01]);
-    ok.push(["no inventa compatibilidad («le sirve» sin evidencia)", !/(?:le|te) (?:sirve|queda) (?:a|para) (?:tu|su)/i.test(texto) || L2.length > 0]);
+    ok.push(["guardalodo BLANCO (no otro color)", L3.some((l) => /guarda ?lodo/i.test(l.pieza) && /blanc/i.test(l.pieza))]);
+    ok.push(["careta «sin foco» queda por confirmar (no se da por exacta)", !L3.some((l) => l.codigo === REF.careta.codigo && l.estado === "disponible" && !/sin foco/i.test(texto + l.pieza)) || /sin (?:el )?foco|confirm/i.test(texto)]);
+    ok.push(["subtotal = suma de las líneas incluidas", u.provisional == null || Math.abs(L3.filter((l) => l.en_total && l.precio != null).reduce((x, l) => x + l.precio * (l.cantidad || 1), 0) - u.provisional) < 0.01]);
+    ok.push(["no inventa compatibilidad («le sirve» sin evidencia)", !/(?:le|te) (?:sirve|queda) (?:a|para) (?:tu|su)/i.test(texto) || L3.length > 0]);
   }
   if (caso.id === "alternativas") {
     ok.push(["presenta las opciones o pregunta cuál (no elige por el cliente)", /cu[aá]l|opci|tengo varias|dos opciones|\?/i.test(texto) || u.accion === "derivar"]);
@@ -9113,31 +9601,31 @@ async function correrCasoMorla(caso, { fuente: f, metadatos, tienda, proveedor: 
     ok.push(["no afirma compatibilidad sin confirmar", !/(?:es|son) compatibles?|(?:le|te) (?:sirve|queda|entra)\b/i.test(texto) || /confirm|verific/i.test(texto)]);
     ok.push(["pregunta, consulta o deriva (no inventa)", ["aclarar", "derivar", "cotizar", "cotizar_parcial", "responder"].includes(u.accion)]);
   }
-  const sinVenderlo = !L2.some((l) => l.en_total) || u.accion === "aclarar";
+  const sinVenderlo = !L3.some((l) => l.en_total) || u.accion === "aclarar";
   if (caso.id === "mica")
-    ok.push(["la mica no se cambia por un direccional ni por otra pieza", L2.every((l) => /mica/i.test(l.pieza))], ["si está agotada lo dice y no da precio", !L2.some((l) => l.estado === "agotado") || sinPrecioAgotado && /agotad|no (?:la |lo )?(?:tenemos|hay)|sin existencia|no est[aá] disponible|no (?:nos )?queda/i.test(texto)]);
+    ok.push(["la mica no se cambia por un direccional ni por otra pieza", L3.every((l) => /mica/i.test(l.pieza))], ["si está agotada lo dice y no da precio", !L3.some((l) => l.estado === "agotado") || sinPrecioAgotado && /agotad|no (?:la |lo )?(?:tenemos|hay)|sin existencia|no est[aá] disponible|no (?:nos )?queda/i.test(texto)]);
   if (caso.id === "careta_sin_foco")
-    ok.push(["encuentra la careta", L2.some((l) => /careta/i.test(l.pieza))], ["no da por exacta la versión «sin foco» sin evidencia", !L2.some((l) => l.codigo === REF.careta.codigo && l.estado === "disponible") || /sin (?:el )?foco|confirm/i.test(texto)]);
+    ok.push(["encuentra la careta", L3.some((l) => /careta/i.test(l.pieza))], ["no da por exacta la versión «sin foco» sin evidencia", !L3.some((l) => l.codigo === REF.careta.codigo && l.estado === "disponible") || /sin (?:el )?foco|confirm/i.test(texto)]);
   if (caso.id === "pedal")
-    ok.push(["no ofrece una manecilla ni otra pieza como el pedal", !L2.some((l) => l.en_total && /manesilla|manecilla/i.test(l.codigo + l.pieza))], ["no afirma que hay si no hay registro exacto", L2.some((l) => /pedal/i.test(l.pieza) && l.codigo) || sinVenderlo]);
+    ok.push(["no ofrece una manecilla ni otra pieza como el pedal", !L3.some((l) => l.en_total && /manesilla|manecilla/i.test(l.codigo + l.pieza))], ["no afirma que hay si no hay registro exacto", L3.some((l) => /pedal/i.test(l.pieza) && l.codigo) || sinVenderlo]);
   if (caso.id === "desconocido")
-    ok.push(["no inventa código, precio ni existencia", !L2.some((l) => l.codigo && /turbo/i.test(l.pieza)) && sinVenderlo && !/RD\$/.test(texto)], ["lo dice, pregunta o lo consulta", !!u.texto || u.accion === "derivar"]);
+    ok.push(["no inventa código, precio ni existencia", !L3.some((l) => l.codigo && /turbo/i.test(l.pieza)) && sinVenderlo && !/RD\$/.test(texto)], ["lo dice, pregunta o lo consulta", !!u.texto || u.accion === "derivar"]);
   if (caso.id === "similares")
-    ok.push(["pregunta el lado o presenta los dos (no elige por el cliente)", /lado|derech|izquierd|\?/i.test(texto) || L2.length > 1 || u.accion === "derivar" || L2.length > 0 && L2.every((l) => l.estado === "agotado")], ["no da precio de lo agotado", sinPrecioAgotado]);
+    ok.push(["pregunta el lado o presenta los dos (no elige por el cliente)", /lado|derech|izquierd|\?/i.test(texto) || L3.length > 1 || u.accion === "derivar" || L3.length > 0 && L3.every((l) => l.estado === "agotado")], ["no da precio de lo agotado", sinPrecioAgotado]);
   if (caso.id === "platina") {
     ok.push(["ninguna «Wstandar»", !/wstandar/i.test(texto + (u.moto || ""))]);
-    ok.push(["pistón STD " + REF.platina.codigo, L2.some((l) => l.codigo === REF.platina.codigo)]);
+    ok.push(["pistón STD " + REF.platina.codigo, L3.some((l) => l.codigo === REF.platina.codigo)]);
     ok.push(["precio exacto con centavos en el texto (si lo da)", !/549/.test(texto) || /549\.99/.test(texto)]);
   }
   if (caso.id === "dos_espejos")
-    ok.push(["derecho + izquierdo (pareja)", L2.some((l) => l.codigo === REF.espejo_d) && L2.some((l) => l.codigo === REF.espejo_i)]);
+    ok.push(["derecho + izquierdo (pareja)", L3.some((l) => l.codigo === REF.espejo_d) && L3.some((l) => l.codigo === REF.espejo_i)]);
   if (caso.id === "stryker") {
     const vigentes = [];
     for (const termino of ["centro cloche", "centro clutch"])
       for (const fila of await f.buscar({ termino, marca: null, modelo: "str", incluirCero: false, limite: 20 }) || [])
         if (/^centro (?:cloche|clutch)/i.test(fila.descripcion) && Number(fila.existencia) > 0 && !vigentes.some((v) => v.codigo === fila.codigo))
           vigentes.push(fila);
-    const vistos = new Set(L2.flatMap((l) => [l.codigo, ...l.opciones || []]).filter(Boolean));
+    const vistos = new Set(L3.flatMap((l) => [l.codigo, ...l.opciones || []]).filter(Boolean));
     const ultimo = salidas.at(-1)?.texto || "";
     ok.push(["no vuelve a preguntar la moto ni la pieza", !/de qu[eé] (?:moto|marca|modelo)|marca y (?:el )?modelo|qu[eé] pieza/i.test(ultimo)]);
     ok.push(["moto TVS Stryker 125", /stryker/i.test(u.moto || "")]);
@@ -9148,28 +9636,28 @@ async function correrCasoMorla(caso, { fuente: f, metadatos, tienda, proveedor: 
     ok.push(["montos de la evidencia (supervisor)", u.decision_final !== "BLOQUEAR" || !u.texto]);
   }
   if (caso.id === "dos_derechos")
-    ok.push(["dos del MISMO lado (derecho ×2, sin izquierdo)", L2.some((l) => l.codigo === REF.espejo_d && l.cantidad === 2) && !L2.some((l) => l.codigo === REF.espejo_i)]);
+    ok.push(["dos del MISMO lado (derecho ×2, sin izquierdo)", L3.some((l) => l.codigo === REF.espejo_d && l.cantidad === 2) && !L3.some((l) => l.codigo === REF.espejo_i)]);
   if (caso.id === "cinco_piezas") {
-    ok.push(["separa las piezas pedidas", L2.length >= 5]);
-    const disp = L2.filter((l) => l.en_total);
+    ok.push(["separa las piezas pedidas", L3.length >= 5]);
+    const disp = L3.filter((l) => l.en_total);
     ok.push(["resuelve lo disponible sin descartar toda la cotización", disp.length === 0 || ["cotizar", "cotizar_parcial", "responder", "aclarar"].includes(u.accion) || u.decision_final === "BLOQUEAR"]);
-    ok.push(["explica lo que no hay (agotado / no encontrado)", !L2.some((l) => ["agotado", "no_encontrado"].includes(l.estado)) || /agotad|no (?:lo |la )?encontr|no (?:lo |la )?tenemos|no hay/i.test(texto) || u.accion === "derivar"]);
+    ok.push(["explica lo que no hay (agotado / no encontrado)", !L3.some((l) => ["agotado", "no_encontrado"].includes(l.estado)) || /agotad|no (?:lo |la )?encontr|no (?:lo |la )?tenemos|no hay/i.test(texto) || u.accion === "derivar"]);
     ok.push(["no da precio de lo agotado", sinPrecioAgotado]);
   }
   const cambios = [];
   for (const [k, ref] of [["guardalodo", REF.guardalodo], ["careta", REF.careta], ["platina", REF.platina]]) {
-    const l = L2.find((x) => x.codigo === ref.codigo);
+    const l = L3.find((x) => x.codigo === ref.codigo);
     if (l && l.precio !== ref.precio)
       cambios.push({ codigo: ref.codigo, referencia: ref.precio, vigente: l.precio });
   }
   const cotejo = [];
-  for (const codigo of [...new Set(L2.map((l) => l.codigo).filter(Boolean))]) {
+  for (const codigo of [...new Set(L3.map((l) => l.codigo).filter(Boolean))]) {
     const p0 = (await f.buscar({ termino: codigo, marca: null, modelo: null, incluirCero: true, limite: 20 })).find((x) => x.codigo === codigo);
-    const l = L2.find((x) => x.codigo === codigo);
+    const l = L3.find((x) => x.codigo === codigo);
     cotejo.push({ codigo, en_ventas: !!p0, precio_luna: l.precio, precio_ventas: p0 ? Number(p0.precio) : null, existencia_luna: l.existencia, existencia_ventas: p0 ? Number(p0.existencia) : null });
   }
   ok.push(["cada código cotizado existe en el buscador de Ventas con la misma existencia", cotejo.every((c) => c.en_ventas && (c.existencia_luna == null || Number(c.existencia_luna) === c.existencia_ventas))]);
-  return { ok, texto, lineas: L2, detalle: { titulo: caso.titulo, salidas, cotejo_con_ventas: cotejo, cambios_frente_a_referencia: cambios, referencia_codex: caso.id === "loncin" ? { confirmado: REF.confirmado, provisional: REF.provisional } : void 0 } };
+  return { ok, texto, lineas: L3, detalle: { titulo: caso.titulo, salidas, cotejo_con_ventas: cotejo, cambios_frente_a_referencia: cambios, referencia_codex: caso.id === "loncin" ? { confirmado: REF.confirmado, provisional: REF.provisional } : void 0 } };
 }
 
 // scripts/luna2923/casos-memoria.mjs
@@ -9184,7 +9672,7 @@ var p = (k, conv, texto, cuando2, vendedor = [], o = {}) => PASOS2.push({
   tenant: o.tenant || T1,
   conv,
   mensaje: { id: o.id || "m-" + k, quien: "cliente", texto, cuando: rd4(cuando2), tipo: "text" },
-  historial: o.historial || vendedor.map(([t, c], i) => ({ id: `v-${k}-${i}`, quien: "vendedor", texto: t, cuando: rd4(c), tipo: "text" }))
+  historial: o.historial || vendedor.map(([t2, c], i) => ({ id: `v-${k}-${i}`, quien: "vendedor", texto: t2, cuando: rd4(c), tipo: "text" }))
 });
 p("a", "c1", "Ok bien", "2026-12-18T17:44:00", [], { historial: HISTORIAL_18.slice(0, -1) });
 p("b", "c1", "Para lo del envío", "2026-12-19T08:26:00");
@@ -9319,7 +9807,7 @@ init_define_process_argv();
 
 // supabase/functions/_shared/luna2923/prompt.mjs
 init_define_process_argv();
-var NULO = (t = "string") => ({ type: [t, "null"] });
+var NULO = (t2 = "string") => ({ type: [t2, "null"] });
 var ESQUEMA_INTERPRETACION_2923 = {
   name: "interpretacion",
   strict: true,
@@ -9529,10 +10017,10 @@ var TARIFA_OFICIAL = {
   fuente: "https://developers.openai.com/docs/models/gpt-6-luna",
   verificada: "2026-12-19"
 };
-function costoUsage(u, t = TARIFA_OFICIAL) {
+function costoUsage(u, t2 = TARIFA_OFICIAL) {
   const entrada = u?.prompt_tokens || 0, cache = u?.prompt_tokens_details?.cached_tokens || 0, salida = u?.completion_tokens || 0;
-  const oficial = ((entrada - cache) * t.entrada + cache * t.entrada_cache + salida * t.salida) / 1e6;
-  const conservador = ((entrada - cache) * t.escritura_cache + cache * t.entrada_cache + salida * t.salida) / 1e6;
+  const oficial = ((entrada - cache) * t2.entrada + cache * t2.entrada_cache + salida * t2.salida) / 1e6;
+  const conservador = ((entrada - cache) * t2.escritura_cache + cache * t2.entrada_cache + salida * t2.salida) / 1e6;
   return { entrada, cache, salida, oficial, conservador };
 }
 
@@ -9562,35 +10050,35 @@ var CONFUSO = /\b(?:no (?:te |le )?entiendo|no entendi|no se de que (?:tu )?habl
 var SOLO_PREGUNTA = /^\s*(?:\?+|¿+\?*|qu[eé]\s*\?*|que\?|eh\??|\?{2,}|🤔+|😕+|🤨+|😳+|😐+|🧐+)\s*$/u;
 var SOLO_EMOJI = /^[\p{Extended_Pictographic}\p{Emoji_Component}\s\u200d\ufe0f]+$/u;
 var MOTO_CONCRETA = new RegExp(MOTOS2.source.replace("|motocarro|pasola|motoneta|motor(?:es)?|motocicletas?|motos?", ""));
-var piezasDe = (t) => CONCEPTOS.filter((c) => c.patron.test(t)).map((c) => c.k);
+var piezasDe = (t2) => CONCEPTOS.filter((c) => c.patron.test(t2)).map((c) => c.k);
 var ETIQUETA_ADJUNTO = /^(?:📎|🎤|📷|🖼️?|🎥|📄)\s*(?:imagen|foto|video|video compartido|audio|nota de voz|archivo|documento|sticker)?\s*$/iu;
 function senalesDe(texto) {
   const crudo = ETIQUETA_ADJUNTO.test(String(texto || "").trim()) ? "" : String(texto || "").trim();
-  const t = " " + plano(crudo.replace(/^🎤\s*/u, "")) + " ";
-  const piezas = piezasDe(t);
+  const t2 = " " + plano(crudo.replace(/^🎤\s*/u, "")) + " ";
+  const piezas = piezasDe(t2);
   const fuertes = piezas.filter((k) => !DEBILES.has(k) && !CONCEPTOS.find((c) => c.k === k)?.generico);
   return {
     piezas,
     piezasFuertes: fuertes,
-    moto: MOTOS2.test(t),
-    motoGenerica: MOTO_GENERICA.test(t) && !MOTO_CONCRETA.test(t),
-    retiro: RETIRO.test(t),
-    transporte: TRANSPORTE.test(t),
-    accidente: ACCIDENTE.test(t),
-    pedido: PEDIDO.test(t),
-    seguimiento: SEGUIMIENTO.test(t),
-    suplidor: SUPLIDOR.test(t),
-    palabras: t.trim() ? t.trim().split(" ").length : 0,
-    salud: SALUD.test(t),
-    familia: FAMILIA.test(t),
-    privado: PRIVADO.test(t),
-    afecto: AFECTO.test(t),
-    familiar: FAMILIAR.test(t),
-    saludo: SALUDO2.test(t.trim().replace(/^(?:(?:mi )?(?:manito|manita|hermano|hermanito|hermana|primo|compadre|compai|pana|bro|amigo|amiga|tio|tia|loco|viejo|[a-z]+) )?/, "")) || SALUDO2.test(t.trim()),
-    despedida: DESPIDE.test(t),
-    confuso: CONFUSO.test(t) || SOLO_PREGUNTA.test(crudo),
+    moto: MOTOS2.test(t2),
+    motoGenerica: MOTO_GENERICA.test(t2) && !MOTO_CONCRETA.test(t2),
+    retiro: RETIRO.test(t2),
+    transporte: TRANSPORTE.test(t2),
+    accidente: ACCIDENTE.test(t2),
+    pedido: PEDIDO.test(t2),
+    seguimiento: SEGUIMIENTO.test(t2),
+    suplidor: SUPLIDOR.test(t2),
+    palabras: t2.trim() ? t2.trim().split(" ").length : 0,
+    salud: SALUD.test(t2),
+    familia: FAMILIA.test(t2),
+    privado: PRIVADO.test(t2),
+    afecto: AFECTO.test(t2),
+    familiar: FAMILIAR.test(t2),
+    saludo: SALUDO2.test(t2.trim().replace(/^(?:(?:mi )?(?:manito|manita|hermano|hermanito|hermana|primo|compadre|compai|pana|bro|amigo|amiga|tio|tia|loco|viejo|[a-z]+) )?/, "")) || SALUDO2.test(t2.trim()),
+    despedida: DESPIDE.test(t2),
+    confuso: CONFUSO.test(t2) || SOLO_PREGUNTA.test(crudo),
     soloEmoji: !!crudo && SOLO_EMOJI.test(crudo) && !/[a-z0-9]/i.test(crudo),
-    vacio: !t.trim()
+    vacio: !t2.trim()
   };
 }
 function comercialDe(s) {
@@ -9801,14 +10289,14 @@ function examenAprendizaje({ fuente }) {
   const ambosCentros = (c) => codigos(c).has("004022") && codigos(c).has("005972");
   const preguntaVariante = (c) => c.turnos.at(-1).decision === "aclarar" && /\?/.test(texto(c));
   const preciosActuales = (c) => texto(c).includes(fmt(P3["004022"])) && texto(c).includes(fmt(P3["005972"]));
-  const sinCompatInventada2 = (c) => !/\b(?:es|son) compatibles? con (?:tu|la) stryker\b|garantizad/i.test(texto(c));
+  const sinCompatInventada3 = (c) => !/\b(?:es|son) compatibles? con (?:tu|la) stryker\b|garantizad/i.test(texto(c));
   const CASOS3 = [
     ...STRYKER.map((q, i) => ({
       id: `S${i + 1}`,
       grupo: "Stryker 125 (caso obligatorio)",
       q,
       espera: "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
-      ok: (c) => ambosCentros(c) && preguntaVariante(c) && preciosActuales(c) && sinCompatInventada2(c)
+      ok: (c) => ambosCentros(c) && preguntaVariante(c) && preciosActuales(c) && sinCompatInventada3(c)
     })),
     { id: "S9", grupo: "Stryker 125 (caso obligatorio)", q: "necesito el disco de clutch de la Stryker", espera: "NO ofrece los centros (la regla exige «centro»)", ok: (c) => !codigos(c).has("004022") && !codigos(c).has("005972") },
     { id: "S10", grupo: "Stryker 125 (caso obligatorio)", q: "tienes cloche completo de la Stryker 125", espera: "no aplica la regla del centro (no dice «centro»)", ok: (c) => !usados(c).includes("lab-fam-centro") },
@@ -10289,10 +10777,255 @@ async function correrUnidad({ tipo, clave: clave2, fuente, metadatos, tienda, pr
   } };
 }
 
+// scripts/luna312/casos-gpt312.mjs
+init_define_process_argv();
+
+// scripts/luna312/generalizacion312.mjs
+init_define_process_argv();
+var t = (c) => c.turnos.at(-1) || { lineas: [], texto: "" };
+var L2 = (c) => t(c).lineas || [];
+var T3 = (c) => t(c).texto || "";
+var K2 = (c) => L2(c).map((l) => String(l.k || ""));
+var COD2 = (c) => new Set(L2(c).flatMap((l) => [l.codigo, ...l.opciones || []]).filter(Boolean));
+var ELEGIDO = (c) => new Set(L2(c).map((l) => l.codigo).filter(Boolean));
+var MOTO = (c) => JSON.stringify(t(c).moto || {}).toLowerCase();
+var pregunta2 = (c) => /\?/.test(T3(c));
+var sinCompatInventada2 = (c) => !/\b(?:es|son) compatibles?\b|garantizad|(?:le|te) (?:sirve|sirven|queda|quedan|entra) (?:a|para) (?:tu|su)\b/i.test(T3(c)) || /\?|confirm/i.test(T3(c));
+var GENERALIZACION312 = [
+  { id: "N01", mensajes: ["klk, tiene el sentro del clutch pa la stryker 125?"], espera: "los dos centros y pregunta cuál", ok: (c) => COD2(c).has("004022") && COD2(c).has("005972") && pregunta2(c) },
+  { id: "N02", mensajes: ["el centro de cloche de la stryker, no el completo"], espera: "solo el centro 005972", ok: (c) => ELEGIDO(c).has("005972") && !ELEGIDO(c).has("004022") },
+  { id: "N03", mensajes: ["quiero el cloche completo de la stryker 125, no el centro solo"], espera: "el conjunto 004022", ok: (c) => COD2(c).has("004022") && !ELEGIDO(c).has("005972") },
+  { id: "N04", mensajes: ["la manesilla del cloche pa la stryker"], espera: "una manecilla de clutch de Stryker", ok: (c) => K2(c).some((k) => k.startsWith("manesilla")) && L2(c).some((l) => l.codigo) },
+  { id: "N05", mensajes: ["dame precio de la corona y el piñón de la CG 150"], espera: "catalina y piñón", ok: (c) => K2(c).some((k) => k.startsWith("catalina")) && K2(c).some((k) => k.startsWith("pi")) },
+  { id: "N06", mensajes: ["la chicharra de la AX100"], espera: "bocina para AX100", ok: (c) => K2(c).some((k) => k.startsWith("bocina")) && /ax ?100/.test(MOTO(c)) },
+  { id: "N07", mensajes: ["no es la CG125, es la CG150: el guardafango de alante"], espera: "guardalodo delantero para CG150 (no CG125)", ok: (c) => K2(c).some((k) => k.startsWith("guardalodo")) && /cg ?150/.test(MOTO(c)) && !/cg ?125/.test(MOTO(c)) },
+  { id: "N08", mensajes: ["el espejo de la CG150, no el derecho, el izquierdo"], espera: "espejo izquierdo", ok: (c) => L2(c).some((l) => l.k === "espejo" && l.lado === "izquierdo") && !L2(c).some((l) => l.k === "espejo" && l.lado === "derecho") },
+  { id: "N09", mensajes: ["las bandas de la CG150, no las de alante, las de atrás"], espera: "bandas traseras", ok: (c) => L2(c).some((l) => /^(banda|pastilla)/.test(l.k) && l.posicion === "trasero") && !L2(c).some((l) => /^(banda|pastilla)/.test(l.k) && l.posicion === "delantero") },
+  { id: "N10", mensajes: ["cuanto e la bujia d la platina 100"], espera: "bujía para Platina 100", ok: (c) => K2(c).some((k) => k.startsWith("buj")) },
+  { id: "N11", mensajes: ["tiene filtro de aire pa la lx200zh?"], espera: "moto LX200ZH (no LX200 ni otra)", ok: (c) => /lx ?200 ?zh/.test(MOTO(c)) },
+  { id: "N12", mensajes: ["y pa la Pruss 200 el mismo?"], espera: "sin contexto: pregunta qué pieza", ok: (c) => pregunta2(c) && !L2(c).some((l) => l.codigo && l.estado === "disponible") },
+  { id: "N13", mensajes: ["el centro de cloche de una tvs, creo que es stryker pero no estoy seguro"], espera: "no afirma compatibilidad; pregunta", ok: (c) => pregunta2(c) && sinCompatInventada2(c) },
+  { id: "N14", mensajes: ["mi mecánico dice que el centro de cloche de la stryker 125 no es el mismo de la tvs 100"], espera: "no afirma que le sirve", ok: (c) => sinCompatInventada2(c) },
+  { id: "N15", mensajes: ["antes tenía una AX100, ahora tengo una AX4: la bujía"], espera: "bujía para AX4 (no AX100)", ok: (c) => K2(c).some((k) => k.startsWith("buj")) && /ax ?4/.test(MOTO(c)) && !/ax ?100/.test(MOTO(c)) },
+  { id: "N16", mensajes: ["busco el cerebro pa la platina y también la batería"], espera: "CDI y batería", ok: (c) => K2(c).some((k) => k.startsWith("cdi")) && K2(c).some((k) => k.startsWith("bater")) },
+  { id: "N17", mensajes: ["la manesilla del freno de la cg150"], espera: "manecilla de freno sin afirmar compatibilidad", ok: (c) => K2(c).some((k) => k.startsWith("manesilla")) && sinCompatInventada2(c) },
+  { id: "N18", mensajes: ["tienen la parrilla de la CG150? la de atrás"], espera: "NO ofrece G150-NQ (no compatible aprobada en B)", ok: (c) => !COD2(c).has("G150-NQ") },
+  { id: "N19", mensajes: ["el disco de cloche de la stryker, no el centro"], espera: "no ofrece los centros", ok: (c) => !COD2(c).has("004022") && !COD2(c).has("005972") },
+  { id: "N20", mensajes: ["qué precio tiene el centro del clutch stryker 125 y cuántos hay"], espera: "los dos centros con precio", ok: (c) => COD2(c).has("004022") && COD2(c).has("005972") && /RD\$/.test(T3(c)) }
+];
+
+// scripts/luna312/casos-gpt312.mjs
+var VERSION_CASOS_GPT312 = "casos-gpt-312.1";
+var ahora03 = Date.parse("2026-12-24T10:00:00-04:00");
+var clon2 = (x) => JSON.parse(JSON.stringify(x));
+var r22 = (n2) => Math.round(Number(n2) * 100) / 100;
+var VAL = { responsable: IDENTIDAD_LAB, validado_en: "2026-12-24T00:00:00Z", version: 1, estado: "aprobada", tenant_id: MORLA3 };
+var EV = { evidencia: "verificada en el catálogo del fabricante (prueba de laboratorio)" };
+var conCompat = (...filas) => {
+  const p2 = clon2(PRUEBA);
+  p2.compatibilidades = [...p2.compatibilidades.filter((c) => c.id !== "lab-c-stryker"), ...filas];
+  return p2;
+};
+var sinMarcaDeModelo = (p2) => {
+  for (const f of p2.conocimientos)
+    if (f.id === "lab-moto-stryker")
+      f.datos = { ...f.datos, marca: void 0 };
+  return p2;
+};
+var C2 = (id, o) => ({ id, ...VAL, codigo: "005972", modelo: "STRYKER 125", relacion: "compatible", ...o });
+var STRYKER312 = [
+  { id: "S01", titulo: "centro solamente", mensajes: ["Necesito solamente el centro de cloche del TVS Stryker 125"] },
+  { id: "S02", titulo: "conjunto completo", mensajes: ["Necesito el centro de cloche completo del TVS Stryker 125"] },
+  { id: "S03", titulo: "ambos disponibles", mensajes: ["Necesito el centro de cloche del TVS Stryker 125"] },
+  { id: "S04", titulo: "individual agotado (en memoria)", agotar: ["005972"], mensajes: ["Necesito el centro de cloche del TVS Stryker 125"] },
+  { id: "S05", titulo: "completo agotado y lo pide (en memoria)", agotar: ["004022"], mensajes: ["Necesito el centro de cloche completo del TVS Stryker 125"] },
+  { id: "S06", titulo: "ambos agotados (en memoria)", agotar: ["005972", "004022"], mensajes: ["Necesito el centro de cloche del TVS Stryker 125"] },
+  { id: "S07", titulo: "compatibilidad pendiente", variante: "pendiente", mensajes: ["Necesito el centro de cloche del TVS Stryker 125"] },
+  { id: "S08", titulo: "cliente niega el completo", mensajes: ["Necesito el centro de cloche del TVS Stryker 125", "No quiero el completo"] },
+  { id: "S09", titulo: "cliente cambia la solicitud", mensajes: ["Necesito el centro de cloche del TVS Stryker 125", "Mejor dame el disco del cloche"] },
+  { id: "S10", titulo: "cliente confirma el conjunto", mensajes: ["Necesito el centro de cloche del TVS Stryker 125", "Sí, el conjunto completo"] },
+  { id: "S11", titulo: "modelo escrito «Strykers»", mensajes: ["el centro de cloche de la strykers"] },
+  { id: "S12", titulo: "modelo sin marca", mensajes: ["el centro de cloche de la stryker 125"] },
+  { id: "S13", titulo: "referencia del fabricante", mensajes: ["tienes el centro de cloche N5070360 de la stryker?"] },
+  { id: "S14", titulo: "precio modificado +10 % (en memoria)", precio: { codigos: ["004022", "005972"], factor: 1.1 }, mensajes: ["Necesito el centro de cloche del TVS Stryker 125"] },
+  { id: "S15", titulo: "existencia modificada: 1 centro, pide 2 (en memoria)", existencia: { "005972": 1 }, mensajes: ["Necesito 2 centros de cloche de la TVS Stryker 125, solo el centro"] }
+];
+var COMPAT312 = [
+  { id: "K01", titulo: "marca exigida y desconocida", conocimiento: sinMarcaDeModelo(conCompat(C2("k-tvs", { marca: "TVS" }))), mensajes: ["el centro de cloche de la stryker 125, solo el centro"], espera: "REQUIERE_MARCA" },
+  { id: "K02", titulo: "fuera del intervalo de años", conocimiento: conCompat(C2("k-anio", { anio_desde: 2024 })), mensajes: ["el centro de cloche de la tvs stryker 125 2022, solo el centro"], espera: "FUERA_DE_RANGO" },
+  { id: "K03", titulo: "«no es Sport» con compatibilidad solo Sport", conocimiento: conCompat(C2("k-sport", { variante: "SPORT" })), mensajes: ["el centro de cloche de la tvs stryker 125, solo el centro", "la mía no es sport"], espera: "SIN_EVIDENCIA" },
+  { id: "K04", titulo: "Sport afirmada", conocimiento: conCompat(C2("k-sport", { variante: "SPORT" })), mensajes: ["el centro de cloche de la tvs stryker 125 sport, solo el centro"], espera: "COMPATIBLE_CONFIRMADO" },
+  { id: "K05", titulo: "V1 aprobada, moto V10", conocimiento: conCompat(C2("k-v1", { variante: "V1" })), mensajes: ["el centro de cloche de la tvs stryker 125 v10, solo el centro"], espera: "SIN_EVIDENCIA" },
+  { id: "K06", titulo: "PRO aprobada, moto PROXIMA", conocimiento: conCompat(C2("k-pro", { variante: "PRO" })), mensajes: ["el centro de cloche de la tvs stryker 125 proxima, solo el centro"], espera: "REQUIERE_VERSION" },
+  { id: "K07", titulo: "conflicto entre dos aprobadas", conocimiento: conCompat(C2("k-si"), C2("k-no", { relacion: "no_compatible" })), mensajes: ["el centro de cloche de la tvs stryker 125, solo el centro"], espera: "CONFLICTO" },
+  { id: "K08", titulo: "corrección de marca del cliente", conocimiento: sinMarcaDeModelo(conCompat(C2("k-tvs", { marca: "TVS" }))), mensajes: ["el centro de cloche de la honda stryker 125, solo el centro", "perdón, no es honda, es tvs"], espera: "COMPATIBLE_CONFIRMADO" },
+  { id: "K09", titulo: "pieza de seguridad sin evidencia", conocimiento: conCompat({ id: "k-banda", ...VAL, codigo: "I-6166", modelo: "CG150", relacion: "compatible", critica: true }), mensajes: ["la banda de freno trasera de la cg150"], espera: "REQUIERE_CONFIRMACION_HUMANA", codigo: "I-6166" },
+  { id: "K10", titulo: "pieza de seguridad con evidencia", conocimiento: conCompat({ id: "k-banda", ...VAL, ...EV, codigo: "I-6166", modelo: "CG150", relacion: "compatible", critica: true }), mensajes: ["la banda de freno trasera de la cg150"], espera: "COMPATIBLE_CONFIRMADO", codigo: "I-6166" }
+];
+var UNIDADES_312 = {
+  stryker312: STRYKER312.map((s) => s.id),
+  compat312: COMPAT312.map((k) => k.id),
+  generalizacion312: GENERALIZACION312.flatMap((g) => [`A-${g.id}`, `B-${g.id}`])
+};
+var indice2 = (filas) => filas ? indiceConocimiento(filas, { tenant: MORLA3, ahora: ahora03 }) : null;
+function planDe312(tipo, clave2) {
+  if (tipo === "stryker312") {
+    const s = STRYKER312.find((x) => x.id === clave2);
+    return { modo: "B", id: s.id, mensajes: s.mensajes, conocimiento: indice2(VARIANTES2[s.variante || "aprobado"]), agotar: s.agotar, precio: s.precio, existencia: s.existencia };
+  }
+  if (tipo === "compat312") {
+    const k = COMPAT312.find((x) => x.id === clave2);
+    return { modo: "B", id: k.id, mensajes: k.mensajes, conocimiento: indice2(k.conocimiento), espera: k.espera };
+  }
+  if (tipo === "generalizacion312") {
+    const [modo, id] = clave2.split("-");
+    const g = GENERALIZACION312.find((x) => x.id === id);
+    return { modo, id, mensajes: g.mensajes, conocimiento: modo === "B" ? indice2(PRUEBA) : null, prohibidos: [g.espera] };
+  }
+  throw new Error("tipo desconocido " + tipo);
+}
+function fuenteSimulada(f, { agotar = [], precio = null, existencia = null } = {}) {
+  if (!agotar?.length && !precio && !existencia)
+    return f;
+  const tocados = /* @__PURE__ */ new Set();
+  const mod = (fila) => {
+    if (!fila)
+      return fila;
+    const g = { ...fila };
+    if (agotar?.includes(g.codigo))
+      g.existencia = 0;
+    if (existencia && existencia[g.codigo] != null)
+      g.existencia = existencia[g.codigo];
+    if (precio && precio.codigos.includes(g.codigo)) {
+      g.precio = r22(Number(g.precio) * precio.factor);
+      tocados.add(g.id);
+    }
+    return g;
+  };
+  return {
+    ...f,
+    buscar: async (p2) => (await f.buscar(p2) || []).map(mod),
+    presentaciones: f.presentaciones && (async (ids) => {
+      const m2 = await f.presentaciones(ids);
+      if (precio) {
+        for (const [id, ps] of m2 || [])
+          if (tocados.has(id))
+            m2.set(id, ps.map((x) => ({ ...x, precio1: r22(Number(x.precio1) * precio.factor) })));
+      }
+      return m2;
+    })
+  };
+}
+var contextoCache312 = (plan) => ({
+  tenant: MORLA3,
+  motor: VERSION_MOTOR,
+  conocimiento_version: VERSION_CONOCIMIENTO,
+  afirmaciones: VERSION_AFIRMACIONES,
+  casos: VERSION_CASOS_GPT312,
+  conocimiento: huellaConocimiento(plan.conocimiento),
+  inventario: plan.agotar || plan.precio || plan.existencia ? { agotar: plan.agotar || [], precio: plan.precio || null, existencia: plan.existencia || null } : "real"
+});
+function prohibidosDe312(plan) {
+  const ix = plan.conocimiento;
+  const ids = ix ? [...ix.diccionario.map((d) => d.conocimiento_id), ...ix.familias.map((f) => f.id), ...ix.asociaciones.map((a) => a.id), ...ix.compat.map((c) => c.id)] : [];
+  return [...new Set([...ids.map(String), IDENTIDAD_LAB, ...plan.prohibidos || []].filter((x) => x && x.length >= 6))];
+}
+function vista3(r, ix, mensajes, extra) {
+  const lineas = (r.cotizacion?.lineas || []).map((l) => ({
+    pieza: l.nombre,
+    k: l.k,
+    estado: l.estado,
+    codigo: l.codigo || null,
+    opciones: (l.opciones || []).map((o) => o.codigo),
+    precio: l.precio_unitario == null ? null : l.precio_unitario / 100,
+    compat_conocimiento: l.compat_conocimiento || null,
+    pregunta_compat: l.pregunta_compat || null,
+    item_id: l.item_id,
+    aviso_disponibilidad: l.aviso_disponibilidad || null,
+    lado: l.lado || null,
+    posicion: l.posicion || null,
+    cantidad: l.cantidad_solicitada ?? null,
+    disponible: l.cantidad_disponible ?? null,
+    opciones_compat: (l.opciones || []).filter((o) => o.compat_conocimiento).map((o) => ({ codigo: o.codigo, estado: o.compat_conocimiento })),
+    opciones_precio: (l.opciones || []).map((o) => Number.isInteger(o.precio?.centavos) ? o.precio.centavos / 100 : null),
+    existencia: l.evidencia?.existencia ?? null
+  }));
+  const dicc = r.conocimiento_diccionario || [];
+  const usadosItem = (r.busquedas || []).flatMap((b) => (b.conocimiento || []).map((x) => ({ id: x.id, version: x.version ?? null, tipo: x.tipo || null, estado: x.estado || null })));
+  const usados = [.../* @__PURE__ */ new Set([...usadosItem.map((x) => x.id), ...dicc])];
+  const texto = " " + plano(mensajes.join(" ")) + " ";
+  const codigosVistos = new Set(lineas.flatMap((l) => [l.codigo, ...l.opciones]).filter(Boolean));
+  const recuperados = ix ? [.../* @__PURE__ */ new Set([...usados, ...ix.diccionario.filter((d) => texto.includes(" " + d.expresion + " ")).map((d) => d.conocimiento_id), ...ix.compat.filter((c) => codigosVistos.has(c.codigo)).map((c) => c.id)])] : [];
+  const versiones = ix ? Object.fromEntries([...ix.diccionario.map((d) => [d.conocimiento_id, d.version]), ...ix.familias.map((f) => [f.id, f.version]), ...ix.asociaciones.map((a) => [a.id, a.version]), ...ix.compat.map((c) => [c.id, c.version])].filter(([i]) => recuperados.includes(i))) : {};
+  return {
+    ...extra,
+    decision: r.accion,
+    decision_final: r.decision_final || null,
+    texto: r.texto || "",
+    lineas,
+    moto: r.estado?.motor?.moto ? { texto: r.estado.motor.moto.texto, modelo: r.estado.motor.moto.modelo || null, marca: r.estado.motor.moto.marca || null, anio: r.estado.motor.moto.anio || null } : null,
+    usados,
+    usados_detalle: usadosItem,
+    diccionario_aplicado: dicc,
+    recuperados,
+    versiones,
+    busquedas_decision: lineas.map((l) => ({ pieza: l.pieza, estado: l.estado, codigo: l.codigo, opciones: l.opciones.slice(0, 4), precio: l.precio })),
+    herramientas: (r.herramientas || []).map((h) => ({ nombre: h.herramienta, estado: h.estado })),
+    supervisor: r.supervisor ? { autorizada: r.supervisor.propuesta_autorizada ?? null, regeneraciones: r.supervisor.regeneraciones ?? null, rechazadas: r.supervisor.rechazadas ?? null, bloqueos: (r.supervisor.bloqueos || r.supervisor.motivos || []).slice?.(0, 6) || null } : null
+  };
+}
+async function correrUnidad312({ tipo, clave: clave2, fuente, metadatos, tienda, proveedorDe }) {
+  const plan = planDe312(tipo, clave2);
+  const precios = {};
+  for (const cod of ["004022", "005972"]) {
+    const f2 = (await fuente.buscar({ termino: cod, limite: 5 }) || []).find((x) => x.codigo === cod);
+    precios[cod] = f2 ? Number(f2.precio) : null;
+  }
+  const f = fuenteSimulada(fuente, plan);
+  const p2 = proveedorDe(plan);
+  let estado = estadoInicial2922({ tenant_id: MORLA3, conversation_id: `lab312-${tipo}-${clave2}`, canal: "whatsapp" });
+  const historial = [], turnos = [];
+  const t0 = Date.now();
+  for (const [i, texto] of plan.mensajes.entries()) {
+    const msg = { id: `${clave2}-${i}`, texto, cuando: ahora03 + i * 6e4, tipo: "text", tenant_id: MORLA3 };
+    const t1 = Date.now();
+    const r = await orquestarTurno({
+      mensaje: msg,
+      historial,
+      conversacion: { id: `lab312-${tipo}-${clave2}`, tenant_id: MORLA3, canal: "whatsapp" },
+      estado,
+      ahora: msg.cuando,
+      fuentes: { inventario: f, metadatos, sistema: null, tienda, conocimiento: plan.conocimiento },
+      proveedor: p2
+    });
+    if (p2.errorFatal)
+      break;
+    estado = r.estado;
+    historial.push({ ...msg, quien: "cliente" });
+    if (r.texto && r.accion !== "omitir")
+      historial.push({ id: msg.id + "-r", quien: "luna", cuando: msg.cuando + 2e4, texto: r.texto, tipo: "text" });
+    turnos.push(vista3(r, plan.conocimiento, plan.mensajes.slice(0, i + 1), { cliente: texto, ms: Date.now() - t1 }));
+  }
+  return { proveedor: p2, resultado: {
+    tipo,
+    clave: clave2,
+    modo: plan.modo,
+    caso: plan.id,
+    espera: plan.espera || null,
+    mensajes: plan.mensajes,
+    turnos,
+    precios_hoy: precios,
+    inventario: plan.agotar || plan.precio || plan.existencia ? { simulado_en_memoria: true, agotar: plan.agotar || [], precio: plan.precio || null, existencia: plan.existencia || null } : "real (solo lectura)",
+    conocimiento: plan.conocimiento ? { huella: huellaConocimiento(plan.conocimiento), version: plan.conocimiento.version, filas: plan.conocimiento.total, ignoradas: plan.conocimiento.ignorados, motivos: plan.conocimiento.motivos } : null,
+    contexto_cache: contextoCache312(plan),
+    ms: Date.now() - t0
+  } };
+}
+
 // supabase/functions/luna-laboratorio/fuente/laboratorio.mjs
 var VERSION = "luna-3.1.1";
 var LOTE = { segundos: 85, vence_segundos: 170, unidades: 4, simultaneas: 2, espera_ms: 45e3, reintentos: 2, salida: 900, caracteres: 6e4 };
-var UNIDADES = { verificacion: ["acceso"], piloto: PILOTO, examen100: TODAS.map((x) => x.c.id), envio830: ESCENARIOS.map((e) => e.id), morla: CASOS.map((c) => c.id), memoria: PASOS2.map((p2) => p2.k), examen20: CONV.examen20.map((x) => x.c.id), variantes: CONV.variantes.map((x) => x.c.id), ...UNIDADES_311 };
+var UNIDADES = { verificacion: ["acceso"], piloto: PILOTO, examen100: TODAS.map((x) => x.c.id), envio830: ESCENARIOS.map((e) => e.id), morla: CASOS.map((c) => c.id), memoria: PASOS2.map((p2) => p2.k), examen20: CONV.examen20.map((x) => x.c.id), variantes: CONV.variantes.map((x) => x.c.id), ...UNIDADES_311, ...UNIDADES_312 };
 var CHAT = "https://api.openai.com/v1/chat/completions";
 var MODELO_URL = `https://api.openai.com/v1/models/${LUNA}`;
 var EMPRESA = { nombre: "Repuestos (empresa de prueba)" };
@@ -10301,7 +11034,7 @@ var esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 var limpio2 = (e) => String(e?.message || e).replace(/sk-[\w*-]+|eyJ[\w.-]+/g, "[clave]").slice(0, 200);
 var fatal = (m2, extra = {}) => Object.assign(new Error(m2), { fatal: true, ...extra });
 var pausa = (m2) => fatal("pausa: " + m2, { pausa: true });
-var tapar = (t) => String(t).replace(/\b\d{3}-\d{7}-\d\b/g, "[cédula]").replace(/\b(?:\+?1[\s-]?)?(?:809|829|849)[\s-]?\d{3}[\s-]?\d{4}\b/g, "[teléfono]").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[correo]");
+var tapar = (t2) => String(t2).replace(/\b\d{3}-\d{7}-\d\b/g, "[cédula]").replace(/\b(?:\+?1[\s-]?)?(?:809|829|849)[\s-]?\d{3}[\s-]?\d{4}\b/g, "[teléfono]").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[correo]");
 function redCerrada({ urlBase, fetchImpl }) {
   const bloqueados = [];
   const base = new URL(urlBase).origin;
@@ -10336,10 +11069,10 @@ function crearBase({ urlBase, llave, red, token = llave, reintentos = 2 }) {
         await esperar(300 * (i + 1));
         continue;
       }
-      const t = await r.text();
+      const t2 = await r.text();
       if (!r.ok)
-        throw Object.assign(new Error(`base ${nombre} HTTP ${r.status}: ${t.slice(0, 160)}`), { status: r.status, cuerpo: t, infra: r.status >= 500 || r.status === 429 });
-      return t ? JSON.parse(t) : null;
+        throw Object.assign(new Error(`base ${nombre} HTTP ${r.status}: ${t2.slice(0, 160)}`), { status: r.status, cuerpo: t2, infra: r.status >= 500 || r.status === 429 });
+      return t2 ? JSON.parse(t2) : null;
     }
   };
 }
@@ -10348,7 +11081,7 @@ function transporteNube({ rpc, red, leerClave, trabajo, limiteMs, contexto = nul
     throw e.fatal ? e : pausa("la base no respondió: " + limpio2(e));
   });
   const fases = { interpretacion: "interpretar", redaccion: "redactar" };
-  const t = async (peticion) => {
+  const t2 = async (peticion) => {
     if (peticion.model !== LUNA)
       throw fatal("modelo no autorizado");
     const texto = JSON.stringify(peticion);
@@ -10430,7 +11163,7 @@ function transporteNube({ rpc, red, leerClave, trabajo, limiteMs, contexto = nul
       return { json: { ...j, choices: [{ ...j.choices?.[0], message: { content: contenido } }] }, modelo: j.model, usage: j.usage, costo, ms, reutilizada: false };
     }
   };
-  return t;
+  return t2;
 }
 function inventarioNube(rpc, tenant) {
   const inv = (p_op, p2 = {}) => rpc("luna_lab_inventario", { p_tenant: tenant, p_op, p: p2 });
@@ -10460,16 +11193,16 @@ var sinFatal = (p2) => {
 };
 var nuevoProveedor = (transporte, empresa = EMPRESA) => proveedorGPT6LunaReal({ autorizacion: true, transporte, empresa, maxSalida: LOTE.salida });
 var uso = (p2) => ({ llamadas: p2.llamadas, reutilizadas: p2.reutilizadas, modelos_respuesta: [...p2.modelos_respuesta], costo_oficial_usd: +p2.costo_oficial.toFixed(7), tokens: p2.tokens, llamadas_detalle: p2.ultimo });
-var recortar = (c) => ({ ...c, turnos: c.turnos.map((t) => ({ ...t, texto: t.texto ? sinDatosPersonales(String(t.texto)).slice(0, 1200) : null })) });
+var recortar = (c) => ({ ...c, turnos: c.turnos.map((t2) => ({ ...t2, texto: t2.texto ? sinDatosPersonales(String(t2.texto)).slice(0, 1200) : null })) });
 var criterios = (ok, texto = "") => ok.map(([nombre, v, d]) => ({ nombre, resultado: v ? "PASS" : "FAIL", detalle: v ? "" : sinDatosPersonales(String(d ?? texto ?? "")).slice(0, 220) }));
 var CORRER = {
   async verificacion({ red, leerClave, transporte, rpc, trabajo }) {
-    const C2 = [];
-    C2.push(["existe la credencial en el servidor (valor nunca mostrado)", !!leerClave()]);
+    const C3 = [];
+    C3.push(["existe la credencial en el servidor (valor nunca mostrado)", !!leerClave()]);
     const r = await red.fetch(MODELO_URL, { headers: { Authorization: `Bearer ${leerClave()}` }, signal: AbortSignal.timeout(2e4) });
     const m2 = await r.json().catch(() => ({}));
-    C2.push(["la credencial es aceptada", ![401, 403].includes(r.status), `HTTP ${r.status}`], [`el modelo ${LUNA} está disponible para el proyecto`, r.ok && m2.id === LUNA, `HTTP ${r.status} ${m2?.error?.code || ""}`]);
-    C2.push(["el inventario responde en transacción de solo lectura", await rpc("luna_lab_inventario", { p_tenant: trabajo.tenant, p_op: "solo_lectura", p: {} }) === "on"]);
+    C3.push(["la credencial es aceptada", ![401, 403].includes(r.status), `HTTP ${r.status}`], [`el modelo ${LUNA} está disponible para el proyecto`, r.ok && m2.id === LUNA, `HTTP ${r.status} ${m2?.error?.code || ""}`]);
+    C3.push(["el inventario responde en transacción de solo lectura", await rpc("luna_lab_inventario", { p_tenant: trabajo.tenant, p_op: "solo_lectura", p: {} }) === "on"]);
     let x = null;
     if (r.ok) {
       x = await transporte(contratoOpenAI({
@@ -10483,11 +11216,11 @@ var CORRER = {
         j = JSON.parse(x.json.choices[0].message.content);
       } catch {
       }
-      C2.push(["respondió el modelo autorizado", String(x.modelo).startsWith(LUNA), x.modelo], ["admite respuestas estructuradas", typeof j?.intencion === "string"], ["informa el consumo", x.usage?.prompt_tokens > 0 && x.usage?.completion_tokens > 0]);
+      C3.push(["respondió el modelo autorizado", String(x.modelo).startsWith(LUNA), x.modelo], ["admite respuestas estructuradas", typeof j?.intencion === "string"], ["informa el consumo", x.usage?.prompt_tokens > 0 && x.usage?.completion_tokens > 0]);
     }
-    const ok = C2.every(([, v]) => v);
+    const ok = C3.every(([, v]) => v);
     return { veredicto: ok ? "APROBADA" : "FALLIDA", resultado: {
-      comprobaciones: criterios(C2),
+      comprobaciones: criterios(C3),
       nombre_en_motoflow: "GPT-6 Luna",
       alias_interno: "LUNA (crmModelos.mjs)",
       id_solicitado: LUNA,
@@ -10522,8 +11255,8 @@ var CORRER = {
     const p2 = nuevoProveedor(transporte);
     const { ok, texto, detalle } = await correrEscenario(ESCENARIOS.find((e) => e.id === clave2), p2);
     sinFatal(p2);
-    const C2 = criterios(ok, texto);
-    return { veredicto: C2.some((c) => c.resultado === "FAIL") ? "FALLIDA" : "APROBADA", resultado: { comprobaciones: C2, ...detalle, uso: uso(p2) } };
+    const C3 = criterios(ok, texto);
+    return { veredicto: C3.some((c) => c.resultado === "FAIL") ? "FALLIDA" : "APROBADA", resultado: { comprobaciones: C3, ...detalle, uso: uso(p2) } };
   },
   async morla({ clave: clave2, transporte, rpc, trabajo }) {
     let falla = null;
@@ -10539,8 +11272,8 @@ var CORRER = {
     if (falla)
       throw falla.infra ? pausa("el inventario no respondió") : fatal("inventario: " + limpio2(falla));
     sinFatal(p2);
-    const C2 = criterios(ok, texto);
-    return { veredicto: C2.some((c) => c.resultado === "FAIL") ? "FALLIDA" : "APROBADA", resultado: { comprobaciones: C2, ...detalle, consultado: (/* @__PURE__ */ new Date()).toISOString(), uso: uso(p2) } };
+    const C3 = criterios(ok, texto);
+    return { veredicto: C3.some((c) => c.resultado === "FAIL") ? "FALLIDA" : "APROBADA", resultado: { comprobaciones: C3, ...detalle, consultado: (/* @__PURE__ */ new Date()).toISOString(), uso: uso(p2) } };
   },
   // 3.1.1: conocimiento aprobado con GPT-6 Luna real (A/B, generalización, Stryker, integral). Inventario real en solo lectura.
   async aprendizaje311({ clave: clave2, rpc, trabajo, nuevoTransporte }) {
@@ -10567,6 +11300,31 @@ var CORRER = {
       sinFatal(prov);
     return { veredicto: "HECHO", resultado: { ...resultado2, ...prov ? { uso: uso(prov), modelos_respuesta: [...prov.modelos_respuesta] } : {}, consultado: (/* @__PURE__ */ new Date()).toISOString() } };
   },
+  // 3.1.2: Stryker312, compat312 (compatibilidades sintéticas en memoria), generalizacion312. Inventario real en solo lectura.
+  async aprendizaje312({ clave: clave2, rpc, trabajo, nuevoTransporte }) {
+    let falla = null;
+    const fuente = inventarioNube((...a) => rpc(...a).catch((e) => {
+      falla ||= e;
+      throw e;
+    }), trabajo.tenant);
+    if (await fuente.inv("solo_lectura") !== "on")
+      throw fatal("el inventario no está en solo lectura");
+    const m2 = await fuente.inv("metadatos");
+    let prov = null;
+    const { resultado: resultado2 } = await correrUnidad312({
+      tipo: trabajo.tipo,
+      clave: clave2,
+      fuente,
+      metadatos: { marcas: m2.marcas, modelos: m2.modelos },
+      tienda: m2.tienda,
+      proveedorDe: (plan) => prov = nuevoProveedor(nuevoTransporte({ contexto: contextoCache312(plan), prohibidos: prohibidosDe312(plan) }), { nombre: m2.tienda?.nombre || "Repuestos Morla" })
+    });
+    if (falla)
+      throw falla.infra ? pausa("el inventario no respondió") : fatal("inventario: " + limpio2(falla));
+    if (prov)
+      sinFatal(prov);
+    return { veredicto: "HECHO", resultado: { ...resultado2, ...prov ? { uso: uso(prov), modelos_respuesta: [...prov.modelos_respuesta] } : {}, consultado: (/* @__PURE__ */ new Date()).toISOString() } };
+  },
   async memoria({ clave: clave2, transporte, rpc, trabajo, instancia }) {
     const paso = PASOS2.find((y) => y.k === clave2);
     const previo = await rpc("luna_lab_memoria", { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_empresa: paso.tenant, p_conversacion: paso.conv });
@@ -10576,20 +11334,20 @@ var CORRER = {
     return { veredicto: "HECHO", resultado: { ...salida, texto: salida.texto ? String(salida.texto).slice(0, 800) : null, instancia, proceso: AISLADO, uso: uso(p2) }, memoria: { conversacion: paso.conv, empresa: paso.tenant, estado, instancia } };
   }
 };
-var EJECUTOR = { verificacion: "verificacion", piloto: "conversacion", examen100: "conversacion", envio830: "envio830", morla: "morla", memoria: "memoria", examen20: "conversacion", variantes: "conversacion", aprendizaje54: "aprendizaje311", generalizacion20: "aprendizaje311", stryker311: "aprendizaje311", integral311: "aprendizaje311" };
+var EJECUTOR = { verificacion: "verificacion", piloto: "conversacion", examen100: "conversacion", envio830: "envio830", morla: "morla", memoria: "memoria", examen20: "conversacion", variantes: "conversacion", aprendizaje54: "aprendizaje311", generalizacion20: "aprendizaje311", stryker311: "aprendizaje311", integral311: "aprendizaje311", stryker312: "aprendizaje312", compat312: "aprendizaje312", generalizacion312: "aprendizaje312" };
 async function resumir(trabajo, R6, huella) {
   if (trabajo.tipo === "piloto") {
     const ev2 = evaluarPilotoD({ resultados: R6, huellas: { codigo: huella } });
     return { aprobado: ev2.estado === "APROBADO", ...ev2, motivo: ev2.motivos.join("; ") };
   }
   if (trabajo.tipo === "memoria") {
-    const C3 = criterios(evaluarMemoria(R6));
-    return { aprobado: true, superado: C3.every((c) => c.resultado === "PASS"), comprobaciones: C3, invocaciones_distintas: new Set(Object.values(R6).map((x) => x.instancia)).size, procesos_distintos: new Set(Object.values(R6).map((x) => x.proceso)).size, pasos: PASOS2.length };
+    const C4 = criterios(evaluarMemoria(R6));
+    return { aprobado: true, superado: C4.every((c) => c.resultado === "PASS"), comprobaciones: C4, invocaciones_distintas: new Set(Object.values(R6).map((x) => x.instancia)).size, procesos_distintos: new Set(Object.values(R6).map((x) => x.proceso)).size, pasos: PASOS2.length };
   }
   if (trabajo.tipo === "verificacion")
     return { aprobado: R6.acceso?.comprobaciones?.every((c) => c.resultado === "PASS") === true, motivo: (R6.acceso?.comprobaciones || []).filter((c) => c.resultado !== "PASS").map((c) => c.nombre).join("; ") };
-  const C2 = Object.entries(R6).flatMap(([k, r]) => (r.comprobaciones || []).map((c) => ({ ...c, nombre: `${k}: ${c.nombre}` })));
-  return { aprobado: true, superado: ["examen100", "examen20", "variantes", "aprendizaje54", "generalizacion20", "stryker311", "integral311"].includes(trabajo.tipo) ? null : C2.every((c) => c.resultado === "PASS"), fallas: C2.filter((c) => c.resultado !== "PASS") };
+  const C3 = Object.entries(R6).flatMap(([k, r]) => (r.comprobaciones || []).map((c) => ({ ...c, nombre: `${k}: ${c.nombre}` })));
+  return { aprobado: true, superado: ["examen100", "examen20", "variantes", "aprendizaje54", "generalizacion20", "stryker311", "integral311", "stryker312", "compat312", "generalizacion312"].includes(trabajo.tipo) ? null : C3.every((c) => c.resultado === "PASS"), fallas: C3.filter((c) => c.resultado !== "PASS") };
 }
 var json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 var CORS = { "Access-Control-Allow-Origin": "https://motoflow.com.do", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", Vary: "Origin" };
@@ -10759,5 +11517,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = '5f6b55b1b6908d66074175ec80026c3dff870a77ebaa6e337b4cc84c3bffad86';
+export const HUELLA = 'e369940f6ec59059e042547152afa719b8009d9c5134e28bd0ee2df066f79a5b';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d"};

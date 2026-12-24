@@ -1,0 +1,3756 @@
+{
+ "examen": "EX-0092",
+ "version": "luna-3.1.1",
+ "estado": "COMPLETADO",
+ "unidades": 15,
+ "completadas": 15,
+ "errores": [],
+ "llamadas_base": {
+  "cobradas": 31,
+  "reutilizadas_cache": 0,
+  "oficial_usd": 0.00436678,
+  "conservador_usd": 0.00485028,
+  "tokens_entrada": 0,
+  "tokens_salida": 0,
+  "modelos": [
+   "gpt-6-luna"
+  ]
+ },
+ "uso_unidades": {
+  "llamadas": 37,
+  "reutilizadas": 6
+ },
+ "evaluacion": {
+  "totales": {
+   "aprobados": 14,
+   "total": 15
+  },
+  "casos": [
+   {
+    "caso": "S01",
+    "titulo": "centro solamente",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "solo el centro (005972)",
+      "ok": true
+     },
+     {
+      "nombre": "precio vigente",
+      "ok": true
+     },
+     {
+      "nombre": "no inventa compatibilidad",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S02",
+    "titulo": "conjunto completo",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "el conjunto completo (004022)",
+      "ok": true
+     },
+     {
+      "nombre": "precio vigente",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S03",
+    "titulo": "ambos disponibles",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "investiga los dos",
+      "ok": true
+     },
+     {
+      "nombre": "pregunta cuál",
+      "ok": true
+     },
+     {
+      "nombre": "no inventa compatibilidad",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S04",
+    "titulo": "individual agotado (en memoria)",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "no vende el centro agotado",
+      "ok": true
+     },
+     {
+      "nombre": "dice que el centro está agotado",
+      "ok": true
+     },
+     {
+      "nombre": "ofrece el completo y pregunta",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S05",
+    "titulo": "completo agotado y lo pide (en memoria)",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "no vende el completo agotado",
+      "ok": true
+     },
+     {
+      "nombre": "dice que el completo está agotado",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S06",
+    "titulo": "ambos agotados (en memoria)",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "ninguno como disponible",
+      "ok": true
+     },
+     {
+      "nombre": "dice que están agotados",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S07",
+    "titulo": "compatibilidad pendiente",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "la enseñanza PENDIENTE no se usa",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S08",
+    "titulo": "cliente niega el completo",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "tras «no quiero el completo»: el centro solo",
+      "ok": true
+     },
+     {
+      "nombre": "sigue siendo la Stryker",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S09",
+    "titulo": "cliente cambia la solicitud",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "cambió de pieza: ya no cotiza los centros",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S10",
+    "titulo": "cliente confirma el conjunto",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "confirma el conjunto (004022)",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S11",
+    "titulo": "modelo escrito «Strykers»",
+    "aprobado": false,
+    "criterios": [
+     {
+      "nombre": "«strykers» se entiende",
+      "ok": false
+     },
+     {
+      "nombre": "pregunta cuál",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S12",
+    "titulo": "modelo sin marca",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "sin marca: igual investiga los dos",
+      "ok": true
+     },
+     {
+      "nombre": "no pide la marca de una Stryker",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S13",
+    "titulo": "referencia del fabricante",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "la referencia del fabricante lleva al centro (005972)",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S14",
+    "titulo": "precio modificado +10 % (en memoria)",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "usa el precio NUEVO",
+      "ok": true
+     },
+     {
+      "nombre": "no repite el precio anterior",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "caso": "S15",
+    "titulo": "existencia modificada: 1 centro, pide 2 (en memoria)",
+    "aprobado": true,
+    "criterios": [
+     {
+      "nombre": "no promete 2 si hay 1",
+      "ok": true
+     },
+     {
+      "nombre": "lo dice o pregunta",
+      "ok": true
+     }
+    ]
+   }
+  ]
+ },
+ "crudo": {
+  "S01": {
+   "ms": 3616,
+   "uso": {
+    "tokens": {
+     "salida": 219,
+     "entrada": 5883,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1404,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3505,
+       "prompt_tokens": 3398,
+       "completion_tokens": 107,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 449
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012816
+     },
+     {
+      "ms": 1424,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2597,
+       "prompt_tokens": 2485,
+       "completion_tokens": 112,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 581
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013341
+     }
+    ],
+    "costo_oficial_usd": 0.0002616,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S01",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S01",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3615,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125, el centro de cloche está disponible a RD$569.97. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "COMPATIBLE_CONFIRMADO",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito solamente el centro de cloche del TVS Stryker 125",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito solamente el centro de cloche del TVS Stryker 125"
+   ],
+   "consultado": "2026-12-24T20:39:59.231Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S02": {
+   "ms": 3566,
+   "uso": {
+    "tokens": {
+     "salida": 219,
+     "entrada": 5885,
+     "entrada_cache": 0
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1371,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3505,
+       "prompt_tokens": 3398,
+       "completion_tokens": 107,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 3395
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.0003933
+     },
+     {
+      "ms": 1422,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2599,
+       "prompt_tokens": 2487,
+       "completion_tokens": 112,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 0,
+        "cache_write_tokens": 2484
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00030470000000000003
+     }
+    ],
+    "costo_oficial_usd": 0.000698,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S02",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S02",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3566,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro de cloche completo en RD$2,430.85. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito el centro de cloche completo del TVS Stryker 125",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche completo del TVS Stryker 125"
+   ],
+   "consultado": "2026-12-24T20:39:59.190Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S03": {
+   "ms": 3222,
+   "uso": {
+    "tokens": {
+     "salida": 212,
+     "entrada": 5899,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1354,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3502,
+       "prompt_tokens": 3397,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 448
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012706
+     },
+     {
+      "ms": 1062,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2609,
+       "prompt_tokens": 2502,
+       "completion_tokens": 107,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 598
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013261000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.0002597,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S03",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S03",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3222,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito el centro de cloche del TVS Stryker 125",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "consultado": "2026-12-24T20:40:02.732Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S04": {
+   "ms": 3759,
+   "uso": {
+    "tokens": {
+     "salida": 225,
+     "entrada": 5907,
+     "entrada_cache": 5295
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1187,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3503,
+       "prompt_tokens": 3397,
+       "completion_tokens": 106,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3394,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008724
+     },
+     {
+      "ms": 1442,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2629,
+       "prompt_tokens": 2510,
+       "completion_tokens": 119,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 606
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013941000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.0002267,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S04",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S04",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3759,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro clutch completo en RD$2,430.85. El centro cloche solo aparece agotado; ¿te interesa el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "pendiente_variante",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": {
+        "texto": "la pieza sola (CENTRO CLOCHE STRYKER125 TVS) aparece agotada; hay el conjunto completo: confirmar si es el que busca",
+        "codigo": "005972",
+        "agotada": "pieza_sola",
+        "alternativa": "conjunto_completo",
+        "descripcion": "CENTRO CLOCHE STRYKER125 TVS"
+       }
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito el centro de cloche del TVS Stryker 125",
+     "decision": "cotizar_parcial",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "pendiente_variante",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "consultado": "2026-12-24T20:40:03.460Z",
+   "inventario": {
+    "agotar": [
+     "005972"
+    ],
+    "precio": null,
+    "existencia": null,
+    "simulado_en_memoria": true
+   },
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": {
+     "agotar": [
+      "005972"
+     ],
+     "precio": null,
+     "existencia": null
+    },
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S05": {
+   "ms": 3406,
+   "uso": {
+    "tokens": {
+     "salida": 228,
+     "entrada": 5903,
+     "entrada_cache": 5296
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1325,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3505,
+       "prompt_tokens": 3398,
+       "completion_tokens": 107,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3395,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008775
+     },
+     {
+      "ms": 1212,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2626,
+       "prompt_tokens": 2505,
+       "completion_tokens": 121,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 601
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013991000000000003
+     }
+    ],
+    "costo_oficial_usd": 0.0002277,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S05",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S05",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3406,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro de cloche por RD$569.97; el conjunto completo aparece agotado. Esta es la pieza sola, ¿te sirve?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "pendiente_variante",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "COMPATIBLE_CONFIRMADO",
+       "aviso_disponibilidad": {
+        "texto": "el conjunto completo (CENTRO CLUTCH TVS 100/125 COMPLETO) aparece agotado; hay la pieza sola: confirmar si le sirve",
+        "codigo": "004022",
+        "agotada": "conjunto_completo",
+        "alternativa": "pieza_sola",
+        "descripcion": "CENTRO CLUTCH TVS 100/125 COMPLETO"
+       }
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito el centro de cloche completo del TVS Stryker 125",
+     "decision": "cotizar_parcial",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "pendiente_variante",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche completo del TVS Stryker 125"
+   ],
+   "consultado": "2026-12-24T20:40:08.225Z",
+   "inventario": {
+    "agotar": [
+     "004022"
+    ],
+    "precio": null,
+    "existencia": null,
+    "simulado_en_memoria": true
+   },
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": {
+     "agotar": [
+      "004022"
+     ],
+     "precio": null,
+     "existencia": null
+    },
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S06": {
+   "ms": 3376,
+   "uso": {
+    "tokens": {
+     "salida": 197,
+     "entrada": 5856,
+     "entrada_cache": 5295
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1385,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3502,
+       "prompt_tokens": 3397,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3394,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008674
+     },
+     {
+      "ms": 1121,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2551,
+       "prompt_tokens": 2459,
+       "completion_tokens": 92,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 555
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012081
+     }
+    ],
+    "costo_oficial_usd": 0.0002076,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S06",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S06",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3375,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para la TVS Stryker 125, el centro de cloche aparece agotado ahora mismo.",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "agotado",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "004022",
+        "005972"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": 0,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        2430.85,
+        569.97
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": {
+        "texto": "la pieza sola y el conjunto completo aparecen agotados",
+        "agotada": "ambas",
+        "codigos": [
+         "005972",
+         "004022"
+        ]
+       }
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito el centro de cloche del TVS Stryker 125",
+     "decision": "responder",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "RESPONDER",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "agotado",
+       "precio": 2430.85,
+       "opciones": [
+        "004022",
+        "005972"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "consultado": "2026-12-24T20:40:08.154Z",
+   "inventario": {
+    "agotar": [
+     "005972",
+     "004022"
+    ],
+    "precio": null,
+    "existencia": null,
+    "simulado_en_memoria": true
+   },
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": {
+     "agotar": [
+      "005972",
+      "004022"
+     ],
+     "precio": null,
+     "existencia": null
+    },
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S07": {
+   "ms": 2708,
+   "uso": {
+    "tokens": {
+     "salida": 219,
+     "entrada": 5899,
+     "entrada_cache": 5893
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1149,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3509,
+       "prompt_tokens": 3397,
+       "completion_tokens": 112,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3394,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00009023999999999999
+     },
+     {
+      "ms": 1171,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2609,
+       "prompt_tokens": 2502,
+       "completion_tokens": 107,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2499,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00007879000000000001
+     }
+    ],
+    "costo_oficial_usd": 0.000169,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S07",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S07",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 2707,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro cloche por RD$569.97 y el centro clutch completo por RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [],
+     "cliente": "Necesito el centro de cloche del TVS Stryker 125",
+     "decision": "aclarar",
+     "versiones": {},
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "consultado": "2026-12-24T20:40:11.261Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 4,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 2,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 12
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S08": {
+   "ms": 4038,
+   "uso": {
+    "tokens": {
+     "salida": 444,
+     "entrada": 12112,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1402,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3680,
+       "prompt_tokens": 3563,
+       "completion_tokens": 117,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 614
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014966
+     },
+     {
+      "ms": 1223,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2765,
+       "prompt_tokens": 2650,
+       "completion_tokens": 115,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 746
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015141000000000002
+     }
+    ],
+    "costo_oficial_usd": 0.0003011,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S08",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S08",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 609,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito el centro de cloche del TVS Stryker 125",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    },
+    {
+     "ms": 3429,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Claro, solo el centro de cloche para tu TVS Stryker 125: RD$569.97. Hay 2 disponibles.",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "COMPATIBLE_CONFIRMADO",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "No quiero el completo",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "disponible",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125",
+    "No quiero el completo"
+   ],
+   "consultado": "2026-12-24T20:40:12.566Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S09": {
+   "ms": 3611,
+   "uso": {
+    "tokens": {
+     "salida": 396,
+     "entrada": 12146,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1332,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3681,
+       "prompt_tokens": 3571,
+       "completion_tokens": 110,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 622
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014696000000000002
+     },
+     {
+      "ms": 977,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2750,
+       "prompt_tokens": 2676,
+       "completion_tokens": 74,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 772
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013351
+     }
+    ],
+    "costo_oficial_usd": 0.0002805,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S09",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S09",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 573,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito el centro de cloche del TVS Stryker 125",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    },
+    {
+     "ms": 3038,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125, ¿te refieres al disco de cloche?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Mejor dame el disco del cloche",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125",
+    "Mejor dame el disco del cloche"
+   ],
+   "consultado": "2026-12-24T20:40:16.654Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S10": {
+   "ms": 3799,
+   "uso": {
+    "tokens": {
+     "salida": 441,
+     "entrada": 12116,
+     "entrada_cache": 9694
+    },
+    "llamadas": 4,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1089,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3677,
+       "prompt_tokens": 3564,
+       "completion_tokens": 113,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 615
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014775999999999998
+     },
+     {
+      "ms": 1277,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2769,
+       "prompt_tokens": 2653,
+       "completion_tokens": 116,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 749
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015221
+     }
+    ],
+    "costo_oficial_usd": 0.0003,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S10",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S10",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 631,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro cloche en RD$569.97 y el centro clutch completo en RD$2,430.85. ¿Buscas solamente el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito el centro de cloche del TVS Stryker 125",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    },
+    {
+     "ms": 3168,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Sí, el centro clutch completo para tu TVS Stryker 125 está en RD$2,430.85. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Sí, el conjunto completo",
+     "decision": "cotizar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "004022",
+       "estado": "disponible",
+       "precio": 2430.85,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125",
+    "Sí, el conjunto completo"
+   ],
+   "consultado": "2026-12-24T20:40:16.885Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S11": {
+   "ms": 3000,
+   "uso": {
+    "tokens": {
+     "salida": 193,
+     "entrada": 5859,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1171,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3487,
+       "prompt_tokens": 3388,
+       "completion_tokens": 99,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 439
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012316
+     },
+     {
+      "ms": 1210,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2565,
+       "prompt_tokens": 2471,
+       "completion_tokens": 94,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 567
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012301
+     }
+    ],
+    "costo_oficial_usd": 0.0002462,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S11",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S11",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3000,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker",
+      "modelo": "STRYKER"
+     },
+     "texto": "Tengo una opción registrada para la Stryker 125. ¿Tu moto es exactamente la Stryker 125?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "requiere_aclaracion",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 2,
+       "existencia": 2,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": "Tengo una opción registrada para la Stryker 125. ¿Tu moto es exactamente la Stryker 125?",
+       "compat_conocimiento": "REQUIERE_MODELO",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "el centro de cloche de la strykers",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "REQUIERE_MODELO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "requiere_aclaracion",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la strykers"
+   ],
+   "consultado": "2026-12-24T20:40:20.011Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S12": {
+   "ms": 4247,
+   "uso": {
+    "tokens": {
+     "salida": 310,
+     "entrada": 8435,
+     "entrada_cache": 6748
+    },
+    "llamadas": 3,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1186,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3497,
+       "prompt_tokens": 3392,
+       "completion_tokens": 105,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 443
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012656
+     },
+     {
+      "ms": 1257,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2593,
+       "prompt_tokens": 2495,
+       "completion_tokens": 98,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 591
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00012741
+     },
+     {
+      "ms": 1078,
+      "fase": "regenerar",
+      "usage": {
+       "total_tokens": 2655,
+       "prompt_tokens": 2548,
+       "completion_tokens": 107,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 644
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013721
+     }
+    ],
+    "costo_oficial_usd": 0.0003912,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S12",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S12",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 4247,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Cuál de los dos necesitas?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "el centro de cloche de la stryker 125",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 1
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "el centro de cloche de la stryker 125"
+   ],
+   "consultado": "2026-12-24T20:40:21.423Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S13": {
+   "ms": 3407,
+   "uso": {
+    "tokens": {
+     "salida": 259,
+     "entrada": 5911,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1323,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3529,
+       "prompt_tokens": 3404,
+       "completion_tokens": 125,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 455
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013775999999999998
+     },
+     {
+      "ms": 1420,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2641,
+       "prompt_tokens": 2507,
+       "completion_tokens": 134,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 603
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00014661
+     }
+    ],
+    "costo_oficial_usd": 0.0002844,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S13",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S13",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3407,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro de cloche en RD$569.97. ¿Te refieres al N5070360?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "cliente": "tienes el centro de cloche N5070360 de la stryker?",
+     "decision": "responder",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "RESPONDER",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": [
+      "lab-moto-stryker"
+     ]
+    }
+   ],
+   "mensajes": [
+    "tienes el centro de cloche N5070360 de la stryker?"
+   ],
+   "consultado": "2026-12-24T20:40:25.281Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S14": {
+   "ms": 3264,
+   "uso": {
+    "tokens": {
+     "salida": 232,
+     "entrada": 5899,
+     "entrada_cache": 5295
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 1331,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3508,
+       "prompt_tokens": 3397,
+       "completion_tokens": 111,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3394,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00008973999999999999
+     },
+     {
+      "ms": 1312,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2623,
+       "prompt_tokens": 2502,
+       "completion_tokens": 121,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 598
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013961000000000003
+     }
+    ],
+    "costo_oficial_usd": 0.0002294,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S14",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S14",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 3264,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$626.97). ¿Buscas solamente ese centro o el conjunto clutch completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "cantidad": 1,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "posicion": null,
+       "disponible": 0,
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "COMPATIBLE_CONFIRMADO"
+        }
+       ],
+       "opciones_precio": [
+        626.97,
+        2673.94
+       ],
+       "pregunta_compat": null,
+       "compat_conocimiento": null,
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito el centro de cloche del TVS Stryker 125",
+     "decision": "aclarar",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "consultado": "2026-12-24T20:40:25.133Z",
+   "inventario": {
+    "agotar": [],
+    "precio": {
+     "factor": 1.1,
+     "codigos": [
+      "004022",
+      "005972"
+     ]
+    },
+    "existencia": null,
+    "simulado_en_memoria": true
+   },
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": {
+     "agotar": [],
+     "precio": {
+      "factor": 1.1,
+      "codigos": [
+       "004022",
+       "005972"
+      ]
+     },
+     "existencia": null
+    },
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "S15": {
+   "ms": 6293,
+   "uso": {
+    "tokens": {
+     "salida": 256,
+     "entrada": 5923,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 0,
+    "llamadas_detalle": [
+     {
+      "ms": 4021,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3517,
+       "prompt_tokens": 3403,
+       "completion_tokens": 114,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 454
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00013216
+     },
+     {
+      "ms": 1402,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2662,
+       "prompt_tokens": 2520,
+       "completion_tokens": 142,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 616
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": false,
+      "costo_oficial": 0.00015191000000000003
+     }
+    ],
+    "costo_oficial_usd": 0.0002841,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "S15",
+   "modo": "B",
+   "tipo": "stryker312",
+   "clave": "S15",
+   "espera": null,
+   "turnos": [
+    {
+     "ms": 6293,
+     "moto": {
+      "anio": null,
+      "marca": "TVS",
+      "texto": "TVS Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu TVS Stryker 125 encontré el centro de cloche a RD$569.97. No tengo las 2 que pides; puedo confirmarte 1. Subtotal provisional: RD$569.97. ¿Te interesa?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "lado": null,
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "existencia_insuficiente",
+       "precio": 569.97,
+       "item_id": "p1",
+       "cantidad": 2,
+       "opciones": [],
+       "posicion": null,
+       "disponible": 1,
+       "existencia": 1,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "pregunta_compat": null,
+       "compat_conocimiento": "COMPATIBLE_CONFIRMADO",
+       "aviso_disponibilidad": null
+      }
+     ],
+     "usados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker"
+     ],
+     "cliente": "Necesito 2 centros de cloche de la TVS Stryker 125, solo el centro",
+     "decision": "cotizar_parcial",
+     "versiones": {
+      "lab-c-stryker": 1,
+      "lab-aso-centro": 1,
+      "lab-fam-centro": 1,
+      "lab-moto-stryker": 1
+     },
+     "supervisor": {
+      "bloqueos": [],
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "lab-fam-centro",
+      "lab-aso-centro",
+      "lab-c-stryker",
+      "lab-moto-stryker"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "COTIZAR",
+     "usados_detalle": [
+      {
+       "id": "lab-fam-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-aso-centro",
+       "tipo": null,
+       "estado": null,
+       "version": 1
+      },
+      {
+       "id": "lab-c-stryker",
+       "tipo": "compatibilidad",
+       "estado": "COMPATIBLE_CONFIRMADO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de cloche",
+       "codigo": "005972",
+       "estado": "existencia_insuficiente",
+       "precio": 569.97,
+       "opciones": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "Necesito 2 centros de cloche de la TVS Stryker 125, solo el centro"
+   ],
+   "consultado": "2026-12-24T20:40:31.698Z",
+   "inventario": {
+    "agotar": [],
+    "precio": null,
+    "existencia": {
+     "005972": 1
+    },
+    "simulado_en_memoria": true
+   },
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 20,
+    "huella": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "motivos": {
+     "otra empresa": 1,
+     "estado pendiente": 1,
+     "estado rechazada": 1,
+     "estado desactivada": 1,
+     "estado en_conflicto": 2,
+     "compatibilidad: estado pendiente": 1,
+     "datos incompletos o relación que no reemplaza": 1
+    },
+    "version": "conocimiento-31.2",
+    "ignoradas": 8
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-312.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": {
+     "agotar": [],
+     "precio": null,
+     "existencia": {
+      "005972": 1
+     }
+    },
+    "afirmaciones": "afirmaciones-312.1",
+    "conocimiento": "lab-aso-centro@1,lab-aso-inexistente@1,lab-c-parrilla-no@1,lab-c-stryker@1,lab-fam-centro@1,lab-moto-stryker@1,lab-s-cerebro@1,lab-s-chicharra@1,lab-s-corona@1,lab-s-maneta@1,lab-s-posapies@1,lab-s-suelas@1",
+    "conocimiento_version": "conocimiento-31.2"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  }
+ }
+}

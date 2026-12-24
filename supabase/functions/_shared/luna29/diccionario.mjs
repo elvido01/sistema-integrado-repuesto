@@ -171,6 +171,8 @@ export const CONCEPTOS = [
   C('culata', 'culata', /\bculatas?\b/, ['culata'], ['culata']),
   C('deslizador', 'deslizador de cadena', /\bdeslizador(?:es)?\b|\bresbalon(?:es)?\b/, ['deslizador'], ['deslizador'], { ambiguo: '«resbalón» no está confirmado como deslizador' }),
   C('bateria', 'batería', /\bbaterias?\b/, ['bateria'], ['bateria']),
+  // 3.1.2 (N19): los discos de fricción del clutch son otra pieza; no la familia centro/conjunto del embrague.
+  C('disco_clutch', 'disco de cloche', /\bdiscos? (?:de |del )?(?:clutch|cloche|embrague)\b/, ['disco clutch', 'disco cloche', 'discos clutch', 'disco embrague'], ['disco clutch', 'disco cloche']),
   C('embrague', 'cloche', /\bcloches?\b|\bclutch\b|\bembragues?\b/, ['cloche', 'clutch', 'embrague', 'centro cloche', 'centro clutch', 'centro embrague', 'disco clutch', 'disco cloche'], ['cloche', 'clutch'], { generico: true, familia: true }),
   C('cable', 'cable', /\bcables?\b|\bguayas?\b/, ['cable'], ['cable'], { generico: true }),
   C('base', 'base', /\bbases?\b/, ['base'], ['base'], { generico: true }),

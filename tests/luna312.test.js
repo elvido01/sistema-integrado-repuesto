@@ -158,6 +158,15 @@ describe('3.1.2 §9-10: variante agotada (escenario G de Stryker)', () => {
     const r = await buscarItem(item({ solo_pieza: true }), ctx(3, 2));
     expect(r.resultado.codigo).toBe('005972');
   });
+  it('pidió la pieza sola y no está confirmada para su moto → lo dice y ofrece el completo preguntando', async () => {
+    const c = ctx(3, 2);
+    c.conocimiento = ix([K({ id: 'k-sport', codigo: '005972', modelo: 'STRYKER 125', variante: 'SPORT' })]);
+    c.dichos = ['la mía no es sport'];
+    const r = await buscarItem(item({ solo_pieza: true }), c);
+    expect(r.resultado.codigo).toBe('004022');
+    expect(r.resultado.aviso_disponibilidad?.agotada).toBe('pieza_sola_no_confirmada');
+    expect(r.estado).not.toBe('disponible');
+  });
   it('supervisor 14d: ofrecer el completo sin decir que el centro está agotado se bloquea', () => {
     const linea = { item_id: 'i1', nombre: 'centro cloche', estado: 'pendiente_variante', precio: 243085, opciones: [], disponibilidad: 'la pieza sola (CENTRO CLOCHE STRYKER125 TVS) aparece agotada; hay el conjunto completo: confirmar si es el que busca' };
     const sup = (respuesta) => JSON.stringify(supervisarTurno({ redaccion: { accion: 'responder', respuesta }, interpretacion: { intencion: 'cotizar' }, ficha: { conversacion: {}, fragmentos: [] },
@@ -168,6 +177,14 @@ describe('3.1.2 §9-10: variante agotada (escenario G de Stryker)', () => {
 });
 
 describe('3.1.2 §11: diccionario y búsqueda por el nombre del catálogo', () => {
+  it('formas de una expresión aprobada: singular/plural, diminutivo, seseo, de/del (solo el núcleo)', async () => {
+    const { formasDe } = await import('../supabase/functions/_shared/luna31/conocimiento.mjs');
+    expect(formasDe('cerebro')).toContain('serebro');
+    expect(formasDe('posapies')).toContain('posapie');
+    expect(formasDe('suelas del freno')).toContain('suelitas de freno');
+    expect(formasDe('suelas del freno')).not.toContain('suelas');
+    expect(formasDe('una frase de cinco palabras larga')).toEqual([]);
+  });
   it('«manecilla del cloche» también busca «manesilla clutch»', async () => {
     const vistos = [];
     const ctx = { fuente: { nombre: 'prueba', buscar: async (f) => { vistos.push(f.termino); return []; } }, moto: { modelo: 'CG150', modelo_filtro: 'CG150', texto: 'CG150', estado: 'confirmada' },
@@ -181,5 +198,13 @@ describe('3.1.2 §11: diccionario y búsqueda por el nombre del catálogo', () =
     expect(k('la corona de la cg150')).toBe('catalina');
     expect(k('la chicharra')).toBe('bocina');
     expect(k('las pastillas de la cg150')).toBe('pastilla');
+  });
+  it('N19: «disco de cloche» es otra pieza (no la familia centro/conjunto) y «2 centros de cloche» pide 2', () => {
+    const its = (t) => descomponerPedido(normalizar(t, []).texto, {}).items;
+    expect(its('el disco de cloche de la stryker, no el centro')[0].k).toBe('disco_clutch');
+    expect(its('los discos del clutch')[0].k).toBe('disco_clutch');
+    expect(its('el centro de cloche')[0].k).toBe('embrague');
+    expect(its('el disco de freno delantero')[0].k).toBe('disco');
+    expect(its('necesito 2 centros de cloche de la stryker')[0].cantidad).toBe(2);
   });
 });

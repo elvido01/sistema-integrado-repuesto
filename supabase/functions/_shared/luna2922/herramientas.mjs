@@ -134,6 +134,8 @@ const IMPL = {
             ...(o.compat_conocimiento && o.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO' ? { compatibilidad_registrada: o.compat_conocimiento, preguntar: o.pregunta_compat || 'confirmar la compatibilidad antes de afirmarla' } : {}) })),
           // 3.1.1: compatibilidad condicionada por conocimiento aprobado → no se confirma; se pregunta lo que falta (solo aparece si aplica).
           ...(l.compat_conocimiento && l.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO' ? { compatibilidad_registrada: l.compat_conocimiento, preguntar: l.pregunta_compat || 'confirmar la compatibilidad antes de afirmarla' } : {}),
+          // 3.1.2: dos o más opciones con precio y hay que elegir: se nombran TODAS con su precio (antes GPT preguntaba sin precios).
+          ...(!l.aviso_disponibilidad && l.estado === 'requiere_aclaracion' && (l.opciones || []).filter((o) => Number.isInteger(o.precio?.centavos)).length > 1 ? { decir: 'nombra cada opción con su precio y pregunta cuál busca' } : {}),
           // 3.1.2: la variante buscada está agotada: hay que decirlo y preguntar si le sirve la otra (nunca ofrecerla como la misma).
           ...(l.aviso_disponibilidad ? { disponibilidad: l.aviso_disponibilidad.texto, decir: l.aviso_disponibilidad.agotada === 'ambas' ? 'di que las dos variantes aparecen agotadas' : l.aviso_disponibilidad.agotada === 'pieza_sola_no_confirmada' ? 'di que la pieza sola no está confirmada para su moto y pregunta si le sirve el conjunto completo' : 'di que la que busca aparece agotada y pregunta si le sirve la otra' } : {}) })) } : null,
       supervisor: r.supervisor ? { autorizada: r.supervisor.autorizada } : null, consultas: r.rendimiento?.consultas || 0 };

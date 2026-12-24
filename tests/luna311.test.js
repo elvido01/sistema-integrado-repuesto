@@ -42,7 +42,8 @@ describe('3.1.1 §6: aprobación explícita (cualquier tipo)', () => {
     const i = ix([], [E('a', '', 'cdi'), E('b', 'tapa', 'parrilla', { datos: { expresion: 'tapa', interpretacion: 'parrilla', relacion: 'componente_relacionado' } }), { ...E('c', 'x', 'y'), datos: null }]);
     expect(i.diccionario).toHaveLength(0);
   });
-  it('lo aprobado con todo en orden sí entra', () => expect(diccionarioDe(ix([], [E('ok', 'cerebro', 'cdi')]))).toHaveLength(1));
+  // 3.1.2: además de la expresión entran sus formas (serebro, cerebros…), todas del mismo conocimiento.
+  it('lo aprobado con todo en orden sí entra', () => { const d = diccionarioDe(ix([], [E('ok', 'cerebro', 'cdi')])); expect(d.filter((x) => !x.forma_de)).toHaveLength(1); expect(new Set(d.map((x) => x.conocimiento_id))).toEqual(new Set(['ok'])); });
   it('motivoRechazo explica cada caso', () => {
     expect(motivoRechazo({ ...E('x', 'a', 'b'), estado: undefined }, A)).toBe('estado ausente');
     expect(motivoRechazo(E('x', 'a', 'b'), null)).toBe('índice sin empresa');
@@ -50,7 +51,7 @@ describe('3.1.1 §6: aprobación explícita (cualquier tipo)', () => {
 });
 
 describe('3.1.1 §7: aislamiento por empresa', () => {
-  it('1. empresa A con conocimiento de A: se usa', () => expect(diccionarioDe(ix([], [E('a', 'cerebro', 'cdi')]))).toHaveLength(1));
+  it('1. empresa A con conocimiento de A: se usa', () => expect(diccionarioDe(ix([], [E('a', 'cerebro', 'cdi')])).filter((x) => !x.forma_de)).toHaveLength(1));
   it('2. empresa A con conocimiento de B: no', () => expect(diccionarioDe(ix([], [E('b', 'cerebro', 'cdi', { tenant_id: B })]))).toHaveLength(0));
   it('3. empresa A con compatibilidad de B: no', () => expect(ix([K('k', { tenant_id: B })]).compat).toHaveLength(0));
   it('4. registro sin tenant_id: no', () => { const r = E('a', 'cerebro', 'cdi'); delete r.tenant_id; expect(diccionarioDe(ix([], [r]))).toHaveLength(0); expect(ix([{ ...K('k'), tenant_id: undefined }]).compat).toHaveLength(0); });

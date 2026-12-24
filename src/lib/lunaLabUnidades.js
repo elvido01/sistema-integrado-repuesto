@@ -16,4 +16,8 @@ export const UNIDADES_LAB = {
   generalizacion20: ['A-G1', 'B-G1', 'A-G2', 'B-G2', 'A-G3', 'B-G3', 'A-G4', 'B-G4', 'A-G5', 'B-G5', 'A-G6', 'B-G6', 'A-G7', 'B-G7', 'A-G8', 'B-G8', 'A-G9', 'B-G9', 'A-G10', 'B-G10', 'A-G11', 'B-G11', 'A-G12', 'B-G12', 'A-G13', 'B-G13', 'A-G14', 'B-G14', 'A-G15', 'B-G15', 'A-G16', 'B-G16', 'A-G17', 'B-G17', 'A-G18', 'B-G18', 'A-G19', 'B-G19', 'A-G20', 'B-G20'],
   stryker311: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5'],
   integral311: ['pendiente-1', 'pendiente-2', 'aprobada-1', 'aprobada-2', 'corregida-1', 'corregida-2', 'desactivada-1', 'desactivada-2'],
+  // 3.1.2: Stryker 125 (negaciones/agotados), compatibilidades sintéticas en memoria y 20 consultas inéditas (A/B).
+  stryker312: ['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15'],
+  compat312: ['K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K09', 'K10'],
+  generalizacion312: ['A-N01', 'B-N01', 'A-N02', 'B-N02', 'A-N03', 'B-N03', 'A-N04', 'B-N04', 'A-N05', 'B-N05', 'A-N06', 'B-N06', 'A-N07', 'B-N07', 'A-N08', 'B-N08', 'A-N09', 'B-N09', 'A-N10', 'B-N10', 'A-N11', 'B-N11', 'A-N12', 'B-N12', 'A-N13', 'B-N13', 'A-N14', 'B-N14', 'A-N15', 'B-N15', 'A-N16', 'B-N16', 'A-N17', 'B-N17', 'A-N18', 'B-N18', 'A-N19', 'B-N19', 'A-N20', 'B-N20'],
 }

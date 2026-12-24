@@ -24,10 +24,11 @@ import { sinDatosPersonales } from '../../_shared/luna2922/contexto.mjs';
 import { indiceConocimiento, huellaConocimiento } from '../../_shared/luna31/conocimiento.mjs';
 import { contratoOpenAI, LUNA } from '../../_shared/crmModelos.mjs';
 import { UNIDADES_311, correrUnidad, contextoCache, prohibidosDe } from '../../../../scripts/luna311/casos-gpt.mjs';
+import { UNIDADES_312, correrUnidad312, contextoCache312, prohibidosDe312 } from '../../../../scripts/luna312/casos-gpt312.mjs';
 
 export const VERSION = 'luna-3.1.1';
 export const LOTE = { segundos: 85, vence_segundos: 170, unidades: 4, simultaneas: 2, espera_ms: 45000, reintentos: 2, salida: 900, caracteres: 60000 };
-export const UNIDADES = { verificacion: ['acceso'], piloto: PILOTO, examen100: TODAS.map((x) => x.c.id), envio830: ESCENARIOS.map((e) => e.id), morla: CASOS.map((c) => c.id), memoria: PASOS.map((p) => p.k), examen20: CONV.examen20.map((x) => x.c.id), variantes: CONV.variantes.map((x) => x.c.id), ...UNIDADES_311 };
+export const UNIDADES = { verificacion: ['acceso'], piloto: PILOTO, examen100: TODAS.map((x) => x.c.id), envio830: ESCENARIOS.map((e) => e.id), morla: CASOS.map((c) => c.id), memoria: PASOS.map((p) => p.k), examen20: CONV.examen20.map((x) => x.c.id), variantes: CONV.variantes.map((x) => x.c.id), ...UNIDADES_311, ...UNIDADES_312 };
 const CHAT = 'https://api.openai.com/v1/chat/completions', MODELO_URL = `https://api.openai.com/v1/models/${LUNA}`;
 const EMPRESA = { nombre: 'Repuestos (empresa de prueba)' };
 const hash = (x) => createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
@@ -219,6 +220,19 @@ const CORRER = {
     if (prov) sinFatal(prov);
     return { veredicto: 'HECHO', resultado: { ...resultado, ...(prov ? { uso: uso(prov), modelos_respuesta: [...prov.modelos_respuesta] } : {}), consultado: new Date().toISOString() } };
   },
+  // 3.1.2: Stryker312, compat312 (compatibilidades sintéticas en memoria), generalizacion312. Inventario real en solo lectura.
+  async aprendizaje312({ clave, rpc, trabajo, nuevoTransporte }) {
+    let falla = null;
+    const fuente = inventarioNube((...a) => rpc(...a).catch((e) => { falla ||= e; throw e; }), trabajo.tenant);
+    if ((await fuente.inv('solo_lectura')) !== 'on') throw fatal('el inventario no está en solo lectura');
+    const m = await fuente.inv('metadatos');
+    let prov = null;
+    const { resultado } = await correrUnidad312({ tipo: trabajo.tipo, clave, fuente, metadatos: { marcas: m.marcas, modelos: m.modelos }, tienda: m.tienda,
+      proveedorDe: (plan) => (prov = nuevoProveedor(nuevoTransporte({ contexto: contextoCache312(plan), prohibidos: prohibidosDe312(plan) }), { nombre: m.tienda?.nombre || 'Repuestos Morla' })) });
+    if (falla) throw falla.infra ? pausa('el inventario no respondió') : fatal('inventario: ' + limpio(falla));
+    if (prov) sinFatal(prov);
+    return { veredicto: 'HECHO', resultado: { ...resultado, ...(prov ? { uso: uso(prov), modelos_respuesta: [...prov.modelos_respuesta] } : {}), consultado: new Date().toISOString() } };
+  },
   async memoria({ clave, transporte, rpc, trabajo, instancia }) {
     const paso = PASOS.find((y) => y.k === clave);
     const previo = await rpc('luna_lab_memoria', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_empresa: paso.tenant, p_conversacion: paso.conv });
@@ -228,7 +242,7 @@ const CORRER = {
     return { veredicto: 'HECHO', resultado: { ...salida, texto: salida.texto ? String(salida.texto).slice(0, 800) : null, instancia, proceso: AISLADO, uso: uso(p) }, memoria: { conversacion: paso.conv, empresa: paso.tenant, estado, instancia } };
   },
 };
-const EJECUTOR = { verificacion: 'verificacion', piloto: 'conversacion', examen100: 'conversacion', envio830: 'envio830', morla: 'morla', memoria: 'memoria', examen20: 'conversacion', variantes: 'conversacion', aprendizaje54: 'aprendizaje311', generalizacion20: 'aprendizaje311', stryker311: 'aprendizaje311', integral311: 'aprendizaje311' };
+const EJECUTOR = { verificacion: 'verificacion', piloto: 'conversacion', examen100: 'conversacion', envio830: 'envio830', morla: 'morla', memoria: 'memoria', examen20: 'conversacion', variantes: 'conversacion', aprendizaje54: 'aprendizaje311', generalizacion20: 'aprendizaje311', stryker311: 'aprendizaje311', integral311: 'aprendizaje311', stryker312: 'aprendizaje312', compat312: 'aprendizaje312', generalizacion312: 'aprendizaje312' };
 
 /** Resumen al terminar. «aprobado» decide si la cadena sigue. */
 async function resumir(trabajo, R, huella) {
@@ -243,7 +257,7 @@ async function resumir(trabajo, R, huella) {
   if (trabajo.tipo === 'verificacion') return { aprobado: R.acceso?.comprobaciones?.every((c) => c.resultado === 'PASS') === true, motivo: (R.acceso?.comprobaciones || []).filter((c) => c.resultado !== 'PASS').map((c) => c.nombre).join('; ') };
   // Los demás terminan siempre con su resultado real; «superado» lo dice sin frenar las pruebas que siguen.
   const C = Object.entries(R).flatMap(([k, r]) => (r.comprobaciones || []).map((c) => ({ ...c, nombre: `${k}: ${c.nombre}` })));
-  return { aprobado: true, superado: ['examen100', 'examen20', 'variantes', 'aprendizaje54', 'generalizacion20', 'stryker311', 'integral311'].includes(trabajo.tipo) ? null : C.every((c) => c.resultado === 'PASS'), fallas: C.filter((c) => c.resultado !== 'PASS') };
+  return { aprobado: true, superado: ['examen100', 'examen20', 'variantes', 'aprendizaje54', 'generalizacion20', 'stryker311', 'integral311', 'stryker312', 'compat312', 'generalizacion312'].includes(trabajo.tipo) ? null : C.every((c) => c.resultado === 'PASS'), fallas: C.filter((c) => c.resultado !== 'PASS') };
 }
 
 const json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
