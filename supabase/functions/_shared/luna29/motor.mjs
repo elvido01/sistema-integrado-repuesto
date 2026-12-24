@@ -12,6 +12,7 @@ import { plano, reloj, dinero } from './texto.mjs';
 import { unirDiccionario, normalizar, conceptoPorClave } from './diccionario.mjs';
 import { diccionarioDe } from '../luna31/conocimiento.mjs';
 import { prepararMetadatos, detectarMoto } from './moto.mjs';
+import { tapadoNegado } from '../luna312/afirmaciones.mjs';
 import { clasificarIntencion, POLITICAS } from './intencion.mjs';
 import { descomponerPedido, MARCA_PIEZA, esFemenino } from './pedido.mjs';
 import { estadoInicial, aplicarTurno, aplicarMensajeHumano, itemsActuales, itemsDeOtrasMotos } from './estado.mjs';
@@ -35,7 +36,18 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
   // «pistón marca Rhyno», «y de marca Gato original?»: esa marca es del REPUESTO; no cambia la moto.
   const hayPieza = pedido.items.length || contexto.hayItems;
   const textoMoto = hayPieza ? plano(norm.texto).replace(new RegExp(MARCA_PIEZA.source, 'g'), ' ') : norm.texto;
-  let moto = detectarMoto(textoMoto, meta, diccionario);
+  // 3.1.2: lo NEGADO y lo ANTERIOR no es la moto («No es Honda, es Loncin», «antes tenía una CG125, ahora una CG150»).
+  const tap = tapadoNegado(textoMoto);
+  let moto = detectarMoto(tap.texto, meta, diccionario);
+  // «Me equivoqué, es una 150»: corrige los cc (o el modelo con esos cc, si la empresa lo tiene) de la moto que ya se conversa.
+  const ccSolo = tap.correccion && !moto && contexto.moto?.modelo && plano(tap.texto).match(/(?:^|\s)(\d{2,4})(?:\s*cc)?(?:\s|$)/);
+  if (ccSolo && Number(ccSolo[1]) >= 50 && Number(ccSolo[1]) <= 1300 && !/^(19|20)\d\d$/.test(ccSolo[1])) {
+    const baseM = plano(contexto.moto.modelo).replace(/\s*\d+.*$/, '').replace(/ /g, '');
+    const otro = baseM && meta.porClave?.get(baseM + ccSolo[1]);
+    moto = otro ? { ...contexto.moto, modelo: otro.nombre, modelo_filtro: otro.nombre, cc: otro.cc || ccSolo[1], estado: 'confirmada', evidencias: [...(contexto.moto.evidencias || []), { dato: 'modelo', de: ccSolo[1], a: otro.nombre, por: 'corrección del cliente' }].slice(-8) }
+      : { ...contexto.moto, cc: ccSolo[1], evidencias: [...(contexto.moto.evidencias || []), { dato: 'cc', de: ccSolo[1], a: ccSolo[1], por: 'corrección del cliente' }].slice(-8) };
+  }
+  if (moto && tap.correccion) moto = { ...moto, correccion: true };
   // «Perdón, es 2024»: solo el año, de la moto que ya se conversa.
   const anioSolo = !moto && contexto.moto?.modelo && !pedido.items.length && plano(norm.texto).match(/^(?:(?:perdon|no|es|era|que|la|el|mi|moto|del|de|ano|año|modelo|y)\s+)*(19[89]\d|20[0-3]\d)$/);
   if (anioSolo) moto = { ...contexto.moto, anio: anioSolo[1], evidencias: [...(contexto.moto.evidencias || []), 'año corregido'] };
@@ -45,6 +57,13 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
     pedido.items.push({ k: 'codigo', texto: cod[1], nombre: 'Artículo ' + cod[1], codigo: cod[1], cantidad: 1, sin: [], con: [], terminos_extra: [] });
   }
   const intencion = clasificarIntencion(norm.texto, { ...contexto, moto, soloMoto: !!moto && !pedido.items.length });
+  // 3.1.2: «la mía no es Sport», «no es la V1, es la V10» con piezas ya pedidas: aclara la moto o la versión; se vuelve a
+  // evaluar lo pedido (antes caía en «otro» y se derivaba).
+  if (contexto.hayItems && !pedido.items.length && ['otro', 'saludo'].includes(intencion.intencion) && (tap.tapadas.length || tap.correccion)) {
+    intencion.intencion = 'solicitud_cotizacion';
+    intencion.politica = { busca: true, moto: true, deriva: false };
+    intencion.senales.push('aclara la moto o la versión');
+  }
   if (pedido.items.some((i) => i.k === 'codigo') && ['otro', 'saludo'].includes(intencion.intencion)) {
     intencion.intencion = 'consulta_disponibilidad';
     intencion.politica = { busca: true, moto: false, deriva: false };
@@ -61,7 +80,7 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
     intencion.politica = { busca: true, moto: true, deriva: false };
     intencion.senales.push('modifica la lista');
   }
-  return { norm, moto, pedido, intencion, ms: { normalizacion: t1 - t0, interpretacion: performance.now() - t1 } };
+  return { norm, moto, pedido, intencion, negadas: tap.tapadas, correccion: tap.correccion, ms: { normalizacion: t1 - t0, interpretacion: performance.now() - t1 } };
 }
 
 /** Rehace el estado desde el historial (sin consultas): cliente analiza, persona deja huella. */
@@ -71,8 +90,9 @@ export function reconstruirEstado(historial, { meta, diccionario }) {
     const cuando = Date.parse(h.cuando) || 0;
     if (h.quien === 'cliente') {
       const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: e.items.length > 0, moto: e.moto } });
-      e = aplicarTurno(e, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, cuando);
+      e = aplicarTurno(e, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion, negadas: a.negadas, correccion: a.correccion }, cuando);
       e.ultimo_cliente = { texto: plano(h.texto), en: cuando };
+      e.dichos = [...(e.dichos || []), String(h.texto || '').slice(0, 240)].slice(-8);
     } else if (h.quien === 'persona' || (h.quien === 'nosotros' && !h.automatico)) {
       e = aplicarMensajeHumano(e, h.texto, cuando);
       e.ultimo_nuestro = { texto: String(h.texto || '').slice(0, 300), en: cuando };
@@ -116,8 +136,10 @@ export async function atenderTurno(entrada) {
   if (a.intencion.politica?.deriva || a.intencion.politica?.omitir) a.pedido = { ...a.pedido, operaciones: a.pedido.operaciones.filter((o) => o.tipo !== 'ajustar') };
   T.interpretado = performance.now();
   const itemsAntes = new Set(estado.items.map((x) => x.id));
-  estado = aplicarTurno(estado, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
+  estado = aplicarTurno(estado, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion, negadas: a.negadas, correccion: a.correccion }, ahora);
   estado.ultimo_cliente = { texto: limpio, en: ahora };
+  // 3.1.2: lo que dijo el cliente, en orden (con signos), para leer negaciones y correcciones al evaluar compatibilidades.
+  estado.dichos = [...(estado.dichos || []), String(entrada.mensaje || '').slice(0, 240)].slice(-8);
   const nuevos = estado.items.filter((x) => !itemsAntes.has(x.id));
   let intencion = a.intencion.intencion;
   let pol = a.intencion.politica;
@@ -269,7 +291,7 @@ export async function atenderTurno(entrada) {
   async function cotizar(items) {
     const t0 = performance.now();
     const ctx = { fuente, moto: estado.moto, cache: new Map(), contador, presupuesto: { ...PRESUPUESTO, ...(op.presupuesto || {}) },
-      ahora, empresa: entrada.empresa || null, marcasProducto: new Set(meta.marcas.map((m) => m.k)), presentacionesDetalle: new Map(), conocimiento: entrada.conocimiento || null };
+      ahora, empresa: entrada.empresa || null, marcasProducto: new Set(meta.marcas.map((m) => m.k)), presentacionesDetalle: new Map(), conocimiento: entrada.conocimiento || null, dichos: estado.dichos || [] };
     let busquedas = await buscarVarios(items, ctx);
     // El precio que dio una persona ayuda a escoger entre opciones (no lo autoriza: se vuelve a verificar).
     busquedas = busquedas.map((b, i) => desempatarConPrecioInformado(b, items[i]));

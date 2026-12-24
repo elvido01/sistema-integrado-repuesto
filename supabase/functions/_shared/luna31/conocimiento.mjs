@@ -21,25 +21,47 @@
 //   asociacion     esta pieza (+ moto) → estos códigos del inventario (precio y existencia del momento)
 //   compatibilidad producto × modelo (× marca, variante, años): ver evaluarCompat
 // Los tipos 'politica' y relaciones informativas se guardan y se muestran, pero el motor no los aplica todavía.
+//
+// 3.1.2 (auditoría de Codex sobre 3.1.1): los modelos, marcas y versiones se comparan como IDENTIFICADORES pieza por
+//   pieza (luna312/afirmaciones: V1 ≠ V10, PRO ≠ PROXIMA, CG150 ≠ CG1500) y lo que dijo el cliente lleva polaridad
+//   («No es Sport» NIEGA Sport). Una marca exigida y no confirmada se pregunta. Coincidencia parcial = candidata, nunca
+//   confirmación. Varias relaciones: gana la más específica y, a igual especificidad, una contradicción = CONFLICTO.
 import { plano } from '../luna29/texto.mjs';
+import { compararId, claveId, polaridad, leerAfirmaciones, DIMENSION } from '../luna312/afirmaciones.mjs';
 
-export const VERSION_CONOCIMIENTO = 'conocimiento-31.1.1';
+export const VERSION_CONOCIMIENTO = 'conocimiento-31.2';
 export const RELACIONES_REEMPLAZO = new Set(['sinonimo_exacto', 'nombre_alternativo', 'error_escritura', 'coloquial']);
 export const RELACIONES = ['sinonimo_exacto', 'nombre_alternativo', 'error_escritura', 'coloquial', 'componente_relacionado', 'conjunto_completo', 'variante', 'compatibilidad'];
 export const COMPAT = ['compatible', 'compatible_condicion', 'segun_anio', 'segun_version', 'segun_medida', 'requiere_adaptacion', 'no_compatible', 'pendiente'];
 export const TIPOS_MOTOR = new Set(['expresion', 'moto', 'familia', 'asociacion']);
 /** Estados de una compatibilidad evaluada para (producto, moto del cliente). */
-export const ESTADOS_COMPAT = ['COMPATIBLE_CONFIRMADO', 'COMPATIBLE_CONDICIONAL', 'REQUIERE_ANIO', 'REQUIERE_VERSION', 'REQUIERE_MEDIDA', 'REQUIERE_CILINDRADA',
-  'REQUIERE_FOTOGRAFIA', 'REQUIERE_CONFIRMACION_HUMANA', 'NO_COMPATIBLE', 'FUERA_DE_RANGO', 'SIN_EVIDENCIA', 'CONFLICTO'];
+export const ESTADOS_COMPAT = ['COMPATIBLE_CONFIRMADO', 'COMPATIBLE_CONDICIONAL', 'REQUIERE_MARCA', 'REQUIERE_MODELO', 'REQUIERE_ANIO', 'REQUIERE_VERSION',
+  'REQUIERE_CILINDRADA', 'REQUIERE_MEDIDA', 'REQUIERE_LADO', 'REQUIERE_POSICION', 'REQUIERE_TIPO_FRENO', 'REQUIERE_FOTOGRAFIA', 'REQUIERE_CONFIRMACION_HUMANA',
+  'SIN_EVIDENCIA', 'FUERA_DE_RANGO', 'NO_COMPATIBLE', 'CONFLICTO'];
 const AMBITOS = new Set(['texto', 'marca', 'modelo', 'pieza', 'posicion', 'lado', 'color']);
 const TIPO_DICC = { sinonimo_exacto: 'sinonimo', nombre_alternativo: 'alias', error_escritura: 'correccion', coloquial: 'regional' };
 // Piezas de seguridad: una compatibilidad sin evidencia técnica escrita no se confirma nunca.
-const SEGURIDAD = /fren|banda|pastilla|zapata|caliper|mordaza|llanta|aro|rueda|rin|amortigu|suspens|barra|horquilla|direcci|manubrio|timon|rolinera_direccion|tijera/;
-const OPUESTOS = [['delantero', 'trasero'], ['derecho', 'izquierdo'], ['disco', 'tambor']];
+// 3.1.2: por CLAVE de pieza (antes era una búsqueda de letras: «faro» contenía «aro»). Frenos, dirección, suspensión,
+// ruedas, ejes, rodamientos y estructura. Manecilla, bomba, manguera y cable cuentan si el cliente dice «freno».
+export const PIEZAS_SEGURIDAD = new Set(['pedal_freno', 'palanca_freno', 'caliper', 'banda', 'pastilla', 'disco', 'tambor', 'aro', 'rayo', 'goma', 'eje',
+  'rodamiento', 'amortiguador', 'barra', 'botella', 'timon', 'taza', 'brazo', 'catre']);
+const FRENO_SI_LO_DICE = new Set(['manesilla', 'bomba', 'manguera', 'cable', 'kit']);
+const OTROS_NOMBRES_SEGURIDAD = /^(?:fren\w*|llanta|rueda|rin|neumatico|zapata|mordaza|suspension|horquilla|direccion|manubrio|rolinera|balinera|cojinete|chasis|basculante|tijera)$/;
+export const esSeguridad = (item) => {
+  if (!item) return false;
+  const partes = String(item.k || '').split('_');
+  if (partes.some((p) => PIEZAS_SEGURIDAD.has(p) || OTROS_NOMBRES_SEGURIDAD.test(p))) return true;
+  return FRENO_SI_LO_DICE.has(String(item.k || '')) && /\bfren/.test(plano([item.frase, item.texto].filter(Boolean).join(' ')));
+};
+const VIGENCIA_SEGURIDAD_MS = 2 * 365 * 86400000; // una compatibilidad de seguridad validada hace más de 2 años se revisa
 
 // Solo letras, números y espacios cortos: un conocimiento no puede traer órdenes, enlaces ni precios.
 const palabra = (x, n = 60) => plano(String(x ?? '')).replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const lista = (x, n = 12) => (Array.isArray(x) ? x : []).map((v) => palabra(v)).filter(Boolean).slice(0, n);
+// 3.1.2: la variante es una FRASE («super standard» es una sola versión, no «super» + «standard»). Si todas sus palabras
+// son lado/posición/freno/alimentación («delantero derecho»), cada una se evalúa por separado.
+const variantes = (x) => String(x || '').split(/[,/;]+/).map((v) => palabra(v, 40)).filter(Boolean)
+  .flatMap((v) => (v.split(' ').every((w) => DIMENSION[claveId(w)]) ? v.split(' ') : [v])).slice(0, 4);
 const claveModelo = (s) => plano(s).replace(/ /g, '');
 const esUuid = (x) => typeof x === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 const fecha = (x) => { const t = Date.parse(x); return Number.isFinite(t) ? t : null; };
@@ -63,7 +85,7 @@ export function motivoRechazo(f, tenant, ahora = Date.now(), aprobacion = ['apro
 
 /** Convierte las filas aprobadas en un índice que el motor consulta. Filas inválidas se ignoran (se cuentan, con su motivo). */
 export function indiceConocimiento(filas = {}, { tenant = null, ahora = Date.now() } = {}) {
-  const ix = { version: VERSION_CONOCIMIENTO, tenant: esUuid(tenant) ? tenant : null, diccionario: [], familias: [], asociaciones: [], compat: [], ignorados: 0, total: 0, motivos: {} };
+  const ix = { version: VERSION_CONOCIMIENTO, tenant: esUuid(tenant) ? tenant : null, diccionario: [], familias: [], asociaciones: [], compat: [], marcaDeModelo: {}, ignorados: 0, total: 0, motivos: {} };
   const ignorar = (m) => { ix.ignorados++; ix.motivos[m] = (ix.motivos[m] || 0) + 1; };
   const rows = Array.isArray(filas) ? filas : Array.isArray(filas?.conocimientos) ? filas.conocimientos : [];
   for (const f of rows) {
@@ -82,6 +104,8 @@ export function indiceConocimiento(filas = {}, { tenant = null, ahora = Date.now
       const modelo = palabra(d.modelo, 40);
       if (!modelo) { ignorar('datos incompletos'); continue; }
       for (const a of [...lista(d.alias), ...lista(d.errores)]) if (a && a !== modelo) ix.diccionario.push({ expresion: a, interpretacion: modelo, ambito: 'modelo', tipo: 'alias', confianza: 0.92, ambiguo: false, estado: 'aprobada', fuente: 'empresa', conocimiento_id: f.id, version });
+      // 3.1.2: «este modelo solo lo hace esta marca» (lo aprobó una persona): no se pregunta la marca de una Stryker.
+      if (palabra(d.marca, 30)) ix.marcaDeModelo[claveId(modelo)] = { marca: claveId(d.marca), id: f.id, version };
     } else if (f.tipo === 'familia') {
       const concepto = palabra(d.concepto, 30).replace(/ /g, '_');
       const buscar = lista(d.buscar, 6), exigir = lista(d.exigir, 4), expresiones = lista(d.expresiones, 12);
@@ -103,8 +127,8 @@ export function indiceConocimiento(filas = {}, { tenant = null, ahora = Date.now
     const desde = Number(c.anio_desde) || null, hasta = Number(c.anio_hasta) || null;
     if (desde && hasta && desde > hasta) { ignorar('compatibilidad: años invertidos'); continue; }
     ix.compat.push({ id: c.id, version: Number(c.version), codigo: String(c.codigo || ''), producto_id: esUuid(c.producto_id) ? c.producto_id : null, modelo: claveModelo(c.modelo), modelo_texto: palabra(c.modelo, 60),
-      marca: c.marca ? claveModelo(c.marca) : null, variante: lista(String(c.variante || '').split(/[ ,/]+/), 4), relacion: c.relacion, anio_desde: desde, anio_hasta: hasta,
-      condicion: palabra(c.condicion, 120) || null, critica: c.critica === true, evidencia: c.evidencia_ok === true || !!palabra(c.evidencia, 300) });
+      marca: palabra(c.marca, 30) ? claveId(c.marca) : null, marca_texto: palabra(c.marca, 30) || null, variante: variantes(c.variante), relacion: c.relacion, anio_desde: desde, anio_hasta: hasta,
+      condicion: palabra(c.condicion, 120) || null, critica: c.critica === true, evidencia: c.evidencia_ok === true || !!palabra(c.evidencia, 300), validado_en: fecha(c.validado_en) });
   }
   return ix;
 }
@@ -117,8 +141,10 @@ function aplica(regla, item, moto) {
   const porExigir = regla.exigir.length > 0 && regla.exigir.every((w) => frase.includes(' ' + w + ' ') || frase.includes(' ' + w));
   if (!porExpresion && !porExigir) return false;
   if (regla.modelos.length) {
-    const m = moto?.modelo ? claveModelo(moto.modelo) : moto?.modelo_texto ? claveModelo(moto.modelo_texto) : null;
-    if (!m || !regla.modelos.some((x) => m.startsWith(x) || x.startsWith(m))) return false;
+    // 3.1.2: pieza por pieza (STRYKER ⊂ STRYKER 125 sí; CG150 vs CG1500 no). Una familia solo orienta la BÚSQUEDA:
+    // la coincidencia parcial basta para buscar candidatos; la compatibilidad final la decide evaluarCompat.
+    const m = moto?.modelo || moto?.modelo_texto || null;
+    if (!m || !regla.modelos.some((x) => compararId(x, m) !== 'distinta')) return false;
   }
   return true;
 }
@@ -152,32 +178,96 @@ function cubrenTodo(rs) {
 
 /**
  * Compatibilidad aprobada para (producto, moto del cliente, artículo pedido). null = no hay conocimiento que aplique.
- * Devuelve { estado, relacion, ids, condicion, motivo, pregunta }. Nunca infiere por cilindrada ni por parecido.
+ * `dichos` = mensajes del cliente en orden (para la polaridad: lo negado, lo dudoso y lo anterior NO son evidencia).
+ * Devuelve { estado, relacion, ids, condicion, motivo, pregunta, coincidencia }. Nunca infiere por cilindrada ni por parecido.
+ *
+ * Orden de las reglas (3.1.2):
+ *  1. Modelo como identificador: exacta (CG150 = CG 150) | parcial (STRYKER ⊂ STRYKER 125 → REQUIERE_MODELO) | distinta.
+ *  2. Moto sin confirmar (probable, ambigua, por foto con poca confianza) → REQUIERE_MODELO.
+ *  3. Marca: otra marca = no aplica; marca negada = no aplica; exigida y desconocida → REQUIERE_MARCA (salvo que una
+ *     persona haya aprobado que ese modelo es de una sola marca, o exista una relación sin marca).
+ *  4. Variante / lado / posición / freno / alimentación: afirmada = aplica; negada u opuesta = SIN_EVIDENCIA (excluida);
+ *     dudosa, atribuida a otro, preguntada, parcial o no dicha → REQUIERE_<dimensión>.
+ *  5. Años (como en 3.1.1). 6. Especificidad (marca 4, cada variante 2, rango de años 1-2) y vigencia (validación más
+ *     reciente). A igual especificidad, «sí» y «no» = CONFLICTO. 7. Seguridad: sin evidencia, desactualizada o con duda
+ *     → REQUIERE_CONFIRMACION_HUMANA. 8. «El mecánico dice que no es la misma» → REQUIERE_CONFIRMACION_HUMANA.
  */
-export function evaluarCompat(ix, fila, moto, item = null) {
+export function evaluarCompat(ix, fila, moto, item = null, dichos = []) {
   if (!ix?.tenant || !ix?.compat?.length || !fila || !moto || !(moto.modelo || moto.modelo_texto)) return null;
   if (fila.tenant_id && fila.tenant_id !== ix.tenant) return null; // producto de otra empresa con el mismo código
-  const m = claveModelo(moto.modelo || moto.modelo_texto);
-  const marcaMoto = moto.marca ? claveModelo(moto.marca) : null;
-  const delProducto = ix.compat.filter((x) => (x.producto_id && fila.id ? x.producto_id === fila.id : x.codigo && x.codigo === fila.codigo) && x.modelo === m
-    && !(x.marca && marcaMoto && x.marca !== marcaMoto));
+  const delProducto = ix.compat.filter((x) => (x.producto_id && fila.id ? x.producto_id === fila.id : x.codigo && x.codigo === fila.codigo));
   if (!delProducto.length) return null;
-  const frase = ' ' + plano([item?.frase, item?.texto, item?.posicion, item?.lado, item?.medida, moto.texto, moto.version].filter(Boolean).join(' ')) + ' ';
-  const dice = (w) => frase.includes(' ' + w);
-  // Variante: si el cliente dijo la contraria, esa relación no es de su pieza; si no dijo nada, se pregunta.
-  const conVariante = [], faltaVariante = [];
-  for (const c of delProducto) {
-    if (!c.variante.length) { conVariante.push(c); continue; }
-    if (c.variante.some((v) => OPUESTOS.some(([a, b]) => (v.startsWith(a) && dice(b)) || (v.startsWith(b) && dice(a))))) continue;
-    if (c.variante.every((v) => dice(v))) conVariante.push(c); else faltaVariante.push(c);
-  }
   const base = (estado, rs, extra = {}) => ({ estado, ids: rs.map((c) => ({ id: c.id, version: c.version })), relacion: rs[0]?.relacion || null, condicion: rs[0]?.condicion || null, ...extra });
-  const nombreMoto = delProducto[0].modelo_texto.toUpperCase();
-  if (!conVariante.length && faltaVariante.length) {
-    return base('REQUIERE_VERSION', faltaVariante, { motivo: `registrada solo para la versión ${faltaVariante[0].variante.join(' ')}`, pregunta: `¿Tu pieza es ${faltaVariante[0].variante.join(' ')}?` });
+  // 1. Modelo.
+  const dicho = moto.modelo || moto.modelo_texto;
+  const claves = [dicho, ...(moto.cc && !/\d/.test(dicho) ? [dicho + ' ' + moto.cc] : [])];
+  const coincide = (c) => { const r = claves.map((k) => compararId(c.modelo_texto, k)); return r.includes('exacta') ? 'exacta' : r.includes('parcial') ? 'parcial' : 'distinta'; };
+  const exactos = delProducto.filter((c) => coincide(c) === 'exacta');
+  const visible = (s) => String(s || '').toUpperCase();
+  // Para preguntar al cliente: «STRYKER 125» → «Stryker 125», «CG150» → «CG 150», «tvs» → «TVS», «honda» → «Honda».
+  const bonito = (s) => String(s || '').split(' ').filter(Boolean).map((w) => (/\d/.test(w) ? w.toUpperCase().replace(/^([A-Z]{1,3})(\d{2,4})$/, '$1 $2') : w.length <= 3 ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join(' ');
+  if (!exactos.length) {
+    const parciales = delProducto.filter((c) => coincide(c) === 'parcial' && c.relacion !== 'no_compatible');
+    if (!parciales.length) return null;
+    return base('REQUIERE_MODELO', parciales, { coincidencia: 'parcial', motivo: `registrada para la ${visible(parciales[0].modelo_texto)}; la moto dicha es ${visible(dicho)}`,
+      pregunta: `Tengo una opción registrada para la ${bonito(parciales[0].modelo_texto)}. ¿Tu moto es exactamente la ${bonito(parciales[0].modelo_texto)}?` });
   }
-  if (!conVariante.length) return null;
-  // Años.
+  const nombreMoto = visible(exactos[0].modelo_texto);
+  // 2. Moto sin confirmar.
+  if (['probable', 'ambigua', 'por_confirmar'].includes(moto.estado) || (moto.por_foto && !(Number(moto.confianza) >= 0.85))) {
+    return base('REQUIERE_MODELO', exactos, { coincidencia: 'exacta', motivo: 'la moto del cliente no está confirmada', pregunta: `¿Me confirmas que tu moto es una ${bonito(nombreMoto)}?` });
+  }
+    // La medida NO entra: el lector de especificaciones convierte «super standard» en la medida «STD» y eso se leería como
+  // si el cliente hubiera dicho «standard» a secas (visto en el examen de 112, caso A11).
+  const dic = [[item?.frase, item?.texto, item?.posicion, item?.lado].filter(Boolean).join(' . '), ...(Array.isArray(dichos) ? dichos : [])].filter(Boolean);
+  const leidos = dic.map((d) => leerAfirmaciones(d));
+  // 3. Marca.
+  const implicita = !moto.marca ? ix.marcaDeModelo?.[claveId(dicho)] || null : null;
+  const marcaMoto = moto.marca ? claveId(moto.marca) : implicita?.marca || null;
+  let filas = exactos.filter((c) => !(c.marca && marcaMoto && c.marca !== marcaMoto));
+  filas = filas.filter((c) => !(c.marca && polaridad(leidos, c.marca).pol === 'niega'));
+  if (!filas.length) return null; // es de otra marca
+  if (!marcaMoto) {
+    const sinMarca = filas.filter((c) => !c.marca), conMarca = filas.filter((c) => c.marca);
+    if (conMarca.length && !sinMarca.length) {
+      const marcas = [...new Set(conMarca.map((c) => c.marca_texto))].map(bonito);
+      const motoTxt = bonito(nombreMoto);
+      return base('REQUIERE_MARCA', conMarca, { motivo: `registrada solo para ${marcas.join(' y ')} ${nombreMoto}; la marca de la moto no está confirmada`,
+        pregunta: marcas.length === 1 ? `¿Tu ${motoTxt} es ${marcas[0]} o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta.`
+          : `¿De qué marca es tu ${motoTxt}? Te pregunto para asegurarme de que la pieza sea la correcta.` });
+    }
+    filas = sinMarca;
+  }
+  // 4. Variantes (versión, lado, posición, freno, alimentación).
+  const conVariante = [], falta = [], excluidas = [];
+  for (const c of filas) {
+    if (!c.variante.length) { conVariante.push(c); continue; }
+    const ps = c.variante.map((v) => ({ v, ...polaridad(leidos, v) }));
+    const no = ps.find((p) => p.pol === 'niega');
+    if (no) excluidas.push({ c, p: no });
+    else if (ps.every((p) => p.pol === 'afirma')) conVariante.push(c);
+    else falta.push({ c, p: ps.find((p) => p.pol !== 'afirma') });
+  }
+  if (!conVariante.length) {
+    if (falta.length) {
+      const { c, p } = falta[0];
+      const dim = DIMENSION[claveId(p.v)] || 'version';
+      const estado = { lado: 'REQUIERE_LADO', posicion: 'REQUIERE_POSICION', freno: 'REQUIERE_TIPO_FRENO' }[dim] || 'REQUIERE_VERSION';
+      const v = visible(p.v);
+      const por = p.pol === 'duda' ? '; el cliente no está seguro' : p.pol === 'tercero' ? '; lo dice otra persona, no el cliente' : p.pol === 'pregunta' ? '; el cliente lo pregunta' : p.parcial ? '; dijo una versión parecida, no la misma' : '';
+      const pregunta = dim === 'lado' ? `La tengo registrada para el lado ${p.v}. ¿La necesitas del lado ${p.v}?`
+        : dim === 'posicion' ? `La tengo registrada como ${p.v}. ¿La necesitas ${p.v}?`
+          : dim === 'freno' ? `La tengo registrada para freno de ${p.v}. ¿Tu moto es de ${p.v}?`
+            : `La tengo registrada para la versión ${v} de la ${bonito(nombreMoto)}. ¿Tu moto es la ${v}?`;
+      return base(estado, falta.map((x) => x.c), { motivo: `registrada solo para la versión ${c.variante.map(visible).join(' ')}${por}`, pregunta, dimension: dim });
+    }
+    if (excluidas.length) {
+      const { c, p } = excluidas[0];
+      return base('SIN_EVIDENCIA', excluidas.map((x) => x.c), { excluida: true, motivo: `registrada solo para ${visible(p.v)}; el cliente ${p.otro_valor ? 'dice que es otra' : `dice que no es ${visible(p.v)}`}` });
+    }
+    return null;
+  }
+  // 5. Años.
   const anio = Number(moto.anio) || null;
   let aplican;
   if (anio) {
@@ -192,24 +282,33 @@ export function evaluarCompat(ix, fila, moto, item = null) {
     }
     aplican = conVariante;
   }
-  // Contradicción entre relaciones aprobadas que aplican al mismo caso: no se confirma nada, se pide revisión.
-  const tipos = new Set(aplican.map((c) => (c.relacion === 'no_compatible' ? 'no' : c.relacion === 'compatible' ? 'si' : c.relacion)));
-  if (tipos.size > 1 && (tipos.has('no') || tipos.has('si'))) return base('CONFLICTO', aplican, { motivo: 'dos compatibilidades aprobadas se contradicen: requiere revisión' });
-  const c = aplican[0];
-  if (c.relacion === 'no_compatible') return base('NO_COMPATIBLE', [c]);
-  // Pieza de seguridad: sin evidencia técnica escrita no se confirma (la base ya lo exige; aquí también).
-  if ((c.critica || SEGURIDAD.test(String(item?.k || ''))) && !c.evidencia) return base('REQUIERE_CONFIRMACION_HUMANA', [c], { motivo: 'pieza de seguridad sin evidencia técnica registrada' });
-  if (c.relacion === 'segun_anio') return anio ? base('COMPATIBLE_CONDICIONAL', [c], { motivo: c.condicion || 'según el año' })
-    : base('REQUIERE_ANIO', [c], { motivo: `depende del año en la ${nombreMoto}`, pregunta: `¿De qué año es tu ${nombreMoto}? Así confirmo que te sirve.` });
-  if (c.relacion === 'segun_version') return base('REQUIERE_VERSION', [c], { motivo: c.condicion || 'depende de la versión', pregunta: `¿Qué versión es tu ${nombreMoto}?` });
-  if (c.relacion === 'segun_medida') return base('REQUIERE_MEDIDA', [c], { motivo: c.condicion || 'depende de la medida', pregunta: '¿Qué medida tiene la tuya?' });
-  if (c.relacion === 'compatible_condicion' || c.relacion === 'requiere_adaptacion') return base('COMPATIBLE_CONDICIONAL', [c], { motivo: c.condicion || c.relacion.replace(/_/g, ' ') });
-  return base('COMPATIBLE_CONFIRMADO', [c]);
+  // 6. Especificidad y vigencia: la relación más específica manda; a igual especificidad, una contradicción = revisión.
+  const especificidad = (c) => (c.marca ? 4 : 0) + c.variante.length * 2 + (c.anio_desde || c.anio_hasta ? 1 : 0) + (c.anio_desde && c.anio_hasta ? 1 : 0);
+  const orden = [...aplican].sort((a, b) => especificidad(b) - especificidad(a) || (b.validado_en || 0) - (a.validado_en || 0));
+  const cima = orden.filter((c) => especificidad(c) === especificidad(orden[0]));
+  const tipos = new Set(cima.map((c) => (c.relacion === 'no_compatible' ? 'no' : c.relacion === 'compatible' ? 'si' : c.relacion)));
+  if (tipos.size > 1 && (tipos.has('no') || tipos.has('si'))) return base('CONFLICTO', cima, { motivo: 'dos compatibilidades aprobadas igual de específicas se contradicen: requiere revisión' });
+  const c = cima[0];
+  const extra = orden.length > cima.length ? { prevalece_sobre: orden.filter((x) => !cima.includes(x)).map((x) => x.id) } : {};
+  if (c.relacion === 'no_compatible') return base('NO_COMPATIBLE', [c], extra);
+  // 7. Pieza de seguridad: evidencia técnica escrita, vigente y sin dudas del cliente.
+  const seguridad = c.critica || esSeguridad(item);
+  if (seguridad && !c.evidencia) return base('REQUIERE_CONFIRMACION_HUMANA', [c], { motivo: 'pieza de seguridad sin evidencia técnica registrada', ...extra });
+  if (seguridad && c.validado_en && Date.now() - c.validado_en > VIGENCIA_SEGURIDAD_MS) return base('REQUIERE_CONFIRMACION_HUMANA', [c], { motivo: 'pieza de seguridad con validación de hace más de 2 años: revisar', ...extra });
+  if (seguridad && leidos.some((a) => a.duda)) return base('REQUIERE_CONFIRMACION_HUMANA', [c], { motivo: 'pieza de seguridad y el cliente no está seguro de su moto', ...extra });
+  // 8. Otra persona le dijo al cliente que no es la misma: no se confirma sin una persona.
+  if (leidos.some((a) => a.tercero_niega)) return base('REQUIERE_CONFIRMACION_HUMANA', [c], { motivo: 'otra persona le dijo al cliente que no es la misma pieza o moto', ...extra });
+  if (c.relacion === 'segun_anio') return anio ? base('COMPATIBLE_CONDICIONAL', [c], { motivo: c.condicion || 'según el año', ...extra })
+    : base('REQUIERE_ANIO', [c], { motivo: `depende del año en la ${nombreMoto}`, pregunta: `¿De qué año es tu ${nombreMoto}? Así confirmo que te sirve.`, ...extra });
+  if (c.relacion === 'segun_version') return base('REQUIERE_VERSION', [c], { motivo: c.condicion || 'depende de la versión', pregunta: `¿Qué versión es tu ${nombreMoto}?`, ...extra });
+  if (c.relacion === 'segun_medida') return base('REQUIERE_MEDIDA', [c], { motivo: c.condicion || 'depende de la medida', pregunta: '¿Qué medida tiene la tuya?', ...extra });
+  if (c.relacion === 'compatible_condicion' || c.relacion === 'requiere_adaptacion') return base('COMPATIBLE_CONDICIONAL', [c], { motivo: c.condicion || c.relacion.replace(/_/g, ' '), ...extra });
+  return base('COMPATIBLE_CONFIRMADO', [c], { coincidencia: 'exacta', ...(implicita ? { marca_por: 'modelo de una sola marca (aprobado)' } : {}), ...extra });
 }
 
 /** Compatibilidad 3.1 (se mantiene para quien la usaba): solo la relación CONFIRMADA o «no compatible»; lo demás = null. */
-export function compatDe(ix, fila, moto, item = null) {
-  const e = evaluarCompat(ix, fila, moto, item);
+export function compatDe(ix, fila, moto, item = null, dichos = []) {
+  const e = evaluarCompat(ix, fila, moto, item, dichos);
   if (!e) return null;
   if (e.estado === 'COMPATIBLE_CONFIRMADO') return { id: e.ids[0].id, relacion: 'compatible', estado: e.estado };
   if (e.estado === 'NO_COMPATIBLE') return { id: e.ids[0].id, relacion: 'no_compatible', estado: e.estado };

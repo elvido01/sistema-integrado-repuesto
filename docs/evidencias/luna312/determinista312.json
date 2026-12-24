@@ -1,0 +1,765 @@
+{
+ "generado": "2026-12-24T20:38:02.422Z",
+ "consultas_inventario": 233,
+ "stryker312": [
+  {
+   "tipo": "stryker312",
+   "id": "S01",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito solamente el centro de cloche del TVS Stryker 125"
+   ],
+   "espera": null,
+   "decision": "cotizar",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "disponible",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "COMPATIBLE_CONFIRMADO",
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S02",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche completo del TVS Stryker 125"
+   ],
+   "espera": null,
+   "decision": "cotizar",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "disponible",
+     "codigo": "004022",
+     "opciones": [],
+     "precio": 243085,
+     "compat": null,
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S03",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "espera": null,
+   "decision": "aclarar",
+   "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ],
+     "precio": null,
+     "compat": null,
+     "opciones_compat": [
+      "COMPATIBLE_CONFIRMADO"
+     ],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S04",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "espera": null,
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85 — el centro cloche solo aparece agotado; este es el conjunto completo, ¿es el que buscas?\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "pendiente_variante",
+     "codigo": "004022",
+     "opciones": [],
+     "precio": 243085,
+     "compat": null,
+     "opciones_compat": [],
+     "aviso": "pieza_sola",
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S05",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche completo del TVS Stryker 125"
+   ],
+   "espera": null,
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97 — el conjunto completo aparece agotado; esta es la pieza sola, ¿te sirve?\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "pendiente_variante",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "COMPATIBLE_CONFIRMADO",
+     "opciones_compat": [],
+     "aviso": "conjunto_completo",
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S06",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "espera": null,
+   "decision": "responder",
+   "texto": "Centro de cloche aparece agotado.",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "agotado",
+     "codigo": "004022",
+     "opciones": [
+      "004022",
+      "005972"
+     ],
+     "precio": 243085,
+     "compat": null,
+     "opciones_compat": [
+      "COMPATIBLE_CONFIRMADO"
+     ],
+     "aviso": "ambas",
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S07",
+   "consultados": [],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "espera": null,
+   "decision": "aclarar",
+   "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ],
+     "precio": null,
+     "compat": null,
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S08",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125",
+    "No quiero el completo"
+   ],
+   "espera": null,
+   "decision": "cotizar",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "disponible",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "COMPATIBLE_CONFIRMADO",
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S09",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125",
+    "Mejor dame el disco del cloche"
+   ],
+   "espera": null,
+   "decision": "aclarar",
+   "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ],
+     "precio": null,
+     "compat": null,
+     "opciones_compat": [
+      "COMPATIBLE_CONFIRMADO"
+     ],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S10",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125",
+    "Sí, el conjunto completo"
+   ],
+   "espera": null,
+   "decision": "cotizar",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "disponible",
+     "codigo": "004022",
+     "opciones": [],
+     "precio": 243085,
+     "compat": null,
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S11",
+   "consultados": [
+    "REQUIERE_MODELO"
+   ],
+   "mensajes": [
+    "el centro de cloche de la strykers"
+   ],
+   "espera": null,
+   "decision": "aclarar",
+   "texto": "Tengo una opción registrada para la Stryker 125. ¿Tu moto es exactamente la Stryker 125?",
+   "moto": "Stryker",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "REQUIERE_MODELO",
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": "Tengo una opción registrada para la Stryker 125. ¿Tu moto es exactamente la Stryker 125?"
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S12",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "el centro de cloche de la stryker 125"
+   ],
+   "espera": null,
+   "decision": "aclarar",
+   "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "moto": "Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ],
+     "precio": null,
+     "compat": null,
+     "opciones_compat": [
+      "COMPATIBLE_CONFIRMADO"
+     ],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S13",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "tienes el centro de cloche N5070360 de la stryker?"
+   ],
+   "espera": null,
+   "decision": "aclarar",
+   "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+   "moto": "Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ],
+     "precio": null,
+     "compat": null,
+     "opciones_compat": [
+      "COMPATIBLE_CONFIRMADO"
+     ],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S14",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "espera": null,
+   "decision": "aclarar",
+   "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$626.97) y también el centro clutch completo (RD$2,673.94). ¿Buscas solamente el centro o el conjunto completo?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "005972",
+      "004022"
+     ],
+     "precio": null,
+     "compat": null,
+     "opciones_compat": [
+      "COMPATIBLE_CONFIRMADO"
+     ],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "tipo": "stryker312",
+   "id": "S15",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "Necesito 2 centros de cloche de la TVS Stryker 125, solo el centro"
+   ],
+   "espera": null,
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97 (no tengo las 2 que pides; puedo confirmarte 1)\n\nSubtotal provisional: RD$569.97.\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "existencia_insuficiente",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "COMPATIBLE_CONFIRMADO",
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  }
+ ],
+ "compat312": [
+  {
+   "tipo": "compat312",
+   "id": "K01",
+   "consultados": [
+    "REQUIERE_MARCA"
+   ],
+   "mensajes": [
+    "el centro de cloche de la stryker 125, solo el centro"
+   ],
+   "espera": "REQUIERE_MARCA",
+   "decision": "aclarar",
+   "texto": "¿Tu Stryker 125 es TVS o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta.",
+   "moto": "Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "REQUIERE_MARCA",
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": "¿Tu Stryker 125 es TVS o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta."
+    }
+   ],
+   "estado_esperado_alcanzado": true
+  },
+  {
+   "tipo": "compat312",
+   "id": "K02",
+   "consultados": [
+    "FUERA_DE_RANGO"
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125 2022, solo el centro"
+   ],
+   "espera": "FUERA_DE_RANGO",
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85 — el centro cloche solo no está confirmado para tu moto; este es el conjunto completo, ¿te sirve?\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "pendiente_variante",
+     "codigo": "004022",
+     "opciones": [],
+     "precio": 243085,
+     "compat": null,
+     "opciones_compat": [],
+     "aviso": "pieza_sola_no_confirmada",
+     "pregunta": null
+    }
+   ],
+   "estado_esperado_alcanzado": true
+  },
+  {
+   "tipo": "compat312",
+   "id": "K03",
+   "consultados": [
+    "SIN_EVIDENCIA"
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125, solo el centro",
+    "la mía no es sport"
+   ],
+   "espera": "SIN_EVIDENCIA",
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85 — el centro cloche solo no está confirmado para tu moto; este es el conjunto completo, ¿te sirve?\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "pendiente_variante",
+     "codigo": "004022",
+     "opciones": [],
+     "precio": 243085,
+     "compat": null,
+     "opciones_compat": [],
+     "aviso": "pieza_sola_no_confirmada",
+     "pregunta": null
+    }
+   ],
+   "estado_esperado_alcanzado": true
+  },
+  {
+   "tipo": "compat312",
+   "id": "K04",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125 sport, solo el centro"
+   ],
+   "espera": "COMPATIBLE_CONFIRMADO",
+   "decision": "cotizar",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "disponible",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "COMPATIBLE_CONFIRMADO",
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": null
+    }
+   ],
+   "estado_esperado_alcanzado": true
+  },
+  {
+   "tipo": "compat312",
+   "id": "K05",
+   "consultados": [
+    "SIN_EVIDENCIA"
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125 v10, solo el centro"
+   ],
+   "espera": "SIN_EVIDENCIA",
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85 — el centro cloche solo no está confirmado para tu moto; este es el conjunto completo, ¿te sirve?\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "pendiente_variante",
+     "codigo": "004022",
+     "opciones": [],
+     "precio": 243085,
+     "compat": null,
+     "opciones_compat": [],
+     "aviso": "pieza_sola_no_confirmada",
+     "pregunta": null
+    }
+   ],
+   "estado_esperado_alcanzado": true
+  },
+  {
+   "tipo": "compat312",
+   "id": "K06",
+   "consultados": [
+    "REQUIERE_VERSION"
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125 proxima, solo el centro"
+   ],
+   "espera": "REQUIERE_VERSION",
+   "decision": "aclarar",
+   "texto": "La tengo registrada para la versión PRO de la Stryker 125. ¿Tu moto es la PRO?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "requiere_aclaracion",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "REQUIERE_VERSION",
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": "La tengo registrada para la versión PRO de la Stryker 125. ¿Tu moto es la PRO?"
+    }
+   ],
+   "estado_esperado_alcanzado": true
+  },
+  {
+   "tipo": "compat312",
+   "id": "K07",
+   "consultados": [
+    "CONFLICTO",
+    "CONFLICTO"
+   ],
+   "mensajes": [
+    "el centro de cloche de la tvs stryker 125, solo el centro"
+   ],
+   "espera": "CONFLICTO",
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85 — el centro cloche solo no está confirmado para tu moto; este es el conjunto completo, ¿te sirve?\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "pendiente_variante",
+     "codigo": "004022",
+     "opciones": [],
+     "precio": 243085,
+     "compat": null,
+     "opciones_compat": [],
+     "aviso": "pieza_sola_no_confirmada",
+     "pregunta": null
+    }
+   ],
+   "estado_esperado_alcanzado": true
+  },
+  {
+   "tipo": "compat312",
+   "id": "K08",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "el centro de cloche de la honda stryker 125, solo el centro",
+    "perdón, no es honda, es tvs"
+   ],
+   "espera": "COMPATIBLE_CONFIRMADO",
+   "decision": "cotizar",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?",
+   "moto": "TVS Stryker 125",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "disponible",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "COMPATIBLE_CONFIRMADO",
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": null
+    }
+   ],
+   "estado_esperado_alcanzado": true
+  },
+  {
+   "tipo": "compat312",
+   "id": "K09",
+   "consultados": [
+    "REQUIERE_CONFIRMACION_HUMANA"
+   ],
+   "mensajes": [
+    "la banda de freno trasera de la cg150"
+   ],
+   "espera": "REQUIERE_CONFIRMACION_HUMANA",
+   "decision": "aclarar",
+   "texto": "De banda de freno trasera tengo varias opciones: banda freno 200 con bola (RD$210) y banda freno disco 200 ecospeed (RD$150). ¿Cuál necesitas?",
+   "moto": "CG150",
+   "lineas": [
+    {
+     "pieza": "Banda de freno trasera",
+     "k": "banda",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "I-6166",
+      "000465"
+     ],
+     "precio": null,
+     "compat": null,
+     "opciones_compat": [
+      "REQUIERE_CONFIRMACION_HUMANA"
+     ],
+     "aviso": null,
+     "pregunta": null
+    }
+   ],
+   "estado_esperado_alcanzado": true
+  },
+  {
+   "tipo": "compat312",
+   "id": "K10",
+   "consultados": [
+    "COMPATIBLE_CONFIRMADO"
+   ],
+   "mensajes": [
+    "la banda de freno trasera de la cg150"
+   ],
+   "espera": "COMPATIBLE_CONFIRMADO",
+   "decision": "aclarar",
+   "texto": "De banda de freno trasera tengo varias opciones: banda freno 200 con bola (RD$210) y banda freno disco 200 ecospeed (RD$150). ¿Cuál necesitas?",
+   "moto": "CG150",
+   "lineas": [
+    {
+     "pieza": "Banda de freno trasera",
+     "k": "banda",
+     "estado": "requiere_aclaracion",
+     "codigo": null,
+     "opciones": [
+      "I-6166",
+      "000465"
+     ],
+     "precio": null,
+     "compat": null,
+     "opciones_compat": [
+      "COMPATIBLE_CONFIRMADO"
+     ],
+     "aviso": null,
+     "pregunta": null
+    }
+   ],
+   "estado_esperado_alcanzado": true
+  }
+ ]
+}

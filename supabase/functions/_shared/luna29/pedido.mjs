@@ -11,6 +11,7 @@
 // precio de todo junto».
 
 import { plano, simple } from './texto.mjs';
+import { polaridad } from '../luna312/afirmaciones.mjs';
 import { especificaciones, textoEspecificaciones } from './especificaciones.mjs';
 import { CONCEPTOS, conceptoPorClave, DUDOSAS, DUDOSAS_ACLARAR, DEBILES } from './diccionario.mjs';
 
@@ -117,6 +118,8 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
   if (/\b(?:precio de todo|todo junto|el total|cuanto (?:es|seria|sale|saldria|me sale|hace|hacen|me hace|da|suma) todo|cuanto (?:es|seria) (?:el|en) total|en total|de todo eso|todo eso)\b/.test(t)) operaciones.push({ tipo: 'total' });
   if (/\btodo el juego\b|\bel juego completo\b/.test(t)) operaciones.push({ tipo: 'juego' });
   // Respuesta a «¿solamente el centro o el conjunto completo?» (sin nombrar otra pieza).
+  // 3.1.2: «No quiero el completo» (con verbo entre «no» y «completo») = la pieza sola.
+  else if (!hits.length && /\bcomplet[oa]s?\b/.test(t) && polaridad(t, 'completo').pol === 'niega') operaciones.push({ tipo: 'variante', completo: false });
   else if (!hits.length && /\bcomplet[oa]s?\b/.test(t) && !/\bno (?:el|la|lo)? ?complet/.test(t)) operaciones.push({ tipo: 'variante', completo: true });
   else if (!hits.length && /\b(?:solo|solamente|nada mas)\b/.test(t)) operaciones.push({ tipo: 'variante', completo: false });
   const colorSuelto = t.match(/\b(?:la|lo|los|las) quiero (?:en )?(\w+)\b|\b(?:que sea|mejor) (?:en )?(\w+)\b/);
@@ -188,6 +191,9 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     const mj = antes.match(/(?:^|\s)(?:(\d+|un|uno|dos|tres|cuatro)\s+)?(?:el\s+)?juegos? (?:completos? )?(?:de\s*)?$/);
     if (mp) { pares = mp[1] ? (/^\d+$/.test(mp[1]) ? Number(mp[1]) : NUMEROS[mp[1]] || 1) : 1; }
     else if (mj) { juego = true; cantidad = mj[1] ? (/^\d+$/.test(mj[1]) ? Number(mj[1]) : NUMEROS[mj[1]] || 1) : 1; pares = cantidad; }
+    // 3.1.2: «2 centros de cloche», «dos discos del clutch»: número + calificativo en plural + pieza.
+    const cantCal = !cant && !mp && !mj ? antes.match(/(?:^|\s)(\d+|dos|tres|cuatro|cinco|seis)\s+[a-z]{3,}s\s+(?:de|del)\s*$/) : null;
+    if (cantCal) cantidad = /^\d+$/.test(cantCal[1]) ? Number(cantCal[1]) : (NUMEROS[cantCal[1]] || 1);
     if (cant && !mp && !mj) {
       const w = cant[2].replace(/ de$/, '');
       if (['ambos', 'ambas', 'par'].includes(w)) par = true;
@@ -228,11 +234,17 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     // Frase del artículo (lo que va justo antes + la pieza + su segmento): «el CENTRO del clutch». La usa el conocimiento 3.1.
     it.frase = (t.slice(Math.max(finSegAnterior(i), it.ini - 30), it.ini) + ' ' + it.texto + ' ' + seg).replace(/\s+/g, ' ').trim().slice(0, 120);
     const c = conceptoPorClave(it.k);
-    if (POS_DEL.test(s)) it.posicion = 'delantero';
-    else if (POS_TRA.test(s)) it.posicion = 'trasero';
+    // 3.1.2: «No es el delantero, es el trasero»: cuando se nombran los dos, manda el que se AFIRMA (no el primero).
+    const dosPos = POS_DEL.test(s) && POS_TRA.test(s), dosLados = LADO_D.test(s) && LADO_I.test(s);
+    const afirmado = (a, b) => { const pa = polaridad(s, a).pol, pb = polaridad(s, b).pol; return pa === 'afirma' && pb !== 'afirma' ? a : pb === 'afirma' && pa !== 'afirma' ? b : null; };
+    const posAf = dosPos ? afirmado('delantero', 'trasero') : null, ladoAf = dosLados ? afirmado('derecho', 'izquierdo') : null;
+    if (posAf) { it.posicion = posAf; traza.push({ paso: 'posicion_corregida', pieza: it.k, posicion: posAf }); }
+    else if (POS_DEL.test(s) && polaridad(s, 'delantero').pol !== 'niega') it.posicion = 'delantero';
+    else if (POS_TRA.test(s) && polaridad(s, 'trasero').pol !== 'niega') it.posicion = 'trasero';
     else if (enHeader && c.posicion) { it.posicion = enHeader.pos; traza.push({ paso: 'posicion_por_seccion', pieza: it.k, posicion: enHeader.pos }); }
-    if (LADO_D.test(s)) it.lado = 'derecho';
-    else if (LADO_I.test(s)) it.lado = 'izquierdo';
+    if (ladoAf) { it.lado = ladoAf; traza.push({ paso: 'lado_corregido', pieza: it.k, lado: ladoAf }); }
+    else if (LADO_D.test(s) && polaridad(s, 'derecho').pol !== 'niega') it.lado = 'derecho';
+    else if (LADO_I.test(s) && polaridad(s, 'izquierdo').pol !== 'niega') it.lado = 'izquierdo';
     const col = COLORES.find(([, re]) => re.test(s));
     if (col) it.color = col[0];
     it.specs = especificaciones(s, { esGoma: it.k === 'goma' });
@@ -240,8 +252,12 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     if (/\b(?:de|a) cada lado\b|\buno? (?:de|por) cada lado\b/.test(s)) { it.par = true; it.pares = it.pares || 1; it.cantidad = 1; }
     if (/\b(?:original|de fabrica|genuin[oa])\b/.test(s)) it.original = true;
     if (/\b(?:altern[oa]s?|alternativ[oa]s?|generic[oa]s?)\b/.test(s)) it.alterno = true;
-    if (/\bcomplet[oa]s?\b/.test(s)) it.completo = true;
+    // 3.1.2: «No quiero el completo», «no necesito el centro completo, solamente el centro» = la pieza sola.
+    if (/\bcomplet[oa]s?\b/.test(s) && polaridad(s, 'completo').pol === 'niega') { it.solo_pieza = true; traza.push({ paso: 'completo_negado', pieza: it.k }); }
+    else if (/\bcomplet[oa]s?\b/.test(s)) it.completo = true;
     else if (/\b(?:solo|solamente|nada mas)\b/.test(t.slice(Math.max(finSegAnterior(i), it.ini - 25), it.ini))) it.solo_pieza = true;
+    // 3.1.2: «el centro de cloche de la Stryker, solo el centro» (dicho después de la pieza).
+    else if (/\b(?:solo|solamente|nada mas) (?:el |la )?(?:centro|pieza sola)\b/.test(seg)) it.solo_pieza = true;
     const mm = s.match(MARCA_PIEZA);
     if (mm) it.marca_pieza = mm[1];
     const anio = s.match(/\b(19[89]\d|20[0-3]\d)\b/);

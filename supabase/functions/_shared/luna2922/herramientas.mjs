@@ -133,7 +133,9 @@ const IMPL = {
         lineas: r.cotizacion.lineas.map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado, precio: l.precio_unitario, cantidad: l.cantidad_solicitada, existencia: l.evidencia?.existencia ?? null, en_provisional: l.en_provisional, opciones: (l.opciones || []).map((o) => ({ codigo: o.codigo, precio: o.precio?.centavos,
             ...(o.compat_conocimiento && o.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO' ? { compatibilidad_registrada: o.compat_conocimiento, preguntar: o.pregunta_compat || 'confirmar la compatibilidad antes de afirmarla' } : {}) })),
           // 3.1.1: compatibilidad condicionada por conocimiento aprobado → no se confirma; se pregunta lo que falta (solo aparece si aplica).
-          ...(l.compat_conocimiento && l.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO' ? { compatibilidad_registrada: l.compat_conocimiento, preguntar: l.pregunta_compat || 'confirmar la compatibilidad antes de afirmarla' } : {}) })) } : null,
+          ...(l.compat_conocimiento && l.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO' ? { compatibilidad_registrada: l.compat_conocimiento, preguntar: l.pregunta_compat || 'confirmar la compatibilidad antes de afirmarla' } : {}),
+          // 3.1.2: la variante buscada está agotada: hay que decirlo y preguntar si le sirve la otra (nunca ofrecerla como la misma).
+          ...(l.aviso_disponibilidad ? { disponibilidad: l.aviso_disponibilidad.texto, decir: l.aviso_disponibilidad.agotada === 'ambas' ? 'di que las dos variantes aparecen agotadas' : l.aviso_disponibilidad.agotada === 'pieza_sola_no_confirmada' ? 'di que la pieza sola no está confirmada para su moto y pregunta si le sirve el conjunto completo' : 'di que la que busca aparece agotada y pregunta si le sirve la otra' } : {}) })) } : null,
       supervisor: r.supervisor ? { autorizada: r.supervisor.autorizada } : null, consultas: r.rendimiento?.consultas || 0 };
   },
   async buscar_productos_por_filtros(ctx, { termino, marca, modelo }) {

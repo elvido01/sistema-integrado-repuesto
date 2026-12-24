@@ -154,7 +154,17 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, 
   if (compat && lineas.some((l) => l.compatibilidad_registrada || (l.opciones || []).some((o) => o.compatibilidad_registrada))) {
     const seg = segmentos.find((s) => R.compatibilidad.test(plano(s))) || '';
     chequear('compatibilidad condicionada sin afirmar', /\?|confirm|si (?:es|tu|la tuya|su)|depende|del? (?:año|ano)|verific/i.test(seg), compat[0].trim(),
-      'esa compatibilidad depende de un dato que falta (año, versión o medida): pregúntalo, no la afirmes');
+      'esa compatibilidad depende de un dato que falta (marca, modelo, año, versión, lado, posición o medida): pregúntalo, no la afirmes');
+  }
+  // 14d. (3.1.2, escenario G de Stryker) La variante que busca el cliente está AGOTADA y se le ofrece la otra: hay que
+  //      decirlo expresamente («el centro solo aparece agotado; tengo el conjunto completo, ¿es el que buscas?»).
+  const conAviso = lineas.filter((l) => l.disponibilidad);
+  const preciosAviso = new Set(conAviso.flatMap((l) => [l.precio, ...(l.opciones || []).map((o) => o.precio)]).filter(Number.isInteger));
+  if (conAviso.length && texto && (montos(texto).some((m) => preciosAviso.has(m.c)) || conAviso.some((l) => l.disponibilidad.startsWith('la pieza sola y el conjunto')))) {
+    const noConfirmada = conAviso.every((l) => /no está confirmada para su moto/.test(l.disponibilidad));
+    chequear('dice que la variante buscada está agotada', noConfirmada ? /no (?:est[aá]|es) confirmad|no (?:puedo|podemos) confirmar|no (?:es|sea) (?:para|de) tu|no (?:te|le) sirv|no (?:corresponde|aplica)/i.test(texto)
+      : /agotad|no (?:hay|tengo|me queda|queda)|sin existencia|no (?:está|esta) disponible/i.test(texto), conAviso.map((l) => l.nombre).join(', '),
+      'la variante que busca aparece agotada: dilo expresamente y pregunta si le sirve la otra (no la ofrezcas como si fuera la misma)');
   }
   // 14c. (3.1.1) Pieza por aclarar con varias opciones (pieza sola / conjunto, variantes): la respuesta pregunta.
   //      Visto con GPT-6 real (S4/S6): ofrecía solo el centro a RD$569.97 y callaba el completo y la pregunta.

@@ -137,16 +137,18 @@ describe('3.1.1 §5: marca, modelo, variante, cilindrada, seguridad', () => {
   });
   it('variante: delantera aprobada, el cliente pide la trasera → no aplica; no dijo → pregunta; dijo delantera → aplica', () => {
     const i = ix([K('k', { variante: 'delantero' })]);
-    expect(evaluarCompat(i, fila, CG(), { k: 'amortiguador', frase: 'el amortiguador trasero' })).toBeNull();
-    expect(evaluarCompat(i, fila, CG(), { k: 'guardalodo', frase: 'el guardalodo' }).estado).toBe('REQUIERE_VERSION');
+    // 3.1.2: la contraria ya no es «null» (el catálogo decidía): es SIN_EVIDENCIA excluida y nunca confirma.
+    expect(evaluarCompat(i, fila, CG(), { k: 'amortiguador', frase: 'el amortiguador trasero' })).toMatchObject({ estado: 'SIN_EVIDENCIA', excluida: true });
+    expect(compatDe(i, fila, CG(), { k: 'amortiguador', frase: 'el amortiguador trasero' })).toBeNull();
+    expect(evaluarCompat(i, fila, CG(), { k: 'guardalodo', frase: 'el guardalodo' }).estado).toBe('REQUIERE_POSICION'); // 3.1.2: el estado dice QUÉ falta
     expect(evaluarCompat(i, fila, CG(), { k: 'guardalodo', frase: 'el guardalodo delantero' }).estado).toBe('COMPATIBLE_CONFIRMADO');
   });
   it('lado derecho / izquierdo', () => {
     const i = ix([K('k', { variante: 'derecho' })]);
-    expect(evaluarCompat(i, fila, CG(), { k: 'espejo', frase: 'el espejo izquierdo' })).toBeNull();
+    expect(evaluarCompat(i, fila, CG(), { k: 'espejo', frase: 'el espejo izquierdo' })).toMatchObject({ estado: 'SIN_EVIDENCIA', excluida: true });
     expect(evaluarCompat(i, fila, CG(), { k: 'espejo', frase: 'espejo', lado: 'derecho' }).estado).toBe('COMPATIBLE_CONFIRMADO');
   });
-  it('freno de disco vs tambor', () => expect(evaluarCompat(ix([K('k', { variante: 'disco' })]), fila, CG(), { k: 'banda', frase: 'bandas de freno de tambor' })).toBeNull());
+  it('freno de disco vs tambor', () => expect(evaluarCompat(ix([K('k', { variante: 'disco' })]), fila, CG(), { k: 'banda', frase: 'bandas de freno de tambor' })).toMatchObject({ estado: 'SIN_EVIDENCIA', excluida: true }));
   it('pieza de seguridad sin evidencia: requiere confirmación humana (nunca confirmada)', () => {
     expect(evaluarCompat(ix([K('k')]), fila, CG(), { k: 'banda_freno', frase: 'bandas' }).estado).toBe('REQUIERE_CONFIRMACION_HUMANA');
     expect(evaluarCompat(ix([K('k', { critica: true })]), fila, CG(), { k: 'bombillo' }).estado).toBe('REQUIERE_CONFIRMACION_HUMANA');

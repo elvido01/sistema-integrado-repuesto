@@ -35,6 +35,12 @@ export function descripcionCorta(desc, moto, { conNumeros = false } = {}) {
 const lista = (xs) => xs.length <= 1 ? (xs[0] || '') : xs.slice(0, -1).join(', ') + ' y ' + xs.at(-1);
 
 function dudaCorta(d, linea) {
+  // 3.1.2: variante agotada (pieza sola / conjunto completo).
+  if (/^la pieza sola \((.+)\) aparece agotada/.test(d)) return `el ${minus(descripcionCorta(d.match(/\((.+)\)/)[1], null))} solo aparece agotado; este es el conjunto completo, ¿es el que buscas?`;
+  if (/^el conjunto completo \((.+)\) aparece agotado/.test(d)) return 'el conjunto completo aparece agotado; esta es la pieza sola, ¿te sirve?';
+  if (/^la pieza sola \((.+)\) no está confirmada para su moto/.test(d)) return `el ${minus(descripcionCorta(d.match(/\((.+)\)/)[1], null))} solo no está confirmado para tu moto; este es el conjunto completo, ¿te sirve?`;
+  // 3.1.2: compatibilidad que pide un dato (marca, modelo, versión, lado…): la pregunta exacta.
+  if (linea?.pregunta_compat && /^confirmar: /.test(d)) return linea.pregunta_compat;
   // 3.1.1: compatibilidad registrada solo para ciertos años: se pregunta el año, no se confirma.
   if (/^confirmar el año: registrada para (?:la )?(.+)/.test(d)) return `la tengo registrada para la ${d.match(/registrada para (?:la )?(.+)/)[1]}; dime de qué año es la tuya para confirmar que te sirve`;
   if (/^confirmar el año/.test(d)) return 'dime de qué año es tu moto para confirmar que te sirve';
@@ -140,6 +146,8 @@ export function textoCotizacion(cot, { sinCentavos = false, moto = null, avisos 
     } else if (ops.length >= 2) {
       for (const o of ops) menciona.push({ centavos: o.precio.centavos, item_id: l.item_id, codigo: o.codigo });
       partes.push(`De ${minus(l.nombre)} tengo varias opciones: ${lista(ops.map((o) => `${minus(descripcionCorta(o.descripcion, moto, { conNumeros: true }))} (${$(o.precio.centavos)})`))}. ¿Cuál necesitas?`);
+    } else if (l.pregunta_compat && l.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO') {
+      partes.push(l.pregunta_compat); // 3.1.2: el dato exacto que pide la compatibilidad aprobada
     } else {
       partes.push(preguntaAclaracion(l, moto));
     }

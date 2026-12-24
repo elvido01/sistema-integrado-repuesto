@@ -84,11 +84,30 @@ export function aplicarTurno(anterior, analisis, ahora) {
   const e = structuredClone(anterior || estadoInicial());
   const cambios = [];
 
+  // 3.1.2: el cliente negó la marca que se tenía («no es Honda»): esa marca deja de contar.
+  if (e.moto?.marca && (analisis.negadas || []).includes(plano(e.moto.marca).replace(/ /g, ''))) {
+    cambios.push({ tipo: 'marca_negada', de: e.moto.marca });
+    const previoId = e.moto.id;
+    e.moto = { ...e.moto, marca: null };
+    e.moto.id = motoId(e.moto); e.moto.texto = nombreMoto(null, e.moto.modelo, e.moto.cc && !String(e.moto.modelo || '').includes(e.moto.cc) ? e.moto.cc : null);
+    for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
+  }
+  // 3.1.2: «No es Honda, es Loncin» con la moto ya conversada: corrige la marca (no es otra moto).
+  if (analisis.correccion && analisis.moto?.estado === 'solo_marca' && analisis.moto.marca && e.moto && e.moto.estado !== 'solo_marca') {
+    const previoId = e.moto.id;
+    cambios.push({ tipo: 'correccion_marca', de: e.moto.marca || null, a: analisis.moto.marca });
+    e.moto = { ...e.moto, marca: analisis.moto.marca };
+    e.moto.id = motoId(e.moto); e.moto.texto = nombreMoto(e.moto.marca, e.moto.modelo, e.moto.cc && !String(e.moto.modelo || '').includes(e.moto.cc) ? e.moto.cc : null);
+    for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
+  }
+  // 3.1.2: una negación o corrección del cliente cambia lo que vale de lo ya buscado: se vuelve a evaluar.
+  if ((analisis.negadas || []).length || analisis.correccion) for (const it of e.items) if (it.estado !== 'eliminado') it.resultado = null;
   // Moto: misma (se completa) u otra (cambio de contexto).
   if (analisis.moto && analisis.moto.estado !== 'solo_marca' && !(analisis.moto.estado === 'no_registrada' && e.moto?.modelo)) {
     // 2.9.2.5: la moto estaba POR CONFIRMAR («¿Te refieres a la CG 150?») y dice otra: es una corrección,
     // no una segunda moto. Lo pedido pasa a la moto corregida.
-    if (e.moto && e.moto.estado === 'por_confirmar' && esOtraMoto(analisis.moto, e.moto)) {
+    // 3.1.2: también «me equivoqué, es una 150»: corrección explícita del cliente.
+    if (e.moto && (e.moto.estado === 'por_confirmar' || analisis.correccion) && esOtraMoto(analisis.moto, e.moto)) {
       const previoId = e.moto.id;
       cambios.push({ tipo: 'correccion_moto', de: e.moto.duda?.dijo || e.moto.texto, a: analisis.moto.texto });
       e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };

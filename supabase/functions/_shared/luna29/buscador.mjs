@@ -87,7 +87,8 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
   // 2. Complemento («junta DE CULATA», «protector DE FAROL»).
   if (item.complemento) {
     const ws = plano(item.complemento).split(' ').filter((w) => w.length > 2 && !['del', 'los', 'las', 'para'].includes(w)).map(singular);
-    if (ws.length && !ws.every((w) => desc.includes(w))) motivos.push(`es para otra parte (no dice ${item.complemento})`);
+    // 3.1.2: el catálogo puede decir el equivalente («manecilla del CLOCHE» = «MANESILLA CLUTCH»).
+    if (ws.length && !ws.every((w) => desc.includes(w) || (EQUIVALENTES_BUSQUEDA[w] || []).some((y) => desc.includes(y)))) motivos.push(`es para otra parte (no dice ${item.complemento})`);
   }
   // 3. Posición, lado, color, medida.
   if (item.posicion) {
@@ -190,6 +191,9 @@ export function clasificarResultado(item, elegida, opciones, extra = {}) {
  * Busca UN artículo. ctx = { fuente, moto, cache, contador, presupuesto, ahora, marcasProducto }.
  * Devuelve { estado, elegida, opciones, descartados, niveles[] }.
  */
+// 3.1.2: cómo escribe el CATÁLOGO lo que el cliente dice de otra forma (solo para descubrir candidatos).
+export const EQUIVALENTES_BUSQUEDA = { cloche: ['clutch'], clutch: ['cloche'], embrague: ['clutch', 'cloche'], guardafango: ['guardalodo'], manubrio: ['timon'], escape: ['mofle'] };
+
 export async function buscarItem(item, ctx) {
   const c = conceptoPorClave(item.k);
   const moto = ctx.moto;
@@ -237,11 +241,13 @@ export async function buscarItem(item, ctx) {
         const r = evaluarCandidato(item, f, moto, { nivel });
         // Compatibilidad que confirmó (o descartó) una persona: manda sobre la lista de modelos del producto.
         // 3.1.1: una relación condicionada (año, versión, medida) sin el dato del cliente NO sale como confirmada.
-        const kc = evaluarCompat(ctx.conocimiento, f, moto, item);
+        const kc = evaluarCompat(ctx.conocimiento, f, moto, item, ctx.dichos || []);
         if (kc) {
           for (const x of kc.ids) usadosCompat.set(x.id, { id: x.id, version: x.version, tipo: 'compatibilidad', relacion: kc.relacion, estado: kc.estado });
           if (kc.estado === 'NO_COMPATIBLE') { r.aceptado = false; r.motivos.push('no es compatible (conocimiento aprobado)'); }
           else if (kc.estado === 'COMPATIBLE_CONFIRMADO') r.compat = 'verificada';
+          // 3.1.2: el cliente dijo que NO es la versión/lado aprobado: el conocimiento no la respalda (tampoco el catálogo «verificado»).
+          else if (kc.estado === 'SIN_EVIDENCIA') { if (kc.excluida) { r.compat = 'no_verificada'; r.dudas.push('no confirmada: ' + kc.motivo); } }
           else if (kc.estado === 'FUERA_DE_RANGO' || kc.estado === 'CONFLICTO') { r.compat = 'no_verificada'; r.dudas.push((kc.estado === 'CONFLICTO' ? 'revisión: ' : 'no confirmada: ') + kc.motivo); }
           else if (kc.estado === 'REQUIERE_ANIO') { if (r.compat !== 'no_verificada') r.compat = 'condicional'; r.dudas.push('confirmar el año: ' + kc.motivo); r.pregunta_compat = kc.pregunta; }
           else if (kc.estado === 'REQUIERE_CONFIRMACION_HUMANA') r.dudas.push('compatibilidad por confirmar con una persona: ' + kc.motivo);
@@ -297,6 +303,17 @@ export async function buscarItem(item, ctx) {
     if (hayConStock() && !c.familia) break;
     sumar(await consultar(3, { termino: [alt, ...(item.terminos_extra || [])].join(' '), marca: null, modelo }));
   }
+  // Nivel 3e (3.1.2): el complemento que dijo el cliente con el nombre con que lo registra el catálogo
+  // («manecilla del CLOCHE» → «manesilla CLUTCH»). Solo descubre candidatos: cada uno pasa la misma evaluación
+  // (moto, lado, compatibilidad); un sinónimo nunca relaja una restricción.
+  for (const x of soloCodigo ? [] : item.terminos_extra || []) {
+    for (const y of EQUIVALENTES_BUSQUEDA[plano(x)] || []) {
+      for (const nombre of c.buscar.slice(0, 2)) {
+        if (hayConStock()) break;
+        sumar(await consultar('3e', { termino: [nombre, ...(item.terminos_extra || []).map((t) => (t === x ? y : t))].join(' '), marca: null, modelo }));
+      }
+    }
+  }
   // Nivel 4: palabra parcial (errores de escritura del catálogo).
   const raiz = c.buscar[0].length >= 7 ? c.buscar[0].slice(0, -2) : null;
   if (!soloCodigo && !hayConStock() && raiz) sumar(await consultar(4, { termino: [raiz, ...(item.terminos_extra || [])].join(' '), marca: null, modelo }));
@@ -321,7 +338,7 @@ export async function buscarItem(item, ctx) {
   if (item.alterno) preferir((a) => a.alterno, 'no es alterno');
   // Familia con la pieza sola y el conjunto COMPLETO (centro de cloche / centro clutch completo): si el cliente
   // no dijo cuál, no se elige por él: se le dan las dos con su precio y se le pregunta.
-  const pideCompleto = !!item.completo || /\bcomplet[oa]s?\b/.test(plano([item.texto, item.complemento, ...(item.terminos_extra || [])].join(' ')));
+  const pideCompleto = !item.solo_pieza && (!!item.completo || /\bcomplet[oa]s?\b/.test(plano([item.texto, item.complemento, ...(item.terminos_extra || [])].join(' '))));
   let dosVariantes = false;
   if (c.familia || K?.preguntarVariante) {
     const conEx = aceptados.filter((a) => numero(a.fila.existencia) > 0 && a.compat !== 'no_verificada');
@@ -332,6 +349,27 @@ export async function buscarItem(item, ctx) {
     }
   }
 
+  // 3.1.2 (escenario G de Stryker): en una familia pieza sola / conjunto completo, si la variante que el cliente busca
+  // (o una de las dos, si no dijo) está AGOTADA, se dice expresamente; no se ofrece la otra como si fuera la misma.
+  let avisoDisp = null;
+  if (c.familia || K?.preguntarVariante) {
+    const comp = aceptados.filter((a) => a.compat !== 'no_verificada');
+    const solos = comp.filter((a) => !esCompleto(a)), completos = comp.filter(esCompleto);
+    const hay = (l) => l.some((a) => numero(a.fila.existencia) > 0);
+    const corta = (a) => String(a.fila.descripcion || '').replace(/\s+/g, ' ').trim();
+    if (solos.length && completos.length) {
+      if (!hay(solos) && hay(completos) && !pideCompleto) avisoDisp = { agotada: 'pieza_sola', codigo: solos[0].fila.codigo, descripcion: corta(solos[0]), alternativa: 'conjunto_completo',
+        texto: `la pieza sola (${corta(solos[0])}) aparece agotada; hay el conjunto completo: confirmar si es el que busca` };
+      else if (hay(solos) && !hay(completos) && pideCompleto) avisoDisp = { agotada: 'conjunto_completo', codigo: completos[0].fila.codigo, descripcion: corta(completos[0]), alternativa: 'pieza_sola',
+        texto: `el conjunto completo (${corta(completos[0])}) aparece agotado; hay la pieza sola: confirmar si le sirve` };
+      else if (!hay(solos) && !hay(completos)) avisoDisp = { agotada: 'ambas', codigos: [solos[0].fila.codigo, completos[0].fila.codigo], texto: 'la pieza sola y el conjunto completo aparecen agotados' };
+    }
+    // Pidió la pieza SOLA y la que hay no está confirmada para su moto (fuera de años, otra versión, conflicto): se dice,
+    // y el conjunto completo se ofrece preguntando (no como si fuera lo que pidió).
+    const solaNoConfirmada = aceptados.find((a) => !esCompleto(a) && a.compat === 'no_verificada');
+    if (!avisoDisp && item.solo_pieza && !solos.length && solaNoConfirmada && hay(completos)) avisoDisp = { agotada: 'pieza_sola_no_confirmada', codigo: solaNoConfirmada.fila.codigo, descripcion: corta(solaNoConfirmada),
+      alternativa: 'conjunto_completo', texto: `la pieza sola (${corta(solaNoConfirmada)}) no está confirmada para su moto; hay el conjunto completo: confirmar si le sirve` };
+  }
   // Elegir.
   const compatibles = aceptados.filter((a) => a.compat !== 'no_verificada');
   const conStock = compatibles.filter((a) => numero(a.fila.existencia) > 0);
@@ -384,6 +422,9 @@ export async function buscarItem(item, ctx) {
     }
   }
   if (elegida && !(numero(elegida.fila.existencia) > 0)) niveles.push({ nivel: 7, conclusion: 'registrado sin existencia', codigo: elegida.fila.codigo });
+  // La otra variante con existencia: se ofrece, pero diciendo que la buscada está agotada y preguntando (queda pendiente).
+  if (avisoDisp && elegida && numero(elegida.fila.existencia) > 0 && avisoDisp.agotada !== 'ambas' && !elegida.dudas.includes(avisoDisp.texto)) elegida.dudas = [...elegida.dudas, avisoDisp.texto];
+  if (avisoDisp) niveles.push({ nivel: 7, conclusion: 'variante agotada: ' + avisoDisp.texto });
 
   // Precio como Ventas: se leen las presentaciones (afecta_ft) de lo elegido.
   if (!ctx.presentacionesDetalle) ctx.presentacionesDetalle = new Map();
@@ -405,7 +446,7 @@ export async function buscarItem(item, ctx) {
       modelos: elegida.fila.modelo_nombre || null, marca_producto: elegida.fila.marca_nombre || null,
       existencia: Math.max(0, numero(elegida.fila.existencia) || 0), existencia_negativa: numero(elegida.fila.existencia) < 0,
       precio: precioVenta(elegida.fila, pres), compat: elegida.compat, dudas: elegida.dudas, nivel: elegida.nivel,
-      equivalente_de: elegida.equivalente_de || null, compat_conocimiento: elegida.compat_conocimiento || null, pregunta_compat: elegida.pregunta_compat || null, consultado_en: ctx.ahora, fuente: ctx.fuente.nombre, empresa: ctx.empresa || null,
+      equivalente_de: elegida.equivalente_de || null, compat_conocimiento: elegida.compat_conocimiento || null, pregunta_compat: elegida.pregunta_compat || null, aviso_disponibilidad: avisoDisp, consultado_en: ctx.ahora, fuente: ctx.fuente.nombre, empresa: ctx.empresa || null,
     };
   }
   // Nivel 8: suplidor con respaldo (solo indicador, solo si está agotada).
@@ -418,8 +459,14 @@ export async function buscarItem(item, ctx) {
     } catch { niveles.push({ nivel: 8, conclusion: 'no se pudo consultar el suplidor' }); }
   } else if (resultado && resultado.existencia <= 0) niveles.push({ nivel: 8, omitido: 'sin datos autorizados de suplidores' });
 
-  const estado = clasificarResultado(item, resultado && { ...resultado, existencia: resultado.existencia, dudas: resultado.dudas, compat: resultado.compat },
+  let estado = clasificarResultado(item, resultado && { ...resultado, existencia: resultado.existencia, dudas: resultado.dudas, compat: resultado.compat },
     opciones.map((o) => o.fila), { ambiguo: !!item.ambiguo && !resultado });
+  // 3.1.2: la compatibilidad aprobada pide un dato que el cliente puede dar (marca, modelo, año, versión, lado, posición,
+  // medida): se PREGUNTA ese dato. Antes la línea quedaba «condicional», el supervisor la retiraba y terminaba derivada.
+  if (resultado && resultado.compat === 'condicional' && resultado.pregunta_compat && ['disponible', 'pendiente_variante', 'existencia_insuficiente'].includes(estado)) {
+    estado = 'requiere_aclaracion';
+    niveles.push({ nivel: 9, conclusion: 'compatibilidad condicionada: se pregunta ' + (resultado.compat_conocimiento || '').toLowerCase() });
+  }
   if (['no_encontrado', 'requiere_aclaracion', 'requiere_revision'].includes(estado)) niveles.push({ nivel: 9, conclusion: estado === 'no_encontrado' ? 'no encontrado: se pide aclaración o persona' : 'aclaración específica' });
   return {
     estado, resultado,
