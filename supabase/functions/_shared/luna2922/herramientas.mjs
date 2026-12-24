@@ -130,7 +130,7 @@ const IMPL = {
     ctx.motor.ultimo = r;
     return { estado: r.decision === 'error' ? 'error' : 'ok', decision: r.decision, texto: r.texto, motivo: r.motivo || null, intencion: r.intencion?.intencion,
       cotizacion: r.cotizacion ? { subtotal_provisional: r.cotizacion.subtotal_provisional, subtotal_confirmado: r.cotizacion.subtotal_confirmado,
-        lineas: r.cotizacion.lineas.map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado, precio: l.precio_unitario, cantidad: l.cantidad_solicitada, existencia: l.evidencia?.existencia ?? null, en_provisional: l.en_provisional, opciones: (l.opciones || []).map((o) => ({ codigo: o.codigo, precio: o.precio?.centavos,
+        lineas: r.cotizacion.lineas.map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado, precio: l.precio_unitario, cantidad: l.cantidad_solicitada, existencia: l.evidencia?.existencia ?? null, en_provisional: l.en_provisional, opciones: (l.opciones || []).map((o) => ({ codigo: o.codigo, precio: o.precio?.centavos, descripcion: String(o.descripcion || '').slice(0, 80) || undefined, existencia: o.existencia ?? undefined,
             ...(o.compat_conocimiento && o.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO' ? { compatibilidad_registrada: o.compat_conocimiento, preguntar: o.pregunta_compat || 'confirmar la compatibilidad antes de afirmarla' } : {}) })),
           // 3.1.1: compatibilidad condicionada por conocimiento aprobado → no se confirma; se pregunta lo que falta (solo aparece si aplica).
           ...(l.compat_conocimiento && l.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO' ? { compatibilidad_registrada: l.compat_conocimiento, preguntar: l.pregunta_compat || 'confirmar la compatibilidad antes de afirmarla' } : {}),

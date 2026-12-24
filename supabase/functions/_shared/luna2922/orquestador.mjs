@@ -265,6 +265,23 @@ export async function orquestarTurno(entrada) {
     const dicho = plano(redaccion.respuesta);
     const faltan = [...pend].filter(([e]) => !DATO[e].test(dicho)).map(([, p]) => p);
     if (faltan.length) { redaccion = { ...redaccion, respuesta: redaccion.respuesta.trim() + ' ' + faltan.join(' ') }; correcciones.push('pregunta de compatibilidad agregada: ' + faltan.length); }
+    // 3.1.2-B (S4/P2): hay que elegir entre opciones con precio y la redacción preguntó sin decir todos los precios.
+    // Se nombran las que faltan, con el nombre y el precio del inventario de hoy, ANTES de la pregunta (no se cambia nada más).
+    const conPrecio = (txt, c) => { const n = c / 100; return [n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), n.toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }), n.toFixed(2), String(n)].some((p) => txt.includes(p)); };
+    const sinPrecio = [];
+    for (const l of motQ?.datos?.cotizacion?.lineas || []) {
+      if (!/con su precio/.test(String(l.decir || ''))) continue;
+      for (const o of l.opciones || []) if (Number.isInteger(o.precio) && !conPrecio(redaccion.respuesta, o.precio) && !sinPrecio.some((x) => x.codigo === o.codigo)) sinPrecio.push(o);
+    }
+    if (sinPrecio.length) {
+      const nombre = (o) => { const d = String(o.descripcion || o.codigo).toLowerCase().replace(/\s+/g, ' ').trim(); return d.charAt(0).toUpperCase() + d.slice(1); };
+      const rd = (c) => 'RD$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
+      const yaHay = /RD\$\s?\d/.test(redaccion.respuesta);
+      const frase = (yaHay ? 'También está: ' : 'Las opciones: ') + sinPrecio.map((o) => `${nombre(o)} a ${rd(o.precio)}${o.existencia === 0 ? ' (agotada)' : ''}`).join('; ') + '.';
+      const t = redaccion.respuesta.trim(), q = t.lastIndexOf('¿');
+      redaccion = { ...redaccion, respuesta: q > 0 ? t.slice(0, q).trimEnd() + ' ' + frase + ' ' + t.slice(q) : t + ' ' + frase };
+      correcciones.push('precios de las opciones agregados: ' + sinPrecio.length);
+    }
   }
   // Dice que lo pasa al equipo pero no deriva → la acción es derivar (lo que dice el texto tiene que pasar de verdad).
   if (['responder', 'aclarar'].includes(redaccion.accion) && redaccion.respuesta && AVISA.test(' ' + plano(redaccion.respuesta) + ' ') && !/\bya (?:pase|pasamos|avise|avisamos|le pase|lo pase|esta con)\b/.test(plano(redaccion.respuesta)) && !(acuse && hayCasoAbierto)) {

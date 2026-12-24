@@ -17,6 +17,7 @@
 // evalúa contra la moto, la posición, el lado, el color y el «sin/con».
 
 import { plano, singular, aCentavos } from './texto.mjs';
+import { compararId, tokensId } from '../luna312/afirmaciones.mjs';
 import { conceptoPorClave, conceptoDeDescripcion } from './diccionario.mjs';
 import { compararEspecificaciones } from './especificaciones.mjs';
 
@@ -146,6 +147,9 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
     const mio = claveModelo(moto.modelo);
     if (suyos.includes(mio)) compat = 'verificada';
     else if (desc.includes(' ' + plano(moto.modelo) + ' ') || desc.replace(/ /g, '').includes(mio)) compat = 'por_descripcion';
+    // 3.1.2-B (S11 «strykers»): la lista de modelos del producto trae la versión completa del modelo dicho (STRYKER ⊂ STRYKER 125):
+    // vale igual que verlo en la descripción (candidata), con la duda del modelo exacto. CG150 ≠ CG1500 sigue siendo distinto.
+    else if (String(fila.modelo_nombre || '').split(/[,·]/).some((x) => x.trim() && compararId(moto.modelo, x) === 'parcial' && tokensId(x).length > tokensId(moto.modelo).length)) { compat = 'por_descripcion'; dudas.push('confirmar el modelo exacto (' + String(fila.modelo_nombre).trim() + ')'); }
     else compat = 'no_verificada';
     // Cilindraje: «PLATINA 125» no es de una Platina 100.
     if (moto.cc) {
@@ -321,6 +325,12 @@ export async function buscarItem(item, ctx) {
   if (!soloCodigo && !hayConStock() && moto?.modelo) {
     const palabraModelo = plano(moto.modelo).split(' ')[0];
     sumar(await consultar(5, { termino: termino + ' ' + palabraModelo, marca: null, modelo: null }));
+    // 3.1.2-B (R12): búsqueda progresiva con los OTROS nombres del catálogo + el modelo en la descripción
+    // («BANDA FRENO DISCO CG150/200» está fichada como CG200: el filtro de modelo no la ve, la descripción sí).
+    for (const alt of c.buscar.slice(1, 3)) {
+      if (hayConStock()) break;
+      sumar(await consultar('5b', { termino: [alt, ...(item.terminos_extra || []), palabraModelo].join(' '), marca: null, modelo: null }));
+    }
   }
 
   // Lo que el cliente pidió expresamente manda sobre lo demás (si existe en el catálogo):

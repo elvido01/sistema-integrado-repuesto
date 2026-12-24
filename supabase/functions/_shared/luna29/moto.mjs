@@ -8,7 +8,7 @@
 // Resultado: { marca, modelo, modelo_filtro, cc, anio, version, confianza,
 //   estado: 'confirmada'|'probable'|'ambigua', evidencias[] } o null.
 
-import { plano, distancia } from './texto.mjs';
+import { plano, distancia, singular } from './texto.mjs';
 import { CONCEPTOS } from './diccionario.mjs';
 
 const GENERICAS = new Set(['universal', 'racing', 'original', 'orig', 'sport', 'super', 'moto', 'motor', 'nuevo', 'nueva',
@@ -80,7 +80,8 @@ export function detectarMoto(texto, meta, dic = []) {
       if (n === 1 && (PALABRAS_COMUNES.has(grupo[0]) || PIEZAS.has(grupo[0]) || ESPECIFICACIONES.has(grupo[0]))) continue;
       if (grupo.some((w) => ESPECIFICACIONES.has(w))) continue;
       const k = grupo.join('');
-      const a = n === 1 ? alias.get(grupo[0]) : null;
+      // 3.1.2-B: «strykers» = «stryker» (el plural de un alias aprobado también es ese alias).
+      const a = n === 1 ? alias.get(grupo[0]) || (grupo[0].length >= 5 ? alias.get(singular(grupo[0])) : null) : null;
       const kk = a && a.ambito === 'modelo' ? clave(a.interpretacion) : k;
       let m = meta.porClave.get(kk), por = a ? 'diccionario' : 'exacta', c = a ? (a.tipo === 'alias' ? a.confianza : Math.min(0.95, a.confianza + (marca ? 0.1 : 0))) : 1;
       if (!m && k.length >= 5 && !/^\d+$/.test(k)) {

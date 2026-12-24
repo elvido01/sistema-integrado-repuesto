@@ -175,8 +175,11 @@ export function preguntaAclaracion(linea, moto) {
 }
 
 /** Pregunta de moto específica: solo cuando de verdad falta. */
-export function preguntaMoto(lineas) {
+export function preguntaMoto(lineas, moto = null) {
   const nombres = nombresAgrupados(lineas).slice(0, 3);
+  // 3.1.2-B: ya dijo la marca (y quizá los cc): no se le vuelve a pedir; se pregunta solo el modelo.
+  if (moto?.marca && !moto.modelo) { const art = (n) => (/^(?:los|las) /.test(n) ? n : (n.match(/^(?:careta|mica|junta|anilla|valvula|tapa|cadena|bateria|culata|manesilla|bomba|goma|banda|bujia|aleta|franja)/) ? 'la ' : 'el ') + n);
+    return `¿Qué modelo de ${moto.marca}${moto.cc ? ' ' + moto.cc : ''} es tu moto? Así te confirmo ${lista(nombres.map(art))}.`; }
   return `¿Para qué moto ${nombres.length > 1 ? 'son' : 'es'} ${lista(nombres.map((n) => /^(?:los|las) /.test(n) ? n : (n.match(/^(?:careta|mica|junta|anilla|valvula|tapa|cadena|bateria|culata|manesilla|bomba|goma|banda|bujia|aleta|franja)/) ? 'la ' : 'el ') + n))}? Dime la marca, el modelo y los cc.`;
 }
 

@@ -28,6 +28,12 @@ export const DICCIONARIO_BASE = [
   { expresion: 'baja', interpretacion: 'bajaj', ambito: 'marca', tipo: 'regional', confianza: 0.6, ambiguo: true, nota: '«baja» también es verbo; solo cuenta junto a un modelo' },
   { expresion: 'prus', interpretacion: 'pruss', ambito: 'modelo', tipo: 'correccion', confianza: 0.9 },
   { expresion: 'pru', interpretacion: 'pruss', ambito: 'modelo', tipo: 'alias', confianza: 0.75, nota: 'abreviatura; probable si va con la marca o los cc' },
+  // 3.1.2-B §3.4/§7: cómo escriben «Stryker» (TVS). Corrige la PALABRA al modelo registrado; no decide la versión ni los cc.
+  { expresion: 'striquer', interpretacion: 'stryker', ambito: 'modelo', tipo: 'correccion', confianza: 0.85 },
+  { expresion: 'straiker', interpretacion: 'stryker', ambito: 'modelo', tipo: 'correccion', confianza: 0.85 },
+  { expresion: 'strayker', interpretacion: 'stryker', ambito: 'modelo', tipo: 'correccion', confianza: 0.85 },
+  { expresion: 'estraiker', interpretacion: 'stryker', ambito: 'modelo', tipo: 'correccion', confianza: 0.85 },
+  { expresion: 'estryker', interpretacion: 'stryker', ambito: 'modelo', tipo: 'correccion', confianza: 0.85 },
   { expresion: 'plorer', interpretacion: 'x-plorer', ambito: 'modelo', tipo: 'alias', confianza: 0.7 },
   // Piezas.
   { expresion: 'guarda lodo', interpretacion: 'guardalodo', ambito: 'pieza', tipo: 'correccion', confianza: 0.95 },
@@ -37,6 +43,13 @@ export const DICCIONARIO_BASE = [
   { expresion: 'swiche', interpretacion: 'switch', ambito: 'pieza', tipo: 'correccion', confianza: 0.9 },
   { expresion: 'suiche', interpretacion: 'switch', ambito: 'pieza', tipo: 'correccion', confianza: 0.9 },
   { expresion: 'suich', interpretacion: 'switch', ambito: 'pieza', tipo: 'correccion', confianza: 0.85 },
+  // 3.1.2-B §3.4: formas de escribir el clutch que se vieron en clientes reales («cloch», «clotch», «embriague»).
+  { expresion: 'cloch', interpretacion: 'cloche', ambito: 'pieza', tipo: 'correccion', confianza: 0.9 },
+  { expresion: 'clotch', interpretacion: 'clutch', ambito: 'pieza', tipo: 'correccion', confianza: 0.9 },
+  { expresion: 'cloutch', interpretacion: 'clutch', ambito: 'pieza', tipo: 'correccion', confianza: 0.9 },
+  { expresion: 'cluch', interpretacion: 'clutch', ambito: 'pieza', tipo: 'correccion', confianza: 0.9 },
+  { expresion: 'embriague', interpretacion: 'embrague', ambito: 'pieza', tipo: 'correccion', confianza: 0.9 },
+  { expresion: 'embrage', interpretacion: 'embrague', ambito: 'pieza', tipo: 'correccion', confianza: 0.9 },
   { expresion: 'cloche', interpretacion: 'embrague', ambito: 'pieza', tipo: 'regional', confianza: 0.9, nota: 'el catálogo dice CLOCHE o CLUTCH' },
   { expresion: 'pitón', interpretacion: 'pistón', ambito: 'pieza', tipo: 'correccion', confianza: 0.7, ambiguo: true, nota: 'posible pistón (audio)' },
   { expresion: 'piton', interpretacion: 'pistón', ambito: 'pieza', tipo: 'correccion', confianza: 0.7, ambiguo: true, nota: 'posible pistón (audio)' },
@@ -163,6 +176,8 @@ export const CONCEPTOS = [
   C('cadenita', 'cadenita', /\bcadenitas?\b|\bcadena de (?:tiempo|distribucion)\b/, ['cadenita'], ['cadenita']),
   C('cadena', 'cadena', /\bcadenas?\b/, ['cadena'], ['cadena']),
   C('volanta', 'volanta', /\bvolantas?\b/, ['volanta'], ['volanta']),
+  // 3.1.2-B (N6): «tapa lateral» caía en «tapa» (genérica) y no se buscaba nada; el catálogo dice TAPA LATERAL / JGO TAPAS LATERALES.
+  C('tapa_lateral', 'tapa lateral', /\btapas? laterale?s?\b/, ['tapa lateral', 'tapas laterales', 'jgo tapas laterales', 'cover tapa lateral', 'cover tapas lateral'], ['tapa lateral', 'tapas laterales'], { lados: true, color: true }),
   C('tapa', 'tapa', /\btapas?\b/, ['tapa'], ['tapa'], { generico: true }),
   C('tanque', 'tanque', /\btanques?\b(?! de (?:agua|gas))/, ['tanque', 'kit tanque'], ['tanque'], { color: true }),
   C('aleta', 'aleta', /\baletas?\b/, ['aleta', 'cover tanque', 'tapa lateral'], ['aleta', 'cover', 'plastico'], { lados: true, color: true }),
@@ -186,7 +201,8 @@ export const CONCEPTOS = [
   C('estribo', 'estribo', /\bestribos?\b/, ['estribo'], ['estribo'], { color: true, lados: true }),
   C('parrilla', 'parrilla', /\bparrillas?\b/, ['parrilla'], ['parrilla']),
   C('banda', 'banda de freno', /\bbandas?(?: de freno)?\b|\bzapatas?\b/, ['banda', 'zapata'], ['banda'], { posicion: true }),
-  C('pastilla', 'pastillas de freno', /\bpastillas? (?:de |del )?frenos?\b|\bpastillas? (?:delanteras?|traseras?)\b|\bpastillas\b(?! (?:de |del )?(?:cdi|regulador|clutch|cloche))/, ['pastilla', 'pastillas de freno'], ['pastilla'], { posicion: true }),
+  C('pastilla', 'pastillas de freno', /\bpastillas? (?:de |del )?frenos?\b|\bpastillas? (?:delanteras?|traseras?)\b|\bpastillas\b(?! (?:de |del )?(?:cdi|regulador|clutch|cloche))/, ['pastilla', 'pastillas de freno', 'banda disco', 'banda de disco', 'banda freno disco'], ['pastilla', 'banda freno disco', 'banda disco'], { posicion: true }),
+  // 3.1.2-B (R12): Morla no usa la palabra «pastilla»: las registra como BANDA (DE) DISCO / BANDA FRENO DISCO. Antes se respondía «no aparece».
   C('disco', 'disco', /\bdiscos?(?! (?:de |del )?(?:clutch|cloche|embrague))(?: de freno)?\b/, ['disco'], ['disco'], { posicion: true }),
   C('bujia', 'bujía', /\bbujias?\b/, ['bujia'], ['bujia']),
   C('filtro', 'filtro', /\bfiltros?\b/, ['filtro'], ['filtro'], { generico: true }),
