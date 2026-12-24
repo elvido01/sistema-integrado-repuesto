@@ -96,7 +96,7 @@ describe('3.1.1 §4: compatibilidad por año', () => {
   it('Caso 3: desde 2024, año desconocido → pedir el año (el defecto que encontró Codex)', () => {
     const e = evaluarCompat(ix([K('k', { anio_desde: 2024 })]), fila, CG(null));
     expect(e.estado).toBe('REQUIERE_ANIO');
-    expect(e.pregunta).toBe('Tengo una opción registrada para la CG150 desde el año 2024. ¿De qué año es la tuya para confirmar que te sirve?');
+    expect(e.pregunta).toBe('Tengo una opción registrada para la CG 150 desde el año 2024. ¿De qué año es la tuya para confirmar que te sirve?');
     expect(compatDe(ix([K('k', { anio_desde: 2024 })]), fila, CG(null))).toBeNull();
   });
   it('Caso 4: entre 2020 y 2023, moto 2024 → fuera del intervalo', () => expect(evaluarCompat(ix([K('k', { anio_desde: 2020, anio_hasta: 2023 })]), fila, CG(2024)).estado).toBe('FUERA_DE_RANGO'));

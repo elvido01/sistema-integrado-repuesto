@@ -1,0 +1,428 @@
+{
+ "regla": "afirmación / negación / duda / anterior / corrección / exclusión / pregunta / tercero por cláusula",
+ "casos": [
+  {
+   "id": "B01",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No es Sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "B02",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No es la versión Sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "B03",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "La mía no es Sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "B04",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No tengo la Sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "B05",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Es la normal, no la Sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para SPORT; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "B06",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Es la Sport, no la normal"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "B07",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No es V1, es V10"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para V1; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "B08",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No es V1, es V10"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "B09",
+   "mensajes": [
+    "el guardalodo de la cg125",
+    "Me equivoqué, es una 150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "B10",
+   "mensajes": [
+    "el guardalodo de la cg125",
+    "Me equivoqué, es una 150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "B11",
+   "mensajes": [
+    "el guardalodo de la honda cg150",
+    "No es Honda, es Loncin"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "B12",
+   "mensajes": [
+    "el guardalodo de la honda cg150",
+    "No es Honda, es Loncin"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "B13",
+   "mensajes": [
+    "No quiero el completo, solo el centro del cloche de la cg150"
+   ],
+   "esperado": "pedido:solo_pieza=true",
+   "obtenido": "true",
+   "ok": true
+  },
+  {
+   "id": "B14",
+   "mensajes": [
+    "No necesito el centro completo, solamente el centro del cloche"
+   ],
+   "esperado": "pedido:solo_pieza=true",
+   "obtenido": "true",
+   "ok": true
+  },
+  {
+   "id": "B15",
+   "mensajes": [
+    "el espejo de la cg150, no es el derecho, es el izquierdo"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para DERECHO; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "B16",
+   "mensajes": [
+    "el espejo de la cg150, no es el derecho, es el izquierdo"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "B17",
+   "mensajes": [
+    "la banda de la cg150",
+    "No es el delantero, es el trasero"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para DELANTERO; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "B18",
+   "mensajes": [
+    "las pastillas de la cg150",
+    "No es de disco, es de banda"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para DISCO; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "B19",
+   "mensajes": [
+    "el filtro de la cg150",
+    "No es carburada, es de inyección"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "B20",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No estoy seguro si es Sport"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "motivo": "registrada solo para la versión SPORT; el cliente no está seguro",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "B21",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Creo que no es Sport"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "motivo": "registrada solo para la versión SPORT; el cliente no está seguro",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "B22",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "El mecánico dice que no es la misma"
+   ],
+   "esperado": "humano",
+   "obtenido": "REQUIERE_CONFIRMACION_HUMANA",
+   "ok": true,
+   "motivo": "otra persona le dijo al cliente que no es la misma pieza o moto",
+   "pregunta": null
+  },
+  {
+   "id": "B23",
+   "mensajes": [
+    "Antes tenía una CG125, ahora tengo una CG150. Necesito el guardalodo"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "B24",
+   "mensajes": [
+    "Antes tenía una CG125, ahora tengo una CG150. Necesito el guardalodo"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  }
+ ],
+ "contradicciones": [
+  {
+   "id": "G01",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "conflicto",
+   "obtenido": "CONFLICTO",
+   "ok": true,
+   "motivo": "dos compatibilidades aprobadas igual de específicas se contradicen: requiere revisión",
+   "pregunta": null
+  },
+  {
+   "id": "G02",
+   "mensajes": [
+    "el guardalodo de la honda cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "G03",
+   "mensajes": [
+    "el guardalodo de la loncin cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "G04",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "G05",
+   "mensajes": [
+    "el guardalodo de la cg150 sport"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "G06",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "G07",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "G08",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "G09",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "G10",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "G11",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "G12",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "motivo": "depende de la versión",
+   "pregunta": "¿Qué versión es tu CG150?"
+  },
+  {
+   "id": "G13",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "conflicto",
+   "obtenido": "CONFLICTO",
+   "ok": true,
+   "motivo": "dos compatibilidades aprobadas igual de específicas se contradicen: requiere revisión",
+   "pregunta": null
+  }
+ ]
+}

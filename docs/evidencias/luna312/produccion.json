@@ -1,0 +1,24 @@
+{
+ "leido": "2026-12-24T21:04:49.308Z",
+ "config": [
+  {
+   "motor": "controlado",
+   "tenant": "Repuestos Morla",
+   "canales": [
+    "whatsapp"
+   ],
+   "porcentaje": 10,
+   "conocimiento_modo": "desactivado",
+   "conocimiento_activo": false
+  }
+ ],
+ "conocimiento_en_produccion": "desactivado",
+ "afirmacion": "El motor 3.1.2 (negaciones, identificadores, agotados) atiende el piloto del 10 %. El CONOCIMIENTO no está activo en producción: 0 reales aprobados.",
+ "piloto_sin_cambio": true,
+ "seguimientos_de_luna": "apagados (Luna no envía seguimientos)",
+ "cron_crm_seguimientos": {
+  "activos": 1,
+  "nota": "crm-seguimientos-automaticos (commit b7e9276b3, nov/2026) crea tareas internas del CRM para personas; no envía mensajes; 3.1.2 no lo tocó"
+ },
+ "otros_tenants_tocados": 0
+}

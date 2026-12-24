@@ -1,0 +1,193 @@
+{
+ "pregunta_obligatoria": "¿Tu CG 150 es Honda o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta",
+ "casos": [
+  {
+   "id": "C01",
+   "mensajes": [
+    "el guardalodo de la honda cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C02",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "marca",
+   "obtenido": "REQUIERE_MARCA",
+   "ok": true,
+   "motivo": "registrada solo para Honda CG150; la marca de la moto no está confirmada",
+   "pregunta": "¿Tu CG 150 es Honda o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta."
+  },
+  {
+   "id": "C03",
+   "mensajes": [
+    "el guardalodo de la loncin cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C04",
+   "mensajes": [
+    "el guardalodo de la cg150 tauro"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C05",
+   "mensajes": [
+    "el guardalodo de una cg150, no sé la marca"
+   ],
+   "esperado": "marca",
+   "obtenido": "REQUIERE_MARCA",
+   "ok": true,
+   "motivo": "registrada solo para Honda CG150; la marca de la moto no está confirmada",
+   "pregunta": "¿Tu CG 150 es Honda o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta."
+  },
+  {
+   "id": "C06",
+   "mensajes": [
+    "el guardalodo de la honda cg150"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_MODELO",
+   "ok": true,
+   "motivo": "la moto del cliente no está confirmada",
+   "pregunta": "¿Me confirmas que tu moto es una CG 150?"
+  },
+  {
+   "id": "C07",
+   "mensajes": [
+    "el guardalodo de la loncin cg150",
+    "Perdón, no es loncin, es honda"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C08",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C09",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "marca",
+   "obtenido": "REQUIERE_MARCA",
+   "ok": true,
+   "motivo": "registrada solo para Honda y Loncin CG150; la marca de la moto no está confirmada",
+   "pregunta": "¿De qué marca es tu CG 150? Te pregunto para asegurarme de que la pieza sea la correcta."
+  },
+  {
+   "id": "C10",
+   "mensajes": [
+    "el guardalodo de la loncin cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C11",
+   "mensajes": [
+    "el guardalodo de la stryker 125"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C12",
+   "mensajes": [
+    "el guardalodo de la stryker 125"
+   ],
+   "esperado": "marca",
+   "obtenido": "REQUIERE_MARCA",
+   "ok": true,
+   "motivo": "registrada solo para TVS STRYKER 125; la marca de la moto no está confirmada",
+   "pregunta": "¿Tu Stryker 125 es TVS o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta."
+  },
+  {
+   "id": "C13",
+   "mensajes": [
+    "el guardalodo de la tvs stryker 125"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C14",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "marca",
+   "obtenido": "REQUIERE_MARCA",
+   "ok": true,
+   "motivo": "registrada solo para Honda CG150; la marca de la moto no está confirmada",
+   "pregunta": "¿Tu CG 150 es Honda o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta."
+  },
+  {
+   "id": "C15",
+   "mensajes": [
+    "el guardalodo de la cg150, no es honda"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C16",
+   "mensajes": [
+    "el guardalodo de la honda cg150",
+    "no es honda"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  }
+ ],
+ "gpt": [
+  {
+   "caso": "K01",
+   "determinista": "¿Tu Stryker 125 es TVS o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta."
+  },
+  {
+   "caso": "K08",
+   "determinista": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+  }
+ ]
+}

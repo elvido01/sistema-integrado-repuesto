@@ -1,0 +1,247 @@
+{
+ "regla": "identificadores por tokens; parcial = pregunta, nunca confirmación",
+ "casos": [
+  {
+   "id": "A01",
+   "mensajes": [
+    "el guardalodo de la cg150 v1"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "A02",
+   "mensajes": [
+    "el guardalodo de la cg150 v10"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para V1; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "A03",
+   "mensajes": [
+    "el guardalodo de la cg150 v-1"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "A04",
+   "mensajes": [
+    "el guardalodo de la cg150 v20"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para V2; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "A05",
+   "mensajes": [
+    "el guardalodo de la cg150 v30"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "motivo": "registrada solo para V3; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "A06",
+   "mensajes": [
+    "el guardalodo de la cg150 v3"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "A07",
+   "mensajes": [
+    "el guardalodo de la cg150 proxima"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "motivo": "registrada solo para la versión PRO",
+   "pregunta": "La tengo registrada para la versión PRO de la CG 150. ¿Tu moto es la PRO?"
+  },
+  {
+   "id": "A08",
+   "mensajes": [
+    "el guardalodo de la cg150 pro"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "A09",
+   "mensajes": [
+    "el guardalodo de la cg150 sportage"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "motivo": "registrada solo para la versión SPORT",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "A10",
+   "mensajes": [
+    "el guardalodo de la cg150 sport"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "A11",
+   "mensajes": [
+    "el guardalodo de la cg150 super standard"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "motivo": "registrada solo para la versión STANDARD; dijo una versión parecida, no la misma",
+   "pregunta": "La tengo registrada para la versión STANDARD de la CG 150. ¿Tu moto es la STANDARD?"
+  },
+  {
+   "id": "A12",
+   "mensajes": [
+    "el guardalodo de la cg150 super standard"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "A13",
+   "mensajes": [
+    "el guardalodo de la cg150 standard"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "motivo": "registrada solo para la versión SUPER STANDARD",
+   "pregunta": "La tengo registrada para la versión SUPER STANDARD de la CG 150. ¿Tu moto es la SUPER STANDARD?"
+  },
+  {
+   "id": "A14",
+   "mensajes": [
+    "el guardalodo de la cg1250"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "A15",
+   "mensajes": [
+    "el guardalodo de la cg1500"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "A16",
+   "mensajes": [
+    "el guardalodo de la lx200zh"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_MODELO",
+   "ok": true,
+   "motivo": "registrada para la LX200; la moto dicha es LX200ZH",
+   "pregunta": "Tengo una opción registrada para la LX 200. ¿Tu moto es exactamente la LX 200?"
+  },
+  {
+   "id": "A17",
+   "mensajes": [
+    "el guardalodo de la lx200zh-10a"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_MODELO",
+   "ok": true,
+   "motivo": "registrada para la LX200ZH; la moto dicha es LX200ZH-10A",
+   "pregunta": "Tengo una opción registrada para la LX200ZH. ¿Tu moto es exactamente la LX200ZH?"
+  },
+  {
+   "id": "A18",
+   "mensajes": [
+    "el guardalodo de la crx250"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_MODELO",
+   "ok": true,
+   "motivo": "registrada para la CRX; la moto dicha es CRX250",
+   "pregunta": "Tengo una opción registrada para la CRX. ¿Tu moto es exactamente la CRX?"
+  },
+  {
+   "id": "A19",
+   "mensajes": [
+    "el guardalodo de la ax4"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_MODELO",
+   "ok": true,
+   "motivo": "registrada para la AX; la moto dicha es AX4",
+   "pregunta": "Tengo una opción registrada para la AX. ¿Tu moto es exactamente la AX?"
+  },
+  {
+   "id": "A20",
+   "mensajes": [
+    "el guardalodo de la ax-4"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "A21",
+   "mensajes": [
+    "el guardalodo de la dt1000"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "A22",
+   "mensajes": [
+    "el guardalodo de la stryker125"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  }
+ ]
+}

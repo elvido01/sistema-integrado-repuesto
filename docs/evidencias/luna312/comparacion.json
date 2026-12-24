@@ -1,0 +1,71 @@
+{
+ "aprendizaje54": {
+  "A": 35,
+  "B": 50,
+  "mejoraron": [
+   "S1",
+   "S3",
+   "S5",
+   "S6",
+   "S7",
+   "Y1",
+   "Y2",
+   "Y7",
+   "Y8",
+   "Y11",
+   "Y12",
+   "M1",
+   "M2",
+   "M3",
+   "P1",
+   "C1",
+   "C2"
+  ],
+  "empeoraron": [
+   "N6",
+   "R12"
+  ],
+  "referencia_311": {
+   "A": 28,
+   "B": 52
+  }
+ },
+ "generalizacion20": {
+  "ronda1": {
+   "A": 10,
+   "B": 14
+  },
+  "ronda2": {
+   "A": 11,
+   "B": 18
+  }
+ },
+ "generalizacion312": {
+  "inedita_ronda1": {
+   "A": 17,
+   "B": 19,
+   "total": 20,
+   "mejoro": 2,
+   "empeoro": 0
+  },
+  "conocida_ronda2": {
+   "A": 18,
+   "B": 20,
+   "total": 20,
+   "mejoro": 2,
+   "empeoro": 0
+  }
+ },
+ "compat100": {
+  "motor_311": {
+   "aprobados": 62,
+   "total": 112,
+   "falsas_confirmaciones": 20
+  },
+  "motor_312": {
+   "aprobados": 112,
+   "total": 112,
+   "falsas_confirmaciones": 0
+  }
+ }
+}

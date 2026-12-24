@@ -1,0 +1,220 @@
+{
+ "stryker312": {
+  "examen": "EX-0106",
+  "estado": "COMPLETADO",
+  "unidades": 15,
+  "llamadas": {
+   "cobradas": 2,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00028967,
+   "conservador_usd": 0.00032597,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 37,
+   "reutilizadas": 35
+  },
+  "totales": {
+   "aprobados": 14,
+   "total": 15
+  }
+ },
+ "compat312": {
+  "examen": "EX-0107",
+  "estado": "COMPLETADO",
+  "unidades": 10,
+  "llamadas": {
+   "cobradas": 0,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  },
+  "uso_unidades": {
+   "llamadas": 24,
+   "reutilizadas": 24
+  },
+  "totales": {
+   "aprobados": 10,
+   "total": 10
+  }
+ },
+ "generalizacion312": {
+  "examen": "EX-0108",
+  "estado": "COMPLETADO",
+  "unidades": 40,
+  "llamadas": {
+   "cobradas": 4,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00052904,
+   "conservador_usd": 0.0005797,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 80,
+   "reutilizadas": 76
+  },
+  "totales": {
+   "A": 18,
+   "B": 20,
+   "total": 20,
+   "mejoro": 2,
+   "empeoro": 0
+  }
+ },
+ "aprendizaje54": {
+  "examen": "EX-0109",
+  "estado": "COMPLETADO",
+  "unidades": 105,
+  "llamadas": {
+   "cobradas": 4,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00048034,
+   "conservador_usd": 0.0005302,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 206,
+   "reutilizadas": 202
+  },
+  "totales": null
+ },
+ "generalizacion20": {
+  "examen": "EX-0110",
+  "estado": "COMPLETADO",
+  "unidades": 40,
+  "llamadas": {
+   "cobradas": 14,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00177479,
+   "conservador_usd": 0.00195495,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 80,
+   "reutilizadas": 66
+  },
+  "totales": null
+ },
+ "stryker311": {
+  "examen": "EX-0111",
+  "estado": "COMPLETADO",
+  "unidades": 14,
+  "llamadas": {
+   "cobradas": 0,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  },
+  "uso_unidades": {
+   "llamadas": 33,
+   "reutilizadas": 33
+  },
+  "totales": {
+   "aprobados": 13,
+   "total": 14
+  }
+ },
+ "integral311": {
+  "examen": "EX-0112",
+  "estado": "COMPLETADO",
+  "unidades": 8,
+  "llamadas": {
+   "cobradas": 0,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  },
+  "uso_unidades": {
+   "llamadas": 16,
+   "reutilizadas": 16
+  },
+  "totales": {
+   "aprobados": 6,
+   "total": 8
+  }
+ },
+ "examen100": {
+  "examen": "EX-0113",
+  "estado": "COMPLETADO",
+  "unidades": 100,
+  "llamadas": {
+   "cobradas": 0,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  },
+  "uso_unidades": {
+   "llamadas": 0,
+   "reutilizadas": 0
+  },
+  "totales": null
+ },
+ "examen20": {
+  "examen": "EX-0114",
+  "estado": "COMPLETADO",
+  "unidades": 20,
+  "llamadas": {
+   "cobradas": 2,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0.00027737,
+   "conservador_usd": 0.00030848,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": [
+    "gpt-6-luna"
+   ]
+  },
+  "uso_unidades": {
+   "llamadas": 0,
+   "reutilizadas": 0
+  },
+  "totales": null
+ },
+ "morla": {
+  "examen": "EX-0115",
+  "estado": "COMPLETADO",
+  "unidades": 13,
+  "llamadas": {
+   "cobradas": 0,
+   "reutilizadas_cache": 0,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "modelos": null
+  },
+  "uso_unidades": {
+   "llamadas": 30,
+   "reutilizadas": 30
+  },
+  "totales": null
+ }
+}

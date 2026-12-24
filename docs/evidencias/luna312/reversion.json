@@ -1,0 +1,137 @@
+{
+ "generado": "2026-12-24T21:00:18.388Z",
+ "transaccion": "BEGIN … ROLLBACK en la base real; datos sintéticos «reversion312»",
+ "antes": {
+  "modo": "desactivado",
+  "motor": "controlado",
+  "porcentaje": 10,
+  "sinteticos": 0,
+  "contacto_modo": 0,
+  "contacto_modo_huella": "d41d8cd98f00b204e9800998ecf8427e"
+ },
+ "despues": {
+  "modo": "desactivado",
+  "motor": "controlado",
+  "porcentaje": 10,
+  "sinteticos": 0,
+  "contacto_modo": 0,
+  "contacto_modo_huella": "d41d8cd98f00b204e9800998ecf8427e"
+ },
+ "pasos": [
+  {
+   "dato": {
+    "c": 1,
+    "k": 3
+   },
+   "paso": "1 sembrado (3 expresiones + 1 compatibilidad aprobadas)"
+  },
+  {
+   "dato": {
+    "c": 1,
+    "k": 2
+   },
+   "paso": "2 desactivar UN conocimiento (rev312-a)"
+  },
+  {
+   "dato": {
+    "c": 1,
+    "k": 0
+   },
+   "paso": "3 desactivar la CATEGORÍA expresion"
+  },
+  {
+   "dato": {
+    "c": 0,
+    "k": 0
+   },
+   "paso": "4 bloquear UNA compatibilidad (REV312)"
+  },
+  {
+   "dato": {
+    "ok": true,
+    "modo": "sombra",
+    "reales_aprobados": 0
+   },
+   "paso": "5 modo sombra"
+  },
+  {
+   "dato": {
+    "ok": true,
+    "modo": "solo_laboratorio",
+    "reales_aprobados": 0
+   },
+   "paso": "6 modo solo_laboratorio"
+  },
+  {
+   "dato": {
+    "ok": true,
+    "modo": "desactivado",
+    "reales_aprobados": 0
+   },
+   "paso": "7 modo desactivado"
+  },
+  {
+   "dato": {
+    "ok": false,
+    "modo": "desactivado",
+    "motivo": "Aún no hay ningún conocimiento aprobado por ti: aprueba al menos uno en «Luna me pregunta» antes de encenderlo."
+   },
+   "paso": "8 activo_en_piloto con 0 reales vigentes (debe negarse)"
+  },
+  {
+   "dato": {
+    "piloto": 10,
+    "contacto_modo": 0
+   },
+   "paso": "9 privacidad intacta y piloto"
+  }
+ ],
+ "comprobaciones": [
+  {
+   "nombre": "sembrado: los 3 + 1 sintéticos quedan vigentes dentro de la transacción",
+   "ok": true
+  },
+  {
+   "nombre": "desactivar UN conocimiento lo saca (quedan 2)",
+   "ok": true
+  },
+  {
+   "nombre": "desactivar la CATEGORÍA saca todas las expresiones",
+   "ok": true
+  },
+  {
+   "nombre": "bloquear UNA compatibilidad la saca",
+   "ok": true
+  },
+  {
+   "nombre": "volver a sombra",
+   "ok": true
+  },
+  {
+   "nombre": "volver a solo laboratorio",
+   "ok": true
+  },
+  {
+   "nombre": "volver a desactivado",
+   "ok": true
+  },
+  {
+   "nombre": "el piloto no cambia (10 % tras los tres cambios de modo)",
+   "ok": true
+  },
+  {
+   "nombre": "sin conocimiento real vigente no se puede activar en el piloto",
+   "ok": true
+  },
+  {
+   "nombre": "la reversión no toca la privacidad (contacto_modo)",
+   "ok": true
+  },
+  {
+   "nombre": "nada quedó guardado (ROLLBACK): 0 sintéticos y el mismo modo",
+   "ok": true
+  }
+ ],
+ "aprobadas": 11,
+ "total": 11
+}

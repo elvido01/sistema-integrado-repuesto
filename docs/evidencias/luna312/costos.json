@@ -1,0 +1,233 @@
+{
+ "ronda1": {
+  "por_tipo": {
+   "stryker312": {
+    "cobradas": 31,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00436678,
+    "conservador_usd": 0.00485028,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "compat312": {
+    "cobradas": 22,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00303518,
+    "conservador_usd": 0.00332722,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "generalizacion312": {
+    "cobradas": 80,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00981934,
+    "conservador_usd": 0.01057427,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "aprendizaje54": {
+    "cobradas": 194,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.02276881,
+    "conservador_usd": 0.02465681,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "generalizacion20": {
+    "cobradas": 80,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00974481,
+    "conservador_usd": 0.01055489,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "stryker311": {
+    "cobradas": 25,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00270287,
+    "conservador_usd": 0.00287667,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "integral311": {
+    "cobradas": 12,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00149576,
+    "conservador_usd": 0.00161267,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "examen100": {
+    "cobradas": 2,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00035397,
+    "conservador_usd": 0.0004071,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "examen20": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   },
+   "morla": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   }
+  },
+  "total": {
+   "cobradas": 446,
+   "oficial_usd": 0.05428752,
+   "conservador_usd": 0.058859909999999994,
+   "tokens_entrada": 0,
+   "tokens_salida": 0
+  }
+ },
+ "ronda2": {
+  "por_tipo": {
+   "stryker312": {
+    "cobradas": 2,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00028967,
+    "conservador_usd": 0.00032597,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "compat312": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   },
+   "generalizacion312": {
+    "cobradas": 4,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00052904,
+    "conservador_usd": 0.0005797,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "aprendizaje54": {
+    "cobradas": 4,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00048034,
+    "conservador_usd": 0.0005302,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "generalizacion20": {
+    "cobradas": 14,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00177479,
+    "conservador_usd": 0.00195495,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "stryker311": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   },
+   "integral311": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   },
+   "examen100": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   },
+   "examen20": {
+    "cobradas": 2,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00027737,
+    "conservador_usd": 0.00030848,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "morla": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   }
+  },
+  "total": {
+   "cobradas": 26,
+   "oficial_usd": 0.00335121,
+   "conservador_usd": 0.0036993,
+   "tokens_entrada": 0,
+   "tokens_salida": 0
+  }
+ },
+ "regla": "las respuestas reutilizadas de la caché (misma petición completa) no cuentan como llamadas nuevas",
+ "cache_segmentada": "clave = sha256(modelo + petición completa + contexto: motor, conocimiento, afirmaciones, casos, inventario simulado)",
+ "banco_completo_al_modelo": false
+}

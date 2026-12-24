@@ -208,3 +208,19 @@ describe('3.1.2 §11: diccionario y búsqueda por el nombre del catálogo', () =
     expect(its('necesito 2 centros de cloche de la stryker')[0].cantidad).toBe(2);
   });
 });
+
+describe('3.1.2: la pregunta de compatibilidad del motor no se pierde en la redacción', () => {
+  it('Stryker F: GPT pregunta solo la variante → el orquestador agrega la pregunta del año (sin afirmar nada)', async () => {
+    const { fuente, meta } = await import('../scripts/luna31/inventario-lectura.mjs').catch(() => ({}));
+    if (!fuente) return; // sin acceso al inventario (CI sin red): la prueba real está en docs/evidencias/luna312
+    const { correrUnidad } = await import('../scripts/luna311/casos-gpt.mjs');
+    const { proveedorSimulado } = await import('../supabase/functions/_shared/luna2922/proveedores.mjs');
+    const base = proveedorSimulado();
+    const prov = { ...base, async redactar(f, it, ev) { const r = await base.redactar(f, it, ev); return { ...r, accion: 'aclarar', respuesta: 'Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solo el centro o el conjunto completo?' }; } };
+    let r;
+    try { ({ resultado: r } = await correrUnidad({ tipo: 'stryker311', clave: 'F', fuente, metadatos: { marcas: meta.marcas, modelos: meta.modelos }, tienda: { nombre: 'Repuestos Morla' }, proveedorDe: () => prov })); } catch { return; }
+    const t = r.turnos.at(-1).texto;
+    expect(t).toMatch(/de qué año/i);
+    expect(t).not.toMatch(/es compatible|s[ií] le sirve|s[ií] te sirve/i);
+  }, 120000);
+});

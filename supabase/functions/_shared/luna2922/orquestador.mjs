@@ -252,6 +252,20 @@ export async function orquestarTurno(entrada) {
     if (n.bloqueos.some((b) => b.afirmacion !== 'flujo' && !/^la intención exige consultar/.test(b.motivo))) redaccion.respuesta = null;
     else sup = { ...sup, autorizada: true, texto_sustituido: true };
   }
+  // 3.1.2 (Stryker F): el motor dejó una compatibilidad condicionada (año, marca, versión, lado…) con su pregunta exacta y
+  // la redacción no la hizo: se agrega esa pregunta tal cual (sin otra llamada). Nunca se afirma; solo se pregunta lo que falta.
+  if (sup.autorizada && redaccion.respuesta && ['responder', 'aclarar', 'cotizar', 'cotizar_parcial'].includes(redaccion.accion)) {
+    const motQ = ej.evidencias.filter((e) => e.herramienta === 'motor_comercial').at(-1);
+    const DATO = { REQUIERE_ANIO: /\ba[ñn]o\b|generaci/, REQUIERE_MARCA: /\bmarca\b|o de otra/, REQUIERE_VERSION: /versi[oó]n|exactamente/, REQUIERE_MODELO: /modelo|exactamente/,
+      REQUIERE_LADO: /lado|derech|izquierd/, REQUIERE_POSICION: /delanter|traser|alante|atr[aá]s/, REQUIERE_TIPO_FRENO: /disco|tambor|banda/, REQUIERE_MEDIDA: /medida|std|\d\.\d/, REQUIERE_CILINDRADA: /\bcc\b|cilindr/ };
+    const pend = new Map();
+    for (const l of motQ?.datos?.cotizacion?.lineas || []) for (const x of [l, ...(l.opciones || [])]) {
+      if (DATO[x.compatibilidad_registrada] && /\?/.test(String(x.preguntar || '')) && !pend.has(x.compatibilidad_registrada)) pend.set(x.compatibilidad_registrada, String(x.preguntar).trim());
+    }
+    const dicho = plano(redaccion.respuesta);
+    const faltan = [...pend].filter(([e]) => !DATO[e].test(dicho)).map(([, p]) => p);
+    if (faltan.length) { redaccion = { ...redaccion, respuesta: redaccion.respuesta.trim() + ' ' + faltan.join(' ') }; correcciones.push('pregunta de compatibilidad agregada: ' + faltan.length); }
+  }
   // Dice que lo pasa al equipo pero no deriva → la acción es derivar (lo que dice el texto tiene que pasar de verdad).
   if (['responder', 'aclarar'].includes(redaccion.accion) && redaccion.respuesta && AVISA.test(' ' + plano(redaccion.respuesta) + ' ') && !/\bya (?:pase|pasamos|avise|avisamos|le pase|lo pase|esta con)\b/.test(plano(redaccion.respuesta)) && !(acuse && hayCasoAbierto)) {
     redaccion = { ...redaccion, accion: 'derivar', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, interpretacion.intencion) }; correcciones.push('dice que lo pasa: derivado');

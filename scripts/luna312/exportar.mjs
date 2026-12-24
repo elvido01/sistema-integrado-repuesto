@@ -9,7 +9,7 @@ import { evaluarAprendizaje54, evaluarGeneralizacion, evaluarStryker, evaluarInt
 import { calificar312 } from './evaluar312.mjs';
 
 const DIR = 'docs/evidencias/luna312';
-const DESDE = '2026-12-24T20:00:00Z';
+const DESDE = process.env.DESDE || '2026-12-24T20:56:00Z';
 mkdirSync(DIR, { recursive: true });
 const uno = async (c) => (await sql(`select (${c}) r`))[0].r;
 const TIPOS = ['stryker312', 'compat312', 'generalizacion312', 'aprendizaje54', 'generalizacion20', 'stryker311', 'integral311', 'examen100', 'examen20', 'morla'];

@@ -1,0 +1,15 @@
+{
+ "centro": [
+  "por conocimiento: recuperaciones, usos efectivos, productos encontrados, respuestas corregidas, versiones, riesgo",
+  "botón «Ejemplos» (últimos 8 usos sin texto del cliente)",
+  "ya existían: Probar en laboratorio, Corregir, Desactivar, Historial, Ficha (productos), Conflictos"
+ ],
+ "administrador_ia": "tarjeta «CONOCIMIENTO COMERCIAL DE LUNA»: modo, % del piloto, reales aprobados, vigentes, usos hoy, preguntas pendientes, última actualización, sintéticos en producción, riesgos",
+ "rpc": [
+  "luna31_conocimientos (ampliada, solo lectura)",
+  "luna312_indicador (solo lectura)",
+  "luna312_ejemplos (solo lectura)"
+ ],
+ "registros_reales_modificados": 0,
+ "verificacion": "ver informe §interfaz"
+}

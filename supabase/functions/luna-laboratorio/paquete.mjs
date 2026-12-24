@@ -1852,6 +1852,8 @@ var CONCEPTOS = [
   C("culata", "culata", /\bculatas?\b/, ["culata"], ["culata"]),
   C("deslizador", "deslizador de cadena", /\bdeslizador(?:es)?\b|\bresbalon(?:es)?\b/, ["deslizador"], ["deslizador"], { ambiguo: "«resbalón» no está confirmado como deslizador" }),
   C("bateria", "batería", /\bbaterias?\b/, ["bateria"], ["bateria"]),
+  // 3.1.2 (N19): los discos de fricción del clutch son otra pieza; no la familia centro/conjunto del embrague.
+  C("disco_clutch", "disco de cloche", /\bdiscos? (?:de |del )?(?:clutch|cloche|embrague)\b/, ["disco clutch", "disco cloche", "discos clutch", "disco embrague"], ["disco clutch", "disco cloche"]),
   C("embrague", "cloche", /\bcloches?\b|\bclutch\b|\bembragues?\b/, ["cloche", "clutch", "embrague", "centro cloche", "centro clutch", "centro embrague", "disco clutch", "disco cloche"], ["cloche", "clutch"], { generico: true, familia: true }),
   C("cable", "cable", /\bcables?\b|\bguayas?\b/, ["cable"], ["cable"], { generico: true }),
   C("base", "base", /\bbases?\b/, ["base"], ["base"], { generico: true }),
@@ -2089,7 +2091,7 @@ var VERBO_NEG = /* @__PURE__ */ new Set([
   "un",
   "una"
 ]);
-var CORTE = /* @__PURE__ */ new Set(["es", "son", "era", "sino", "pero", "ahora", "mas", "solamente", "solo"]);
+var CORTE = /* @__PURE__ */ new Set(["es", "son", "era", "sino", "pero", "ahora", "mas", "solamente", "solo", "cambie", "cambiamos", "compre", "compramos", "pase", "tengo"]);
 function leerAfirmaciones(texto) {
   const s = simple(texto);
   const pregGlobal = /^¿/.test(s);
@@ -2217,6 +2219,34 @@ function tapadoNegado(texto) {
 var VERSION_CONOCIMIENTO = "conocimiento-31.2";
 var RELACIONES_REEMPLAZO = /* @__PURE__ */ new Set(["sinonimo_exacto", "nombre_alternativo", "error_escritura", "coloquial"]);
 var COMPAT = ["compatible", "compatible_condicion", "segun_anio", "segun_version", "segun_medida", "requiere_adaptacion", "no_compatible", "pendiente"];
+function formasDe(expresion) {
+  const ws = String(expresion || "").split(" ").filter(Boolean);
+  if (!ws.length || ws.length > 4)
+    return [];
+  const pal = (w) => {
+    if (w.length < 4 || ["de", "del", "la", "el", "los", "las"].includes(w))
+      return [w];
+    const f = /* @__PURE__ */ new Set([w]);
+    const sing = /[aeo]s$/.test(w) ? w.slice(0, -1) : w, plur = /[aeo]$/.test(w) ? w + "s" : w;
+    for (const x of [sing, plur])
+      f.add(x);
+    const m2 = sing.match(/^(.{3,})([ao])$/);
+    if (m2) {
+      f.add(m2[1] + "it" + m2[2]);
+      f.add(m2[1] + "it" + m2[2] + "s");
+    }
+    for (const x of [...f]) {
+      const ses = x.replace(/c(?=[ei])/g, "s").replace(/z/g, "s");
+      if (ses !== x)
+        f.add(ses);
+    }
+    return [...f];
+  };
+  const resto = ws.slice(1);
+  const restos = resto.includes("del") ? [resto.join(" "), resto.map((w) => w === "del" ? "de" : w).join(" ")] : resto.includes("de") ? [resto.join(" "), resto.map((w) => w === "de" ? "del" : w).join(" ")] : [resto.join(" ")];
+  const out = pal(ws[0]).flatMap((h) => restos.map((r) => r ? h + " " + r : h));
+  return [...new Set(out)].filter((x) => x !== expresion).slice(0, 12);
+}
 var TIPOS_MOTOR = /* @__PURE__ */ new Set(["expresion", "moto", "familia", "asociacion"]);
 var AMBITOS = /* @__PURE__ */ new Set(["texto", "marca", "modelo", "pieza", "posicion", "lado", "color"]);
 var TIPO_DICC = { sinonimo_exacto: "sinonimo", nombre_alternativo: "alias", error_escritura: "correccion", coloquial: "regional" };
@@ -2310,6 +2340,9 @@ function indiceConocimiento(filas = {}, { tenant = null, ahora = Date.now() } = 
         continue;
       }
       ix.diccionario.push({ expresion, interpretacion, ambito, tipo: TIPO_DICC[d.relacion], confianza: 0.92, ambiguo: false, estado: "aprobada", fuente: "empresa", conocimiento_id: f.id, version });
+      for (const v of formasDe(expresion))
+        if (v !== interpretacion && !ix.diccionario.some((x) => x.expresion === v))
+          ix.diccionario.push({ expresion: v, interpretacion, ambito, tipo: TIPO_DICC[d.relacion], confianza: 0.85, ambiguo: false, estado: "aprobada", fuente: "empresa", conocimiento_id: f.id, version, forma_de: expresion });
     } else if (f.tipo === "moto") {
       const modelo = palabra(d.modelo, 40);
       if (!modelo) {
@@ -2528,7 +2561,7 @@ function evaluarCompat(ix, fila, moto, item = null, dichos = []) {
     if (conAnios.length && !(relaciones.size === 1 && cubrenTodo(conVariante))) {
       return base("REQUIERE_ANIO", conAnios, {
         motivo: `registrada para la ${nombreMoto2} ${rango(conAnios[0])}`,
-        pregunta: `Tengo una opción registrada para la ${nombreMoto2} ${rango(conAnios[0])}. ¿De qué año es la tuya para confirmar que te sirve?`
+        pregunta: `Tengo una opción registrada para la ${bonito(nombreMoto2)} ${rango(conAnios[0])}. ¿De qué año es la tuya para confirmar que te sirve?`
       });
     }
     aplican = conVariante;
@@ -2553,7 +2586,7 @@ function evaluarCompat(ix, fila, moto, item = null, dichos = []) {
   if (leidos.some((a) => a.tercero_niega))
     return base("REQUIERE_CONFIRMACION_HUMANA", [c], { motivo: "otra persona le dijo al cliente que no es la misma pieza o moto", ...extra });
   if (c.relacion === "segun_anio")
-    return anio ? base("COMPATIBLE_CONDICIONAL", [c], { motivo: c.condicion || "según el año", ...extra }) : base("REQUIERE_ANIO", [c], { motivo: `depende del año en la ${nombreMoto2}`, pregunta: `¿De qué año es tu ${nombreMoto2}? Así confirmo que te sirve.`, ...extra });
+    return anio ? base("COMPATIBLE_CONDICIONAL", [c], { motivo: c.condicion || "según el año", ...extra }) : base("REQUIERE_ANIO", [c], { motivo: `depende del año en la ${nombreMoto2}`, pregunta: `¿De qué año es tu ${bonito(nombreMoto2)}? Así confirmo que te sirve.`, ...extra });
   if (c.relacion === "segun_version")
     return base("REQUIERE_VERSION", [c], { motivo: c.condicion || "depende de la versión", pregunta: `¿Qué versión es tu ${nombreMoto2}?`, ...extra });
   if (c.relacion === "segun_medida")
@@ -6997,6 +7030,8 @@ var IMPL = {
           })),
           // 3.1.1: compatibilidad condicionada por conocimiento aprobado → no se confirma; se pregunta lo que falta (solo aparece si aplica).
           ...l.compat_conocimiento && l.compat_conocimiento !== "COMPATIBLE_CONFIRMADO" ? { compatibilidad_registrada: l.compat_conocimiento, preguntar: l.pregunta_compat || "confirmar la compatibilidad antes de afirmarla" } : {},
+          // 3.1.2: dos o más opciones con precio y hay que elegir: se nombran TODAS con su precio (antes GPT preguntaba sin precios).
+          ...!l.aviso_disponibilidad && l.estado === "requiere_aclaracion" && (l.opciones || []).filter((o) => Number.isInteger(o.precio?.centavos)).length > 1 ? { decir: "nombra cada opción con su precio y pregunta cuál busca" } : {},
           // 3.1.2: la variante buscada está agotada: hay que decirlo y preguntar si le sirve la otra (nunca ofrecerla como la misma).
           ...l.aviso_disponibilidad ? { disponibilidad: l.aviso_disponibilidad.texto, decir: l.aviso_disponibilidad.agotada === "ambas" ? "di que las dos variantes aparecen agotadas" : l.aviso_disponibilidad.agotada === "pieza_sola_no_confirmada" ? "di que la pieza sola no está confirmada para su moto y pregunta si le sirve el conjunto completo" : "di que la que busca aparece agotada y pregunta si le sirve la otra" } : {}
         }))
@@ -7842,6 +7877,32 @@ async function orquestarTurno(entrada) {
       redaccion.respuesta = null;
     else
       sup = { ...sup, autorizada: true, texto_sustituido: true };
+  }
+  if (sup.autorizada && redaccion.respuesta && ["responder", "aclarar", "cotizar", "cotizar_parcial"].includes(redaccion.accion)) {
+    const motQ = ej.evidencias.filter((e) => e.herramienta === "motor_comercial").at(-1);
+    const DATO = {
+      REQUIERE_ANIO: /\ba[ñn]o\b|generaci/,
+      REQUIERE_MARCA: /\bmarca\b|o de otra/,
+      REQUIERE_VERSION: /versi[oó]n|exactamente/,
+      REQUIERE_MODELO: /modelo|exactamente/,
+      REQUIERE_LADO: /lado|derech|izquierd/,
+      REQUIERE_POSICION: /delanter|traser|alante|atr[aá]s/,
+      REQUIERE_TIPO_FRENO: /disco|tambor|banda/,
+      REQUIERE_MEDIDA: /medida|std|\d\.\d/,
+      REQUIERE_CILINDRADA: /\bcc\b|cilindr/
+    };
+    const pend = /* @__PURE__ */ new Map();
+    for (const l of motQ?.datos?.cotizacion?.lineas || [])
+      for (const x of [l, ...l.opciones || []]) {
+        if (DATO[x.compatibilidad_registrada] && /\?/.test(String(x.preguntar || "")) && !pend.has(x.compatibilidad_registrada))
+          pend.set(x.compatibilidad_registrada, String(x.preguntar).trim());
+      }
+    const dicho = plano(redaccion.respuesta);
+    const faltan = [...pend].filter(([e]) => !DATO[e].test(dicho)).map(([, p2]) => p2);
+    if (faltan.length) {
+      redaccion = { ...redaccion, respuesta: redaccion.respuesta.trim() + " " + faltan.join(" ") };
+      correcciones.push("pregunta de compatibilidad agregada: " + faltan.length);
+    }
   }
   if (["responder", "aclarar"].includes(redaccion.accion) && redaccion.respuesta && AVISA.test(" " + plano(redaccion.respuesta) + " ") && !/\bya (?:pase|pasamos|avise|avisamos|le pase|lo pase|esta con)\b/.test(plano(redaccion.respuesta)) && !(acuse && hayCasoAbierto)) {
     redaccion = { ...redaccion, accion: "derivar", resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, interpretacion.intencion) };
@@ -11517,5 +11578,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = 'e369940f6ec59059e042547152afa719b8009d9c5134e28bd0ee2df066f79a5b';
+export const HUELLA = '37846d0d41bfc07cfd4a3029464114c33dca419d43d3b2cbacdd8c1fcdecf10a';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"e00e0eb708a54abb1b4459c3c6e9fc26ad66542f5f4204dd0d57ea4d680a6f1d"};

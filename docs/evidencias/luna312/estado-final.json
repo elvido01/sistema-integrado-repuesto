@@ -1,0 +1,76 @@
+{
+ "leido": "2026-12-24T21:04:49.307Z",
+ "config": [
+  {
+   "motor": "controlado",
+   "tenant": "Repuestos Morla",
+   "canales": [
+    "whatsapp"
+   ],
+   "porcentaje": 10,
+   "conocimiento_modo": "desactivado",
+   "conocimiento_activo": false
+  }
+ ],
+ "conocimientos": null,
+ "contacto_modo": null,
+ "funciones_312": [
+  "luna312_ejemplos",
+  "luna312_indicador",
+  "resumen_312_html"
+ ],
+ "utilizaciones": 0,
+ "migraciones_312": [
+  "luna_312_auditoria.sql",
+  "luna_312_centro_b.sql",
+  "luna_312_centro.sql",
+  "luna_lab_312.sql"
+ ],
+ "presupuesto_lab": {
+  "limite": 2,
+  "llamadas": 5796,
+  "gastado_oficial": 1.00619787,
+  "gastado_conservador": 1.13670028
+ },
+ "auditoria_diaria": {
+  "cron": "59 11 * * *",
+  "activa": true
+ },
+ "compatibilidades": null,
+ "reales_aprobados": 0,
+ "conflictos_abiertos": 0,
+ "preguntas_pendientes": [
+  {
+   "id": "a8afcf5d",
+   "tipo": "producto_no_encontrado",
+   "veces": 1,
+   "estado": "pendiente"
+  },
+  {
+   "id": "603d29b4",
+   "tipo": "producto_no_encontrado",
+   "veces": 1,
+   "estado": "pendiente"
+  },
+  {
+   "id": "db47bd0d",
+   "tipo": "producto_no_encontrado",
+   "veces": 1,
+   "estado": "pendiente"
+  },
+  {
+   "id": "b8d40bef",
+   "tipo": "producto_no_encontrado",
+   "veces": 2,
+   "estado": "pendiente"
+  },
+  {
+   "id": "7ff2d8e3",
+   "tipo": "caso_practico",
+   "veces": 1,
+   "estado": "pendiente"
+  }
+ ],
+ "seguimientos_automaticos": 1,
+ "auditoria_tiene_seccion_conocimiento": true
+}

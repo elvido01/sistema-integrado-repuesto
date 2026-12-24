@@ -356,6 +356,7 @@ function Banco({ tipo, onCambio }) {
   const [hist, setHist] = useState(null);
   const [ficha, setFicha] = useState(null);
   const [probar, setProbar] = useState(null);
+  const [ejemplos, setEjemplos] = useState(null);
   const [mensaje, setMensaje] = useState('');
   // Corregir = versión nueva PENDIENTE: la anterior deja de usarse en ese momento y la nueva no se usa hasta aprobarla.
   async function corregir(k) {
@@ -388,6 +389,10 @@ function Banco({ tipo, onCambio }) {
       <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm"><Estado e={k.estado} /> <span className="text-xs text-slate-500">{k.tipo} v{k.version}</span> {describir(k)}</span>
         <span className="text-xs text-slate-500">{k.usos} usos{k.ultimo_uso ? ` · último ${hora(k.ultimo_uso)}` : ''}</span></div>
       <p className="text-[11px] text-slate-500">Fuente: {k.fuente} · aprobado por {k.aprobado_por || '—'} el {hora(k.aprobado_en)} · revisar {hora(k.revisar_en)}{k.motivo ? ` · ${k.motivo}` : ''}</p>
+      {k.recuperaciones != null && <p className="text-[11px] text-slate-600">
+        {k.recuperaciones} recuperaciones · {k.usos_efectivos} terminaron en cotización · {k.productos_encontrados} productos encontrados · {k.rechazos} respuestas corregidas · {k.versiones} versiones · riesgo{' '}
+        <b className={k.riesgo === 'alto' ? 'text-red-700' : k.riesgo === 'medio' ? 'text-amber-700' : ''}>{{ alto: 'alto', medio: 'medio', sin_uso: 'sin uso todavía', bajo: 'bajo' }[k.riesgo] || '—'}</b>
+      </p>}
       <div className="flex flex-wrap gap-1">
         {k.estado !== 'aprobada' && k.estado !== 'en_conflicto' && <Button size="sm" variant="outline" onClick={() => cambiar(k.id, 'aprobada')}>Aprobar</Button>}
         {k.estado === 'aprobada' && <Button size="sm" variant="outline" onClick={() => cambiar(k.id, 'desactivada')}>Desactivar</Button>}
@@ -397,6 +402,7 @@ function Banco({ tipo, onCambio }) {
         <Button size="sm" variant="ghost" onClick={async () => { try { setFicha(ficha?.id === k.id ? null : await rpc('luna31_conocimiento_detalle', { p_id: k.id })); } catch (x) { setMensaje(x.message); } }}>Ficha</Button>
         {['expresion', 'moto'].includes(k.tipo) && <Button size="sm" variant="ghost" onClick={() => corregir(k)}>Corregir</Button>}
         <Button size="sm" variant="ghost" onClick={() => setProbar(probar === k.id ? null : k.id)}>Probar en laboratorio</Button>
+        <Button size="sm" variant="ghost" onClick={async () => { try { setEjemplos(ejemplos?.id === k.id ? null : { id: k.id, v: await rpc('luna312_ejemplos', { p_id: k.id }) }); } catch (x) { setMensaje(x.message); } }}>Ejemplos</Button>
       </div>
       {ficha?.id === k.id && <div className="grid gap-1 rounded bg-slate-50 p-2 text-xs sm:grid-cols-2">
         <span>Qué aprendió: <b>{describir(k)}</b></span><span>Vigente para Luna: <b>{ficha.vigente ? 'sí' : 'no'}</b>{ficha.en_conflicto ? ' (en conflicto)' : ''}</span>
@@ -406,6 +412,8 @@ function Banco({ tipo, onCambio }) {
         <span>Versión {ficha.version} ({ficha.versiones} en el historial) · {ficha.usos} usos · {ficha.usos_sombra} en sombra · último {hora(ficha.ultimo_uso)}</span>
       </div>}
       {probar === k.id && <ProbarLab />}
+      {ejemplos?.id === k.id && <ul className="rounded bg-slate-50 p-2 text-xs">{ejemplos.v.length === 0 ? <li>Todavía no se ha usado con clientes.</li> : ejemplos.v.map((e) => <li key={e.creado_en}>
+        {hora(e.creado_en)} · {e.uso === 'sombra' ? 'en sombra (no aplicado)' : 'aplicado'} · {e.accion}{(e.codigos || []).length ? ` · ${e.codigos.join(', ')}` : ''}{e.corregida ? ' · el administrador corrigió la respuesta' : ''}</li>)}</ul>}
       {hist?.id === k.id && <ul className="rounded bg-slate-50 p-2 text-xs">{hist.v.map((v) => <li key={v.version + v.cambiado_en} className="flex items-center justify-between gap-2 py-0.5">
         <span>v{v.version} · {ESTADOS[v.estado] || v.estado} · {hora(v.cambiado_en)} · {v.por || '—'}{v.motivo ? ` · ${v.motivo}` : ''}</span>
         {v.version < k.version && <Button size="sm" variant="ghost" onClick={() => revertir(k.id, v.version)}>Volver a esta</Button>}</li>)}</ul>}

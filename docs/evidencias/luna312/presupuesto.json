@@ -1,0 +1,19 @@
+{
+ "limite": 2,
+ "inicio_312": {
+  "gastado_conservador": 1.07409943,
+  "gastado_oficial": 0.94852164,
+  "llamadas": 5321,
+  "limite": 2
+ },
+ "ahora": {
+  "limite": 2,
+  "llamadas": 5796,
+  "gastado_oficial": 1.00619787,
+  "gastado_conservador": 1.13670028
+ },
+ "gastado_en_312_conservador": 0.06260085,
+ "gastado_en_312_oficial": 0.05767623,
+ "restante": 0.86329972,
+ "contador_reiniciado": false
+}

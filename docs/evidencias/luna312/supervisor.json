@@ -1,0 +1,34 @@
+{
+ "reglas_nuevas": [
+  "14b: el mensaje pide marca/modelo/lado/posición cuando la compatibilidad lo exige",
+  "14d: variante agotada o no confirmada debe decirse (agotado / no está confirmado)"
+ ],
+ "gpt_ronda2": {
+  "stryker312": {
+   "turnos": 18,
+   "regeneraciones": 1,
+   "rechazadas": 0
+  },
+  "compat312": {
+   "turnos": 12,
+   "regeneraciones": 0,
+   "rechazadas": 0
+  },
+  "generalizacion312": {
+   "turnos": 40,
+   "regeneraciones": 0,
+   "rechazadas": 0
+  },
+  "aprendizaje54": {
+   "turnos": 102,
+   "regeneraciones": 2,
+   "rechazadas": 0
+  },
+  "generalizacion20": {
+   "turnos": 40,
+   "regeneraciones": 0,
+   "rechazadas": 0
+  }
+ },
+ "pruebas": "tests/luna312.test.js (14d) y tests/luna2922*"
+}

@@ -1,0 +1,9 @@
+{
+ "capa_sin_ia_antes_de_los_motores": "sin cambios (2.9.2.5)",
+ "contacto_modo": {},
+ "reversion_no_toca_privacidad": {
+  "nombre": "la reversión no toca la privacidad (contacto_modo)",
+  "ok": true
+ },
+ "evidencias_sin_datos_personales": "solo conteos y casos sintéticos; ningún teléfono, nombre ni texto de cliente real"
+}

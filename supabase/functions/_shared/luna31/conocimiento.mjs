@@ -301,7 +301,7 @@ export function evaluarCompat(ix, fila, moto, item = null, dichos = []) {
     const conAnios = conVariante.filter((c) => c.anio_desde || c.anio_hasta);
     if (conAnios.length && !(relaciones.size === 1 && cubrenTodo(conVariante))) {
       return base('REQUIERE_ANIO', conAnios, { motivo: `registrada para la ${nombreMoto} ${rango(conAnios[0])}`,
-        pregunta: `Tengo una opción registrada para la ${nombreMoto} ${rango(conAnios[0])}. ¿De qué año es la tuya para confirmar que te sirve?` });
+        pregunta: `Tengo una opción registrada para la ${bonito(nombreMoto)} ${rango(conAnios[0])}. ¿De qué año es la tuya para confirmar que te sirve?` });
     }
     aplican = conVariante;
   }
@@ -322,7 +322,7 @@ export function evaluarCompat(ix, fila, moto, item = null, dichos = []) {
   // 8. Otra persona le dijo al cliente que no es la misma: no se confirma sin una persona.
   if (leidos.some((a) => a.tercero_niega)) return base('REQUIERE_CONFIRMACION_HUMANA', [c], { motivo: 'otra persona le dijo al cliente que no es la misma pieza o moto', ...extra });
   if (c.relacion === 'segun_anio') return anio ? base('COMPATIBLE_CONDICIONAL', [c], { motivo: c.condicion || 'según el año', ...extra })
-    : base('REQUIERE_ANIO', [c], { motivo: `depende del año en la ${nombreMoto}`, pregunta: `¿De qué año es tu ${nombreMoto}? Así confirmo que te sirve.`, ...extra });
+    : base('REQUIERE_ANIO', [c], { motivo: `depende del año en la ${nombreMoto}`, pregunta: `¿De qué año es tu ${bonito(nombreMoto)}? Así confirmo que te sirve.`, ...extra });
   if (c.relacion === 'segun_version') return base('REQUIERE_VERSION', [c], { motivo: c.condicion || 'depende de la versión', pregunta: `¿Qué versión es tu ${nombreMoto}?`, ...extra });
   if (c.relacion === 'segun_medida') return base('REQUIERE_MEDIDA', [c], { motivo: c.condicion || 'depende de la medida', pregunta: '¿Qué medida tiene la tuya?', ...extra });
   if (c.relacion === 'compatible_condicion' || c.relacion === 'requiere_adaptacion') return base('COMPATIBLE_CONDICIONAL', [c], { motivo: c.condicion || c.relacion.replace(/_/g, ' '), ...extra });

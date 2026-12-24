@@ -1,0 +1,27 @@
+{
+ "verificado": "2026-12-24 (antes de empezar 3.1.2)",
+ "tenant_nuevo_motor": "Repuestos Morla (único)",
+ "motor": "controlado",
+ "porcentaje": 10,
+ "canal": "whatsapp",
+ "conocimiento_modo": "desactivado",
+ "conocimiento_activo": false,
+ "conocimientos": 0,
+ "compatibilidades": 0,
+ "utilizaciones": 0,
+ "conflictos": 0,
+ "preguntas_pendientes": [
+  "a8afcf5d botella delantera LX200ZH",
+  "603d29b4 plásticos CG150",
+  "db47bd0d forro de tanque Spray",
+  "b8d40bef plásticos Pruss",
+  "7ff2d8e3 caso práctico Stryker"
+ ],
+ "presupuesto": {
+  "gastado_conservador": 1.07409943,
+  "gastado_oficial": 0.94852164,
+  "llamadas": 5321,
+  "limite": 2
+ },
+ "conclusion": "0 conocimientos reales aprobados: la recuperación en producción se queda DESACTIVADA; solo se prepara la activación"
+}

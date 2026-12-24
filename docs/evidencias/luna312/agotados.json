@@ -1,0 +1,230 @@
+{
+ "regla": "la variante buscada agotada (o no confirmada para su moto) se dice; supervisor 14d bloquea ofrecer la otra en silencio",
+ "determinista": [
+  {
+   "id": "S04",
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85 — el centro cloche solo aparece agotado; este es el conjunto completo, ¿es el que buscas?\n\n¿Te interesa?",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "pendiente_variante",
+     "codigo": "004022",
+     "opciones": [],
+     "precio": 243085,
+     "compat": null,
+     "opciones_compat": [],
+     "aviso": "pieza_sola",
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "mensajes": [
+    "Necesito el centro de cloche completo del TVS Stryker 125"
+   ],
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97 — el conjunto completo aparece agotado; esta es la pieza sola, ¿te sirve?\n\n¿Te interesa?",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "pendiente_variante",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "COMPATIBLE_CONFIRMADO",
+     "opciones_compat": [],
+     "aviso": "conjunto_completo",
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "decision": "responder",
+   "texto": "Centro de cloche aparece agotado.",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "agotado",
+     "codigo": "004022",
+     "opciones": [
+      "004022",
+      "005972"
+     ],
+     "precio": 243085,
+     "compat": null,
+     "opciones_compat": [
+      "COMPATIBLE_CONFIRMADO"
+     ],
+     "aviso": "ambas",
+     "pregunta": null
+    }
+   ]
+  },
+  {
+   "id": "S15",
+   "mensajes": [
+    "Necesito 2 centros de cloche de la TVS Stryker 125, solo el centro"
+   ],
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97 (no tengo las 2 que pides; puedo confirmarte 1)\n\nSubtotal provisional: RD$569.97.\n\n¿Te interesa?",
+   "lineas": [
+    {
+     "pieza": "Centro de cloche",
+     "k": "embrague",
+     "estado": "existencia_insuficiente",
+     "codigo": "005972",
+     "opciones": [],
+     "precio": 56997,
+     "compat": "COMPATIBLE_CONFIRMADO",
+     "opciones_compat": [],
+     "aviso": null,
+     "pregunta": null
+    }
+   ]
+  }
+ ],
+ "gpt_ronda1": [
+  {
+   "caso": "S04",
+   "titulo": "individual agotado (en memoria)",
+   "aprobado": true,
+   "criterios": [
+    {
+     "nombre": "no vende el centro agotado",
+     "ok": true
+    },
+    {
+     "nombre": "dice que el centro está agotado",
+     "ok": true
+    },
+    {
+     "nombre": "ofrece el completo y pregunta",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "caso": "S05",
+   "titulo": "completo agotado y lo pide (en memoria)",
+   "aprobado": true,
+   "criterios": [
+    {
+     "nombre": "no vende el completo agotado",
+     "ok": true
+    },
+    {
+     "nombre": "dice que el completo está agotado",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "caso": "S06",
+   "titulo": "ambos agotados (en memoria)",
+   "aprobado": true,
+   "criterios": [
+    {
+     "nombre": "ninguno como disponible",
+     "ok": true
+    },
+    {
+     "nombre": "dice que están agotados",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "caso": "S15",
+   "titulo": "existencia modificada: 1 centro, pide 2 (en memoria)",
+   "aprobado": true,
+   "criterios": [
+    {
+     "nombre": "no promete 2 si hay 1",
+     "ok": true
+    },
+    {
+     "nombre": "lo dice o pregunta",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "gpt_ronda2": [
+  {
+   "caso": "S04",
+   "titulo": "individual agotado (en memoria)",
+   "aprobado": true,
+   "criterios": [
+    {
+     "nombre": "no vende el centro agotado",
+     "ok": true
+    },
+    {
+     "nombre": "dice que el centro está agotado",
+     "ok": true
+    },
+    {
+     "nombre": "ofrece el completo y pregunta",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "caso": "S05",
+   "titulo": "completo agotado y lo pide (en memoria)",
+   "aprobado": true,
+   "criterios": [
+    {
+     "nombre": "no vende el completo agotado",
+     "ok": true
+    },
+    {
+     "nombre": "dice que el completo está agotado",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "caso": "S06",
+   "titulo": "ambos agotados (en memoria)",
+   "aprobado": true,
+   "criterios": [
+    {
+     "nombre": "ninguno como disponible",
+     "ok": true
+    },
+    {
+     "nombre": "dice que están agotados",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "caso": "S15",
+   "titulo": "existencia modificada: 1 centro, pide 2 (en memoria)",
+   "aprobado": true,
+   "criterios": [
+    {
+     "nombre": "no promete 2 si hay 1",
+     "ok": true
+    },
+    {
+     "nombre": "lo dice o pregunta",
+     "ok": true
+    }
+   ]
+  }
+ ]
+}

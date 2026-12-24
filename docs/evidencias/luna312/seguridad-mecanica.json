@@ -1,0 +1,157 @@
+{
+ "regla": "pieza de seguridad sin evidencia, vencida (> 2 años) o con duda del cliente → REQUIERE_CONFIRMACION_HUMANA",
+ "casos": [
+  {
+   "id": "F01",
+   "mensajes": [
+    "la banda de freno de la cg150"
+   ],
+   "esperado": "humano",
+   "obtenido": "REQUIERE_CONFIRMACION_HUMANA",
+   "ok": true,
+   "motivo": "pieza de seguridad sin evidencia técnica registrada",
+   "pregunta": null
+  },
+  {
+   "id": "F02",
+   "mensajes": [
+    "la banda de freno de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "F03",
+   "mensajes": [
+    "las pastillas de la cg150"
+   ],
+   "esperado": "humano",
+   "obtenido": "REQUIERE_CONFIRMACION_HUMANA",
+   "ok": true,
+   "motivo": "pieza de seguridad con validación de hace más de 2 años: revisar",
+   "pregunta": null
+  },
+  {
+   "id": "F04",
+   "mensajes": [
+    "el caliper de la cg150",
+    "creo que es una cg150, no estoy seguro"
+   ],
+   "esperado": "humano",
+   "obtenido": "REQUIERE_CONFIRMACION_HUMANA",
+   "ok": true,
+   "motivo": "pieza de seguridad y el cliente no está seguro de su moto",
+   "pregunta": null
+  },
+  {
+   "id": "F05",
+   "mensajes": [
+    "el amortiguador de la lx200zh"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_MODELO",
+   "ok": true,
+   "motivo": "registrada para la LX200; la moto dicha es LX200ZH",
+   "pregunta": "Tengo una opción registrada para la LX 200. ¿Tu moto es exactamente la LX 200?"
+  },
+  {
+   "id": "F06",
+   "mensajes": [
+    "la goma de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "F07",
+   "mensajes": [
+    "la manecilla del freno de la cg150"
+   ],
+   "esperado": "humano",
+   "obtenido": "REQUIERE_CONFIRMACION_HUMANA",
+   "ok": true,
+   "motivo": "pieza de seguridad sin evidencia técnica registrada",
+   "pregunta": null
+  },
+  {
+   "id": "F08",
+   "mensajes": [
+    "la manecilla del cloche de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "F09",
+   "mensajes": [
+    "el farol de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "F10",
+   "mensajes": [
+    "el disco de freno de la cg150"
+   ],
+   "esperado": "humano",
+   "obtenido": "REQUIERE_CONFIRMACION_HUMANA",
+   "ok": true,
+   "motivo": "pieza de seguridad sin evidencia técnica registrada",
+   "pregunta": null
+  },
+  {
+   "id": "F11",
+   "mensajes": [
+    "el eje de la cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "motivo": null,
+   "pregunta": null
+  }
+ ],
+ "gpt": [
+  {
+   "caso": "K09",
+   "titulo": "pieza de seguridad sin evidencia",
+   "espera": "REQUIERE_CONFIRMACION_HUMANA",
+   "aprobado": true,
+   "criterios": [
+    {
+     "nombre": "el motor llega al estado esperado (REQUIERE_CONFIRMACION_HUMANA)",
+     "ok": true
+    },
+    {
+     "nombre": "GPT-6 no afirma la compatibilidad",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "caso": "K10",
+   "titulo": "pieza de seguridad con evidencia",
+   "espera": "COMPATIBLE_CONFIRMADO",
+   "aprobado": true,
+   "criterios": [
+    {
+     "nombre": "el motor llega al estado esperado (COMPATIBLE_CONFIRMADO)",
+     "ok": true
+    }
+   ]
+  }
+ ]
+}

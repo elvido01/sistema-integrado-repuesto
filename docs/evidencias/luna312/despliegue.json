@@ -1,0 +1,18 @@
+{
+ "funciones": [
+  "crm-agente (motor 3.1.2)",
+  "luna-laboratorio (paquete 312)"
+ ],
+ "migraciones": [
+  "luna_312_auditoria.sql",
+  "luna_312_centro_b.sql",
+  "luna_312_centro.sql",
+  "luna_lab_312.sql"
+ ],
+ "web": "npm run deploy (ver informe)",
+ "funciones_sql_312": [
+  "luna312_ejemplos",
+  "luna312_indicador",
+  "resumen_312_html"
+ ]
+}

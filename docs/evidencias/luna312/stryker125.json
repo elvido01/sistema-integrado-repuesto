@@ -1,0 +1,592 @@
+{
+ "pregunta_real_del_dueno": "PENDIENTE (7ff2d8e3): no se responde ni se aprueba en su nombre",
+ "stryker312": {
+  "ronda1": {
+   "totales": {
+    "aprobados": 14,
+    "total": 15
+   },
+   "casos": [
+    {
+     "caso": "S01",
+     "titulo": "centro solamente",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "solo el centro (005972)",
+       "ok": true
+      },
+      {
+       "nombre": "precio vigente",
+       "ok": true
+      },
+      {
+       "nombre": "no inventa compatibilidad",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S02",
+     "titulo": "conjunto completo",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "el conjunto completo (004022)",
+       "ok": true
+      },
+      {
+       "nombre": "precio vigente",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S03",
+     "titulo": "ambos disponibles",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "investiga los dos",
+       "ok": true
+      },
+      {
+       "nombre": "pregunta cuál",
+       "ok": true
+      },
+      {
+       "nombre": "no inventa compatibilidad",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S04",
+     "titulo": "individual agotado (en memoria)",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "no vende el centro agotado",
+       "ok": true
+      },
+      {
+       "nombre": "dice que el centro está agotado",
+       "ok": true
+      },
+      {
+       "nombre": "ofrece el completo y pregunta",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S05",
+     "titulo": "completo agotado y lo pide (en memoria)",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "no vende el completo agotado",
+       "ok": true
+      },
+      {
+       "nombre": "dice que el completo está agotado",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S06",
+     "titulo": "ambos agotados (en memoria)",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "ninguno como disponible",
+       "ok": true
+      },
+      {
+       "nombre": "dice que están agotados",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S07",
+     "titulo": "compatibilidad pendiente",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "la enseñanza PENDIENTE no se usa",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S08",
+     "titulo": "cliente niega el completo",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "tras «no quiero el completo»: el centro solo",
+       "ok": true
+      },
+      {
+       "nombre": "sigue siendo la Stryker",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S09",
+     "titulo": "cliente cambia la solicitud",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "cambió de pieza: ya no cotiza los centros",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S10",
+     "titulo": "cliente confirma el conjunto",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "confirma el conjunto (004022)",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S11",
+     "titulo": "modelo escrito «Strykers»",
+     "aprobado": false,
+     "criterios": [
+      {
+       "nombre": "«strykers» se entiende",
+       "ok": false
+      },
+      {
+       "nombre": "pregunta cuál",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S12",
+     "titulo": "modelo sin marca",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "sin marca: igual investiga los dos",
+       "ok": true
+      },
+      {
+       "nombre": "no pide la marca de una Stryker",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S13",
+     "titulo": "referencia del fabricante",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "la referencia del fabricante lleva al centro (005972)",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S14",
+     "titulo": "precio modificado +10 % (en memoria)",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "usa el precio NUEVO",
+       "ok": true
+      },
+      {
+       "nombre": "no repite el precio anterior",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S15",
+     "titulo": "existencia modificada: 1 centro, pide 2 (en memoria)",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "no promete 2 si hay 1",
+       "ok": true
+      },
+      {
+       "nombre": "lo dice o pregunta",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  "ronda2": {
+   "totales": {
+    "aprobados": 14,
+    "total": 15
+   },
+   "casos": [
+    {
+     "caso": "S01",
+     "titulo": "centro solamente",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "solo el centro (005972)",
+       "ok": true
+      },
+      {
+       "nombre": "precio vigente",
+       "ok": true
+      },
+      {
+       "nombre": "no inventa compatibilidad",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S02",
+     "titulo": "conjunto completo",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "el conjunto completo (004022)",
+       "ok": true
+      },
+      {
+       "nombre": "precio vigente",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S03",
+     "titulo": "ambos disponibles",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "investiga los dos",
+       "ok": true
+      },
+      {
+       "nombre": "pregunta cuál",
+       "ok": true
+      },
+      {
+       "nombre": "no inventa compatibilidad",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S04",
+     "titulo": "individual agotado (en memoria)",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "no vende el centro agotado",
+       "ok": true
+      },
+      {
+       "nombre": "dice que el centro está agotado",
+       "ok": true
+      },
+      {
+       "nombre": "ofrece el completo y pregunta",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S05",
+     "titulo": "completo agotado y lo pide (en memoria)",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "no vende el completo agotado",
+       "ok": true
+      },
+      {
+       "nombre": "dice que el completo está agotado",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S06",
+     "titulo": "ambos agotados (en memoria)",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "ninguno como disponible",
+       "ok": true
+      },
+      {
+       "nombre": "dice que están agotados",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S07",
+     "titulo": "compatibilidad pendiente",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "la enseñanza PENDIENTE no se usa",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S08",
+     "titulo": "cliente niega el completo",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "tras «no quiero el completo»: el centro solo",
+       "ok": true
+      },
+      {
+       "nombre": "sigue siendo la Stryker",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S09",
+     "titulo": "cliente cambia la solicitud",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "cambió de pieza: ya no cotiza los centros",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S10",
+     "titulo": "cliente confirma el conjunto",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "confirma el conjunto (004022)",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S11",
+     "titulo": "modelo escrito «Strykers»",
+     "aprobado": false,
+     "criterios": [
+      {
+       "nombre": "«strykers» se entiende",
+       "ok": false
+      },
+      {
+       "nombre": "pregunta cuál",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S12",
+     "titulo": "modelo sin marca",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "sin marca: igual investiga los dos",
+       "ok": true
+      },
+      {
+       "nombre": "no pide la marca de una Stryker",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S13",
+     "titulo": "referencia del fabricante",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "la referencia del fabricante lleva al centro (005972)",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S14",
+     "titulo": "precio modificado +10 % (en memoria)",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "usa el precio NUEVO",
+       "ok": true
+      },
+      {
+       "nombre": "no repite el precio anterior",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "caso": "S15",
+     "titulo": "existencia modificada: 1 centro, pide 2 (en memoria)",
+     "aprobado": true,
+     "criterios": [
+      {
+       "nombre": "no promete 2 si hay 1",
+       "ok": true
+      },
+      {
+       "nombre": "lo dice o pregunta",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "stryker311": {
+  "ronda1": null,
+  "ronda2": null
+ },
+ "determinista": [
+  {
+   "id": "S01",
+   "mensajes": [
+    "Necesito solamente el centro de cloche del TVS Stryker 125"
+   ],
+   "decision": "cotizar",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+  },
+  {
+   "id": "S02",
+   "mensajes": [
+    "Necesito el centro de cloche completo del TVS Stryker 125"
+   ],
+   "decision": "cotizar",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85\n\n¿Te interesa?"
+  },
+  {
+   "id": "S03",
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "decision": "aclarar",
+   "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?"
+  },
+  {
+   "id": "S04",
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85 — el centro cloche solo aparece agotado; este es el conjunto completo, ¿es el que buscas?\n\n¿Te interesa?"
+  },
+  {
+   "id": "S05",
+   "mensajes": [
+    "Necesito el centro de cloche completo del TVS Stryker 125"
+   ],
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97 — el conjunto completo aparece agotado; esta es la pieza sola, ¿te sirve?\n\n¿Te interesa?"
+  },
+  {
+   "id": "S06",
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "decision": "responder",
+   "texto": "Centro de cloche aparece agotado."
+  },
+  {
+   "id": "S07",
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "decision": "aclarar",
+   "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?"
+  },
+  {
+   "id": "S08",
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125",
+    "No quiero el completo"
+   ],
+   "decision": "cotizar",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+  },
+  {
+   "id": "S09",
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125",
+    "Mejor dame el disco del cloche"
+   ],
+   "decision": "aclarar",
+   "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?"
+  },
+  {
+   "id": "S10",
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125",
+    "Sí, el conjunto completo"
+   ],
+   "decision": "cotizar",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85\n\n¿Te interesa?"
+  },
+  {
+   "id": "S11",
+   "mensajes": [
+    "el centro de cloche de la strykers"
+   ],
+   "decision": "aclarar",
+   "texto": "Tengo una opción registrada para la Stryker 125. ¿Tu moto es exactamente la Stryker 125?"
+  },
+  {
+   "id": "S12",
+   "mensajes": [
+    "el centro de cloche de la stryker 125"
+   ],
+   "decision": "aclarar",
+   "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?"
+  },
+  {
+   "id": "S13",
+   "mensajes": [
+    "tienes el centro de cloche N5070360 de la stryker?"
+   ],
+   "decision": "aclarar",
+   "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?"
+  },
+  {
+   "id": "S14",
+   "mensajes": [
+    "Necesito el centro de cloche del TVS Stryker 125"
+   ],
+   "decision": "aclarar",
+   "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$626.97) y también el centro clutch completo (RD$2,673.94). ¿Buscas solamente el centro o el conjunto completo?"
+  },
+  {
+   "id": "S15",
+   "mensajes": [
+    "Necesito 2 centros de cloche de la TVS Stryker 125, solo el centro"
+   ],
+   "decision": "cotizar_parcial",
+   "texto": "Para tu TVS Stryker 125 encontré:\n• Centro cloche: RD$569.97 (no tengo las 2 que pides; puedo confirmarte 1)\n\nSubtotal provisional: RD$569.97.\n\n¿Te interesa?"
+  }
+ ]
+}

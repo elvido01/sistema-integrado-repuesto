@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { MotorComercialLuna } from '@/components/whatsapp/MotorComercialLuna';
 import { PrivacidadLuna } from '@/components/whatsapp/PrivacidadLuna';
 import { CentroAprendizajeLuna } from '@/components/whatsapp/CentroAprendizajeLuna';
+import { ConocimientoComercialLuna } from '@/components/whatsapp/ConocimientoComercialLuna';
 
 const nombres = { anterior: 'Configuración anterior', prueba: 'Luna solo en el simulador', luna: 'Luna en atención real' };
 
@@ -68,6 +69,7 @@ export function AdministradorIA({ tenantId }) {
     <p role="status">{ocupado ? 'Procesando…' : mensaje}</p>
     <MotorComercialLuna />
     <PrivacidadLuna />
+    <ConocimientoComercialLuna />
     <CentroAprendizajeLuna />
   </section>;
 }

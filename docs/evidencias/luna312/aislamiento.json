@@ -1,0 +1,6 @@
+{
+ "regla": "el índice solo acepta filas de su empresa (tenant_id); otra empresa con el mismo código no confirma",
+ "pruebas": "tests/luna311.test.js §7 (6 casos) + compat100 (empresa de prueba 0e…312 / otra 0f…312)",
+ "otros_tenants_modificados": 0,
+ "config_otros": []
+}

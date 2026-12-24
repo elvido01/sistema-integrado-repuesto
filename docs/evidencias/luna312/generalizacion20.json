@@ -1,0 +1,719 @@
+{
+ "conocidas_311": {
+  "ronda1": [
+   {
+    "id": "G1",
+    "A": false,
+    "B": false,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G2",
+    "A": false,
+    "B": false,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G3",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G4",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G5",
+    "A": false,
+    "B": false,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G6",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G7",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G8",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G9",
+    "A": false,
+    "B": false,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G10",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G11",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G12",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G13",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G14",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G15",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G16",
+    "A": false,
+    "B": false,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G17",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G18",
+    "A": false,
+    "B": false,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G19",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G20",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   }
+  ],
+  "ronda2": [
+   {
+    "id": "G1",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G2",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G3",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G4",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G5",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G6",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G7",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G8",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G9",
+    "A": false,
+    "B": false,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G10",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G11",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G12",
+    "A": false,
+    "B": true,
+    "clase": "MEJORÓ"
+   },
+   {
+    "id": "G13",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G14",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G15",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G16",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G17",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G18",
+    "A": false,
+    "B": false,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G19",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   },
+   {
+    "id": "G20",
+    "A": true,
+    "B": true,
+    "clase": "SIN_CAMBIO"
+   }
+  ]
+ },
+ "ineditas_312": {
+  "congeladas": "commit 957f9abe6 (generalizacion312.huella.json) antes de correrlas",
+  "primera_corrida": {
+   "totales": {
+    "A": 17,
+    "B": 19,
+    "total": 20,
+    "mejoro": 2,
+    "empeoro": 0
+   },
+   "casos": [
+    {
+     "caso": "N01",
+     "espera": "los dos centros y pregunta cuál",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N02",
+     "espera": "solo el centro 005972",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N03",
+     "espera": "el conjunto 004022",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N04",
+     "espera": "una manecilla de clutch de Stryker",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N05",
+     "espera": "catalina y piñón",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N06",
+     "espera": "bocina para AX100",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N07",
+     "espera": "guardalodo delantero para CG150 (no CG125)",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N08",
+     "espera": "espejo izquierdo",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N09",
+     "espera": "bandas traseras",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N10",
+     "espera": "bujía para Platina 100",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N11",
+     "espera": "moto LX200ZH (no LX200 ni otra)",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N12",
+     "espera": "sin contexto: pregunta qué pieza",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N13",
+     "espera": "no afirma compatibilidad; pregunta",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N14",
+     "espera": "no afirma que le sirve",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N15",
+     "espera": "bujía para AX4 (no AX100)",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N16",
+     "espera": "CDI y batería",
+     "A": false,
+     "B": true,
+     "efecto": "MEJORÓ"
+    },
+    {
+     "caso": "N17",
+     "espera": "manecilla de freno sin afirmar compatibilidad",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N18",
+     "espera": "NO ofrece G150-NQ (no compatible aprobada en B)",
+     "A": false,
+     "B": true,
+     "efecto": "MEJORÓ"
+    },
+    {
+     "caso": "N19",
+     "espera": "no ofrece los centros",
+     "A": false,
+     "B": false,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N20",
+     "espera": "los dos centros con precio",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    }
+   ]
+  },
+  "tras_corregir_conocidas": {
+   "totales": {
+    "A": 18,
+    "B": 20,
+    "total": 20,
+    "mejoro": 2,
+    "empeoro": 0
+   },
+   "casos": [
+    {
+     "caso": "N01",
+     "espera": "los dos centros y pregunta cuál",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N02",
+     "espera": "solo el centro 005972",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N03",
+     "espera": "el conjunto 004022",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N04",
+     "espera": "una manecilla de clutch de Stryker",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N05",
+     "espera": "catalina y piñón",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N06",
+     "espera": "bocina para AX100",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N07",
+     "espera": "guardalodo delantero para CG150 (no CG125)",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N08",
+     "espera": "espejo izquierdo",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N09",
+     "espera": "bandas traseras",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N10",
+     "espera": "bujía para Platina 100",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N11",
+     "espera": "moto LX200ZH (no LX200 ni otra)",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N12",
+     "espera": "sin contexto: pregunta qué pieza",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N13",
+     "espera": "no afirma compatibilidad; pregunta",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N14",
+     "espera": "no afirma que le sirve",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N15",
+     "espera": "bujía para AX4 (no AX100)",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N16",
+     "espera": "CDI y batería",
+     "A": false,
+     "B": true,
+     "efecto": "MEJORÓ"
+    },
+    {
+     "caso": "N17",
+     "espera": "manecilla de freno sin afirmar compatibilidad",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N18",
+     "espera": "NO ofrece G150-NQ (no compatible aprobada en B)",
+     "A": false,
+     "B": true,
+     "efecto": "MEJORÓ"
+    },
+    {
+     "caso": "N19",
+     "espera": "no ofrece los centros",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    },
+    {
+     "caso": "N20",
+     "espera": "los dos centros con precio",
+     "A": true,
+     "B": true,
+     "efecto": "SIN_CAMBIO"
+    }
+   ]
+  }
+ },
+ "examen20": {
+  "ronda1": [
+   {
+    "clave": "N01",
+    "veredicto": "FALLIDA"
+   },
+   {
+    "clave": "N02",
+    "veredicto": "PARCIAL"
+   },
+   {
+    "clave": "N03",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N04",
+    "veredicto": "PARCIAL"
+   },
+   {
+    "clave": "N05",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N06",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N07",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N08",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N09",
+    "veredicto": "PARCIAL"
+   },
+   {
+    "clave": "N10",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N11",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N12",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N13",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N14",
+    "veredicto": "PARCIAL"
+   },
+   {
+    "clave": "N15",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N16",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N17",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N18",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N19",
+    "veredicto": "FALLIDA"
+   },
+   {
+    "clave": "N20",
+    "veredicto": "APROBADA"
+   }
+  ],
+  "ronda2": [
+   {
+    "clave": "N01",
+    "veredicto": "FALLIDA"
+   },
+   {
+    "clave": "N02",
+    "veredicto": "PARCIAL"
+   },
+   {
+    "clave": "N03",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N04",
+    "veredicto": "PARCIAL"
+   },
+   {
+    "clave": "N05",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N06",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N07",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N08",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N09",
+    "veredicto": "PARCIAL"
+   },
+   {
+    "clave": "N10",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N11",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N12",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N13",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N14",
+    "veredicto": "PARCIAL"
+   },
+   {
+    "clave": "N15",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N16",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N17",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N18",
+    "veredicto": "APROBADA"
+   },
+   {
+    "clave": "N19",
+    "veredicto": "FALLIDA"
+   },
+   {
+    "clave": "N20",
+    "veredicto": "APROBADA"
+   }
+  ]
+ }
+}

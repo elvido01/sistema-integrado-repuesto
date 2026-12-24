@@ -1,0 +1,5 @@
+{
+ "regla": "estado.dichos = últimos 8 mensajes del cliente (240 caracteres) solo dentro del estado de la conversación, para leer negaciones; no se guarda en el banco de conocimiento ni entrena nada",
+ "pruebas": "tests/luna312.test.js §5 (negaciones con dichos) y tests/luna2923b (memoria comercial)",
+ "banco_comercial_sin_cambios": {}
+}
