@@ -8,7 +8,7 @@
 // la decisión, el texto propuesto, la evidencia y el estado nuevo. Quien lo
 // llama decide el transporte (laboratorio: pantalla; agente: control final).
 
-import { plano, reloj, dinero } from './texto.mjs';
+import { plano, simple, reloj, dinero } from './texto.mjs';
 import { unirDiccionario, normalizar, conceptoPorClave } from './diccionario.mjs';
 import { diccionarioDe } from '../luna31/conocimiento.mjs';
 import { prepararMetadatos, detectarMoto } from './moto.mjs';
@@ -35,7 +35,8 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
   const pedido = descomponerPedido(norm.texto, { palabrasMoto: meta.palabras });
   // «pistón marca Rhyno», «y de marca Gato original?»: esa marca es del REPUESTO; no cambia la moto.
   const hayPieza = pedido.items.length || contexto.hayItems;
-  const textoMoto = hayPieza ? plano(norm.texto).replace(new RegExp(MARCA_PIEZA.source, 'g'), ' ') : norm.texto;
+  // 3.2: sin quitar la puntuación (con plano(), «no, la 125» quedaba «no la 125» y el 125 se leía NEGADO).
+  const textoMoto = hayPieza ? simple(norm.texto).replace(new RegExp(MARCA_PIEZA.source, 'g'), ' ') : norm.texto;
   // 3.1.2: lo NEGADO y lo ANTERIOR no es la moto («No es Honda, es Loncin», «antes tenía una CG125, ahora una CG150»).
   const tap = tapadoNegado(textoMoto);
   let moto = detectarMoto(tap.texto, meta, diccionario);
@@ -49,7 +50,7 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
   }
   if (moto && tap.correccion) moto = { ...moto, correccion: true };
   // «Perdón, es 2024»: solo el año, de la moto que ya se conversa.
-  const anioSolo = !moto && contexto.moto?.modelo && !pedido.items.length && plano(norm.texto).match(/^(?:(?:perdon|no|es|era|que|la|el|mi|moto|del|de|ano|año|modelo|y)\s+)*(19[89]\d|20[0-3]\d)$/);
+  const anioSolo = !moto && contexto.moto?.modelo && !pedido.items.length && plano(norm.texto).match(/^(?:(?:perdon|perdona|no|es|era|que|la|el|mi|moto|del|de|ano|año|modelo|y|me|equivoque|equivoco|confundi|disculpa|disculpe|mentira|corrijo|en|realidad|realmente|sino|ah|ok|ya|e)\s+)*(19[89]\d|20[0-3]\d)$/);
   if (anioSolo) moto = { ...contexto.moto, anio: anioSolo[1], evidencias: [...(contexto.moto.evidencias || []), 'año corregido'] };
   const cod = String(texto || '').match(CODIGO);
   if (cod && pedido.items.length === 1) pedido.items[0].codigo = cod[1];

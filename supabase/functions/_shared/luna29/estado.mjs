@@ -136,6 +136,13 @@ export function aplicarTurno(anterior, analisis, ahora) {
     }
   } else if (analisis.moto?.estado === 'solo_marca' && !e.moto) {
     e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
+  } else if (analisis.moto?.estado === 'solo_marca' && analisis.moto.marca && e.moto && !e.moto.marca && e.moto.estado !== 'solo_marca') {
+    // 3.2: dijo la marca DESPUÉS del modelo («cg150» … «es honda»): se completa la misma moto.
+    const previoId = e.moto.id;
+    cambios.push({ tipo: 'marca_completada', a: analisis.moto.marca });
+    e.moto = { ...e.moto, marca: analisis.moto.marca };
+    e.moto.id = motoId(e.moto); e.moto.texto = nombreMoto(e.moto.marca, e.moto.modelo, e.moto.cc && !String(e.moto.modelo || '').includes(e.moto.cc) ? e.moto.cc : null);
+    for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
   }
 
   const activos = () => e.items.filter((x) => x.estado !== 'eliminado');

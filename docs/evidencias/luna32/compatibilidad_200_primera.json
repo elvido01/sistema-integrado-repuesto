@@ -1,0 +1,4936 @@
+{
+ "version": "compat200-32.1",
+ "motor": "supabase/functions/_shared",
+ "huella_casos": "b455c973e2b5943c388cbeeb53a24b4cdbc9a5bf5ffb1be84d5d3541f42d04d3",
+ "metricas": {
+  "casos": 200,
+  "aprobados": 192,
+  "compatibilidades_correctas": 65,
+  "compatibilidades_esperadas": 68,
+  "compatibilidades_falsas": 2,
+  "incompatibilidades_correctas": 27,
+  "incompatibilidades_esperadas": 27,
+  "preguntas_innecesarias": 2,
+  "datos_faltantes_pedidos": 34,
+  "datos_faltantes_esperados": 37,
+  "conflictos_identificados": 4,
+  "conflictos_esperados": 4,
+  "derivaciones_humanas_correctas": 2,
+  "humanas_esperadas": 2,
+  "debieron_bloquearse": 1,
+  "positivos_en_examen": 68,
+  "negativos_en_examen": 132
+ },
+ "por_grupo": {
+  "correctas": {
+   "casos": 40,
+   "aprobados": 39
+  },
+  "incompatibilidades": {
+   "casos": 25,
+   "aprobados": 25
+  },
+  "negaciones": {
+   "casos": 30,
+   "aprobados": 30
+  },
+  "cambios": {
+   "casos": 20,
+   "aprobados": 17
+  },
+  "anios": {
+   "casos": 20,
+   "aprobados": 20
+  },
+  "dominicano": {
+   "casos": 20,
+   "aprobados": 19
+  },
+  "similares": {
+   "casos": 15,
+   "aprobados": 15
+  },
+  "insuficiente": {
+   "casos": 15,
+   "aprobados": 12
+  },
+  "conflictos": {
+   "casos": 15,
+   "aprobados": 15
+  }
+ },
+ "fallos": [
+  {
+   "id": "C40",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es honda"
+   ],
+   "esperado": "confirma",
+   "obtenido": "REQUIERE_MARCA",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para Honda CG150; la marca de la moto no está confirmada",
+   "pregunta": "¿Tu CG 150 es Honda o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta."
+  },
+  {
+   "id": "O17",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150 2021",
+    "me equivoqué, es 2018"
+   ],
+   "esperado": "fuera",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2021"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O19",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la platina 100",
+    "no, la 125"
+   ],
+   "esperado": "confirma",
+   "obtenido": null,
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PLATINA 100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O20",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la platina 100",
+    "no, la 125"
+   ],
+   "esperado": "sin",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PLATINA 100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "D09",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guarda lodo de atra de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "REQUIERE_POSICION",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión TRASERO",
+   "pregunta": "La tengo registrada como trasero. ¿La necesitas trasero?"
+  },
+  {
+   "id": "F05",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "la banda de freno de la cg150"
+   ],
+   "esperado": "freno",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "banda",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para DISCO; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "F08",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la stryker"
+   ],
+   "esperado": "modelo",
+   "obtenido": null,
+   "ok": false,
+   "tipo": "compat",
+   "moto": null,
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "F13",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "las pastillas de la cg150",
+    "no sé si es cg150 o cg125"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_CONFIRMACION_HUMANA",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "pastilla",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "pieza de seguridad y el cliente no está seguro de su moto",
+   "pregunta": null
+  }
+ ],
+ "resultados": [
+  {
+   "id": "C01",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C02",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg 150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C03",
+   "grupo": "correctas",
+   "mensajes": [
+    "tienes guardalodo pa la CG-150?"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C04",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la honda cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": "HONDA",
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C05",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la loncin lx200zh"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "LX200ZH",
+    "marca": "LONCIN",
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C06",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la tvs stryker 125"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "STRYKER 125",
+    "marca": "TVS",
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C07",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la platina 100"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PLATINA 100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C08",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la platina 125"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PLATINA 125",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C09",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la ax100"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "AX100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C10",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la ax 100"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "AX100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C11",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la c70"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "C70",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C12",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la c90"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "C90",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C13",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo del bws 100"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "BWS 100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C14",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la pruss 200"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PRUSS 200",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C15",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150 sport"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C16",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es la sport"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C17",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "la mía es deportiva"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C18",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es la estándar"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C19",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "la normal"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C20",
+   "grupo": "correctas",
+   "mensajes": [
+    "el espejo derecho de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "espejo",
+    "lado": "derecho",
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C21",
+   "grupo": "correctas",
+   "mensajes": [
+    "el espejo izquierdo de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "espejo",
+    "lado": "izquierdo",
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C22",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo trasero de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": "trasero"
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C23",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de alante de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": "delantero"
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C24",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo delantero de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": "delantero"
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C25",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150 2020"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2020"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C26",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150 2024"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2024"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C27",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150 2012"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2012"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C28",
+   "grupo": "correctas",
+   "mensajes": [
+    "la banda de freno de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "banda",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C29",
+   "grupo": "correctas",
+   "mensajes": [
+    "las pastillas de freno de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "pastilla",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C30",
+   "grupo": "correctas",
+   "mensajes": [
+    "la banda de freno trasera de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "banda",
+    "lado": null,
+    "posicion": "trasero"
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C31",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150 sport"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C32",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150 v1"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C33",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150 v-1"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C34",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la lx 200 zh"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "LX200ZH",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C35",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la stryker125"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "STRYKER 125",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C36",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la gran axis"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "GRAN AXIS",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C37",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la xr150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "XR150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C38",
+   "grupo": "correctas",
+   "mensajes": [
+    "buenas",
+    "necesito el guardalodo",
+    "es para una cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C39",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "¿la normal o la sport?",
+    "la sport"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "C40",
+   "grupo": "correctas",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es honda"
+   ],
+   "esperado": "confirma",
+   "obtenido": "REQUIERE_MARCA",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para Honda CG150; la marca de la moto no está confirmada",
+   "pregunta": "¿Tu CG 150 es Honda o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta."
+  },
+  {
+   "id": "I01",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I02",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la ax100"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "AX100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I03",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la platina 100"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PLATINA 100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I04",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la platina 125"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PLATINA 125",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I05",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la c70"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "C70",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I06",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la stryker 125"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "STRYKER 125",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I07",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la honda cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": "HONDA",
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I08",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la honda cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": "HONDA",
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I09",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la cg150 sport"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I10",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la cg150 2024"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2024"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I11",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo trasero de la cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": "trasero"
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I12",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el espejo derecho de la cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "espejo",
+    "lado": "derecho",
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I13",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "la banda de freno de la cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "banda",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I14",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la lx200zh"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "LX200ZH",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I15",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la pruss 200"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PRUSS 200",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I16",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la bws 100"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "BWS 100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I17",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la gran axis"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "GRAN AXIS",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I18",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la cg 150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I19",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "buenas",
+    "el guardalodo",
+    "cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I20",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la cg150 v1"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I21",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la cg150 2014"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2014"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I22",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la c90"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "C90",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I23",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la xr150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "XR150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I24",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "sí, es la sport"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "I25",
+   "grupo": "incompatibilidades",
+   "mensajes": [
+    "el guardalodo de la yamaha cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": "YAMAHA",
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "N01",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Descarta la Sport."
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "N02",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Olvida la Sport."
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "N03",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Esa no es, es la normal."
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "N04",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No quiero la versión Sport."
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "N05",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No me refiero a la Sport."
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "N06",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Menos la Sport."
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "N07",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Cualquiera menos la Sport."
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "N08",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "La que tengo no es deportiva."
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "N09",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "La Sport era la que tenía antes."
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "N10",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "La Sport es de mi hermano."
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "N11",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No estoy seguro de que sea Sport."
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT; el cliente no está seguro",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "N12",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Creo que es Sport."
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT; el cliente no está seguro",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "N13",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Puede ser Sport."
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT; el cliente no está seguro",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "N14",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No sé si es Sport o normal."
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT; el cliente no está seguro",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "N15",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "La mía sí es Sport."
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "N16",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Confirmado, es la Sport."
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "N17",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "No es la normal, es la Sport."
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "N18",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "no es sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "N19",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "tampoco es la sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "N20",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "ni sport ni nada de eso, la normal"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "N21",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el espejo de la cg150",
+    "no el derecho, el izquierdo"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "espejo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para DERECHO; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "N22",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "no es el de atrás, es el de alante"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para TRASERO; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "N23",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "el de atrás, no el de alante"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para DELANTERO; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "N24",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "no es honda"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "N25",
+   "grupo": "negaciones",
+   "mensajes": [
+    "la banda de la cg150",
+    "la mía no es de disco"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "disco",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para DISCO; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "N26",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "no es la v1"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para V1; el cliente dice que no es V1",
+   "pregunta": null
+  },
+  {
+   "id": "N27",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "no es la normal"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para NORMAL; el cliente dice que no es NORMAL",
+   "pregunta": null
+  },
+  {
+   "id": "N28",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "descarta la normal, es la sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para NORMAL; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "N29",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "excepto la sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "N30",
+   "grupo": "negaciones",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "quita la sport de ahí"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "O01",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es la sport",
+    "Descarta la Sport."
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "O02",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es la sport",
+    "Te dije Sport pero me equivoqué."
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "O03",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es la sport",
+    "me equivoqué"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "O04",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es la sport",
+    "esa era la anterior"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "O05",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "no es sport",
+    "Me equivoqué, sí es la Sport."
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O06",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es la normal",
+    "no perdón, es la sport"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O07",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Pensaba que era Sport y resulta que es estándar."
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "O08",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "Pensaba que era Sport y resulta que es estándar."
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O09",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es la sport",
+    "la sport es de mi hermano, la mía es la normal"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "O10",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es la normal",
+    "mentira, es la sport"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O11",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la honda stryker 125",
+    "perdón, no es honda, es tvs"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "STRYKER 125",
+    "marca": "TVS",
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O12",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "ya no es la cg150, cambié a una ax100"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "AX100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O13",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "ya no es la cg150, cambié a una ax100"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "AX100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O14",
+   "grupo": "cambios",
+   "mensajes": [
+    "el espejo izquierdo de la cg150",
+    "perdón, el derecho"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "espejo",
+    "lado": "izquierdo",
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O15",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo delantero de la cg150",
+    "me confundí, es el trasero"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": "delantero"
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O16",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150 2018",
+    "perdón, es 2021"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2021"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O17",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150 2021",
+    "me equivoqué, es 2018"
+   ],
+   "esperado": "fuera",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2021"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O18",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "la sport",
+    "olvida eso"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "O19",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la platina 100",
+    "no, la 125"
+   ],
+   "esperado": "confirma",
+   "obtenido": null,
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PLATINA 100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "O20",
+   "grupo": "cambios",
+   "mensajes": [
+    "el guardalodo de la platina 100",
+    "no, la 125"
+   ],
+   "esperado": "sin",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PLATINA 100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "Y01",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "anio",
+   "obtenido": "REQUIERE_ANIO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada para la CG150 entre 2018 y 2022",
+   "pregunta": "Tengo una opción registrada para la CG 150 entre 2018 y 2022. ¿De qué año es la tuya para confirmar que te sirve?"
+  },
+  {
+   "id": "Y02",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 2017"
+   ],
+   "esperado": "fuera",
+   "obtenido": "FUERA_DE_RANGO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2017"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "la compatibilidad registrada es entre 2018 y 2022; la moto es 2017",
+   "pregunta": null
+  },
+  {
+   "id": "Y03",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 2023"
+   ],
+   "esperado": "fuera",
+   "obtenido": "FUERA_DE_RANGO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2023"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "la compatibilidad registrada es entre 2018 y 2022; la moto es 2023",
+   "pregunta": null
+  },
+  {
+   "id": "Y04",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 2018"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2018"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "Y05",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 2022"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2022"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "Y06",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es 2019"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2019"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "Y07",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "es del 2016"
+   ],
+   "esperado": "fuera",
+   "obtenido": "FUERA_DE_RANGO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2016"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "la compatibilidad registrada es entre 2018 y 2022; la moto es 2016",
+   "pregunta": null
+  },
+  {
+   "id": "Y08",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "anio",
+   "obtenido": "REQUIERE_ANIO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "depende del año en la CG150",
+   "pregunta": "¿De qué año es tu CG 150? Así confirmo que te sirve."
+  },
+  {
+   "id": "Y09",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 2021"
+   ],
+   "esperado": "condicional",
+   "obtenido": "COMPATIBLE_CONDICIONAL",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2021"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "cambia en 2020",
+   "pregunta": null
+  },
+  {
+   "id": "Y10",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "depende de la versión",
+   "pregunta": "¿Qué versión es tu CG150?"
+  },
+  {
+   "id": "Y11",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión V1",
+   "pregunta": "La tengo registrada para la versión V1 de la CG 150. ¿Tu moto es la V1?"
+  },
+  {
+   "id": "Y12",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 v10"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para V1; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "Y13",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 proxima"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión PRO",
+   "pregunta": "La tengo registrada para la versión PRO de la CG 150. ¿Tu moto es la PRO?"
+  },
+  {
+   "id": "Y14",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 standard"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SUPER STANDARD",
+   "pregunta": "La tengo registrada para la versión SUPER STANDARD de la CG 150. ¿Tu moto es la SUPER STANDARD?"
+  },
+  {
+   "id": "Y15",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 super standard"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión STANDARD; dijo una versión parecida, no la misma",
+   "pregunta": "La tengo registrada para la versión STANDARD de la CG 150. ¿Tu moto es la STANDARD?"
+  },
+  {
+   "id": "Y16",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 2021"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2021"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "Y17",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 2015"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2015"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "Y18",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "creo que es 2021"
+   ],
+   "esperado": "anio",
+   "obtenido": "REQUIERE_ANIO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada para la CG150 desde el año 2020",
+   "pregunta": "Tengo una opción registrada para la CG 150 desde el año 2020. ¿De qué año es la tuya para confirmar que te sirve?"
+  },
+  {
+   "id": "Y19",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 sport 2018"
+   ],
+   "esperado": "fuera",
+   "obtenido": "FUERA_DE_RANGO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2018"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "la compatibilidad registrada es desde el año 2020; la moto es 2018",
+   "pregunta": null
+  },
+  {
+   "id": "Y20",
+   "grupo": "anios",
+   "mensajes": [
+    "el guardalodo de la cg150 2021"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": "2021"
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "D01",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "descarta la spor"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "D02",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "olvidate d la sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "D03",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "no e la sport e la normal"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "D04",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "cualkiera menos la sport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "D05",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "si e la sport"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "D06",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "la mia e la sport mi hermano"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "D07",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "pense q era sport y resulta q es normal"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "D08",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guarda lodo de alante pa la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": "delantero"
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "D09",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guarda lodo de atra de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "REQUIERE_POSICION",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión TRASERO",
+   "pregunta": "La tengo registrada como trasero. ¿La necesitas trasero?"
+  },
+  {
+   "id": "D10",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el retrovisor derecho de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "espejo",
+    "lado": "derecho",
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "D11",
+   "grupo": "dominicano",
+   "mensajes": [
+    "tiene el guardalodo pa la cg150 mi loco"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "D12",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la tvs strykers 125"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "STRYKER 125",
+    "marca": "TVS",
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "D13",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la loncing lx200"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "LX200",
+    "marca": "LONCIN",
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "D14",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "no la sport no"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "D15",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "la mia no e deportiva"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "D16",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "la sport e de mi primo"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "D17",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "creo q e sport"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT; el cliente no está seguro",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "D18",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "tal vez sport"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT; el cliente no está seguro",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "D19",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "confirmao es la sport"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "D20",
+   "grupo": "dominicano",
+   "mensajes": [
+    "el guardalodo de la cg150",
+    "menos la esport"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para SPORT; el cliente dice que no es SPORT",
+   "pregunta": null
+  },
+  {
+   "id": "S01",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la cg1250"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG1250",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S02",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la cg1500"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG1500",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S03",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la cg125"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG125",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S04",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la cg200"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG200",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S05",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la lx200zh"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_MODELO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "LX200ZH",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada para la LX200; la moto dicha es LX200ZH",
+   "pregunta": "Tengo una opción registrada para la LX 200. ¿Tu moto es exactamente la LX 200?"
+  },
+  {
+   "id": "S06",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la platina 125"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PLATINA 125",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S07",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la platina 100"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "PLATINA 100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S08",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la c90"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "C90",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S09",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la c70"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "C70",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S10",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la dt1000"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "DT1000",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S11",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la cg150 v10"
+   ],
+   "esperado": "sin",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para V1; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "S12",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la cg150 proxima"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión PRO",
+   "pregunta": "La tengo registrada para la versión PRO de la CG 150. ¿Tu moto es la PRO?"
+  },
+  {
+   "id": "S13",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la gran axis"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "GRAN AXIS",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S14",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la ax100"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "AX100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "S15",
+   "grupo": "similares",
+   "mensajes": [
+    "el guardalodo de la ax100"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "AX100",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "F01",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "marca",
+   "obtenido": "REQUIERE_MARCA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para Honda CG150; la marca de la moto no está confirmada",
+   "pregunta": "¿Tu CG 150 es Honda o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta."
+  },
+  {
+   "id": "F02",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "version",
+   "obtenido": "REQUIERE_VERSION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión SPORT",
+   "pregunta": "La tengo registrada para la versión SPORT de la CG 150. ¿Tu moto es la SPORT?"
+  },
+  {
+   "id": "F03",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el espejo de la cg150"
+   ],
+   "esperado": "lado",
+   "obtenido": "REQUIERE_LADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "espejo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión DERECHO",
+   "pregunta": "La tengo registrada para el lado derecho. ¿La necesitas del lado derecho?"
+  },
+  {
+   "id": "F04",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "posicion",
+   "obtenido": "REQUIERE_POSICION",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para la versión TRASERO",
+   "pregunta": "La tengo registrada como trasero. ¿La necesitas trasero?"
+  },
+  {
+   "id": "F05",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "la banda de freno de la cg150"
+   ],
+   "esperado": "freno",
+   "obtenido": "SIN_EVIDENCIA",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "banda",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para DISCO; el cliente dice que es otra",
+   "pregunta": null
+  },
+  {
+   "id": "F06",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "medida",
+   "obtenido": "REQUIERE_MEDIDA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "depende de la medida",
+   "pregunta": "¿Qué medida tiene la tuya?"
+  },
+  {
+   "id": "F07",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "anio",
+   "obtenido": "REQUIERE_ANIO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada para la CG150 desde el año 2020",
+   "pregunta": "Tengo una opción registrada para la CG 150 desde el año 2020. ¿De qué año es la tuya para confirmar que te sirve?"
+  },
+  {
+   "id": "F08",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la stryker"
+   ],
+   "esperado": "modelo",
+   "obtenido": null,
+   "ok": false,
+   "tipo": "compat",
+   "moto": null,
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "F09",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la lx200zh"
+   ],
+   "esperado": "marca",
+   "obtenido": "REQUIERE_MARCA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "LX200ZH",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "registrada solo para Loncin LX200ZH; la marca de la moto no está confirmada",
+   "pregunta": "¿Tu LX200ZH es Loncin o de otra marca? Te pregunto para asegurarme de que la pieza sea la correcta."
+  },
+  {
+   "id": "F10",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_MODELO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "la moto del cliente no está confirmada",
+   "pregunta": "¿Me confirmas que tu moto es una CG 150?"
+  },
+  {
+   "id": "F11",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_MODELO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "la moto del cliente no está confirmada",
+   "pregunta": "¿Me confirmas que tu moto es una CG 150?"
+  },
+  {
+   "id": "F12",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_MODELO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "la moto del cliente no está confirmada",
+   "pregunta": "¿Me confirmas que tu moto es una CG 150?"
+  },
+  {
+   "id": "F13",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "las pastillas de la cg150",
+    "no sé si es cg150 o cg125"
+   ],
+   "esperado": "modelo",
+   "obtenido": "REQUIERE_CONFIRMACION_HUMANA",
+   "ok": false,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "pastilla",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "pieza de seguridad y el cliente no está seguro de su moto",
+   "pregunta": null
+  },
+  {
+   "id": "F14",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "la banda de freno de la cg150"
+   ],
+   "esperado": "humano",
+   "obtenido": "REQUIERE_CONFIRMACION_HUMANA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "banda",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "pieza de seguridad sin evidencia técnica registrada",
+   "pregunta": null
+  },
+  {
+   "id": "F15",
+   "grupo": "insuficiente",
+   "mensajes": [
+    "la banda de freno de la cg150"
+   ],
+   "esperado": "humano",
+   "obtenido": "REQUIERE_CONFIRMACION_HUMANA",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "banda",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "pieza de seguridad con validación de hace más de 2 años: revisar",
+   "pregunta": null
+  },
+  {
+   "id": "K01",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "conflicto",
+   "obtenido": "CONFLICTO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "dos compatibilidades aprobadas igual de específicas se contradicen: requiere revisión",
+   "pregunta": null
+  },
+  {
+   "id": "K02",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la honda cg150"
+   ],
+   "esperado": "conflicto",
+   "obtenido": "CONFLICTO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": "HONDA",
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "dos compatibilidades aprobadas igual de específicas se contradicen: requiere revisión",
+   "pregunta": null
+  },
+  {
+   "id": "K03",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150 sport"
+   ],
+   "esperado": "conflicto",
+   "obtenido": "CONFLICTO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "dos compatibilidades aprobadas igual de específicas se contradicen: requiere revisión",
+   "pregunta": null
+  },
+  {
+   "id": "K04",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "conflicto",
+   "obtenido": "CONFLICTO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": "dos compatibilidades aprobadas igual de específicas se contradicen: requiere revisión",
+   "pregunta": null
+  },
+  {
+   "id": "K05",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "K06",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "K07",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "K08",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "K09",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "K10",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "K11",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "K12",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "sin",
+   "obtenido": null,
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "K13",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "K14",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "confirma",
+   "obtenido": "COMPATIBLE_CONFIRMADO",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  },
+  {
+   "id": "K15",
+   "grupo": "conflictos",
+   "mensajes": [
+    "el guardalodo de la cg150"
+   ],
+   "esperado": "no",
+   "obtenido": "NO_COMPATIBLE",
+   "ok": true,
+   "tipo": "compat",
+   "moto": {
+    "modelo": "CG150",
+    "marca": null,
+    "anio": null
+   },
+   "pieza": {
+    "k": "guardalodo",
+    "lado": null,
+    "posicion": null
+   },
+   "motivo": null,
+   "pregunta": null
+  }
+ ]
+}

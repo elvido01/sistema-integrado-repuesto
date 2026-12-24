@@ -158,7 +158,7 @@ export const CONCEPTOS = [
   C('farol', 'farol', /\bfarol(?:es)?\b|\bfaro\b|\bluz delantera\b/, ['farol'], ['farol'], { posicion: true }),
   C('bombillo', 'bombillo', /\bbombillos?\b|\bfocos?\b/, ['bombillo'], ['bombillo'], { ambiguo: 'foco puede ser el bombillo o el farol' }),
   C('espejo', 'espejo', /\bespejos?\b|\bretrovisor(?:es)?\b/, ['espejo', 'espejos'], ['espejo'], { lados: true }),
-  C('pedal_freno', 'pedal de freno', /\bpedal(?:es)?(?: (?:del?|el))?(?: l[oa]s?)?(?: dos)? frenos?\b|\bpalanca (?:de |del )?freno (?:de )?(?:atras|trasero)\b|\bpedal (?:de )?(?:atras|trasero)\b/, ['pedal de freno', 'pedal freno', 'palanca de freno', 'pedal trasero'], ['pedal freno', 'pedal', 'palanca freno'], { posicion: true }),
+  C('pedal_freno', 'pedal de freno', /\bpedal(?:es)?(?: (?:del?|el))?(?: l[oa]s?)?(?: dos)? frenos?\b|\bpalanca (?:de |del )?freno (?:de )?(?:atras|trasero)\b|\bpedal (?:de )?(?:atras|trasero)\b|\bpatas? (?:de |del )?frenos?\b/, ['pedal de freno', 'pedal freno', 'palanca de freno', 'pedal trasero'], ['pedal freno', 'pedal', 'palanca freno'], { posicion: true }),
   C('pedal_encendido', 'pateo', /\bpedal (?:de )?(?:encendido|arranque|cran)\b|\bcran\b|\bpateos?\b|\bpatada\b/, ['pateo', 'pedal encendido', 'pedal de encendido', 'pedal arranque', 'pedal de arranque', 'cran'], ['pateo', 'pedal encendido']),
   C('pedal_cambio', 'pedal de cambio', /\bpedal (?:de )?cambios?\b|\bpalanca (?:de )?cambios?\b/, ['pedal de cambio', 'pedal cambio', 'palanca de cambio'], ['pedal cambio', 'palanca cambio']),
   C('palanca_freno', 'palanca de freno', /\bpalanca (?:de |del )?freno\b/, ['palanca de freno'], ['palanca freno'], { ambiguo: 'distinguir pedal (trasero) y manesilla (delantera)' }),

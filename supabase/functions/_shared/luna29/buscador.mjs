@@ -161,7 +161,9 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
         const nums = [...desc.matchAll(re)].flatMap((m) => [m[1], ...(m[2] || '').trim().split(' ')]).filter(Boolean);
         // Un año («PRUSS 2018») no es cilindraje.
         const ccs = nums.filter((n) => !ANIO.test(n));
-        if (ccs.length && !ccs.includes(String(moto.cc))) motivos.push(`cilindraje distinto (${ccs.join('/')})`);
+        // 3.1.2-B: si la LISTA de modelos del producto ya trae la moto (lo que ve el vendedor con el filtro), la descripción con
+        // otros cc no la descarta: queda como duda («ESPEJOS OVALADO CG200/CG300» fichado para CG150, CG200, CG300).
+        if (ccs.length && !ccs.includes(String(moto.cc))) { if (compat === 'verificada' && CARROCERIA.has(item.k)) dudas.push(`la descripción dice ${ccs.join('/')}: confirmar`); else motivos.push(`cilindraje distinto (${ccs.join('/')})`); }
       }
     }
     if (compat === 'no_verificada') dudas.push('compatibilidad no verificada con ' + moto.texto);
@@ -171,6 +173,9 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
     original: /\borig(?:inal)?\b/.test(desc), alterno: /\b(?:altern\w*|generic\w*)\b/.test(desc) };
 }
 
+// 3.2: piezas de carrocería/accesorio donde «CG200/CG300» en la descripción solo nombra motos (el cc no es la medida de la pieza).
+// En piezas del motor (pistón, anillas, cilindro, válvulas…) otro cc en la descripción SÍ descarta: cambia el diámetro.
+const CARROCERIA = new Set(['guardalodo', 'careta', 'direccional', 'mica', 'stop', 'farol', 'espejo', 'tapa_lateral', 'aleta', 'protector', 'franja', 'asiento', 'estribo', 'parrilla', 'plastico', 'cover', 'defensa', 'visera', 'falda', 'ribete', 'puno', 'manesilla', 'millero', 'tacometro', 'colita', 'tanque', 'forro']);
 /** Clasifica lo que se encontró para UN artículo (estados de la cotización). */
 export function clasificarResultado(item, elegida, opciones, extra = {}) {
   if (!elegida) {

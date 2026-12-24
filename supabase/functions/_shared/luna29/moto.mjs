@@ -99,6 +99,12 @@ export function detectarMoto(texto, meta, dic = []) {
         const pref = cerca ? meta.modelos.filter((x) => x.k.startsWith(k) && k.length / x.k.length >= 0.5) : [];
         if (pref.length === 1) { m = pref[0]; por = 'abreviatura'; c = marca ? 0.75 : 0.6; }
       }
+      // 3.1.2-B: la palabra que distingue un modelo de dos palabras («axis» → GRAN AXIS), si es UNO solo: probable (se confirma).
+      if (!m && n === 1 && k.length >= 4 && /^[a-z]+$/.test(k)) {
+        // (y la primera, si tiene 5 letras o más: «stryker» → STRYKER 125 cuando es el único que empieza así)
+        const fin = meta.modelos.filter((x) => { const p = plano(x.nombre).split(' '); return p.length > 1 && (p.at(-1) === k || (k.length >= 5 && p[0] === k)); });
+        if (fin.length === 1) { m = fin[0]; por = 'última palabra del modelo'; c = 0.7; }
+      }
       // Palabras de la calle que también son modelos («me dio», «la star»): solo con
       // «la/una/mi/de…» o la marca delante.
       if (m && n === 1 && DUDOSAS.has(k) && !(ANTES.has(ws[i - 1]) || (idxMarca >= 0 && idxMarca === i - 1))) m = null;

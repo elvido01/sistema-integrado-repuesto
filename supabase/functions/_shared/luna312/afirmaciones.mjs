@@ -13,19 +13,20 @@ export const VERSION_AFIRMACIONES = 'afirmaciones-312b.1';
 // Formas que significan lo mismo (normalización legítima; no se pierde información: cada grupo es UN valor).
 const CANON = new Map(Object.entries({
   delantera: 'delantero', alante: 'delantero', adelante: 'delantero', frontal: 'delantero',
-  trasera: 'trasero', atras: 'trasero', posterior: 'trasero',
+  trasera: 'trasero', atras: 'trasero', atra: 'trasero', detra: 'trasero', posterior: 'trasero',
   derecha: 'derecho', izquierda: 'izquierdo',
   carburada: 'carburado', carburador: 'carburado', carburacion: 'carburado',
   inyectada: 'inyeccion', inyectado: 'inyeccion', efi: 'inyeccion',
-  tambor: 'banda', zapata: 'banda', zapatas: 'banda', bandas: 'banda', discos: 'disco',
+  // 3.2: «banda de freno» es el NOMBRE de la pieza (en RD también «banda disco» = pastilla): no dice el tipo de freno.
+  tambor: 'tambor', zapata: 'tambor', zapatas: 'tambor', discos: 'disco',
   estandar: 'standard', standar: 'standard', estandard: 'standard', std: 'standard', normal: 'standard', nolmal: 'standard',
   completa: 'completo', completos: 'completo', completas: 'completo',
   deportiva: 'sport', deportivo: 'sport', sports: 'sport', spor: 'sport', esport: 'sport', espor: 'sport', esports: 'sport', spot: 'sport',
 }));
 // Valores que se excluyen entre sí: decir uno es decir que NO es el otro.
-export const OPUESTOS = [['delantero', 'trasero'], ['derecho', 'izquierdo'], ['disco', 'banda'], ['carburado', 'inyeccion'], ['sport', 'standard']];
+export const OPUESTOS = [['delantero', 'trasero'], ['derecho', 'izquierdo'], ['disco', 'tambor'], ['carburado', 'inyeccion'], ['sport', 'standard']];
 // A qué dimensión pertenece un valor (para preguntar lo que falta con la palabra correcta).
-export const DIMENSION = { delantero: 'posicion', trasero: 'posicion', derecho: 'lado', izquierdo: 'lado', disco: 'freno', banda: 'freno', carburado: 'alimentacion', inyeccion: 'alimentacion' };
+export const DIMENSION = { delantero: 'posicion', trasero: 'posicion', derecho: 'lado', izquierdo: 'lado', disco: 'freno', tambor: 'freno', carburado: 'alimentacion', inyeccion: 'alimentacion' };
 // Palabras que, pegadas a una versión, forman OTRA versión («SUPER standard», «standard PLUS»): coincidencia parcial.
 const MODIFICADORES = new Set(['super', 'plus', 'pro', 'max', 'gt', 'gts', 'sport', 'deluxe', 'dlx', 'special', 'especial', 'xtreme', 'extreme',
   'lite', 'evo', 'turbo', 'premium', 'classic', 'clasica', 'nueva', 'new', 'ii', 'iii', 'iv', 'fi', 'r', 's', 'x', 'xl']);
@@ -108,7 +109,8 @@ export function leerAfirmaciones(texto) {
   }
   const todo = plano(texto);
   return { clausulas, duda: DUDA.test(todo), tercero: TERCERO.test(todo), tercero_niega: TERCERO.test(todo) && /\bno\b/.test(todo),
-    correccion: CORRECCION.test(todo) || clausulas.some((c, i) => c.correccion || (c.negados.length && clausulas[i + 1]?.base === 'afirma')) };
+    // 3.2: «no, la 125» / «no, es la normal»: un «no» suelto seguido de lo que sí es también corrige.
+    correccion: CORRECCION.test(todo) || clausulas.some((c, i) => c.correccion || (c.negados.length && clausulas[i + 1]?.base === 'afirma') || (/^(?:no|nop|nah|negativo)$/.test(c.texto) && clausulas[i + 1]?.base === 'afirma')) };
 }
 
 /** Busca un identificador (pieza por pieza) en las palabras de una cláusula. Devuelve [{ini, fin, parcial}]. */

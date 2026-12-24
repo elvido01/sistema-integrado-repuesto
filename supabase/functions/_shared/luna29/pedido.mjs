@@ -23,7 +23,7 @@ const COLORES = [
   ['ahumado', /\bahumad[oa]s?\b/],
 ];
 const POS_DEL = /\b(?:delanter[oa]s?|alante|adelante|de delante|del frente)\b/;
-const POS_TRA = /\b(?:traser[oa]s?|de atras|atras|de detras)\b/;
+const POS_TRA = /\b(?:traser[oa]s?|de atras|atras|de atra|atra|de detras|detra)\b/;
 const LADO_D = /\b(?:derech[oa]s?|de la derecha)\b/;
 const LADO_I = /\b(?:izquierd[oa]s?|de la izquierda)\b/;
 const MEDIDA = /\b(?:std|estandar|standard)\b|\b0 ?(25|50|75)\b|\b(?:a|en) (25|50|75)\b/;
