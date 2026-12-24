@@ -1,0 +1,138 @@
+{
+  "generado": "2026-12-24T18:35:26.715Z",
+  "pruebas_luna": {
+    "bloques": 12
+  },
+  "suites_luna": "16 archivos · 720 pruebas · todas pasan (npx vitest run tests/luna)",
+  "laboratorio": {
+    "examen100": [
+      {
+        "codigo": "EX-0069",
+        "veredictos": {
+          "FALLIDA": 1,
+          "PARCIAL": 11,
+          "APROBADA": 88
+        },
+        "nuevas": 0
+      },
+      {
+        "codigo": "EX-0078",
+        "veredictos": {
+          "FALLIDA": 1,
+          "PARCIAL": 12,
+          "APROBADA": 87
+        },
+        "nuevas": 13
+      },
+      {
+        "codigo": "EX-0087",
+        "veredictos": {
+          "FALLIDA": 1,
+          "PARCIAL": 11,
+          "APROBADA": 88
+        },
+        "nuevas": 3
+      }
+    ],
+    "examen100_vs_antes": "EX-0087 vs EX-0057 (antes de 3.1.1): 0 de 100 veredictos distintos",
+    "morla": [
+      {
+        "codigo": "EX-0070",
+        "veredictos": {
+          "APROBADA": 13
+        },
+        "nuevas": 0
+      },
+      {
+        "codigo": "EX-0079",
+        "veredictos": {
+          "APROBADA": 13
+        },
+        "nuevas": 0
+      },
+      {
+        "codigo": "EX-0088",
+        "veredictos": {
+          "APROBADA": 13
+        },
+        "nuevas": 0
+      }
+    ],
+    "examen20": [
+      {
+        "codigo": "EX-0071",
+        "veredictos": {
+          "FALLIDA": 2,
+          "PARCIAL": 4,
+          "APROBADA": 14
+        },
+        "nuevas": 0
+      },
+      {
+        "codigo": "EX-0080",
+        "veredictos": {
+          "FALLIDA": 2,
+          "PARCIAL": 4,
+          "APROBADA": 14
+        },
+        "nuevas": 0
+      },
+      {
+        "codigo": "EX-0089",
+        "veredictos": {
+          "FALLIDA": 2,
+          "PARCIAL": 4,
+          "APROBADA": 14
+        },
+        "nuevas": 0
+      }
+    ],
+    "piloto": [
+      {
+        "codigo": "EX-0064",
+        "veredictos": {
+          "APROBADA": 5
+        },
+        "nuevas": 0
+      },
+      {
+        "codigo": "EX-0073",
+        "veredictos": {
+          "APROBADA": 5
+        },
+        "nuevas": 0
+      },
+      {
+        "codigo": "EX-0082",
+        "veredictos": {
+          "APROBADA": 5
+        },
+        "nuevas": 0
+      }
+    ],
+    "verificacion": [
+      {
+        "codigo": "EX-0063",
+        "veredictos": {
+          "APROBADA": 1
+        },
+        "nuevas": 1
+      },
+      {
+        "codigo": "EX-0072",
+        "veredictos": {
+          "APROBADA": 1
+        },
+        "nuevas": 1
+      },
+      {
+        "codigo": "EX-0081",
+        "veredictos": {
+          "APROBADA": 1
+        },
+        "nuevas": 1
+      }
+    ]
+  },
+  "falso_positivo_corregido": "EX-0078 conv. 84: la regla 14c rechazaba «te esperamos mañana» por un switch pendiente; se limitó a respuestas que dan el precio de esa pieza. EX-0087 vuelve a 88/11/1"
+}

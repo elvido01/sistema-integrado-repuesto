@@ -1,0 +1,25 @@
+{
+  "generado": "2026-12-24T18:35:26.674Z",
+  "piloto": {
+    "tenant": "Repuestos Morla (piloto)",
+    "motor": "controlado",
+    "porcentaje": 10,
+    "canales": [
+      "whatsapp"
+    ],
+    "conocimiento_modo": "desactivado",
+    "conocimiento_activo": false
+  },
+  "empresas_con_motor_nuevo": 1,
+  "conocimiento_en_produccion": "DESACTIVADO",
+  "motivo": "no hay conocimiento REAL aprobado por el dueño (reales_aprobados = 0); la base rechaza «activo_en_piloto» sin al menos uno",
+  "falta_para_activar": [
+    "el dueño aprueba en «Luna me pregunta» al menos un conocimiento real (p. ej. el caso TVS Stryker 125: centro 005972 / conjunto 004022)",
+    "correr «Probar en laboratorio» con lo aprobado",
+    "cambiar el selector a «Activo en el piloto» (no cambia el 10 %)"
+  ],
+  "decisiones_morla": 51,
+  "ultima_decision": "2026-12-24T02:55:02.835899+00:00",
+  "seguimientos_automaticos": "sin cambios (no se activaron)",
+  "mensajes_enviados_por_pruebas": 0
+}

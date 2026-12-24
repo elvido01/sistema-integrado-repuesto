@@ -1,0 +1,55 @@
+{
+  "generado": "2026-12-24T18:35:26.673Z",
+  "fuente": "consulta de solo lectura al cerrar la etapa",
+  "produccion": {
+    "config": [
+      {
+        "tenant": "Repuestos Morla (piloto)",
+        "motor": "controlado",
+        "porcentaje": 10,
+        "canales": [
+          "whatsapp"
+        ],
+        "conocimiento_modo": "desactivado",
+        "conocimiento_activo": false
+      }
+    ],
+    "empresas_con_motor_nuevo": 1,
+    "conocimientos": null,
+    "reales_aprobados": 0,
+    "compatibilidades": 0,
+    "imagenes": 0,
+    "utilizaciones": 0,
+    "conflictos_abiertos": 0,
+    "preguntas": {
+      "pendiente": 5
+    },
+    "preguntas_pendientes_visibles": 5,
+    "pregunta_stryker_visible": true,
+    "sinteticos_en_banco": 0,
+    "decisiones_morla": 51,
+    "ultima_decision": "2026-12-24T02:55:02.835899+00:00",
+    "migraciones": [
+      {
+        "archivo": "luna_311b_preguntas_internas.sql",
+        "ejecutado": "2026-12-24T18:00:56.269644+00:00"
+      },
+      {
+        "archivo": "luna_311_conocimiento.sql",
+        "ejecutado": "2026-12-24T17:43:48.880525+00:00"
+      },
+      {
+        "archivo": "luna_lab_311.sql",
+        "ejecutado": "2026-12-24T17:56:49.968827+00:00"
+      }
+    ]
+  },
+  "presupuesto": {
+    "etapa": "2.9.2.3-C",
+    "limite_usd": 2,
+    "gastado_usd": 1.07409943,
+    "gastado_oficial_usd": 0.94852164,
+    "llamadas": 5321,
+    "actualizado_en": "2026-12-24T18:24:06.560204+00:00"
+  }
+}

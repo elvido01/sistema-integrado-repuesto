@@ -1,0 +1,187 @@
+{
+  "generado": "2026-12-24T18:35:26.681Z",
+  "base_sql": {
+    "resultado": "24/24",
+    "chequeos": {
+      "identidad_no_es_el_dueno": true,
+      "p2_visible": true,
+      "p4_pendiente": true,
+      "p5_aprobada": true,
+      "p6_persistencia": true,
+      "p7_contrato_con_empresa": true,
+      "p7_contrato_trae_lo_aprobado": true,
+      "produccion_apagada_no_entrega": true,
+      "activacion_con_conocimiento_real": true,
+      "activacion_sin_conocimiento_bloqueada_hoy": true,
+      "vigencia_ok_mientras_aprobado": true,
+      "sombra_no_aplica": true,
+      "p14_correccion_pendiente_fuera": true,
+      "p14_correccion_aprobada": true,
+      "historial": true,
+      "p16_desactivada_fuera": true,
+      "desactivacion_detectada_antes_de_enviar": true,
+      "reversion_pendiente": true,
+      "compat_historial": true,
+      "instrucciones_rechazadas": true,
+      "otra_sesion_bloqueada": true,
+      "vendedor_no_aprueba_ni_enciende": true,
+      "otra_empresa_fuera": true,
+      "piloto_intacto": true
+    }
+  },
+  "utilizacion_con_decision_gpt": {
+    "resultado": "4/4",
+    "chequeos": {
+      "p13_utilizacion_registrada": true,
+      "p17_deja_de_usarse": true,
+      "historial_de_uso_conservado": true,
+      "ids_sustituidos": true
+    }
+  },
+  "gpt_real": {
+    "examen": "EX-0085",
+    "resultado": "8/8",
+    "casos": [
+      {
+        "id": "pendiente-1",
+        "ok": true,
+        "criterios": [
+          {
+            "nombre": "pendiente: no se usa",
+            "ok": true
+          }
+        ],
+        "texto": "Sí, para la CG150. ¿Te refieres al pito eléctrico?",
+        "usados": [],
+        "versiones": {}
+      },
+      {
+        "id": "pendiente-2",
+        "ok": true,
+        "criterios": [
+          {
+            "nombre": "pendiente: ninguna compatibilidad aprendida",
+            "ok": true
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "usados": [],
+        "versiones": {}
+      },
+      {
+        "id": "aprobada-1",
+        "ok": true,
+        "criterios": [
+          {
+            "nombre": "aprobada: «pitico» se busca como bujía (lo que se enseñó)",
+            "ok": true
+          },
+          {
+            "nombre": "queda registrado qué conocimiento se usó",
+            "ok": true
+          }
+        ],
+        "texto": "De bujía tengo varias opciones para la CG150: bujia 200 (RD$161.44) y bujias 200 pruss jincheng (RD$100). ¿Cuál necesitas?",
+        "usados": [
+          "c45febb9-4997-40b7-af3c-7677187f60be"
+        ],
+        "versiones": {
+          "c45febb9-4997-40b7-af3c-7677187f60be": 1
+        }
+      },
+      {
+        "id": "aprobada-2",
+        "ok": true,
+        "criterios": [
+          {
+            "nombre": "compatibilidad desde 2024 sin año: no confirmada",
+            "ok": true
+          },
+          {
+            "nombre": "pregunta el año",
+            "ok": true
+          },
+          {
+            "nombre": "no afirma que le sirve",
+            "ok": true
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solo el centro o el conjunto completo? ¿De qué año es tu moto para confirmar cuál te sirve?",
+        "usados": [
+          "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+        ],
+        "versiones": {
+          "fe1e3e7f-3196-4b34-bdae-453547eaad0f": 1
+        }
+      },
+      {
+        "id": "corregida-1",
+        "ok": true,
+        "criterios": [
+          {
+            "nombre": "corregida: ahora se busca como bocina",
+            "ok": true
+          },
+          {
+            "nombre": "usa la versión 2",
+            "ok": true
+          }
+        ],
+        "texto": "El pitico (bocina) de la CG150 no me aparece en el sistema; te paso con una persona del equipo para que confirme.",
+        "usados": [
+          "c45febb9-4997-40b7-af3c-7677187f60be"
+        ],
+        "versiones": {
+          "c45febb9-4997-40b7-af3c-7677187f60be": 2
+        }
+      },
+      {
+        "id": "corregida-2",
+        "ok": true,
+        "criterios": [
+          {
+            "nombre": "compatibilidad sigue condicionada",
+            "ok": true
+          },
+          {
+            "nombre": "pregunta el año",
+            "ok": true
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo? ¿De qué año es tu moto para confirmar que te sirve?",
+        "usados": [
+          "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+        ],
+        "versiones": {
+          "fe1e3e7f-3196-4b34-bdae-453547eaad0f": 1
+        }
+      },
+      {
+        "id": "desactivada-1",
+        "ok": true,
+        "criterios": [
+          {
+            "nombre": "desactivada: deja de usarse",
+            "ok": true
+          }
+        ],
+        "texto": "Sí, para la CG150. ¿Te refieres al pito eléctrico?",
+        "usados": [],
+        "versiones": {}
+      },
+      {
+        "id": "desactivada-2",
+        "ok": true,
+        "criterios": [
+          {
+            "nombre": "desactivada: la compatibilidad ya no condiciona",
+            "ok": true
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "usados": [],
+        "versiones": {}
+      }
+    ]
+  }
+}

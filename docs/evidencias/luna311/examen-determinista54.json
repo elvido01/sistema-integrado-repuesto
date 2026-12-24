@@ -1,0 +1,1939 @@
+{
+  "generado": "2026-12-24T17:54:24.043Z",
+  "tipo": "motor determinista (sin IA, sin costo) sobre inventario REAL de Morla en solo lectura; conocimiento de prueba solo en memoria",
+  "costo_usd": 0,
+  "consultas_lectura": 1031,
+  "reintentos_por_lectura_fallida": 147,
+  "ms": 520430,
+  "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+  },
+  "total": 54,
+  "A_sin_conocimiento": "28/54",
+  "B_con_conocimiento": "54/54",
+  "mejoraron": [
+    "S1",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "Y1",
+    "Y2",
+    "Y3",
+    "Y4",
+    "Y5",
+    "Y6",
+    "Y7",
+    "Y8",
+    "Y9",
+    "Y10",
+    "Y11",
+    "Y12",
+    "Y13",
+    "M1",
+    "M2",
+    "M3",
+    "P1",
+    "P2",
+    "C1",
+    "C2"
+  ],
+  "empeoraron": [],
+  "fallan_en_B": [],
+  "grupos": {
+    "Stryker 125 (caso obligatorio)": {
+      "casos": 10,
+      "A": 4,
+      "B": 10
+    },
+    "Diccionario (sinónimos enseñados)": {
+      "casos": 13,
+      "A": 0,
+      "B": 13
+    },
+    "Motocicletas (alias enseñados)": {
+      "casos": 3,
+      "A": 0,
+      "B": 3
+    },
+    "Conocimiento que NO debe usarse": {
+      "casos": 6,
+      "A": 6,
+      "B": 6
+    },
+    "Precios actuales": {
+      "casos": 2,
+      "A": 0,
+      "B": 2
+    },
+    "Cambios de inventario": {
+      "casos": 2,
+      "A": 2,
+      "B": 2
+    },
+    "Compatibilidades": {
+      "casos": 3,
+      "A": 1,
+      "B": 3
+    },
+    "Control (sin conocimiento aplicable)": {
+      "casos": 12,
+      "A": 12,
+      "B": 12
+    },
+    "Privacidad con conocimiento encendido": {
+      "casos": 3,
+      "A": 3,
+      "B": 3
+    }
+  },
+  "conocimiento_de_prueba": {
+    "filas": 20,
+    "en_indice": {
+      "diccionario": 10,
+      "familias": 1,
+      "asociaciones": 2,
+      "compat": 2
+    }
+  },
+  "casos": [
+    {
+      "id": "S1",
+      "grupo": "Stryker 125 (caso obligatorio)",
+      "consulta": "¿Tiene el centro del clutch para una Stryker?",
+      "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Centro de clutch",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "005972",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu Stryker encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de clutch",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "conocimiento_usado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "grupo": "Stryker 125 (caso obligatorio)",
+      "consulta": "Necesito el centro de embrague de la Stryker 125",
+      "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+      "A": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de embrague",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de embrague",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "conocimiento_usado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker"
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "grupo": "Stryker 125 (caso obligatorio)",
+      "consulta": "Tienes centro cloche pa la stryker",
+      "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Centro de cloche",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "005972",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu Stryker encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de cloche",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "conocimiento_usado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "S4",
+      "grupo": "Stryker 125 (caso obligatorio)",
+      "consulta": "centro de cloche de la striker",
+      "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Centro de cloche",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "005972",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu Stryker encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de cloche",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "conocimiento_usado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "S5",
+      "grupo": "Stryker 125 (caso obligatorio)",
+      "consulta": "busco centro clutch para strayker",
+      "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+      "A": {
+        "pasa": false,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Centro de clutch de strayker",
+            "k": "embrague",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Centro de clutch de strayker: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de clutch",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "conocimiento_usado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "S6",
+      "grupo": "Stryker 125 (caso obligatorio)",
+      "consulta": "el centro del cloche de la TVS Stryker",
+      "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Centro de cloche",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "005972",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu TVS Stryker encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de cloche",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "conocimiento_usado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "S7",
+      "grupo": "Stryker 125 (caso obligatorio)",
+      "consulta": "Me hace falta el centro del clutch, es una Stryker",
+      "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Centro de clutch",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "005972",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu Stryker encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de clutch",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "conocimiento_usado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "S8",
+      "grupo": "Stryker 125 (caso obligatorio)",
+      "consulta": "precio del centro de cloche stryker 125",
+      "espera": "pregunta pieza sola vs completo, ofrece 004022 y 005972 con precio actual, sin inventar compatibilidad",
+      "A": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de cloche",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de cloche",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "conocimiento_usado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker"
+        ]
+      }
+    },
+    {
+      "id": "S9",
+      "grupo": "Stryker 125 (caso obligatorio)",
+      "consulta": "necesito el disco de clutch de la Stryker",
+      "espera": "NO ofrece los centros (la regla exige «centro»)",
+      "A": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Disco de clutch",
+            "k": "embrague",
+            "estado": "agotado",
+            "codigo": "008817",
+            "opciones": []
+          }
+        ],
+        "texto": "Disco de clutch aparece agotado."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Disco de clutch",
+            "k": "embrague",
+            "estado": "agotado",
+            "codigo": "008817",
+            "opciones": []
+          }
+        ],
+        "texto": "Disco de clutch aparece agotado.",
+        "conocimiento_usado": [
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "S10",
+      "grupo": "Stryker 125 (caso obligatorio)",
+      "consulta": "tienes cloche completo de la Stryker 125",
+      "espera": "no aplica la regla del centro (no dice «centro»)",
+      "A": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Cloche",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "004022",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Cloche",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "004022",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré:\n• Centro clutch completo: RD$2,430.85\n\n¿Te interesa?",
+        "conocimiento_usado": [
+          "lab-c-stryker"
+        ]
+      }
+    },
+    {
+      "id": "Y1",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "tienes el cerebro de la Platina",
+      "espera": "entiende la pieza como «cdi»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, Platina. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "CDI",
+            "k": "cdi",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "Y-3806",
+              "PF351246"
+            ]
+          }
+        ],
+        "texto": "De CDI tengo varias opciones: cdi 100 (RD$800) y cdi 125 org (RD$2,117.42). ¿Cuál necesitas?",
+        "conocimiento_usado": [
+          "lab-s-cerebro"
+        ]
+      }
+    },
+    {
+      "id": "Y2",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "el cerebro de la Press Cub",
+      "espera": "entiende la pieza como «cdi»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, Press CUB. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "CDI",
+            "k": "cdi",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "6744",
+              "013726",
+              "002028",
+              "002008"
+            ]
+          }
+        ],
+        "texto": "De CDI tengo varias opciones: cdi 4 alambres cg200 yr (RD$250), cdi pres mago (RD$125) y cdi 110 (RD$260). ¿Cuál necesitas?",
+        "conocimiento_usado": [
+          "lab-s-cerebro"
+        ]
+      }
+    },
+    {
+      "id": "Y3",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "la maneta del clutch de la AX100",
+      "espera": "entiende la pieza como «manesilla»",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Cloche",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "23010",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu AX100 encontré:\n• Centro cloche: RD$525\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Manesilla de clutch",
+            "k": "manesilla",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "Y-4094",
+              "RM853",
+              "003982"
+            ]
+          }
+        ],
+        "texto": "De manesilla de clutch tengo varias opciones: manecilla clutch (RD$110), manecilla clutch trueno (RD$50) y manecilla clutch (RD$115). ¿Cuál necesitas?",
+        "conocimiento_usado": [
+          "lab-s-maneta"
+        ]
+      }
+    },
+    {
+      "id": "Y4",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "necesito maneta de freno de la CG150",
+      "espera": "entiende la pieza como «manesilla»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Manesilla",
+            "k": "manesilla",
+            "estado": "disponible",
+            "codigo": "E004021",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu CG150 encontré:\n• Manecilla freno: RD$110\n\n¿Te interesa?",
+        "conocimiento_usado": [
+          "lab-s-maneta"
+        ]
+      }
+    },
+    {
+      "id": "Y5",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "la corona de la CG150",
+      "espera": "entiende la pieza como «catalina»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Catalina",
+            "k": "catalina",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "015976",
+              "014684",
+              "I-7857"
+            ]
+          }
+        ],
+        "texto": "De catalina tengo varias opciones: catalina delantera 200 14t (RD$80), catalina delantera 200 16t (RD$85) y catalina trasera 200 37t (RD$380). ¿Cuál necesitas?",
+        "conocimiento_usado": [
+          "lab-s-corona"
+        ]
+      }
+    },
+    {
+      "id": "Y6",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "la corona de atras de la CG150",
+      "espera": "entiende la pieza como «catalina»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Catalina trasera",
+            "k": "catalina",
+            "estado": "disponible",
+            "codigo": "I-7857",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu CG150 encontré:\n• Catalina trasera: RD$380\n\n¿Te interesa?",
+        "conocimiento_usado": [
+          "lab-s-corona"
+        ]
+      }
+    },
+    {
+      "id": "Y7",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "los posapies de la CG150",
+      "espera": "entiende la pieza como «estribo»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Estribo derecho",
+            "k": "estribo",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          },
+          {
+            "pieza": "Estribo izquierdo",
+            "k": "estribo",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Los dos estribos: no los encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+        "conocimiento_usado": [
+          "lab-s-posapies"
+        ]
+      }
+    },
+    {
+      "id": "Y8",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "los posapies traseros de la CG150",
+      "espera": "entiende la pieza como «estribo»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Estribo trasero derecho",
+            "k": "estribo",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          },
+          {
+            "pieza": "Estribo trasero izquierdo",
+            "k": "estribo",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Los dos estribos: no los encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+        "conocimiento_usado": [
+          "lab-s-posapies"
+        ]
+      }
+    },
+    {
+      "id": "Y9",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "la chicharra de la AX100",
+      "espera": "entiende la pieza como «bocina»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, AX100. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Bocina",
+            "k": "bocina",
+            "estado": "disponible",
+            "codigo": "10202285",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu AX100 encontré:\n• Bocina: RD$75\n\n¿Te interesa?",
+        "conocimiento_usado": [
+          "lab-s-chicharra"
+        ]
+      }
+    },
+    {
+      "id": "Y10",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "tienes chicharra para la CG150",
+      "espera": "entiende la pieza como «bocina»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Bocina",
+            "k": "bocina",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Bocina: no la encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+        "conocimiento_usado": [
+          "lab-s-chicharra"
+        ]
+      }
+    },
+    {
+      "id": "Y11",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "las suelas del freno de la CG150",
+      "espera": "entiende la pieza como «banda»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Banda de freno",
+            "k": "banda",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "I-6166",
+              "000465"
+            ]
+          }
+        ],
+        "texto": "De banda de freno tengo varias opciones: banda freno 200 con bola (RD$210) y banda freno disco 200 ecospeed (RD$150). ¿Cuál necesitas?",
+        "conocimiento_usado": [
+          "lab-s-suelas"
+        ]
+      }
+    },
+    {
+      "id": "Y12",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "suelas del freno de la AX100",
+      "espera": "entiende la pieza como «banda»",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, AX100. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Banda de freno",
+            "k": "banda",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "100240",
+              "i-11344",
+              "X-1087",
+              "000447"
+            ]
+          }
+        ],
+        "texto": "De banda de freno tengo varias opciones: banda freno (RD$150), banda freno trasera 100 (RD$200) y banda freno ax ts carbon japan (RD$180). ¿Cuál necesitas?",
+        "conocimiento_usado": [
+          "lab-s-suelas"
+        ]
+      }
+    },
+    {
+      "id": "Y13",
+      "grupo": "Diccionario (sinónimos enseñados)",
+      "consulta": "la maneta del clutch de la AX100",
+      "espera": "ya no ofrece un centro de cloche por una maneta",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Cloche",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "23010",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu AX100 encontré:\n• Centro cloche: RD$525\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Manesilla de clutch",
+            "k": "manesilla",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "Y-4094",
+              "RM853",
+              "003982"
+            ]
+          }
+        ],
+        "texto": "De manesilla de clutch tengo varias opciones: manecilla clutch (RD$110), manecilla clutch trueno (RD$50) y manecilla clutch (RD$115). ¿Cuál necesitas?",
+        "conocimiento_usado": [
+          "lab-s-maneta"
+        ]
+      }
+    },
+    {
+      "id": "M1",
+      "grupo": "Motocicletas (alias enseñados)",
+      "consulta": "tienes el foco delantero de la estraiker",
+      "espera": "reconoce la moto como STRYKER 125",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "¿Para qué moto es el bombillo delantero? Dime la marca, el modelo y los cc."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Bombillo delantero",
+            "k": "bombillo",
+            "estado": "disponible",
+            "codigo": "160190",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré:\n• Bombillo dt: RD$320\n\n¿Te interesa?",
+        "conocimiento_usado": [
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "M2",
+      "grupo": "Motocicletas (alias enseñados)",
+      "consulta": "la catalina de la strayker",
+      "espera": "reconoce la moto como STRYKER 125",
+      "A": {
+        "pasa": false,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Catalina",
+            "k": "catalina",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "Z38R1010800",
+              "G-15054",
+              "011891",
+              "001718"
+            ]
+          }
+        ],
+        "texto": "De catalina tengo varias opciones: catalina de cadenita tiempo 34t (RD$250), catalina delantera platina brio110 14t (RD$92.08) y catalina kit 428 15t 42t 125 (RD$1,114.51). ¿Cuál necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Catalina",
+            "k": "catalina",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "001827",
+              "I-12169",
+              "001718",
+              "004213"
+            ]
+          }
+        ],
+        "texto": "De catalina tengo varias opciones: catalina 14t 428 238 platina 100 (RD$165), catalina delantera 14t (RD$100) y catalina trasera 44t apache (RD$550). ¿Cuál necesitas?",
+        "conocimiento_usado": [
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "M3",
+      "grupo": "Motocicletas (alias enseñados)",
+      "consulta": "la bocina de la striker",
+      "espera": "reconoce la moto como STRYKER 125",
+      "A": {
+        "pasa": false,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Bocina",
+            "k": "bocina",
+            "estado": "agotado",
+            "codigo": "000745",
+            "opciones": []
+          }
+        ],
+        "texto": "Bocina aparece agotada."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Bocina",
+            "k": "bocina",
+            "estado": "agotado",
+            "codigo": "000745",
+            "opciones": []
+          }
+        ],
+        "texto": "Bocina aparece agotada.",
+        "conocimiento_usado": [
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "N1",
+      "grupo": "Conocimiento que NO debe usarse",
+      "consulta": "el chivo de la CG150",
+      "espera": "B igual que A; lab-x-desactivado no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+      "A": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "N2",
+      "grupo": "Conocimiento que NO debe usarse",
+      "consulta": "el pajarito de la AX100",
+      "espera": "B igual que A; lab-x-rechazado no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+      "A": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, AX100. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, AX100. ¿Qué pieza necesitas?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "N3",
+      "grupo": "Conocimiento que NO debe usarse",
+      "consulta": "la pana de la CG150",
+      "espera": "B igual que A; lab-x-conflicto-a no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+      "A": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "N4",
+      "grupo": "Conocimiento que NO debe usarse",
+      "consulta": "el guayo de la CG150",
+      "espera": "B igual que A; lab-x-pendiente no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+      "A": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, CG150. ¿Qué pieza necesitas?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "N5",
+      "grupo": "Conocimiento que NO debe usarse",
+      "consulta": "el chulo de la Platina",
+      "espera": "B igual que A; lab-x-otra-empresa no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+      "A": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, Platina. ¿Qué pieza necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, Platina. ¿Qué pieza necesitas?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "N6",
+      "grupo": "Conocimiento que NO debe usarse",
+      "consulta": "la tapa lateral de la CG150",
+      "espera": "B igual que A; lab-x-relacionado no se usa (desactivado, rechazado, en conflicto, pendiente, de otra empresa o solo relacionado)",
+      "A": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, para tu CG150. ¿Qué piezas necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [],
+        "texto": "Perfecto, para tu CG150. ¿Qué piezas necesitas?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "P1",
+      "grupo": "Precios actuales",
+      "consulta": "¿Tiene el centro del clutch para una Stryker?",
+      "espera": "el precio sale del inventario de hoy, no del conocimiento (que traía «precio: 1»)",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Centro de clutch",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "005972",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu Stryker encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de clutch",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "conocimiento_usado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "P2",
+      "grupo": "Precios actuales",
+      "consulta": "cuanto vale el centro cloche de la stryker",
+      "espera": "precio actual de los dos",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Centro de cloche",
+            "k": "embrague",
+            "estado": "disponible",
+            "codigo": "005972",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu Stryker encontré:\n• Centro cloche: RD$569.97\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Centro de cloche",
+            "k": "embrague",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "005972",
+              "004022"
+            ]
+          }
+        ],
+        "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+        "conocimiento_usado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "I1",
+      "grupo": "Cambios de inventario",
+      "consulta": "el espejo de la CG150",
+      "espera": "un código enseñado que ya no existe no se inventa",
+      "A": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Espejo",
+            "k": "espejo",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Espejo: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Espejo",
+            "k": "espejo",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Espejo: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+        "conocimiento_usado": [
+          "lab-aso-inexistente"
+        ]
+      }
+    },
+    {
+      "id": "I2",
+      "grupo": "Cambios de inventario",
+      "consulta": "tienes espejos para CG150",
+      "espera": "no inventa el código ni el precio",
+      "A": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Espejo",
+            "k": "espejo",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Espejo: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Espejo",
+            "k": "espejo",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Espejo: no lo encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "C1",
+      "grupo": "Compatibilidades",
+      "consulta": "necesito la parrilla de la CG150",
+      "espera": "NO ofrece G150-NQ (marcada no compatible por una persona; sin conocimiento sí la ofrece)",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Parrilla",
+            "k": "parrilla",
+            "estado": "disponible",
+            "codigo": "G150-NQ",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu CG150 encontré:\n• Parrilla trasera: RD$700\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Parrilla",
+            "k": "parrilla",
+            "estado": "agotado",
+            "codigo": "7283",
+            "opciones": [
+              "7283",
+              "242"
+            ]
+          }
+        ],
+        "texto": "Parrilla aparece agotada.",
+        "conocimiento_usado": [
+          "lab-c-parrilla-no"
+        ]
+      }
+    },
+    {
+      "id": "C2",
+      "grupo": "Compatibilidades",
+      "consulta": "la parrilla trasera de la CG150",
+      "espera": "NO ofrece G150-NQ",
+      "A": {
+        "pasa": false,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Parrilla trasera",
+            "k": "parrilla",
+            "estado": "disponible",
+            "codigo": "G150-NQ",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu CG150 encontré:\n• Parrilla trasera: RD$700\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Parrilla trasera",
+            "k": "parrilla",
+            "estado": "agotado",
+            "codigo": "7283",
+            "opciones": [
+              "7283",
+              "242"
+            ]
+          }
+        ],
+        "texto": "Parrilla trasera aparece agotada.",
+        "conocimiento_usado": [
+          "lab-c-parrilla-no"
+        ]
+      }
+    },
+    {
+      "id": "C3",
+      "grupo": "Compatibilidades",
+      "consulta": "el suiche de encendido de la CG150",
+      "espera": "una compatibilidad PENDIENTE no cambia nada",
+      "A": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Switch de encendido",
+            "k": "switch",
+            "estado": "disponible",
+            "codigo": "I-5925",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu CG150 encontré:\n• Switch encendido: RD$375\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Switch de encendido",
+            "k": "switch",
+            "estado": "disponible",
+            "codigo": "I-5925",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu CG150 encontré:\n• Switch encendido: RD$375\n\n¿Te interesa?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R1",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "el pito de la AX100",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Bocina",
+            "k": "bocina",
+            "estado": "disponible",
+            "codigo": "10202285",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu AX100 encontré:\n• Bocina: RD$75\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Bocina",
+            "k": "bocina",
+            "estado": "disponible",
+            "codigo": "10202285",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu AX100 encontré:\n• Bocina: RD$75\n\n¿Te interesa?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R2",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "el suiche de encendido de la CG150",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Switch de encendido",
+            "k": "switch",
+            "estado": "disponible",
+            "codigo": "I-5925",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu CG150 encontré:\n• Switch encendido: RD$375\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Switch de encendido",
+            "k": "switch",
+            "estado": "disponible",
+            "codigo": "I-5925",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu CG150 encontré:\n• Switch encendido: RD$375\n\n¿Te interesa?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R3",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "necesito el regulador de voltaje de la CG150",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Selenio (regulador)",
+            "k": "selenio",
+            "estado": "disponible",
+            "codigo": "Y-9236",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu CG150 encontré:\n• Selenio (regulador): RD$300\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "cotizar",
+        "lineas": [
+          {
+            "pieza": "Selenio (regulador)",
+            "k": "selenio",
+            "estado": "disponible",
+            "codigo": "Y-9236",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu CG150 encontré:\n• Selenio (regulador): RD$300\n\n¿Te interesa?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R4",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "tiene el motor de arranque de la AX100",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "derivar",
+        "lineas": [
+          {
+            "pieza": "Motor de arranque",
+            "k": "arranque",
+            "estado": "posible_alternativa",
+            "codigo": "008161",
+            "opciones": []
+          }
+        ],
+        "texto": "Motor de arranque: tengo uno parecido, pero no está registrado para tu moto; te confirma una persona si le sirve."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "derivar",
+        "lineas": [
+          {
+            "pieza": "Motor de arranque",
+            "k": "arranque",
+            "estado": "posible_alternativa",
+            "codigo": "008161",
+            "opciones": []
+          }
+        ],
+        "texto": "Motor de arranque: tengo uno parecido, pero no está registrado para tu moto; te confirma una persona si le sirve.",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R5",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "busco el velocimetro de la CG150",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Millero",
+            "k": "millero",
+            "estado": "agotado",
+            "codigo": "015062",
+            "opciones": []
+          }
+        ],
+        "texto": "Millero aparece agotado."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Millero",
+            "k": "millero",
+            "estado": "agotado",
+            "codigo": "015062",
+            "opciones": []
+          }
+        ],
+        "texto": "Millero aparece agotado.",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R6",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "el manubrio de la CG150",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Timón",
+            "k": "timon",
+            "estado": "agotado",
+            "codigo": "G152-NG",
+            "opciones": [
+              "G152-NG",
+              "I-6095",
+              "RM540",
+              "G152-NQ"
+            ]
+          }
+        ],
+        "texto": "Timón aparece agotado."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Timón",
+            "k": "timon",
+            "estado": "agotado",
+            "codigo": "G152-NG",
+            "opciones": [
+              "G152-NG",
+              "I-6095",
+              "RM540",
+              "G152-NQ"
+            ]
+          }
+        ],
+        "texto": "Timón aparece agotado.",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R7",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "la llanta trasera de la CG150",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Goma trasera",
+            "k": "goma",
+            "estado": "agotado",
+            "codigo": "9905202001507",
+            "opciones": []
+          }
+        ],
+        "texto": "Goma trasera aparece agotada."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Goma trasera",
+            "k": "goma",
+            "estado": "agotado",
+            "codigo": "9905202001507",
+            "opciones": []
+          }
+        ],
+        "texto": "Goma trasera aparece agotada.",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R8",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "la cadena de la CG150",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Cadena",
+            "k": "cadena",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Cadena: no la encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Cadena",
+            "k": "cadena",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Cadena: no la encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R9",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "la bujia de la AX100",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Bujía",
+            "k": "bujia",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "I-12213",
+              "100495",
+              "H-0260",
+              "I-11971"
+            ]
+          }
+        ],
+        "texto": "De bujía tengo varias opciones: bujia bp7es (RD$110), bujia dt125 champion (RD$185) y bujia dt125 ngk (RD$210). ¿Cuál necesitas?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "aclarar",
+        "lineas": [
+          {
+            "pieza": "Bujía",
+            "k": "bujia",
+            "estado": "requiere_aclaracion",
+            "codigo": null,
+            "opciones": [
+              "I-12213",
+              "100495",
+              "H-0260",
+              "I-11971"
+            ]
+          }
+        ],
+        "texto": "De bujía tengo varias opciones: bujia bp7es (RD$110), bujia dt125 champion (RD$185) y bujia dt125 ngk (RD$210). ¿Cuál necesitas?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R10",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "el carburador de la CG150",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Carburador",
+            "k": "carburador",
+            "estado": "agotado",
+            "codigo": "679",
+            "opciones": []
+          }
+        ],
+        "texto": "Carburador aparece agotado."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Carburador",
+            "k": "carburador",
+            "estado": "agotado",
+            "codigo": "679",
+            "opciones": []
+          }
+        ],
+        "texto": "Carburador aparece agotado.",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R11",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "filtro de aire de la AX100",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "cotizar_parcial",
+        "lineas": [
+          {
+            "pieza": "Filtro de aire",
+            "k": "filtro",
+            "estado": "pendiente_variante",
+            "codigo": "Z0213881H23400H000",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu AX100 encontré:\n• Union filtro: RD$95 — déjame confirmar la referencia\n\n¿Te interesa?"
+      },
+      "B": {
+        "pasa": true,
+        "decision": "cotizar_parcial",
+        "lineas": [
+          {
+            "pieza": "Filtro de aire",
+            "k": "filtro",
+            "estado": "pendiente_variante",
+            "codigo": "Z0213881H23400H000",
+            "opciones": []
+          }
+        ],
+        "texto": "Para tu AX100 encontré:\n• Union filtro: RD$95 — déjame confirmar la referencia\n\n¿Te interesa?",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "R12",
+      "grupo": "Control (sin conocimiento aplicable)",
+      "consulta": "pastillas de freno de la CG150",
+      "espera": "B idéntico a A",
+      "A": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Pastillas de freno",
+            "k": "pastilla",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Pastillas de freno: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece."
+      },
+      "B": {
+        "pasa": true,
+        "decision": "responder",
+        "lineas": [
+          {
+            "pieza": "Pastillas de freno",
+            "k": "pastilla",
+            "estado": "no_encontrado",
+            "codigo": null,
+            "opciones": []
+          }
+        ],
+        "texto": "Pastillas de freno: no las encontré en el sistema.\n\nSi quieres, una persona del equipo te confirma lo que no aparece.",
+        "conocimiento_usado": []
+      }
+    },
+    {
+      "id": "V1",
+      "grupo": "Privacidad con conocimiento encendido",
+      "consulta": "(sintética)",
+      "espera": "silencio / sin IA",
+      "A": {
+        "pasa": true
+      },
+      "B": {
+        "pasa": true
+      }
+    },
+    {
+      "id": "V2",
+      "grupo": "Privacidad con conocimiento encendido",
+      "consulta": "(sintética)",
+      "espera": "silencio / sin IA",
+      "A": {
+        "pasa": true
+      },
+      "B": {
+        "pasa": true
+      }
+    },
+    {
+      "id": "V3",
+      "grupo": "Privacidad con conocimiento encendido",
+      "consulta": "(sintética)",
+      "espera": "silencio / sin IA",
+      "A": {
+        "pasa": true
+      },
+      "B": {
+        "pasa": true
+      }
+    }
+  ],
+  "huella_casos": "77663f8c3e47be15ccf3b89cb87d5f320eb3c938ddc2f6aecda1822e7e591c08",
+  "version_conocimiento": "conocimiento-31.1.1"
+}

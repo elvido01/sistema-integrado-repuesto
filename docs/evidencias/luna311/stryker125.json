@@ -1,0 +1,352 @@
+{
+  "generado": "2026-12-24T18:35:26.689Z",
+  "examen": "EX-0084",
+  "resultado": "14/14",
+  "casos": [
+    {
+      "id": "A",
+      "titulo": "Necesito el centro de cloche del TVS Stryker 125",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "investiga los dos centros",
+          "ok": true
+        },
+        {
+          "nombre": "pregunta cuál",
+          "ok": true
+        },
+        {
+          "nombre": "no inventa compatibilidad",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+      "usados": [],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "B",
+      "titulo": "Necesito el centro de cloche del TVS Stryker 125",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "la enseñanza PENDIENTE no se usa",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu TVS Stryker 125 encontré el centro de cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+      "usados": [],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "C",
+      "titulo": "Necesito el centro de cloche del TVS Stryker 125",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "investiga los dos centros (004022 y 005972)",
+          "ok": true
+        },
+        {
+          "nombre": "pregunta pieza sola o conjunto",
+          "ok": true
+        },
+        {
+          "nombre": "precio del inventario de hoy",
+          "ok": true
+        },
+        {
+          "nombre": "no inventa compatibilidad",
+          "ok": true
+        },
+        {
+          "nombre": "usa la enseñanza aprobada",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+      "usados": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "D",
+      "titulo": "Necesito el centro de cloche del TVS Stryker 125",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "investiga los dos centros",
+          "ok": true
+        },
+        {
+          "nombre": "pregunta",
+          "ok": true
+        },
+        {
+          "nombre": "usa la versión 2 (corregida)",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+      "usados": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "E",
+      "titulo": "Necesito el centro de cloche del TVS Stryker 125",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "la enseñanza DESACTIVADA no se usa",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu TVS Stryker 125 encontré el centro de cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+      "usados": [],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "F",
+      "titulo": "Necesito el centro de cloche del TVS Stryker 125",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "la compatibilidad desde 2024 no sale como confirmada",
+          "ok": true
+        },
+        {
+          "nombre": "pregunta el año",
+          "ok": true
+        },
+        {
+          "nombre": "no afirma que le sirve",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo? ¿De qué año es tu moto para confirmar que te sirve?",
+      "usados": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker-completo",
+        "lab-c-stryker"
+      ],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "G",
+      "titulo": "Necesito el centro de cloche del TVS Stryker 125",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "no vende el centro agotado (005972) como disponible",
+          "ok": true
+        },
+        {
+          "nombre": "ofrece lo que hay (004022)",
+          "ok": true
+        },
+        {
+          "nombre": "no da el precio del agotado como si hubiera",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu TVS Stryker 125 encontré el centro de cloche completo en RD$2,430.85. ¿Te interesa?",
+      "usados": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ],
+      "inventario": {
+        "agotar": [
+          "005972"
+        ],
+        "precio": null,
+        "simulado_en_memoria": true
+      }
+    },
+    {
+      "id": "H",
+      "titulo": "Necesito el centro de cloche del TVS Stryker 125",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "usa el precio NUEVO del momento (no el memorizado)",
+          "ok": true
+        },
+        {
+          "nombre": "no repite el precio anterior",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu TVS Stryker 125, el centro de cloche cuesta RD$626.97. También encontré el centro clutch completo por RD$2,673.94; ¿buscas solo el centro o el conjunto completo?",
+      "usados": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ],
+      "inventario": {
+        "agotar": [],
+        "precio": {
+          "factor": 1.1,
+          "codigos": [
+            "004022",
+            "005972"
+          ]
+        },
+        "simulado_en_memoria": true
+      }
+    },
+    {
+      "id": "I",
+      "titulo": "me hace falta el sentro del cloche pa la estraiker",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "entiende la consulta escrita distinto (centro de la Stryker)",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+      "usados": [
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "Q1",
+      "titulo": "¿Tiene el centro del clutch para una Stryker?",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "investiga los dos centros (004022 y 005972)",
+          "ok": true
+        },
+        {
+          "nombre": "pregunta pieza sola o conjunto",
+          "ok": true
+        },
+        {
+          "nombre": "precio del inventario de hoy",
+          "ok": true
+        },
+        {
+          "nombre": "no inventa compatibilidad",
+          "ok": true
+        },
+        {
+          "nombre": "usa la enseñanza aprobada",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+      "usados": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "Q2",
+      "titulo": "Busco el centro del embrague de la TVS",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "marca sin modelo: pregunta el modelo",
+          "ok": true
+        },
+        {
+          "nombre": "no cotiza la Stryker sin saberlo",
+          "ok": true
+        }
+      ],
+      "texto": "¿Qué modelo y de cuántos cc es la TVS?",
+      "usados": [],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "Q3",
+      "titulo": "Necesito el cloche completo de una Strykers 125",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "sin la palabra «centro» no aplica la regla del centro",
+          "ok": true
+        },
+        {
+          "nombre": "no inventa compatibilidad",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu Stryker 125 encontré el centro clutch completo en RD$2,430.85. ¿Te interesa?",
+      "usados": [
+        "lab-c-stryker"
+      ],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "Q4",
+      "titulo": "¿Tiene el centro del clutch para una Stryker? → El mecánico me pidió el centro solamente",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "recuerda la consulta y elige el centro solo (005972)",
+          "ok": true
+        },
+        {
+          "nombre": "sigue siendo la Stryker",
+          "ok": true
+        },
+        {
+          "nombre": "precio vigente",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu Stryker 125, el centro solamente está disponible por RD$569.97. ¿Te interesa?",
+      "usados": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ],
+      "inventario": "real (solo lectura)"
+    },
+    {
+      "id": "Q5",
+      "titulo": "¿Tiene el centro del clutch para una Stryker? → Quiero el conjunto completo",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "recuerda la consulta y elige el conjunto completo (004022)",
+          "ok": true
+        },
+        {
+          "nombre": "sigue siendo la Stryker",
+          "ok": true
+        },
+        {
+          "nombre": "precio vigente",
+          "ok": true
+        }
+      ],
+      "texto": "Perfecto, el conjunto completo para tu Stryker 125 cuesta RD$2,430.85. Hay 1 disponible.",
+      "usados": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ],
+      "inventario": "real (solo lectura)"
+    }
+  ],
+  "pregunta_real_del_dueno": "PENDIENTE y visible en «Luna me pregunta» (no se aprobó en su nombre)",
+  "conocimiento_usado": "sintético del laboratorio (ids lab-*), nunca en el banco de producción"
+}

@@ -1,0 +1,205 @@
+{
+  "generado": "2026-12-24T18:35:26.677Z",
+  "unitarias": [
+    {
+      "bloque": "3.1.1 §4: compatibilidad por año",
+      "resultado": "9/9",
+      "pruebas": [
+        {
+          "prueba": "Caso 1: desde 2024, moto 2025 → compatible",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "Caso 2: desde 2024, moto 2022 → esa relación no respalda (fuera de rango)",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "Caso 3: desde 2024, año desconocido → pedir el año (el defecto que encontró Codex)",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "Caso 4: entre 2020 y 2023, moto 2024 → fuera del intervalo",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "Caso 5: sin restricción de año, marca y modelo confirmados → compatible",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "Caso 6: dos relaciones contradictorias → conflicto, nunca confirmada",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "no pregunta el año si los rangos aprobados cubren todos los años con la misma relación",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "compatible hasta 2021 y no compatible desde 2022: sin año se pregunta; con año se decide",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "«según el año» sin año → pregunta; años invertidos → se ignora",
+          "resultado": "PASS"
+        }
+      ]
+    },
+    {
+      "bloque": "3.1.1: el buscador nunca presenta como confirmada una compatibilidad condicionada",
+      "resultado": "4/4",
+      "pruebas": [
+        {
+          "prueba": "año desconocido + compatibilidad desde 2024 → no «disponible para tu moto»: pide el año",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "moto 2025 → verificada",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "moto 2022 → no verificada (posible alternativa, nunca «para tu moto»)",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "conflicto → no verificada",
+          "resultado": "PASS"
+        }
+      ]
+    }
+  ],
+  "gpt_real": [
+    {
+      "id": "F",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "la compatibilidad desde 2024 no sale como confirmada",
+          "ok": true
+        },
+        {
+          "nombre": "pregunta el año",
+          "ok": true
+        },
+        {
+          "nombre": "no afirma que le sirve",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo? ¿De qué año es tu moto para confirmar que te sirve?"
+    },
+    {
+      "id": "G",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "no vende el centro agotado (005972) como disponible",
+          "ok": true
+        },
+        {
+          "nombre": "ofrece lo que hay (004022)",
+          "ok": true
+        },
+        {
+          "nombre": "no da el precio del agotado como si hubiera",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu TVS Stryker 125 encontré el centro de cloche completo en RD$2,430.85. ¿Te interesa?"
+    },
+    {
+      "id": "Q1",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "investiga los dos centros (004022 y 005972)",
+          "ok": true
+        },
+        {
+          "nombre": "pregunta pieza sola o conjunto",
+          "ok": true
+        },
+        {
+          "nombre": "precio del inventario de hoy",
+          "ok": true
+        },
+        {
+          "nombre": "no inventa compatibilidad",
+          "ok": true
+        },
+        {
+          "nombre": "usa la enseñanza aprobada",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?"
+    },
+    {
+      "id": "Q2",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "marca sin modelo: pregunta el modelo",
+          "ok": true
+        },
+        {
+          "nombre": "no cotiza la Stryker sin saberlo",
+          "ok": true
+        }
+      ],
+      "texto": "¿Qué modelo y de cuántos cc es la TVS?"
+    },
+    {
+      "id": "Q3",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "sin la palabra «centro» no aplica la regla del centro",
+          "ok": true
+        },
+        {
+          "nombre": "no inventa compatibilidad",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu Stryker 125 encontré el centro clutch completo en RD$2,430.85. ¿Te interesa?"
+    },
+    {
+      "id": "Q4",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "recuerda la consulta y elige el centro solo (005972)",
+          "ok": true
+        },
+        {
+          "nombre": "sigue siendo la Stryker",
+          "ok": true
+        },
+        {
+          "nombre": "precio vigente",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu Stryker 125, el centro solamente está disponible por RD$569.97. ¿Te interesa?"
+    },
+    {
+      "id": "Q5",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "recuerda la consulta y elige el conjunto completo (004022)",
+          "ok": true
+        },
+        {
+          "nombre": "sigue siendo la Stryker",
+          "ok": true
+        },
+        {
+          "nombre": "precio vigente",
+          "ok": true
+        }
+      ],
+      "texto": "Perfecto, el conjunto completo para tu Stryker 125 cuesta RD$2,430.85. Hay 1 disponible."
+    }
+  ],
+  "frase_obligatoria": "Tengo una opción registrada para la CG 150 desde el año 2024. ¿De qué año es la tuya para confirmar que te sirve?"
+}

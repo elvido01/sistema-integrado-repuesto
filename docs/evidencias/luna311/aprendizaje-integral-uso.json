@@ -1,0 +1,30 @@
+{
+  "generado": "2026-12-24T18:20:21.832Z",
+  "transaccion": "ROLLBACK",
+  "origen": "decisión producida por GPT-6 Luna en el laboratorio (unidad aprobada-1)",
+  "ids_originales": 1,
+  "resultado": "4/4",
+  "chequeos": {
+    "p13_utilizacion_registrada": true,
+    "p17_deja_de_usarse": true,
+    "historial_de_uso_conservado": true,
+    "ids_sustituidos": true
+  },
+  "detalle": {
+    "detalle_usos": 1,
+    "utilizaciones": [
+      {
+        "uso": "aplicado",
+        "accion": "cotizar",
+        "conocimiento": true
+      }
+    ],
+    "tras_desactivar": {
+      "modo": "desactivado",
+      "retirados": [
+        "558f05b5-f197-41a3-95cc-1922974b43b2"
+      ]
+    },
+    "historial_de_uso_conservado": 1
+  }
+}

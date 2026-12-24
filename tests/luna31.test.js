@@ -57,19 +57,22 @@ describe('2.9.2.5-B: adjuntos según contexto', () => {
 });
 
 describe('3.1: índice de conocimiento aprobado', () => {
-  const E = (id, expresion, interpretacion, relacion = 'sinonimo_exacto', extra = {}) => ({ id, tenant_id: MORLA, tipo: 'expresion', estado: 'aprobada', version: 1, datos: { expresion, interpretacion, relacion, ambito: 'pieza' }, ...extra });
+  // 3.1.1: cada fila trae su aprobación humana (como la devuelve luna31_conocimiento_vigente).
+  const AP = { aprobado_por: '22222222-2222-2222-2222-222222222222', aprobado_en: '2026-12-01T00:00:00Z' };
+  const CP = { responsable: '22222222-2222-2222-2222-222222222222', validado_en: '2026-12-01T00:00:00Z', version: 1 };
+  const E = (id, expresion, interpretacion, relacion = 'sinonimo_exacto', extra = {}) => ({ id, tenant_id: MORLA, tipo: 'expresion', estado: 'aprobada', version: 1, ...AP, datos: { expresion, interpretacion, relacion, ambito: 'pieza' }, ...extra });
   const ix = indiceConocimiento({
     conocimientos: [
       E('a', 'cerebro', 'cdi'), E('b', 'chivo', 'carburador', 'sinonimo_exacto', { estado: 'desactivada' }), E('c', 'chulo', 'cdi', 'sinonimo_exacto', { tenant_id: 'otra' }),
       E('d', 'tapa lateral', 'parrilla', 'componente_relacionado'), E('e', 'pana', 'goma', 'sinonimo_exacto', { estado: 'en_conflicto' }),
-      { id: 'f', tenant_id: MORLA, tipo: 'familia', estado: 'aprobada', version: 1, datos: { concepto: 'embrague', exigir: ['centro'], buscar: ['centro cloche'], regla: 'preguntar_variante', modelos: ['stryker 125'] } },
-      { id: 'g', tenant_id: MORLA, tipo: 'asociacion', estado: 'aprobada', version: 1, datos: { concepto: 'embrague', exigir: ['centro'], modelos: ['stryker 125'], productos: [{ codigo: '004022' }, { codigo: '005972' }], precio: 9 } },
-      { id: 'h', tenant_id: MORLA, tipo: 'moto', estado: 'aprobada', version: 1, datos: { marca: 'tvs', modelo: 'stryker 125', alias: ['striker'] } },
+      { id: 'f', tenant_id: MORLA, tipo: 'familia', estado: 'aprobada', version: 1, ...AP, datos: { concepto: 'embrague', exigir: ['centro'], buscar: ['centro cloche'], regla: 'preguntar_variante', modelos: ['stryker 125'] } },
+      { id: 'g', tenant_id: MORLA, tipo: 'asociacion', estado: 'aprobada', version: 1, ...AP, datos: { concepto: 'embrague', exigir: ['centro'], modelos: ['stryker 125'], productos: [{ codigo: '004022' }, { codigo: '005972' }], precio: 9 } },
+      { id: 'h', tenant_id: MORLA, tipo: 'moto', estado: 'aprobada', version: 1, ...AP, datos: { marca: 'tvs', modelo: 'stryker 125', alias: ['striker'] } },
     ],
     compatibilidades: [
-      { id: 'k1', tenant_id: MORLA, estado: 'aprobada', codigo: '005972', modelo: 'STRYKER 125', relacion: 'compatible' },
-      { id: 'k2', tenant_id: MORLA, estado: 'pendiente', codigo: '004022', modelo: 'STRYKER 125', relacion: 'compatible' },
-      { id: 'k3', tenant_id: MORLA, estado: 'aprobada', codigo: 'X1', modelo: 'CG150', relacion: 'no_compatible' },
+      { id: 'k1', tenant_id: MORLA, ...CP, estado: 'aprobada', codigo: '005972', modelo: 'STRYKER 125', relacion: 'compatible' },
+      { id: 'k2', tenant_id: MORLA, ...CP, estado: 'pendiente', codigo: '004022', modelo: 'STRYKER 125', relacion: 'compatible' },
+      { id: 'k3', tenant_id: MORLA, ...CP, estado: 'aprobada', codigo: 'X1', modelo: 'CG150', relacion: 'no_compatible' },
     ],
   }, { tenant: MORLA });
 
@@ -111,7 +114,9 @@ describe('3.1: piezas del sistema', () => {
   it('el motor solo carga conocimiento si está encendido y nunca se cae por eso', () => {
     const p = readFileSync('supabase/functions/_shared/luna2924/produccion.mjs', 'utf8');
     expect(p).toMatch(/if \(kv\?\.activo\) conocimiento = indiceConocimiento/);
-    expect(p).toMatch(/catch \{ conocimiento = null; \}/);
+    expect(p).toMatch(/catch \{ conocimiento = null; sombra = null; \}/);
+    // 3.1.1: en «sombra» el conocimiento NO entra al motor (solo se anota).
+    expect(p).toMatch(/else if \(kv\?\.modo === 'sombra'\) sombra = indiceConocimiento/);
   });
   it('el conocimiento no toca instrucciones del modelo', () => {
     const k = readFileSync('supabase/functions/_shared/luna31/conocimiento.mjs', 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');

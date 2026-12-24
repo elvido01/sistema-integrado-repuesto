@@ -20,6 +20,13 @@ const TARJETAS = [
   ['compat_pendientes', 'Compatibilidades pendientes'], ['vendedores', 'Correcciones de vendedores'], ['aprobados', 'Conocimientos aprobados'],
   ['utilizados', 'Conocimientos utilizados'], ['derivaciones_evitables', 'Derivaciones evitables'], ['oportunidades', 'Oportunidades'], ['conflictos', 'Conflictos'],
 ];
+// 3.1.1: efecto de lo enseñado. «Recuperado» = estaba disponible para la consulta; «aplicado» = influyó en la búsqueda.
+const EFECTO = [
+  ['activos', 'Conocimientos activos'], ['desactivados', 'Desactivados'], ['en_conflicto', 'En conflicto'], ['correcciones', 'Correcciones realizadas'],
+  ['consultas_recuperado', 'Consultas con conocimiento recuperado'], ['consultas_aplicado', 'Consultas donde se usó'], ['productos_recuperados', 'Productos encontrados con conocimiento'],
+  ['con_errores', 'Conocimientos en respuestas corregidas'], ['consultas_en_espera', 'Consultas que esperan una respuesta tuya'], ['ultimo_uso', 'Última utilización'],
+];
+const MODOS = [['desactivado', 'Desactivado'], ['solo_laboratorio', 'Solo laboratorio'], ['sombra', 'Sombra (anota, no aplica)'], ['activo_en_piloto', 'Activo en el piloto']];
 const RELACIONES = [
   ['sinonimo_exacto', 'Sinónimo exacto (se reemplaza)'], ['nombre_alternativo', 'Nombre alternativo (se reemplaza)'], ['error_escritura', 'Error de escritura (se corrige)'],
   ['coloquial', 'Expresión coloquial (se reemplaza)'], ['componente_relacionado', 'Componente relacionado (NO es la misma pieza)'], ['conjunto_completo', 'Conjunto completo'],
@@ -77,7 +84,9 @@ const OPCIONES_POR_TIPO = {
   varios_candidatos: ['ambos', 'uno', 'sinonimo', 'compat', 'moto', 'libre'],
   caso_practico: ['ambos', 'uno', 'sinonimo', 'compat', 'moto', 'libre'],
   producto_no_encontrado: ['otro_nombre', 'otra_familia', 'otro_codigo', 'equivalencia', 'suplidor', 'no_registrado', 'no_trabaja', 'sinonimo', 'libre'],
-  compatibilidad: ['compat', 'libre'], moto: ['moto', 'libre'], vendedor: ['uno', 'otro_nombre', 'compat', 'libre'],
+  compatibilidad: ['compat', 'libre'], moto: ['moto', 'libre'],
+  // 3.1.1: el vendedor no siempre tiene razón: se clasifica qué es lo que eligió.
+  vendedor: ['uno', 'sinonimo', 'otro_nombre', 'completo', 'componente', 'alternativa', 'compat', 'error_vendedor', 'insuficiente'],
   correccion: ['uno', 'ambos', 'sinonimo', 'moto', 'compat', 'libre'], derivacion: ['ambos', 'uno', 'sinonimo', 'moto', 'libre'], sinonimo: ['sinonimo', 'libre'],
 };
 const NOMBRE_OPCION = {
@@ -85,8 +94,15 @@ const NOMBRE_OPCION = {
   compat: 'Confirmar o rechazar una compatibilidad', moto: 'Confirmar el modelo de la moto', libre: 'Solo responder (sin crear conocimiento)',
   otro_nombre: 'Existe con otro nombre', otra_familia: 'Está registrado en otra familia', otro_codigo: 'Está registrado con otro código', equivalencia: 'Tiene una equivalencia confirmada',
   suplidor: 'Lo vende un suplidor', no_registrado: 'No está registrado en el inventario', no_trabaja: 'La empresa no lo trabaja',
+  completo: 'Es el producto completo (conjunto): ofrecer la pieza sola y el completo, y preguntar', componente: 'Es un componente de la pieza pedida (no es la misma pieza)',
+  alternativa: 'Es una alternativa, no la pieza pedida', error_vendedor: 'El vendedor se equivocó', insuficiente: 'Información insuficiente para decidir',
 };
-const SIN_CONOCIMIENTO = new Set(['libre', 'suplidor', 'no_registrado', 'no_trabaja']);
+const FALTA = { producto_no_encontrado: 'con qué nombre o código está en el inventario (o si no se trabaja)', varios_candidatos: 'cuál de los productos corresponde', caso_practico: 'qué productos ofrecer y qué preguntar',
+  compatibilidad: 'si el producto sirve para ese modelo (y desde qué año o versión)', moto: 'a qué modelo del registro corresponde', vendedor: 'si lo que eligió el vendedor es la pieza pedida',
+  correccion: 'qué debió hacer Luna', derivacion: 'qué le faltó saber a Luna', sinonimo: 'qué significa la expresión', foto: 'qué pieza es' };
+const EVIDENCIA = { cotizacion_ligada: 'cotización ligada a la conversación (el vendedor eligió el producto en el inventario)', codigo_en_mensaje: 'el vendedor escribió el código en el chat',
+  descripcion_en_mensaje: 'la descripción del producto aparece en el mensaje del vendedor (evidencia débil)', motor: 'búsqueda del motor', administrador: 'administrador' };
+const SIN_CONOCIMIENTO = new Set(['libre', 'suplidor', 'no_registrado', 'no_trabaja', 'componente', 'alternativa', 'error_vendedor', 'insuficiente']);
 
 function Pregunta({ p, onCambio }) {
   const opciones = OPCIONES_POR_TIPO[p.tipo] || ['libre'];
@@ -115,7 +131,7 @@ function Pregunta({ p, onCambio }) {
     const k = [];
     const exigir = lista(palabra);
     const modelos = modeloK ? [modeloK] : [];
-    if (op === 'ambos' && concepto) {
+    if (['ambos', 'completo'].includes(op) && concepto) {
       // Sin palabra obligatoria, la regla se activa por la forma en que el cliente nombra la pieza.
       const expresiones = exigir.length ? [] : [frasePieza].filter(Boolean);
       k.push({ tipo: 'familia', datos: { concepto, exigir, expresiones, buscar: exigir.length ? exigir.map((w) => `${w} ${concepto === 'embrague' ? 'cloche' : ''}`.trim()) : [frasePieza], regla: 'preguntar_variante', modelos, variantes: ['pieza sola', 'conjunto completo'] } });
@@ -167,7 +183,12 @@ function Pregunta({ p, onCambio }) {
       <span>Moto: <b>{p.moto?.texto || p.moto?.modelo || '—'}</b></span><span>Pieza: <b>{p.pieza || '—'}</b></span>
       <span>Motivo: {p.motivo || '—'}</span><span>Confianza: {p.confianza != null ? Math.round(p.confianza * 100) + ' %' : '—'} · {p.tipo_conocimiento || '—'} · origen {p.origen}</span>
     </div>
-    {(p.busquedas || []).length > 0 && <p className="text-xs text-slate-500">Búsquedas: {(p.busquedas || []).flatMap((b) => b.niveles || []).slice(0, 6).map((n) => n.termino || n.nivel || '').filter(Boolean).join(' · ') || `${p.busquedas.length} registradas`}</p>}
+    <div className="grid gap-1 text-xs text-slate-600 sm:grid-cols-3">
+      <span>Falta saber: <b>{FALTA[p.tipo] || '—'}</b></span>
+      <span>Evidencia: {EVIDENCIA[p.evidencia] || (p.origen === 'vendedor' ? 'mensaje del vendedor' : p.origen === 'caso_practico' ? 'caso práctico del dueño' : 'consulta de un cliente')}</span>
+      <span>Consultas que se beneficiarían: <b>{p.veces || 1}</b></span>
+    </div>
+    {(p.busquedas || []).length > 0 && <p className="text-xs text-slate-500">Búsquedas ya hechas: {[...new Set((p.busquedas || []).flatMap((b) => b.niveles || []).map((n) => n.filtros?.descripcion || n.termino || '').filter(Boolean))].slice(0, 6).join(' · ') || `${p.busquedas.length} registradas`}</p>}
     <div className="space-y-1">
       <p className="text-xs font-semibold">Productos</p>
       {productos.length === 0 && <p className="text-xs text-slate-500">Ninguno todavía: búscalo en el inventario.</p>}
@@ -309,12 +330,43 @@ function describir(k) {
   if (k.tipo === 'asociacion') return `${d.concepto}${(d.exigir || []).length ? ` «${d.exigir.join(' ')}»` : ''} → ${(d.productos || []).map((p) => p.codigo).join(', ')}${(d.modelos || []).length ? ` · ${d.modelos.join(', ').toUpperCase()}` : ''}`;
   return d.titulo || d.texto || '';
 }
+// Probar lo aprobado con GPT-6 Luna en el laboratorio privado (cliente simulado; nunca se envía nada a nadie).
+function ProbarLab() {
+  const [t, setT] = useState('');
+  const [r, setR] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const id = useRef('centro-' + Math.random().toString(36).slice(2, 10)).current;
+  async function enviar() {
+    setOcupado(true);
+    try { setR(await invocarConSesion('luna-laboratorio', { accion: 'conversar', conversacion: id, texto: t, conocimiento: true })); } catch (e) { setR({ ok: false, error: e.message }); }
+    setOcupado(false);
+  }
+  return <div className="space-y-1 rounded border border-indigo-200 p-2 text-xs">
+    <p className="text-slate-600">Escribe como un cliente. Luna responde en el laboratorio con lo APROBADO de esta empresa (aunque esté apagado en producción). No se envía nada.</p>
+    <div className="flex gap-1"><Input value={t} onChange={(e) => setT(e.target.value)} placeholder="¿Tiene el centro del clutch para una Stryker?" /><Button size="sm" disabled={ocupado || !t.trim()} onClick={enviar}>Probar</Button></div>
+    {r && (r.ok ? <div className="space-y-1"><p className="whitespace-pre-wrap rounded bg-slate-50 p-2">{r.texto || `(${r.accion})`}</p>
+      <p className="text-slate-500">Conocimiento usado: {(r.conocimiento_usado || []).length || 'ninguno'} · {(r.lineas || []).map((l) => `${l.pieza}${l.codigo ? ` ${l.codigo}` : ''} (${l.estado})`).join(' · ')}</p></div>
+      : <p className="text-red-700">{r.error}</p>)}
+  </div>;
+}
 function Banco({ tipo, onCambio }) {
   const [estado, setEstado] = useState('');
   const [buscar, setBuscar] = useState('');
   const [ks, recargar, error] = useCarga(() => rpc('luna31_conocimientos', { p_tipo: tipo || null, p_estado: estado || null, p_buscar: buscar || null }), [tipo, estado]);
   const [hist, setHist] = useState(null);
+  const [ficha, setFicha] = useState(null);
+  const [probar, setProbar] = useState(null);
   const [mensaje, setMensaje] = useState('');
+  // Corregir = versión nueva PENDIENTE: la anterior deja de usarse en ese momento y la nueva no se usa hasta aprobarla.
+  async function corregir(k) {
+    const d = k.datos || {};
+    const nuevo = k.tipo === 'expresion' ? window.prompt(`«${d.expresion}» significa…`, d.interpretacion || '') : window.prompt(`Alias de ${String(d.modelo || '').toUpperCase()} (separados por coma)`, (d.alias || []).join(', '));
+    if (nuevo == null || !nuevo.trim()) return;
+    if (!window.confirm('La versión actual deja de usarse ahora y la corrección queda PENDIENTE hasta que la apruebes. ¿Continuar?')) return;
+    const datos = k.tipo === 'expresion' ? { ...d, interpretacion: nuevo.trim() } : { ...d, alias: lista(nuevo) };
+    try { const r = await rpc('luna31_conocimiento_guardar', { p_id: k.id, p_tipo: k.tipo, p_datos: datos, p_aprobar: false, p_nota: 'corregido en el Centro' }); setMensaje(`Corregido: versión ${r.version}, pendiente de aprobación.`); } catch (x) { setMensaje(x.message); }
+    recargar(); onCambio?.();
+  }
   async function cambiar(id, e) {
     if (['desactivada', 'rechazada', 'obsoleta'].includes(e) && !window.confirm(`¿Marcar como ${ESTADOS[e]}? Luna dejará de usarlo.`)) return;
     try { const r = await rpc('luna31_conocimiento_estado', { p_id: id, p_estado: e, p_motivo: 'Centro de Aprendizaje' }); setMensaje(r.conflicto ? 'Contradice otro conocimiento: quedó EN CONFLICTO.' : 'Listo.'); } catch (x) { setMensaje(x.message); }
@@ -342,7 +394,18 @@ function Banco({ tipo, onCambio }) {
         {k.estado !== 'rechazada' && <Button size="sm" variant="ghost" onClick={() => cambiar(k.id, 'rechazada')}>Rechazar</Button>}
         {k.estado === 'aprobada' && <Button size="sm" variant="ghost" onClick={() => cambiar(k.id, 'obsoleta')}>Obsoleto</Button>}
         <Button size="sm" variant="ghost" onClick={async () => setHist({ id: k.id, v: await rpc('luna31_historial', { p_id: k.id }) })}>Historial</Button>
+        <Button size="sm" variant="ghost" onClick={async () => { try { setFicha(ficha?.id === k.id ? null : await rpc('luna31_conocimiento_detalle', { p_id: k.id })); } catch (x) { setMensaje(x.message); } }}>Ficha</Button>
+        {['expresion', 'moto'].includes(k.tipo) && <Button size="sm" variant="ghost" onClick={() => corregir(k)}>Corregir</Button>}
+        <Button size="sm" variant="ghost" onClick={() => setProbar(probar === k.id ? null : k.id)}>Probar en laboratorio</Button>
       </div>
+      {ficha?.id === k.id && <div className="grid gap-1 rounded bg-slate-50 p-2 text-xs sm:grid-cols-2">
+        <span>Qué aprendió: <b>{describir(k)}</b></span><span>Vigente para Luna: <b>{ficha.vigente ? 'sí' : 'no'}</b>{ficha.en_conflicto ? ' (en conflicto)' : ''}</span>
+        <span>Creado por {ficha.creado_por || '—'} el {hora(ficha.creado_en)}</span><span>Aprobado por {ficha.aprobado_por || '—'} el {hora(ficha.aprobado_en)}</span>
+        <span>Productos: {(ficha.datos?.productos || []).map((x) => x.codigo).join(', ') || '—'}</span><span>Motocicletas: {(ficha.datos?.modelos || []).join(', ').toUpperCase() || (ficha.datos?.modelo || '').toUpperCase() || 'todas'}</span>
+        <span>Condiciones: {[(ficha.datos?.exigir || []).length ? `debe decir «${ficha.datos.exigir.join(' ')}»` : '', ficha.datos?.regla ? ficha.datos.regla.replace(/_/g, ' ') : '', ficha.caduca_en ? `caduca ${hora(ficha.caduca_en)}` : ''].filter(Boolean).join(' · ') || '—'}</span>
+        <span>Versión {ficha.version} ({ficha.versiones} en el historial) · {ficha.usos} usos · {ficha.usos_sombra} en sombra · último {hora(ficha.ultimo_uso)}</span>
+      </div>}
+      {probar === k.id && <ProbarLab />}
       {hist?.id === k.id && <ul className="rounded bg-slate-50 p-2 text-xs">{hist.v.map((v) => <li key={v.version + v.cambiado_en} className="flex items-center justify-between gap-2 py-0.5">
         <span>v{v.version} · {ESTADOS[v.estado] || v.estado} · {hora(v.cambiado_en)} · {v.por || '—'}{v.motivo ? ` · ${v.motivo}` : ''}</span>
         {v.version < k.version && <Button size="sm" variant="ghost" onClick={() => revertir(k.id, v.version)}>Volver a esta</Button>}</li>)}</ul>}
@@ -403,6 +466,7 @@ function Compatibilidades({ onCambio }) {
   const [prod, setProd] = useState(null);
   const [f, setF] = useState({ marca: '', modelo: '', variante: '', anio_desde: '', anio_hasta: '', relacion: 'compatible', condicion: '', observacion: '', evidencia: '' });
   const [m, setM] = useState('');
+  const [hist, setHist] = useState(null);
   async function guardar(aprobar) {
     try { const r = await rpc('luna31_compat_guardar', { p_id: null, p_datos: { ...f, codigo: prod?.codigo }, p_aprobar: aprobar, p_pregunta: null }); setM(r.duplicado ? 'Ya existe.' : r.conflicto ? 'Contradice otra: EN CONFLICTO.' : 'Guardado.'); recargar(); onCambio?.(); } catch (e) { setM(e.message); }
   }
@@ -415,7 +479,7 @@ function Compatibilidades({ onCambio }) {
         {C('anio_desde', 'Año desde')}{C('anio_hasta', 'Año hasta')}{C('condicion', 'Condición')}{C('evidencia', 'Evidencia')}</div>
       {C('observacion', 'Observación')}
       <div className="flex gap-1"><Button size="sm" disabled={!prod || !f.modelo} onClick={() => guardar(true)}>Aprobar</Button><Button size="sm" variant="outline" disabled={!prod || !f.modelo} onClick={() => guardar(false)}>Pendiente</Button>{m && <span className="text-xs">{m}</span>}</div>
-      <p className="text-[11px] text-slate-500">Frenos, dirección, suspensión y ruedas no se aprueban sin evidencia. Luna nunca confirma una compatibilidad que no esté aprobada aquí o en la ficha del producto.</p>
+      <p className="text-[11px] text-slate-500">Frenos, dirección, suspensión y ruedas no se aprueban sin evidencia. Luna nunca confirma una compatibilidad que no esté aprobada aquí o en la ficha del producto. Si pones «Año desde/hasta» y el cliente no dice el año, Luna se lo pregunta antes de confirmar; si dos compatibilidades se contradicen, no confirma ninguna.</p>
     </div>
     <div className="flex gap-2"><Input className="max-w-xs" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar por código o modelo" onKeyDown={(e) => e.key === 'Enter' && recargar()} /></div>
     {error && <p className="text-red-700">{error}</p>}
@@ -424,7 +488,9 @@ function Compatibilidades({ onCambio }) {
         <span className="block text-[11px] text-slate-500">Fuente {c.fuente} · validó {c.responsable_nombre || '—'} {hora(c.validado_en)}{c.evidencia ? ` · evidencia: ${c.evidencia}` : ''}</span></span>
       <span className="flex gap-1">{c.estado !== 'aprobada' && c.estado !== 'en_conflicto' && <Button size="sm" variant="outline" onClick={() => estado(c.id, 'aprobada')}>Aprobar</Button>}
         {c.estado === 'aprobada' && <Button size="sm" variant="outline" onClick={() => estado(c.id, 'desactivada')}>Desactivar</Button>}
-        {c.estado !== 'rechazada' && <Button size="sm" variant="ghost" onClick={() => estado(c.id, 'rechazada')}>Rechazar</Button>}</span>
+        {c.estado !== 'rechazada' && <Button size="sm" variant="ghost" onClick={() => estado(c.id, 'rechazada')}>Rechazar</Button>}
+        <Button size="sm" variant="ghost" onClick={async () => { try { setHist(hist?.id === c.id ? null : { id: c.id, v: await rpc('luna31_compat_historial', { p_id: c.id }) }); } catch (x) { setM(x.message); } }}>Historial</Button></span>
+      {hist?.id === c.id && <ul className="w-full rounded bg-slate-50 p-2 text-xs">{hist.v.map((v, i) => <li key={i}>v{v.version} · {ESTADOS[v.estado] || v.estado} · {hora(v.cambiado_en)} · {v.por || '—'} · {(COMPAT.find((x) => x[0] === v.datos?.relacion) || [])[1] || v.datos?.relacion}{v.datos?.anio_desde ? ` desde ${v.datos.anio_desde}` : ''}{v.datos?.anio_hasta ? ` hasta ${v.datos.anio_hasta}` : ''}</li>)}</ul>}
     </li>)}</ul>
   </div>;
 }
@@ -479,26 +545,35 @@ export function CentroAprendizajeLuna() {
   const [ocupado, setOcupado] = useState(false);
   if (error && /permiso|administrador|habilitado/i.test(error)) return null;
   if (!panel) return error ? <p className="text-xs text-red-700">{error}</p> : null;
-  const activo = panel.config?.conocimiento_activo;
-  async function interruptor() {
-    const txt = activo ? '¿Apagar el uso del conocimiento aprobado? Luna seguirá atendiendo como antes y el Centro seguirá funcionando.'
-      : '¿Encender el uso del conocimiento APROBADO en las respuestas de Luna? Solo afecta a las conversaciones del piloto actual (no cambia el porcentaje).';
-    if (!window.confirm(txt)) return;
+  const modo = panel.config?.conocimiento_modo || (panel.config?.conocimiento_activo ? 'activo_en_piloto' : 'desactivado');
+  const activo = modo === 'activo_en_piloto';
+  async function cambiarModo(nuevo) {
+    if (nuevo === modo) return;
+    const txt = { desactivado: 'Luna dejará de usar el conocimiento aprobado. Seguirá atendiendo como antes y el Centro sigue funcionando.',
+      solo_laboratorio: 'El conocimiento aprobado solo se usará en el laboratorio («Probar en laboratorio»). Producción sigue sin usarlo.',
+      sombra: 'Luna NO usará el conocimiento en sus respuestas; solo anotará en qué consultas lo habría usado.',
+      activo_en_piloto: 'Luna usará el conocimiento APROBADO en las conversaciones del piloto actual. No cambia el porcentaje ni las otras empresas.' }[nuevo];
+    if (!window.confirm(txt + ' ¿Continuar?')) return;
     setOcupado(true);
-    try { await rpc('luna31_config', { p_conocimiento_activo: !activo }); } catch (e) { window.alert(e.message); }
+    try { const r = await rpc('luna31_config_modo', { p_modo: nuevo }); if (!r?.ok) window.alert(r?.motivo || 'No se pudo cambiar.'); } catch (e) { window.alert(e.message); }
     await recargar(); setOcupado(false);
   }
   const R = () => recargar();
   return <section className="space-y-3 rounded-lg border bg-white p-4 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="font-semibold tracking-wide">CENTRO DE APRENDIZAJE DE LUNA</h2>
-      <div className="flex items-center gap-2">
-        <span className={`rounded px-2 py-1 text-xs ${activo ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100'}`}>{activo ? 'Luna usa el conocimiento aprobado' : 'Conocimiento aprobado sin usar en respuestas'}</span>
-        <Button size="sm" variant="outline" disabled={ocupado} onClick={interruptor}>{activo ? 'Apagar' : 'Encender'}</Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={`rounded px-2 py-1 text-xs ${activo ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100'}`}>Utilizar conocimientos aprobados en producción:</span>
+        <select aria-label="Uso del conocimiento aprobado" className="rounded border px-2 py-1 text-xs" disabled={ocupado} value={modo} onChange={(e) => cambiarModo(e.target.value)}>
+          {MODOS.map(([v, t]) => <option key={v} value={v} disabled={v === 'activo_en_piloto' && !panel.reales_aprobados}>{t}</option>)}</select>
       </div>
     </div>
     <p className="text-xs text-slate-600">Luna no aprende sola: pregunta lo que no sabe y una persona enseña y aprueba. No se guardan precios ni existencias (se leen del inventario en cada consulta), no se cambian las instrucciones de Luna y nada sale de conversaciones personales o protegidas. Piloto: {panel.config?.motor} {panel.config?.porcentaje} %.</p>
+    {!panel.reales_aprobados && <p className="rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-950">Para usarlo en el piloto falta que apruebes al menos un conocimiento en «Luna me pregunta» (por ejemplo el caso TVS Stryker 125). Mientras tanto Luna atiende como siempre.</p>}
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{TARJETAS.map(([k, t]) => <div key={k} className={`rounded border p-2 ${k === 'conflictos' && panel[k] ? 'border-red-300 bg-red-50' : ''}`}><p className="text-xs text-slate-500">{t}</p><p className="text-lg font-semibold">{panel[k] ?? 0}</p></div>)}</div>
+    <details className="rounded border p-2"><summary className="cursor-pointer text-xs font-semibold">Efecto de lo que enseñas</summary>
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">{EFECTO.map(([k, t]) => <div key={k} className="rounded border p-2"><p className="text-xs text-slate-500">{t}</p><p className="text-base font-semibold">{k === 'ultimo_uso' ? hora(panel[k]) : panel[k] ?? 0}</p></div>)}</div>
+      <p className="mt-1 text-[11px] text-slate-500">Consultas mejoradas y ventas recuperadas: sin evidencia todavía (no se atribuye una venta si no hay vínculo entre la consulta, la enseñanza y la factura).</p></details>
     <nav className="flex flex-wrap gap-1 border-b pb-2">{SECCIONES.map(([k, t]) => <button key={k} type="button" onClick={() => setSeccion(k)}
       className={`rounded px-2 py-1 text-xs ${seccion === k ? 'bg-indigo-600 text-white' : 'bg-slate-100 hover:bg-slate-200'}`}>{t}</button>)}</nav>
 

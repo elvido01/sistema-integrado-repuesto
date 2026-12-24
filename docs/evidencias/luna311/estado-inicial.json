@@ -1,0 +1,29 @@
+{
+  "generado": "2026-12-24T18:35:26.669Z",
+  "fuente": "consulta de solo lectura al empezar la etapa (24/12/2026, antes de aplicar migraciones)",
+  "presupuesto": {
+    "conservador_usd": 1.03022941,
+    "oficial_usd": 0.90829883,
+    "llamadas": 4992,
+    "limite_usd": 2
+  },
+  "config_morla": {
+    "motor": "controlado",
+    "porcentaje": 10,
+    "canales": [
+      "whatsapp"
+    ],
+    "conocimiento_activo": false,
+    "conocimiento_modo": "(no existía)"
+  },
+  "centro": {
+    "preguntas_pendientes": 5,
+    "detalle": "4 de la importación inicial + 1 real (LX200ZH «botella delantera»); la pregunta del caso Stryker no se veía en el Centro (defecto, ver 3.1.1b)",
+    "conocimientos": 0,
+    "compatibilidades": 0,
+    "imagenes": 0,
+    "utilizaciones": 0,
+    "conflictos": 0
+  },
+  "ultimos_examenes": "EX-0055 … EX-0062 (etapa 2.9.2.5-B / 3.1)"
+}

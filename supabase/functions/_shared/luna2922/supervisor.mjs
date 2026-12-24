@@ -150,6 +150,22 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, 
   const compatOk = lineas.length > 0 || e('consultar_compatibilidad').some((x) => x.estado === 'ok' && ['verificada', 'por_descripcion'].includes(x.datos?.compatibilidad));
   const compat = afirma(texto, R.compatibilidad);
   chequear('compatibilidad con evidencia', !compat || compatOk, compat?.[0]?.trim() || '', 'afirma una compatibilidad sin evidencia');
+  // 14b. (3.1.1) Compatibilidad condicionada por conocimiento aprobado (año, versión, medida, conflicto): no se afirma sin la condición.
+  if (compat && lineas.some((l) => l.compatibilidad_registrada || (l.opciones || []).some((o) => o.compatibilidad_registrada))) {
+    const seg = segmentos.find((s) => R.compatibilidad.test(plano(s))) || '';
+    chequear('compatibilidad condicionada sin afirmar', /\?|confirm|si (?:es|tu|la tuya|su)|depende|del? (?:año|ano)|verific/i.test(seg), compat[0].trim(),
+      'esa compatibilidad depende de un dato que falta (año, versión o medida): pregúntalo, no la afirmes');
+  }
+  // 14c. (3.1.1) Pieza por aclarar con varias opciones (pieza sola / conjunto, variantes): la respuesta pregunta.
+  //      Visto con GPT-6 real (S4/S6): ofrecía solo el centro a RD$569.97 y callaba el completo y la pregunta.
+  const porAclarar = lineas.filter((l) => l.estado === 'requiere_aclaracion' && (l.opciones || []).length >= 2);
+  //      Solo si da un PRECIO de esa pieza: una respuesta de otro tema (retiro, saludo) no tiene que volver a preguntar
+  //      (EX-0078 conv. 84: «te esperamos mañana» se rechazaba por un switch pendiente de turnos anteriores).
+  const opcionesPrecio = new Set(porAclarar.flatMap((l) => (l.opciones || []).map((o) => o.precio)).filter(Number.isInteger));
+  if (porAclarar.length && texto && montos(texto).some((m) => opcionesPrecio.has(m.c))) {
+    chequear('pregunta la variante pendiente', /\?/.test(texto), porAclarar.map((l) => l.nombre || l.item_id).join(', '),
+      'hay varias opciones posibles para esa pieza: menciónalas y pregunta cuál necesita, no elijas una');
+  }
   // 15. Descuentos: Luna no tiene herramienta para autorizarlos.
   const desc = afirma(texto, R.descuento);
   chequear('sin descuentos no autorizados', !desc, desc?.[0]?.trim() || '', 'ofrece un descuento que nadie autorizó');

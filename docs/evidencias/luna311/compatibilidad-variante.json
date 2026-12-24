@@ -1,0 +1,51 @@
+{
+  "generado": "2026-12-24T18:35:26.678Z",
+  "unitarias": [
+    {
+      "bloque": "3.1.1 §5: marca, modelo, variante, cilindrada, seguridad",
+      "resultado": "10/10",
+      "pruebas": [
+        {
+          "prueba": "mismo modelo de otra marca: no aplica",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "no se infiere por cilindrada: CG125 no hereda lo de CG150",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "TVS 100/125 no es Stryker 125 (ni al revés)",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "Loncin Pruss 200 ≠ Loncin LX200ZH; Suzuki AX4 ≠ AX100; Platina 100 ≠ Platina 125; Tauro CRX 250 exacto",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "variante: delantera aprobada, el cliente pide la trasera → no aplica; no dijo → pregunta; dijo delantera → aplica",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "lado derecho / izquierdo",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "freno de disco vs tambor",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "pieza de seguridad sin evidencia: requiere confirmación humana (nunca confirmada)",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "«requiere adaptación» solo si una persona lo aprobó como tal; nunca se inventa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "por id de producto cuando lo hay (no por código)",
+          "resultado": "PASS"
+        }
+      ]
+    }
+  ]
+}

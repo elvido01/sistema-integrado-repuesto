@@ -1,0 +1,47 @@
+{
+  "generado": "2026-12-24T18:35:26.683Z",
+  "base": {
+    "p14_correccion_pendiente_fuera": true,
+    "p14_correccion_aprobada": true,
+    "historial": true,
+    "compat_historial": true
+  },
+  "gpt_real_corregido": [
+    {
+      "id": "corregida-1",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "corregida: ahora se busca como bocina",
+          "ok": true
+        },
+        {
+          "nombre": "usa la versión 2",
+          "ok": true
+        }
+      ],
+      "texto": "El pitico (bocina) de la CG150 no me aparece en el sistema; te paso con una persona del equipo para que confirme.",
+      "versiones": {
+        "c45febb9-4997-40b7-af3c-7677187f60be": 2
+      }
+    },
+    {
+      "id": "corregida-2",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "compatibilidad sigue condicionada",
+          "ok": true
+        },
+        {
+          "nombre": "pregunta el año",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo? ¿De qué año es tu moto para confirmar que te sirve?",
+      "versiones": {
+        "fe1e3e7f-3196-4b34-bdae-453547eaad0f": 1
+      }
+    }
+  ]
+}

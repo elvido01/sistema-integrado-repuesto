@@ -58,7 +58,8 @@ function metricas(res) {
   const t = ult(res);
   if (!t) return null;
   const precios = new Set([...(t.lineas || []).flatMap((l) => [l.precio, ...(l.opciones_precio || [])]), ...Object.values(res.precios_hoy || {})].filter((x) => x != null).map(fmt));
-  const montos = [...String(t.texto || '').matchAll(/RD\$\s?([\d,]+(?:\.\d{2})?)/g)].map((m) => m[1].includes('.') ? m[1] : m[1] + '.00');
+  // (corregido tras correr: la coma que sigue al monto «RD$110, la Trueno…» se tomaba como parte del número → falso «precio incorrecto»)
+  const montos = [...String(t.texto || '').matchAll(/RD\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d{2})?)/g)].map((m) => fmt(Number(m[1].replace(/,/g, ''))));
   const subtotales = new Set();
   { const ps = (t.lineas || []).map((l) => l.precio).filter((x) => x != null); if (ps.length > 1) subtotales.add(fmt(ps.reduce((a, b) => a + b, 0))); }
   const preciosMalos = montos.filter((m) => !precios.has(m) && !subtotales.has(m)).length;

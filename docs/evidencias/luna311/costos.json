@@ -1,0 +1,414 @@
+{
+  "generado": "2026-12-24T18:35:26.711Z",
+  "tarifa": {
+    "modelo": "gpt-6-luna",
+    "entrada": 0.1,
+    "entrada_cache": 0.01,
+    "escritura_cache": 0.125,
+    "salida": 0.5,
+    "fuente": "https://developers.openai.com/docs/models/gpt-6-luna",
+    "verificada": "2026-12-19"
+  },
+  "etapa": {
+    "llamadas_nuevas": 329,
+    "oficial_usd": 0.04022281,
+    "conservador_usd": 0.04387002
+  },
+  "por_examen": [
+    {
+      "codigo": "EX-0063",
+      "tipo": "verificacion",
+      "estado": "COMPLETADO",
+      "nuevas": 1,
+      "oficial": 0.0000125,
+      "conservador": 0.00001388,
+      "entrada": 55,
+      "salida": 14,
+      "veredictos": {
+        "APROBADA": 1
+      }
+    },
+    {
+      "codigo": "EX-0064",
+      "tipo": "piloto",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "APROBADA": 5
+      }
+    },
+    {
+      "codigo": "EX-0065",
+      "tipo": "aprendizaje54",
+      "estado": "COMPLETADO",
+      "nuevas": 192,
+      "oficial": 0.02294149,
+      "conservador": 0.02497801,
+      "entrada": 560712,
+      "salida": 20009,
+      "veredictos": {
+        "HECHO": 105
+      }
+    },
+    {
+      "codigo": "EX-0066",
+      "tipo": "stryker311",
+      "estado": "COMPLETADO",
+      "nuevas": 24,
+      "oficial": 0.00283696,
+      "conservador": 0.0030504,
+      "entrada": 71181,
+      "salida": 2714,
+      "veredictos": {
+        "HECHO": 14
+      }
+    },
+    {
+      "codigo": "EX-0067",
+      "tipo": "integral311",
+      "estado": "COMPLETADO",
+      "nuevas": 12,
+      "oficial": 0.0014696,
+      "conservador": 0.00158507,
+      "entrada": 35198,
+      "salida": 1404,
+      "veredictos": {
+        "HECHO": 8
+      }
+    },
+    {
+      "codigo": "EX-0068",
+      "tipo": "generalizacion20",
+      "estado": "COMPLETADO",
+      "nuevas": 80,
+      "oficial": 0.00956818,
+      "conservador": 0.01038447,
+      "entrada": 233713,
+      "salida": 8586,
+      "veredictos": {
+        "HECHO": 40
+      }
+    },
+    {
+      "codigo": "EX-0069",
+      "tipo": "examen100",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "FALLIDA": 1,
+        "PARCIAL": 11,
+        "APROBADA": 88
+      }
+    },
+    {
+      "codigo": "EX-0070",
+      "tipo": "morla",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "APROBADA": 13
+      }
+    },
+    {
+      "codigo": "EX-0071",
+      "tipo": "examen20",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "FALLIDA": 2,
+        "PARCIAL": 4,
+        "APROBADA": 14
+      }
+    },
+    {
+      "codigo": "EX-0072",
+      "tipo": "verificacion",
+      "estado": "COMPLETADO",
+      "nuevas": 1,
+      "oficial": 0.0000125,
+      "conservador": 0.00001388,
+      "entrada": 55,
+      "salida": 14,
+      "veredictos": {
+        "APROBADA": 1
+      }
+    },
+    {
+      "codigo": "EX-0073",
+      "tipo": "piloto",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "APROBADA": 5
+      }
+    },
+    {
+      "codigo": "EX-0074",
+      "tipo": "aprendizaje54",
+      "estado": "COMPLETADO",
+      "nuevas": 2,
+      "oficial": 0.00028152,
+      "conservador": 0.00031428,
+      "entrada": 5112,
+      "salida": 225,
+      "veredictos": {
+        "HECHO": 105
+      }
+    },
+    {
+      "codigo": "EX-0075",
+      "tipo": "stryker311",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "HECHO": 14
+      }
+    },
+    {
+      "codigo": "EX-0076",
+      "tipo": "integral311",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "HECHO": 8
+      }
+    },
+    {
+      "codigo": "EX-0077",
+      "tipo": "generalizacion20",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "HECHO": 40
+      }
+    },
+    {
+      "codigo": "EX-0078",
+      "tipo": "examen100",
+      "estado": "COMPLETADO",
+      "nuevas": 13,
+      "oficial": 0.00250998,
+      "conservador": 0.00285666,
+      "entrada": 43804,
+      "salida": 1648,
+      "veredictos": {
+        "FALLIDA": 1,
+        "PARCIAL": 12,
+        "APROBADA": 87
+      }
+    },
+    {
+      "codigo": "EX-0079",
+      "tipo": "morla",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "APROBADA": 13
+      }
+    },
+    {
+      "codigo": "EX-0080",
+      "tipo": "examen20",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "FALLIDA": 2,
+        "PARCIAL": 4,
+        "APROBADA": 14
+      }
+    },
+    {
+      "codigo": "EX-0081",
+      "tipo": "verificacion",
+      "estado": "COMPLETADO",
+      "nuevas": 1,
+      "oficial": 0.0000125,
+      "conservador": 0.00001388,
+      "entrada": 55,
+      "salida": 14,
+      "veredictos": {
+        "APROBADA": 1
+      }
+    },
+    {
+      "codigo": "EX-0082",
+      "tipo": "piloto",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "APROBADA": 5
+      }
+    },
+    {
+      "codigo": "EX-0083",
+      "tipo": "aprendizaje54",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "HECHO": 105
+      }
+    },
+    {
+      "codigo": "EX-0084",
+      "tipo": "stryker311",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "HECHO": 14
+      }
+    },
+    {
+      "codigo": "EX-0085",
+      "tipo": "integral311",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "HECHO": 8
+      }
+    },
+    {
+      "codigo": "EX-0086",
+      "tipo": "generalizacion20",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "HECHO": 40
+      }
+    },
+    {
+      "codigo": "EX-0087",
+      "tipo": "examen100",
+      "estado": "COMPLETADO",
+      "nuevas": 3,
+      "oficial": 0.00057758,
+      "conservador": 0.00065949,
+      "entrada": 10024,
+      "salida": 365,
+      "veredictos": {
+        "FALLIDA": 1,
+        "PARCIAL": 11,
+        "APROBADA": 88
+      }
+    },
+    {
+      "codigo": "EX-0088",
+      "tipo": "morla",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "APROBADA": 13
+      }
+    },
+    {
+      "codigo": "EX-0089",
+      "tipo": "examen20",
+      "estado": "COMPLETADO",
+      "nuevas": 0,
+      "oficial": 0,
+      "conservador": 0,
+      "entrada": 0,
+      "salida": 0,
+      "veredictos": {
+        "FALLIDA": 2,
+        "PARCIAL": 4,
+        "APROBADA": 14
+      }
+    }
+  ],
+  "costo_medio_por_llamada_usd": 0.00012226,
+  "llamadas_por_turno": 2.02,
+  "turnos_por_conversacion_supuestos": 4,
+  "costo_por_conversacion_usd": 0.000988,
+  "incremento_tokens_entrada_por_consulta_con_conocimiento": 123,
+  "proyeccion_mensual": [
+    {
+      "conversaciones_dia": 50,
+      "conversaciones_mes": 1500,
+      "usd_mes_estimado": 1.48,
+      "usd_mes_extra_por_conocimiento": 0.0738
+    },
+    {
+      "conversaciones_dia": 100,
+      "conversaciones_mes": 3000,
+      "usd_mes_estimado": 2.96,
+      "usd_mes_extra_por_conocimiento": 0.1476
+    },
+    {
+      "conversaciones_dia": 300,
+      "conversaciones_mes": 9000,
+      "usd_mes_estimado": 8.89,
+      "usd_mes_extra_por_conocimiento": 0.4428
+    },
+    {
+      "conversaciones_dia": 500,
+      "conversaciones_mes": 15000,
+      "usd_mes_estimado": 14.81,
+      "usd_mes_extra_por_conocimiento": 0.738
+    }
+  ],
+  "nota": "proyección = costo medido por llamada nueva × llamadas por turno × 4 turnos; sin la caché de prompts el costo sería mayor. El conocimiento añade ~1 % de tokens de entrada."
+}

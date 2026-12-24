@@ -1,0 +1,13 @@
+{
+  "generado": "2026-12-24T18:35:26.687Z",
+  "base": {
+    "reversion_pendiente": true
+  },
+  "sql_reversion": [
+    "sql/luna_311_conocimiento_revertir.sql",
+    "sql/luna_311b_preguntas_internas_revertir.sql",
+    "sql/luna_lab_311_revertir.sql"
+  ],
+  "ensayo": "las tres reversiones se corrieron en seco (BEGIN … ROLLBACK) antes de aplicar las migraciones: sin errores",
+  "interruptor": "el selector a «Desactivado» apaga el conocimiento en el acto (sin publicar código)"
+}

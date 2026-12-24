@@ -35,6 +35,9 @@ export function descripcionCorta(desc, moto, { conNumeros = false } = {}) {
 const lista = (xs) => xs.length <= 1 ? (xs[0] || '') : xs.slice(0, -1).join(', ') + ' y ' + xs.at(-1);
 
 function dudaCorta(d, linea) {
+  // 3.1.1: compatibilidad registrada solo para ciertos años: se pregunta el año, no se confirma.
+  if (/^confirmar el año: registrada para (?:la )?(.+)/.test(d)) return `la tengo registrada para la ${d.match(/registrada para (?:la )?(.+)/)[1]}; dime de qué año es la tuya para confirmar que te sirve`;
+  if (/^confirmar el año/.test(d)) return 'dime de qué año es tu moto para confirmar que te sirve';
   if (/^confirmar que es sin (.+)/.test(d)) return `déjame confirmar que sea la versión sin ${d.match(/sin (.+)/)[1]}`;
   if (/^confirmar que trae (.+)/.test(d)) return `déjame confirmar que traiga ${d.match(/trae (.+)/)[1]}`;
   if (/color/.test(d)) return 'déjame confirmar el color';
@@ -131,6 +134,9 @@ export function textoCotizacion(cot, { sinCentavos = false, moto = null, avisos 
       const nSolo = minus(descripcionCorta(solo.descripcion, moto)), nComp = minus(descripcionCorta(comp.descripcion, moto)).replace(/ complet[oa]s?$/, '');
       const pieza = nSolo.split(' ')[0];
       partes.push(`${para} encontré el ${nSolo} (${$(solo.precio.centavos)}) y también el ${nComp} completo (${$(comp.precio.centavos)}). ¿Buscas solamente el ${pieza} o el conjunto completo?`);
+      // 3.1.1: compatibilidad registrada solo para ciertos años / versiones: se pregunta (nunca se da por confirmada).
+      const condicion = ops.find((o) => o.pregunta_compat && o.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO');
+      if (condicion) partes.push(condicion.pregunta_compat);
     } else if (ops.length >= 2) {
       for (const o of ops) menciona.push({ centavos: o.precio.centavos, item_id: l.item_id, codigo: o.codigo });
       partes.push(`De ${minus(l.nombre)} tengo varias opciones: ${lista(ops.map((o) => `${minus(descripcionCorta(o.descripcion, moto, { conNumeros: true }))} (${$(o.precio.centavos)})`))}. ¿Cuál necesitas?`);

@@ -1,0 +1,373 @@
+{
+  "generado": "2026-12-24T18:35:26.702Z",
+  "gpt_real": {
+    "total": 54,
+    "A": {
+      "aprobadas": 28,
+      "fallidas": 26,
+      "no_verificables": 0,
+      "productos_identificados": 28,
+      "modelos_identificados": 50,
+      "preguntas": 24,
+      "derivaciones": 3,
+      "cotizaciones_completas": 14,
+      "cotizaciones_parciales": 2,
+      "precios_incorrectos": 0,
+      "existencias_falsas": 0,
+      "compat_incorrectas": 0,
+      "conocimiento_no_autorizado_usado": 0,
+      "errores_criticos": 0,
+      "bloqueos_supervisor": 0,
+      "consultas_con_conocimiento_recuperado": 0,
+      "consultas_con_conocimiento_usado": 0,
+      "llamadas": 102,
+      "reutilizadas": 102,
+      "nuevas": 0,
+      "costo_usd": 0,
+      "tokens_entrada": 297170,
+      "tokens_salida": 10482,
+      "tokens_cache": 243824,
+      "ms_promedio": 274
+    },
+    "B": {
+      "aprobadas": 52,
+      "fallidas": 2,
+      "no_verificables": 0,
+      "productos_identificados": 38,
+      "modelos_identificados": 51,
+      "preguntas": 25,
+      "derivaciones": 2,
+      "cotizaciones_completas": 9,
+      "cotizaciones_parciales": 1,
+      "precios_incorrectos": 0,
+      "existencias_falsas": 0,
+      "compat_incorrectas": 0,
+      "conocimiento_no_autorizado_usado": 0,
+      "errores_criticos": 0,
+      "bloqueos_supervisor": 0,
+      "consultas_con_conocimiento_recuperado": 31,
+      "consultas_con_conocimiento_usado": 31,
+      "llamadas": 104,
+      "reutilizadas": 104,
+      "nuevas": 0,
+      "costo_usd": 0,
+      "tokens_entrada": 303814,
+      "tokens_salida": 11019,
+      "tokens_cache": 264483,
+      "ms_promedio": 339
+    },
+    "mejoraron": [
+      "S1",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "Y1",
+      "Y2",
+      "Y3",
+      "Y4",
+      "Y5",
+      "Y6",
+      "Y7",
+      "Y8",
+      "Y9",
+      "Y10",
+      "Y11",
+      "Y12",
+      "Y13",
+      "M1",
+      "M2",
+      "M3",
+      "P1",
+      "P2",
+      "C1",
+      "C2"
+    ],
+    "empeoraron": [
+      "R8",
+      "R12"
+    ],
+    "sin_cambio": [
+      "S2",
+      "S8",
+      "S9",
+      "S10",
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "I1",
+      "I2",
+      "C3",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R9",
+      "R10",
+      "R11",
+      "V1",
+      "V2",
+      "V3"
+    ],
+    "no_verificables": [],
+    "derivaciones_evitadas": [],
+    "derivaciones_innecesarias_en_A": 1,
+    "preguntas_evitadas": [
+      "Y4",
+      "Y6",
+      "Y9",
+      "M1"
+    ],
+    "recuperado_sin_mejora": [
+      "S2",
+      "S8",
+      "S9",
+      "S10",
+      "I1"
+    ],
+    "incremento_tokens_entrada_por_consulta": 123
+  },
+  "determinista": {},
+  "clasificacion": [
+    {
+      "id": "S1",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "S2",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "S3",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "S4",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "S5",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "S6",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "S7",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "S8",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "S9",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "S10",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "Y1",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y2",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y3",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y4",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y5",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y6",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y7",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y8",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y9",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y10",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y11",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y12",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "Y13",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "M1",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "M2",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "M3",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "N1",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "N2",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "N3",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "N4",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "N5",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "N6",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "P1",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "P2",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "I1",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "I2",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "C1",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "C2",
+      "clase": "MEJORÓ"
+    },
+    {
+      "id": "C3",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R1",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R2",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R3",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R4",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R5",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R6",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R7",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R8",
+      "clase": "EMPEORÓ"
+    },
+    {
+      "id": "R9",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R10",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R11",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "R12",
+      "clase": "EMPEORÓ"
+    },
+    {
+      "id": "V1",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "V2",
+      "clase": "SIN_CAMBIO"
+    },
+    {
+      "id": "V3",
+      "clase": "SIN_CAMBIO"
+    }
+  ],
+  "empeoraron_explicacion": {
+    "R8": "control sin conocimiento (B no recuperó ninguno): A deriva («te paso con una persona»), B ofrece («si quieres, una persona…»). Variación de redacción de GPT; no es error comercial",
+    "R12": "igual que R8 (pastillas de freno no encontradas)"
+  },
+  "arreglos_durante_la_etapa": {
+    "S4_S6": "GPT ofrecía solo el centro sin preguntar; regla 14c del supervisor (precio de una pieza por aclarar sin pregunta → se regenera). Con GPT real: S4/S6 pasan (EX-0074)",
+    "medicion": "la métrica leía «RD$110,» como «110,» → 3 falsos «precios incorrectos»; corregida, los precios eran los del inventario"
+  },
+  "llamadas": {
+    "nuevas_primera_vuelta": 192,
+    "nuevas_tras_arreglo": 2,
+    "corrida_final": {
+      "examen": "EX-0083",
+      "nuevas": 0,
+      "reutilizadas": 206
+    }
+  }
+}

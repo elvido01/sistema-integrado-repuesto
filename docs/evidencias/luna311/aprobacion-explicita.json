@@ -1,0 +1,178 @@
+{
+  "generado": "2026-12-24T18:35:26.679Z",
+  "unitarias": [
+    {
+      "bloque": "3.1: índice de conocimiento aprobado",
+      "resultado": "6/6",
+      "pruebas": [
+        {
+          "prueba": "solo lo aprobado, de la misma empresa y con relación que reemplaza",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "el índice no guarda precios",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "el sinónimo se aplica y deja rastro de qué conocimiento se usó",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "Stryker: la regla aplica con «centro» y la moto correcta",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "Stryker: no aplica a «disco de clutch» ni a otra moto",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "compatibilidades: aprobada sí, pendiente no, «no compatible» se respeta",
+          "resultado": "PASS"
+        }
+      ]
+    },
+    {
+      "bloque": "3.1.1 §6: aprobación explícita (cualquier tipo)",
+      "resultado": "31/31",
+      "pruebas": [
+        {
+          "prueba": "expresión sin estado: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia sin estado: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión estado null: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia estado null: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión estado vacío: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia estado vacío: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión pendiente: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia pendiente: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión rechazada: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia rechazada: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión desactivada: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia desactivada: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión obsoleta: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia obsoleta: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión en conflicto: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia en conflicto: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión caducada: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia caducada: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión sin quien aprobó: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia sin quien aprobó: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión sin fecha de aprobación: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia sin fecha de aprobación: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión versión 0: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia versión 0: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "expresión conflicto abierto: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "familia conflicto abierto: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "compatibilidad sin estado / sin responsable / sin fecha: no se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "tipo no permitido (política o tipo futuro): no entra al motor",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "datos incompletos o relación que no reemplaza: no entra",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "lo aprobado con todo en orden sí entra",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "motivoRechazo explica cada caso",
+          "resultado": "PASS"
+        }
+      ]
+    }
+  ],
+  "base": {
+    "identidad_no_es_el_dueno": true,
+    "p5_aprobada": true,
+    "p7_contrato_trae_lo_aprobado": true,
+    "activacion_con_conocimiento_real": true,
+    "activacion_sin_conocimiento_bloqueada_hoy": true,
+    "vigencia_ok_mientras_aprobado": true,
+    "p14_correccion_aprobada": true,
+    "desactivacion_detectada_antes_de_enviar": true,
+    "instrucciones_rechazadas": true,
+    "otra_sesion_bloqueada": true,
+    "vendedor_no_aprueba_ni_enciende": true
+  }
+}

@@ -21,7 +21,8 @@ import { VERSION_PROMPT_2923 } from '../luna2923/prompt.mjs';
 import { VERSION_MOTOR } from '../luna29/motor.mjs';
 import { reconocerFoto } from '../fotoHermes.mjs';
 import { contratoOpenAI, LUNA } from '../crmModelos.mjs';
-import { indiceConocimiento } from '../luna31/conocimiento.mjs';
+import { indiceConocimiento, conocimientoParaItem, diccionarioDe } from '../luna31/conocimiento.mjs';
+import { normalizar, unirDiccionario } from '../luna29/diccionario.mjs';
 
 export const VERSION_PRODUCCION = 'luna-2.9.2.4';
 export const ZONA = 'America/Santo_Domingo';
@@ -245,8 +246,13 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     const meta = await fuente.inv('metadatos');
     // Luna 3.1: conocimiento APROBADO de esta empresa, solo si la recuperación está encendida (luna_prod.config.conocimiento_activo).
     // Si no se puede leer, el motor sigue sin conocimiento (nunca se cae por esto).
-    let conocimiento = null;
-    try { const kv = await rpc('luna31_conocimiento_vigente', { p_tenant: conv.tenant_id }); if (kv?.activo) conocimiento = indiceConocimiento(kv, { tenant: conv.tenant_id }); } catch { conocimiento = null; }
+    // 3.1.1: modo «sombra» = el conocimiento NO entra al motor; solo se anota qué se habría usado (luna_conocimiento.utilizaciones, uso «sombra»).
+    let conocimiento = null, sombra = null;
+    try {
+      const kv = await rpc('luna31_conocimiento_vigente', { p_tenant: conv.tenant_id });
+      if (kv?.activo) conocimiento = indiceConocimiento(kv, { tenant: conv.tenant_id });
+      else if (kv?.modo === 'sombra') sombra = indiceConocimiento(kv, { tenant: conv.tenant_id });
+    } catch { conocimiento = null; sombra = null; }
     const transporte = transporteProduccion({ fetchOpenAI, apiKey, registro, fallos });
     const transporteVision = transporteProduccion({ fetchOpenAI, apiKey, registro, fallos: fallosVision });
     // Visión con GPT-6 Luna (modelo autorizado); la interpretación se guarda y no se vuelve a pagar.
@@ -284,6 +290,16 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
       hayMensajeNuevo: () => llegoOtro,
     });
     clearInterval(vigia); vigia = null;
+    // 3.1.1: si la respuesta usó conocimiento y se retiró mientras Luna la preparaba, no se envía: la atiende una persona.
+    const usados = [...new Set([...(r.busquedas || []).flatMap((b) => (b.conocimiento || []).map((x) => x.id)), ...(r.conocimiento_diccionario || [])])];
+    let retiradoAntes = null;
+    if (conocimiento && usados.length) {
+      let retirados = null;
+      try { retirados = (await rpc('luna31_siguen_vigentes', { p_tenant: conv.tenant_id, p_ids: usados }))?.retirados || []; } catch { retirados = usados; } // sin confirmar = no se envía
+      if (retirados.length) { r.correcciones_orquestador = [...(r.correcciones_orquestador || []), 'conocimiento retirado antes de enviar: ' + retirados.length]; r.accion = 'derivar'; r.texto = null; r.resumen_interno = [r.resumen_interno, 'un conocimiento usado se retiró mientras se preparaba la respuesta'].filter(Boolean).join(' · '); retiradoAntes = 'conocimiento retirado antes de enviar'; }
+    }
+    const sombraDe = (l) => { if (!sombra) return []; const k = conocimientoParaItem(sombra, { k: l.k, frase: l.frase || l.nombre, texto: l.nombre }, r.estado?.motor?.moto || null); return (k?.usados || []).map((x) => x.id); };
+    const sombraDicc = sombra ? normalizar(String(actual.message_text || ''), unirDiccionario(diccionarioDe(sombra))).traza.filter((t) => t.aplicado && t.conocimiento_id).map((t) => t.conocimiento_id) : [];
     const forzado = personaObligatoria(r, fotos.filter((f) => f.mensaje_id === messageId));
     if (forzado) { r.correcciones_orquestador = [...(r.correcciones_orquestador || []), 'persona obligatoria: ' + forzado]; r.accion = 'derivar'; r.resumen_interno = [r.resumen_interno, forzado].filter(Boolean).join(' · '); }
     // Turno descartado porque escribió otra vez: no se guarda su memoria (lo atiende la llamada del mensaje nuevo).
@@ -293,7 +309,8 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     // 3.1: cada línea guarda qué conocimiento aprobado influyó (lo cuenta luna_conocimiento.utilizaciones; el del diccionario va en todas).
     const dicc = r.conocimiento_diccionario || [];
     const busquedas = (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, estado: l.estado, codigo: l.codigo || null, opciones: (l.opciones || []).map((o) => o.codigo).slice(0, 4), precio: l.precio_unitario ?? null,
-      conocimiento: [...new Set([...((r.busquedas || []).find((b) => b.item_id === l.item_id)?.conocimiento || []).map((x) => x.id), ...dicc])].slice(0, 10) }));
+      conocimiento: [...new Set([...((r.busquedas || []).find((b) => b.item_id === l.item_id)?.conocimiento || []).map((x) => x.id), ...dicc])].slice(0, 10),
+      ...(sombra ? { sombra: [...new Set([...sombraDe(l), ...sombraDicc])].slice(0, 10) } : {}) }));
     const decision = {
       modo, version: `${VERSION_PRODUCCION} (${VERSION_ORQUESTADOR}, ${VERSION_PROMPT_2923}, ${VERSION_MOTOR})`, accion: r.accion, texto: r.texto,
       motivo: r.motivo, resumen_interno: r.resumen_interno, intencion: r.intencion_luna || r.intencion?.intencion || null,
@@ -315,7 +332,7 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     if (g?.sin_candado) return { ok: false, ocupado: true, accion: 'omitir', motivo: g.motivo, decision_id: g.decision_id };
     if (fallo) return { ok: false, error: decision.error, accion: null, decision_id: g?.decision_id };
     return { ok: true, accion: r.accion, texto: r.texto, resumen_interno: r.resumen_interno, motivo: r.motivo, aviso_nuevo: !!g?.aviso_nuevo, decision_id: g?.decision_id,
-      forzado_humano: forzado, llego_otro: llegoOtro,
+      forzado_humano: forzado || retiradoAntes, llego_otro: llegoOtro,
       intervencion: r.intervencion || null, costo_usd: decision.costo_usd, version: decision.version };
   } catch (e) {
     if (vigia) clearInterval(vigia);

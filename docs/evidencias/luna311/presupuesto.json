@@ -1,0 +1,26 @@
+{
+  "generado": "2026-12-24T18:35:26.713Z",
+  "limite_usd": 2,
+  "inicio_etapa": {
+    "conservador_usd": 1.03022941,
+    "oficial_usd": 0.90829883,
+    "llamadas": 4992,
+    "limite_usd": 2
+  },
+  "final": {
+    "etapa": "2.9.2.3-C",
+    "limite_usd": 2,
+    "gastado_usd": 1.07409943,
+    "gastado_oficial_usd": 0.94852164,
+    "llamadas": 5321,
+    "actualizado_en": "2026-12-24T18:24:06.560204+00:00"
+  },
+  "gastado_en_la_etapa": {
+    "conservador_usd": 0.04387002,
+    "oficial_usd": 0.04022281,
+    "llamadas": 329
+  },
+  "saldo_usd": 0.92590057,
+  "reinicio": "no se reinició; mismo presupuesto acumulado de la etapa 2.9.2.3-C",
+  "autorizacion_adicional": "no hizo falta"
+}

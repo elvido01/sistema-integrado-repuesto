@@ -20,7 +20,7 @@ import { plano, singular, aCentavos } from './texto.mjs';
 import { conceptoPorClave, conceptoDeDescripcion } from './diccionario.mjs';
 import { compararEspecificaciones } from './especificaciones.mjs';
 
-import { conocimientoParaItem, compatDe } from '../luna31/conocimiento.mjs';
+import { conocimientoParaItem, evaluarCompat } from '../luna31/conocimiento.mjs';
 export const PRESUPUESTO = { porItem: 7, porTurno: 40, limite: 50, paralelo: 3 };
 
 const COLORES_DESC = [
@@ -236,12 +236,17 @@ export async function buscarItem(item, ctx) {
       if (!ev) {
         const r = evaluarCandidato(item, f, moto, { nivel });
         // Compatibilidad que confirmó (o descartó) una persona: manda sobre la lista de modelos del producto.
-        const kc = compatDe(ctx.conocimiento, f, moto);
+        // 3.1.1: una relación condicionada (año, versión, medida) sin el dato del cliente NO sale como confirmada.
+        const kc = evaluarCompat(ctx.conocimiento, f, moto, item);
         if (kc) {
-          usadosCompat.set(kc.id, { id: kc.id, tipo: 'compatibilidad', relacion: kc.relacion });
-          if (kc.relacion === 'no_compatible') { r.aceptado = false; r.motivos.push('no es compatible (conocimiento aprobado)'); }
-          else if (kc.relacion === 'compatible') r.compat = 'verificada';
-          else { r.compat = 'condicional'; r.dudas.push('confirmar: ' + (kc.condicion || kc.relacion.replace(/_/g, ' '))); }
+          for (const x of kc.ids) usadosCompat.set(x.id, { id: x.id, version: x.version, tipo: 'compatibilidad', relacion: kc.relacion, estado: kc.estado });
+          if (kc.estado === 'NO_COMPATIBLE') { r.aceptado = false; r.motivos.push('no es compatible (conocimiento aprobado)'); }
+          else if (kc.estado === 'COMPATIBLE_CONFIRMADO') r.compat = 'verificada';
+          else if (kc.estado === 'FUERA_DE_RANGO' || kc.estado === 'CONFLICTO') { r.compat = 'no_verificada'; r.dudas.push((kc.estado === 'CONFLICTO' ? 'revisión: ' : 'no confirmada: ') + kc.motivo); }
+          else if (kc.estado === 'REQUIERE_ANIO') { if (r.compat !== 'no_verificada') r.compat = 'condicional'; r.dudas.push('confirmar el año: ' + kc.motivo); r.pregunta_compat = kc.pregunta; }
+          else if (kc.estado === 'REQUIERE_CONFIRMACION_HUMANA') r.dudas.push('compatibilidad por confirmar con una persona: ' + kc.motivo);
+          else { if (r.compat !== 'no_verificada') r.compat = 'condicional'; r.dudas.push('confirmar: ' + (kc.motivo || kc.relacion.replace(/_/g, ' '))); if (kc.pregunta) r.pregunta_compat = kc.pregunta; }
+          r.compat_conocimiento = kc.estado;
         }
         ev = { fila: f, ...r, nivel };
         vistos.set(f.id || f.codigo, ev);
@@ -400,7 +405,7 @@ export async function buscarItem(item, ctx) {
       modelos: elegida.fila.modelo_nombre || null, marca_producto: elegida.fila.marca_nombre || null,
       existencia: Math.max(0, numero(elegida.fila.existencia) || 0), existencia_negativa: numero(elegida.fila.existencia) < 0,
       precio: precioVenta(elegida.fila, pres), compat: elegida.compat, dudas: elegida.dudas, nivel: elegida.nivel,
-      equivalente_de: elegida.equivalente_de || null, consultado_en: ctx.ahora, fuente: ctx.fuente.nombre, empresa: ctx.empresa || null,
+      equivalente_de: elegida.equivalente_de || null, compat_conocimiento: elegida.compat_conocimiento || null, pregunta_compat: elegida.pregunta_compat || null, consultado_en: ctx.ahora, fuente: ctx.fuente.nombre, empresa: ctx.empresa || null,
     };
   }
   // Nivel 8: suplidor con respaldo (solo indicador, solo si está agotada).
@@ -419,7 +424,7 @@ export async function buscarItem(item, ctx) {
   return {
     estado, resultado,
     opciones: opciones.map((o) => ({ codigo: o.fila.codigo, descripcion: o.fila.descripcion, existencia: Math.max(0, numero(o.fila.existencia) || 0),
-      precio: precioVenta(o.fila, ctx.presentacionesDetalle?.get(o.fila.id) || null), dudas: o.dudas, compat: o.compat, conjunto: !!o.conjunto, completo: esCompleto(o) })),
+      precio: precioVenta(o.fila, ctx.presentacionesDetalle?.get(o.fila.id) || null), dudas: o.dudas, compat: o.compat, compat_conocimiento: o.compat_conocimiento || null, ...(o.pregunta_compat ? { pregunta_compat: o.pregunta_compat } : {}), conjunto: !!o.conjunto, completo: esCompleto(o) })),
     descartados: descartados.slice(0, 12), niveles, consultas: usadas,
     conocimiento: [...(K?.usados || []), ...usadosCompat.values()],
   };

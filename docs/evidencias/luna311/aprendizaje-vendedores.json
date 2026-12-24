@@ -1,0 +1,58 @@
+{
+  "generado": "2026-12-24T18:24:32.350Z",
+  "transaccion": "ROLLBACK (nada quedó guardado)",
+  "datos": "conversaciones sintéticas creadas y borradas en la transacción; códigos de productos reales leídos sin modificar",
+  "resultado": "10/10",
+  "chequeos": {
+    "a_cotizacion_ligada": true,
+    "a2_varias_lineas_confianza_menor": true,
+    "b_codigo_en_mensaje": true,
+    "c_descripcion_debil": true,
+    "d_candidato_de_luna_no_se_propone": true,
+    "e_privada_no_se_propone": true,
+    "f_agente_ia_no_cuenta": true,
+    "g_nada_se_aprueba_solo": true,
+    "h_no_duplica": true,
+    "texto_pide_confirmar": true
+  },
+  "propuestas": [
+    {
+      "caso": "a2",
+      "evidencia": "cotizacion_ligada",
+      "confianza": 0.6,
+      "estado": "pendiente",
+      "pregunta": "Luna no encontró pieza de prueba 3.1.1 para CG150. El vendedor seleccionó ABRAZADERA METAL 1-3/4 PULG. E/10 ECO- UNIVERSAL (código) en una cotización de 2 artículos ligada a esta conversación. ¿Deseas confirmar la asociación?"
+    },
+    {
+      "caso": "a2",
+      "evidencia": "cotizacion_ligada",
+      "confianza": 0.6,
+      "estado": "pendiente",
+      "pregunta": "Luna no encontró pieza de prueba 3.1.1 para CG150. El vendedor seleccionó ABRAZADERA METAL 1 PULGADA ECOSPEED (código) en una cotización de 2 artículos ligada a esta conversación. ¿Deseas confirmar la asociación?"
+    },
+    {
+      "caso": "c",
+      "evidencia": "descripcion_en_mensaje",
+      "confianza": 0.5,
+      "estado": "pendiente",
+      "pregunta": "Luna no encontró pieza de prueba 3.1.1 para CG150. El vendedor seleccionó TUBO BICICLETA 25X26 GTS (código) (código). ¿Deseas confirmar la asociación?"
+    },
+    {
+      "caso": "a",
+      "evidencia": "cotizacion_ligada",
+      "confianza": 0.85,
+      "estado": "pendiente",
+      "pregunta": "Luna no encontró pieza de prueba 3.1.1 para CG150. El vendedor seleccionó ABRAZADERA METAL 1-3/4 PULG. E/10 ECO- UNIVERSAL (código) en la cotización ligada a esta conversación. ¿Deseas confirmar la asociación?"
+    },
+    {
+      "caso": "b",
+      "evidencia": "codigo_en_mensaje",
+      "confianza": 0.7,
+      "estado": "pendiente",
+      "pregunta": "Luna no encontró pieza de prueba 3.1.1 para CG150. El vendedor seleccionó ABRAZADERA METAL 1 PULGADA ECOSPEED (código) escribiendo su código en el chat. ¿Deseas confirmar la asociación?"
+    }
+  ],
+  "nuevas": 5,
+  "repetida": 0,
+  "produccion_real_60_dias": "Morla: 5 consultas candidatas no privadas, 0 propuestas (ningún vendedor resolvió después algo que Luna no encontró)"
+}

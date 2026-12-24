@@ -51,6 +51,8 @@ export function armarCotizacion(items, busquedas, { empresa, ahora } = {}) {
       en_provisional: cuenta,
       codigo: r?.codigo || null, descripcion: r?.descripcion || null,
       dudas: r?.dudas || [], opciones: b.opciones || [], equivalente_de: r?.equivalente_de || null,
+      // 3.1.1: solo con conocimiento aprobado que condiciona la compatibilidad (año, versión…): qué hay que preguntar.
+      ...(r?.compat_conocimiento ? { compat_conocimiento: r.compat_conocimiento, pregunta_compat: r.pregunta_compat || null } : {}),
       evidencia: r ? {
         empresa: r.empresa || empresa || null, producto_id: r.producto_id, codigo: r.codigo,
         presentacion: r.precio?.presentacion || null, precio_origen: r.precio?.origen || null,

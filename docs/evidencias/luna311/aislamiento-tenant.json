@@ -1,0 +1,56 @@
+{
+  "generado": "2026-12-24T18:35:26.680Z",
+  "unitarias": [
+    {
+      "bloque": "3.1.1 §7: aislamiento por empresa",
+      "resultado": "10/10",
+      "pruebas": [
+        {
+          "prueba": "1. empresa A con conocimiento de A: se usa",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "2. empresa A con conocimiento de B: no",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "3. empresa A con compatibilidad de B: no",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "4. registro sin tenant_id: no",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "5. registro con tenant null: no",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "6. producto de B con el mismo código: la compatibilidad de A no lo confirma",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "7. mismo nombre de moto en dos empresas: cada índice ve solo lo suyo",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "8. sin caché compartida: un índice se construye por empresa y por turno (no hay variable global)",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "9-10. sesión y permisos: el contrato filtra por empresa y las funciones exigen administrador (ver SQL)",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "índice sin empresa: no usa nada (ni familias, ni compatibilidades)",
+          "resultado": "PASS"
+        }
+      ]
+    }
+  ],
+  "base": {
+    "otra_empresa_fuera": true,
+    "p7_contrato_con_empresa": true,
+    "piloto_intacto": true
+  }
+}

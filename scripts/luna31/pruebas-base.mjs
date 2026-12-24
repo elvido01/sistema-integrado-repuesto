@@ -19,7 +19,11 @@ const PRUEBA = `DO $p$
 declare e uuid := '${MORLA}'; u uuid; vend uuid; otro_u uuid; otro_t uuid; c uuid; m uuid; c2 uuid; m2 uuid; r jsonb := '{}'; x jsonb; q uuid; k1 uuid; k2 uuid; k3 uuid; s1 uuid; s2 uuid;
   cp1 uuid; cp2 uuid; err text; dec uuid; n int; porc0 int; motor0 text; ci uuid; mi uuid;
 begin
-  select ue.user_id into u from public.usuarios_empresas ue where ue.tenant_id = e and ue.rol in ('owner', 'admin') order by (ue.rol = 'owner') desc, ue.user_id limit 1;
+  -- 3.1.1: aprueba una IDENTIDAD DE PRUEBA creada dentro de la transacción (nunca el dueño ni un empleado real).
+  u := gen_random_uuid();
+  insert into auth.users (id, instance_id, aud, role, email, created_at, updated_at) values (u, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'prueba-luna31-' || left(u::text, 8) || '@laboratorio.invalid', now(), now());
+  insert into public.usuarios_empresas (user_id, tenant_id, rol) values (u, e, 'admin');
+  insert into public.usuario_tenant_activo (user_id, tenant_id) values (u, e) on conflict (user_id) do update set tenant_id = excluded.tenant_id;
   select ue.user_id into vend from public.usuarios_empresas ue where ue.tenant_id = e and ue.rol not in ('owner', 'admin')
      and not exists (select 1 from public.profiles p where p.id = ue.user_id and p.tenant_id = e and p.role in ('owner', 'admin')) order by ue.user_id limit 1;
   select ue.user_id, ue.tenant_id into otro_u, otro_t from public.usuarios_empresas ue where ue.tenant_id <> e and ue.rol in ('owner', 'admin')
@@ -185,7 +189,7 @@ const chequeos = {
   permisos: R.tablas_cerradas === true && R.vigente_solo_servicio === true && R.almacen_privado === true && R.rls_activo === true,
 };
 const pasan = Object.values(chequeos).filter(Boolean).length;
-writeFileSync('docs/evidencias/luna31/base-aprendizaje.json', JSON.stringify({ generado: new Date().toISOString(), transaccion: 'ROLLBACK (nada quedó aplicado)',
+writeFileSync(process.argv.find((a) => a.startsWith('--salida='))?.slice(9) || 'docs/evidencias/luna31/base-aprendizaje.json', JSON.stringify({ generado: new Date().toISOString(), transaccion: 'ROLLBACK (nada quedó aplicado)',
   migracion: instalada ? 'ya instalada' : 'instalada dentro de la prueba y deshecha', resultado: `${pasan}/${Object.keys(chequeos).length}`, chequeos, detalle: R }, null, 2) + '\n');
 console.log(`${pasan}/${Object.keys(chequeos).length}`, JSON.stringify(Object.entries(chequeos).filter(([, v]) => !v).map(([k]) => k)));
 for (const k of Object.keys(chequeos)) if (!chequeos[k]) console.log(k, JSON.stringify(R).slice(0, 0));

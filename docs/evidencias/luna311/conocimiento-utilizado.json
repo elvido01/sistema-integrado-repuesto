@@ -1,0 +1,701 @@
+{
+  "generado": "2026-12-24T18:35:26.708Z",
+  "aprendizaje54": [
+    {
+      "id": "S1",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S2",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ]
+    },
+    {
+      "id": "S3",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S4",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S5",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S6",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S7",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S8",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ]
+    },
+    {
+      "id": "S9",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "S10",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-c-stryker"
+      ]
+    },
+    {
+      "id": "Y1",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-cerebro"
+      ],
+      "utilizado": [
+        "lab-s-cerebro"
+      ]
+    },
+    {
+      "id": "Y2",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-cerebro"
+      ],
+      "utilizado": [
+        "lab-s-cerebro"
+      ]
+    },
+    {
+      "id": "Y3",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-maneta"
+      ],
+      "utilizado": [
+        "lab-s-maneta"
+      ]
+    },
+    {
+      "id": "Y4",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-maneta"
+      ],
+      "utilizado": [
+        "lab-s-maneta"
+      ]
+    },
+    {
+      "id": "Y5",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-corona"
+      ],
+      "utilizado": [
+        "lab-s-corona"
+      ]
+    },
+    {
+      "id": "Y6",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-corona"
+      ],
+      "utilizado": [
+        "lab-s-corona"
+      ]
+    },
+    {
+      "id": "Y7",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-posapies"
+      ],
+      "utilizado": [
+        "lab-s-posapies"
+      ]
+    },
+    {
+      "id": "Y8",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-posapies"
+      ],
+      "utilizado": [
+        "lab-s-posapies"
+      ]
+    },
+    {
+      "id": "Y9",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-chicharra"
+      ],
+      "utilizado": [
+        "lab-s-chicharra"
+      ]
+    },
+    {
+      "id": "Y10",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-chicharra"
+      ],
+      "utilizado": [
+        "lab-s-chicharra"
+      ]
+    },
+    {
+      "id": "Y11",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-suelas"
+      ],
+      "utilizado": [
+        "lab-s-suelas"
+      ]
+    },
+    {
+      "id": "Y12",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-suelas"
+      ],
+      "utilizado": [
+        "lab-s-suelas"
+      ]
+    },
+    {
+      "id": "Y13",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-maneta"
+      ],
+      "utilizado": [
+        "lab-s-maneta"
+      ]
+    },
+    {
+      "id": "M1",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "M2",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "M3",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "N1",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "N2",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "N3",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "N4",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "N5",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "N6",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "P1",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "P2",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "I1",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [
+        "lab-aso-inexistente"
+      ],
+      "utilizado": [
+        "lab-aso-inexistente"
+      ]
+    },
+    {
+      "id": "I2",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "C1",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-c-parrilla-no"
+      ],
+      "utilizado": [
+        "lab-c-parrilla-no"
+      ]
+    },
+    {
+      "id": "C2",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-c-parrilla-no"
+      ],
+      "utilizado": [
+        "lab-c-parrilla-no"
+      ]
+    },
+    {
+      "id": "C3",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R1",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R2",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R3",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R4",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R5",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R6",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R7",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R8",
+      "clase": "EMPEORÓ",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R9",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R10",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R11",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "R12",
+      "clase": "EMPEORÓ",
+      "recuperado": [],
+      "utilizado": []
+    }
+  ],
+  "recuperado_sin_mejora": [
+    "S2",
+    "S8",
+    "S9",
+    "S10",
+    "I1"
+  ],
+  "generalizacion20": [
+    {
+      "id": "G1",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "G2",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "G3",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-corona"
+      ],
+      "utilizado": [
+        "lab-s-corona"
+      ]
+    },
+    {
+      "id": "G4",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-chicharra"
+      ],
+      "utilizado": [
+        "lab-s-chicharra"
+      ]
+    },
+    {
+      "id": "G5",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "G6",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "G7",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker"
+      ]
+    },
+    {
+      "id": "G8",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "G9",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "G10",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-c-parrilla-no"
+      ],
+      "utilizado": [
+        "lab-c-parrilla-no"
+      ]
+    },
+    {
+      "id": "G11",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-cerebro"
+      ],
+      "utilizado": [
+        "lab-s-cerebro"
+      ]
+    },
+    {
+      "id": "G12",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "G13",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-maneta"
+      ],
+      "utilizado": [
+        "lab-s-maneta"
+      ]
+    },
+    {
+      "id": "G14",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "G15",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "G16",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [
+        "lab-s-chicharra"
+      ],
+      "utilizado": [
+        "lab-s-chicharra"
+      ]
+    },
+    {
+      "id": "G17",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-fam-centro",
+        "lab-aso-centro",
+        "lab-c-stryker",
+        "lab-moto-stryker"
+      ]
+    },
+    {
+      "id": "G18",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [],
+      "utilizado": []
+    },
+    {
+      "id": "G19",
+      "clase": "MEJORÓ",
+      "recuperado": [
+        "lab-s-corona"
+      ],
+      "utilizado": [
+        "lab-s-corona"
+      ]
+    },
+    {
+      "id": "G20",
+      "clase": "SIN_CAMBIO",
+      "recuperado": [
+        "lab-moto-stryker"
+      ],
+      "utilizado": [
+        "lab-moto-stryker"
+      ]
+    }
+  ],
+  "produccion": {
+    "utilizaciones": 0,
+    "motivo": "conocimiento desactivado en producción"
+  },
+  "nota": "recuperado = disponible para la consulta; utilizado = influyó en la búsqueda. Ningún id de conocimiento llega al modelo."
+}

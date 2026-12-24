@@ -21,11 +21,13 @@ import { proveedorGPT6LunaReal } from '../../_shared/luna2923/proveedor.mjs';
 import { costoUsage, TARIFA_OFICIAL } from '../../_shared/luna2923/transporte.mjs';
 import { orquestarTurno, estadoInicial2922 } from '../../_shared/luna2922/orquestador.mjs';
 import { sinDatosPersonales } from '../../_shared/luna2922/contexto.mjs';
+import { indiceConocimiento, huellaConocimiento } from '../../_shared/luna31/conocimiento.mjs';
 import { contratoOpenAI, LUNA } from '../../_shared/crmModelos.mjs';
+import { UNIDADES_311, correrUnidad, contextoCache, prohibidosDe } from '../../../../scripts/luna311/casos-gpt.mjs';
 
-export const VERSION = 'luna-2.9.2.3-D';
+export const VERSION = 'luna-3.1.1';
 export const LOTE = { segundos: 85, vence_segundos: 170, unidades: 4, simultaneas: 2, espera_ms: 45000, reintentos: 2, salida: 900, caracteres: 60000 };
-export const UNIDADES = { verificacion: ['acceso'], piloto: PILOTO, examen100: TODAS.map((x) => x.c.id), envio830: ESCENARIOS.map((e) => e.id), morla: CASOS.map((c) => c.id), memoria: PASOS.map((p) => p.k), examen20: CONV.examen20.map((x) => x.c.id), variantes: CONV.variantes.map((x) => x.c.id) };
+export const UNIDADES = { verificacion: ['acceso'], piloto: PILOTO, examen100: TODAS.map((x) => x.c.id), envio830: ESCENARIOS.map((e) => e.id), morla: CASOS.map((c) => c.id), memoria: PASOS.map((p) => p.k), examen20: CONV.examen20.map((x) => x.c.id), variantes: CONV.variantes.map((x) => x.c.id), ...UNIDADES_311 };
 const CHAT = 'https://api.openai.com/v1/chat/completions', MODELO_URL = `https://api.openai.com/v1/models/${LUNA}`;
 const EMPRESA = { nombre: 'Repuestos (empresa de prueba)' };
 const hash = (x) => createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
@@ -66,7 +68,9 @@ export function crearBase({ urlBase, llave, red, token = llave, reintentos = 2 }
 }
 
 /** Transporte pagado: reserva en la base → llama → cobra. Misma salida que crearTransporte (laboratorio local). */
-export function transporteNube({ rpc, red, leerClave, trabajo, limiteMs }) {
+// 3.1.1: `contexto` (empresa, motor, huella del conocimiento) entra en la clave de la caché → una respuesta de A nunca vale para B.
+// `prohibidos`: si la petición al modelo trae un id de examen, la identidad de prueba o la respuesta esperada, se detiene (fatal).
+export function transporteNube({ rpc, red, leerClave, trabajo, limiteMs, contexto = null, prohibidos = [] }) {
   // La base puede fallar un momento: es una pausa, no una decisión de Luna.
   const base = (n, p) => rpc(n, p).catch((e) => { throw e.fatal ? e : pausa('la base no respondió: ' + limpio(e)); });
   const fases = { interpretacion: 'interpretar', redaccion: 'redactar' };
@@ -74,7 +78,9 @@ export function transporteNube({ rpc, red, leerClave, trabajo, limiteMs }) {
     if (peticion.model !== LUNA) throw fatal('modelo no autorizado');
     const texto = JSON.stringify(peticion);
     if (texto.length > LOTE.caracteres) throw fatal('petición demasiado grande');
-    const clave = hash({ ns: LUNA, peticion });
+    const fuga = prohibidos.find((x) => texto.includes(x));
+    if (fuga) throw fatal('aislamiento del examen: la petición al modelo contenía un dato de prueba o la respuesta esperada');
+    const clave = hash(contexto ? { ns: LUNA, peticion, contexto } : { ns: LUNA, peticion });
     const salida = peticion.max_completion_tokens;
     const maximo = (Math.ceil(texto.length / 3) * 1.2 * TARIFA_OFICIAL.escritura_cache + salida * TARIFA_OFICIAL.salida) / 1e6;
     for (let intento = 1; ; intento++) {
@@ -200,6 +206,19 @@ const CORRER = {
     const C = criterios(ok, texto);
     return { veredicto: C.some((c) => c.resultado === 'FAIL') ? 'FALLIDA' : 'APROBADA', resultado: { comprobaciones: C, ...detalle, consultado: new Date().toISOString(), uso: uso(p) } };
   },
+  // 3.1.1: conocimiento aprobado con GPT-6 Luna real (A/B, generalización, Stryker, integral). Inventario real en solo lectura.
+  async aprendizaje311({ clave, rpc, trabajo, nuevoTransporte }) {
+    let falla = null;
+    const fuente = inventarioNube((...a) => rpc(...a).catch((e) => { falla ||= e; throw e; }), trabajo.tenant);
+    if ((await fuente.inv('solo_lectura')) !== 'on') throw fatal('el inventario no está en solo lectura');
+    const m = await fuente.inv('metadatos');
+    let prov = null;
+    const { resultado } = await correrUnidad({ tipo: trabajo.tipo, clave, fuente, metadatos: { marcas: m.marcas, modelos: m.modelos }, tienda: m.tienda,
+      proveedorDe: (plan) => (prov = nuevoProveedor(nuevoTransporte({ contexto: contextoCache(plan), prohibidos: prohibidosDe(plan) }), { nombre: m.tienda?.nombre || 'Repuestos Morla' })) });
+    if (falla) throw falla.infra ? pausa('el inventario no respondió') : fatal('inventario: ' + limpio(falla));
+    if (prov) sinFatal(prov);
+    return { veredicto: 'HECHO', resultado: { ...resultado, ...(prov ? { uso: uso(prov), modelos_respuesta: [...prov.modelos_respuesta] } : {}), consultado: new Date().toISOString() } };
+  },
   async memoria({ clave, transporte, rpc, trabajo, instancia }) {
     const paso = PASOS.find((y) => y.k === clave);
     const previo = await rpc('luna_lab_memoria', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_empresa: paso.tenant, p_conversacion: paso.conv });
@@ -209,7 +228,7 @@ const CORRER = {
     return { veredicto: 'HECHO', resultado: { ...salida, texto: salida.texto ? String(salida.texto).slice(0, 800) : null, instancia, proceso: AISLADO, uso: uso(p) }, memoria: { conversacion: paso.conv, empresa: paso.tenant, estado, instancia } };
   },
 };
-const EJECUTOR = { verificacion: 'verificacion', piloto: 'conversacion', examen100: 'conversacion', envio830: 'envio830', morla: 'morla', memoria: 'memoria', examen20: 'conversacion', variantes: 'conversacion' };
+const EJECUTOR = { verificacion: 'verificacion', piloto: 'conversacion', examen100: 'conversacion', envio830: 'envio830', morla: 'morla', memoria: 'memoria', examen20: 'conversacion', variantes: 'conversacion', aprendizaje54: 'aprendizaje311', generalizacion20: 'aprendizaje311', stryker311: 'aprendizaje311', integral311: 'aprendizaje311' };
 
 /** Resumen al terminar. «aprobado» decide si la cadena sigue. */
 async function resumir(trabajo, R, huella) {
@@ -224,7 +243,7 @@ async function resumir(trabajo, R, huella) {
   if (trabajo.tipo === 'verificacion') return { aprobado: R.acceso?.comprobaciones?.every((c) => c.resultado === 'PASS') === true, motivo: (R.acceso?.comprobaciones || []).filter((c) => c.resultado !== 'PASS').map((c) => c.nombre).join('; ') };
   // Los demás terminan siempre con su resultado real; «superado» lo dice sin frenar las pruebas que siguen.
   const C = Object.entries(R).flatMap(([k, r]) => (r.comprobaciones || []).map((c) => ({ ...c, nombre: `${k}: ${c.nombre}` })));
-  return { aprobado: true, superado: ['examen100', 'examen20', 'variantes'].includes(trabajo.tipo) ? null : C.every((c) => c.resultado === 'PASS'), fallas: C.filter((c) => c.resultado !== 'PASS') };
+  return { aprobado: true, superado: ['examen100', 'examen20', 'variantes', 'aprendizaje54', 'generalizacion20', 'stryker311', 'integral311'].includes(trabajo.tipo) ? null : C.every((c) => c.resultado === 'PASS'), fallas: C.filter((c) => c.resultado !== 'PASS') };
 }
 
 const json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -247,7 +266,8 @@ export function crearLaboratorio({ urlBase, llaveServicio, llaveAnon, leerClave,
       while (cola.length && !bloqueo && !alto && Date.now() < limiteMs - 5000) {
         const { clave } = cola.shift();
         try {
-          const s = await CORRER[EJECUTOR[trabajo.tipo]]({ clave, red, rpc, trabajo, transporte, leerClave, instancia });
+          const s = await CORRER[EJECUTOR[trabajo.tipo]]({ clave, red, rpc, trabajo, transporte, leerClave, instancia,
+            nuevoTransporte: (extra) => transporteNube({ rpc, red, leerClave, trabajo, limiteMs, ...extra }) });
           const corte = s.corte || (red.bloqueados.length ? 'intento de salida bloqueado: ' + red.bloqueados[0].host : null);
           if (!(await rpc('luna_lab_guardar', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_clave: clave, p_huella: huella, p_veredicto: s.veredicto, p_critica: !!s.critica, p_resultado: s.resultado, p_corte: corte, p_memoria: s.memoria || null }))) alto = true;
           if (corte) alto = true; // la base ya lo dejó BLOQUEADO
@@ -283,15 +303,17 @@ export function crearLaboratorio({ urlBase, llaveServicio, llaveAnon, leerClave,
     try {
       const fuente = inventarioNube(rpc, acceso.tenant);
       const m = await fuente.inv('metadatos');
-      const p = nuevoProveedor(transporteNube({ rpc, red, leerClave, trabajo, limiteMs: Date.now() + 100000 }), { nombre: m.tienda?.nombre });
+      // 3.1.1 «Probar en laboratorio»: lo aprobado REAL de esta empresa, aunque producción lo tenga apagado. Nunca se envía nada.
+      const conocimiento = body.conocimiento === true ? indiceConocimiento(await rpc('luna_lab_conocimiento', { p_tenant: acceso.tenant }), { tenant: acceso.tenant }) : null;
+      const p = nuevoProveedor(transporteNube({ rpc, red, leerClave, trabajo, limiteMs: Date.now() + 100000, contexto: { conocimiento: huellaConocimiento(conocimiento) } }), { nombre: m.tienda?.nombre });
       const ahora = Date.now(), id = 'priv-' + ahora;
       const r = await orquestarTurno({ mensaje: { id, texto, cuando: ahora, tipo: 'text', tenant_id: acceso.tenant }, historial: guardado.historial, conversacion: { id: String(body.conversacion), tenant_id: acceso.tenant, cliente_id: null, canal: 'laboratorio' },
-        estado: guardado.luna || estadoInicial2922({ tenant_id: acceso.tenant, conversation_id: String(body.conversacion), canal: 'laboratorio' }), ahora, fuentes: { inventario: fuente, metadatos: { marcas: m.marcas, modelos: m.modelos }, sistema: null, tienda: m.tienda }, proveedor: p });
+        estado: guardado.luna || estadoInicial2922({ tenant_id: acceso.tenant, conversation_id: String(body.conversacion), canal: 'laboratorio' }), ahora, fuentes: { inventario: fuente, metadatos: { marcas: m.marcas, modelos: m.modelos }, sistema: null, tienda: m.tienda, conocimiento }, proveedor: p });
       if (p.errorFatal) throw fatal(p.errorFatal, { presupuesto: /^presupuesto_agotado/.test(p.errorFatal) });
       nuevo = { luna: r.estado, historial: [...guardado.historial, { id, quien: 'cliente', texto: sinDatosPersonales(texto), cuando: ahora, tipo: 'text' }, ...(r.texto && r.accion !== 'omitir' ? [{ id: id + '-r', quien: 'luna', texto: r.texto, cuando: ahora + 1, tipo: 'text' }] : [])].slice(-40) };
       return json({ ok: true, simulacion: true, accion: r.accion, texto: r.texto, resumen_interno: r.resumen_interno || r.motivo, intencion: r.intencion_luna, moto: r.estado?.motor?.moto?.texto || null, herramientas: (r.herramientas || []).map((h) => ({ nombre: h.herramienta, estado: h.estado })),
         lineas: (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, codigo: l.codigo, estado: l.estado, precio: l.precio_unitario == null ? null : l.precio_unitario / 100, cantidad: l.cantidad_solicitada })), subtotal: r.cotizacion ? r.cotizacion.subtotal_provisional / 100 : null,
-        compromisos: r.compromisos || [], supervisor: r.supervisor || null, borradores: r.borradores || [], modelo: [...p.modelos_respuesta], costo_usd: p.costo_oficial });
+        compromisos: r.compromisos || [], supervisor: r.supervisor || null, conocimiento_usado: [...new Set((r.busquedas || []).flatMap((b) => (b.conocimiento || []).map((x) => x.id)))], borradores: r.borradores || [], modelo: [...p.modelos_respuesta], costo_usd: p.costo_oficial });
     } catch (e) { return json({ ok: false, error: e.presupuesto ? 'Se llegó al presupuesto autorizado.' : 'No se pudo completar la prueba: ' + limpio(e) }, 502); }
     finally { await rpc('luna_lab_privada_guardar', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_conversacion: String(body.conversacion), p_estado: nuevo }).catch(() => {}); }
   }

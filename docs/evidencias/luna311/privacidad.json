@@ -1,0 +1,94 @@
+{
+  "generado": "2026-12-24T18:35:26.710Z",
+  "con_conocimiento_encendido": [
+    {
+      "id": "V1",
+      "silencio_y_cero_llamadas": true,
+      "llamadas": 0
+    },
+    {
+      "id": "V2",
+      "silencio_y_cero_llamadas": true,
+      "llamadas": 0
+    },
+    {
+      "id": "V3",
+      "silencio_y_cero_llamadas": true,
+      "llamadas": 0
+    }
+  ],
+  "pruebas": [
+    {
+      "bloque": "2.9.2.5-B: falsos positivos señalados por Codex",
+      "resultado": "5/5",
+      "pruebas": [
+        {
+          "prueba": "Mañana paso a buscarte en la moto → silencio",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "Tengo la moto en el taller, recoge a los niños hoy → silencio",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "¿Tienen pastillas de freno para la CG150? → comercial",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "Mañana paso a buscar las piezas que separé → comercial",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "¿Hacen envíos a Santiago? → comercial",
+          "resultado": "PASS"
+        }
+      ]
+    },
+    {
+      "bloque": "2.9.2.5-B: casos congelados",
+      "resultado": "2/2",
+      "pruebas": [
+        {
+          "prueba": "existen 42 + 20 casos",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "la evidencia final de B y de los ciegos no trae fallos",
+          "resultado": "PASS"
+        }
+      ]
+    },
+    {
+      "bloque": "2.9.2.5-B: adjuntos según contexto",
+      "resultado": "6/6",
+      "pruebas": [
+        {
+          "prueba": "contacto protegido: ni audio ni foto",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "lista privada con la capa encendida: no",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "capa apagada (otras empresas): como siempre",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "foto después de que la tienda la pidió: sí",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "foto después de charla personal: no",
+          "resultado": "PASS"
+        },
+        {
+          "prueba": "política estricta: contacto nuevo sin texto no pasa; conservadora sí",
+          "resultado": "PASS"
+        }
+      ]
+    }
+  ],
+  "preguntas_internas": "luna31_preguntas ya no esconde las preguntas sin conversación (3.1.1b); las de conversaciones privadas siguen fuera",
+  "vendedores": "conversación protegida → no se propone (aprendizaje-vendedores.json, caso e)"
+}

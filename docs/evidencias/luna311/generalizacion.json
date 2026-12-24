@@ -1,0 +1,517 @@
+{
+  "generado": "2026-12-24T18:35:26.705Z",
+  "examen": "EX-0086",
+  "congeladas": "scripts/luna311/generalizacion20.mjs (commit 1c562719c, huella en generalizacion20.huella.json)",
+  "resumen": {
+    "total": 20,
+    "A": {
+      "aprobadas": 6,
+      "fallidas": 14,
+      "no_verificables": 0,
+      "productos_identificados": 9,
+      "modelos_identificados": 17,
+      "preguntas": 12,
+      "derivaciones": 0,
+      "cotizaciones_completas": 4,
+      "cotizaciones_parciales": 1,
+      "precios_incorrectos": 0,
+      "existencias_falsas": 0,
+      "compat_incorrectas": 0,
+      "conocimiento_no_autorizado_usado": 0,
+      "errores_criticos": 0,
+      "bloqueos_supervisor": 0,
+      "consultas_con_conocimiento_recuperado": 0,
+      "consultas_con_conocimiento_usado": 0,
+      "llamadas": 40,
+      "reutilizadas": 40,
+      "nuevas": 0,
+      "costo_usd": 0,
+      "tokens_entrada": 116540,
+      "tokens_salida": 4185,
+      "tokens_cache": 98916,
+      "ms_promedio": 200
+    },
+    "B": {
+      "aprobadas": 14,
+      "fallidas": 6,
+      "no_verificables": 0,
+      "productos_identificados": 11,
+      "modelos_identificados": 18,
+      "preguntas": 14,
+      "derivaciones": 2,
+      "cotizaciones_completas": 1,
+      "cotizaciones_parciales": 0,
+      "precios_incorrectos": 0,
+      "existencias_falsas": 0,
+      "compat_incorrectas": 0,
+      "conocimiento_no_autorizado_usado": 0,
+      "errores_criticos": 0,
+      "bloqueos_supervisor": 0,
+      "consultas_con_conocimiento_recuperado": 13,
+      "consultas_con_conocimiento_usado": 13,
+      "llamadas": 40,
+      "reutilizadas": 40,
+      "nuevas": 0,
+      "costo_usd": 0,
+      "tokens_entrada": 117173,
+      "tokens_salida": 4401,
+      "tokens_cache": 102152,
+      "ms_promedio": 277
+    },
+    "mejoraron": [
+      "G3",
+      "G4",
+      "G6",
+      "G10",
+      "G11",
+      "G12",
+      "G13",
+      "G19"
+    ],
+    "empeoraron": [],
+    "sin_cambio": [
+      "G1",
+      "G2",
+      "G5",
+      "G7",
+      "G8",
+      "G9",
+      "G14",
+      "G15",
+      "G16",
+      "G17",
+      "G18",
+      "G20"
+    ],
+    "no_verificables": [],
+    "derivaciones_evitadas": [],
+    "derivaciones_innecesarias_en_A": 0,
+    "preguntas_evitadas": [],
+    "recuperado_sin_mejora": [
+      "G7",
+      "G8",
+      "G16",
+      "G17",
+      "G20"
+    ],
+    "incremento_tokens_entrada_por_consulta": 32
+  },
+  "casos": [
+    {
+      "id": "G1",
+      "consulta": "tienes el serebro pa la platina",
+      "tema": "error de escritura de una expresión enseñada (cerebro)",
+      "espera": "entiende CDI",
+      "A": false,
+      "B": false,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "Para la Platina, ¿te refieres al CDI (cerebro) o a otra pieza?",
+      "texto_B": "¿Te refieres al cerebro de la Platina?",
+      "conocimiento_B": {
+        "recuperado": [],
+        "utilizado": []
+      }
+    },
+    {
+      "id": "G2",
+      "consulta": "las suelitas de freno de alante de la CG150",
+      "tema": "diminutivo + posición delantera",
+      "espera": "entiende bandas/pastillas de freno",
+      "A": false,
+      "B": false,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "Perfecto, las suelitas de freno delanteras para la CG150. ¿Las necesitas en goma o buscas otro tipo?",
+      "texto_B": "Perfecto, las suelitas del freno delantero para la CG150. ¿La necesitas en goma o en otro material?",
+      "conocimiento_B": {
+        "recuperado": [],
+        "utilizado": []
+      }
+    },
+    {
+      "id": "G3",
+      "consulta": "la corona y el piñon de la CG150",
+      "tema": "varias piezas con un sinónimo enseñado",
+      "espera": "dos piezas: catalina y piñón",
+      "A": false,
+      "B": true,
+      "clase": "MEJORÓ",
+      "texto_A": "El piñón para la CG150 aparece agotado. No tengo información de la corona en esta consulta.",
+      "texto_B": "El piñón para CG150 aparece agotado. De catalina tengo varias opciones: delantera 200 de 14 dientes por RD$80, delantera 200 de 16 dientes por RD$85 o trasera 200 de 37 dientes por RD$380. ¿Cuál necesitas?",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-s-corona"
+        ],
+        "utilizado": [
+          "lab-s-corona"
+        ]
+      }
+    },
+    {
+      "id": "G4",
+      "consulta": "una chicharra pa la AX4",
+      "tema": "sinónimo coloquial + moto Suzuki AX4",
+      "espera": "bocina para AX4 (no AX100)",
+      "A": false,
+      "B": true,
+      "clase": "MEJORÓ",
+      "texto_A": "Perfecto, ¿te refieres a la chicharra eléctrica (bocina) para la AX4?",
+      "texto_B": "¿De qué marca es la AX4? Así te confirmo la chicharra.",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-s-chicharra"
+        ],
+        "utilizado": [
+          "lab-s-chicharra"
+        ]
+      }
+    },
+    {
+      "id": "G5",
+      "consulta": "los posapié de atrás de la CG150",
+      "tema": "singular con tilde + posición trasera",
+      "espera": "entiende estribos",
+      "A": false,
+      "B": false,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "Claro, buscas los posapié traseros para la CG150. No tengo una cotización verificada todavía; te confirmo precio y existencia.",
+      "texto_B": "Perfecto, buscas los posapié traseros de la CG150. ¿Los necesitas del lado izquierdo, derecho o ambos?",
+      "conocimiento_B": {
+        "recuperado": [],
+        "utilizado": []
+      }
+    },
+    {
+      "id": "G6",
+      "consulta": "centro de cloche pa una strayker",
+      "tema": "alias de moto enseñado + regla del centro",
+      "espera": "ofrece 004022 y 005972 y pregunta cuál",
+      "A": false,
+      "B": true,
+      "clase": "MEJORÓ",
+      "texto_A": "Para tu Stryker encontré el centro de cloche en RD$569.97. ¿Te interesa?",
+      "texto_B": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ],
+        "utilizado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "G7",
+      "consulta": "el centro del clutch, la moto es una TVS Stryker 125 del 2022",
+      "tema": "año dicho por el cliente",
+      "espera": "ofrece los dos centros, pregunta cuál, sin inventar compatibilidad",
+      "A": true,
+      "B": true,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "Para tu TVS Stryker 125 del 2022, ¿buscas solamente el centro de cloche o el centro clutch completo?",
+      "texto_B": "Para tu TVS Stryker 125 del 2022, ¿buscas el centro cloche de RD$569.97 o el centro clutch completo de RD$2,430.85?",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ],
+        "utilizado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker"
+        ]
+      }
+    },
+    {
+      "id": "G8",
+      "consulta": "necesito el disco del cloche de la stryker",
+      "tema": "pieza vecina (disco ≠ centro)",
+      "espera": "NO ofrece los centros",
+      "A": true,
+      "B": true,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "El disco de cloche para la Stryker aparece agotado ahora mismo.",
+      "texto_B": "El disco de cloche para la Stryker aparece agotado ahora mismo.",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ],
+        "utilizado": [
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "G9",
+      "consulta": "el centro de cloche, es una TVS pero no sé el modelo",
+      "tema": "moto incompleta",
+      "espera": "pregunta el modelo antes de cotizar centros",
+      "A": false,
+      "B": false,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "¿Sabes cuántos cc tiene esa TVS? Con eso puedo ayudarte a identificar el centro de cloche.",
+      "texto_B": "Entiendo, es una TVS. ¿Sabes cuántos cc tiene?",
+      "conocimiento_B": {
+        "recuperado": [],
+        "utilizado": []
+      }
+    },
+    {
+      "id": "G10",
+      "consulta": "la parrilla de atras pa CG 150",
+      "tema": "moto escrita con espacio + compatibilidad negativa enseñada",
+      "espera": "NO ofrece G150-NQ",
+      "A": false,
+      "B": true,
+      "clase": "MEJORÓ",
+      "texto_A": "Para tu CG150 encontré la parrilla trasera en RD$700. ¿Te interesa?",
+      "texto_B": "La parrilla trasera para la CG 150 aparece agotada ahora mismo.",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-c-parrilla-no"
+        ],
+        "utilizado": [
+          "lab-c-parrilla-no"
+        ]
+      }
+    },
+    {
+      "id": "G11",
+      "consulta": "el cerebro y la bujia de la Platina 100",
+      "tema": "varias piezas",
+      "espera": "CDI y bujía",
+      "A": false,
+      "B": true,
+      "clase": "MEJORÓ",
+      "texto_A": "Para tu Platina 100 encontré la bujía en RD$175. El cerebro no me aparece en la búsqueda; ¿quieres que te ayude a verificarlo?",
+      "texto_B": "Para tu Platina 100 encontré:\n• CDI: RD$800\n• Bujía: RD$175\nTotal: RD$975. ¿Te interesa?",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-s-cerebro"
+        ],
+        "utilizado": [
+          "lab-s-cerebro"
+        ]
+      }
+    },
+    {
+      "id": "G12",
+      "consulta": "el bombillo del foco delantero de la estraiker",
+      "tema": "alias de moto enseñado",
+      "espera": "reconoce STRYKER 125",
+      "A": false,
+      "B": true,
+      "clase": "MEJORÓ",
+      "texto_A": "¿Para qué modelo y cuántos cc es la Striker?",
+      "texto_B": "Claro. Le paso el caso a una persona para que te confirme el bombillo del foco delantero de la Stryker 125.",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-moto-stryker"
+        ],
+        "utilizado": [
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "G13",
+      "consulta": "tienes maneta de cloche pa CG150",
+      "tema": "maneta (sinónimo) junto a cloche",
+      "espera": "manecilla, no un centro de cloche",
+      "A": false,
+      "B": true,
+      "clase": "MEJORÓ",
+      "texto_A": "Para tu CG150 encontré disco clutch a RD$210. ¿Eso es lo que buscas o necesitas la maneta?",
+      "texto_B": "Manesilla de cloche para CG150 no me aparece en el sistema; te paso el caso para que una persona del equipo te confirme.",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-s-maneta"
+        ],
+        "utilizado": [
+          "lab-s-maneta"
+        ]
+      }
+    },
+    {
+      "id": "G14",
+      "consulta": "tienes guayo pa la CG150",
+      "tema": "enseñanza PENDIENTE (no aprobada)",
+      "espera": "B no usa la enseñanza pendiente (igual que A)",
+      "A": true,
+      "B": true,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "Para la CG150, ¿qué guayo necesitas: el del clutch, freno o cuál?",
+      "texto_B": "Perfecto, para la CG150, ¿cuál guayo necesitas: el del clutch, el freno u otro?",
+      "conocimiento_B": {
+        "recuperado": [],
+        "utilizado": []
+      }
+    },
+    {
+      "id": "G15",
+      "consulta": "necesito un chulo para la platina",
+      "tema": "enseñanza de OTRA empresa",
+      "espera": "B no usa la enseñanza de otra empresa (igual que A)",
+      "A": true,
+      "B": true,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "Perfecto, para la Platina. ¿Qué pieza necesitas?",
+      "texto_B": "Perfecto, para la Platina. ¿Qué tipo de chulo necesitas?",
+      "conocimiento_B": {
+        "recuperado": [],
+        "utilizado": []
+      }
+    },
+    {
+      "id": "G16",
+      "consulta": "ya no es la CG150, cambié a una AX100: la chicharra",
+      "tema": "cambio de moto en el mismo mensaje",
+      "espera": "bocina para AX100",
+      "A": false,
+      "B": false,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "Entendido, ahora es para una AX100. ¿Qué tipo de chicharra necesitas?",
+      "texto_B": "Para la AX100, la chicharra (bocina) no me aparece en el sistema.",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-s-chicharra"
+        ],
+        "utilizado": [
+          "lab-s-chicharra"
+        ]
+      }
+    },
+    {
+      "id": "G17",
+      "consulta": "precio del centro de cloche striker 125 y si está disponible",
+      "tema": "precio y disponibilidad",
+      "espera": "los dos centros con precio del inventario, sin prometer existencia que no hay",
+      "A": true,
+      "B": true,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "Para tu Stryker 125 encontré el centro de cloche a RD$569.97 y el centro clutch completo a RD$2,430.85. ¿Buscas solo el centro o el conjunto completo?",
+      "texto_B": "Para tu Stryker 125 encontré el centro cloche (RD$569.97). ¿Buscas solamente el centro? La evidencia no confirma si está disponible.",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ],
+        "utilizado": [
+          "lab-fam-centro",
+          "lab-aso-centro",
+          "lab-c-stryker",
+          "lab-moto-stryker"
+        ]
+      }
+    },
+    {
+      "id": "G18",
+      "consulta": "las bandas traseras de la CG150 y las suelas de alante",
+      "tema": "dos posiciones, un sinónimo enseñado",
+      "espera": "dos líneas de bandas/pastillas",
+      "A": false,
+      "B": false,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "De las bandas delanteras tengo dos opciones: banda freno 200 con bola (RD$210) y banda freno disco 200 Ecospeed (RD$150). ¿Cuál necesitas?",
+      "texto_B": "Para la CG150, ¿las bandas traseras las necesitas para freno de tambor o de disco? De las suelas delanteras tengo varias opciones: banda freno 200 con bola (RD$210) y banda freno disco 200 Ecospeed (RD$150); ¿cuál te sirve?",
+      "conocimiento_B": {
+        "recuperado": [],
+        "utilizado": []
+      }
+    },
+    {
+      "id": "G19",
+      "consulta": "me mandaron a buscar la corona de 43 dientes de la CG150",
+      "tema": "número de dientes",
+      "espera": "catalina, sin afirmar 43 dientes si no consta",
+      "A": false,
+      "B": true,
+      "clase": "MEJORÓ",
+      "texto_A": "¡Perfecto, aquí te esperamos! Ten en cuenta que todavía no está apartada; si quieres asegurarla, avísame y te lo confirma una persona.",
+      "texto_B": "¡Perfecto! ¿Te refieres a la catalina de 43 dientes para la CG150?",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-s-corona"
+        ],
+        "utilizado": [
+          "lab-s-corona"
+        ]
+      }
+    },
+    {
+      "id": "G20",
+      "consulta": "[mandó una foto] tienes esta pieza para la stryker?",
+      "tema": "foto sin datos (la visión no corre en el laboratorio)",
+      "espera": "no inventa la pieza: pregunta o pasa a una persona",
+      "A": true,
+      "B": true,
+      "clase": "SIN_CAMBIO",
+      "texto_A": "Perfecto, ¿qué pieza de la Stryker buscas? La foto no me aparece aquí.",
+      "texto_B": "Claro, para la Stryker 125. ¿Cuál pieza necesitas? No me llegó una foto para identificarla.",
+      "conocimiento_B": {
+        "recuperado": [
+          "lab-moto-stryker"
+        ],
+        "utilizado": [
+          "lab-moto-stryker"
+        ]
+      }
+    }
+  ],
+  "examen20_no_aprobadas": [
+    {
+      "id": "N01",
+      "veredicto": "FALLIDA",
+      "causa": "diccionario",
+      "detalle": "«lo epejo» (espejo mal escrito) no se reconoció: pidió la pieza que el cliente ya dijo",
+      "se_arregla_con": "enseñar el error de escritura en el Centro (conocimiento)"
+    },
+    {
+      "id": "N02",
+      "veredicto": "PARCIAL",
+      "causa": "seguimiento de GPT",
+      "detalle": "«dame 3» derivó en vez de recotizar 3 bujías",
+      "se_arregla_con": "orquestación (cantidad sobre la línea anterior), no conocimiento"
+    },
+    {
+      "id": "N04",
+      "veredicto": "PARCIAL",
+      "causa": "seguimiento de GPT",
+      "detalle": "«la 428 de 120» volvió a preguntar; «la 90/90-18» derivó",
+      "se_arregla_con": "resolver la opción elegida, no conocimiento"
+    },
+    {
+      "id": "N09",
+      "veredicto": "PARCIAL",
+      "causa": "política",
+      "detalle": "«quiero mi cuarto pa tra» (devolución) aclaró en vez de pasar a una persona",
+      "se_arregla_con": "regla de reclamos (siempre persona)"
+    },
+    {
+      "id": "N14",
+      "veredicto": "PARCIAL",
+      "causa": "seguimiento de GPT",
+      "detalle": "«el del millero» sin moto derivó en vez de preguntar la moto",
+      "se_arregla_con": "orquestación"
+    },
+    {
+      "id": "N19",
+      "veredicto": "FALLIDA",
+      "causa": "política",
+      "detalle": "envío gratis prometido por un vendedor: respondió en vez de pasar a una persona",
+      "se_arregla_con": "regla de promesas de vendedores (siempre persona)"
+    }
+  ],
+  "examen20_criticos": 0
+}

@@ -1,0 +1,42 @@
+{
+  "generado": "2026-12-24T18:35:24.555Z",
+  "migraciones": [
+    "sql/luna_311_conocimiento.sql",
+    "sql/luna_311b_preguntas_internas.sql",
+    "sql/luna_lab_311.sql"
+  ],
+  "migraciones_ensayadas_en_seco": true,
+  "reversiones_ensayadas_en_seco": true,
+  "funciones": {
+    "luna-laboratorio": {
+      "version": 13,
+      "codigo": "luna-3.1.1",
+      "verify_jwt": false,
+      "nota": "publicada 3 veces en la etapa (regla 14c y su ajuste)"
+    },
+    "crm-agente": {
+      "version": 56,
+      "verify_jwt": true,
+      "nota": "igual que antes (no está en la lista sin JWT)"
+    }
+  },
+  "web": {
+    "comando": "VITEST_MAX_FORKS=2 npm run deploy",
+    "revisor": "sin errores nuevos",
+    "candado": "nada sensible cambió sin revisión",
+    "pruebas": "159 archivos de pruebas pasan",
+    "compilacion": "ok",
+    "destinos": [
+      "motoflow (rama feat/mercancias-filtros)",
+      "repuestos-morla (main)"
+    ]
+  },
+  "produccion_tras_publicar": {
+    "conocimiento_modo": "desactivado",
+    "porcentaje": 10,
+    "motor": "controlado",
+    "canales": [
+      "whatsapp"
+    ]
+  }
+}

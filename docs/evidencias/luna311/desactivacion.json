@@ -1,0 +1,41 @@
+{
+  "generado": "2026-12-24T18:35:26.685Z",
+  "base": {
+    "p16_desactivada_fuera": true,
+    "desactivacion_detectada_antes_de_enviar": true,
+    "vigencia_ok_mientras_aprobado": true
+  },
+  "tras_desactivar_con_decision_gpt": {
+    "p13_utilizacion_registrada": true,
+    "p17_deja_de_usarse": true,
+    "historial_de_uso_conservado": true,
+    "ids_sustituidos": true
+  },
+  "gpt_real_desactivado": [
+    {
+      "id": "desactivada-1",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "desactivada: deja de usarse",
+          "ok": true
+        }
+      ],
+      "texto": "Sí, para la CG150. ¿Te refieres al pito eléctrico?",
+      "versiones": {}
+    },
+    {
+      "id": "desactivada-2",
+      "ok": true,
+      "criterios": [
+        {
+          "nombre": "desactivada: la compatibilidad ya no condiciona",
+          "ok": true
+        }
+      ],
+      "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+      "versiones": {}
+    }
+  ],
+  "antes_de_enviar": "produccion.mjs llama luna31_siguen_vigentes justo antes de enviar; si algo se retiró (o la consulta falla) la respuesta NO sale y se deriva a una persona"
+}

@@ -1,0 +1,145 @@
+{
+  "generado": "2026-12-24T18:35:27.089Z",
+  "etapa": "3.1.1",
+  "huella_casos_31": "77663f8c3e47be15ccf3b89cb87d5f320eb3c938ddc2f6aecda1822e7e591c08",
+  "generalizacion20": {
+    "archivo": "scripts/luna311/generalizacion20.mjs",
+    "sha256": "6bbaa87d428bddb2c2c1d7c166e22228cc4fe874fb6cc6e3705f5b1a7b799f88",
+    "congelado": "2026-12-24T18:02:12.530Z",
+    "nota": "congelado antes de la primera ejecución; el auditor compara esta huella"
+  },
+  "commits_congelados": {
+    "generalizacion20": "1c562719c7e2148fe267de6802b5dc7423e53769",
+    "criterios_stryker_integral_unidades": "14f90610447751c8605d876b72f4a451a7d8408b"
+  },
+  "archivos": [
+    {
+      "archivo": "aislamiento-tenant.json",
+      "sha256": "3ce6fc37bf2538190d934ada16deaa7e53e4581269fd8a948b6249e4e29fe778"
+    },
+    {
+      "archivo": "aprendizaje-integral-base.json",
+      "sha256": "2d6a398cdee0d0a178e49a414de206f5bf364ebb9f4c3eb856d9b5f56b33b44d"
+    },
+    {
+      "archivo": "aprendizaje-integral-uso.json",
+      "sha256": "ddc0357232f51a6985b8de39904626b10ecf038c8e03bc2d0ad6c6e5fd85912d"
+    },
+    {
+      "archivo": "aprendizaje-integral.json",
+      "sha256": "2f38f48332b44bfdf99399cd10df3cd077d1acf43f99bfda0599023bfa5210e8"
+    },
+    {
+      "archivo": "aprendizaje-vendedores.json",
+      "sha256": "605546cc5374a15c58fb88555db835e4150b96ecd54326ebb689c53d9832906f"
+    },
+    {
+      "archivo": "aprobacion-explicita.json",
+      "sha256": "615d168de20557372ba275b9445f98a29c4dde13d7943231d9b3cc550c7e0c60"
+    },
+    {
+      "archivo": "base-aprendizaje-31.json",
+      "sha256": "274884031593c1b8937ed444b3b536285dffbce20f47a2c69eafb7aa18ec1691"
+    },
+    {
+      "archivo": "comparacion-aprendizaje.json",
+      "sha256": "73fbd9fb2d25b34a2064eb2acb955a2a5620b1472905188bf60f157136a67786"
+    },
+    {
+      "archivo": "compatibilidad-anio.json",
+      "sha256": "370af97a5653d87d314857694f01555e9f0477253d31b29c62a249f728e9b2b7"
+    },
+    {
+      "archivo": "compatibilidad-variante.json",
+      "sha256": "6f41baaf5006c2f5cc541071f89d627b08bd7913cf64d73150ab751a49111e34"
+    },
+    {
+      "archivo": "conocimiento-utilizado.json",
+      "sha256": "f4b45fcc77f15e68ffc569d1f799bd708e499ad70607a73e0c1ad6165dd6f7d2"
+    },
+    {
+      "archivo": "costos.json",
+      "sha256": "535e5fcedd663fd6b08b1ace7a3626b4071c815a2c540960d5e59f27f55b7eae"
+    },
+    {
+      "archivo": "crudo-aprendizaje54.json",
+      "sha256": "cd0617fb4baf0ac7654ee6633dd51306b074cd3edf4f51dff4b593acd1a4880e"
+    },
+    {
+      "archivo": "crudo-generalizacion20.json",
+      "sha256": "3e3bfb1bc701c83a501468ef0e12dd690c0301fdbc7e3a9135ad6e0c762a4ecc"
+    },
+    {
+      "archivo": "crudo-integral311.json",
+      "sha256": "0ce0e0c276337fa009699b94eabeb89ae87d1ebb2ad5486957dffc28f1d8d119"
+    },
+    {
+      "archivo": "crudo-stryker311.json",
+      "sha256": "2549f20ba8546d767da2a7136e537d252ce641be36b66abf0376d9cfce16b8aa"
+    },
+    {
+      "archivo": "desactivacion.json",
+      "sha256": "2589b5c2067d3a09d3514b41d7a374abfb34675d6a9040b39746f806991d40b6"
+    },
+    {
+      "archivo": "despliegue.json",
+      "sha256": "da1ef6db16b97493fcc2bd979bc15d6c5a4872f23355e3972b4083c686af6053"
+    },
+    {
+      "archivo": "estado-final.json",
+      "sha256": "07a012cbcf8beba2a45256a594d26ad629f087c59df9b82f6e925f4aa23ca5a5"
+    },
+    {
+      "archivo": "estado-inicial.json",
+      "sha256": "556a09682fed4207f82154098246623a3bd1fd3c3c6ab3165bc843368eca771d"
+    },
+    {
+      "archivo": "examen-determinista54.json",
+      "sha256": "12ab0844ddbb33834f119457a202600f083d328b9d29a0fb566b33a69f4615fc"
+    },
+    {
+      "archivo": "examen-gpt-real-a.json",
+      "sha256": "fa958c970d72719579b2d92c7a272d9e661e9b3f2d40d77cc4b7120642f1f4e9"
+    },
+    {
+      "archivo": "examen-gpt-real-b.json",
+      "sha256": "211c7d40300f23dde6e17ebf4d80b09cb8494421668f66761f84df6bef450bf7"
+    },
+    {
+      "archivo": "fotografias.json",
+      "sha256": "05f12e765a308cadd73bb56d1fd6ca676e61f3b17a2d3b0f7c2894013acd99cd"
+    },
+    {
+      "archivo": "generalizacion.json",
+      "sha256": "8ba52b4081cd6b49510a327b05b379af9db0e3fdaee8b904f98680ab7e53b61e"
+    },
+    {
+      "archivo": "presupuesto.json",
+      "sha256": "45f5f271b8201fad2c05cfa07081df26f7e6862096919682f41802b23dcb096a"
+    },
+    {
+      "archivo": "privacidad.json",
+      "sha256": "64412667eb139d23ddd5fbb80ca7c8bf0cc5443fab2f2060317913e7125d8c98"
+    },
+    {
+      "archivo": "produccion.json",
+      "sha256": "cb136fd46410a0cce8af5e7fbf301d0857c07fe82ffd697add62f54f3144893a"
+    },
+    {
+      "archivo": "regresion.json",
+      "sha256": "28cb5ac7ff4e68462b019a5079ab37ab803443cb0a8e3eaa4cb386ddacfcc6e3"
+    },
+    {
+      "archivo": "reversion.json",
+      "sha256": "b4f48b066f0a50610d9937fc64edaa68152ac6998e41de23b9226494609756c2"
+    },
+    {
+      "archivo": "stryker125.json",
+      "sha256": "772fb4433ad158af5da2c1a43c4d73ac01d203e494401bdc0e79fb02ca88b481"
+    },
+    {
+      "archivo": "versionado.json",
+      "sha256": "ed544bea6e0f957d703deee5b2dd2a3df6b4a9eb886f4acf40b651da6ed42b78"
+    }
+  ]
+}

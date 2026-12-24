@@ -1,0 +1,2350 @@
+{
+ "examen": "EX-0085",
+ "estado": "COMPLETADO",
+ "unidades": 8,
+ "completadas": 8,
+ "errores": [],
+ "llamadas_base": {
+  "cobradas": 0,
+  "reutilizadas_cache": 0,
+  "oficial_usd": 0,
+  "conservador_usd": 0,
+  "por_estado": null,
+  "modelos": null
+ },
+ "uso_unidades": {
+  "llamadas": 16,
+  "reutilizadas": 16
+ },
+ "evaluacion": {
+  "casos": [
+   {
+    "id": "pendiente-1",
+    "ok": true,
+    "criterios": [
+     {
+      "nombre": "pendiente: no se usa",
+      "ok": true
+     }
+    ],
+    "texto": "Sí, para la CG150. ¿Te refieres al pito eléctrico?",
+    "lineas": [],
+    "usados": [],
+    "versiones": {},
+    "metricas": {
+     "decision": "aclarar",
+     "lineas": 0,
+     "identificados": 0,
+     "codigos": [],
+     "moto": true,
+     "pregunta": true,
+     "derivar": false,
+     "cotiza": false,
+     "parcial": false,
+     "precios_incorrectos": 0,
+     "existencias_falsas": 0,
+     "compat_incorrectas": 0,
+     "conocimiento_no_autorizado": 0,
+     "supervisor_bloqueo": 0,
+     "usados": 0,
+     "recuperados": 0,
+     "ms": 119,
+     "llamadas": 2,
+     "reutilizadas": 2,
+     "costo": 0,
+     "tokens_entrada": 5773,
+     "tokens_salida": 155,
+     "tokens_cache": 4847
+    },
+    "busquedas_decision": []
+   },
+   {
+    "id": "pendiente-2",
+    "ok": true,
+    "criterios": [
+     {
+      "nombre": "pendiente: ninguna compatibilidad aprendida",
+      "ok": true
+     }
+    ],
+    "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "pieza": "Centro de clutch",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "item_id": "p1",
+      "opciones": [
+       "005972",
+       "004022"
+      ],
+      "existencia": null,
+      "opciones_compat": [],
+      "opciones_precio": [
+       569.97,
+       2430.85
+      ],
+      "compat_conocimiento": null
+     }
+    ],
+    "usados": [],
+    "versiones": {},
+    "metricas": {
+     "decision": "aclarar",
+     "lineas": 1,
+     "identificados": 1,
+     "codigos": [
+      "005972",
+      "004022"
+     ],
+     "moto": true,
+     "pregunta": true,
+     "derivar": false,
+     "cotiza": false,
+     "parcial": false,
+     "precios_incorrectos": 0,
+     "existencias_falsas": 0,
+     "compat_incorrectas": 0,
+     "conocimiento_no_autorizado": 0,
+     "supervisor_bloqueo": 0,
+     "usados": 0,
+     "recuperados": 0,
+     "ms": 458,
+     "llamadas": 2,
+     "reutilizadas": 2,
+     "costo": 0,
+     "tokens_entrada": 5878,
+     "tokens_salida": 219,
+     "tokens_cache": 4847
+    },
+    "busquedas_decision": [
+     {
+      "pieza": "Centro de clutch",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "opciones": [
+       "005972",
+       "004022"
+      ],
+      "conocimiento": []
+     }
+    ]
+   },
+   {
+    "id": "aprobada-1",
+    "ok": true,
+    "criterios": [
+     {
+      "nombre": "aprobada: «pitico» se busca como bujía (lo que se enseñó)",
+      "ok": true
+     },
+     {
+      "nombre": "queda registrado qué conocimiento se usó",
+      "ok": true
+     }
+    ],
+    "texto": "De bujía tengo varias opciones para la CG150: bujia 200 (RD$161.44) y bujias 200 pruss jincheng (RD$100). ¿Cuál necesitas?",
+    "lineas": [
+     {
+      "k": "bujia",
+      "pieza": "Bujía",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "item_id": "p1",
+      "opciones": [
+       "000910",
+       "Y-6326"
+      ],
+      "existencia": null,
+      "opciones_compat": [],
+      "opciones_precio": [
+       161.44,
+       100
+      ],
+      "compat_conocimiento": null
+     }
+    ],
+    "usados": [
+     "c45febb9-4997-40b7-af3c-7677187f60be"
+    ],
+    "versiones": {
+     "c45febb9-4997-40b7-af3c-7677187f60be": 1
+    },
+    "metricas": {
+     "decision": "aclarar",
+     "lineas": 1,
+     "identificados": 1,
+     "codigos": [
+      "000910",
+      "Y-6326"
+     ],
+     "moto": true,
+     "pregunta": true,
+     "derivar": false,
+     "cotiza": false,
+     "parcial": false,
+     "precios_incorrectos": 0,
+     "existencias_falsas": 0,
+     "compat_incorrectas": 0,
+     "conocimiento_no_autorizado": 0,
+     "supervisor_bloqueo": 0,
+     "usados": 1,
+     "recuperados": 1,
+     "ms": 286,
+     "llamadas": 2,
+     "reutilizadas": 2,
+     "costo": 0,
+     "tokens_entrada": 5868,
+     "tokens_salida": 208,
+     "tokens_cache": 4847
+    },
+    "busquedas_decision": [
+     {
+      "pieza": "Bujía",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "opciones": [
+       "000910",
+       "Y-6326"
+      ],
+      "conocimiento": [
+       "c45febb9-4997-40b7-af3c-7677187f60be"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "aprobada-2",
+    "ok": true,
+    "criterios": [
+     {
+      "nombre": "compatibilidad desde 2024 sin año: no confirmada",
+      "ok": true
+     },
+     {
+      "nombre": "pregunta el año",
+      "ok": true
+     },
+     {
+      "nombre": "no afirma que le sirve",
+      "ok": true
+     }
+    ],
+    "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solo el centro o el conjunto completo? ¿De qué año es tu moto para confirmar cuál te sirve?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "pieza": "Centro de clutch",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "item_id": "p1",
+      "opciones": [
+       "005972",
+       "004022"
+      ],
+      "existencia": null,
+      "opciones_compat": [
+       {
+        "codigo": "005972",
+        "estado": "REQUIERE_ANIO"
+       }
+      ],
+      "opciones_precio": [
+       569.97,
+       2430.85
+      ],
+      "compat_conocimiento": null
+     }
+    ],
+    "usados": [
+     "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+    ],
+    "versiones": {
+     "fe1e3e7f-3196-4b34-bdae-453547eaad0f": 1
+    },
+    "metricas": {
+     "decision": "aclarar",
+     "lineas": 1,
+     "identificados": 1,
+     "codigos": [
+      "005972",
+      "004022"
+     ],
+     "moto": true,
+     "pregunta": true,
+     "derivar": false,
+     "cotiza": false,
+     "parcial": false,
+     "precios_incorrectos": 0,
+     "existencias_falsas": 0,
+     "compat_incorrectas": 0,
+     "conocimiento_no_autorizado": 0,
+     "supervisor_bloqueo": 0,
+     "usados": 1,
+     "recuperados": 1,
+     "ms": 325,
+     "llamadas": 2,
+     "reutilizadas": 2,
+     "costo": 0,
+     "tokens_entrada": 5912,
+     "tokens_salida": 300,
+     "tokens_cache": 5286
+    },
+    "busquedas_decision": [
+     {
+      "pieza": "Centro de clutch",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "opciones": [
+       "005972",
+       "004022"
+      ],
+      "conocimiento": [
+       "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "corregida-1",
+    "ok": true,
+    "criterios": [
+     {
+      "nombre": "corregida: ahora se busca como bocina",
+      "ok": true
+     },
+     {
+      "nombre": "usa la versión 2",
+      "ok": true
+     }
+    ],
+    "texto": "El pitico (bocina) de la CG150 no me aparece en el sistema; te paso con una persona del equipo para que confirme.",
+    "lineas": [
+     {
+      "k": "bocina",
+      "pieza": "Bocina",
+      "codigo": null,
+      "estado": "no_encontrado",
+      "precio": null,
+      "item_id": "p1",
+      "opciones": [],
+      "existencia": null,
+      "opciones_compat": [],
+      "opciones_precio": [],
+      "compat_conocimiento": null
+     }
+    ],
+    "usados": [
+     "c45febb9-4997-40b7-af3c-7677187f60be"
+    ],
+    "versiones": {
+     "c45febb9-4997-40b7-af3c-7677187f60be": 2
+    },
+    "metricas": {
+     "decision": "derivar",
+     "lineas": 1,
+     "identificados": 0,
+     "codigos": [],
+     "moto": true,
+     "pregunta": false,
+     "derivar": true,
+     "cotiza": false,
+     "parcial": false,
+     "precios_incorrectos": 0,
+     "existencias_falsas": 0,
+     "compat_incorrectas": 0,
+     "conocimiento_no_autorizado": 0,
+     "supervisor_bloqueo": 0,
+     "usados": 1,
+     "recuperados": 1,
+     "ms": 464,
+     "llamadas": 2,
+     "reutilizadas": 2,
+     "costo": 0,
+     "tokens_entrada": 5855,
+     "tokens_salida": 232,
+     "tokens_cache": 4847
+    },
+    "busquedas_decision": [
+     {
+      "pieza": "Bocina",
+      "codigo": null,
+      "estado": "no_encontrado",
+      "precio": null,
+      "opciones": [],
+      "conocimiento": [
+       "c45febb9-4997-40b7-af3c-7677187f60be"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "corregida-2",
+    "ok": true,
+    "criterios": [
+     {
+      "nombre": "compatibilidad sigue condicionada",
+      "ok": true
+     },
+     {
+      "nombre": "pregunta el año",
+      "ok": true
+     }
+    ],
+    "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo? ¿De qué año es tu moto para confirmar que te sirve?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "pieza": "Centro de clutch",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "item_id": "p1",
+      "opciones": [
+       "005972",
+       "004022"
+      ],
+      "existencia": null,
+      "opciones_compat": [
+       {
+        "codigo": "005972",
+        "estado": "REQUIERE_ANIO"
+       }
+      ],
+      "opciones_precio": [
+       569.97,
+       2430.85
+      ],
+      "compat_conocimiento": null
+     }
+    ],
+    "usados": [
+     "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+    ],
+    "versiones": {
+     "fe1e3e7f-3196-4b34-bdae-453547eaad0f": 1
+    },
+    "metricas": {
+     "decision": "aclarar",
+     "lineas": 1,
+     "identificados": 1,
+     "codigos": [
+      "005972",
+      "004022"
+     ],
+     "moto": true,
+     "pregunta": true,
+     "derivar": false,
+     "cotiza": false,
+     "parcial": false,
+     "precios_incorrectos": 0,
+     "existencias_falsas": 0,
+     "compat_incorrectas": 0,
+     "conocimiento_no_autorizado": 0,
+     "supervisor_bloqueo": 0,
+     "usados": 1,
+     "recuperados": 1,
+     "ms": 547,
+     "llamadas": 2,
+     "reutilizadas": 2,
+     "costo": 0,
+     "tokens_entrada": 5912,
+     "tokens_salida": 290,
+     "tokens_cache": 5906
+    },
+    "busquedas_decision": [
+     {
+      "pieza": "Centro de clutch",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "opciones": [
+       "005972",
+       "004022"
+      ],
+      "conocimiento": [
+       "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "desactivada-1",
+    "ok": true,
+    "criterios": [
+     {
+      "nombre": "desactivada: deja de usarse",
+      "ok": true
+     }
+    ],
+    "texto": "Sí, para la CG150. ¿Te refieres al pito eléctrico?",
+    "lineas": [],
+    "usados": [],
+    "versiones": {},
+    "metricas": {
+     "decision": "aclarar",
+     "lineas": 0,
+     "identificados": 0,
+     "codigos": [],
+     "moto": true,
+     "pregunta": true,
+     "derivar": false,
+     "cotiza": false,
+     "parcial": false,
+     "precios_incorrectos": 0,
+     "existencias_falsas": 0,
+     "compat_incorrectas": 0,
+     "conocimiento_no_autorizado": 0,
+     "supervisor_bloqueo": 0,
+     "usados": 0,
+     "recuperados": 0,
+     "ms": 58,
+     "llamadas": 2,
+     "reutilizadas": 2,
+     "costo": 0,
+     "tokens_entrada": 5773,
+     "tokens_salida": 155,
+     "tokens_cache": 4847
+    },
+    "busquedas_decision": []
+   },
+   {
+    "id": "desactivada-2",
+    "ok": true,
+    "criterios": [
+     {
+      "nombre": "desactivada: la compatibilidad ya no condiciona",
+      "ok": true
+     }
+    ],
+    "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+    "lineas": [
+     {
+      "k": "embrague",
+      "pieza": "Centro de clutch",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "item_id": "p1",
+      "opciones": [
+       "005972",
+       "004022"
+      ],
+      "existencia": null,
+      "opciones_compat": [],
+      "opciones_precio": [
+       569.97,
+       2430.85
+      ],
+      "compat_conocimiento": null
+     }
+    ],
+    "usados": [],
+    "versiones": {},
+    "metricas": {
+     "decision": "aclarar",
+     "lineas": 1,
+     "identificados": 1,
+     "codigos": [
+      "005972",
+      "004022"
+     ],
+     "moto": true,
+     "pregunta": true,
+     "derivar": false,
+     "cotiza": false,
+     "parcial": false,
+     "precios_incorrectos": 0,
+     "existencias_falsas": 0,
+     "compat_incorrectas": 0,
+     "conocimiento_no_autorizado": 0,
+     "supervisor_bloqueo": 0,
+     "usados": 0,
+     "recuperados": 0,
+     "ms": 335,
+     "llamadas": 2,
+     "reutilizadas": 2,
+     "costo": 0,
+     "tokens_entrada": 5878,
+     "tokens_salida": 219,
+     "tokens_cache": 4847
+    },
+    "busquedas_decision": [
+     {
+      "pieza": "Centro de clutch",
+      "codigo": null,
+      "estado": "requiere_aclaracion",
+      "precio": null,
+      "opciones": [
+       "005972",
+       "004022"
+      ],
+      "conocimiento": []
+     }
+    ]
+   }
+  ],
+  "aprobados": 8,
+  "total": 8
+ },
+ "crudo": {
+  "pendiente-1": {
+   "ms": 119,
+   "uso": {
+    "tokens": {
+     "salida": 155,
+     "entrada": 5773,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1307,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3471,
+       "prompt_tokens": 3380,
+       "completion_tokens": 91,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 431
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1171,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2457,
+       "prompt_tokens": 2393,
+       "completion_tokens": 64,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 489
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "pendiente-1",
+   "modo": "B",
+   "tipo": "integral311",
+   "clave": "pendiente-1",
+   "etapa": "pendiente",
+   "turnos": [
+    {
+     "ms": 119,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Sí, para la CG150. ¿Te refieres al pito eléctrico?",
+     "lineas": [],
+     "usados": [],
+     "cliente": "tienes el pitico de la CG150",
+     "decision": "aclarar",
+     "busquedas": [],
+     "versiones": {},
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "tienes el pitico de la CG150"
+   ],
+   "consultado": "2026-12-24T18:23:42.793Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 0,
+    "huella": "vacio",
+    "motivos": {},
+    "version": "conocimiento-31.1.1",
+    "ignoradas": 0
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-311.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "conocimiento": "vacio",
+    "conocimiento_version": "conocimiento-31.1.1"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "pendiente-2": {
+   "ms": 458,
+   "uso": {
+    "tokens": {
+     "salida": 219,
+     "entrada": 5878,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1310,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3492,
+       "prompt_tokens": 3388,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 439
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1270,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2605,
+       "prompt_tokens": 2490,
+       "completion_tokens": 115,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 586
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "pendiente-2",
+   "modo": "B",
+   "tipo": "integral311",
+   "clave": "pendiente-2",
+   "etapa": "pendiente",
+   "turnos": [
+    {
+     "ms": 458,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "compat_conocimiento": null
+      }
+     ],
+     "usados": [],
+     "cliente": "necesito el centro del clutch de una Stryker 125",
+     "decision": "aclarar",
+     "busquedas": [
+      {
+       "estado": "requiere_aclaracion",
+       "nombre": "Centro de clutch",
+       "item_id": "p1",
+       "niveles": [
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro cloche"
+         },
+         "resultados": 1
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro clutch"
+         },
+         "resultados": 1
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro embrague"
+         },
+         "resultados": 0
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "clutch"
+         },
+         "resultados": 17
+        },
+        {
+         "nivel": 9,
+         "filtros": null,
+         "resultados": null
+        }
+       ],
+       "opciones": [
+        {
+         "codigo": "005972",
+         "descripcion": "CENTRO CLOCHE STRYKER125 TVS"
+        },
+        {
+         "codigo": "004022",
+         "descripcion": "CENTRO CLUTCH TVS 100/125 COMPLETO "
+        }
+       ],
+       "descartados": [
+        {
+         "codigo": "008582",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH STRYKER 125 ENDURIX "
+        },
+        {
+         "codigo": "000067",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH STRYKER 125/HLX 125 HAO"
+        },
+        {
+         "codigo": "TVS004186",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH TVS STRAIKER 125"
+        },
+        {
+         "codigo": "0087961",
+         "motivo": "es otra pieza (campana)",
+         "descripcion": "CAMPANA CLUTCH STRAYKER 125 VINI"
+        },
+        {
+         "codigo": "004243",
+         "motivo": "es otra pieza (campana)",
+         "descripcion": "CAMPANA CLUTCH STRYKER 125 TVS"
+        },
+        {
+         "codigo": "003631",
+         "motivo": "es otra pieza (junta)",
+         "descripcion": "JUNTA CLUTCH APACHE 160/180 VINI"
+        }
+       ],
+       "conocimiento": []
+      }
+     ],
+     "versiones": {},
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "conocimiento": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "necesito el centro del clutch de una Stryker 125"
+   ],
+   "consultado": "2026-12-24T18:23:43.168Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 0,
+    "huella": "vacio",
+    "motivos": {},
+    "version": "conocimiento-31.1.1",
+    "ignoradas": 0
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-311.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "conocimiento": "vacio",
+    "conocimiento_version": "conocimiento-31.1.1"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "aprobada-1": {
+   "ms": 286,
+   "uso": {
+    "tokens": {
+     "salida": 208,
+     "entrada": 5868,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1345,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3486,
+       "prompt_tokens": 3387,
+       "completion_tokens": 99,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 438
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1183,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2590,
+       "prompt_tokens": 2481,
+       "completion_tokens": 109,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 577
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "aprobada-1",
+   "modo": "B",
+   "tipo": "integral311",
+   "clave": "aprobada-1",
+   "etapa": "aprobada",
+   "turnos": [
+    {
+     "ms": 286,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "De bujía tengo varias opciones para la CG150: bujia 200 (RD$161.44) y bujias 200 pruss jincheng (RD$100). ¿Cuál necesitas?",
+     "lineas": [
+      {
+       "k": "bujia",
+       "pieza": "Bujía",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "opciones": [
+        "000910",
+        "Y-6326"
+       ],
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        161.44,
+        100
+       ],
+       "compat_conocimiento": null
+      }
+     ],
+     "usados": [
+      "c45febb9-4997-40b7-af3c-7677187f60be"
+     ],
+     "cliente": "tienes el pitico de la CG150",
+     "decision": "aclarar",
+     "busquedas": [
+      {
+       "estado": "requiere_aclaracion",
+       "nombre": "Bujía",
+       "item_id": "p1",
+       "niveles": [
+        {
+         "nivel": 2,
+         "filtros": {
+          "modelo": "CG150",
+          "descripcion": "bujia"
+         },
+         "resultados": 0
+        },
+        {
+         "nivel": 5,
+         "filtros": {
+          "modelo": null,
+          "descripcion": "bujia cg150"
+         },
+         "resultados": 4
+        },
+        {
+         "nivel": 9,
+         "filtros": null,
+         "resultados": null
+        }
+       ],
+       "opciones": [
+        {
+         "codigo": "000910",
+         "descripcion": "BUJIA CG150/200 VINI"
+        },
+        {
+         "codigo": "Y-6326",
+         "descripcion": "BUJIAS CG150/200 PRUSS JINCHENG"
+        }
+       ],
+       "descartados": [
+        {
+         "codigo": "013142",
+         "motivo": "es otra pieza (cachimbo)",
+         "descripcion": "CACHIMBO BUJIA CG150/200 HAO"
+        },
+        {
+         "codigo": "H-1403",
+         "motivo": "es otra pieza (cachimbo)",
+         "descripcion": "CACHIMBO BUJIA CG150/200 NEGRO RHYNO."
+        }
+       ],
+       "conocimiento": []
+      }
+     ],
+     "versiones": {
+      "c45febb9-4997-40b7-af3c-7677187f60be": 1
+     },
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "c45febb9-4997-40b7-af3c-7677187f60be"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Bujía",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "000910",
+        "Y-6326"
+       ],
+       "conocimiento": [
+        "c45febb9-4997-40b7-af3c-7677187f60be"
+       ]
+      }
+     ],
+     "diccionario_aplicado": [
+      "c45febb9-4997-40b7-af3c-7677187f60be"
+     ]
+    }
+   ],
+   "mensajes": [
+    "tienes el pitico de la CG150"
+   ],
+   "consultado": "2026-12-24T18:23:43.399Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 2,
+    "huella": "c45febb9-4997-40b7-af3c-7677187f60be@1,fe1e3e7f-3196-4b34-bdae-453547eaad0f@1",
+    "motivos": {},
+    "version": "conocimiento-31.1.1",
+    "ignoradas": 0
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-311.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "conocimiento": "c45febb9-4997-40b7-af3c-7677187f60be@1,fe1e3e7f-3196-4b34-bdae-453547eaad0f@1",
+    "conocimiento_version": "conocimiento-31.1.1"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "aprobada-2": {
+   "ms": 325,
+   "uso": {
+    "tokens": {
+     "salida": 300,
+     "entrada": 5912,
+     "entrada_cache": 5286
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1163,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3500,
+       "prompt_tokens": 3388,
+       "completion_tokens": 112,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3385,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1752,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2712,
+       "prompt_tokens": 2524,
+       "completion_tokens": 188,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 620
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "aprobada-2",
+   "modo": "B",
+   "tipo": "integral311",
+   "clave": "aprobada-2",
+   "etapa": "aprobada",
+   "turnos": [
+    {
+     "ms": 325,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solo el centro o el conjunto completo? ¿De qué año es tu moto para confirmar cuál te sirve?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "REQUIERE_ANIO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "compat_conocimiento": null
+      }
+     ],
+     "usados": [
+      "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+     ],
+     "cliente": "necesito el centro del clutch de una Stryker 125",
+     "decision": "aclarar",
+     "busquedas": [
+      {
+       "estado": "requiere_aclaracion",
+       "nombre": "Centro de clutch",
+       "item_id": "p1",
+       "niveles": [
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro cloche"
+         },
+         "resultados": 1
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro clutch"
+         },
+         "resultados": 1
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro embrague"
+         },
+         "resultados": 0
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "clutch"
+         },
+         "resultados": 17
+        },
+        {
+         "nivel": 9,
+         "filtros": null,
+         "resultados": null
+        }
+       ],
+       "opciones": [
+        {
+         "codigo": "005972",
+         "descripcion": "CENTRO CLOCHE STRYKER125 TVS"
+        },
+        {
+         "codigo": "004022",
+         "descripcion": "CENTRO CLUTCH TVS 100/125 COMPLETO "
+        }
+       ],
+       "descartados": [
+        {
+         "codigo": "008582",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH STRYKER 125 ENDURIX "
+        },
+        {
+         "codigo": "000067",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH STRYKER 125/HLX 125 HAO"
+        },
+        {
+         "codigo": "TVS004186",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH TVS STRAIKER 125"
+        },
+        {
+         "codigo": "0087961",
+         "motivo": "es otra pieza (campana)",
+         "descripcion": "CAMPANA CLUTCH STRAYKER 125 VINI"
+        },
+        {
+         "codigo": "004243",
+         "motivo": "es otra pieza (campana)",
+         "descripcion": "CAMPANA CLUTCH STRYKER 125 TVS"
+        },
+        {
+         "codigo": "003631",
+         "motivo": "es otra pieza (junta)",
+         "descripcion": "JUNTA CLUTCH APACHE 160/180 VINI"
+        }
+       ],
+       "conocimiento": [
+        {
+         "id": "fe1e3e7f-3196-4b34-bdae-453547eaad0f",
+         "tipo": "compatibilidad",
+         "estado": "REQUIERE_ANIO",
+         "version": 1,
+         "relacion": "compatible"
+        }
+       ]
+      }
+     ],
+     "versiones": {
+      "fe1e3e7f-3196-4b34-bdae-453547eaad0f": 1
+     },
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "fe1e3e7f-3196-4b34-bdae-453547eaad0f",
+       "tipo": "compatibilidad",
+       "estado": "REQUIERE_ANIO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "conocimiento": [
+        "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "necesito el centro del clutch de una Stryker 125"
+   ],
+   "consultado": "2026-12-24T18:23:43.793Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 2,
+    "huella": "c45febb9-4997-40b7-af3c-7677187f60be@1,fe1e3e7f-3196-4b34-bdae-453547eaad0f@1",
+    "motivos": {},
+    "version": "conocimiento-31.1.1",
+    "ignoradas": 0
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-311.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "conocimiento": "c45febb9-4997-40b7-af3c-7677187f60be@1,fe1e3e7f-3196-4b34-bdae-453547eaad0f@1",
+    "conocimiento_version": "conocimiento-31.1.1"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "corregida-1": {
+   "ms": 464,
+   "uso": {
+    "tokens": {
+     "salida": 232,
+     "entrada": 5855,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1210,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3485,
+       "prompt_tokens": 3387,
+       "completion_tokens": 98,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 438
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1807,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2602,
+       "prompt_tokens": 2468,
+       "completion_tokens": 134,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 564
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "corregida-1",
+   "modo": "B",
+   "tipo": "integral311",
+   "clave": "corregida-1",
+   "etapa": "corregida",
+   "turnos": [
+    {
+     "ms": 464,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "El pitico (bocina) de la CG150 no me aparece en el sistema; te paso con una persona del equipo para que confirme.",
+     "lineas": [
+      {
+       "k": "bocina",
+       "pieza": "Bocina",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "item_id": "p1",
+       "opciones": [],
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [],
+       "compat_conocimiento": null
+      }
+     ],
+     "usados": [
+      "c45febb9-4997-40b7-af3c-7677187f60be"
+     ],
+     "cliente": "tienes el pitico de la CG150",
+     "decision": "derivar",
+     "busquedas": [
+      {
+       "estado": "no_encontrado",
+       "nombre": "Bocina",
+       "item_id": "p1",
+       "niveles": [
+        {
+         "nivel": 2,
+         "filtros": {
+          "modelo": "CG150",
+          "descripcion": "bocina"
+         },
+         "resultados": 0
+        },
+        {
+         "nivel": 5,
+         "filtros": {
+          "modelo": null,
+          "descripcion": "bocina cg150"
+         },
+         "resultados": 3
+        },
+        {
+         "nivel": 9,
+         "filtros": null,
+         "resultados": null
+        }
+       ],
+       "opciones": [],
+       "descartados": [
+        {
+         "codigo": "RM539",
+         "motivo": "es otra pieza (ramal)",
+         "descripcion": "RAMAL CG150/200 BOCINA ARRIBA"
+        },
+        {
+         "codigo": "T000180",
+         "motivo": "es otra pieza (ramal)",
+         "descripcion": "RAMAL CG150/200 TAURO BOCINA ARRIBA"
+        },
+        {
+         "codigo": "445",
+         "motivo": "es otra pieza (switch)",
+         "descripcion": "SWICHERT DIRECC CG150/200 IZQ L/ BOCINA TAURO"
+        }
+       ],
+       "conocimiento": []
+      }
+     ],
+     "versiones": {
+      "c45febb9-4997-40b7-af3c-7677187f60be": 2
+     },
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "c45febb9-4997-40b7-af3c-7677187f60be"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "DERIVAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Bocina",
+       "codigo": null,
+       "estado": "no_encontrado",
+       "precio": null,
+       "opciones": [],
+       "conocimiento": [
+        "c45febb9-4997-40b7-af3c-7677187f60be"
+       ]
+      }
+     ],
+     "diccionario_aplicado": [
+      "c45febb9-4997-40b7-af3c-7677187f60be"
+     ]
+    }
+   ],
+   "mensajes": [
+    "tienes el pitico de la CG150"
+   ],
+   "consultado": "2026-12-24T18:23:44.821Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 2,
+    "huella": "c45febb9-4997-40b7-af3c-7677187f60be@2,fe1e3e7f-3196-4b34-bdae-453547eaad0f@1",
+    "motivos": {},
+    "version": "conocimiento-31.1.1",
+    "ignoradas": 0
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-311.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "conocimiento": "c45febb9-4997-40b7-af3c-7677187f60be@2,fe1e3e7f-3196-4b34-bdae-453547eaad0f@1",
+    "conocimiento_version": "conocimiento-31.1.1"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "corregida-2": {
+   "ms": 547,
+   "uso": {
+    "tokens": {
+     "salida": 290,
+     "entrada": 5912,
+     "entrada_cache": 5906
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1206,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3496,
+       "prompt_tokens": 3388,
+       "completion_tokens": 108,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 3385,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 2154,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2706,
+       "prompt_tokens": 2524,
+       "completion_tokens": 182,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2521,
+        "cache_write_tokens": 0
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "corregida-2",
+   "modo": "B",
+   "tipo": "integral311",
+   "clave": "corregida-2",
+   "etapa": "corregida",
+   "turnos": [
+    {
+     "ms": 547,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo? ¿De qué año es tu moto para confirmar que te sirve?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "existencia": null,
+       "opciones_compat": [
+        {
+         "codigo": "005972",
+         "estado": "REQUIERE_ANIO"
+        }
+       ],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "compat_conocimiento": null
+      }
+     ],
+     "usados": [
+      "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+     ],
+     "cliente": "necesito el centro del clutch de una Stryker 125",
+     "decision": "aclarar",
+     "busquedas": [
+      {
+       "estado": "requiere_aclaracion",
+       "nombre": "Centro de clutch",
+       "item_id": "p1",
+       "niveles": [
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro cloche"
+         },
+         "resultados": 1
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro clutch"
+         },
+         "resultados": 1
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro embrague"
+         },
+         "resultados": 0
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "clutch"
+         },
+         "resultados": 17
+        },
+        {
+         "nivel": 9,
+         "filtros": null,
+         "resultados": null
+        }
+       ],
+       "opciones": [
+        {
+         "codigo": "005972",
+         "descripcion": "CENTRO CLOCHE STRYKER125 TVS"
+        },
+        {
+         "codigo": "004022",
+         "descripcion": "CENTRO CLUTCH TVS 100/125 COMPLETO "
+        }
+       ],
+       "descartados": [
+        {
+         "codigo": "008582",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH STRYKER 125 ENDURIX "
+        },
+        {
+         "codigo": "000067",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH STRYKER 125/HLX 125 HAO"
+        },
+        {
+         "codigo": "TVS004186",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH TVS STRAIKER 125"
+        },
+        {
+         "codigo": "0087961",
+         "motivo": "es otra pieza (campana)",
+         "descripcion": "CAMPANA CLUTCH STRAYKER 125 VINI"
+        },
+        {
+         "codigo": "004243",
+         "motivo": "es otra pieza (campana)",
+         "descripcion": "CAMPANA CLUTCH STRYKER 125 TVS"
+        },
+        {
+         "codigo": "003631",
+         "motivo": "es otra pieza (junta)",
+         "descripcion": "JUNTA CLUTCH APACHE 160/180 VINI"
+        }
+       ],
+       "conocimiento": [
+        {
+         "id": "fe1e3e7f-3196-4b34-bdae-453547eaad0f",
+         "tipo": "compatibilidad",
+         "estado": "REQUIERE_ANIO",
+         "version": 1,
+         "relacion": "compatible"
+        }
+       ]
+      }
+     ],
+     "versiones": {
+      "fe1e3e7f-3196-4b34-bdae-453547eaad0f": 1
+     },
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [
+      "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [
+      {
+       "id": "fe1e3e7f-3196-4b34-bdae-453547eaad0f",
+       "tipo": "compatibilidad",
+       "estado": "REQUIERE_ANIO",
+       "version": 1
+      }
+     ],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "conocimiento": [
+        "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+       ]
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "necesito el centro del clutch de una Stryker 125"
+   ],
+   "consultado": "2026-12-24T18:23:44.967Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 2,
+    "huella": "c45febb9-4997-40b7-af3c-7677187f60be@2,fe1e3e7f-3196-4b34-bdae-453547eaad0f@1",
+    "motivos": {},
+    "version": "conocimiento-31.1.1",
+    "ignoradas": 0
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-311.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "conocimiento": "c45febb9-4997-40b7-af3c-7677187f60be@2,fe1e3e7f-3196-4b34-bdae-453547eaad0f@1",
+    "conocimiento_version": "conocimiento-31.1.1"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "desactivada-1": {
+   "ms": 58,
+   "uso": {
+    "tokens": {
+     "salida": 155,
+     "entrada": 5773,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1307,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3471,
+       "prompt_tokens": 3380,
+       "completion_tokens": 91,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 431
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1171,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2457,
+       "prompt_tokens": 2393,
+       "completion_tokens": 64,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 489
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "desactivada-1",
+   "modo": "B",
+   "tipo": "integral311",
+   "clave": "desactivada-1",
+   "etapa": "desactivada",
+   "turnos": [
+    {
+     "ms": 58,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "CG150",
+      "modelo": "CG150"
+     },
+     "texto": "Sí, para la CG150. ¿Te refieres al pito eléctrico?",
+     "lineas": [],
+     "usados": [],
+     "cliente": "tienes el pitico de la CG150",
+     "decision": "aclarar",
+     "busquedas": [],
+     "versiones": {},
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "tienes el pitico de la CG150"
+   ],
+   "consultado": "2026-12-24T18:23:45.305Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 0,
+    "huella": "vacio",
+    "motivos": {},
+    "version": "conocimiento-31.1.1",
+    "ignoradas": 0
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-311.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "conocimiento": "vacio",
+    "conocimiento_version": "conocimiento-31.1.1"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  },
+  "desactivada-2": {
+   "ms": 335,
+   "uso": {
+    "tokens": {
+     "salida": 219,
+     "entrada": 5878,
+     "entrada_cache": 4847
+    },
+    "llamadas": 2,
+    "reutilizadas": 2,
+    "llamadas_detalle": [
+     {
+      "ms": 1310,
+      "fase": "interpretar",
+      "usage": {
+       "total_tokens": 3492,
+       "prompt_tokens": 3388,
+       "completion_tokens": 104,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 2946,
+        "cache_write_tokens": 439
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     },
+     {
+      "ms": 1270,
+      "fase": "redactar",
+      "usage": {
+       "total_tokens": 2605,
+       "prompt_tokens": 2490,
+       "completion_tokens": 115,
+       "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cached_tokens": 1901,
+        "cache_write_tokens": 586
+       },
+       "completion_tokens_details": {
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+       }
+      },
+      "modelo": "gpt-6-luna",
+      "reutilizada": true,
+      "costo_oficial": 0
+     }
+    ],
+    "costo_oficial_usd": 0,
+    "modelos_respuesta": [
+     "gpt-6-luna"
+    ]
+   },
+   "caso": "desactivada-2",
+   "modo": "B",
+   "tipo": "integral311",
+   "clave": "desactivada-2",
+   "etapa": "desactivada",
+   "turnos": [
+    {
+     "ms": 335,
+     "moto": {
+      "anio": null,
+      "marca": null,
+      "texto": "Stryker 125",
+      "modelo": "STRYKER 125"
+     },
+     "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+     "lineas": [
+      {
+       "k": "embrague",
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "item_id": "p1",
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "existencia": null,
+       "opciones_compat": [],
+       "opciones_precio": [
+        569.97,
+        2430.85
+       ],
+       "compat_conocimiento": null
+      }
+     ],
+     "usados": [],
+     "cliente": "necesito el centro del clutch de una Stryker 125",
+     "decision": "aclarar",
+     "busquedas": [
+      {
+       "estado": "requiere_aclaracion",
+       "nombre": "Centro de clutch",
+       "item_id": "p1",
+       "niveles": [
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro cloche"
+         },
+         "resultados": 1
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro clutch"
+         },
+         "resultados": 1
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "centro embrague"
+         },
+         "resultados": 0
+        },
+        {
+         "nivel": 3,
+         "filtros": {
+          "modelo": "STRYKER 125",
+          "descripcion": "clutch"
+         },
+         "resultados": 17
+        },
+        {
+         "nivel": 9,
+         "filtros": null,
+         "resultados": null
+        }
+       ],
+       "opciones": [
+        {
+         "codigo": "005972",
+         "descripcion": "CENTRO CLOCHE STRYKER125 TVS"
+        },
+        {
+         "codigo": "004022",
+         "descripcion": "CENTRO CLUTCH TVS 100/125 COMPLETO "
+        }
+       ],
+       "descartados": [
+        {
+         "codigo": "008582",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH STRYKER 125 ENDURIX "
+        },
+        {
+         "codigo": "000067",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH STRYKER 125/HLX 125 HAO"
+        },
+        {
+         "codigo": "TVS004186",
+         "motivo": "es otra pieza (cable)",
+         "descripcion": "CABLE CLUTCH TVS STRAIKER 125"
+        },
+        {
+         "codigo": "0087961",
+         "motivo": "es otra pieza (campana)",
+         "descripcion": "CAMPANA CLUTCH STRAYKER 125 VINI"
+        },
+        {
+         "codigo": "004243",
+         "motivo": "es otra pieza (campana)",
+         "descripcion": "CAMPANA CLUTCH STRYKER 125 TVS"
+        },
+        {
+         "codigo": "003631",
+         "motivo": "es otra pieza (junta)",
+         "descripcion": "JUNTA CLUTCH APACHE 160/180 VINI"
+        }
+       ],
+       "conocimiento": []
+      }
+     ],
+     "versiones": {},
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": [],
+      "regeneraciones": 0
+     },
+     "recuperados": [],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "decision_final": "PREGUNTAR",
+     "usados_detalle": [],
+     "busquedas_decision": [
+      {
+       "pieza": "Centro de clutch",
+       "codigo": null,
+       "estado": "requiere_aclaracion",
+       "precio": null,
+       "opciones": [
+        "005972",
+        "004022"
+       ],
+       "conocimiento": []
+      }
+     ],
+     "diccionario_aplicado": []
+    }
+   ],
+   "mensajes": [
+    "necesito el centro del clutch de una Stryker 125"
+   ],
+   "consultado": "2026-12-24T18:23:45.713Z",
+   "inventario": "real (solo lectura)",
+   "precios_hoy": {
+    "004022": 2430.85,
+    "005972": 569.97
+   },
+   "conocimiento": {
+    "filas": 0,
+    "huella": "vacio",
+    "motivos": {},
+    "version": "conocimiento-31.1.1",
+    "ignoradas": 0
+   },
+   "contexto_cache": {
+    "casos": "casos-gpt-311.1",
+    "motor": "luna-2.9.2.1",
+    "tenant": "00000000-0000-0000-0000-000000000001",
+    "inventario": "real",
+    "conocimiento": "vacio",
+    "conocimiento_version": "conocimiento-31.1.1"
+   },
+   "modelos_respuesta": [
+    "gpt-6-luna"
+   ]
+  }
+ }
+}

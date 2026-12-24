@@ -1,0 +1,277 @@
+{
+  "generado": "2026-12-24T18:00:57.707Z",
+  "transaccion": "ROLLBACK (nada quedó guardado)",
+  "identidad": "identidad de prueba creada y borrada dentro de la transacción (rol admin, no es el dueño)",
+  "resultado": "24/24",
+  "chequeos": {
+    "identidad_no_es_el_dueno": true,
+    "p2_visible": true,
+    "p4_pendiente": true,
+    "p5_aprobada": true,
+    "p6_persistencia": true,
+    "p7_contrato_con_empresa": true,
+    "p7_contrato_trae_lo_aprobado": true,
+    "produccion_apagada_no_entrega": true,
+    "activacion_con_conocimiento_real": true,
+    "activacion_sin_conocimiento_bloqueada_hoy": true,
+    "vigencia_ok_mientras_aprobado": true,
+    "sombra_no_aplica": true,
+    "p14_correccion_pendiente_fuera": true,
+    "p14_correccion_aprobada": true,
+    "historial": true,
+    "p16_desactivada_fuera": true,
+    "desactivacion_detectada_antes_de_enviar": true,
+    "reversion_pendiente": true,
+    "compat_historial": true,
+    "instrucciones_rechazadas": true,
+    "otra_sesion_bloqueada": true,
+    "vendedor_no_aprueba_ni_enciende": true,
+    "otra_empresa_fuera": true,
+    "piloto_intacto": true
+  },
+  "capturas_resumen": {
+    "pendiente": {
+      "conocimientos": [],
+      "compatibilidades": []
+    },
+    "aprobada": {
+      "conocimientos": [
+        {
+          "tipo": "expresion",
+          "version": 1,
+          "interpretacion": "bujia"
+        }
+      ],
+      "compatibilidades": [
+        {
+          "codigo": "005972",
+          "modelo": "STRYKER 125",
+          "anio_desde": 2024
+        }
+      ]
+    },
+    "corregida_pendiente": {
+      "conocimientos": [],
+      "compatibilidades": [
+        {
+          "codigo": "005972",
+          "modelo": "STRYKER 125",
+          "anio_desde": 2024
+        }
+      ]
+    },
+    "corregida": {
+      "conocimientos": [
+        {
+          "tipo": "expresion",
+          "version": 2,
+          "interpretacion": "bocina"
+        }
+      ],
+      "compatibilidades": [
+        {
+          "codigo": "005972",
+          "modelo": "STRYKER 125",
+          "anio_desde": 2024
+        }
+      ]
+    },
+    "desactivada": {
+      "conocimientos": [],
+      "compatibilidades": []
+    },
+    "revertida_pendiente": {
+      "conocimientos": [],
+      "compatibilidades": []
+    }
+  },
+  "detalle": {
+    "fin": {
+      "motor": "controlado",
+      "porcentaje": 10
+    },
+    "inicio": {
+      "modo": "desactivado",
+      "motor": "controlado",
+      "porcentaje": 10,
+      "reales_aprobados": 0
+    },
+    "sombra": {
+      "activo": false,
+      "trae_filas": true
+    },
+    "reversion": {
+      "ok": true,
+      "estado": "pendiente",
+      "version": 3
+    },
+    "activacion": {
+      "ok": true,
+      "modo": "activo_en_piloto",
+      "reales_aprobados": 2
+    },
+    "p5_aprobada": {
+      "compat": "aprobada",
+      "estado": "aprobada",
+      "versiones": 2,
+      "compat_historial": 1,
+      "aprobado_por_prueba": true
+    },
+    "p4_pendiente": "pendiente",
+    "vigencia_antes": {
+      "modo": "activo_en_piloto",
+      "retirados": []
+    },
+    "reversion_datos": "bujia",
+    "vendedor_motivo": "Solo el dueño o un administrador",
+    "compat_historial": [
+      {
+        "por": "identidad-de-prueba",
+        "datos": {
+          "id": "fe1e3e7f-3196-4b34-bdae-453547eaad0f",
+          "marca": "TVS",
+          "codigo": "005972",
+          "estado": "desactivada",
+          "fuente": "administrador",
+          "modelo": "STRYKER 125",
+          "critica": false,
+          "version": 1,
+          "relacion": "compatible",
+          "variante": null,
+          "condicion": null,
+          "creado_en": "2026-12-24T18:00:57.516321+00:00",
+          "evidencia": "prueba integral 3.1.1: registrada desde 2024",
+          "modelo_id": null,
+          "anio_desde": 2024,
+          "anio_hasta": null,
+          "observacion": null,
+          "pregunta_id": null,
+          "producto_id": "621a0490-1992-4e80-ae89-3ae4989e18e7",
+          "validado_en": "2026-12-24T18:00:57.516321+00:00",
+          "actualizado_en": "2026-12-24T18:00:57.516321+00:00"
+        },
+        "estado": "desactivada",
+        "version": 1,
+        "cambiado_en": "2026-12-24T18:00:57.516321+00:00"
+      },
+      {
+        "por": "identidad-de-prueba",
+        "datos": {
+          "id": "fe1e3e7f-3196-4b34-bdae-453547eaad0f",
+          "marca": "TVS",
+          "codigo": "005972",
+          "estado": "aprobada",
+          "fuente": "administrador",
+          "modelo": "STRYKER 125",
+          "critica": false,
+          "version": 1,
+          "relacion": "compatible",
+          "variante": null,
+          "condicion": null,
+          "creado_en": "2026-12-24T18:00:57.516321+00:00",
+          "evidencia": "prueba integral 3.1.1: registrada desde 2024",
+          "modelo_id": null,
+          "anio_desde": 2024,
+          "anio_hasta": null,
+          "observacion": null,
+          "pregunta_id": null,
+          "producto_id": "621a0490-1992-4e80-ae89-3ae4989e18e7",
+          "validado_en": "2026-12-24T18:00:57.516321+00:00",
+          "actualizado_en": "2026-12-24T18:00:57.516321+00:00"
+        },
+        "estado": "aprobada",
+        "version": 1,
+        "cambiado_en": "2026-12-24T18:00:57.516321+00:00"
+      }
+    ],
+    "corregida_estado": "pendiente",
+    "enlace_rechazado": true,
+    "identidad_prueba": {
+      "rol": "admin",
+      "efimera": true,
+      "es_dueno": false
+    },
+    "corregida_version": 2,
+    "instruccion_motivo": "Un conocimiento describe piezas y motos: no puede traer instrucciones, enlaces, código ni credenciales",
+    "motor_tras_activar": "controlado",
+    "otra_sesion_motivo": "El Centro de Aprendizaje no está habilitado en esta empresa",
+    "vendedor_no_aprueba": true,
+    "p2_visible_en_centro": true,
+    "vendedor_no_enciende": true,
+    "instruccion_rechazada": true,
+    "otra_sesion_bloqueada": true,
+    "historial_tras_corregir": [
+      {
+        "por": "identidad-de-prueba",
+        "datos": {
+          "ambito": "pieza",
+          "relacion": "coloquial",
+          "categoria": "",
+          "expresion": "pitico",
+          "interpretacion": "bocina",
+          "producto_codigo": ""
+        },
+        "estado": "aprobada",
+        "motivo": null,
+        "version": 2,
+        "cambiado_en": "2026-12-24T18:00:57.516321+00:00"
+      },
+      {
+        "por": "identidad-de-prueba",
+        "datos": {
+          "ambito": "pieza",
+          "relacion": "coloquial",
+          "categoria": "",
+          "expresion": "pitico",
+          "interpretacion": "bocina",
+          "producto_codigo": ""
+        },
+        "estado": "pendiente",
+        "motivo": "corregido",
+        "version": 2,
+        "cambiado_en": "2026-12-24T18:00:57.516321+00:00"
+      },
+      {
+        "por": "identidad-de-prueba",
+        "datos": {
+          "ambito": "pieza",
+          "relacion": "coloquial",
+          "categoria": "",
+          "expresion": "pitico",
+          "interpretacion": "bujia",
+          "producto_codigo": ""
+        },
+        "estado": "aprobada",
+        "motivo": null,
+        "version": 1,
+        "cambiado_en": "2026-12-24T18:00:57.516321+00:00"
+      },
+      {
+        "por": "identidad-de-prueba",
+        "datos": {
+          "ambito": "pieza",
+          "relacion": "coloquial",
+          "categoria": "",
+          "expresion": "pitico",
+          "interpretacion": "bujia",
+          "producto_codigo": ""
+        },
+        "estado": "pendiente",
+        "motivo": null,
+        "version": 1,
+        "cambiado_en": "2026-12-24T18:00:57.516321+00:00"
+      }
+    ],
+    "porcentaje_tras_activar": 10,
+    "pregunta_tras_responder": "respondida",
+    "vigencia_tras_desactivar": {
+      "modo": "desactivado",
+      "retirados": [
+        "c45febb9-4997-40b7-af3c-7677187f60be",
+        "fe1e3e7f-3196-4b34-bdae-453547eaad0f"
+      ]
+    },
+    "politica_instruccion_rechazada": true,
+    "otra_empresa_fuera_del_contrato": true
+  }
+}
