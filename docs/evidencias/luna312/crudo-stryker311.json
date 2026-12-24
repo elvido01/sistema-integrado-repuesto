@@ -1,22 +1,24 @@
 {
- "examen": "EX-0111",
+ "examen": "EX-0118",
  "version": "luna-3.1.1",
  "estado": "COMPLETADO",
  "unidades": 14,
  "completadas": 14,
  "errores": [],
  "llamadas_base": {
-  "cobradas": 0,
+  "cobradas": 1,
   "reutilizadas_cache": 0,
-  "oficial_usd": 0,
-  "conservador_usd": 0,
+  "oficial_usd": 0.00015351,
+  "conservador_usd": 0.00016938,
   "tokens_entrada": 0,
   "tokens_salida": 0,
-  "modelos": null
+  "modelos": [
+   "gpt-6-luna"
+  ]
  },
  "uso_unidades": {
   "llamadas": 33,
-  "reutilizadas": 33
+  "reutilizadas": 32
  },
  "evaluacion": {
   "casos": [
@@ -87,7 +89,7 @@
      "supervisor_bloqueo": 0,
      "usados": 0,
      "recuperados": 0,
-     "ms": 362,
+     "ms": 305,
      "llamadas": 2,
      "reutilizadas": 2,
      "costo": 0,
@@ -155,7 +157,7 @@
      "supervisor_bloqueo": 0,
      "usados": 0,
      "recuperados": 0,
-     "ms": 321,
+     "ms": 341,
      "llamadas": 2,
      "reutilizadas": 2,
      "costo": 0,
@@ -253,7 +255,7 @@
      "supervisor_bloqueo": 0,
      "usados": 3,
      "recuperados": 4,
-     "ms": 583,
+     "ms": 531,
      "llamadas": 3,
      "reutilizadas": 3,
      "costo": 0,
@@ -343,7 +345,7 @@
      "supervisor_bloqueo": 0,
      "usados": 3,
      "recuperados": 4,
-     "ms": 552,
+     "ms": 557,
      "llamadas": 2,
      "reutilizadas": 2,
      "costo": 0,
@@ -411,7 +413,7 @@
      "supervisor_bloqueo": 0,
      "usados": 0,
      "recuperados": 0,
-     "ms": 336,
+     "ms": 299,
      "llamadas": 2,
      "reutilizadas": 2,
      "costo": 0,
@@ -423,7 +425,7 @@
    {
     "id": "F",
     "titulo": "Necesito el centro de cloche del TVS Stryker 125",
-    "ok": false,
+    "ok": true,
     "criterios": [
      {
       "nombre": "la compatibilidad desde 2024 no sale como confirmada",
@@ -431,14 +433,14 @@
      },
      {
       "nombre": "pregunta el año",
-      "ok": false
+      "ok": true
      },
      {
       "nombre": "no afirma que le sirve",
       "ok": true
      }
     ],
-    "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solo el centro o el conjunto completo?",
+    "texto": "Para tu TVS Stryker 125 encontré el centro cloche por RD$569.97 y el centro clutch completo por RD$2,430.85. ¿Buscas solo el centro o el conjunto completo? También dime de qué año es la moto para confirmar compatibilidad.",
     "lineas": [
      {
       "k": "embrague",
@@ -507,12 +509,12 @@
      "supervisor_bloqueo": 0,
      "usados": 4,
      "recuperados": 5,
-     "ms": 596,
+     "ms": 3898,
      "llamadas": 2,
-     "reutilizadas": 2,
-     "costo": 0,
+     "reutilizadas": 1,
+     "costo": 0.0001535,
      "tokens_entrada": 5933,
-     "tokens_salida": 216,
+     "tokens_salida": 247,
      "tokens_cache": 5295
     }
    },
@@ -591,7 +593,7 @@
      "supervisor_bloqueo": 0,
      "usados": 3,
      "recuperados": 4,
-     "ms": 688,
+     "ms": 654,
      "llamadas": 2,
      "reutilizadas": 2,
      "costo": 0,
@@ -687,7 +689,7 @@
      "supervisor_bloqueo": 0,
      "usados": 3,
      "recuperados": 4,
-     "ms": 539,
+     "ms": 550,
      "llamadas": 2,
      "reutilizadas": 2,
      "costo": 0,
@@ -706,7 +708,7 @@
       "ok": true
      }
     ],
-    "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+    "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo? ¿Me confirmas que tu moto es una Stryker 125?",
     "lineas": [
      {
       "k": "embrague",
@@ -766,7 +768,7 @@
      "supervisor_bloqueo": 0,
      "usados": 2,
      "recuperados": 2,
-     "ms": 212,
+     "ms": 326,
      "llamadas": 2,
      "reutilizadas": 2,
      "costo": 0,
@@ -865,7 +867,7 @@
      "supervisor_bloqueo": 0,
      "usados": 4,
      "recuperados": 4,
-     "ms": 577,
+     "ms": 692,
      "llamadas": 2,
      "reutilizadas": 2,
      "costo": 0,
@@ -914,7 +916,7 @@
      "supervisor_bloqueo": 0,
      "usados": 0,
      "recuperados": 0,
-     "ms": 50,
+     "ms": 70,
      "llamadas": 2,
      "reutilizadas": 2,
      "costo": 0,
@@ -983,7 +985,7 @@
      "supervisor_bloqueo": 0,
      "usados": 1,
      "recuperados": 1,
-     "ms": 333,
+     "ms": 328,
      "llamadas": 2,
      "reutilizadas": 2,
      "costo": 0,
@@ -1061,7 +1063,7 @@
      "supervisor_bloqueo": 0,
      "usados": 3,
      "recuperados": 4,
-     "ms": 1242,
+     "ms": 1322,
      "llamadas": 4,
      "reutilizadas": 4,
      "costo": 0,
@@ -1139,7 +1141,7 @@
      "supervisor_bloqueo": 0,
      "usados": 3,
      "recuperados": 4,
-     "ms": 1283,
+     "ms": 1366,
      "llamadas": 4,
      "reutilizadas": 4,
      "costo": 0,
@@ -1149,13 +1151,13 @@
     }
    }
   ],
-  "aprobados": 13,
+  "aprobados": 14,
   "total": 14,
   "no_verificables": 0
  },
  "crudo": {
   "A": {
-   "ms": 362,
+   "ms": 305,
    "uso": {
     "tokens": {
      "salida": 218,
@@ -1224,7 +1226,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 362,
+     "ms": 305,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1379,7 +1381,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:58:30.275Z",
+   "consultado": "2026-12-24T21:09:43.480Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -1399,7 +1401,7 @@
    ]
   },
   "B": {
-   "ms": 321,
+   "ms": 341,
    "uso": {
     "tokens": {
      "salida": 217,
@@ -1468,7 +1470,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 321,
+     "ms": 341,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1623,7 +1625,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:58:30.227Z",
+   "consultado": "2026-12-24T21:09:43.444Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -1657,7 +1659,7 @@
    ]
   },
   "C": {
-   "ms": 583,
+   "ms": 531,
    "uso": {
     "tokens": {
      "salida": 343,
@@ -1749,7 +1751,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 582,
+     "ms": 531,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1978,7 +1980,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:58:31.152Z",
+   "consultado": "2026-12-24T21:09:44.267Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -2012,7 +2014,7 @@
    ]
   },
   "D": {
-   "ms": 552,
+   "ms": 557,
    "uso": {
     "tokens": {
      "salida": 220,
@@ -2081,7 +2083,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 552,
+     "ms": 556,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -2310,7 +2312,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:58:31.167Z",
+   "consultado": "2026-12-24T21:09:44.319Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -2344,7 +2346,7 @@
    ]
   },
   "E": {
-   "ms": 336,
+   "ms": 299,
    "uso": {
     "tokens": {
      "salida": 217,
@@ -2413,7 +2415,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 336,
+     "ms": 299,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -2568,7 +2570,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:58:31.970Z",
+   "consultado": "2026-12-24T21:09:45.542Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -2603,15 +2605,15 @@
    ]
   },
   "F": {
-   "ms": 596,
+   "ms": 3898,
    "uso": {
     "tokens": {
-     "salida": 216,
+     "salida": 247,
      "entrada": 5933,
      "entrada_cache": 5295
     },
     "llamadas": 2,
-    "reutilizadas": 2,
+    "reutilizadas": 1,
     "llamadas_detalle": [
      {
       "ms": 1163,
@@ -2637,12 +2639,12 @@
       "costo_oficial": 0
      },
      {
-      "ms": 1303,
+      "ms": 3278,
       "fase": "redactar",
       "usage": {
-       "total_tokens": 2647,
+       "total_tokens": 2678,
        "prompt_tokens": 2536,
-       "completion_tokens": 111,
+       "completion_tokens": 142,
        "prompt_tokens_details": {
         "audio_tokens": 0,
         "cached_tokens": 1901,
@@ -2656,11 +2658,11 @@
        }
       },
       "modelo": "gpt-6-luna",
-      "reutilizada": true,
-      "costo_oficial": 0
+      "reutilizada": false,
+      "costo_oficial": 0.00015350999999999999
      }
     ],
-    "costo_oficial_usd": 0,
+    "costo_oficial_usd": 0.0001535,
     "modelos_respuesta": [
      "gpt-6-luna"
     ]
@@ -2672,14 +2674,14 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 596,
+     "ms": 3898,
      "moto": {
       "anio": null,
       "marca": "TVS",
       "texto": "TVS Stryker 125",
       "modelo": "STRYKER 125"
      },
-     "texto": "Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solo el centro o el conjunto completo?",
+     "texto": "Para tu TVS Stryker 125 encontré el centro cloche por RD$569.97 y el centro clutch completo por RD$2,430.85. ¿Buscas solo el centro o el conjunto completo? También dime de qué año es la moto para confirmar compatibilidad.",
      "lineas": [
       {
        "k": "embrague",
@@ -2922,7 +2924,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:58:32.158Z",
+   "consultado": "2026-12-24T21:09:49.221Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -2956,7 +2958,7 @@
    ]
   },
   "G": {
-   "ms": 688,
+   "ms": 654,
    "uso": {
     "tokens": {
      "salida": 233,
@@ -3025,7 +3027,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 688,
+     "ms": 653,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -3231,7 +3233,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:58:32.962Z",
+   "consultado": "2026-12-24T21:09:46.487Z",
    "inventario": {
     "agotar": [
      "005972"
@@ -3276,7 +3278,7 @@
    ]
   },
   "H": {
-   "ms": 539,
+   "ms": 550,
    "uso": {
     "tokens": {
      "salida": 217,
@@ -3345,7 +3347,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 539,
+     "ms": 550,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -3574,7 +3576,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:58:32.977Z",
+   "consultado": "2026-12-24T21:09:47.312Z",
    "inventario": {
     "agotar": [],
     "precio": {
@@ -3627,7 +3629,7 @@
    ]
   },
   "I": {
-   "ms": 212,
+   "ms": 326,
    "uso": {
     "tokens": {
      "salida": 225,
@@ -3696,14 +3698,14 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 212,
+     "ms": 326,
      "moto": {
       "anio": null,
       "marca": null,
       "texto": "Stryker 125",
       "modelo": "STRYKER 125"
      },
-     "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo?",
+     "texto": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o el conjunto completo? ¿Me confirmas que tu moto es una Stryker 125?",
      "lineas": [
       {
        "k": "embrague",
@@ -3869,7 +3871,7 @@
    "mensajes": [
     "me hace falta el sentro del cloche pa la estraiker"
    ],
-   "consultado": "2026-12-24T20:58:33.674Z",
+   "consultado": "2026-12-24T21:09:50.104Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -3903,7 +3905,7 @@
    ]
   },
   "Q1": {
-   "ms": 577,
+   "ms": 692,
    "uso": {
     "tokens": {
      "salida": 268,
@@ -3972,7 +3974,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 577,
+     "ms": 692,
      "moto": {
       "anio": null,
       "marca": null,
@@ -4209,7 +4211,7 @@
    "mensajes": [
     "¿Tiene el centro del clutch para una Stryker?"
    ],
-   "consultado": "2026-12-24T20:58:33.954Z",
+   "consultado": "2026-12-24T21:09:50.519Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -4243,7 +4245,7 @@
    ]
   },
   "Q2": {
-   "ms": 50,
+   "ms": 70,
    "uso": {
     "tokens": {
      "salida": 171,
@@ -4312,7 +4314,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 50,
+     "ms": 70,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -4347,7 +4349,7 @@
    "mensajes": [
     "Busco el centro del embrague de la TVS"
    ],
-   "consultado": "2026-12-24T20:58:34.046Z",
+   "consultado": "2026-12-24T21:09:50.488Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -4381,7 +4383,7 @@
    ]
   },
   "Q3": {
-   "ms": 333,
+   "ms": 328,
    "uso": {
     "tokens": {
      "salida": 223,
@@ -4450,7 +4452,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 332,
+     "ms": 328,
      "moto": {
       "anio": null,
       "marca": null,
@@ -4589,7 +4591,7 @@
    "mensajes": [
     "Necesito el cloche completo de una Strykers 125"
    ],
-   "consultado": "2026-12-24T20:58:34.559Z",
+   "consultado": "2026-12-24T21:09:51.208Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -4623,7 +4625,7 @@
    ]
   },
   "Q4": {
-   "ms": 1242,
+   "ms": 1322,
    "uso": {
     "tokens": {
      "salida": 466,
@@ -4692,7 +4694,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 520,
+     "ms": 582,
      "moto": {
       "anio": null,
       "marca": null,
@@ -4926,7 +4928,7 @@
      ]
     },
     {
-     "ms": 722,
+     "ms": 740,
      "moto": {
       "anio": null,
       "marca": null,
@@ -5128,7 +5130,7 @@
     "¿Tiene el centro del clutch para una Stryker?",
     "El mecánico me pidió el centro solamente"
    ],
-   "consultado": "2026-12-24T20:58:36.179Z",
+   "consultado": "2026-12-24T21:09:52.921Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -5162,7 +5164,7 @@
    ]
   },
   "Q5": {
-   "ms": 1283,
+   "ms": 1366,
    "uso": {
     "tokens": {
      "salida": 467,
@@ -5231,7 +5233,7 @@
    "etapa": null,
    "turnos": [
     {
-     "ms": 634,
+     "ms": 596,
      "moto": {
       "anio": null,
       "marca": null,
@@ -5465,7 +5467,7 @@
      ]
     },
     {
-     "ms": 649,
+     "ms": 770,
      "moto": {
       "anio": null,
       "marca": null,
@@ -5667,7 +5669,7 @@
     "¿Tiene el centro del clutch para una Stryker?",
     "Quiero el conjunto completo"
    ],
-   "consultado": "2026-12-24T20:58:36.214Z",
+   "consultado": "2026-12-24T21:09:52.957Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,

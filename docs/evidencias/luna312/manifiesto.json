@@ -1,9 +1,9 @@
 {
  "etapa": "3.1.2",
- "generado": "2026-12-24T21:04:49.569Z",
+ "generado": "2026-12-24T21:14:13.451Z",
  "archivos": {
   "supabase/functions/_shared/luna312/afirmaciones.mjs": "56c2819ec0e44fe935a09a55469fbe35b2538e4cc4e4af32557dcb63dbf78ca8",
-  "supabase/functions/_shared/luna31/conocimiento.mjs": "c65de634c11abba192c06c6b84f4f54fb1314f352b364fe7b49ed747bb58efc0",
+  "supabase/functions/_shared/luna31/conocimiento.mjs": "c3a72d53edf714fdf29527df561ea6c8e3ddae1d3eb8d17ff5fca9f2d92a9636",
   "supabase/functions/_shared/luna29/buscador.mjs": "b11729ff6fbc956ed1be082876b3892a311148bfb3eed797e7012cb4af58fd58",
   "supabase/functions/_shared/luna29/motor.mjs": "598dcf270f3959905b540de2b12f09d6324358d618a1ffb05185ce63a2a9b59e",
   "supabase/functions/_shared/luna29/estado.mjs": "2620437971db56f8906e46c94c8be159f8d9cd65fcf5feb44b46fdb6072f4ea4",
@@ -16,7 +16,7 @@
   "scripts/luna312/generalizacion312.mjs": "263d0b939b5eba41b34459ad7778e269f21e79cf4f09aaa700701ba8aac8f8e5",
   "scripts/luna312/casos-gpt312.mjs": "9ddd13622ee4844604214ad8cec96a2fb31e1a344fbca8647c324f645ca24325",
   "scripts/luna312/evaluar312.mjs": "bddfc49a81a82889c7c937d53d65c9428ba9f6b6227d79c7012ec5612b612a8d",
-  "tests/luna312.test.js": "c456c57ad65cc477b36777a5ac447bc91eadb839c60ffa13b8001c38f21e9287",
+  "tests/luna312.test.js": "b0fc1fd6443ed4f65425afae0c0c2f2f4a9750a41242c02ec207f25060bebfa5",
   "sql/luna_lab_312.sql": "57c557f8130e360b0be4cdae0e26efcc9d6dbdbe6cb0d76675130fa7ca896217",
   "sql/luna_312_centro.sql": "4498bf10d20a27eb5ad9235909fb150cdeba66f8c0edae72b71ce29014ab7674",
   "sql/luna_312_centro_b.sql": "bc7e0db8939b4be7f3b5b82d41f430ac13ddf95dccb76103d51137a50940ac18",

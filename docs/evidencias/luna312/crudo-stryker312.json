@@ -1,24 +1,22 @@
 {
- "examen": "EX-0106",
+ "examen": "EX-0120",
  "version": "luna-3.1.1",
  "estado": "COMPLETADO",
  "unidades": 15,
  "completadas": 15,
  "errores": [],
  "llamadas_base": {
-  "cobradas": 2,
+  "cobradas": 0,
   "reutilizadas_cache": 0,
-  "oficial_usd": 0.00028967,
-  "conservador_usd": 0.00032597,
+  "oficial_usd": 0,
+  "conservador_usd": 0,
   "tokens_entrada": 0,
   "tokens_salida": 0,
-  "modelos": [
-   "gpt-6-luna"
-  ]
+  "modelos": null
  },
  "uso_unidades": {
   "llamadas": 37,
-  "reutilizadas": 35
+  "reutilizadas": 37
  },
  "evaluacion": {
   "totales": {
@@ -251,7 +249,7 @@
  },
  "crudo": {
   "S01": {
-   "ms": 722,
+   "ms": 708,
    "uso": {
     "tokens": {
      "salida": 219,
@@ -320,7 +318,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 721,
+     "ms": 707,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -416,7 +414,7 @@
    "mensajes": [
     "Necesito solamente el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:56:49.793Z",
+   "consultado": "2026-12-24T21:09:56.951Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -451,7 +449,7 @@
    ]
   },
   "S02": {
-   "ms": 755,
+   "ms": 703,
    "uso": {
     "tokens": {
      "salida": 219,
@@ -520,7 +518,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 754,
+     "ms": 702,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -616,7 +614,7 @@
    "mensajes": [
     "Necesito el centro de cloche completo del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:56:49.773Z",
+   "consultado": "2026-12-24T21:09:56.937Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -651,7 +649,7 @@
    ]
   },
   "S03": {
-   "ms": 565,
+   "ms": 573,
    "uso": {
     "tokens": {
      "salida": 212,
@@ -720,7 +718,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 565,
+     "ms": 573,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -830,7 +828,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:56:50.658Z",
+   "consultado": "2026-12-24T21:09:57.802Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -865,7 +863,7 @@
    ]
   },
   "S04": {
-   "ms": 674,
+   "ms": 673,
    "uso": {
     "tokens": {
      "salida": 225,
@@ -934,7 +932,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 674,
+     "ms": 673,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1036,7 +1034,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:56:50.823Z",
+   "consultado": "2026-12-24T21:09:57.953Z",
    "inventario": {
     "agotar": [
      "005972"
@@ -1084,7 +1082,7 @@
    ]
   },
   "S05": {
-   "ms": 844,
+   "ms": 807,
    "uso": {
     "tokens": {
      "salida": 228,
@@ -1153,7 +1151,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 844,
+     "ms": 807,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1255,7 +1253,7 @@
    "mensajes": [
     "Necesito el centro de cloche completo del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:56:52.052Z",
+   "consultado": "2026-12-24T21:09:59.332Z",
    "inventario": {
     "agotar": [
      "004022"
@@ -1303,7 +1301,7 @@
    ]
   },
   "S06": {
-   "ms": 710,
+   "ms": 825,
    "uso": {
     "tokens": {
      "salida": 197,
@@ -1372,7 +1370,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 710,
+     "ms": 825,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1489,7 +1487,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:56:51.912Z",
+   "consultado": "2026-12-24T21:09:59.266Z",
    "inventario": {
     "agotar": [
      "005972",
@@ -1539,7 +1537,7 @@
    ]
   },
   "S07": {
-   "ms": 311,
+   "ms": 348,
    "uso": {
     "tokens": {
      "salida": 219,
@@ -1608,7 +1606,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 311,
+     "ms": 348,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1680,7 +1678,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:56:52.508Z",
+   "consultado": "2026-12-24T21:09:59.921Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -1715,7 +1713,7 @@
    ]
   },
   "S08": {
-   "ms": 1222,
+   "ms": 2121,
    "uso": {
     "tokens": {
      "salida": 444,
@@ -1784,7 +1782,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 521,
+     "ms": 1108,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1891,7 +1889,7 @@
      "diccionario_aplicado": []
     },
     {
-     "ms": 700,
+     "ms": 1012,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1988,7 +1986,7 @@
     "Necesito el centro de cloche del TVS Stryker 125",
     "No quiero el completo"
    ],
-   "consultado": "2026-12-24T20:56:53.542Z",
+   "consultado": "2026-12-24T21:10:01.802Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -2023,7 +2021,7 @@
    ]
   },
   "S09": {
-   "ms": 3812,
+   "ms": 1317,
    "uso": {
     "tokens": {
      "salida": 404,
@@ -2031,7 +2029,7 @@
      "entrada_cache": 9694
     },
     "llamadas": 4,
-    "reutilizadas": 2,
+    "reutilizadas": 4,
     "llamadas_detalle": [
      {
       "ms": 1357,
@@ -2053,8 +2051,8 @@
        }
       },
       "modelo": "gpt-6-luna",
-      "reutilizada": false,
-      "costo_oficial": 0.00014306
+      "reutilizada": true,
+      "costo_oficial": 0
      },
      {
       "ms": 1212,
@@ -2076,11 +2074,11 @@
        }
       },
       "modelo": "gpt-6-luna",
-      "reutilizada": false,
-      "costo_oficial": 0.00014661
+      "reutilizada": true,
+      "costo_oficial": 0
      }
     ],
-    "costo_oficial_usd": 0.0002897,
+    "costo_oficial_usd": 0,
     "modelos_respuesta": [
      "gpt-6-luna"
     ]
@@ -2092,7 +2090,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 534,
+     "ms": 645,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -2199,7 +2197,7 @@
      "diccionario_aplicado": []
     },
     {
-     "ms": 3278,
+     "ms": 671,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -2336,7 +2334,7 @@
     "Necesito el centro de cloche del TVS Stryker 125",
     "Mejor dame el disco del cloche"
    ],
-   "consultado": "2026-12-24T20:56:57.740Z",
+   "consultado": "2026-12-24T21:10:06.359Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -2371,7 +2369,7 @@
    ]
   },
   "S10": {
-   "ms": 1279,
+   "ms": 1417,
    "uso": {
     "tokens": {
      "salida": 441,
@@ -2440,7 +2438,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 566,
+     "ms": 617,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -2547,7 +2545,7 @@
      "diccionario_aplicado": []
     },
     {
-     "ms": 713,
+     "ms": 800,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -2644,7 +2642,7 @@
     "Necesito el centro de cloche del TVS Stryker 125",
     "Sí, el conjunto completo"
    ],
-   "consultado": "2026-12-24T20:56:55.192Z",
+   "consultado": "2026-12-24T21:10:06.504Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -2679,7 +2677,7 @@
    ]
   },
   "S11": {
-   "ms": 512,
+   "ms": 616,
    "uso": {
     "tokens": {
      "salida": 193,
@@ -2748,7 +2746,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 512,
+     "ms": 615,
      "moto": {
       "anio": null,
       "marca": null,
@@ -2842,7 +2840,7 @@
    "mensajes": [
     "el centro de cloche de la strykers"
    ],
-   "consultado": "2026-12-24T20:56:55.979Z",
+   "consultado": "2026-12-24T21:10:07.260Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -2877,7 +2875,7 @@
    ]
   },
   "S12": {
-   "ms": 546,
+   "ms": 646,
    "uso": {
     "tokens": {
      "salida": 310,
@@ -2969,7 +2967,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 546,
+     "ms": 646,
      "moto": {
       "anio": null,
       "marca": null,
@@ -3079,7 +3077,7 @@
    "mensajes": [
     "el centro de cloche de la stryker 125"
    ],
-   "consultado": "2026-12-24T20:56:56.899Z",
+   "consultado": "2026-12-24T21:10:07.487Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -3114,7 +3112,7 @@
    ]
   },
   "S13": {
-   "ms": 633,
+   "ms": 607,
    "uso": {
     "tokens": {
      "salida": 259,
@@ -3183,7 +3181,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 632,
+     "ms": 607,
      "moto": {
       "anio": null,
       "marca": null,
@@ -3296,7 +3294,7 @@
    "mensajes": [
     "tienes el centro de cloche N5070360 de la stryker?"
    ],
-   "consultado": "2026-12-24T20:56:58.942Z",
+   "consultado": "2026-12-24T21:10:08.538Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -3331,7 +3329,7 @@
    ]
   },
   "S14": {
-   "ms": 632,
+   "ms": 595,
    "uso": {
     "tokens": {
      "salida": 232,
@@ -3400,7 +3398,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 632,
+     "ms": 595,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -3510,7 +3508,7 @@
    "mensajes": [
     "Necesito el centro de cloche del TVS Stryker 125"
    ],
-   "consultado": "2026-12-24T20:56:58.984Z",
+   "consultado": "2026-12-24T21:10:08.605Z",
    "inventario": {
     "agotar": [],
     "precio": {
@@ -3566,7 +3564,7 @@
    ]
   },
   "S15": {
-   "ms": 671,
+   "ms": 665,
    "uso": {
     "tokens": {
      "salida": 256,
@@ -3635,7 +3633,7 @@
    "espera": null,
    "turnos": [
     {
-     "ms": 671,
+     "ms": 665,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -3731,7 +3729,7 @@
    "mensajes": [
     "Necesito 2 centros de cloche de la TVS Stryker 125, solo el centro"
    ],
-   "consultado": "2026-12-24T20:56:59.954Z",
+   "consultado": "2026-12-24T21:10:09.499Z",
    "inventario": {
     "agotar": [],
     "precio": null,

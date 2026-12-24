@@ -26,7 +26,7 @@ const unidades = async (id) => {
 };
 const llamadas = async (id) => uno(`select json_build_object('cobradas', count(*) filter (where estado = 'cobrada'), 'reutilizadas_cache', count(*) filter (where estado <> 'cobrada'),
   'oficial_usd', coalesce(sum(costo_oficial_usd) filter (where estado = 'cobrada'), 0), 'conservador_usd', coalesce(sum(costo_usd) filter (where estado = 'cobrada'), 0),
-  'tokens_entrada', coalesce(sum((usage->>'input_tokens')::numeric) filter (where estado = 'cobrada'), 0), 'tokens_salida', coalesce(sum((usage->>'output_tokens')::numeric) filter (where estado = 'cobrada'), 0),
+  'tokens_entrada', coalesce(sum((usage->>'prompt_tokens')::numeric) filter (where estado = 'cobrada'), 0), 'tokens_salida', coalesce(sum((usage->>'completion_tokens')::numeric) filter (where estado = 'cobrada'), 0),
   'modelos', array_agg(distinct modelo_respuesta) filter (where modelo_respuesta is not null)) from luna_lab.llamadas where examen_id = '${id}'`).catch(() =>
   uno(`select json_build_object('cobradas', count(*) filter (where estado = 'cobrada'), 'reutilizadas_cache', count(*) filter (where estado <> 'cobrada'),
   'oficial_usd', coalesce(sum(costo_oficial_usd) filter (where estado = 'cobrada'), 0), 'conservador_usd', coalesce(sum(costo_usd) filter (where estado = 'cobrada'), 0),

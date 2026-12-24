@@ -227,6 +227,72 @@
    "tokens_salida": 0
   }
  },
+ "ronda3": {
+  "por_tipo": {
+   "stryker312": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   },
+   "compat312": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   },
+   "generalizacion312": null,
+   "aprendizaje54": null,
+   "generalizacion20": null,
+   "stryker311": {
+    "cobradas": 1,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00015351,
+    "conservador_usd": 0.00016938,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   },
+   "integral311": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   },
+   "examen100": null,
+   "examen20": null,
+   "morla": null
+  },
+  "total": {
+   "cobradas": 1,
+   "oficial_usd": 0.00015351,
+   "conservador_usd": 0.00016938,
+   "tokens_entrada": 0,
+   "tokens_salida": 0
+  }
+ },
+ "tokens_y_costo_312": {
+  "modelos": [
+   "gpt-6-luna"
+  ],
+  "oficial_usd": 0.05784224,
+  "tokens_salida": 52343,
+  "tokens_entrada": 1388386,
+  "conservador_usd": 0.06278411,
+  "tokens_en_cache": 1190754,
+  "llamadas_cobradas": 477
+ },
  "regla": "las respuestas reutilizadas de la caché (misma petición completa) no cuentan como llamadas nuevas",
  "cache_segmentada": "clave = sha256(modelo + petición completa + contexto: motor, conocimiento, afirmaciones, casos, inventario simulado)",
  "banco_completo_al_modelo": false

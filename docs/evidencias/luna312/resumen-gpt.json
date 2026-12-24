@@ -1,22 +1,20 @@
 {
  "stryker312": {
-  "examen": "EX-0106",
+  "examen": "EX-0120",
   "estado": "COMPLETADO",
   "unidades": 15,
   "llamadas": {
-   "cobradas": 2,
+   "cobradas": 0,
    "reutilizadas_cache": 0,
-   "oficial_usd": 0.00028967,
-   "conservador_usd": 0.00032597,
+   "oficial_usd": 0,
+   "conservador_usd": 0,
    "tokens_entrada": 0,
    "tokens_salida": 0,
-   "modelos": [
-    "gpt-6-luna"
-   ]
+   "modelos": null
   },
   "uso_unidades": {
    "llamadas": 37,
-   "reutilizadas": 35
+   "reutilizadas": 37
   },
   "totales": {
    "aprobados": 14,
@@ -24,7 +22,7 @@
   }
  },
  "compat312": {
-  "examen": "EX-0107",
+  "examen": "EX-0121",
   "estado": "COMPLETADO",
   "unidades": 10,
   "llamadas": {
@@ -46,62 +44,26 @@
   }
  },
  "generalizacion312": {
-  "examen": "EX-0108",
-  "estado": "COMPLETADO",
-  "unidades": 40,
-  "llamadas": {
-   "cobradas": 4,
-   "reutilizadas_cache": 0,
-   "oficial_usd": 0.00052904,
-   "conservador_usd": 0.0005797,
-   "tokens_entrada": 0,
-   "tokens_salida": 0,
-   "modelos": [
-    "gpt-6-luna"
-   ]
-  },
-  "uso_unidades": {
-   "llamadas": 80,
-   "reutilizadas": 76
-  },
-  "totales": {
-   "A": 18,
-   "B": 20,
-   "total": 20,
-   "mejoro": 2,
-   "empeoro": 0
-  }
+  "estado": "NO EJECUTADO",
+  "totales": null
  },
  "aprendizaje54": {
-  "examen": "EX-0109",
-  "estado": "COMPLETADO",
-  "unidades": 105,
-  "llamadas": {
-   "cobradas": 4,
-   "reutilizadas_cache": 0,
-   "oficial_usd": 0.00048034,
-   "conservador_usd": 0.0005302,
-   "tokens_entrada": 0,
-   "tokens_salida": 0,
-   "modelos": [
-    "gpt-6-luna"
-   ]
-  },
-  "uso_unidades": {
-   "llamadas": 206,
-   "reutilizadas": 202
-  },
+  "estado": "NO EJECUTADO",
   "totales": null
  },
  "generalizacion20": {
-  "examen": "EX-0110",
+  "estado": "NO EJECUTADO",
+  "totales": null
+ },
+ "stryker311": {
+  "examen": "EX-0118",
   "estado": "COMPLETADO",
-  "unidades": 40,
+  "unidades": 14,
   "llamadas": {
-   "cobradas": 14,
+   "cobradas": 1,
    "reutilizadas_cache": 0,
-   "oficial_usd": 0.00177479,
-   "conservador_usd": 0.00195495,
+   "oficial_usd": 0.00015351,
+   "conservador_usd": 0.00016938,
    "tokens_entrada": 0,
    "tokens_salida": 0,
    "modelos": [
@@ -109,35 +71,16 @@
    ]
   },
   "uso_unidades": {
-   "llamadas": 80,
-   "reutilizadas": 66
-  },
-  "totales": null
- },
- "stryker311": {
-  "examen": "EX-0111",
-  "estado": "COMPLETADO",
-  "unidades": 14,
-  "llamadas": {
-   "cobradas": 0,
-   "reutilizadas_cache": 0,
-   "oficial_usd": 0,
-   "conservador_usd": 0,
-   "tokens_entrada": 0,
-   "tokens_salida": 0,
-   "modelos": null
-  },
-  "uso_unidades": {
    "llamadas": 33,
-   "reutilizadas": 33
+   "reutilizadas": 32
   },
   "totales": {
-   "aprobados": 13,
+   "aprobados": 14,
    "total": 14
   }
  },
  "integral311": {
-  "examen": "EX-0112",
+  "examen": "EX-0119",
   "estado": "COMPLETADO",
   "unidades": 8,
   "llamadas": {
@@ -159,62 +102,15 @@
   }
  },
  "examen100": {
-  "examen": "EX-0113",
-  "estado": "COMPLETADO",
-  "unidades": 100,
-  "llamadas": {
-   "cobradas": 0,
-   "reutilizadas_cache": 0,
-   "oficial_usd": 0,
-   "conservador_usd": 0,
-   "tokens_entrada": 0,
-   "tokens_salida": 0,
-   "modelos": null
-  },
-  "uso_unidades": {
-   "llamadas": 0,
-   "reutilizadas": 0
-  },
+  "estado": "NO EJECUTADO",
   "totales": null
  },
  "examen20": {
-  "examen": "EX-0114",
-  "estado": "COMPLETADO",
-  "unidades": 20,
-  "llamadas": {
-   "cobradas": 2,
-   "reutilizadas_cache": 0,
-   "oficial_usd": 0.00027737,
-   "conservador_usd": 0.00030848,
-   "tokens_entrada": 0,
-   "tokens_salida": 0,
-   "modelos": [
-    "gpt-6-luna"
-   ]
-  },
-  "uso_unidades": {
-   "llamadas": 0,
-   "reutilizadas": 0
-  },
+  "estado": "NO EJECUTADO",
   "totales": null
  },
  "morla": {
-  "examen": "EX-0115",
-  "estado": "COMPLETADO",
-  "unidades": 13,
-  "llamadas": {
-   "cobradas": 0,
-   "reutilizadas_cache": 0,
-   "oficial_usd": 0,
-   "conservador_usd": 0,
-   "tokens_entrada": 0,
-   "tokens_salida": 0,
-   "modelos": null
-  },
-  "uso_unidades": {
-   "llamadas": 30,
-   "reutilizadas": 30
-  },
+  "estado": "NO EJECUTADO",
   "totales": null
  }
 }

@@ -1,5 +1,5 @@
 {
- "examen": "EX-0107",
+ "examen": "EX-0121",
  "version": "luna-3.1.1",
  "estado": "COMPLETADO",
  "unidades": 10,
@@ -204,7 +204,7 @@
  },
  "crudo": {
   "K01": {
-   "ms": 681,
+   "ms": 597,
    "uso": {
     "tokens": {
      "salida": 187,
@@ -273,7 +273,7 @@
    "espera": "REQUIERE_MARCA",
    "turnos": [
     {
-     "ms": 681,
+     "ms": 597,
      "moto": {
       "anio": null,
       "marca": null,
@@ -369,7 +369,7 @@
    "mensajes": [
     "el centro de cloche de la stryker 125, solo el centro"
    ],
-   "consultado": "2026-12-24T20:57:01.867Z",
+   "consultado": "2026-12-24T21:10:10.534Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -404,7 +404,7 @@
    ]
   },
   "K02": {
-   "ms": 881,
+   "ms": 732,
    "uso": {
     "tokens": {
      "salida": 246,
@@ -473,7 +473,7 @@
    "espera": "FUERA_DE_RANGO",
    "turnos": [
     {
-     "ms": 881,
+     "ms": 732,
      "moto": {
       "anio": "2022",
       "marca": "TVS",
@@ -575,7 +575,7 @@
    "mensajes": [
     "el centro de cloche de la tvs stryker 125 2022, solo el centro"
    ],
-   "consultado": "2026-12-24T20:57:02.005Z",
+   "consultado": "2026-12-24T21:10:10.653Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -610,7 +610,7 @@
    ]
   },
   "K03": {
-   "ms": 1273,
+   "ms": 1266,
    "uso": {
     "tokens": {
      "salida": 518,
@@ -679,7 +679,7 @@
    "espera": "SIN_EVIDENCIA",
    "turnos": [
     {
-     "ms": 576,
+     "ms": 582,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -772,7 +772,7 @@
      "diccionario_aplicado": []
     },
     {
-     "ms": 696,
+     "ms": 684,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -875,7 +875,7 @@
     "el centro de cloche de la tvs stryker 125, solo el centro",
     "la mía no es sport"
    ],
-   "consultado": "2026-12-24T20:57:03.453Z",
+   "consultado": "2026-12-24T21:10:12.110Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -910,7 +910,7 @@
    ]
   },
   "K04": {
-   "ms": 687,
+   "ms": 845,
    "uso": {
     "tokens": {
      "salida": 238,
@@ -979,7 +979,7 @@
    "espera": "COMPATIBLE_CONFIRMADO",
    "turnos": [
     {
-     "ms": 686,
+     "ms": 845,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1075,7 +1075,7 @@
    "mensajes": [
     "el centro de cloche de la tvs stryker 125 sport, solo el centro"
    ],
-   "consultado": "2026-12-24T20:57:03.019Z",
+   "consultado": "2026-12-24T21:10:11.785Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -1110,7 +1110,7 @@
    ]
   },
   "K05": {
-   "ms": 755,
+   "ms": 824,
    "uso": {
     "tokens": {
      "salida": 243,
@@ -1179,7 +1179,7 @@
    "espera": "SIN_EVIDENCIA",
    "turnos": [
     {
-     "ms": 755,
+     "ms": 824,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1281,7 +1281,7 @@
    "mensajes": [
     "el centro de cloche de la tvs stryker 125 v10, solo el centro"
    ],
-   "consultado": "2026-12-24T20:57:04.981Z",
+   "consultado": "2026-12-24T21:10:13.383Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -1316,7 +1316,7 @@
    ]
   },
   "K06": {
-   "ms": 532,
+   "ms": 585,
    "uso": {
     "tokens": {
      "salida": 274,
@@ -1385,7 +1385,7 @@
    "espera": "REQUIERE_VERSION",
    "turnos": [
     {
-     "ms": 532,
+     "ms": 585,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1485,7 +1485,7 @@
    "mensajes": [
     "el centro de cloche de la tvs stryker 125 proxima, solo el centro"
    ],
-   "consultado": "2026-12-24T20:57:04.730Z",
+   "consultado": "2026-12-24T21:10:13.107Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -1520,7 +1520,7 @@
    ]
   },
   "K07": {
-   "ms": 672,
+   "ms": 794,
    "uso": {
     "tokens": {
      "salida": 264,
@@ -1589,7 +1589,7 @@
    "espera": "CONFLICTO",
    "turnos": [
     {
-     "ms": 671,
+     "ms": 794,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1700,7 +1700,7 @@
    "mensajes": [
     "el centro de cloche de la tvs stryker 125, solo el centro"
    ],
-   "consultado": "2026-12-24T20:57:05.686Z",
+   "consultado": "2026-12-24T21:10:14.236Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -1735,7 +1735,7 @@
    ]
   },
   "K08": {
-   "ms": 1305,
+   "ms": 1492,
    "uso": {
     "tokens": {
      "salida": 475,
@@ -1804,7 +1804,7 @@
    "espera": "COMPATIBLE_CONFIRMADO",
    "turnos": [
     {
-     "ms": 644,
+     "ms": 737,
      "moto": {
       "anio": null,
       "marca": "HONDA",
@@ -1890,7 +1890,7 @@
      "diccionario_aplicado": []
     },
     {
-     "ms": 660,
+     "ms": 755,
      "moto": {
       "anio": null,
       "marca": "TVS",
@@ -1987,7 +1987,7 @@
     "el centro de cloche de la honda stryker 125, solo el centro",
     "perdón, no es honda, es tvs"
    ],
-   "consultado": "2026-12-24T20:57:06.639Z",
+   "consultado": "2026-12-24T21:10:15.183Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -2022,7 +2022,7 @@
    ]
   },
   "K09": {
-   "ms": 461,
+   "ms": 336,
    "uso": {
     "tokens": {
      "salida": 214,
@@ -2091,7 +2091,7 @@
    "espera": "REQUIERE_CONFIRMACION_HUMANA",
    "turnos": [
     {
-     "ms": 460,
+     "ms": 336,
      "moto": {
       "anio": null,
       "marca": null,
@@ -2181,7 +2181,7 @@
    "mensajes": [
     "la banda de freno trasera de la cg150"
    ],
-   "consultado": "2026-12-24T20:57:07.526Z",
+   "consultado": "2026-12-24T21:10:15.918Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,
@@ -2216,7 +2216,7 @@
    ]
   },
   "K10": {
-   "ms": 468,
+   "ms": 248,
    "uso": {
     "tokens": {
      "salida": 214,
@@ -2285,7 +2285,7 @@
    "espera": "COMPATIBLE_CONFIRMADO",
    "turnos": [
     {
-     "ms": 468,
+     "ms": 248,
      "moto": {
       "anio": null,
       "marca": null,
@@ -2375,7 +2375,7 @@
    "mensajes": [
     "la banda de freno trasera de la cg150"
    ],
-   "consultado": "2026-12-24T20:57:07.526Z",
+   "consultado": "2026-12-24T21:10:15.835Z",
    "inventario": "real (solo lectura)",
    "precios_hoy": {
     "004022": 2430.85,

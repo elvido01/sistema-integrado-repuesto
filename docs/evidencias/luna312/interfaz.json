@@ -11,5 +11,14 @@
   "luna312_ejemplos (solo lectura)"
  ],
  "registros_reales_modificados": 0,
- "verificacion": "ver informe §interfaz"
+ "verificacion": {
+  "web_publicada": [
+   "https://ec1dd6ed.motoflow.pages.dev",
+   "https://d88eeb7b.repuestos-morla.pages.dev"
+  ],
+  "comprobado": "los dos sitios sirven CrmAgentePage-*.js con el texto «CONOCIMIENTO COMERCIAL DE LUNA» (curl, sin sesión)",
+  "rpc_como_administrador": "luna312_indicador, luna31_conocimientos ampliada y luna312_ejemplos ejecutadas con el rol authenticated de un administrador de Morla dentro de transacciones deshechas (ROLLBACK); con una fila sintética se comprobaron las 7 estadísticas nuevas",
+  "no_verificado": "recorrido visual con sesión iniciada: no hay sesión de administrador disponible para Claude; el dueño debe abrir Agente IA → Administrador de IA",
+  "registros_reales_modificados": 0
+ }
 }

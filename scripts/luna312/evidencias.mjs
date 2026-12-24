@@ -18,7 +18,11 @@ const sha = (f) => createHash('sha256').update(readFileSync(f, 'utf8').replace(/
 const c100 = leer('compatibilidades100.json');
 const det = leer('determinista312.json');
 const R1 = (t) => (existsSync(join(DIR, 'ronda1', `crudo-${t}.json`)) ? JSON.parse(readFileSync(join(DIR, 'ronda1', `crudo-${t}.json`), 'utf8')) : null);
-const R2 = (t) => (hay(`crudo-${t}.json`) ? leer(`crudo-${t}.json`) : null);
+const RN = (n) => (t) => (existsSync(join(DIR, n, `crudo-${t}.json`)) ? JSON.parse(readFileSync(join(DIR, n, `crudo-${t}.json`), 'utf8')) : null);
+const R2r = RN('ronda2');
+const R3 = (t) => { const x = hay(`crudo-${t}.json`) ? leer(`crudo-${t}.json`) : null; return x && x.estado !== 'NO EJECUTADO' ? x : null; };
+// «R2» = la corrida FINAL de cada tipo: ronda 3 si se repitió, si no ronda 2.
+const R2 = (t) => R3(t) || R2r(t);
 const grupo = (g) => c100.resultados.filter((r) => r.grupo === g).map(({ id, mensajes, esperado, obtenido, ok, motivo, pregunta }) => ({ id, mensajes, esperado, obtenido, ok, motivo, pregunta }));
 
 // ---- estado de producción (solo lectura) ----
@@ -40,6 +44,9 @@ const prod = await uno(`select jsonb_build_object(
 )`).catch(async (e) => ({ error: String(e.message).slice(0, 300) }));
 
 const presu = prod.presupuesto_lab || {};
+const tokens312 = await uno(`select jsonb_build_object('llamadas_cobradas', count(*), 'tokens_entrada', coalesce(sum((usage->>'prompt_tokens')::numeric), 0), 'tokens_en_cache', coalesce(sum((usage->'prompt_tokens_details'->>'cached_tokens')::numeric), 0),
+  'tokens_salida', coalesce(sum((usage->>'completion_tokens')::numeric), 0), 'oficial_usd', coalesce(sum(costo_oficial_usd), 0), 'conservador_usd', coalesce(sum(costo_usd), 0), 'modelos', array_agg(distinct modelo_respuesta))
+  from luna_lab.llamadas l join luna_lab.examenes e on e.id = l.examen_id where e.creado_en >= '2026-12-24T20:30:00Z' and l.estado = 'cobrada'`).catch((e) => ({ error: String(e.message).slice(0, 200) }));
 const INICIO = { gastado_conservador: 1.07409943, gastado_oficial: 0.94852164, llamadas: 5321, limite: 2 };
 
 escribir('estado-inicial', { verificado: '2026-12-24 (antes de empezar 3.1.2)', tenant_nuevo_motor: 'Repuestos Morla (único)', motor: 'controlado', porcentaje: 10, canal: 'whatsapp',
@@ -103,8 +110,8 @@ const llamadas = (r) => r?.llamadas_base || null;
 const tipos = ['stryker312', 'compat312', 'generalizacion312', 'aprendizaje54', 'generalizacion20', 'stryker311', 'integral311', 'examen100', 'examen20', 'morla'];
 const por = (R) => Object.fromEntries(tipos.map((t) => [t, llamadas(R(t))]));
 const suma = (R) => tipos.reduce((s, t) => { const l = llamadas(R(t)) || {}; return { cobradas: s.cobradas + (l.cobradas || 0), oficial_usd: s.oficial_usd + Number(l.oficial_usd || 0), conservador_usd: s.conservador_usd + Number(l.conservador_usd || 0), tokens_entrada: s.tokens_entrada + Number(l.tokens_entrada || 0), tokens_salida: s.tokens_salida + Number(l.tokens_salida || 0) }; }, { cobradas: 0, oficial_usd: 0, conservador_usd: 0, tokens_entrada: 0, tokens_salida: 0 });
-escribir('costos', { ronda1: { por_tipo: por(R1), total: suma(R1) }, ronda2: { por_tipo: por(R2), total: suma(R2) },
-  regla: 'las respuestas reutilizadas de la caché (misma petición completa) no cuentan como llamadas nuevas', cache_segmentada: 'clave = sha256(modelo + petición completa + contexto: motor, conocimiento, afirmaciones, casos, inventario simulado)',
+escribir('costos', { ronda1: { por_tipo: por(R1), total: suma(R1) }, ronda2: { por_tipo: por(R2r), total: suma(R2r) }, ronda3: { por_tipo: por(R3), total: suma(R3) },
+  tokens_y_costo_312: tokens312, regla: 'las respuestas reutilizadas de la caché (misma petición completa) no cuentan como llamadas nuevas', cache_segmentada: 'clave = sha256(modelo + petición completa + contexto: motor, conocimiento, afirmaciones, casos, inventario simulado)',
   banco_completo_al_modelo: false });
 escribir('presupuesto', { limite: presu.limite ?? 2, inicio_312: INICIO, ahora: presu, gastado_en_312_conservador: presu.gastado_conservador != null ? +(presu.gastado_conservador - INICIO.gastado_conservador).toFixed(8) : null,
   gastado_en_312_oficial: presu.gastado_oficial != null ? +(presu.gastado_oficial - INICIO.gastado_oficial).toFixed(8) : null, restante: presu.gastado_conservador != null ? +(2 - presu.gastado_conservador).toFixed(8) : null, contador_reiniciado: false });
