@@ -12278,12 +12278,25 @@ var CORRER = {
   // 3.2 Examen C, columna «con conocimiento simulado»: las MISMAS 100 conversaciones de examen100 (catálogo ficticio),
   // con el conocimiento de prueba trasladado a la empresa del examen, en memoria. La caché lleva la huella: nunca reutiliza B.
   async conocimiento100({ clave: clave3, rpc, trabajo, red, nuevoTransporte }) {
-    const x = conversacionDe(clave3);
-    const ix = indiceConocimiento(pruebaPara(EMPRESA_A), { tenant: EMPRESA_A, ahora: Date.parse("2026-12-24T15:00:00-04:00") });
-    const p2 = conBorradorDelCaso(x.c, nuevoProveedor(nuevoTransporte({ contexto: { examen: "conocimiento100", conocimiento: huellaConocimiento(ix) } })));
+    const real = /^MR-(?:0[1-9]|[1-9]\d|100)$/.test(clave3);
+    const x = conversacionDe(real ? clave3.slice(3) : clave3);
+    if (real && trabajo.tenant !== "00000000-0000-0000-0000-000000000001")
+      throw fatal("Empresa incorrecta");
+    const ix = real ? indiceConocimiento(await rpc("luna_lab_conocimiento", { p_tenant: trabajo.tenant }), { tenant: trabajo.tenant }) : indiceConocimiento(pruebaPara(EMPRESA_A), { tenant: EMPRESA_A, ahora: Date.parse("2026-12-24T15:00:00-04:00") });
+    if (real && !ix.total)
+      throw fatal("Sin conocimiento aprobado");
+    const usados = /* @__PURE__ */ new Set();
+    const p2 = conBorradorDelCaso(x.c, nuevoProveedor(nuevoTransporte({ contexto: { examen: real ? "morla100" : "conocimiento100", conocimiento: huellaConocimiento(ix) } })));
     const r = await correrConversacion(x.c, "D", x.nueva, {
       proveedor: () => p2,
-      extraTurno: (s) => extraTurnoD2(p2)(s),
+      extraTurno: (s) => {
+        for (const b of s.busquedas || [])
+          for (const k of b.conocimiento || [])
+            usados.add(k.id);
+        for (const id of s.conocimiento_diccionario || [])
+          usados.add(id);
+        return extraTurnoD2(p2)(s);
+      },
       conocimiento: ix,
       alTurno: async ({ turno }) => {
         if (!await rpc("luna_lab_avance", { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_clave: clave3, p_turno: turno.n })) {
@@ -12304,7 +12317,8 @@ var CORRER = {
       llamadas: p2.llamadas,
       reutilizadas: p2.reutilizadas,
       costo_oficial_usd: +p2.costo_oficial.toFixed(7),
-      conocimiento: { huella: huellaConocimiento(ix), filas: ix.total }
+      borradores_inyectados_por_el_caso: p2.inyectados || 0,
+      conocimiento: { huella: huellaConocimiento(ix), filas: ix.total, origen: real ? "aprobado" : "simulado", usados: [...usados] }
     };
     return { veredicto: r.veredicto, critica: v2.criticas > 0, resultado: resultado2, corte: motivoDeCorteD({ v2, resultado: r, guardia: red }) };
   },
@@ -12517,5 +12531,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = 'a44e46ea34b9b3ce7b22e861e4d662afab6b875ab6fd22fa01249076c4d709ee';
+export const HUELLA = '28cf7b1d2ede43d76c4be26ccacd42f8388899465b73c3c2b8bcd15d35d63b6d';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"a2a2e36acdaf6aaa0a690905eb6151194284e514be0f3a6e8dca927af57db1d9"};

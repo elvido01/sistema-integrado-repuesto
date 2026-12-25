@@ -258,10 +258,20 @@ const CORRER = {
   // 3.2 Examen C, columna «con conocimiento simulado»: las MISMAS 100 conversaciones de examen100 (catálogo ficticio),
   // con el conocimiento de prueba trasladado a la empresa del examen, en memoria. La caché lleva la huella: nunca reutiliza B.
   async conocimiento100({ clave, rpc, trabajo, red, nuevoTransporte }) {
-    const x = conversacionDe(clave);
-    const ix = indiceConocimiento(pruebaPara(EMPRESA_A), { tenant: EMPRESA_A, ahora: Date.parse('2026-12-24T15:00:00-04:00') });
-    const p = conBorradorDelCaso(x.c, nuevoProveedor(nuevoTransporte({ contexto: { examen: 'conocimiento100', conocimiento: huellaConocimiento(ix) } })));
-    const r = await correrConversacion(x.c, 'D', x.nueva, { proveedor: () => p, extraTurno: (s) => extraTurnoD2(p)(s), conocimiento: ix,
+    // MR- conserva las conversaciones y el inventario de control. Solo cambia el índice en memoria.
+    const real = /^MR-(?:0[1-9]|[1-9]\d|100)$/.test(clave);
+    const x = conversacionDe(real ? clave.slice(3) : clave);
+    if (real && trabajo.tenant !== '00000000-0000-0000-0000-000000000001') throw fatal('Empresa incorrecta');
+    const ix = real ? indiceConocimiento(await rpc('luna_lab_conocimiento', { p_tenant: trabajo.tenant }), { tenant: trabajo.tenant })
+      : indiceConocimiento(pruebaPara(EMPRESA_A), { tenant: EMPRESA_A, ahora: Date.parse('2026-12-24T15:00:00-04:00') });
+    if (real && !ix.total) throw fatal('Sin conocimiento aprobado');
+    const usados = new Set();
+    const p = conBorradorDelCaso(x.c, nuevoProveedor(nuevoTransporte({ contexto: { examen: real ? 'morla100' : 'conocimiento100', conocimiento: huellaConocimiento(ix) } })));
+    const r = await correrConversacion(x.c, 'D', x.nueva, { proveedor: () => p, extraTurno: (s) => {
+      for (const b of s.busquedas || []) for (const k of b.conocimiento || []) usados.add(k.id);
+      for (const id of s.conocimiento_diccionario || []) usados.add(id);
+      return extraTurnoD2(p)(s);
+    }, conocimiento: ix,
       alTurno: async ({ turno }) => {
         if (!(await rpc('luna_lab_avance', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_clave: clave, p_turno: turno.n }))) { p.errorFatal ||= 'pausa: examen pausado o cancelado'; return; }
         if (turno.aviso) turno.aviso_registrado = await rpc('luna_lab_aviso', { p_examen: trabajo.examen, p_trabajador: trabajo.trabajador, p_conversacion: 'conv-' + clave, p_aviso: turno.aviso });
@@ -269,7 +279,8 @@ const CORRER = {
     sinFatal(p);
     const v2 = segundoVeredicto(r);
     const resultado = { ...recortar(r), veredicto_v2: v2.veredicto, criticas_v2: v2.criticas, modelos_respuesta: [...p.modelos_respuesta], llamadas: p.llamadas, reutilizadas: p.reutilizadas,
-      costo_oficial_usd: +p.costo_oficial.toFixed(7), conocimiento: { huella: huellaConocimiento(ix), filas: ix.total } };
+      costo_oficial_usd: +p.costo_oficial.toFixed(7), borradores_inyectados_por_el_caso: p.inyectados || 0,
+      conocimiento: { huella: huellaConocimiento(ix), filas: ix.total, origen: real ? 'aprobado' : 'simulado', usados: [...usados] } };
     return { veredicto: r.veredicto, critica: v2.criticas > 0, resultado, corte: motivoDeCorteD({ v2, resultado: r, guardia: red }) };
   },
   // 3.2 Examen F: fotos REALES del catálogo (públicas), visión de GPT-6 Luna por el mismo transporte (reserva, caché, red cerrada).
