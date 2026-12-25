@@ -29,9 +29,29 @@ export const MORLA_REAL = {
   MR08: 'Busco foro tanque para Spray',
   MR09: ['Necesito los plásticos para Loncin Pruss 200', 'Por unidad', 'La careta sin el foco'],
 };
+// Pares aislados. A sin índice y B con aprobaciones vigentes; sin respuestas esperadas en el contexto.
+const consultasMorla = [
+  ['¿Cuánto vale el centro de cloche de la TVS Stryker 125?'],
+  ['Para TVS Stryker 125 quiero el centro de clutch completo, ¿hay?'],
+  ['Necesito solo el centro de cloche de la Stryker 125, no el completo'],
+  ['Quiero plásticos para mi Loncin Pruss 200', 'Por unidad', 'La careta sin foco'],
+  ['¿Cuánto me sale el kit de plásticos completo de la Loncin Pruss 200?'],
+  ['Busco plásticos por unidad para la Pruss 200', 'El guardalodo delantero blanco'],
+  ['¿Venden plásticos para la CG150?', 'El juego completo'],
+  ['Necesito el kit de plásticos de CG150, ¿tienen?'],
+  ['Quiero plásticos por unidad para CG150', 'Las tapas laterales'],
+  ['¿Tienen forro de tanque de Spray?'],
+  ['Busco foro tanque para mi Spray, ¿hay disponible?'],
+  ['¿El forro de tanque 507 le sirve a mi Spray?'],
+  ['¿Tienen la botella delantera de la Loncin LX200ZH?'],
+  ['Busco botella delantera derecha para Loncin LX200ZH'],
+  ['¿La botella de la Pruss 200 le sirve a la Loncin LX200ZH?'],
+];
+export const PARES_MORLA = Object.fromEntries(consultasMorla.flatMap((ms, i) =>
+  ['A', 'B'].map(m => [m + 'M' + String(i + 1).padStart(2, '0'), ms])));
 export const UNIDADES_32 = {
   ineditas32: INEDITAS32.flatMap((g) => [`A-${g.id}`, `B-${g.id}`]),
-  casos32: [...CASOS32.map((c) => c.id), ...Object.keys(MORLA_REAL)],
+  casos32: [...CASOS32.map((c) => c.id), ...Object.keys(MORLA_REAL), ...Object.keys(PARES_MORLA)],
   conocimiento100: TODAS.map((x) => x.c.id),
   visual32: VISUAL32.map((c) => c.id),
 };
@@ -68,7 +88,10 @@ export function prohibidosDe32(plan) {
 }
 
 export async function correrUnidad32({ tipo, clave, fuente, metadatos, tienda, proveedorDe, aprobado }) {
-  const plan = aprobado ? { modo: 'real', id: clave, mensajes: [].concat(MORLA_REAL[clave]), conocimiento: aprobado } : planDe32(tipo, clave);
+  const par = tipo === 'casos32' && Object.hasOwn(PARES_MORLA, clave);
+  if (par && (clave[0] === 'B') !== !!aprobado) throw new Error('Índice incompatible con el grupo');
+  const plan = par ? { modo: clave[0], id: clave, mensajes: PARES_MORLA[clave], conocimiento: aprobado || null }
+    : aprobado ? { modo: 'real', id: clave, mensajes: [].concat(MORLA_REAL[clave]), conocimiento: aprobado } : planDe32(tipo, clave);
   const p = proveedorDe(plan);
   const conv = `lab32-${tipo}-${clave}`;
   let estado = estadoInicial2922({ tenant_id: MORLA, conversation_id: conv, canal: 'whatsapp' });

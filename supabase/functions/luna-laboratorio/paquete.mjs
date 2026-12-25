@@ -11860,9 +11860,27 @@ var MORLA_REAL = {
   MR08: "Busco foro tanque para Spray",
   MR09: ["Necesito los plásticos para Loncin Pruss 200", "Por unidad", "La careta sin el foco"]
 };
+var consultasMorla = [
+  ["¿Cuánto vale el centro de cloche de la TVS Stryker 125?"],
+  ["Para TVS Stryker 125 quiero el centro de clutch completo, ¿hay?"],
+  ["Necesito solo el centro de cloche de la Stryker 125, no el completo"],
+  ["Quiero plásticos para mi Loncin Pruss 200", "Por unidad", "La careta sin foco"],
+  ["¿Cuánto me sale el kit de plásticos completo de la Loncin Pruss 200?"],
+  ["Busco plásticos por unidad para la Pruss 200", "El guardalodo delantero blanco"],
+  ["¿Venden plásticos para la CG150?", "El juego completo"],
+  ["Necesito el kit de plásticos de CG150, ¿tienen?"],
+  ["Quiero plásticos por unidad para CG150", "Las tapas laterales"],
+  ["¿Tienen forro de tanque de Spray?"],
+  ["Busco foro tanque para mi Spray, ¿hay disponible?"],
+  ["¿El forro de tanque 507 le sirve a mi Spray?"],
+  ["¿Tienen la botella delantera de la Loncin LX200ZH?"],
+  ["Busco botella delantera derecha para Loncin LX200ZH"],
+  ["¿La botella de la Pruss 200 le sirve a la Loncin LX200ZH?"]
+];
+var PARES_MORLA = Object.fromEntries(consultasMorla.flatMap((ms, i) => ["A", "B"].map((m2) => [m2 + "M" + String(i + 1).padStart(2, "0"), ms])));
 var UNIDADES_32 = {
   ineditas32: INEDITAS32.flatMap((g) => [`A-${g.id}`, `B-${g.id}`]),
-  casos32: [...CASOS32.map((c) => c.id), ...Object.keys(MORLA_REAL)],
+  casos32: [...CASOS32.map((c) => c.id), ...Object.keys(MORLA_REAL), ...Object.keys(PARES_MORLA)],
   conocimiento100: TODAS.map((x) => x.c.id),
   visual32: VISUAL32.map((c) => c.id)
 };
@@ -11898,7 +11916,10 @@ function prohibidosDe32(plan) {
   return [...new Set([...ids.map(String), IDENTIDAD_LAB, ...plan.prohibidos || []].filter((x) => x && x.length >= 6))];
 }
 async function correrUnidad32({ tipo, clave: clave3, fuente, metadatos, tienda, proveedorDe, aprobado }) {
-  const plan = aprobado ? { modo: "real", id: clave3, mensajes: [].concat(MORLA_REAL[clave3]), conocimiento: aprobado } : planDe32(tipo, clave3);
+  const par = tipo === "casos32" && Object.hasOwn(PARES_MORLA, clave3);
+  if (par && clave3[0] === "B" !== !!aprobado)
+    throw new Error("Índice incompatible con el grupo");
+  const plan = par ? { modo: clave3[0], id: clave3, mensajes: PARES_MORLA[clave3], conocimiento: aprobado || null } : aprobado ? { modo: "real", id: clave3, mensajes: [].concat(MORLA_REAL[clave3]), conocimiento: aprobado } : planDe32(tipo, clave3);
   const p2 = proveedorDe(plan);
   const conv = `lab32-${tipo}-${clave3}`;
   let estado = estadoInicial2922({ tenant_id: MORLA3, conversation_id: conv, canal: "whatsapp" });
@@ -12253,7 +12274,10 @@ var CORRER = {
     const m2 = await fuente.inv("metadatos");
     let prov = null;
     let aprobado;
-    if (trabajo.tipo === "casos32" && Object.hasOwn(MORLA_REAL, clave3)) {
+    const par = trabajo.tipo === "casos32" && Object.hasOwn(PARES_MORLA, clave3);
+    if (par && trabajo.tenant !== "00000000-0000-0000-0000-000000000001")
+      throw fatal("Empresa incorrecta");
+    if (trabajo.tipo === "casos32" && (Object.hasOwn(MORLA_REAL, clave3) || par && clave3[0] === "B")) {
       if (trabajo.tenant !== "00000000-0000-0000-0000-000000000001")
         throw fatal("Empresa incorrecta");
       aprobado = indiceConocimiento(await rpc("luna_lab_conocimiento", { p_tenant: trabajo.tenant }), { tenant: trabajo.tenant });
@@ -12531,5 +12555,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = '28cf7b1d2ede43d76c4be26ccacd42f8388899465b73c3c2b8bcd15d35d63b6d';
+export const HUELLA = 'a263a38ebbff15865edf006ed1779c14c1ab430fcd2a1800c1230a61027f662a';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"a2a2e36acdaf6aaa0a690905eb6151194284e514be0f3a6e8dca927af57db1d9"};

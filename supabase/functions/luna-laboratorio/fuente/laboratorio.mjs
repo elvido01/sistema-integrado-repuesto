@@ -25,7 +25,7 @@ import { indiceConocimiento, huellaConocimiento } from '../../_shared/luna31/con
 import { contratoOpenAI, LUNA } from '../../_shared/crmModelos.mjs';
 import { UNIDADES_311, correrUnidad, contextoCache, prohibidosDe } from '../../../../scripts/luna311/casos-gpt.mjs';
 import { UNIDADES_312, correrUnidad312, contextoCache312, prohibidosDe312 } from '../../../../scripts/luna312/casos-gpt312.mjs';
-import { UNIDADES_32, correrUnidad32, contextoCache32, prohibidosDe32, pruebaPara, MORLA_REAL } from '../../../../scripts/luna32/casos-gpt32.mjs';
+import { UNIDADES_32, correrUnidad32, contextoCache32, prohibidosDe32, pruebaPara, MORLA_REAL, PARES_MORLA } from '../../../../scripts/luna32/casos-gpt32.mjs';
 import { correrVisual32 } from '../../../../scripts/luna32/casos-visual32.mjs';
 import { EMPRESA_A } from '../../_shared/luna29/catalogoFicticio.mjs';
 
@@ -244,7 +244,9 @@ const CORRER = {
     const m = await fuente.inv('metadatos');
     let prov = null;
     let aprobado;
-    if (trabajo.tipo === 'casos32' && Object.hasOwn(MORLA_REAL, clave)) {
+    const par = trabajo.tipo === 'casos32' && Object.hasOwn(PARES_MORLA, clave);
+    if (par && trabajo.tenant !== '00000000-0000-0000-0000-000000000001') throw fatal('Empresa incorrecta');
+    if (trabajo.tipo === 'casos32' && (Object.hasOwn(MORLA_REAL, clave) || (par && clave[0] === 'B'))) {
       if (trabajo.tenant !== '00000000-0000-0000-0000-000000000001') throw fatal('Empresa incorrecta');
       aprobado = indiceConocimiento(await rpc('luna_lab_conocimiento', { p_tenant: trabajo.tenant }), { tenant: trabajo.tenant });
       if (!aprobado.total) throw fatal('Sin conocimiento real aprobado');
