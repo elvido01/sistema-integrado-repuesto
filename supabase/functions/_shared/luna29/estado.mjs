@@ -192,6 +192,13 @@ export function aplicarTurno(anterior, analisis, ahora) {
         const cambia = aj.color || Object.keys(aj.specs).length || aj.original || aj.alterno || aj.marca_pieza || aj.elegida;
         if (cambia) for (const it of grupo) ajustarPieza(it, aj, cambios);
       }
+    } else if (op.tipo === 'cambiar_atributo') {
+      // 3.2.1: la pieza (y su grupo) que tenía ese lado/posición pasa al nuevo; la cotización anterior ya no vale.
+      const cand = activos().filter((x) => x[op.campo] === op.de);
+      const ult = cand.at(-1);
+      if (ult) for (const g of cand.filter((x) => x.k === ult.k && x.pedido_en === ult.pedido_en)) {
+        cambios.push({ tipo: op.campo, pieza: g.nombre, de: op.de, a: op.a }); g[op.campo] = op.a; g.resultado = null; g.opciones = null; if (g.k !== 'codigo') delete g.codigo; g.nombre = renombrar(g);
+      }
     } else if (op.tipo === 'color') {
       // A lo último pedido y a su pareja (el juego de puños, los dos espejos).
       const it = ultimoActivo();

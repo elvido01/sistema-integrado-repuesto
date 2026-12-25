@@ -48,6 +48,15 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
     moto = otro ? { ...contexto.moto, modelo: otro.nombre, modelo_filtro: otro.nombre, cc: otro.cc || ccSolo[1], estado: 'confirmada', evidencias: [...(contexto.moto.evidencias || []), { dato: 'modelo', de: ccSolo[1], a: otro.nombre, por: 'corrección del cliente' }].slice(-8) }
       : { ...contexto.moto, cc: ccSolo[1], evidencias: [...(contexto.moto.evidencias || []), { dato: 'cc', de: ccSolo[1], a: ccSolo[1], por: 'corrección del cliente' }].slice(-8) };
   }
+  // 3.2.1: «no es platina 100, es la 125»: la moto negada da la familia; la corrección, los cc (solo si la empresa la tiene).
+  if (!moto && tap.tapadas?.length) {
+    const negada = detectarMoto(tap.tapadas.join(' '), meta, diccionario);
+    const cc2 = plano(tap.texto).match(/(?:^|\s)(\d{2,4})(?:\s*cc)?(?:\s|$)/);
+    const baseN = negada?.modelo && plano(negada.modelo).replace(/\s*\d+.*$/, '').replace(/ /g, '');
+    const otra = baseN && cc2 && !/^(19|20)\d\d$/.test(cc2[1]) && meta.porClave?.get(baseN + cc2[1]);
+    if (otra && otra.nombre !== negada.modelo) moto = { marca: negada.marca || null, modelo: otra.nombre, modelo_filtro: otra.nombre, cc: otra.cc || cc2[1], estado: 'confirmada', confianza: 0.9, correccion: true,
+      evidencias: [{ dato: 'modelo', de: cc2[1], a: otra.nombre, por: 'corrección: misma familia que la moto negada (' + negada.modelo + ')' }] };
+  }
   if (moto && tap.correccion) moto = { ...moto, correccion: true };
   // «Perdón, es 2024»: solo el año, de la moto que ya se conversa.
   const anioSolo = !moto && contexto.moto?.modelo && !pedido.items.length && plano(norm.texto).match(/^(?:(?:perdon|perdona|no|es|era|que|la|el|mi|moto|del|de|ano|año|modelo|y|me|equivoque|equivoco|confundi|disculpa|disculpe|mentira|corrijo|en|realidad|realmente|sino|ah|ok|ya|e)\s+)*(19[89]\d|20[0-3]\d)$/);
@@ -133,6 +142,22 @@ export async function atenderTurno(entrada) {
   }
 
   const a = analizarMensaje(entrada.mensaje, { meta, diccionario, contexto: { hayItems: itemsActuales(estado).length > 0, moto: estado.moto, ultimoNuestro: estado.ultimo_nuestro?.texto } });
+  // 3.2.1: la palabra que exige una FAMILIA APROBADA («centro») junto a la moto de esa familia es esa pieza
+  // («solo el centro, no el completo, de la stryker»). Conocimiento técnico con su alcance: otra moto no lo activa,
+  // y solo orienta la búsqueda (precio, existencia y compatibilidad siguen saliendo del inventario y de evaluarCompat).
+  if (!a.pedido.items.length && entrada.conocimiento?.familias?.length) {
+    const mo = a.moto || estado.moto, mk = plano(mo?.modelo || mo?.modelo_texto || '').replace(/ /g, '');
+    const fr = ' ' + plano(entrada.mensaje) + ' ';
+    const fam = mk && entrada.conocimiento.familias.find((f) => f.exigir.length && f.exigir.every((w) => fr.includes(' ' + w + ' '))
+      && f.modelos.some((y) => mk.startsWith(y) || y.startsWith(mk)) && conceptoPorClave(f.concepto));
+    const base = fam && descomponerPedido(fam.buscar?.[0] || conceptoPorClave(fam.concepto).nombre, { palabrasMoto: meta.palabras }).items[0];
+    if (base && base.k === fam.concepto) {
+      const sola = a.pedido.operaciones.some((o) => o.tipo === 'variante' && o.completo === false);
+      a.pedido = { ...a.pedido, items: [{ ...base, texto: fam.exigir.join(' '), frase: fr.trim(), por_conocimiento: fam.id, ...(sola ? { solo_pieza: true } : {}) }],
+        operaciones: a.pedido.operaciones.filter((o) => o.tipo !== 'variante') };
+      if (['identificacion_moto', 'otro', 'saludo'].includes(a.intencion.intencion)) a.intencion = { ...a.intencion, intencion: 'identificacion_pieza', politica: { ...(a.intencion.politica || {}), busca: true, moto: true, deriva: false } };
+    }
+  }
   // Un mensaje que se deriva o se ignora no cambia lo pedido.
   if (a.intencion.politica?.deriva || a.intencion.politica?.omitir) a.pedido = { ...a.pedido, operaciones: a.pedido.operaciones.filter((o) => o.tipo !== 'ajustar') };
   T.interpretado = performance.now();
@@ -252,6 +277,15 @@ export async function atenderTurno(entrada) {
     if (estado.moto?.modelo) return cerrar('aclarar', `Perfecto, para tu ${estado.moto.texto}. ¿Qué piezas necesitas?`);
     return cerrar('aclarar', '¿Qué pieza necesitas? Si puedes, dime también la marca y el modelo de la moto.');
   }
+  // 3.2.1: «de esos dos solamente uno» sin decir cuál: se pregunta (no se adivina el lado).
+  if (a.pedido.operaciones.some((o) => o.tipo === 'uno_de_dos')) {
+    const par = todas.filter((x) => x.estado !== 'eliminado' && (x.de_par || x.lado));
+    const k = par.at(-1)?.k, del = par.filter((x) => x.k === k);
+    if (del.length >= 2) {
+      const opc = del.map((x) => x.lado || x.posicion).filter(Boolean);
+      return cerrar('aclarar', `¿Cuál de los dos quieres${opc.length === 2 ? ': el ' + opc[0] + ' o el ' + opc[1] : ''}?`);
+    }
+  }
   // Qué se cotiza: lo nuevo; toda la lista si pidió el total, modificó o solo dijo la moto.
   // 2.9.2.1: si ya se le cotizó algo de esta moto, lo que agregue se cotiza con lo anterior (total acumulado).
   const yaCotizado = todas.some((x) => x.estado === 'cotizado' && !nuevos.some((n) => n.id === x.id));
@@ -264,7 +298,9 @@ export async function atenderTurno(entrada) {
   // (Si antes hay que aclarar el nombre de la pieza —«resbalón»—, eso va primero, como antes.)
   const aclaraPieza = aCotizar.some((x) => x.aclarar_termino || x.ambiguo_cantidad);
   const motoDesconocida = !estado.moto || (estado.moto.estado === 'solo_marca' && !estado.moto.modelo_texto && (!estado.moto.cc || !aclaraPieza));
-  const dependen = aCotizar.filter((x) => x.k !== 'codigo');
+  // 3.2.1: lo que se pide POR MEDIDA (goma 90/90-19, batería de 6.5) no depende de la moto: se busca por la medida.
+  const porMedida = (x) => (x.k === 'goma' && x.specs?.goma) || (x.k === 'bateria' && x.specs?.amperaje);
+  const dependen = aCotizar.filter((x) => x.k !== 'codigo' && !porMedida(x));
   if (motoDesconocida && dependen.length && dependen.length === aCotizar.length) {
     const yaPreg = /para que moto|de que moto/.test(plano(estado.ultimo_nuestro?.texto || estado.ultima_respuesta?.texto || ''));
     if (yaPreg) return derivar('Le paso tu mensaje al equipo para que te confirme.', 'moto sin identificar después de preguntar');
@@ -273,7 +309,8 @@ export async function atenderTurno(entrada) {
   const cot = await cotizar(aCotizar);
   // ¿Falta de verdad la moto? Solo si sin ella no se pudo resolver y no se preguntó ya.
   const motoInsuficiente = !estado.moto || (estado.moto.estado === 'solo_marca' && !estado.moto.modelo_texto && (!estado.moto.cc || !aclaraPieza));
-  const faltaMoto = motoInsuficiente && cot.lineas.some((l) => ['requiere_aclaracion', 'no_encontrado'].includes(l.estado)
+  const medidaDe = new Set(aCotizar.filter(porMedida).map((x) => x.id));
+  const faltaMoto = motoInsuficiente && cot.lineas.filter((l) => !medidaDe.has(l.item_id)).some((l) => ['requiere_aclaracion', 'no_encontrado'].includes(l.estado)
     || (l.en_provisional && l.evidencia?.compatibilidad === 'sin_moto' && conceptoPorClave(l.k)?.k !== 'codigo' && (l.opciones || []).length > 1));
   const yaPregunto = /para que moto|de que moto/.test(plano(estado.ultimo_nuestro?.texto || estado.ultima_respuesta?.texto || ''));
   if (faltaMoto && !cot.lineas.some((l) => l.en_provisional && (l.opciones || []).length <= 1)) {

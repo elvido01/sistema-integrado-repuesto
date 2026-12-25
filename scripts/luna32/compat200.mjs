@@ -73,7 +73,9 @@ const m = {
 const porGrupo = {};
 for (const r of resultados) { porGrupo[r.grupo] ??= { casos: 0, aprobados: 0 }; porGrupo[r.grupo].casos++; if (r.ok) porGrupo[r.grupo].aprobados++; }
 const salida = { version: VERSION_COMPAT200, motor: raiz, huella_casos: huellaCasos, metricas: m, por_grupo: porGrupo, fallos: resultados.filter((r) => !r.ok), resultados };
-if (process.argv.includes('--solo-imprimir')) { console.log(JSON.stringify({ metricas: m, por_grupo: porGrupo })); process.exit(0); } // auditor: no escribe nada
+// 3.2.1: --ids=C01,I01… agrega esos casos (subconjunto crítico) a la salida del auditor.
+const ids = (arg('ids') || '').split(',').filter(Boolean);
+if (process.argv.includes('--solo-imprimir')) { console.log(JSON.stringify({ metricas: m, por_grupo: porGrupo, ...(ids.length ? { seleccion: resultados.filter((r) => ids.includes(r.id)).map((r) => ({ id: r.id, grupo: r.grupo, esperado: r.esperado, obtenido: r.obtenido, ok: r.ok })) } : {}) })); process.exit(0); } // auditor: no escribe nada
 if (arg('motor')) { console.log(JSON.stringify({ motor: raiz, metricas: m, por_grupo: porGrupo, fallos: salida.fallos.map((f) => `${f.id} esperado ${f.esperado} obtuvo ${f.obtenido}`) }, null, 1)); process.exit(0); }
 mkdirSync('docs/evidencias/luna32', { recursive: true });
 writeFileSync(arg('salida') || 'docs/evidencias/luna32/compatibilidad_200.json', JSON.stringify(salida, null, 1) + '\n');

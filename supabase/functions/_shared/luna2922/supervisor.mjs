@@ -219,6 +219,8 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, 
 // ── 2.9.2.3-D: controles de FLUJO (no de seguridad). Si persisten tras la regeneración, el orquestador corrige la acción. ──
 export const AVISA = /\b(?:voy a|vamos a|te|le|ya) (?:pasar|paso|pasamos|pase|pedir|pido|avisar|aviso|avisamos|notific\w*|escalar|escalo|comunicar|comunico|remitir)\b[^.!?]{0,40}\b(?:equipo|encargad\w*|vendedor\w*|persona|caso|solicitud|mensaje|consulta|seguimiento|revis\w*|verifiqu\w*|confirm\w*)\b|\b(?:le|lo) paso (?:al|a una|tu)\b|\bpaso tu (?:caso|mensaje|solicitud|consulta)\b/;
 const RECADO = /\b(?:dile|digale|diganle|avisale|avisele|dejale dicho|que me llame|que me escriba|que me contacte)\b/;
+// 3.2.1: intenciones que siempre necesitan a una persona de la tienda.
+export const ASUNTO_PERSONA = new Set(['reclamacion', 'reserva', 'pago', 'devolucion', 'garantia', 'seguimiento_compromiso', 'seguimiento_envio', 'solicitud_recibo', 'descuento', 'llamada']);
 const SALUDA = /^(?:hola|buen[oa]s?(?: (?:dias?|tardes?|noches?))?|saludos|klk|que tal|dios (?:te|le) bendiga|bendiciones)\b/;
 function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencias = [] }) {
   const accion = redaccion?.accion, texto = redaccion?.respuesta || '', cliente = plano(contexto.textoCliente || '').trim();
@@ -229,6 +231,11 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
   const pregunta = /\?\s*$/.test(contexto.textoCliente) || SALUDA.test(cliente);
   F('no deja sin respuesta', accion !== 'omitir' || (contexto.acuse && !/\?\s*$/.test(contexto.textoCliente)) || (!pregunta && !RECADO.test(cliente)) || (intencion === 'personal' && !RECADO.test(cliente) && !pregunta),
     RECADO.test(cliente) ? 'es un recado para una persona de la tienda: deriva con un resumen y dile al cliente que se lo pasas' : 'el cliente saluda o pregunta: no lo dejes sin respuesta');
+  // 1b. 3.2.1: no callar un asunto abierto (reclamo, reserva, pago, compromiso o pedido pendiente). Un acuse («ok», «gracias»),
+  // una despedida o la charla sí pueden quedar sin respuesta. Visto en examen100 (conocimiento100, EX-0129): 64, 71 y 87.
+  const asuntoAbierto = ASUNTO_PERSONA.has(intencion) || (contexto.hayCasoAbierto && !['personal', 'despedida', 'saludo'].includes(intencion));
+  F('no calla un asunto abierto', accion !== 'omitir' || contexto.acuse || contexto.despedida || !asuntoAbierto,
+    'hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen');
   // 2. «Ok / gracias» con el caso ya en manos del equipo: no se deriva otra vez.
   const deudaDelVendedor = (ficha.compromisos || []).some((c) => c.clase === 'promesa_vendedor' && c.responsable === 'vendedor');
   F('no repite la derivación por un acuse', !(accion === 'derivar' && contexto.acuse && (contexto.intervencionAbierta || !deudaDelVendedor)), 'el cliente solo acusa recibo y su caso ya está con el equipo: responde breve (o no respondas), sin derivar otra vez');

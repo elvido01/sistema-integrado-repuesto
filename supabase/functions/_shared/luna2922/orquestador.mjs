@@ -13,7 +13,7 @@ import { MemoriaComercial } from './compromisos.mjs';
 import { construirFicha, tokensDe, sinDatosPersonales } from './contexto.mjs';
 import { crearEjecutor, DE_INVENTARIO, resumenInterno } from './herramientas.mjs';
 import { aplicarPolitica } from './politicas.mjs';
-import { supervisarTurno, AVISA } from './supervisor.mjs';
+import { supervisarTurno, AVISA, ASUNTO_PERSONA } from './supervisor.mjs';
 import { decidirIntervencion, esAcuse, abierta } from './intervenciones.mjs';
 import { VERSION_PROMPT } from './prompt.mjs';
 import { ZONA_MORLA } from './tiempo.mjs';
@@ -167,6 +167,16 @@ export async function orquestarTurno(entrada) {
   try { interpretacion = await proveedor.interpretar(ficha); }
   catch (e) { return cerrar('derivar', null, { motivo: 'el agente no pudo interpretar: ' + String(e?.message || e).slice(0, 120), resumen_interno: resumenInterno(ficha, 'falla del agente'), ficha }); }
   marca('interpretacion_ms', t);
+  // 3.2.1: etiqueta estable (determinista) cuando el cliente pregunta por lo que la TIENDA prometió o se queja de no
+  // haberlo recibido. GPT a veces la llamaba «producto» o «administrativo» (examen100 62, 65, 87 en EX-0129).
+  {
+    const OBJ = { enviar_factura: /\bfactur/, enviar_cotizacion: /\bcotiza/, enviar_recibo: /\brecibo|comprobante|baucher|voucher/, llamar: /\bllam/, avisar_llegada: /\blleg/, despacho: /\benvi|despach|sali/ };
+    const prometido = (memoria?.abiertos?.() || []).filter((c) => c.clase === 'promesa_vendedor' && OBJ[c.tipo]?.test(plano(consolidado)));
+    const antes = interpretacion?.intencion;
+    if (prometido.length && analisis.intencion.intencion === 'reclamacion' && ['producto', 'administrativo', 'otro', 'seguimiento_compromiso', 'llamada'].includes(antes)) interpretacion = { ...interpretacion, intencion: 'reclamacion' };
+    else if (prometido.length && ['producto', 'administrativo', 'otro'].includes(antes)) interpretacion = { ...interpretacion, intencion: 'seguimiento_compromiso' };
+    if (interpretacion.intencion !== antes) interpretacion.intencion_corregida = { de: antes, por: 'compromiso abierto de la tienda' };
+  }
 
   // ── 10. Política de herramientas (obligatorias / prohibidas) + ejecución ──
   t = performance.now();
@@ -229,6 +239,13 @@ export async function orquestarTurno(entrada) {
       else if (/es charla sin pregunta/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'omitir' }; correcciones.push('charla: no se deriva'); }
       else if (/le guarden la pieza/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'derivar', respuesta: 'Todavía no está apartado: eso lo confirma una persona. Le paso tu solicitud al equipo.', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, 'reserva') }; correcciones.push('reserva: derivada'); }
       else if (/recado/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'derivar', respuesta: redaccion.respuesta || 'Con gusto, le paso tu mensaje.', resumen_interno: redaccion.resumen_interno || 'El cliente deja un recado personal para alguien de la tienda.' }; correcciones.push('recado: derivado'); }
+      else if (/asunto abierto/.test(b.motivo)) {
+        // 3.2.1: lo que resuelve una persona se deriva con resumen; lo demás recibe una respuesta mínima verdadera.
+        const persona = ASUNTO_PERSONA.has(interpretacion.intencion);
+        redaccion = persona ? { ...redaccion, accion: 'derivar', respuesta: redaccion.respuesta || (hayCasoAbierto ? 'Tu caso sigue pendiente con el equipo; ya lo tienen y te responden por aquí.' : 'Le paso tu mensaje al equipo para que te ayuden con eso.'), resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, interpretacion.intencion) }
+          : { ...redaccion, accion: 'responder', respuesta: redaccion.respuesta || 'Perfecto. Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación.' };
+        correcciones.push(persona ? 'asunto abierto: derivado' : 'asunto abierto: respuesta mínima');
+      }
       else if (/saluda o pregunta/.test(b.motivo)) { redaccion = { ...redaccion, accion: hayCasoAbierto ? 'responder' : 'responder', respuesta: hayCasoAbierto ? 'Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación.' : '¿En qué te puedo ayudar?' }; correcciones.push('silencio: respuesta mínima'); }
       else if (/se est[aá] despidiendo/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'responder', respuesta: '¡Con gusto! Aquí estamos para cuando quieras.' }; correcciones.push('despedida: cierre sin preguntas'); }
       else if (/ya dijo la moto|no pidas otra foto/.test(b.motivo)) {
@@ -328,6 +345,8 @@ export async function orquestarTurno(entrada) {
   estado.presupuesto.usd = Math.round((estado.presupuesto.usd + usd) * 1e6) / 1e6;
   const motorEv = ej.evidencias.filter((e) => e.herramienta === 'motor_comercial').at(-1);
   const consultas = ej.evidencias.filter((e) => DE_INVENTARIO.has(e.herramienta)).reduce((s, e) => s + (e.datos?.consultas ?? 1), 0);
+  // 3.2.1: «responder» que solo pregunta lo que falta para buscar la pieza es ACLARAR (examen100 05, EX-0129).
+  if (redaccion.accion === 'responder' && (interpretacion.intencion === 'producto' || ['identificacion_moto', 'identificacion_pieza'].includes(analisis.intencion.intencion)) && redaccion.respuesta && /\?\s*$/.test(redaccion.respuesta) && !/RD\$/.test(redaccion.respuesta)) { redaccion = { ...redaccion, accion: 'aclarar' }; correcciones.push('pregunta: aclarar'); }
   const accion = redaccion.accion;
   return cerrar(accion, accion === 'omitir' ? null : redaccion.respuesta, {
     motivo: redaccion.resumen_interno || null, intencion_luna: interpretacion.intencion,

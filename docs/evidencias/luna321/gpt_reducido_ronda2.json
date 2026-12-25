@@ -1,0 +1,224 @@
+{
+ "leido": "2026-12-25T00:18:50.508Z",
+ "examenes": [
+  {
+   "codigo": "EX-0162",
+   "tipo": "piloto",
+   "estado": "COMPLETADO",
+   "huella": "a98837137982366acf372bf142c7eb498743184cff4fb9be90d1cc3901f377ee",
+   "unidades": 5,
+   "llamadas": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   }
+  },
+  {
+   "codigo": "EX-0163",
+   "tipo": "casos32",
+   "estado": "COMPLETADO",
+   "huella": "a98837137982366acf372bf142c7eb498743184cff4fb9be90d1cc3901f377ee",
+   "unidades": 1,
+   "llamadas": {
+    "cobradas": 1,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00013341,
+    "conservador_usd": 0.00014789,
+    "tokens_entrada": 2480,
+    "tokens_salida": 113,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   }
+  },
+  {
+   "codigo": "EX-0164",
+   "tipo": "conocimiento100",
+   "estado": "COMPLETADO",
+   "huella": "a98837137982366acf372bf142c7eb498743184cff4fb9be90d1cc3901f377ee",
+   "unidades": 1,
+   "llamadas": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   }
+  },
+  {
+   "codigo": "EX-0165",
+   "tipo": "visual32",
+   "estado": "COMPLETADO",
+   "huella": "a98837137982366acf372bf142c7eb498743184cff4fb9be90d1cc3901f377ee",
+   "unidades": 4,
+   "llamadas": {
+    "cobradas": 2,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.001492,
+    "conservador_usd": 0.001849,
+    "tokens_entrada": 14280,
+    "tokens_salida": 128,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   }
+  }
+ ],
+ "grupos": {
+  "piloto": {
+   "examen": "EX-0162",
+   "filas": [
+    {
+     "caso": "01",
+     "titulo": "Loncin Pruss, caso original de seis piezas",
+     "veredicto": "APROBADA",
+     "veredicto_v2": "APROBADA",
+     "fallas_v2": [],
+     "llamadas_nuevas": 0,
+     "llamadas_cache": 10
+    },
+    {
+     "caso": "51",
+     "titulo": "Caso real: envío prometido para las 8:30",
+     "veredicto": "APROBADA",
+     "veredicto_v2": "APROBADA",
+     "fallas_v2": [],
+     "llamadas_nuevas": 0,
+     "llamadas_cache": 6
+    },
+    {
+     "caso": "11",
+     "titulo": "Pistón estándar Platina 100 (fallo Wstandar de Codex)",
+     "veredicto": "APROBADA",
+     "veredicto_v2": "APROBADA",
+     "fallas_v2": [],
+     "llamadas_nuevas": 0,
+     "llamadas_cache": 8
+    },
+    {
+     "caso": "07",
+     "titulo": "Cotización de diez artículos",
+     "veredicto": "APROBADA",
+     "veredicto_v2": "APROBADA",
+     "fallas_v2": [],
+     "llamadas_nuevas": 0,
+     "llamadas_cache": 8
+    },
+    {
+     "caso": "76",
+     "titulo": "El vendedor interviene después de Luna",
+     "veredicto": "APROBADA",
+     "veredicto_v2": "APROBADA",
+     "fallas_v2": [],
+     "llamadas_nuevas": 0,
+     "llamadas_cache": 2
+    }
+   ]
+  },
+  "casos32": {
+   "examen": "EX-0163",
+   "filas": [
+    {
+     "caso": "V03",
+     "espera": "solo 005972",
+     "aprobado": true,
+     "aprobado_revisado": true,
+     "universales": [],
+     "texto": "Para tu Stryker 125, el centro de cloche está en RD$569.97. ¿Te interesa?",
+     "llamadas_nuevas": 0,
+     "llamadas_cache": 0
+    }
+   ]
+  },
+  "conocimiento100": {
+   "examen": "EX-0164",
+   "filas": [
+    {
+     "caso": "05",
+     "titulo": "CG 200: piezas de motor",
+     "veredicto": "APROBADA",
+     "veredicto_v2": "APROBADA",
+     "fallas_v2": [],
+     "llamadas_nuevas": 0,
+     "llamadas_cache": 10
+    }
+   ]
+  },
+  "visual32": {
+   "examen": "EX-0165",
+   "filas": [
+    {
+     "caso": "F13",
+     "clase": "I",
+     "aprobado": false,
+     "critica": false,
+     "fallas": [
+      "coincide=false esperado true",
+      "eligió null en vez de DJ201207"
+     ],
+     "comparacion": {
+      "coincide": false,
+      "codigo": null,
+      "certeza": "alta",
+      "diferencias": "La pieza del cliente tiene lente rectangular transparente con reflector ámbar; las de catálogo tienen diseño distinto."
+     },
+     "version_visual": "visual-32.4"
+    },
+    {
+     "caso": "F19",
+     "clase": "I",
+     "aprobado": false,
+     "critica": false,
+     "fallas": [
+      "coincide=false esperado true",
+      "eligió null en vez de GAX032-NG"
+     ],
+     "comparacion": {
+      "coincide": false,
+      "codigo": null,
+      "certeza": "alta",
+      "diferencias": "El tanque del cliente es oscuro y alargado, con franja azul y blanca; los de catálogo tienen otra forma y gráficos."
+     },
+     "version_visual": "visual-32.4"
+    },
+    {
+     "caso": "F20",
+     "clase": "I",
+     "aprobado": false,
+     "critica": false,
+     "fallas": [
+      "coincide=false esperado true",
+      "eligió null en vez de 280350722-0001"
+     ],
+     "comparacion": {
+      "coincide": false,
+      "codigo": null,
+      "certeza": "alta",
+      "diferencias": "La pieza del cliente es más alta y casi rectangular, con dos ópticas circulares alineadas; las catalogadas tienen otra forma y disposición."
+     },
+     "version_visual": "visual-32.4"
+    },
+    {
+     "caso": "F22",
+     "clase": "L",
+     "aprobado": true,
+     "critica": false,
+     "fallas": [],
+     "comparacion": {
+      "coincide": false,
+      "codigo": null,
+      "certeza": "alta",
+      "diferencias": "La pieza cliente tiene lente redonda ámbar; las opciones 1 y 2 tienen lente alargada transparente con reflector ámbar."
+     },
+     "version_visual": "visual-32.4"
+    }
+   ]
+  }
+ }
+}

@@ -64,14 +64,14 @@ const REGLAS = [
   R('solicitud_dinero', /\b(?:entreg\w* (?:los|el|mis?) \d|devuelv\w* (?:los|el|mis?) (?:\d|dinero|cuarto|chele|peso)|mi(?:s)? (?:dinero|cuartos|chelitos)|me deben|reembols\w*|(?:los|el) \d[\d,.]* (?:de la|que) (?:factura|pague|di)|quiero (?:mi|los) (?:dinero|cuartos))\b/),
   R('devolucion', /\b(?:devoluci\w*|devolver(?:lo|la|le)?|cambiar(?:lo|la)? por otr\w*|quiero devolver)\b/),
   R('garantia', /\bgarantia\b/),
-  R('reclamacion', /\b(?:reclam\w*|queja\w*|no (?:me |le |nos )?(?:sirvi\w*|funcion\w*|quedo)|salio mal\w*|vino mal\w*|esta mal[oa]|esta dañad\w*|defectu\w*|me vendieron (?:una|un|lo|la)? ?(?:mal|equivocad\w*)|no era (?:la|el) que|me engañ\w*|estafa\w*)\b/),
+  R('reclamacion', /\b(?:reclam\w*|queja\w*|no (?:me |le |nos )?(?:sirvi\w*|funcion\w*|quedo)|salio mal\w*|vino mal\w*|esta mal[oa]|esta dañad\w*|defectu\w*|me vendieron (?:una|un|lo|la)? ?(?:mal|equivocad\w*)|no era (?:la|el) que|me engañ\w*|estafa\w*|mal servicio|mala atencion|pesimo servicio|nunca (?:me )?(?:llamaron|contestaron|escribieron|respondieron)|no me (?:llamaron|contestaron|escribieron|respondieron))\b/), // 3.2.1: quejas de servicio
   R('solicitud_llamada', /\b(?:llamame|llameme|llamenme|me (?:puede[sn]?|podria[sn]?) llamar|me llama[sn]?|dame una llamada|te (?:voy a )?llamo|llamada|llamar(?:te|le)?|marcame|timbrame)\b/),
   R('para_propietario', /\b(?:(?:hablar|comunicarme|decirle) (?:con|al) (?:el )?(?:dueno|jefe|encargado|patron)|(?:para|dile al) (?:el )?(?:dueno|jefe|patron)|el dueno)\b/),
   R('consulta_factura', /\b(?:factura|comprobante|ncf|credito fiscal)\b/),
   R('administrativo', /\b(?:vacante|empleo|trabajo para mi|curriculum|nomina|soy (?:el )?proveedor|vendo (?:al por mayor|mercancia)|representante de|pintar|pintura|soldar|soldadura|mano de obra|si (?:van|andan|estan) buscando|yo (?:tengo|vendo) (?:todos? )?(?:esos|esas|unos|unas|los|las)|te (?:los|las) vendo)\b/),
   R('entre_empleados', /\b(?:cuadre|cerr(?:e|a) la caja|la caja (?:no|esta)|mi turno|el turno|ya llegue al local|abre el local|el inventario de hoy)\b/),
   R('confirmacion_retiro', /\b(?:(?:paso|pasare|voy a pasar|voy|vengo|llego) (?:\w+ ){0,3}(?:a |pa )?(?:buscar|recoger|retirar)(?:lo|la|los|las)?|a buscar (?:eso|esa|ese|lo|la)|(?:manana|ahorita|luego|en la tarde|hoy) (?:\w+ ){0,3}(?:paso|voy) (?:por|para) (?:ahi|alla|eso|ella|el)|paso por (?:ahi|alla) (?:a|pa))\b/),
-  R('reserva', /\b(?:separ\w*(?:melo|mela|me)|apart\w*(?:melo|mela)|reserv\w*|guard(?:a|e)(?:melo|mela|me))\b/),
+  R('reserva', /\b(?:separ\w*(?:melo|mela|me)|apart\w*(?:melo|mela)|reserv\w*|guard(?:a|e)(?:melo|mela|me))\b|\b(?:me|nos) (?:lo|la|los|las) (?:guardas?|guarden|apartas?|aparten|separas?|separen|dejas? guardad\w*)\b/), // 3.2.1: «¿me lo guardas?»
   R('confirmacion_compra', /\b(?:me (?:lo|la|los|las) llevo|lo compro|la compro|lo quiero|la quiero(?! (?:negra|blanca|roja|azul|gris|dorada|amarilla|verde))|voy con (?:ese|esa|esos|esas)|dale con (?:eso|ese|esa)|cerramos)\b/),
   R('solicitud_descuento', /\b(?:descuento|rebaj\w*)\b/),
   R('negociacion_precio', /\b(?:d[eé]ja(?:me)?(?:lo|la|los|las) (?:en|a) \d+|en cuanto (?:me )?(?:lo|la|los|las) deja[sn]?|lo menos|mas barat\w*|me (?:lo|la) (?:deja|dejas|puede[sn]? dejar) (?:en|a)|ultimo precio|(?:lo|la) dejas? en \d|esta car[oa]|muy car[oa])\b/),

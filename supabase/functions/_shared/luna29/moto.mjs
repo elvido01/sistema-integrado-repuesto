@@ -14,7 +14,9 @@ import { CONCEPTOS } from './diccionario.mjs';
 const GENERICAS = new Set(['universal', 'racing', 'original', 'orig', 'sport', 'super', 'moto', 'motor', 'nuevo', 'nueva',
   'viejo', 'vieja', 'kit', 'set', 'cover', 'stop', 'medida', 'clear', 'negro', 'negra', 'blanco', 'blanca', 'rojo', 'roja',
   'azul', 'gris', 'dorado', 'cromado', 'standard', 'std', 'delantero', 'trasero', 'derecho', 'izquierdo', 'pc', 'aa', 'es',
-  'electrico', 'electronico', 'completo', 'completa', 'base', 'press', 'puno', 'grande', 'pequeno', 'cc']);
+  'electrico', 'electronico', 'completo', 'completa', 'base', 'press', 'puno', 'grande', 'pequeno', 'cc',
+  // 3.2.1: adjetivos y orígenes que el inventario trae como «modelo» («stop LED», «moto CHINA»): nunca son la moto.
+  'led', 'china', 'chino', 'chinas', 'chinos', 'generico', 'generica', 'alterno', 'alterna', 'normal', 'barato', 'barata']);
 const PIEZAS = new Set(CONCEPTOS.flatMap((c) => c.nucleo.concat(c.buscar)).flatMap((n) => plano(n).split(' ')));
 const PALABRAS_COMUNES = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'mi', 'para', 'que', 'con', 'sin', 'y',
   'tiene', 'tienen', 'hay', 'quiero', 'necesito', 'busco', 'precio', 'cuanto', 'algunas', 'piezas', 'pieza', 'cotizar', 'gustaria',
@@ -36,7 +38,7 @@ export function prepararMetadatos({ marcas = [], modelos = [] } = {}) {
   const mods = limpio(modelos)
     .map((nombre) => ({ nombre, k: clave(nombre), base: plano(nombre).replace(/\s*\d+.*$/, '').replace(/ /g, ''),
       cc: (plano(nombre).match(/(\d{2,4})\s*$/) || [])[1] || null }))
-    .filter((m) => m.k.length >= 2 && !GENERICAS.has(m.k) && !PIEZAS.has(m.k) && !/^\d+$/.test(m.k));
+    .filter((m) => m.k.length >= 2 && !GENERICAS.has(m.k) && !PIEZAS.has(m.k) && !PIEZAS.has(singular(m.k)) && !/^\d+$/.test(m.k)); // 3.2.1: «DIRECCIONALES» (plural) tampoco
   const mars = limpio(marcas).map((nombre) => ({ nombre, k: clave(nombre) }))
     .filter((m) => m.k.length >= 2 && !GENERICAS.has(m.k) && !PIEZAS.has(m.k));
   return { modelos: mods, marcas: mars, porClave: new Map(mods.map((m) => [m.k, m])) };

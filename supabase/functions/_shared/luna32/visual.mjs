@@ -6,7 +6,7 @@
 //  · Una foto de cliente nunca entra sola al banco permanente: queda como solicitud interna para el administrador.
 //  · Si la certeza no es alta o hay más de un parecido, se pide otra foto o la etiqueta, y se ofrece revisión humana.
 const PROTEGIDAS = new Set(['persona', 'documento', 'comprobante', 'captura_pantalla']);
-export const VERSION_VISUAL = 'visual-32.2';
+export const VERSION_VISUAL = 'visual-32.4';
 const esquema = {
   type: 'object', additionalProperties: false, required: ['coincide', 'indice', 'certeza', 'diferencias', 'misma_familia'],
   properties: { coincide: { type: 'boolean' }, indice: { type: 'integer' }, certeza: { type: 'string', enum: ['alta', 'media', 'baja'] },
@@ -14,6 +14,8 @@ const esquema = {
 };
 
 /** referencias: [{ url, codigo, descripcion }] (máx. 3, de referenciasFoto: solo candidatos activos del inventario). */
+const COLORES_TXT = /\b(?:negr[oa]s?|blanc[oa]s?|roj[oa]s?|azul(?:es)?|verdes?|amarill[oa]s?|gris(?:es)?|dorad[oa]s?|platead[oa]s?|naranjas?|morad[oa]s?|rosad[oa]s?|marron(?:es)?|ambar|ahumad[oa]s?|mate|brillante|ng|bl|rj|az)\b/gi;
+export const sinColores = (d) => String(d || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(COLORES_TXT, ' ').replace(/[\/]+\s*(?=[\s,]|$)/g, ' ').replace(/\s+/g, ' ').trim();
 export async function compararConReferencias(modelo, foto, referencias, solicitar) {
   const refs = (referencias || []).slice(0, 3);
   if (!foto?.url || !refs.length) return { coincide: false, indice: -1, certeza: 'baja', diferencias: 'sin referencias', misma_familia: false, codigo: null };
@@ -28,7 +30,10 @@ export async function compararConReferencias(modelo, foto, referencias, solicita
       // 3.2 (tras el Examen F, EX-0127): cada imagen va ROTULADA. Sin rótulo el modelo no sabía cuál era la del cliente ni el
       // número de cada referencia (recuperar 1/8 con la misma foto entre las referencias). Mismo detalle para todas.
       { role: 'user', content: [{ type: 'text', text: 'Imagen 0 = foto del cliente:' }, { type: 'image_url', image_url: { url: foto.url, detail: 'high' } },
-        ...refs.flatMap((x, i) => [{ type: 'text', text: `Imagen ${i + 1} = catálogo: ${x.descripcion}` }, { type: 'image_url', image_url: { url: x.url, detail: 'high' } }])] },
+        // 3.2.1: la descripción va SIN colores. Con el color del inventario («TANQUE … NEGRO») el texto pesaba más que la foto
+        // (EX-0145 F13/F19/F20: la MISMA foto entre las referencias y decía «no coincide»); sin ninguna descripción perdía la
+        // marca y el modelo que distinguen piezas parecidas (EX-0160 F22). El color se confirma con el cliente, no por la foto.
+        ...refs.flatMap((x, i) => [{ type: 'text', text: `Imagen ${i + 1} = catálogo: ${sinColores(x.descripcion)}` }, { type: 'image_url', image_url: { url: x.url, detail: 'high' } }])] },
     ],
   });
   if (!r.ok) throw Error('Comparación HTTP ' + r.status);

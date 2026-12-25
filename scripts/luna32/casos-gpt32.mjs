@@ -11,6 +11,7 @@ import { PRUEBA, MORLA, IDENTIDAD_LAB } from '../luna31/casos-aprendizaje.mjs';
 import { VARIANTES } from '../luna311/casos-gpt.mjs';
 import { vista } from '../luna312/casos-gpt312.mjs';
 import { INEDITAS32 } from './ineditas32.mjs';
+import { INEDITAS321 } from '../luna321/ineditas321.mjs';
 import { CASOS32 } from './casos32.mjs';
 import { VISUAL32 } from './casos-visual32.mjs';
 import { TODAS } from '../luna2923/criterios.mjs';
@@ -36,7 +37,7 @@ export function pruebaPara(tenant) {
 export function planDe32(tipo, clave) {
   if (tipo === 'ineditas32') {
     const [modo, id] = clave.split('-');
-    const g = INEDITAS32.find((x) => x.id === id);
+    const g = INEDITAS32.find((x) => x.id === id) || INEDITAS321.find((x) => x.id === id); // 3.2.1: las 10 inéditas nuevas (E01–E10)
     return { modo, id, mensajes: g.mensajes, conocimiento: modo === 'B' ? indice(PRUEBA) : null, prohibidos: frase(g.espera) };
   }
   if (tipo === 'casos32') {

@@ -84,7 +84,7 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     pos: /atras/.test(m[1]) ? 'trasero' : 'delantero' }));
 
   // Operaciones sobre la lista anterior.
-  const quitar = /\b(?:quitame|quita|quitale|quitenme|elimina|eliminame|borra|borrame|saca|sacame|ya no (?:quiero|necesito|me hace falta))\s+(?:(?:el|la|los|las|lo)\s+)?/g;
+  const quitar = /\b(?:quitame|quita|quitale|quitenme|elimina|eliminame|borra|borrame|saca|sacame|olvida|olvidate|olvidese|olvidalo|descarta|descartame|ya no (?:quiero|necesito|me hace falta))\s+(?:(?:de|del)\s+)?(?:(?:el|la|los|las|lo)\s+)?/g;
   const quitados = new Set();
   const opDe = new Map(); // aparición quitada → su operación (para saber CUÁL junta, qué lado)
   const marcarQuitado = (h) => {
@@ -115,6 +115,18 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
   }
   if (/\b(?:la|el) (?:derecha|derecho) (?:solamente|solo|nada mas)\b/.test(t)) operaciones.push({ tipo: 'solo_lado', lado: 'derecho' });
   if (/\b(?:la|el) (?:izquierda|izquierdo) (?:solamente|solo|nada mas)\b/.test(t)) operaciones.push({ tipo: 'solo_lado', lado: 'izquierdo' });
+  // 3.2.1: «cambia el delantero por el trasero», «el derecho no, el izquierdo»: cambia la posición o el lado de lo pedido.
+  {
+    const V = { delanter: 'delantero', traser: 'trasero', derech: 'derecho', izquierd: 'izquierdo' };
+    const R = '(delanter|traser|derech|izquierd)[oa]s?';
+    const m = t.match(new RegExp('\\bcambi\\w* (?:el|la|lo|los|las) ' + R + ' por (?:el|la|lo|los|las) ' + R + '\\b'))
+      || t.match(new RegExp('\\b(?:el|la|los|las) ' + R + ' no (?:, )?(?:es |era |quiero )?(?:el|la|los|las) ' + R + '\\b'));
+    const campo = (r) => (/delanter|traser/.test(r) ? 'posicion' : 'lado');
+    if (m && campo(m[1]) === campo(m[2]) && m[1] !== m[2]) operaciones.push({ tipo: 'cambiar_atributo', campo: campo(m[1]), de: V[m[1]], a: V[m[2]] });
+  }
+  // 3.2.1: «de esos dos solamente uno» (sin decir cuál): se pregunta cuál; «lo otro déjalo así»: lo demás sigue igual.
+  if (!hits.length && /\b(?:solo|solamente|nada mas|nomas) (?:uno|una)\b|\bde (?:esos|esas)(?: dos)? (?:solo |solamente |nada mas )?(?:uno|una)\b/.test(t)) operaciones.push({ tipo: 'uno_de_dos' });
+  if (/\blo (?:otro|demas) (?:dejalo|dejelo|deja|dejamelo|queda|se queda) (?:asi|igual)\b|\blo (?:otro|demas) igual\b/.test(t)) operaciones.push({ tipo: 'conservar_otros' });
   if (/\b(?:precio de todo|todo junto|el total|cuanto (?:es|seria|sale|saldria|me sale|hace|hacen|me hace|da|suma) todo|cuanto (?:es|seria) (?:el|en) total|en total|de todo eso|todo eso)\b/.test(t)) operaciones.push({ tipo: 'total' });
   if (/\btodo el juego\b|\bel juego completo\b/.test(t)) operaciones.push({ tipo: 'juego' });
   // Respuesta a «¿solamente el centro o el conjunto completo?» (sin nombrar otra pieza).
@@ -122,6 +134,7 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
   else if (!hits.length && /\bcomplet[oa]s?\b/.test(t) && polaridad(t, 'completo').pol === 'niega') operaciones.push({ tipo: 'variante', completo: false });
   else if (!hits.length && /\bcomplet[oa]s?\b/.test(t) && !/\bno (?:el|la|lo)? ?complet/.test(t)) operaciones.push({ tipo: 'variante', completo: true });
   else if (!hits.length && /\b(?:solo|solamente|nada mas)\b/.test(t)) operaciones.push({ tipo: 'variante', completo: false });
+  if (operaciones.some((o) => o.tipo === 'uno_de_dos')) for (let i = operaciones.length - 1; i >= 0; i--) if (operaciones[i].tipo === 'variante') operaciones.splice(i, 1);
   const colorSuelto = t.match(/\b(?:la|lo|los|las) quiero (?:en )?(\w+)\b|\b(?:que sea|mejor) (?:en )?(\w+)\b/);
   if (colorSuelto && !hits.length) {
     const w = colorSuelto[1] || colorSuelto[2];
@@ -276,9 +289,11 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
   }
   // Palabras débiles («llave», «pico», «cola»…) sin señal comercial no son piezas.
   const senal = /\b(?:tiene|tienen|tienes|hay|precio|cuanto|necesito|busco|quiero|cotiz\w*|venden|vende|manda|dame|consigue|agrega\w*|tambien|y el|y la)\b/.test(t)
-    || items.some((x) => !DEBILES.has(x.k));
+    || items.some((x) => !DEBILES.has(x.k))
+    // 3.2.1: «la correa de la yamaha axis 90»: la palabra débil junto a la moto («de la <moto>») sí es una pieza.
+    || /\b(?:de|del|para) (?:la|el|mi|una|un) (\w+)/.test(t) && [...t.matchAll(/\b(?:de|del|para) (?:la|el|mi|una|un) (\w+)/g)].some((m) => palabrasMoto.has(m[1]));
   for (let i = items.length - 1; i >= 0; i--) if (DEBILES.has(items[i].k) && !senal) { traza.push({ paso: 'palabra_comun_ignorada', de: items[i].texto }); items.splice(i, 1); }
-  if (!items.length && !operaciones.some((o) => o.tipo === 'quitar')) {
+  if (!items.length && !operaciones.some((o) => ['quitar', 'cambiar_atributo', 'uno_de_dos', 'conservar_otros'].includes(o.tipo))) {
     const ajuste = { tipo: 'ajustar', texto: t.trim(), color: null, posicion: null, lado: null, original: false, alterno: false, marca_pieza: null };
     const col = COLORES.find(([, re]) => re.test(t));
     if (col) ajuste.color = col[0];
