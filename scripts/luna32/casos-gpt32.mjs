@@ -18,9 +18,20 @@ import { TODAS } from '../luna2923/criterios.mjs';
 
 export const VERSION_CASOS_GPT32 = 'casos-gpt-32.1';
 const ahora0 = Date.parse('2026-12-24T15:00:00-04:00');
+export const MORLA_REAL = {
+  MR01: '¿Tienen botella delantera para Loncin LX200ZH?',
+  MR02: 'Busco plásticos para CG150',
+  MR03: '¿Tienen forro de tanque para Spray?',
+  MR04: 'Necesito los plásticos para Loncin Pruss 200',
+  MR05: '¿Tienen centro de cloche para TVS Stryker 125?',
+  MR06: 'Busco un juego completo de plásticos para CG150',
+  MR07: 'Quiero plásticos por unidad para Loncin Pruss 200',
+  MR08: 'Busco foro tanque para Spray',
+  MR09: ['Necesito los plásticos para Loncin Pruss 200', 'Por unidad', 'La careta sin el foco'],
+};
 export const UNIDADES_32 = {
   ineditas32: INEDITAS32.flatMap((g) => [`A-${g.id}`, `B-${g.id}`]),
-  casos32: CASOS32.map((c) => c.id),
+  casos32: [...CASOS32.map((c) => c.id), ...Object.keys(MORLA_REAL)],
   conocimiento100: TODAS.map((x) => x.c.id),
   visual32: VISUAL32.map((c) => c.id),
 };
@@ -56,8 +67,8 @@ export function prohibidosDe32(plan) {
   return [...new Set([...ids.map(String), IDENTIDAD_LAB, ...(plan.prohibidos || [])].filter((x) => x && x.length >= 6))];
 }
 
-export async function correrUnidad32({ tipo, clave, fuente, metadatos, tienda, proveedorDe }) {
-  const plan = planDe32(tipo, clave);
+export async function correrUnidad32({ tipo, clave, fuente, metadatos, tienda, proveedorDe, aprobado }) {
+  const plan = aprobado ? { modo: 'real', id: clave, mensajes: [].concat(MORLA_REAL[clave]), conocimiento: aprobado } : planDe32(tipo, clave);
   const p = proveedorDe(plan);
   const conv = `lab32-${tipo}-${clave}`;
   let estado = estadoInicial2922({ tenant_id: MORLA, conversation_id: conv, canal: 'whatsapp' });

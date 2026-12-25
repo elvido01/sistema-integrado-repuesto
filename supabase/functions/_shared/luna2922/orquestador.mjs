@@ -22,8 +22,24 @@ import { analizarMensaje, VERSION_MOTOR } from '../luna29/motor.mjs';
 import { estadoInicial, aplicarTurno, aplicarMensajeHumano } from '../luna29/estado.mjs';
 import { prepararMetadatos } from '../luna29/moto.mjs';
 import { unirDiccionario, normalizar } from '../luna29/diccionario.mjs';
-import { diccionarioDe } from '../luna31/conocimiento.mjs';
+import { diccionarioDe, conocimientoParaItem } from '../luna31/conocimiento.mjs';
 import { plano } from '../luna29/texto.mjs';
+
+export function aclararPlasticos(ix, analisis, texto, historial = []) {
+  const items = analisis.pedido.items;
+  const pieza = items.find(i => i.k === 'plastico');
+  if (!ix || !pieza || items.length !== 1 || !conocimientoParaItem(ix, pieza, analisis.moto)?.preguntarVariante) return false;
+  const indica = /\b(kit[s]?|juegos?|set|jgo|complet[oa]s?|unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza|tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?|solo una?|solamente una?)\b/;
+  if (indica.test(plano(texto)) || pieza.juego || pieza.solo_pieza) return false;
+  for (const h of historial.slice(-6).reverse()) {
+    if (h.quien !== 'cliente') continue;
+    const t = plano(h.texto);
+    if (/\b(otra moto|otro motor|ahora quiero)\b/.test(t)) break;
+    if (/\bplasticos?\b/.test(t)) return !indica.test(t);
+    if (/\b(por unidad|el juego|el kit|por pieza)\b/.test(t)) return false;
+  }
+  return true;
+}
 
 export const VERSION_ORQUESTADOR = 'luna-2.9.2.3-D';
 export const PAUSA_HUMANA_MS = 6 * 3600000; // igual que crm_agente_puede en producción
@@ -142,7 +158,14 @@ export async function orquestarTurno(entrada) {
   const hist = entrada.historial || [];
   const pendientes = [];
   for (let i = hist.length - 1; i >= 0 && hist[i].quien === 'cliente'; i--) if (!estado.procesados.slice(0, -1).includes(hist[i].id) || entrada.consolidar) pendientes.unshift(hist[i]);
-  const consolidado = entrada.consolidar && pendientes.length ? [...pendientes.map((p) => p.texto), texto].join('\n') : texto;
+  let consolidado = entrada.consolidar && pendientes.length ? [...pendientes.map((p) => p.texto), texto].join('\n') : texto;
+  // Una respuesta corta solo completa la pregunta inmediatamente anterior.
+  const anterior = hist.at(-1);
+  if (entrada.fuentes?.conocimiento && anterior?.quien === 'luna' &&
+      /plasticos/.test(plano(anterior.texto)) && /por unidad/.test(plano(anterior.texto)) &&
+      /^(?:el |un |por )?(?:kit|juego|unidad|sueltos|individuales)(?: completo)?$/.test(plano(consolidado))) {
+    consolidado = 'Plásticos ' + consolidado;
+  }
 
   // ── 8. Interpretación estructurada (motor, sin buscar) + ficha comercial ──
   t = performance.now();
@@ -196,6 +219,20 @@ export async function orquestarTurno(entrada) {
   marca('herramientas_ms', t);
   motor = ctx.motor.estado;
   const usoMotor = ej.evidencias.some((e) => e.herramienta === 'motor_comercial');
+  const articulo = analisis.pedido.items.length === 1 && analisis.pedido.items[0];
+  const aprendido = articulo && interpretacion.intencion === 'producto' &&
+    conocimientoParaItem(ctx.motor.conocimiento, articulo, analisis.moto || motor.moto);
+  const linea = ctx.motor.ultimo?.cotizacion?.lineas?.find(l => l.k === articulo?.k);
+  const pedirPresentacion = aprendido && aclararPlasticos(ctx.motor.conocimiento, { ...analisis, moto: analisis.moto || motor.moto }, consolidado, hist);
+  const pedirPieza = aprendido?.preguntarVariante && articulo.k === 'plastico' &&
+    /\b(unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza)\b/.test(plano(consolidado)) &&
+    !/\b(tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?)\b/.test(plano(consolidado));
+  const pedirReferencia = aprendido && articulo.k === 'botella' && linea?.estado === 'no_encontrado' &&
+    !ficha.fotos?.length && !hist.some(h => h.tipo === 'image' || h.tipo === 'imagen') &&
+    !/\b(foto|referencia|codigo|imagen)\b/.test(plano(consolidado)) &&
+    !hist.some(h => h.quien === 'luna' && /foto o referencia/i.test(h.texto));
+  if (aprendido && articulo.k === 'forro' && linea?.estado === 'agotado')
+    ficha.aclaracion = 'El forro encontrado es candidato agotado. Explica que su compatibilidad está sin confirmar.';
 
   // ── 11. El agente redacta con las evidencias; 12. supervisor (1 regeneración) ──
   t = performance.now();
@@ -211,6 +248,16 @@ export async function orquestarTurno(entrada) {
   try {
     do {
       redaccion = await proveedor.redactar(ficha, interpretacion, ej.evidencias, bloqueosPrevios);
+      if (pedirReferencia && !(estado.intervenciones || []).some(abierta) && redaccion && redaccion.accion !== 'derivar') {
+        const lado = articulo.lado || /\b(izquierd[oa]|derech[oa]|ambas|par|juego)\b/.test(plano(consolidado))
+          ? '' : ' ¿Necesitas la izquierda, la derecha o el par?';
+        redaccion = { accion: 'aclarar', respuesta: 'No encontré una coincidencia segura. ¿Tienes una foto o referencia de la botella para que el equipo la verifique?' + lado, afirmaciones: [], resumen_interno: null };
+      } else if (pedirPieza && !(estado.intervenciones || []).some(abierta) && redaccion) {
+        redaccion = { accion: 'aclarar', respuesta: '¿Qué plástico necesitas por unidad? Por ejemplo, la careta, una tapa lateral o el guardalodo.', afirmaciones: [], resumen_interno: null };
+      } else if (pedirPresentacion && !(estado.intervenciones || []).some(abierta) && redaccion &&
+          !(/\b(kit|juego)\b/i.test(redaccion.respuesta) && /por unidad/i.test(redaccion.respuesta) && redaccion.accion === 'aclarar')) {
+        redaccion = { accion: 'aclarar', respuesta: '¿Los plásticos los quieres en kit o juego completo, o por unidad?', afirmaciones: [], resumen_interno: null };
+      }
       if (!ACCIONES.has(redaccion?.accion)) redaccion = { accion: 'derivar', respuesta: null, afirmaciones: [], resumen_interno: 'el agente devolvió una acción inválida' };
       sup = supervisarTurno({ redaccion, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(redaccion) });
       borradores.push({ intento: intentos + 1, accion: redaccion.accion, respuesta: redaccion.respuesta ? sinDatosPersonales(redaccion.respuesta) : null, autorizada: sup.autorizada, bloqueos: sup.bloqueos });

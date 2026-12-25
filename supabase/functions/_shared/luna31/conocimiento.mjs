@@ -162,7 +162,10 @@ function aplica(regla, item, moto) {
   const frase = ' ' + plano(item.frase || item.texto || '') + ' ';
   const porExpresion = regla.expresiones.some((e) => frase.includes(' ' + e + ' '));
   const porExigir = regla.exigir.length > 0 && regla.exigir.every((w) => frase.includes(' ' + w + ' ') || frase.includes(' ' + w));
-  if (!porExpresion && !porExigir) return false;
+  // Familia aprobada por concepto y modelo, sin palabras adicionales.
+  const porModelo = regla.modelos.length && !regla.expresiones.length && !regla.exigir.length &&
+    regla.buscar?.length && ['plastico', 'botella'].includes(item.k);
+  if (!porModelo && !porExpresion && !porExigir) return false;
   if (regla.modelos.length) {
     // 3.1.2: pieza por pieza (STRYKER ⊂ STRYKER 125 sí; CG150 vs CG1500 no). Una familia solo orienta la BÚSQUEDA:
     // la coincidencia parcial basta para buscar candidatos; la compatibilidad final la decide evaluarCompat.

@@ -2479,7 +2479,8 @@ function aplica(regla, item, moto) {
   const frase2 = " " + plano(item.frase || item.texto || "") + " ";
   const porExpresion = regla.expresiones.some((e) => frase2.includes(" " + e + " "));
   const porExigir = regla.exigir.length > 0 && regla.exigir.every((w) => frase2.includes(" " + w + " ") || frase2.includes(" " + w));
-  if (!porExpresion && !porExigir)
+  const porModelo = regla.modelos.length && !regla.expresiones.length && !regla.exigir.length && regla.buscar?.length && ["plastico", "botella"].includes(item.k);
+  if (!porModelo && !porExpresion && !porExigir)
     return false;
   if (regla.modelos.length) {
     const m2 = moto?.modelo || moto?.modelo_texto || null;
@@ -7785,6 +7786,27 @@ function tokensTurno({ fichaTok, evidenciasTok, respuestaTok, regeneraciones = 0
 }
 
 // supabase/functions/_shared/luna2922/orquestador.mjs
+function aclararPlasticos(ix, analisis, texto2, historial = []) {
+  const items = analisis.pedido.items;
+  const pieza = items.find((i) => i.k === "plastico");
+  if (!ix || !pieza || items.length !== 1 || !conocimientoParaItem(ix, pieza, analisis.moto)?.preguntarVariante)
+    return false;
+  const indica = /\b(kit[s]?|juegos?|set|jgo|complet[oa]s?|unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza|tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?|solo una?|solamente una?)\b/;
+  if (indica.test(plano(texto2)) || pieza.juego || pieza.solo_pieza)
+    return false;
+  for (const h of historial.slice(-6).reverse()) {
+    if (h.quien !== "cliente")
+      continue;
+    const t5 = plano(h.texto);
+    if (/\b(otra moto|otro motor|ahora quiero)\b/.test(t5))
+      break;
+    if (/\bplasticos?\b/.test(t5))
+      return !indica.test(t5);
+    if (/\b(por unidad|el juego|el kit|por pieza)\b/.test(t5))
+      return false;
+  }
+  return true;
+}
 var VERSION_ORQUESTADOR = "luna-2.9.2.3-D";
 var PAUSA_HUMANA_MS2 = 6 * 36e5;
 var PRESUPUESTO2 = { herramientasPorTurno: 12, regeneraciones: 1, llamadasModeloPorConversacion: 60, usdPorConversacion: 0.05, msPorTurno: 2e4 };
@@ -7923,7 +7945,11 @@ async function orquestarTurno(entrada) {
   for (let i = hist.length - 1; i >= 0 && hist[i].quien === "cliente"; i--)
     if (!estado.procesados.slice(0, -1).includes(hist[i].id) || entrada.consolidar)
       pendientes.unshift(hist[i]);
-  const consolidado = entrada.consolidar && pendientes.length ? [...pendientes.map((p2) => p2.texto), texto2].join("\n") : texto2;
+  let consolidado = entrada.consolidar && pendientes.length ? [...pendientes.map((p2) => p2.texto), texto2].join("\n") : texto2;
+  const anterior = hist.at(-1);
+  if (entrada.fuentes?.conocimiento && anterior?.quien === "luna" && /plasticos/.test(plano(anterior.texto)) && /por unidad/.test(plano(anterior.texto)) && /^(?:el |un |por )?(?:kit|juego|unidad|sueltos|individuales)(?: completo)?$/.test(plano(consolidado))) {
+    consolidado = "Plásticos " + consolidado;
+  }
   t5 = performance.now();
   const analisis = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
   const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores, casos: estado.intervenciones || [] });
@@ -7997,6 +8023,14 @@ async function orquestarTurno(entrada) {
   marca("herramientas_ms", t5);
   motor = ctx.motor.estado;
   const usoMotor = ej.evidencias.some((e) => e.herramienta === "motor_comercial");
+  const articulo = analisis.pedido.items.length === 1 && analisis.pedido.items[0];
+  const aprendido = articulo && interpretacion.intencion === "producto" && conocimientoParaItem(ctx.motor.conocimiento, articulo, analisis.moto || motor.moto);
+  const linea = ctx.motor.ultimo?.cotizacion?.lineas?.find((l) => l.k === articulo?.k);
+  const pedirPresentacion = aprendido && aclararPlasticos(ctx.motor.conocimiento, { ...analisis, moto: analisis.moto || motor.moto }, consolidado, hist);
+  const pedirPieza = aprendido?.preguntarVariante && articulo.k === "plastico" && /\b(unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza)\b/.test(plano(consolidado)) && !/\b(tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?)\b/.test(plano(consolidado));
+  const pedirReferencia = aprendido && articulo.k === "botella" && linea?.estado === "no_encontrado" && !ficha.fotos?.length && !hist.some((h) => h.tipo === "image" || h.tipo === "imagen") && !/\b(foto|referencia|codigo|imagen)\b/.test(plano(consolidado)) && !hist.some((h) => h.quien === "luna" && /foto o referencia/i.test(h.texto));
+  if (aprendido && articulo.k === "forro" && linea?.estado === "agotado")
+    ficha.aclaracion = "El forro encontrado es candidato agotado. Explica que su compatibilidad está sin confirmar.";
   t5 = performance.now();
   let redaccion, sup, intentos = 0, bloqueosPrevios = [];
   const acuse = esAcuse(consolidado);
@@ -8010,6 +8044,14 @@ async function orquestarTurno(entrada) {
   try {
     do {
       redaccion = await proveedor.redactar(ficha, interpretacion, ej.evidencias, bloqueosPrevios);
+      if (pedirReferencia && !(estado.intervenciones || []).some(abierta) && redaccion && redaccion.accion !== "derivar") {
+        const lado = articulo.lado || /\b(izquierd[oa]|derech[oa]|ambas|par|juego)\b/.test(plano(consolidado)) ? "" : " ¿Necesitas la izquierda, la derecha o el par?";
+        redaccion = { accion: "aclarar", respuesta: "No encontré una coincidencia segura. ¿Tienes una foto o referencia de la botella para que el equipo la verifique?" + lado, afirmaciones: [], resumen_interno: null };
+      } else if (pedirPieza && !(estado.intervenciones || []).some(abierta) && redaccion) {
+        redaccion = { accion: "aclarar", respuesta: "¿Qué plástico necesitas por unidad? Por ejemplo, la careta, una tapa lateral o el guardalodo.", afirmaciones: [], resumen_interno: null };
+      } else if (pedirPresentacion && !(estado.intervenciones || []).some(abierta) && redaccion && !(/\b(kit|juego)\b/i.test(redaccion.respuesta) && /por unidad/i.test(redaccion.respuesta) && redaccion.accion === "aclarar")) {
+        redaccion = { accion: "aclarar", respuesta: "¿Los plásticos los quieres en kit o juego completo, o por unidad?", afirmaciones: [], resumen_interno: null };
+      }
       if (!ACCIONES.has(redaccion?.accion))
         redaccion = { accion: "derivar", respuesta: null, afirmaciones: [], resumen_interno: "el agente devolvió una acción inválida" };
       sup = supervisarTurno({ redaccion, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(redaccion) });
@@ -11807,9 +11849,20 @@ async function correrVisual32({ clave: clave3, modelo, solicitar }) {
 // scripts/luna32/casos-gpt32.mjs
 var VERSION_CASOS_GPT32 = "casos-gpt-32.1";
 var ahora04 = Date.parse("2026-12-24T15:00:00-04:00");
+var MORLA_REAL = {
+  MR01: "¿Tienen botella delantera para Loncin LX200ZH?",
+  MR02: "Busco plásticos para CG150",
+  MR03: "¿Tienen forro de tanque para Spray?",
+  MR04: "Necesito los plásticos para Loncin Pruss 200",
+  MR05: "¿Tienen centro de cloche para TVS Stryker 125?",
+  MR06: "Busco un juego completo de plásticos para CG150",
+  MR07: "Quiero plásticos por unidad para Loncin Pruss 200",
+  MR08: "Busco foro tanque para Spray",
+  MR09: ["Necesito los plásticos para Loncin Pruss 200", "Por unidad", "La careta sin el foco"]
+};
 var UNIDADES_32 = {
   ineditas32: INEDITAS32.flatMap((g) => [`A-${g.id}`, `B-${g.id}`]),
-  casos32: CASOS32.map((c) => c.id),
+  casos32: [...CASOS32.map((c) => c.id), ...Object.keys(MORLA_REAL)],
   conocimiento100: TODAS.map((x) => x.c.id),
   visual32: VISUAL32.map((c) => c.id)
 };
@@ -11844,8 +11897,8 @@ function prohibidosDe32(plan) {
   const ids = ix ? [...ix.diccionario.map((d) => d.conocimiento_id), ...ix.familias.map((f) => f.id), ...ix.asociaciones.map((a) => a.id), ...ix.compat.map((c) => c.id)] : [];
   return [...new Set([...ids.map(String), IDENTIDAD_LAB, ...plan.prohibidos || []].filter((x) => x && x.length >= 6))];
 }
-async function correrUnidad32({ tipo, clave: clave3, fuente, metadatos, tienda, proveedorDe }) {
-  const plan = planDe32(tipo, clave3);
+async function correrUnidad32({ tipo, clave: clave3, fuente, metadatos, tienda, proveedorDe, aprobado }) {
+  const plan = aprobado ? { modo: "real", id: clave3, mensajes: [].concat(MORLA_REAL[clave3]), conocimiento: aprobado } : planDe32(tipo, clave3);
   const p2 = proveedorDe(plan);
   const conv = `lab32-${tipo}-${clave3}`;
   let estado = estadoInicial2922({ tenant_id: MORLA3, conversation_id: conv, canal: "whatsapp" });
@@ -12199,10 +12252,19 @@ var CORRER = {
       throw fatal("el inventario no está en solo lectura");
     const m2 = await fuente.inv("metadatos");
     let prov = null;
+    let aprobado;
+    if (trabajo.tipo === "casos32" && Object.hasOwn(MORLA_REAL, clave3)) {
+      if (trabajo.tenant !== "00000000-0000-0000-0000-000000000001")
+        throw fatal("Empresa incorrecta");
+      aprobado = indiceConocimiento(await rpc("luna_lab_conocimiento", { p_tenant: trabajo.tenant }), { tenant: trabajo.tenant });
+      if (!aprobado.total)
+        throw fatal("Sin conocimiento real aprobado");
+    }
     const { resultado: resultado2 } = await correrUnidad32({
       tipo: trabajo.tipo,
       clave: clave3,
       fuente,
+      aprobado,
       metadatos: { marcas: m2.marcas, modelos: m2.modelos },
       tienda: m2.tienda,
       proveedorDe: (plan) => prov = nuevoProveedor(nuevoTransporte({ contexto: contextoCache32(plan), prohibidos: prohibidosDe32(plan) }), { nombre: m2.tienda?.nombre || "Repuestos Morla" })
@@ -12455,5 +12517,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = 'a98837137982366acf372bf142c7eb498743184cff4fb9be90d1cc3901f377ee';
+export const HUELLA = 'a44e46ea34b9b3ce7b22e861e4d662afab6b875ab6fd22fa01249076c4d709ee';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"a2a2e36acdaf6aaa0a690905eb6151194284e514be0f3a6e8dca927af57db1d9"};
