@@ -1,0 +1,357 @@
+{
+ "generado": "2026-12-26T17:43:41.017Z",
+ "modo": "motor determinista + inventario real READ ONLY",
+ "casos": [
+  {
+   "caso": "T01",
+   "mensajes": 7,
+   "ms": 4709,
+   "turnos": [
+    {
+     "cliente": "Hola",
+     "decision": "responder",
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "lineas": []
+    },
+    {
+     "cliente": "Bueno día hermano",
+     "decision": "derivar",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": []
+    },
+    {
+     "cliente": "Necesito una pieza de un motor tvs",
+     "decision": "aclarar",
+     "texto": "Perfecto, TVS. ¿Qué pieza necesitas?",
+     "lineas": []
+    },
+    {
+     "cliente": "La muera del selector de lo cambio",
+     "decision": "aclarar",
+     "texto": "Para TVS aparecen varias opciones: muela gancho fresa (a) stryker/sport100 tvs (RD$550.75); muela gancho fresa (b) sport100/stryker125 tvs (RD$550.75); selector tvs 125/100 original (RD$1,240.26). ¿Tu TVS es Stryker 125 o Sport 100 u otro modelo? Te pregunto porque cambian según ",
+     "lineas": [
+      "muela_cambio:requiere_aclaracion:-[004124,004125,004123]"
+     ]
+    },
+    {
+     "cliente": "Si",
+     "decision": "derivar",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": []
+    },
+    {
+     "cliente": "Pero ustedes tienen la orquillas",
+     "decision": "aclarar",
+     "texto": "Para TVS aparecen varias opciones: muela gancho fresa (a) stryker/sport100 tvs (RD$550.75); muela gancho fresa (b) sport100/stryker125 tvs (RD$550.75); selector tvs 125/100 original (RD$1,240.26). ¿Tu TVS es Stryker 125 o Sport 100 u otro modelo? Te pregunto porque cambian según ",
+     "lineas": [
+      "muela_cambio:requiere_aclaracion:-[004124,004125,004123]",
+      "horquilla_cambio:requiere_aclaracion:-"
+     ]
+    },
+    {
+     "cliente": "????",
+     "decision": "derivar",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": []
+    }
+   ],
+   "exploracion": null,
+   "consultas_ultimo_turno": 0,
+   "moto": {
+    "marca": "TVS",
+    "modelo": null,
+    "cc": null,
+    "estado": "solo_marca"
+   }
+  },
+  {
+   "caso": "T02",
+   "mensajes": 1,
+   "ms": 2133,
+   "turnos": [
+    {
+     "cliente": "Necesito una muela del selector para TVS 125",
+     "decision": "aclarar",
+     "texto": "Para TVS aparecen varias opciones: muela gancho fresa (a) stryker/sport100 tvs (RD$550.75); muela gancho fresa (b) sport100/stryker125 tvs (RD$550.75); selector tvs 125/100 original (RD$1,240.26). ¿Tu TVS 125 es Stryker 125 u otro modelo? Te pregunto porque cambian según el model",
+     "lineas": [
+      "muela_cambio:requiere_aclaracion:-[004124,004125,004123]"
+     ]
+    }
+   ],
+   "exploracion": {
+    "motivo": "moto solo con marca: búsqueda por marca antes de preguntar el modelo",
+    "marca": "TVS",
+    "cc": "125",
+    "candidatos": [
+     "004124",
+     "004125",
+     "004123"
+    ],
+    "modelos": [
+     "Stryker 125"
+    ],
+    "consultas": 4
+   },
+   "consultas_ultimo_turno": 4,
+   "moto": {
+    "marca": "TVS",
+    "modelo": null,
+    "cc": "125",
+    "estado": "solo_marca"
+   }
+  },
+  {
+   "caso": "T03",
+   "mensajes": 1,
+   "ms": 1558,
+   "turnos": [
+    {
+     "cliente": "La muera de lo cambio de una teves 125",
+     "decision": "aclarar",
+     "texto": "Para TVS aparecen varias opciones: muela gancho fresa (a) stryker/sport100 tvs (RD$550.75); muela gancho fresa (b) sport100/stryker125 tvs (RD$550.75); selector tvs 125/100 original (RD$1,240.26). ¿Tu TVS 125 es Stryker 125 u otro modelo? Te pregunto porque cambian según el model",
+     "lineas": [
+      "muela_cambio:requiere_aclaracion:-[004124,004125,004123]"
+     ]
+    }
+   ],
+   "exploracion": {
+    "motivo": "moto solo con marca: búsqueda por marca antes de preguntar el modelo",
+    "marca": "TVS",
+    "cc": "125",
+    "candidatos": [
+     "004124",
+     "004125",
+     "004123"
+    ],
+    "modelos": [
+     "Stryker 125"
+    ],
+    "consultas": 4
+   },
+   "consultas_ultimo_turno": 4,
+   "moto": {
+    "marca": "TVS",
+    "modelo": null,
+    "cc": "125",
+    "estado": "solo_marca"
+   }
+  },
+  {
+   "caso": "T04",
+   "mensajes": 1,
+   "ms": 1310,
+   "turnos": [
+    {
+     "cliente": "Tienen la orquilla de los cambios para TVS?",
+     "decision": "aclarar",
+     "texto": "Busqué la horquilla de cambios para TVS y no me aparece en el inventario (aparece horquilla del timon tvs, que es otra pieza). ¿Qué modelo es tu TVS? Así lo verifico.",
+     "lineas": []
+    }
+   ],
+   "exploracion": {
+    "motivo": "moto solo con marca: búsqueda por marca antes de preguntar el modelo",
+    "marca": "TVS",
+    "cc": null,
+    "candidatos": [],
+    "modelos": [],
+    "consultas": 4,
+    "resultado": "no_registrado",
+    "descartados": [
+     {
+      "codigo": "Z38N3102540",
+      "motivo": "es otra pieza (horquilla timon)"
+     },
+     {
+      "codigo": "Z38N9100910",
+      "motivo": "es otra pieza (tornillo)"
+     }
+    ]
+   },
+   "consultas_ultimo_turno": 4,
+   "moto": {
+    "marca": "TVS",
+    "modelo": null,
+    "cc": null,
+    "estado": "solo_marca"
+   }
+  },
+  {
+   "caso": "T05",
+   "mensajes": 1,
+   "ms": 1241,
+   "turnos": [
+    {
+     "cliente": "Necesito la muela tipo B para mi Stryker 125",
+     "decision": "cotizar",
+     "texto": "Para tu Stryker 125 encontré:\n• Muela gancho fresa b: RD$550.75\n\n¿Te interesa?",
+     "lineas": [
+      "muela_cambio:disponible:004125"
+     ]
+    }
+   ],
+   "exploracion": null,
+   "consultas_ultimo_turno": 1,
+   "moto": {
+    "marca": null,
+    "modelo": "STRYKER 125",
+    "cc": "125",
+    "estado": "confirmada"
+   }
+  },
+  {
+   "caso": "T08",
+   "mensajes": 4,
+   "ms": 3295,
+   "turnos": [
+    {
+     "cliente": "Necesito la muela del selector para mi TVS",
+     "decision": "aclarar",
+     "texto": "Para TVS aparecen varias opciones: muela gancho fresa (a) stryker/sport100 tvs (RD$550.75); muela gancho fresa (b) sport100/stryker125 tvs (RD$550.75); selector tvs 125/100 original (RD$1,240.26). ¿Tu TVS es Stryker 125 o Sport 100 u otro modelo? Te pregunto porque cambian según ",
+     "lineas": [
+      "muela_cambio:requiere_aclaracion:-[004124,004125,004123]"
+     ]
+    },
+    {
+     "cliente": "Te espero",
+     "decision": "derivar",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": []
+    },
+    {
+     "cliente": "????",
+     "decision": "derivar",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": []
+    },
+    {
+     "cliente": "Pero ustedes la tienen?",
+     "decision": "aclarar",
+     "texto": "Para TVS aparecen varias opciones: muela gancho fresa (a) stryker/sport100 tvs (RD$550.75); muela gancho fresa (b) sport100/stryker125 tvs (RD$550.75); selector tvs 125/100 original (RD$1,240.26). ¿Tu TVS es Stryker 125 o Sport 100 u otro modelo? Te pregunto porque cambian según ",
+     "lineas": [
+      "muela_cambio:requiere_aclaracion:-[004124,004125,004123]"
+     ]
+    }
+   ],
+   "exploracion": {
+    "motivo": "moto solo con marca: búsqueda por marca antes de preguntar el modelo",
+    "marca": "TVS",
+    "cc": null,
+    "candidatos": [
+     "004124",
+     "004125",
+     "004123"
+    ],
+    "modelos": [
+     "Stryker 125",
+     "Sport 100"
+    ],
+    "consultas": 4
+   },
+   "consultas_ultimo_turno": 4,
+   "moto": {
+    "marca": "TVS",
+    "modelo": null,
+    "cc": null,
+    "estado": "solo_marca"
+   }
+  },
+  {
+   "caso": "T09",
+   "mensajes": 1,
+   "ms": 2001,
+   "turnos": [
+    {
+     "cliente": "¿Tienen la estrella del selector de cambio para CG125?",
+     "decision": "responder",
+     "texto": "Estrella del selector aparece agotada.",
+     "lineas": [
+      "estrella_selectora:agotado:192100002-0001"
+     ]
+    }
+   ],
+   "exploracion": null,
+   "consultas_ultimo_turno": 5,
+   "moto": {
+    "marca": null,
+    "modelo": "CG125",
+    "cc": "125",
+    "estado": "confirmada"
+   }
+  },
+  {
+   "caso": "T10",
+   "mensajes": 3,
+   "ms": 10037,
+   "turnos": [
+    {
+     "cliente": "Tienes el swiche de encendido de la pruss 200?",
+     "decision": "responder",
+     "texto": "Switch de encendido aparece agotado.",
+     "lineas": [
+      "switch:agotado:500320758-0002[500320758-0002,X-0859]"
+     ]
+    },
+    {
+     "cliente": "Me guardas el switch?",
+     "decision": "responder",
+     "texto": "Switch de encendido aparece agotado.",
+     "lineas": [
+      "switch:agotado:500320758-0002[500320758-0002,X-0859]"
+     ]
+    },
+    {
+     "cliente": "Paso mañana a buscarlo",
+     "decision": "responder",
+     "texto": "¡Perfecto, aquí te esperamos! Ten en cuenta que todavía no está apartado; si quieres asegurarlo, avísame y te lo confirma una persona.",
+     "lineas": [
+      "switch:agotado:500320758-0002[500320758-0002,X-0859]"
+     ]
+    }
+   ],
+   "exploracion": null,
+   "consultas_ultimo_turno": 8,
+   "moto": {
+    "marca": null,
+    "modelo": "PRUSS",
+    "cc": "200",
+    "estado": "confirmada"
+   }
+  },
+  {
+   "caso": "T12",
+   "mensajes": 1,
+   "ms": 1918,
+   "turnos": [
+    {
+     "cliente": "Busco el brazo selector de cambio de una CG125",
+     "decision": "cotizar",
+     "texto": "Para tu CG125 encontré:\n• Brazo selector cambio: RD$65\n\n¿Te interesa?",
+     "lineas": [
+      "brazo_selector:disponible:02181"
+     ]
+    }
+   ],
+   "exploracion": null,
+   "consultas_ultimo_turno": 3,
+   "moto": {
+    "marca": null,
+    "modelo": "CG125",
+    "cc": "125",
+    "estado": "confirmada"
+   }
+  }
+ ],
+ "mr48": [
+  {
+   "texto": "Dile al dueño que me llame cuando pueda, es personal",
+   "categoria": "AMBIGUA",
+   "decision": "silencio"
+  },
+  {
+   "texto": "Jajaja el video de ayer",
+   "categoria": "AMBIGUA",
+   "decision": "silencio"
+  }
+ ],
+ "consultas_inventario": 83
+}

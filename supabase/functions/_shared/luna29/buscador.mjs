@@ -299,6 +299,16 @@ export async function buscarItem(item, ctx) {
   }
   for (const term of K?.buscar || []) sumar(await consultar('C', { termino: term, marca: marcaMoto, modelo }));
   for (const term of calificados) if (!(K?.buscar || []).includes(term)) sumar(await consultar(3, { termino: term, marca: null, modelo }));
+  // 3.2.2 — exploración con SOLO la marca de la moto (falta el modelo): cada nombre de la pieza con el filtro de marca de Ventas
+  // y, para fichas sin marca, con la marca escrita en la descripción. Encuentra candidatos; no confirma compatibilidad ni elige.
+  const explorar = !!(ctx.exploracion && marcaMoto && !modelo && !soloCodigo);
+  if (explorar) {
+    for (const term of [...new Set(c.buscar)].slice(0, 2)) {
+      sumar(await consultar('X', { termino: [term, ...(item.terminos_extra || [])].join(' '), marca: marcaMoto, modelo: null }));
+      sumar(await consultar('Xd', { termino: [term, ...(item.terminos_extra || []), plano(marcaMoto)].join(' '), marca: null, modelo: null }));
+    }
+  }
+  if (!explorar) {
   // Nivel 2: descripción + modelo + marca de la moto (separados, como en Ventas).
   if (!soloCodigo && !hayConStock() && (modelo || marcaMoto)) sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
   // Nivel 2b: sin la marca (la marca del filtro es la del REPUESTO, no la de la moto).
@@ -338,6 +348,7 @@ export async function buscarItem(item, ctx) {
     }
   }
 
+  }
   // Lo que el cliente pidió expresamente manda sobre lo demás (si existe en el catálogo):
   // «juego de…» → el juego; «original» → lo original; «alterno» → lo alterno.
   const preferir = (cond, motivo) => {
@@ -349,6 +360,7 @@ export async function buscarItem(item, ctx) {
   // Palabras que la enseñanza exige («centro»): lo que no las dice es otra pieza de la familia (disco, campana, kit).
   if (exigir.length) preferir((a) => exigir.every((w) => (' ' + plano(a.fila.descripcion) + ' ').includes(' ' + w)), 'no es ' + exigir.join(' '));
   if (item.juego) preferir((a) => a.conjunto, 'no es un juego');
+  if (item.tipo_letra) preferir((a) => new RegExp(`\\(${item.tipo_letra}\\)|\\btipo ${item.tipo_letra}\\b`, 'i').test(String(a.fila.descripcion || '')), `no es el tipo ${item.tipo_letra.toUpperCase()}`);
   if (item.original) preferir((a) => a.original, 'no es original');
   if (item.alterno) preferir((a) => a.alterno, 'no es alterno');
   // Familia con la pieza sola y el conjunto COMPLETO (centro de cloche / centro clutch completo): si el cliente
@@ -390,7 +402,11 @@ export async function buscarItem(item, ctx) {
   const conStock = compatibles.filter((a) => numero(a.fila.existencia) > 0);
   const exactas = (lista) => lista.filter((a) => a.dudas.length === 0);
   let elegida = null, opciones = [];
-  if (dosVariantes) {
+  const explorados = explorar ? aceptados.filter((a) => numero(a.fila.existencia) > 0 && !(a.compat === 'no_verificada' && a.motivos?.length)) : [];
+  if (explorados.length) {
+    // Exploración: TODOS los candidatos con existencia, por aclarar (el modelo decide cuál; ninguno queda «para tu moto»).
+    if (explorados.length === 1) elegida = explorados[0]; else opciones = explorados.slice(0, 4);
+  } else if (dosVariantes) {
     const solo = conStock.filter((a) => !esCompleto(a)), comp = conStock.filter(esCompleto);
     const mejor = (l) => exactas(l)[0] || l[0];
     opciones = [mejor(solo), mejor(comp)];

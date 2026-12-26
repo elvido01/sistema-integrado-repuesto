@@ -112,7 +112,7 @@ export function aplicarTurno(anterior, analisis, ahora) {
       cambios.push({ tipo: 'correccion_moto', de: e.moto.duda?.dijo || e.moto.texto, a: analisis.moto.texto });
       e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
       for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
-    } else if (e.moto && esOtraMoto(analisis.moto, e.moto)) {
+    } else if (e.moto && esOtraMoto(analisis.moto, e.moto) && !completaLaMarca(e.moto, analisis.moto)) {
       e.motos.push({ ...e.moto, hasta: ahora });
       cambios.push({ tipo: 'cambio_moto', de: e.moto.texto, a: analisis.moto.texto });
       e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
@@ -134,6 +134,14 @@ export function aplicarTurno(anterior, analisis, ahora) {
         for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
       }
     }
+  } else if (analisis.moto?.estado === 'solo_marca' && e.moto?.estado === 'solo_marca' && !e.moto.modelo && analisis.moto.cc && !e.moto.cc
+    && (!analisis.moto.marca || plano(analisis.moto.marca) === plano(e.moto.marca || ''))) {
+    // 3.2.2: «TVS» … «125»: los cc completan la misma moto (sigue sin modelo: una TVS 125 no es por eso una Stryker 125).
+    const previoId = e.moto.id;
+    cambios.push({ tipo: 'cc_completado', a: analisis.moto.cc });
+    e.moto = { ...e.moto, cc: analisis.moto.cc };
+    e.moto.id = motoId(e.moto); e.moto.texto = nombreMoto(e.moto.marca, null, e.moto.cc);
+    for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
   } else if (analisis.moto?.estado === 'solo_marca' && !e.moto) {
     e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
   } else if (analisis.moto?.estado === 'solo_marca' && analisis.moto.marca && e.moto && !e.moto.marca && e.moto.estado !== 'solo_marca') {
@@ -219,6 +227,11 @@ export function aplicarTurno(anterior, analisis, ahora) {
       for (const it of mismas) ajustarPieza(it, { color: nuevo.color, specs: nuevo.specs, original: nuevo.original, alterno: nuevo.alterno, marca_pieza: nuevo.marca_pieza }, cambios);
       continue;
     }
+    // 3.2.2 (MR-84): «¿me guardas el SWITCH?» con el «switch de encendido» ya pedido: el nombre genérico SEÑALA esa pieza
+    // (no es un switch nuevo ni se reabre la elección). Solo sin atributos nuevos y sin «también/además».
+    const generico = !nuevo.lado && !nuevo.posicion && !nuevo.color && !Object.keys(nuevo.specs || {}).length && !nuevo.complemento && !analisis.pedido?.adicion && nuevo.cantidad === 1;
+    const senalada = generico && activos().filter((x) => x.moto_id === motoActual && (x.k === nuevo.k ? !!x.complemento : (x.k.startsWith(nuevo.k + '_') || plano(x.nombre || '').startsWith(plano(nuevo.nombre || '') + ' '))));
+    if (senalada && senalada.length === 1) { cambios.push({ tipo: 'referencia', pieza: senalada[0].nombre }); continue; }
     const igual = activos().find((x) => x.k === nuevo.k && x.moto_id === (e.moto?.id || null)
       && (x.lado || null) === (nuevo.lado || null) && (x.posicion || null) === (nuevo.posicion || x.posicion || null)
       && (x.complemento || '') === (nuevo.complemento || ''));
@@ -278,3 +291,11 @@ export const itemsDeOtrasMotos = (e) => e.items.filter((x) => x.estado !== 'elim
 
 import { nombreItem } from './pedido.mjs';
 function renombrar(it) { return nombreItem(it); }
+
+/** 3.2.2: con SOLO la marca, un modelo que apareció en los candidatos de esa marca («Stryker» para TVS) completa la misma moto. */
+function completaLaMarca(previa, nueva) {
+  if (previa?.estado !== 'solo_marca' || previa.modelo) return false;
+  if (nueva.marca) return plano(nueva.marca) === plano(previa.marca || '');
+  const base = plano(nueva.modelo || '').replace(/\s*\d+.*$/, '').replace(/ /g, '');
+  return !!base && (previa.modelos_vistos || []).includes(base);
+}

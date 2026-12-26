@@ -23,7 +23,7 @@ import { supervisar } from './supervisor.mjs';
 // Las MISMAS respuestas publicadas para horario, envío y ubicación (con lo que escribió la empresa).
 import { respuestaHorario, respuestaEnvio, respuestaUbicacion } from '../agenteRespuesta.mjs';
 
-export const VERSION_MOTOR = 'luna-2.9.2.1';
+export const VERSION_MOTOR = 'luna-3.2.2'; // 3.2.2: mecanismo de cambios, búsqueda por marca antes de preguntar, referencia a la pieza ya pedida
 const CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
 const metaCache = new WeakMap();
 
@@ -47,6 +47,13 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
     const otro = baseM && meta.porClave?.get(baseM + ccSolo[1]);
     moto = otro ? { ...contexto.moto, modelo: otro.nombre, modelo_filtro: otro.nombre, cc: otro.cc || ccSolo[1], estado: 'confirmada', evidencias: [...(contexto.moto.evidencias || []), { dato: 'modelo', de: ccSolo[1], a: otro.nombre, por: 'corrección del cliente' }].slice(-8) }
       : { ...contexto.moto, cc: ccSolo[1], evidencias: [...(contexto.moto.evidencias || []), { dato: 'cc', de: ccSolo[1], a: ccSolo[1], por: 'corrección del cliente' }].slice(-8) };
+  }
+  // 3.2.2: respuesta con SOLO los cc a «¿qué modelo de TVS es?» («125», «es la 125», «125cc»): se conservan marca + cc + pieza.
+  // No convierte la moto en un modelo (una TVS 125 puede ser Stryker 125 u otra): solo guarda los cc.
+  if (!moto && contexto.moto?.marca && !contexto.moto.modelo) {
+    const solo = plano(tap.texto).match(/^(?:(?:es|la|el|una|un|mi|de|del|moto|motor|si|sí|tvs)\s+)*(\d{2,4})(?:\s*cc)?$/);
+    if (solo && Number(solo[1]) >= 50 && Number(solo[1]) <= 1300 && !/^(19|20)\d\d$/.test(solo[1]))
+      moto = { ...contexto.moto, cc: solo[1], evidencias: [...(contexto.moto.evidencias || []), { dato: 'cc', de: solo[1], a: solo[1], por: 'respuesta del cliente' }].slice(-8) };
   }
   // 3.2.1: «no es platina 100, es la 125»: la moto negada da la familia; la corrección, los cc (solo si la empresa la tiene).
   if (!moto && tap.tapadas?.length) {
@@ -141,6 +148,7 @@ export async function atenderTurno(entrada) {
     return { ...salida, decision: 'omitir', motivo: 'mensaje duplicado', estado, rendimiento: { total_ms: 0, consultas: 0, llamadas_ia: 0, costo_usd: 0 } };
   }
 
+  registrarModelos(meta);
   const a = analizarMensaje(entrada.mensaje, { meta, diccionario, contexto: { hayItems: itemsActuales(estado).length > 0, moto: estado.moto, ultimoNuestro: estado.ultimo_nuestro?.texto } });
   // 3.2.1: la palabra que exige una FAMILIA APROBADA («centro») junto a la moto de esa familia es esa pieza
   // («solo el centro, no el completo, de la stryker»). Conocimiento técnico con su alcance: otra moto no lo activa,
@@ -302,7 +310,43 @@ export async function atenderTurno(entrada) {
   const porMedida = (x) => (x.k === 'goma' && x.specs?.goma) || (x.k === 'bateria' && x.specs?.amperaje);
   const dependen = aCotizar.filter((x) => x.k !== 'codigo' && !porMedida(x));
   if (motoDesconocida && dependen.length && dependen.length === aCotizar.length) {
-    const yaPreg = /para que moto|de que moto/.test(plano(estado.ultimo_nuestro?.texto || estado.ultima_respuesta?.texto || ''));
+    const yaPreg = /para que moto|de que moto|u otro modelo|que modelo de/.test(plano(estado.ultimo_nuestro?.texto || estado.ultima_respuesta?.texto || ''));
+    // 3.2.2 — buscar antes de preguntar o derivar (caso real 98d93: «motor TVS» + «muela del selector» → 0 búsquedas).
+    // Con la MARCA de la moto se consulta el inventario de esa marca (filtro de Ventas) y, con los modelos que nombran las
+    // descripciones de los candidatos, se pregunta SOLO lo que los distingue. Los candidatos salen como opciones por aclarar:
+    // precio y existencia de ahora, sin confirmar compatibilidad ni elegir una (no se asume que toda TVS 125 es Stryker 125).
+    const marcaInv = estado.moto?.marca && meta.marcas.some((m) => m.k === plano(estado.moto.marca).replace(/ /g, ''));
+    if (marcaInv && fuente?.buscar && !aclaraPieza) {
+      const cot = await cotizar(dependen, { exploracion: true });
+      const ex = exploracionPorMarca(cot, estado.moto);
+      salida.exploracion = { motivo: 'moto solo con marca: búsqueda por marca antes de preguntar el modelo', marca: estado.moto.marca, cc: estado.moto.cc || null,
+        candidatos: ex.candidatos.map((x) => x.codigo), modelos: ex.modelos, consultas: (salida.busquedas || []).reduce((n, b) => n + (b.niveles || []).filter((v) => v.resultados != null && !v.cache).length, 0) };
+      if (ex.candidatos.length) {
+        estado.moto = { ...estado.moto, modelos_vistos: [...new Set([...(estado.moto.modelos_vistos || []), ...ex.bases])] };
+        for (const l of cot.lineas) Object.assign(l, { estado: 'requiere_aclaracion', estado_texto: 'por aclarar (falta el modelo)', en_provisional: false, en_confirmado: false, importe: 0,
+          opciones: ex.candidatos.filter((x) => x.item_id === l.item_id).map((x) => x.opcion) });
+        cot.subtotal_provisional = 0; cot.subtotal_confirmado = 0;
+        salida.cotizacion = cot;
+        // Ya se preguntó: solo se vuelve a preguntar si el dato nuevo (los cc) acotó los modelos; si no, una persona.
+        const firma = ex.modelos.join('|') + '#' + ex.candidatos.map((x) => x.codigo).join('|');
+        const acoto = estado.moto.pregunta_modelo && estado.moto.pregunta_modelo !== firma;
+        estado.moto = { ...estado.moto, pregunta_modelo: firma };
+        if (yaPreg && !acoto) return derivar('Le paso tu mensaje al equipo para que te confirme cuál corresponde a tu moto.', `moto sin modelo después de preguntar; candidatos ${salida.exploracion.candidatos.join(', ')}`);
+        return cerrar('aclarar', preguntaModeloConCandidatos(ex, estado.moto));
+      }
+      // Se buscó y no apareció: se dice así (no registrado ≠ agotado ≠ consulta fallida), con lo descartado por ser otra pieza.
+      const niveles = (salida.busquedas || []).flatMap((b) => b.niveles || []);
+      const fallo = niveles.some((v) => v.error) && !niveles.some((v) => v.resultados > 0);
+      const otra = [...new Map(niveles.flatMap((v) => v.descartados || []).filter((d) => /otra pieza/.test(d.motivo || '')).map((d) => [d.codigo, d])).values()];
+      const agot = niveles.some((v) => (v.aceptados || []).length) && !ex.candidatos.length;
+      salida.exploracion.resultado = fallo ? 'consulta_fallida' : agot ? 'agotado' : 'no_registrado';
+      salida.exploracion.descartados = otra.slice(0, 4).map((d) => ({ codigo: d.codigo, motivo: d.motivo }));
+      if (!fallo && !agot && !yaPreg) {
+        const l0 = dependen[0], que = (esFemenino(l0.k) ? 'la ' : 'el ') + minusc(l0.nombre);
+        const nota = otra.length ? ` (aparece ${String(otra[0].descripcion || '').toLowerCase().replace(/\s+/g, ' ').trim()}, que es otra pieza)` : '';
+        return cerrar('aclarar', `Busqué ${que} para ${estado.moto.marca} y no me aparece en el inventario${nota}. ¿Qué modelo es tu ${estado.moto.marca}? Así lo verifico.`);
+      }
+    }
     if (yaPreg) return derivar('Le paso tu mensaje al equipo para que te confirme.', 'moto sin identificar después de preguntar');
     return cerrar('aclarar', preguntaMoto(dependen.map((x) => ({ k: x.k, nombre: x.nombre, lado: x.lado })), estado.moto));
   }
@@ -330,9 +374,9 @@ export async function atenderTurno(entrada) {
   return supervisarYCerrar(cot, (c) => textoCotizacion(c, { sinCentavos: op.sinCentavos, moto: estado.moto, avisos: salida.avisos }), null);
 
   // ── Ayudantes (usan el estado del turno) ─────────────────────────────────
-  async function cotizar(items) {
+  async function cotizar(items, { exploracion = false } = {}) {
     const t0 = performance.now();
-    const ctx = { fuente, moto: estado.moto, cache: new Map(), contador, presupuesto: { ...PRESUPUESTO, ...(op.presupuesto || {}) },
+    const ctx = { exploracion, fuente, moto: estado.moto, cache: new Map(), contador, presupuesto: { ...PRESUPUESTO, ...(op.presupuesto || {}) },
       ahora, empresa: entrada.empresa || null, marcasProducto: new Set(meta.marcas.map((m) => m.k)), presentacionesDetalle: new Map(), conocimiento: entrada.conocimiento || null, dichos: estado.dichos || [] };
     let busquedas = await buscarVarios(items, ctx);
     // El precio que dio una persona ayuda a escoger entre opciones (no lo autoriza: se vuelve a verificar).
@@ -429,3 +473,46 @@ export async function atenderTurno(entrada) {
 
 export { preguntaAclaracion };
 const minusc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+
+// ── 3.2.2: exploración por marca ─────────────────────────────────────────
+/** Candidatos (con existencia y precio) de una cotización hecha solo con la marca, y los modelos que nombran sus descripciones. */
+export function exploracionPorMarca(cot, moto, meta = null) {
+  const candidatos = [];
+  for (const l of cot?.lineas || []) {
+    const ops = (l.opciones || []).length ? l.opciones : l.codigo ? [{ codigo: l.codigo, descripcion: l.descripcion, existencia: l.cantidad_disponible, precio: l.precio_unitario, dudas: l.dudas || [] }] : [];
+    for (const o of ops) {
+      const c = Number.isInteger(o.precio) ? o.precio : o.precio?.centavos;
+      if (!(o.existencia > 0) || !(Number.isInteger(c) && c > 0)) continue; // agotado o sin precio: no se ofrece
+      candidatos.push({ item_id: l.item_id, k: l.k, nombre: l.nombre, codigo: o.codigo, descripcion: o.descripcion, precio: c, opcion: { ...o, precio: c } });
+    }
+  }
+  // Modelos nombrados en las descripciones («STRYKER/SPORT100»), por familia; con los cc de la moto, solo los que coinciden.
+  const fam = new Map();
+  for (const x of candidatos) {
+    const ws = plano(x.descripcion).split(' ').filter(Boolean);
+    for (let i = 0; i < ws.length; i++) {
+      for (const k of [ws[i] + (ws[i + 1] || ''), ws[i]]) {
+        const m = MODELOS_CONOCIDOS.get(k);
+        if (!m) continue;
+        const cc = m.cc || (/^\d{3}$/.test(ws[i + 1] || '') ? ws[i + 1] : null);
+        if (moto?.cc && cc && cc !== String(moto.cc)) break;
+        const prev = fam.get(m.base);
+        if (!prev || (!prev.cc && cc)) fam.set(m.base, { nombre: m.nombre, cc });
+        break;
+      }
+    }
+  }
+  return { candidatos, bases: [...fam.keys()], modelos: [...fam.values()].map((m) => titulo(m.cc && !plano(m.nombre).includes(m.cc) ? m.nombre + ' ' + m.cc : m.nombre)) };
+}
+const MODELOS_CONOCIDOS = new Map();
+/** Lo llama atenderTurno con los modelos del inventario (una vez por meta). */
+function registrarModelos(meta) { for (const m of meta?.modelos || []) if (!MODELOS_CONOCIDOS.has(m.k)) MODELOS_CONOCIDOS.set(m.k, m); }
+const titulo = (t) => String(t).toLowerCase().replace(/(^|[\s/])([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/(\d)\s*([a-z])/gi, '$1$2');
+function preguntaModeloConCandidatos(ex, moto) {
+  const marca = moto.marca, cc = moto.cc ? ' ' + moto.cc : '';
+  const lista = ex.candidatos.slice(0, 3).map((x) => `${String(x.descripcion || x.nombre).toLowerCase().replace(/\s+/g, ' ').trim()} (${dinero(x.precio)})`);
+  const o = (l) => l.length > 1 ? l.slice(0, -1).join(', ') + ' o ' + l.at(-1) : l[0];
+  const intro = ex.candidatos.length === 1 ? `Para ${marca} aparece ${lista[0]}.` : `Para ${marca} aparecen varias opciones: ${lista.join('; ')}.`;
+  const pregunta = ex.modelos.length ? `¿Tu ${marca}${cc} es ${o(ex.modelos)} u otro modelo? Te pregunto porque cambian según el modelo.` : `¿Qué modelo de ${marca}${cc} es tu moto? Así te confirmo cuál corresponde.`;
+  return intro + ' ' + pregunta;
+}

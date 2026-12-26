@@ -1,0 +1,82 @@
+{
+ "leido": "2026-12-26T17:44:29.169Z",
+ "momento": "despues",
+ "config": [
+  {
+   "motor": "controlado",
+   "tenant": "Repuestos Morla",
+   "canales": [
+    "whatsapp"
+   ],
+   "porcentaje": 25,
+   "conocimiento_modo": "activo_en_piloto",
+   "conocimiento_activo": true
+  }
+ ],
+ "lab_tipos_32": true,
+ "conocimientos": {
+  "aprobada": 8
+ },
+ "contacto_modo": null,
+ "utilizaciones": 0,
+ "migraciones_32": [
+  "luna_lab_32.sql"
+ ],
+ "presupuesto_lab": {
+  "limite": 2,
+  "llamadas": 8088,
+  "gastado_oficial": 1.37553596,
+  "gastado_conservador": 1.55041469
+ },
+ "auditoria_diaria": {
+  "cron": "59 11 * * *",
+  "activa": true
+ },
+ "compatibilidades": null,
+ "reales_aprobados": 8,
+ "conflictos_abiertos": 0,
+ "preguntas_pendientes": null,
+ "seguimientos_automaticos_cron": 1,
+ "funciones": {
+  "luna-seguimiento": {
+   "version": 4,
+   "actualizada": "2026-12-16T04:35:08.598Z",
+   "estado": "ACTIVE"
+  },
+  "luna-prueba-interna": {
+   "version": 2,
+   "actualizada": "2026-12-18T14:12:42.554Z",
+   "estado": "ACTIVE"
+  },
+  "crm-clasificar": {
+   "version": 34,
+   "actualizada": "2026-12-14T17:56:47.597Z",
+   "estado": "ACTIVE"
+  },
+  "whatsapp-crm-webhook": {
+   "version": 42,
+   "actualizada": "2026-05-21T19:19:44.363Z",
+   "estado": "ACTIVE"
+  },
+  "luna-laboratorio": {
+   "version": 26,
+   "actualizada": "2026-12-26T17:39:03.617Z",
+   "estado": "ACTIVE"
+  },
+  "luna-aprendizaje": {
+   "version": 1,
+   "actualizada": "2026-12-23T23:02:22.027Z",
+   "estado": "ACTIVE"
+  },
+  "crm-agente": {
+   "version": 59,
+   "actualizada": "2026-12-25T12:31:50.678Z",
+   "estado": "ACTIVE"
+  },
+  "crm-aviso-llegada": {
+   "version": 4,
+   "actualizada": "2026-11-30T21:46:34.919Z",
+   "estado": "ACTIVE"
+  }
+ }
+}

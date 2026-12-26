@@ -1,0 +1,34 @@
+{
+ "migracion": "sql/luna_322_preguntas.sql",
+ "reversion": "sql/luna_322_preguntas_revertir.sql",
+ "aplicada": false,
+ "probada": "2026-12-26T17:40:11.425Z",
+ "modo": "BEGIN … ROLLBACK (nada persiste)",
+ "http": 201,
+ "casos": [
+  {
+   "caso": "varios_candidatos",
+   "resultado": "[{\"tipo\" : \"varios_candidatos\", \"veces\" : 2, \"estado\" : \"pendiente\", \"pregunta\" : \"Un cliente pide muela del selector para TVS 125. La foto parece mostrar la horquilla de cambios (certeza media). Encontré 004123, 004124, 004125. ¿Cuál corresponde a la pieza solicitada? ¿Cómo debo distinguirlos?\", \"motivo\" : \"el texto y la foto sugieren piezas distintas\", \"candidatos\" : 3}]"
+  },
+  {
+   "caso": "pieza_desconocida",
+   "resultado": "[{\"tipo\" : \"producto_no_encontrado\", \"veces\" : 1, \"pregunta\" : \"Un cliente pide «la chupeta del cambio» para TVS 125. ¿Cómo se llama en el inventario, o no la trabajamos?\", \"motivo\" : \"nombre de pieza no reconocido\"}]"
+  },
+  {
+   "caso": "sin_pregunta_usa_la_generica",
+   "resultado": "No encontré el tapón en el inventario. ¿Existe con otro nombre, otro código, una equivalencia confirmada, o no lo trabajamos?"
+  },
+  {
+   "caso": "conocimientos_creados",
+   "resultado": "0"
+  },
+  {
+   "caso": "aprobadas_automaticamente",
+   "resultado": "0"
+  },
+  {
+   "caso": "revertida_texto_generico",
+   "resultado": "true"
+  }
+ ]
+}

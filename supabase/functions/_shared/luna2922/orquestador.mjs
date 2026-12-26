@@ -403,8 +403,10 @@ export async function orquestarTurno(entrada) {
     // Luna 3.1: búsquedas del motor (sin precios) y conocimiento aprobado que se usó, para aprender y medir.
     busquedas: usoMotor ? (ctx.motor.ultimo?.busquedas || []).map((b) => ({ item_id: b.item_id, nombre: b.nombre, estado: b.estado, conocimiento: b.conocimiento || [],
       opciones: (b.opciones || []).map((o) => ({ codigo: o.codigo, descripcion: o.descripcion })), descartados: (b.descartados || []).slice(0, 6).map((d) => ({ codigo: d.codigo, descripcion: d.descripcion, motivo: d.motivo })),
-      niveles: (b.niveles || []).map((n) => ({ nivel: n.nivel, filtros: n.filtros ? { descripcion: n.filtros.descripcion || null, modelo: n.filtros.modelo || null } : null, resultados: n.resultados ?? null })) })) : null,
+      niveles: (b.niveles || []).map((n) => ({ nivel: n.nivel, filtros: n.filtros ? { descripcion: n.filtros.descripcion || null, marca: n.filtros.marca || null, modelo: n.filtros.modelo || null } : null, resultados: n.resultados ?? null, ...(n.error ? { error: true } : {}) })) })) : null,
     conocimiento_diccionario: usoMotor ? [...new Set((Array.isArray(ctx.motor.ultimo?.normalizacion) ? ctx.motor.ultimo.normalizacion : []).filter((x) => x.aplicado && x.conocimiento_id).map((x) => x.conocimiento_id))] : [],
+    // 3.2.2: búsqueda por marca antes de preguntar el modelo (consultas, candidatos, descartados y resultado) para auditar.
+    exploracion: usoMotor ? ctx.motor.ultimo?.exploracion || null : null,
     cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null, supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
     supervisor: { autorizada: sup.autorizada, propuesta_autorizada: sup.autorizada && !sup.texto_sustituido, texto_sustituido: !!sup.texto_sustituido, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos, verificadas: sup.comprobaciones.filter((c) => c.ok).map((c) => c.nombre), rechazadas: sup.bloqueos.map((b) => b.motivo) }, borradores,
     correcciones_orquestador: correcciones, intervencion: dec.intervencion, aviso: dec.aviso, texto_neutro: !!redaccion.texto_neutro,

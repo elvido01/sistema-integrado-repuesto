@@ -203,6 +203,14 @@ export function esOtraMoto(nueva, actual) {
 export function completarMoto(actual, nueva) {
   if (!actual) return nueva;
   if (!nueva) return actual;
+  // 3.2.2: tenía SOLO la marca («TVS») y ahora dice el modelo («Stryker 125»): el modelo completa la moto. La marca se conserva si
+  // el modelo apareció en los candidatos de esa marca o el cliente la repite; si no, no se mezcla (podría ser de otra marca).
+  if (actual.estado === 'solo_marca' && !actual.modelo && nueva.modelo) {
+    const base = plano(nueva.modelo).replace(/\s*\d+.*$/, '').replace(/ /g, '');
+    const deLaMarca = (nueva.marca && clave(nueva.marca) === clave(actual.marca || '')) || (actual.modelos_vistos || []).includes(base);
+    return { ...nueva, marca: deLaMarca ? actual.marca : nueva.marca || null, cc: nueva.cc || (deLaMarca ? actual.cc : null), anio: nueva.anio || actual.anio,
+      evidencias: [...(actual.evidencias || []), ...(nueva.evidencias || [])].slice(-8) };
+  }
   return { ...actual, marca: actual.marca || nueva.marca, cc: actual.cc || nueva.cc, anio: nueva.anio || actual.anio,
     confianza: Math.max(actual.confianza, nueva.confianza),
     estado: ['probable', 'por_confirmar'].includes(actual.estado) && nueva.estado === 'confirmada' ? 'confirmada' : actual.estado,

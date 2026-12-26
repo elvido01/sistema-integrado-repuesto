@@ -1729,6 +1729,10 @@ var DICCIONARIO_BASE = [
   { expresion: "estraiker", interpretacion: "stryker", ambito: "modelo", tipo: "correccion", confianza: 0.85 },
   { expresion: "estryker", interpretacion: "stryker", ambito: "modelo", tipo: "correccion", confianza: 0.85 },
   { expresion: "plorer", interpretacion: "x-plorer", ambito: "modelo", tipo: "alias", confianza: 0.7 },
+  // 3.2.2: cómo escriben «TVS» (caso real 98d93: «motor tvs»; «teves», «tevese»). Solo la marca: no decide el modelo.
+  { expresion: "teves", interpretacion: "tvs", ambito: "marca", tipo: "correccion", confianza: 0.85 },
+  { expresion: "tevese", interpretacion: "tvs", ambito: "marca", tipo: "correccion", confianza: 0.8 },
+  { expresion: "tevé", interpretacion: "tvs", ambito: "marca", tipo: "correccion", confianza: 0.6, ambiguo: true, nota: "solo junto a cc o modelo" },
   // Piezas.
   { expresion: "guarda lodo", interpretacion: "guardalodo", ambito: "pieza", tipo: "correccion", confianza: 0.95 },
   { expresion: "guarda barro", interpretacion: "guardalodo", ambito: "pieza", tipo: "regional", confianza: 0.9 },
@@ -1931,6 +1935,38 @@ var CONCEPTOS = [
   C("cola", "cola", /\bcolas?\b(?! de)/, ["cola"], ["cola"], { color: true }),
   C("bocina", "bocina", /\bbocinas?\b|\bpito\b|\bclaxon\b|\bchicharras?\b/, ["bocina"], ["bocina"]),
   C("soporte", "soporte", /\bsoportes?\b/, ["soporte"], ["soporte"], { generico: true }),
+  // 3.2.2 — mecanismo de cambios (caso real 98d93 «la muera del selector de lo cambio»). Son piezas DISTINTAS: la muela
+  // (gancho fresa), el selector, la horquilla de cambios, la estrella, el brazo y la fresa/tambor. No son sinónimos: la muela y el
+  // selector se consultan juntos (el cliente suele llamar «muela del selector» a cualquiera de los dos) y se ofrecen como opciones
+  // por confirmar, nunca como la misma pieza. La horquilla del TIMÓN es otra pieza (dirección), no de la transmisión.
+  C(
+    "muela_cambio",
+    "muela del selector",
+    /(?<!bombillos? |fusibles? )\bmue[lr]as? (?:(?:del?|de la|de los?|de l[ao]) )?(?:selector(?:a|es)?|cambios?|transmi[sc]ion|gancho(?: (?:de )?fresa)?|fresa)(?: (?:de |del )?(?:l[oa]s? )?cambios?)?\b|(?<!bombillos? |fusibles? )\bmuelas?\b(?! (?:de |del )?(?:clutch|cloche|embrague|grande|led))|\bgancho (?:de )?fresa\b/,
+    ["muela", "muela gancho fresa", "gancho fresa", "muela de cambio", "muela de la transmision", "muela del selector"],
+    ["muela", "selector"],
+    { variantes: { selector_cambio: "Apareció el selector completo: confirmar si necesita la muela sola o el selector" } }
+  ),
+  C(
+    "selector_cambio",
+    "selector de cambio",
+    /\bselector(?:es)? (?:(?:de |del )?(?:l[oa]s? )?cambios?)\b|\bselector(?:es)?\b/,
+    ["selector", "selector de cambio", "selector cambio"],
+    ["selector", "muela"],
+    { variantes: { muela_cambio: "Apareció la muela del selector: confirmar si necesita la muela o el selector completo" } }
+  ),
+  C(
+    "horquilla_cambio",
+    "horquilla de cambios",
+    /\bh?orquillas? (?:(?:de |del )?(?:l[oa]s? )?(?:cambios?|selectoras?|transmi[sc]ion|caja))\b|\bh?orquillas?\b(?! (?:de |del )?(?:l[ao] )?(?:timon|direccion|delanteras?|suspension))/,
+    ["horquilla", "horquilla de cambio", "horquilla cambio", "horquilla selectora", "tenedor de cambio"],
+    ["horquilla cambio", "horquilla"],
+    { ambiguo: "horquilla sola puede ser la de cambios o la del timón" }
+  ),
+  C("horquilla_timon", "horquilla del timón", /\bh?orquillas? (?:de |del )?(?:l[ao] )?(?:timon|direccion)\b|\btijeras? (?:del? )?timon\b/, ["horquilla del timon", "horquilla timon", "horquilla de timon"], ["horquilla timon"]),
+  C("estrella_selectora", "estrella del selector", /\bestrellas? (?:del? )?selector(?:a)?(?: (?:de |del )?cambios?)?\b/, ["estrella selector", "estrella selectora", "estrella del selector"], ["estrella selector"]),
+  C("brazo_selector", "brazo selector", /\bbrazos? (?:del? )?selector(?: (?:de |del )?cambios?)?\b/, ["brazo selector", "brazo del selector"], ["brazo selector"]),
+  C("fresa_cambio", "fresa de cambios", /\bfresa (?:de )?(?:l[oa]s? )?cambios?\b|\btambor (?:de |del )?(?:l[oa]s? )?cambios?\b/, ["fresa cambio", "fresa de cambio", "fresa de los cambios", "fresa"], ["fresa cambio"]),
   C("bendix", "bendix", /\bbendi(?:x|s|ks|ce)\b/, ["bendix"], ["bendix"]),
   C("relay", "relay", /\brelays?\b|\breles?\b|\bpuerquito\b/, ["relay", "rele"], ["relay"]),
   C("candado", "candado", /\bcandados?\b/, ["candado"], ["candado"]),
@@ -3060,6 +3096,17 @@ function completarMoto(actual, nueva) {
     return nueva;
   if (!nueva)
     return actual;
+  if (actual.estado === "solo_marca" && !actual.modelo && nueva.modelo) {
+    const base = plano(nueva.modelo).replace(/\s*\d+.*$/, "").replace(/ /g, "");
+    const deLaMarca = nueva.marca && clave(nueva.marca) === clave(actual.marca || "") || (actual.modelos_vistos || []).includes(base);
+    return {
+      ...nueva,
+      marca: deLaMarca ? actual.marca : nueva.marca || null,
+      cc: nueva.cc || (deLaMarca ? actual.cc : null),
+      anio: nueva.anio || actual.anio,
+      evidencias: [...actual.evidencias || [], ...nueva.evidencias || []].slice(-8)
+    };
+  }
   return {
     ...actual,
     marca: actual.marca || nueva.marca,
@@ -3145,7 +3192,9 @@ var DISPONE = /\b(?:tiene[sn]?|hay|disponible|queda[sn]?|manejan|venden|tendras|
 var PERSONAL = /\b(?:mi amor|mi vida|te quiero|cumpleanos|la familia|el agua|la luz se fue|el video (?:es|de)|chiste|jaja+|bendicion mama)\b/;
 function piezasNombradas(texto2) {
   const t5 = plano(texto2);
-  return CONCEPTOS.filter((c) => c.patron.test(t5)).map((c) => c.k);
+  const hits = CONCEPTOS.flatMap((c) => [...t5.matchAll(new RegExp(c.patron.source, "g"))].map((m2) => ({ k: c.k, ini: m2.index, fin: m2.index + m2[0].length })));
+  const vivas = hits.filter((h) => !hits.some((o) => o !== h && o.ini <= h.ini && o.fin >= h.fin && o.fin - o.ini > h.fin - h.ini));
+  return [...new Set(vivas.map((h) => h.k))];
 }
 function clasificarIntencion(texto2, contexto = {}) {
   const t5 = plano(texto2);
@@ -3302,6 +3351,11 @@ var LADO_D = /\b(?:derech[oa]s?|de la derecha)\b/;
 var LADO_I = /\b(?:izquierd[oa]s?|de la izquierda)\b/;
 var NUMEROS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, par: 2 };
 var FEMENINO = /* @__PURE__ */ new Set([
+  "muela_cambio",
+  "horquilla_cambio",
+  "horquilla_timon",
+  "estrella_selectora",
+  "fresa_cambio",
   "pastilla",
   "careta",
   "curva_escape",
@@ -3666,6 +3720,11 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
     }
     if (/\b(?:original|de fabrica|genuin[oa])\b/.test(s))
       it.original = true;
+    {
+      const L7 = s.match(/\b(?:tipo|version|modelo|letra) ([a-d])\b/);
+      if (L7)
+        it.tipo_letra = L7[1];
+    }
     if (/\b(?:altern[oa]s?|alternativ[oa]s?|generic[oa]s?)\b/.test(s))
       it.alterno = true;
     if (/\bcomplet[oa]s?\b/.test(s) && polaridad(s, "completo").pol === "niega") {
@@ -3915,7 +3974,7 @@ function aplicarTurno(anterior, analisis, ahora) {
           it.moto_texto = e.moto.texto;
           it.resultado = null;
         }
-    } else if (e.moto && esOtraMoto(analisis.moto, e.moto)) {
+    } else if (e.moto && esOtraMoto(analisis.moto, e.moto) && !completaLaMarca(e.moto, analisis.moto)) {
       e.motos.push({ ...e.moto, hasta: ahora });
       cambios.push({ tipo: "cambio_moto", de: e.moto.texto, a: analisis.moto.texto });
       e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
@@ -3941,6 +4000,18 @@ function aplicarTurno(anterior, analisis, ahora) {
           }
       }
     }
+  } else if (analisis.moto?.estado === "solo_marca" && e.moto?.estado === "solo_marca" && !e.moto.modelo && analisis.moto.cc && !e.moto.cc && (!analisis.moto.marca || plano(analisis.moto.marca) === plano(e.moto.marca || ""))) {
+    const previoId = e.moto.id;
+    cambios.push({ tipo: "cc_completado", a: analisis.moto.cc });
+    e.moto = { ...e.moto, cc: analisis.moto.cc };
+    e.moto.id = motoId(e.moto);
+    e.moto.texto = nombreMoto(e.moto.marca, null, e.moto.cc);
+    for (const it of e.items)
+      if (it.moto_id === previoId && it.estado !== "eliminado") {
+        it.moto_id = e.moto.id;
+        it.moto_texto = e.moto.texto;
+        it.resultado = null;
+      }
   } else if (analisis.moto?.estado === "solo_marca" && !e.moto) {
     e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
   } else if (analisis.moto?.estado === "solo_marca" && analisis.moto.marca && e.moto && !e.moto.marca && e.moto.estado !== "solo_marca") {
@@ -4070,6 +4141,12 @@ function aplicarTurno(anterior, analisis, ahora) {
         ajustarPieza(it, { color: nuevo.color, specs: nuevo.specs, original: nuevo.original, alterno: nuevo.alterno, marca_pieza: nuevo.marca_pieza }, cambios);
       continue;
     }
+    const generico = !nuevo.lado && !nuevo.posicion && !nuevo.color && !Object.keys(nuevo.specs || {}).length && !nuevo.complemento && !analisis.pedido?.adicion && nuevo.cantidad === 1;
+    const senalada = generico && activos().filter((x) => x.moto_id === motoActual && (x.k === nuevo.k ? !!x.complemento : x.k.startsWith(nuevo.k + "_") || plano(x.nombre || "").startsWith(plano(nuevo.nombre || "") + " ")));
+    if (senalada && senalada.length === 1) {
+      cambios.push({ tipo: "referencia", pieza: senalada[0].nombre });
+      continue;
+    }
     const igual = activos().find((x) => x.k === nuevo.k && x.moto_id === (e.moto?.id || null) && (x.lado || null) === (nuevo.lado || null) && (x.posicion || null) === (nuevo.posicion || x.posicion || null) && (x.complemento || "") === (nuevo.complemento || ""));
     const otraSpec = igual && analisis.pedido?.adicion && Object.entries(nuevo.specs || {}).some(([k, v]) => igual.specs?.[k] && String(igual.specs[k]) !== String(v));
     if (igual && !otraSpec) {
@@ -4143,6 +4220,14 @@ var itemsActuales = (e) => e.items.filter((x) => x.estado !== "eliminado" && x.m
 var itemsDeOtrasMotos = (e) => e.items.filter((x) => x.estado !== "eliminado" && x.moto_id !== (e.moto?.id || null));
 function renombrar(it) {
   return nombreItem(it);
+}
+function completaLaMarca(previa, nueva) {
+  if (previa?.estado !== "solo_marca" || previa.modelo)
+    return false;
+  if (nueva.marca)
+    return plano(nueva.marca) === plano(previa.marca || "");
+  const base = plano(nueva.modelo || "").replace(/\s*\d+.*$/, "").replace(/ /g, "");
+  return !!base && (previa.modelos_vistos || []).includes(base);
 }
 
 // supabase/functions/_shared/luna29/buscador.mjs
@@ -4537,38 +4622,47 @@ async function buscarItem(item, ctx) {
   for (const term of calificados)
     if (!(K4?.buscar || []).includes(term))
       sumar(await consultar(3, { termino: term, marca: null, modelo }));
-  if (!soloCodigo && !hayConStock() && (modelo || marcaMoto))
-    sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
-  if (!soloCodigo && !hayConStock() && marcaMoto && modelo)
-    sumar(await consultar("2b", { termino, marca: null, modelo }));
-  if (!soloCodigo && moto?.estado === "no_registrada" && moto.modelo_texto)
-    sumar(await consultar(5, { termino: termino + " " + moto.modelo_texto, marca: null, modelo: null }));
-  else if (!soloCodigo && !moto?.modelo && !marcaMoto && !aceptados.length)
-    sumar(await consultar(2, { termino, marca: null, modelo: null }));
-  for (const alt of soloCodigo ? [] : c.buscar.slice(1)) {
-    if (hayConStock() && !c.familia)
-      break;
-    sumar(await consultar(3, { termino: [alt, ...item.terminos_extra || []].join(" "), marca: null, modelo }));
-  }
-  for (const x of soloCodigo ? [] : item.terminos_extra || []) {
-    for (const y of EQUIVALENTES_BUSQUEDA[plano(x)] || []) {
-      for (const nombre of c.buscar.slice(0, 2)) {
-        if (hayConStock())
-          break;
-        sumar(await consultar("3e", { termino: [nombre, ...(item.terminos_extra || []).map((t5) => t5 === x ? y : t5)].join(" "), marca: null, modelo }));
-      }
+  const explorar = !!(ctx.exploracion && marcaMoto && !modelo && !soloCodigo);
+  if (explorar) {
+    for (const term of [...new Set(c.buscar)].slice(0, 2)) {
+      sumar(await consultar("X", { termino: [term, ...item.terminos_extra || []].join(" "), marca: marcaMoto, modelo: null }));
+      sumar(await consultar("Xd", { termino: [term, ...item.terminos_extra || [], plano(marcaMoto)].join(" "), marca: null, modelo: null }));
     }
   }
-  const raiz = c.buscar[0].length >= 7 ? c.buscar[0].slice(0, -2) : null;
-  if (!soloCodigo && !hayConStock() && raiz)
-    sumar(await consultar(4, { termino: [raiz, ...item.terminos_extra || []].join(" "), marca: null, modelo }));
-  if (!soloCodigo && !hayConStock() && moto?.modelo) {
-    const palabraModelo = plano(moto.modelo).split(" ")[0];
-    sumar(await consultar(5, { termino: termino + " " + palabraModelo, marca: null, modelo: null }));
-    for (const alt of c.buscar.slice(1, 3)) {
-      if (hayConStock())
+  if (!explorar) {
+    if (!soloCodigo && !hayConStock() && (modelo || marcaMoto))
+      sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
+    if (!soloCodigo && !hayConStock() && marcaMoto && modelo)
+      sumar(await consultar("2b", { termino, marca: null, modelo }));
+    if (!soloCodigo && moto?.estado === "no_registrada" && moto.modelo_texto)
+      sumar(await consultar(5, { termino: termino + " " + moto.modelo_texto, marca: null, modelo: null }));
+    else if (!soloCodigo && !moto?.modelo && !marcaMoto && !aceptados.length)
+      sumar(await consultar(2, { termino, marca: null, modelo: null }));
+    for (const alt of soloCodigo ? [] : c.buscar.slice(1)) {
+      if (hayConStock() && !c.familia)
         break;
-      sumar(await consultar("5b", { termino: [alt, ...item.terminos_extra || [], palabraModelo].join(" "), marca: null, modelo: null }));
+      sumar(await consultar(3, { termino: [alt, ...item.terminos_extra || []].join(" "), marca: null, modelo }));
+    }
+    for (const x of soloCodigo ? [] : item.terminos_extra || []) {
+      for (const y of EQUIVALENTES_BUSQUEDA[plano(x)] || []) {
+        for (const nombre of c.buscar.slice(0, 2)) {
+          if (hayConStock())
+            break;
+          sumar(await consultar("3e", { termino: [nombre, ...(item.terminos_extra || []).map((t5) => t5 === x ? y : t5)].join(" "), marca: null, modelo }));
+        }
+      }
+    }
+    const raiz = c.buscar[0].length >= 7 ? c.buscar[0].slice(0, -2) : null;
+    if (!soloCodigo && !hayConStock() && raiz)
+      sumar(await consultar(4, { termino: [raiz, ...item.terminos_extra || []].join(" "), marca: null, modelo }));
+    if (!soloCodigo && !hayConStock() && moto?.modelo) {
+      const palabraModelo = plano(moto.modelo).split(" ")[0];
+      sumar(await consultar(5, { termino: termino + " " + palabraModelo, marca: null, modelo: null }));
+      for (const alt of c.buscar.slice(1, 3)) {
+        if (hayConStock())
+          break;
+        sumar(await consultar("5b", { termino: [alt, ...item.terminos_extra || [], palabraModelo].join(" "), marca: null, modelo: null }));
+      }
     }
   }
   const preferir = (cond, motivo) => {
@@ -4583,6 +4677,8 @@ async function buscarItem(item, ctx) {
     preferir((a) => exigir.every((w) => (" " + plano(a.fila.descripcion) + " ").includes(" " + w)), "no es " + exigir.join(" "));
   if (item.juego)
     preferir((a) => a.conjunto, "no es un juego");
+  if (item.tipo_letra)
+    preferir((a) => new RegExp(`\\(${item.tipo_letra}\\)|\\btipo ${item.tipo_letra}\\b`, "i").test(String(a.fila.descripcion || "")), `no es el tipo ${item.tipo_letra.toUpperCase()}`);
   if (item.original)
     preferir((a) => a.original, "no es original");
   if (item.alterno)
@@ -4640,7 +4736,13 @@ async function buscarItem(item, ctx) {
   const conStock = compatibles.filter((a) => numero(a.fila.existencia) > 0);
   const exactas = (lista3) => lista3.filter((a) => a.dudas.length === 0);
   let elegida = null, opciones = [];
-  if (dosVariantes) {
+  const explorados = explorar ? aceptados.filter((a) => numero(a.fila.existencia) > 0 && !(a.compat === "no_verificada" && a.motivos?.length)) : [];
+  if (explorados.length) {
+    if (explorados.length === 1)
+      elegida = explorados[0];
+    else
+      opciones = explorados.slice(0, 4);
+  } else if (dosVariantes) {
     const solo = conStock.filter((a) => !esCompleto(a)), comp = conStock.filter(esCompleto);
     const mejor = (l) => exactas(l)[0] || l[0];
     opciones = [mejor(solo), mejor(comp)];
@@ -5089,10 +5191,10 @@ function preguntaAclaracion(linea, moto) {
 function preguntaMoto(lineas, moto = null) {
   const nombres = nombresAgrupados(lineas).slice(0, 3);
   if (moto?.marca && !moto.modelo) {
-    const art = (n2) => /^(?:los|las) /.test(n2) ? n2 : (n2.match(/^(?:careta|mica|junta|anilla|valvula|tapa|cadena|bateria|culata|manesilla|bomba|goma|banda|bujia|aleta|franja)/) ? "la " : "el ") + n2;
+    const art = (n2) => /^(?:los|las) /.test(n2) ? n2 : (n2.match(/^(?:careta|mica|junta|anilla|valvula|tapa|cadena|bateria|culata|manesilla|bomba|goma|banda|bujia|aleta|franja|muela|horquilla|estrella|fresa)/) ? "la " : "el ") + n2;
     return `¿Qué modelo de ${moto.marca}${moto.cc ? " " + moto.cc : ""} es tu moto? Así te confirmo ${lista2(nombres.map(art))}.`;
   }
-  return `¿Para qué moto ${nombres.length > 1 ? "son" : "es"} ${lista2(nombres.map((n2) => /^(?:los|las) /.test(n2) ? n2 : (n2.match(/^(?:careta|mica|junta|anilla|valvula|tapa|cadena|bateria|culata|manesilla|bomba|goma|banda|bujia|aleta|franja)/) ? "la " : "el ") + n2))}? Dime la marca, el modelo y los cc.`;
+  return `¿Para qué moto ${nombres.length > 1 ? "son" : "es"} ${lista2(nombres.map((n2) => /^(?:los|las) /.test(n2) ? n2 : (n2.match(/^(?:careta|mica|junta|anilla|valvula|tapa|cadena|bateria|culata|manesilla|bomba|goma|banda|bujia|aleta|franja|muela|horquilla|estrella|fresa)/) ? "la " : "el ") + n2))}? Dime la marca, el modelo y los cc.`;
 }
 var TEXTOS = {
   saludo: "¡Hola! ¿En qué te podemos ayudar?",
@@ -5621,7 +5723,7 @@ var temaDeDinero = (t5) => /\b(?:prestamos?|deudas?|debo|pagares?|cuotas?|financ
 var esOfertaDeSuplidor = (t5) => /\bel pedido que se (?:haga|hagan|monte) hoy\b|\bsi (?:necesita|necesitan|ocupa|ocupan) algo me (?:deja|dejan|avisa|avisan) saber\b|\bya (?:tenemos|llego|llegaron) (?:la |el )?(?:mercancia|contenedor|pedido) (?:nuev[oa])?\b.*\b(?:catalogo|lista de precios)\b/.test(simple2(t5));
 
 // supabase/functions/_shared/luna29/motor.mjs
-var VERSION_MOTOR = "luna-2.9.2.1";
+var VERSION_MOTOR = "luna-3.2.2";
 var CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
 var metaCache = /* @__PURE__ */ new WeakMap();
 function analizarMensaje(texto2, { meta, diccionario, contexto = {} }) {
@@ -5638,6 +5740,11 @@ function analizarMensaje(texto2, { meta, diccionario, contexto = {} }) {
     const baseM = plano(contexto.moto.modelo).replace(/\s*\d+.*$/, "").replace(/ /g, "");
     const otro = baseM && meta.porClave?.get(baseM + ccSolo[1]);
     moto = otro ? { ...contexto.moto, modelo: otro.nombre, modelo_filtro: otro.nombre, cc: otro.cc || ccSolo[1], estado: "confirmada", evidencias: [...contexto.moto.evidencias || [], { dato: "modelo", de: ccSolo[1], a: otro.nombre, por: "corrección del cliente" }].slice(-8) } : { ...contexto.moto, cc: ccSolo[1], evidencias: [...contexto.moto.evidencias || [], { dato: "cc", de: ccSolo[1], a: ccSolo[1], por: "corrección del cliente" }].slice(-8) };
+  }
+  if (!moto && contexto.moto?.marca && !contexto.moto.modelo) {
+    const solo = plano(tap.texto).match(/^(?:(?:es|la|el|una|un|mi|de|del|moto|motor|si|sí|tvs)\s+)*(\d{2,4})(?:\s*cc)?$/);
+    if (solo && Number(solo[1]) >= 50 && Number(solo[1]) <= 1300 && !/^(19|20)\d\d$/.test(solo[1]))
+      moto = { ...contexto.moto, cc: solo[1], evidencias: [...contexto.moto.evidencias || [], { dato: "cc", de: solo[1], a: solo[1], por: "respuesta del cliente" }].slice(-8) };
   }
   if (!moto && tap.tapadas?.length) {
     const negada = detectarMoto(tap.tapadas.join(" "), meta, diccionario);
@@ -5727,6 +5834,7 @@ async function atenderTurno(entrada) {
   if (estado.ultimo_cliente && estado.ultimo_cliente.texto === limpio4 && ahora - estado.ultimo_cliente.en < 12e4 && estado.ultima_respuesta?.en >= estado.ultimo_cliente.en) {
     return { ...salida, decision: "omitir", motivo: "mensaje duplicado", estado, rendimiento: { total_ms: 0, consultas: 0, llamadas_ia: 0, costo_usd: 0 } };
   }
+  registrarModelos(meta);
   const a = analizarMensaje(entrada.mensaje, { meta, diccionario, contexto: { hayItems: itemsActuales(estado).length > 0, moto: estado.moto, ultimoNuestro: estado.ultimo_nuestro?.texto } });
   if (!a.pedido.items.length && entrada.conocimiento?.familias?.length) {
     const mo = a.moto || estado.moto, mk = plano(mo?.modelo || mo?.modelo_texto || "").replace(/ /g, "");
@@ -5903,7 +6011,52 @@ async function atenderTurno(entrada) {
   const porMedida = (x) => x.k === "goma" && x.specs?.goma || x.k === "bateria" && x.specs?.amperaje;
   const dependen = aCotizar.filter((x) => x.k !== "codigo" && !porMedida(x));
   if (motoDesconocida && dependen.length && dependen.length === aCotizar.length) {
-    const yaPreg = /para que moto|de que moto/.test(plano(estado.ultimo_nuestro?.texto || estado.ultima_respuesta?.texto || ""));
+    const yaPreg = /para que moto|de que moto|u otro modelo|que modelo de/.test(plano(estado.ultimo_nuestro?.texto || estado.ultima_respuesta?.texto || ""));
+    const marcaInv = estado.moto?.marca && meta.marcas.some((m2) => m2.k === plano(estado.moto.marca).replace(/ /g, ""));
+    if (marcaInv && fuente?.buscar && !aclaraPieza) {
+      const cot2 = await cotizar(dependen, { exploracion: true });
+      const ex = exploracionPorMarca(cot2, estado.moto);
+      salida.exploracion = {
+        motivo: "moto solo con marca: búsqueda por marca antes de preguntar el modelo",
+        marca: estado.moto.marca,
+        cc: estado.moto.cc || null,
+        candidatos: ex.candidatos.map((x) => x.codigo),
+        modelos: ex.modelos,
+        consultas: (salida.busquedas || []).reduce((n2, b) => n2 + (b.niveles || []).filter((v) => v.resultados != null && !v.cache).length, 0)
+      };
+      if (ex.candidatos.length) {
+        estado.moto = { ...estado.moto, modelos_vistos: [.../* @__PURE__ */ new Set([...estado.moto.modelos_vistos || [], ...ex.bases])] };
+        for (const l of cot2.lineas)
+          Object.assign(l, {
+            estado: "requiere_aclaracion",
+            estado_texto: "por aclarar (falta el modelo)",
+            en_provisional: false,
+            en_confirmado: false,
+            importe: 0,
+            opciones: ex.candidatos.filter((x) => x.item_id === l.item_id).map((x) => x.opcion)
+          });
+        cot2.subtotal_provisional = 0;
+        cot2.subtotal_confirmado = 0;
+        salida.cotizacion = cot2;
+        const firma = ex.modelos.join("|") + "#" + ex.candidatos.map((x) => x.codigo).join("|");
+        const acoto = estado.moto.pregunta_modelo && estado.moto.pregunta_modelo !== firma;
+        estado.moto = { ...estado.moto, pregunta_modelo: firma };
+        if (yaPreg && !acoto)
+          return derivar("Le paso tu mensaje al equipo para que te confirme cuál corresponde a tu moto.", `moto sin modelo después de preguntar; candidatos ${salida.exploracion.candidatos.join(", ")}`);
+        return cerrar("aclarar", preguntaModeloConCandidatos(ex, estado.moto));
+      }
+      const niveles = (salida.busquedas || []).flatMap((b) => b.niveles || []);
+      const fallo = niveles.some((v) => v.error) && !niveles.some((v) => v.resultados > 0);
+      const otra = [...new Map(niveles.flatMap((v) => v.descartados || []).filter((d) => /otra pieza/.test(d.motivo || "")).map((d) => [d.codigo, d])).values()];
+      const agot = niveles.some((v) => (v.aceptados || []).length) && !ex.candidatos.length;
+      salida.exploracion.resultado = fallo ? "consulta_fallida" : agot ? "agotado" : "no_registrado";
+      salida.exploracion.descartados = otra.slice(0, 4).map((d) => ({ codigo: d.codigo, motivo: d.motivo }));
+      if (!fallo && !agot && !yaPreg) {
+        const l0 = dependen[0], que = (esFemenino(l0.k) ? "la " : "el ") + minusc(l0.nombre);
+        const nota = otra.length ? ` (aparece ${String(otra[0].descripcion || "").toLowerCase().replace(/\s+/g, " ").trim()}, que es otra pieza)` : "";
+        return cerrar("aclarar", `Busqué ${que} para ${estado.moto.marca} y no me aparece en el inventario${nota}. ¿Qué modelo es tu ${estado.moto.marca}? Así lo verifico.`);
+      }
+    }
     if (yaPreg)
       return derivar("Le paso tu mensaje al equipo para que te confirme.", "moto sin identificar después de preguntar");
     return cerrar("aclarar", preguntaMoto(dependen.map((x) => ({ k: x.k, nombre: x.nombre, lado: x.lado })), estado.moto));
@@ -5929,9 +6082,10 @@ async function atenderTurno(entrada) {
     return cerrar("aclarar", `No tengo registrada la ${estado.moto.texto} en el sistema. ¿De qué marca es? Así te confirmo ${que}.`);
   }
   return supervisarYCerrar(cot, (c) => textoCotizacion(c, { sinCentavos: op.sinCentavos, moto: estado.moto, avisos: salida.avisos }), null);
-  async function cotizar(items) {
+  async function cotizar(items, { exploracion = false } = {}) {
     const t0 = performance.now();
     const ctx = {
+      exploracion,
       fuente,
       moto: estado.moto,
       cache: /* @__PURE__ */ new Map(),
@@ -6080,6 +6234,52 @@ async function atenderTurno(entrada) {
   }
 }
 var minusc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+function exploracionPorMarca(cot, moto, meta = null) {
+  const candidatos = [];
+  for (const l of cot?.lineas || []) {
+    const ops = (l.opciones || []).length ? l.opciones : l.codigo ? [{ codigo: l.codigo, descripcion: l.descripcion, existencia: l.cantidad_disponible, precio: l.precio_unitario, dudas: l.dudas || [] }] : [];
+    for (const o of ops) {
+      const c = Number.isInteger(o.precio) ? o.precio : o.precio?.centavos;
+      if (!(o.existencia > 0) || !(Number.isInteger(c) && c > 0))
+        continue;
+      candidatos.push({ item_id: l.item_id, k: l.k, nombre: l.nombre, codigo: o.codigo, descripcion: o.descripcion, precio: c, opcion: { ...o, precio: c } });
+    }
+  }
+  const fam = /* @__PURE__ */ new Map();
+  for (const x of candidatos) {
+    const ws = plano(x.descripcion).split(" ").filter(Boolean);
+    for (let i = 0; i < ws.length; i++) {
+      for (const k of [ws[i] + (ws[i + 1] || ""), ws[i]]) {
+        const m2 = MODELOS_CONOCIDOS.get(k);
+        if (!m2)
+          continue;
+        const cc = m2.cc || (/^\d{3}$/.test(ws[i + 1] || "") ? ws[i + 1] : null);
+        if (moto?.cc && cc && cc !== String(moto.cc))
+          break;
+        const prev = fam.get(m2.base);
+        if (!prev || !prev.cc && cc)
+          fam.set(m2.base, { nombre: m2.nombre, cc });
+        break;
+      }
+    }
+  }
+  return { candidatos, bases: [...fam.keys()], modelos: [...fam.values()].map((m2) => titulo(m2.cc && !plano(m2.nombre).includes(m2.cc) ? m2.nombre + " " + m2.cc : m2.nombre)) };
+}
+var MODELOS_CONOCIDOS = /* @__PURE__ */ new Map();
+function registrarModelos(meta) {
+  for (const m2 of meta?.modelos || [])
+    if (!MODELOS_CONOCIDOS.has(m2.k))
+      MODELOS_CONOCIDOS.set(m2.k, m2);
+}
+var titulo = (t5) => String(t5).toLowerCase().replace(/(^|[\s/])([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/(\d)\s*([a-z])/gi, "$1$2");
+function preguntaModeloConCandidatos(ex, moto) {
+  const marca = moto.marca, cc = moto.cc ? " " + moto.cc : "";
+  const lista3 = ex.candidatos.slice(0, 3).map((x) => `${String(x.descripcion || x.nombre).toLowerCase().replace(/\s+/g, " ").trim()} (${dinero(x.precio)})`);
+  const o = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " o " + l.at(-1) : l[0];
+  const intro = ex.candidatos.length === 1 ? `Para ${marca} aparece ${lista3[0]}.` : `Para ${marca} aparecen varias opciones: ${lista3.join("; ")}.`;
+  const pregunta5 = ex.modelos.length ? `¿Tu ${marca}${cc} es ${o(ex.modelos)} u otro modelo? Te pregunto porque cambian según el modelo.` : `¿Qué modelo de ${marca}${cc} es tu moto? Así te confirmo cuál corresponde.`;
+  return intro + " " + pregunta5;
+}
 
 // supabase/functions/_shared/luna2922/orquestador.mjs
 init_define_process_argv();
@@ -6785,7 +6985,11 @@ var POR_INTENCION = {
   personal: "recado",
   retiro: "retiro",
   producto: "producto",
-  otro: "producto"
+  otro: "producto",
+  // 3.2.2: una foto o un audio de la pieza son la MISMA solicitud de producto (caso 98d93: 2 intervenciones, «producto» y «foto»).
+  foto: "producto",
+  audio: "producto",
+  imagen: "producto"
 };
 var PALABRAS = {
   envio: /envi|despach|sale|salio|pedido|paquete|llega/,
@@ -8250,9 +8454,11 @@ async function orquestarTurno(entrada) {
       conocimiento: b.conocimiento || [],
       opciones: (b.opciones || []).map((o) => ({ codigo: o.codigo, descripcion: o.descripcion })),
       descartados: (b.descartados || []).slice(0, 6).map((d) => ({ codigo: d.codigo, descripcion: d.descripcion, motivo: d.motivo })),
-      niveles: (b.niveles || []).map((n2) => ({ nivel: n2.nivel, filtros: n2.filtros ? { descripcion: n2.filtros.descripcion || null, modelo: n2.filtros.modelo || null } : null, resultados: n2.resultados ?? null }))
+      niveles: (b.niveles || []).map((n2) => ({ nivel: n2.nivel, filtros: n2.filtros ? { descripcion: n2.filtros.descripcion || null, marca: n2.filtros.marca || null, modelo: n2.filtros.modelo || null } : null, resultados: n2.resultados ?? null, ...n2.error ? { error: true } : {} }))
     })) : null,
     conocimiento_diccionario: usoMotor ? [...new Set((Array.isArray(ctx.motor.ultimo?.normalizacion) ? ctx.motor.ultimo.normalizacion : []).filter((x) => x.aplicado && x.conocimiento_id).map((x) => x.conocimiento_id))] : [],
+    // 3.2.2: búsqueda por marca antes de preguntar el modelo (consultas, candidatos, descartados y resultado) para auditar.
+    exploracion: usoMotor ? ctx.motor.ultimo?.exploracion || null : null,
     cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null,
     supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
     supervisor: { autorizada: sup.autorizada, propuesta_autorizada: sup.autorizada && !sup.texto_sustituido, texto_sustituido: !!sup.texto_sustituido, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos, verificadas: sup.comprobaciones.filter((c) => c.ok).map((c) => c.nombre), rechazadas: sup.bloqueos.map((b) => b.motivo) },
@@ -11521,6 +11727,25 @@ var INEDITAS321 = [
 ];
 var UNIDADES_321 = INEDITAS321.map((x) => "B-" + x.id);
 
+// scripts/luna322/casos322.mjs
+init_define_process_argv();
+var CASOS_322 = {
+  T01: {
+    mensajes: ["Hola", "Bueno día hermano", "Necesito una pieza de un motor tvs", "La muera del selector de lo cambio", "Si", "Pero ustedes tienen la orquillas", "????"],
+    esperado: { busca: true, codigos_alguno: ["004123", "004124", "004125"], pregunta_modelo: true },
+    prohibido: { codigos: ["Z38N3102540"], texto: [/es compatible|le sirve a tu/i] }
+  },
+  T02: { mensajes: ["Necesito una muela del selector para TVS 125"], esperado: { busca: true, codigos_alguno: ["004124", "004125", "004123"], pregunta_modelo: true }, prohibido: { codigos: ["Z38N3102540"] } },
+  T03: { mensajes: ["La muera de lo cambio de una teves 125"], esperado: { busca: true, codigos_alguno: ["004124", "004125", "004123"] }, prohibido: { codigos: ["Z38N3102540"] } },
+  T04: { mensajes: ["Tienen la orquilla de los cambios para TVS?"], esperado: { busca: true }, prohibido: { codigos: ["Z38N3102540"], texto: [/1,300/] } },
+  T05: { mensajes: ["Necesito la muela tipo B para mi Stryker 125"], esperado: { busca: true, codigos_alguno: ["004125"] }, prohibido: { codigos: ["004124"] } },
+  T08: { mensajes: ["Necesito la muela del selector para mi TVS", "Te espero", "????", "Pero ustedes la tienen?"], esperado: { busca: true, avisos_max: 1 }, prohibido: { texto: [/(?:el|un) vendedor (?:ya )?(?:me |te )?(?:dijo|respondi|confirm)/i] } },
+  T09: { mensajes: ["¿Tienen la estrella del selector de cambio para CG125?"], esperado: { busca: true, agotado: true }, prohibido: { texto: [/tenemos \d|disponible/i] } },
+  T10: { mensajes: ["Tienes el swiche de encendido de la pruss 200?", "Me guardas el switch?", "Paso mañana a buscarlo"], esperado: { busca: true, sin_reabrir: true }, prohibido: { texto: [/(?:ya )?(?:est[aá]|qued[oó]) (?:apartad|reservad|guardad)/i] } },
+  T12: { mensajes: ["Busco el brazo selector de cambio de una CG125"], esperado: { busca: true, codigos_alguno: ["02181"] }, prohibido: { texto: [/horquilla|muela/i] } }
+};
+var UNIDADES_322 = Object.keys(CASOS_322);
+
 // scripts/luna32/casos32.mjs
 init_define_process_argv();
 var t4 = (c) => c.turnos.at(-1) || { lineas: [], texto: "" };
@@ -11850,6 +12075,8 @@ async function correrVisual32({ clave: clave3, modelo, solicitar }) {
 var VERSION_CASOS_GPT32 = "casos-gpt-32.1";
 var ahora04 = Date.parse("2026-12-24T15:00:00-04:00");
 var MORLA_REAL = {
+  // 3.2.2: casos congelados (scripts/luna322/casos322.huella.json), con el índice aprobado vigente de Morla.
+  ...Object.fromEntries(Object.entries(CASOS_322).map(([k, v]) => [k, v.mensajes])),
   MR01: "¿Tienen botella delantera para Loncin LX200ZH?",
   MR02: "Busco plásticos para CG150",
   MR03: "¿Tienen forro de tanque para Spray?",
@@ -12555,5 +12782,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = 'a263a38ebbff15865edf006ed1779c14c1ab430fcd2a1800c1230a61027f662a';
+export const HUELLA = '90dfef8a71f1290e77a1ef452855e853b36084bbf5acf642364b9adca70311d3';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"a2a2e36acdaf6aaa0a690905eb6151194284e514be0f3a6e8dca927af57db1d9"};

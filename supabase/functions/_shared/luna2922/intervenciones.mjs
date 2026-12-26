@@ -24,7 +24,9 @@ export const esAcuse = (texto) => ACUSE.test(plano(texto).replace(/[^a-z ?!.👍
 const POR_TIPO = { despacho: 'envio', enviar_recibo: 'recibo', enviar_factura: 'factura', enviar_cotizacion: 'cotizacion', consultar_suplidor: 'averiguar', averiguar: 'averiguar',
   avisar_llegada: 'llegada', llamar: 'llamada', reserva: 'reserva', pieza_pendiente: 'pieza_pendiente' };
 const POR_INTENCION = { seguimiento_envio: 'envio', cambio_direccion: 'envio', solicitud_recibo: 'recibo', pago: 'pago', reserva: 'reserva', devolucion: 'reclamo', reclamacion: 'reclamo', garantia: 'reclamo',
-  llamada: 'llamada', descuento: 'precio', administrativo: 'administrativo', personal: 'recado', retiro: 'retiro', producto: 'producto', otro: 'producto' };
+  llamada: 'llamada', descuento: 'precio', administrativo: 'administrativo', personal: 'recado', retiro: 'retiro', producto: 'producto', otro: 'producto',
+  // 3.2.2: una foto o un audio de la pieza son la MISMA solicitud de producto (caso 98d93: 2 intervenciones, «producto» y «foto»).
+  foto: 'producto', audio: 'producto', imagen: 'producto' };
 const PALABRAS = { envio: /envi|despach|sale|salio|pedido|paquete|llega/, recibo: /recibo|guia|comprobante|conduce/, factura: /factura/, cotizacion: /cotiz|presupuesto/, averiguar: /averigu|consigu|suplidor/,
   llegada: /lleg/, llamada: /llam/, reserva: /guard|apart|reserv|separ/, pago: /pag|transfer|deposit|baucher|comprobante/, reclamo: /mal|dan|rayad|defect|devol|garant|reclam/, precio: /precio|descuento|rebaja|dej/ };
 

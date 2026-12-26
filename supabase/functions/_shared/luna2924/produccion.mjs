@@ -23,6 +23,7 @@ import { reconocerFoto } from '../fotoHermes.mjs';
 import { contratoOpenAI, LUNA } from '../crmModelos.mjs';
 import { indiceConocimiento, conocimientoParaItem, diccionarioDe } from '../luna31/conocimiento.mjs';
 import { normalizar, unirDiccionario } from '../luna29/diccionario.mjs';
+import { plano } from '../luna29/texto.mjs';
 
 export const VERSION_PRODUCCION = 'luna-3.2.1';
 export const ZONA = 'America/Santo_Domingo';
@@ -183,7 +184,27 @@ export function personaObligatoria(r, fotosTurno = []) {
 }
 
 /** Oportunidades de aprendizaje para la etapa 3.1 (quedan en revisión humana; nada se incorpora solo). */
-export function aprendizajeDe(r, fotos) {
+// 3.2.2: por qué un turno no consultó el inventario (si no lo hizo). Nunca vacío en una consulta de producto.
+const SIN_PRODUCTO = new Set(['saludo', 'despedida', 'personal', 'reclamacion', 'pago', 'administrativo', 'solicitud_recibo', 'seguimiento_envio', 'seguimiento_compromiso', 'cambio_direccion', 'llamada', 'devolucion', 'garantia', 'ubicacion', 'horario', 'envio']);
+export function motivoSinBusqueda(r) {
+  const i = r?.intencion_luna || r?.intencion?.intencion || null;
+  if (r?.accion === 'omitir') return 'no se respondió (omitir)';
+  if (SIN_PRODUCTO.has(i)) return 'no corresponde buscar: ' + i;
+  const items = r?.estado?.motor?.items?.filter?.((x) => x.estado !== 'eliminado') || [];
+  if (!items.length) return 'pieza no identificada en el mensaje';
+  const m = r?.estado?.motor?.moto;
+  if (!m) return 'falta la moto (sin marca para explorar)';
+  return 'búsqueda no ejecutada: ' + (r?.motor_motivo || 'sin motivo del motor');
+}
+const sinPersonales = (t) => String(t || '').replace(/(?:\+?1[\s.-]?)?\(?(?:809|829|849)\)?[\s.-]?\d{3}[\s.-]?\d{4}/g, '[tel]').replace(/\S+@\S+/g, '[correo]').replace(/\b\d{3}-?\d{7}-?\d\b/g, '[doc]');
+/** Pregunta anonimizada para el Centro (sin cliente, sin precios ni existencias). */
+function preguntaDe({ pieza, moto, candidatos = [], foto = null }) {
+  const m = moto ? [moto.marca, moto.modelo || (moto.cc ? moto.cc : null)].filter(Boolean).join(' ') : '';
+  const cods = candidatos.filter((x) => !x.motivo).slice(0, 4).map((x) => x.codigo);
+  return [`Un cliente pide ${String(pieza || 'una pieza').toLowerCase()}${m ? ' para ' + m : ''}.`, foto?.pieza ? `La foto parece mostrar ${String(foto.pieza).toLowerCase()} (certeza ${foto.certeza || 'sin dato'}).` : '',
+    cods.length ? `Encontré ${cods.join(', ')}. ¿Cuál corresponde a la pieza solicitada? ¿Cómo debo distinguirlos?` : '¿Cómo se llama en el inventario, o no la trabajamos?'].filter(Boolean).join(' ').slice(0, 480);
+}
+export function aprendizajeDe(r, fotos, { messageId = null } = {}) {
   const a = [];
   const m = r?.estado?.motor?.moto;
   const moto = m ? { texto: m.texto || null, marca: m.marca || null, modelo: m.modelo || null, cc: m.cc || null, estado: m.estado || null } : null;
@@ -200,11 +221,24 @@ export function aprendizajeDe(r, fotos) {
     const base = { pieza: l.nombre, concepto: l.k || null, moto, candidatos: candidatosDe(b, l), busquedas: nivelesDe(b), conocimiento: (b?.conocimiento || []).map((x) => x.id) };
     if (l.estado === 'no_encontrado') a.push({ tipo: 'producto_no_encontrado', detalle: base });
     if (l.estado === 'posible_alternativa') a.push({ tipo: 'compatibilidad_pendiente', detalle: { ...base, codigo: l.codigo } });
-    if (l.estado === 'requiere_aclaracion' && (l.opciones || []).length > 1) a.push({ tipo: 'varios_candidatos', detalle: base });
+    if (l.estado === 'requiere_aclaracion' && (l.opciones || []).length > 1) {
+      // 3.2.2: si la foto del cliente sugiere OTRA pieza (pide «muela», la foto parece «horquilla»), la pregunta lo dice.
+      const fv = (fotos || []).find((f) => f.estado === 'analizada' && f.interpretacion?.pieza);
+      const fp = fv ? { pieza: String(fv.interpretacion.pieza).slice(0, 80), familia: fv.interpretacion.familia || null, certeza: fv.interpretacion.certeza || null } : null;
+      const difiere = fp && !plano(fp.pieza + ' ' + (fp.familia || '')).includes(plano(l.nombre).split(' ')[0]);
+      a.push({ tipo: 'varios_candidatos', detalle: { ...base, ...(difiere ? { foto: fp, motivo_duda: 'el texto y la foto sugieren piezas distintas' } : {}), pregunta: preguntaDe({ pieza: l.nombre, moto, candidatos: base.candidatos, foto: difiere ? fp : null }) } });
+    }
+  }
+  // 3.2.2: consulta de producto que el motor NO pudo leer como pieza (nombre popular desconocido): antes no dejaba pregunta.
+  const items = r?.estado?.motor?.items?.filter?.((x) => x.estado !== 'eliminado') || [];
+  if (!(r?.cotizacion?.lineas || []).length && !items.length && ['derivar', 'aclarar'].includes(r?.accion) && !SIN_PRODUCTO.has(r?.intencion_luna || r?.intencion?.intencion) && (r?.intencion_luna === 'producto' || r?.intencion?.intencion === 'identificacion_pieza')) {
+    const dicho = sinPersonales(String(r?.estado?.motor?.ultimo_cliente?.texto || '')).slice(0, 60);
+    if (dicho && dicho.split(' ').length <= 10) a.push({ tipo: 'producto_no_encontrado', detalle: { pieza: dicho, concepto: null, moto, candidatos: [], busquedas: [], motivo_duda: 'nombre de pieza no reconocido', pregunta: preguntaDe({ pieza: '«' + dicho + '»', moto }) } });
   }
   if (m?.estado === 'no_registrada') a.push({ tipo: 'modelo_desconocido', detalle: { texto: m.modelo_texto || m.texto || null, marca: m.marca || null } });
   // Solo fotos de repuestos o motos van a la bandeja de aprendizaje: comprobantes, documentos, personas y capturas NO se guardan.
-  for (const f of fotos || []) if (f.estado === 'analizada' && f.interpretacion && ['repuesto', 'moto_completa'].includes(f.interpretacion.clase || (f.interpretacion.es_pieza ? 'repuesto' : 'otro'))
+  // 3.2.2: solo la foto de ESTE mensaje (antes se volvía a anotar en cada turno: 3 filas de la misma foto en 98d93).
+  for (const f of (fotos || []).filter((x) => !messageId || !x.mensaje_id || x.mensaje_id === messageId)) if (f.estado === 'analizada' && f.interpretacion && ['repuesto', 'moto_completa'].includes(f.interpretacion.clase || (f.interpretacion.es_pieza ? 'repuesto' : 'otro'))
     && (!f.interpretacion.es_pieza || f.interpretacion.certeza !== 'alta')) a.push({ tipo: 'foto_no_reconocida', detalle: { foto_message_id: f.mensaje_id || null, clase: f.interpretacion.clase || null, pieza: f.interpretacion.pieza || null, familia: f.interpretacion.familia || null, marca: f.interpretacion.marca || null, modelo: f.interpretacion.modelo || null, certeza: f.interpretacion.certeza, moto } });
   if (r?.accion === 'derivar' && r?.motor_decision && ['cotizar', 'cotizar_parcial'].includes(r.motor_decision)) a.push({ tipo: 'derivacion_evitable', detalle: { motivo: String(r.motivo || '').slice(0, 160), moto } });
   return a.slice(0, 6);
@@ -319,7 +353,10 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
       aviso: r.aviso ? { id: r.aviso.id, intervencion: r.aviso.intervencion || r.intervencion?.id || null, evento: r.aviso.evento || null } : null,
       correcciones: r.correcciones_orquestador || [], compromisos: r.compromisos || [], motor_anterior: motorAnterior,
       tokens, costo_usd: Math.round(usd * 1e7) / 1e7, llamadas: registro.length, ms: Date.now() - T0,
-      aprendizaje: aprendizajeDe(r, fotos),
+      aprendizaje: aprendizajeDe(r, fotos, { messageId }),
+      // 3.2.2: qué se buscó (o por qué no) — Codex audita que toda consulta comercial tenga búsqueda o motivo.
+      exploracion: r.exploracion || null, sin_busqueda: busquedas.length ? null : motivoSinBusqueda(r),
+      consultas_inventario: (r.busquedas || []).reduce((n, b) => n + (b.niveles || []).filter((v) => v.resultados != null).length, 0),
       // Luna 3.1: conocimiento aprobado que influyó en la decisión (luna_conocimiento.utilizaciones lo cuenta).
       conocimiento: [...new Set([...(r.busquedas || []).flatMap((b) => (b.conocimiento || []).map((x) => x.id)), ...(r.conocimiento_diccionario || [])])].slice(0, 20),
     };

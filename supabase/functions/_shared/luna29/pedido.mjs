@@ -28,7 +28,7 @@ const LADO_D = /\b(?:derech[oa]s?|de la derecha)\b/;
 const LADO_I = /\b(?:izquierd[oa]s?|de la izquierda)\b/;
 const MEDIDA = /\b(?:std|estandar|standard)\b|\b0 ?(25|50|75)\b|\b(?:a|en) (25|50|75)\b/;
 const NUMEROS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, par: 2 };
-const FEMENINO = new Set(['pastilla', 'careta', 'curva_escape', 'base_motor', 'mica', 'junta', 'anilla', 'valvula', 'tapa', 'cadena', 'cadenita', 'volanta', 'aleta',
+const FEMENINO = new Set(['muela_cambio', 'horquilla_cambio', 'horquilla_timon', 'estrella_selectora', 'fresa_cambio', 'pastilla', 'careta', 'curva_escape', 'base_motor', 'mica', 'junta', 'anilla', 'valvula', 'tapa', 'cadena', 'cadenita', 'volanta', 'aleta',
   'bateria', 'culata', 'manesilla', 'bomba', 'manguera', 'goma', 'parrilla', 'banda', 'bujia', 'bobina', 'colita', 'biela',
   'abrazadera', 'defensa', 'botella', 'franja', 'palanca_freno', 'base', 'catalina', 'caja_filtro', 'tuerca', 'arandela', 'correa', 'taza',
   'varilla', 'cola', 'bocina', 'cubierta', 'pesa', 'campana', 'transmision', 'forro_x', 'taira', 'copa', 'oreja', 'visera', 'falda', 'barra', 'llave', 'mata_perro']);
@@ -264,6 +264,8 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     it.medida = it.specs.medida || null;
     if (/\b(?:de|a) cada lado\b|\buno? (?:de|por) cada lado\b/.test(s)) { it.par = true; it.pares = it.pares || 1; it.cantidad = 1; }
     if (/\b(?:original|de fabrica|genuin[oa])\b/.test(s)) it.original = true;
+    // 3.2.2: «la muela TIPO B», «la versión A»: la letra que distingue variantes registradas («MUELA … (B)»).
+    { const L = s.match(/\b(?:tipo|version|modelo|letra) ([a-d])\b/); if (L) it.tipo_letra = L[1]; }
     if (/\b(?:altern[oa]s?|alternativ[oa]s?|generic[oa]s?)\b/.test(s)) it.alterno = true;
     // 3.1.2: «No quiero el completo», «no necesito el centro completo, solamente el centro» = la pieza sola.
     if (/\bcomplet[oa]s?\b/.test(s) && polaridad(s, 'completo').pol === 'niega') { it.solo_pieza = true; traza.push({ paso: 'completo_negado', pieza: it.k }); }

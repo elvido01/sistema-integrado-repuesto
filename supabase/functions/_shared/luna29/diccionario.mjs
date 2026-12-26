@@ -35,6 +35,10 @@ export const DICCIONARIO_BASE = [
   { expresion: 'estraiker', interpretacion: 'stryker', ambito: 'modelo', tipo: 'correccion', confianza: 0.85 },
   { expresion: 'estryker', interpretacion: 'stryker', ambito: 'modelo', tipo: 'correccion', confianza: 0.85 },
   { expresion: 'plorer', interpretacion: 'x-plorer', ambito: 'modelo', tipo: 'alias', confianza: 0.7 },
+  // 3.2.2: cómo escriben «TVS» (caso real 98d93: «motor tvs»; «teves», «tevese»). Solo la marca: no decide el modelo.
+  { expresion: 'teves', interpretacion: 'tvs', ambito: 'marca', tipo: 'correccion', confianza: 0.85 },
+  { expresion: 'tevese', interpretacion: 'tvs', ambito: 'marca', tipo: 'correccion', confianza: 0.8 },
+  { expresion: 'tevé', interpretacion: 'tvs', ambito: 'marca', tipo: 'correccion', confianza: 0.6, ambiguo: true, nota: 'solo junto a cc o modelo' },
   // Piezas.
   { expresion: 'guarda lodo', interpretacion: 'guardalodo', ambito: 'pieza', tipo: 'correccion', confianza: 0.95 },
   { expresion: 'guarda barro', interpretacion: 'guardalodo', ambito: 'pieza', tipo: 'regional', confianza: 0.9 },
@@ -250,6 +254,21 @@ export const CONCEPTOS = [
   C('cola', 'cola', /\bcolas?\b(?! de)/, ['cola'], ['cola'], { color: true }),
   C('bocina', 'bocina', /\bbocinas?\b|\bpito\b|\bclaxon\b|\bchicharras?\b/, ['bocina'], ['bocina']),
   C('soporte', 'soporte', /\bsoportes?\b/, ['soporte'], ['soporte'], { generico: true }),
+  // 3.2.2 — mecanismo de cambios (caso real 98d93 «la muera del selector de lo cambio»). Son piezas DISTINTAS: la muela
+  // (gancho fresa), el selector, la horquilla de cambios, la estrella, el brazo y la fresa/tambor. No son sinónimos: la muela y el
+  // selector se consultan juntos (el cliente suele llamar «muela del selector» a cualquiera de los dos) y se ofrecen como opciones
+  // por confirmar, nunca como la misma pieza. La horquilla del TIMÓN es otra pieza (dirección), no de la transmisión.
+  C('muela_cambio', 'muela del selector', /(?<!bombillos? |fusibles? )\bmue[lr]as? (?:(?:del?|de la|de los?|de l[ao]) )?(?:selector(?:a|es)?|cambios?|transmi[sc]ion|gancho(?: (?:de )?fresa)?|fresa)(?: (?:de |del )?(?:l[oa]s? )?cambios?)?\b|(?<!bombillos? |fusibles? )\bmuelas?\b(?! (?:de |del )?(?:clutch|cloche|embrague|grande|led))|\bgancho (?:de )?fresa\b/,
+    ['muela', 'muela gancho fresa', 'gancho fresa', 'muela de cambio', 'muela de la transmision', 'muela del selector'], ['muela', 'selector'],
+    { variantes: { selector_cambio: 'Apareció el selector completo: confirmar si necesita la muela sola o el selector' } }),
+  C('selector_cambio', 'selector de cambio', /\bselector(?:es)? (?:(?:de |del )?(?:l[oa]s? )?cambios?)\b|\bselector(?:es)?\b/, ['selector', 'selector de cambio', 'selector cambio'], ['selector', 'muela'],
+    { variantes: { muela_cambio: 'Apareció la muela del selector: confirmar si necesita la muela o el selector completo' } }),
+  C('horquilla_cambio', 'horquilla de cambios', /\bh?orquillas? (?:(?:de |del )?(?:l[oa]s? )?(?:cambios?|selectoras?|transmi[sc]ion|caja))\b|\bh?orquillas?\b(?! (?:de |del )?(?:l[ao] )?(?:timon|direccion|delanteras?|suspension))/,
+    ['horquilla', 'horquilla de cambio', 'horquilla cambio', 'horquilla selectora', 'tenedor de cambio'], ['horquilla cambio', 'horquilla'], { ambiguo: 'horquilla sola puede ser la de cambios o la del timón' }),
+  C('horquilla_timon', 'horquilla del timón', /\bh?orquillas? (?:de |del )?(?:l[ao] )?(?:timon|direccion)\b|\btijeras? (?:del? )?timon\b/, ['horquilla del timon', 'horquilla timon', 'horquilla de timon'], ['horquilla timon']),
+  C('estrella_selectora', 'estrella del selector', /\bestrellas? (?:del? )?selector(?:a)?(?: (?:de |del )?cambios?)?\b/, ['estrella selector', 'estrella selectora', 'estrella del selector'], ['estrella selector']),
+  C('brazo_selector', 'brazo selector', /\bbrazos? (?:del? )?selector(?: (?:de |del )?cambios?)?\b/, ['brazo selector', 'brazo del selector'], ['brazo selector']),
+  C('fresa_cambio', 'fresa de cambios', /\bfresa (?:de )?(?:l[oa]s? )?cambios?\b|\btambor (?:de |del )?(?:l[oa]s? )?cambios?\b/, ['fresa cambio', 'fresa de cambio', 'fresa de los cambios', 'fresa'], ['fresa cambio']),
   C('bendix', 'bendix', /\bbendi(?:x|s|ks|ce)\b/, ['bendix'], ['bendix']),
   C('relay', 'relay', /\brelays?\b|\breles?\b|\bpuerquito\b/, ['relay', 'rele'], ['relay']),
   C('candado', 'candado', /\bcandados?\b/, ['candado'], ['candado']),

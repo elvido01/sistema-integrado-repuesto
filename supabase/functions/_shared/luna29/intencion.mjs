@@ -96,7 +96,10 @@ const PERSONAL = /\b(?:mi amor|mi vida|te quiero|cumpleanos|la familia|el agua|l
 /** Las piezas que nombra el texto (claves de concepto). */
 export function piezasNombradas(texto) {
   const t = plano(texto);
-  return CONCEPTOS.filter((c) => c.patron.test(t)).map((c) => c.k);
+  // 3.2.2: una aparición dentro de otra más larga no es otra pieza («muela DEL SELECTOR» = una pieza, no muela + selector).
+  const hits = CONCEPTOS.flatMap((c) => [...t.matchAll(new RegExp(c.patron.source, 'g'))].map((m) => ({ k: c.k, ini: m.index, fin: m.index + m[0].length })));
+  const vivas = hits.filter((h) => !hits.some((o) => o !== h && o.ini <= h.ini && o.fin >= h.fin && (o.fin - o.ini) > (h.fin - h.ini)));
+  return [...new Set(vivas.map((h) => h.k))];
 }
 
 /**
