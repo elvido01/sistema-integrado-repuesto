@@ -1,0 +1,363 @@
+{
+ "modo": "BEGIN … ROLLBACK (nada persiste)",
+ "foto": "interpretación SIMULADA (no es una foto real)",
+ "probada": "2026-12-26T18:36:59.418Z",
+ "http": 201,
+ "propuestas_js": {
+  "primera": [
+   {
+    "tipo": "varios_candidatos",
+    "detalle": {
+     "pieza": "Muela del selector",
+     "concepto": "muela_cambio",
+     "moto": {
+      "texto": "TVS",
+      "marca": "TVS",
+      "modelo": null,
+      "cc": null,
+      "estado": "solo_marca"
+     },
+     "candidatos": [
+      {
+       "codigo": "004124",
+       "descripcion": "MUELA GANCHO FRESA (A) STRYKER/SPORT100 TVS",
+       "motivo": null
+      },
+      {
+       "codigo": "004125",
+       "descripcion": "MUELA GANCHO FRESA (B) SPORT100/STRYKER125 TVS",
+       "motivo": null
+      },
+      {
+       "codigo": "004123",
+       "descripcion": "SELECTOR TVS 125/100 ORIGINAL",
+       "motivo": null
+      }
+     ],
+     "busquedas": [
+      {
+       "nivel": "X",
+       "termino": "muela",
+       "modelo": null,
+       "resultados": 2
+      },
+      {
+       "nivel": "Xd",
+       "termino": "muela tvs",
+       "modelo": null,
+       "resultados": 2
+      },
+      {
+       "nivel": "X",
+       "termino": "selector",
+       "modelo": null,
+       "resultados": 1
+      },
+      {
+       "nivel": "Xd",
+       "termino": "selector tvs",
+       "modelo": null,
+       "resultados": 1
+      }
+     ],
+     "conocimiento": [],
+     "foto": {
+      "pieza": "horquilla de cambios",
+      "familia": "mecanismo de cambios",
+      "certeza": "media"
+     },
+     "motivo_duda": "el texto y la foto sugieren piezas distintas",
+     "pregunta": "Un cliente pide muela del selector para TVS. La foto parece mostrar horquilla de cambios (certeza media). Encontré 004124, 004125, 004123. ¿Cuál corresponde a la pieza solicitada? ¿Cómo debo distinguirlos?"
+    }
+   },
+   {
+    "tipo": "producto_no_encontrado",
+    "detalle": {
+     "pieza": "Horquilla de cambios",
+     "concepto": "horquilla_cambio",
+     "moto": {
+      "texto": "TVS",
+      "marca": "TVS",
+      "modelo": null,
+      "cc": null,
+      "estado": "solo_marca"
+     },
+     "candidatos": [
+      {
+       "codigo": "Z38N3102540",
+       "descripcion": "HORQUILLA DEL TIMON TVS",
+       "motivo": "es otra pieza (horquilla timon)"
+      },
+      {
+       "codigo": "Z38N9100910",
+       "descripcion": "TORNILLO HORQUILLA APACHE TVS 160/180",
+       "motivo": "es otra pieza (tornillo)"
+      }
+     ],
+     "busquedas": [
+      {
+       "nivel": "X",
+       "termino": "horquilla cambio",
+       "modelo": null,
+       "resultados": 0
+      },
+      {
+       "nivel": "Xd",
+       "termino": "horquilla cambio tvs",
+       "modelo": null,
+       "resultados": 0
+      },
+      {
+       "nivel": "X",
+       "termino": "horquilla",
+       "modelo": null,
+       "resultados": 2
+      },
+      {
+       "nivel": "Xd",
+       "termino": "horquilla tvs",
+       "modelo": null,
+       "resultados": 2
+      }
+     ],
+     "conocimiento": [],
+     "otras_piezas": [
+      "004124",
+      "004125",
+      "004123"
+     ],
+     "motivo_duda": "no aparece con ese nombre; hay otras piezas del mismo mecanismo",
+     "pregunta": "Un cliente pide horquilla de cambios para TVS y no la encontré con ese nombre. Para esa moto aparecen 004124, 004125, 004123, que tengo registradas como piezas diferentes. ¿Existe con otro nombre o código, o no la trabajamos?"
+    }
+   }
+  ],
+  "foto_nueva": [
+   {
+    "tipo": "varios_candidatos",
+    "detalle": {
+     "pieza": "Muela del selector",
+     "concepto": "muela_cambio",
+     "moto": {
+      "texto": "TVS",
+      "marca": "TVS",
+      "modelo": null,
+      "cc": null,
+      "estado": "solo_marca"
+     },
+     "candidatos": [
+      {
+       "codigo": "004124",
+       "descripcion": "MUELA GANCHO FRESA (A) STRYKER/SPORT100 TVS",
+       "motivo": null
+      },
+      {
+       "codigo": "004125",
+       "descripcion": "MUELA GANCHO FRESA (B) SPORT100/STRYKER125 TVS",
+       "motivo": null
+      },
+      {
+       "codigo": "004123",
+       "descripcion": "SELECTOR TVS 125/100 ORIGINAL",
+       "motivo": null
+      }
+     ],
+     "busquedas": [
+      {
+       "nivel": "X",
+       "termino": "muela",
+       "modelo": null,
+       "resultados": 2
+      },
+      {
+       "nivel": "Xd",
+       "termino": "muela tvs",
+       "modelo": null,
+       "resultados": 2
+      },
+      {
+       "nivel": "X",
+       "termino": "selector",
+       "modelo": null,
+       "resultados": 1
+      },
+      {
+       "nivel": "Xd",
+       "termino": "selector tvs",
+       "modelo": null,
+       "resultados": 1
+      }
+     ],
+     "conocimiento": [],
+     "foto": {
+      "pieza": "brazo selector",
+      "familia": "mecanismo de cambios",
+      "certeza": "baja"
+     },
+     "motivo_duda": "el texto y la foto sugieren piezas distintas",
+     "pregunta": "Un cliente pide muela del selector para TVS. La foto parece mostrar brazo selector (certeza baja). Encontré 004124, 004125, 004123. ¿Cuál corresponde a la pieza solicitada? ¿Cómo debo distinguirlos?"
+    }
+   },
+   {
+    "tipo": "producto_no_encontrado",
+    "detalle": {
+     "pieza": "Horquilla de cambios",
+     "concepto": "horquilla_cambio",
+     "moto": {
+      "texto": "TVS",
+      "marca": "TVS",
+      "modelo": null,
+      "cc": null,
+      "estado": "solo_marca"
+     },
+     "candidatos": [
+      {
+       "codigo": "Z38N3102540",
+       "descripcion": "HORQUILLA DEL TIMON TVS",
+       "motivo": "es otra pieza (horquilla timon)"
+      },
+      {
+       "codigo": "Z38N9100910",
+       "descripcion": "TORNILLO HORQUILLA APACHE TVS 160/180",
+       "motivo": "es otra pieza (tornillo)"
+      }
+     ],
+     "busquedas": [
+      {
+       "nivel": "X",
+       "termino": "horquilla cambio",
+       "modelo": null,
+       "resultados": 0
+      },
+      {
+       "nivel": "Xd",
+       "termino": "horquilla cambio tvs",
+       "modelo": null,
+       "resultados": 0
+      },
+      {
+       "nivel": "X",
+       "termino": "horquilla",
+       "modelo": null,
+       "resultados": 2
+      },
+      {
+       "nivel": "Xd",
+       "termino": "horquilla tvs",
+       "modelo": null,
+       "resultados": 2
+      }
+     ],
+     "conocimiento": [],
+     "otras_piezas": [
+      "004124",
+      "004125",
+      "004123"
+     ],
+     "motivo_duda": "no aparece con ese nombre; hay otras piezas del mismo mecanismo",
+     "pregunta": "Un cliente pide horquilla de cambios para TVS y no la encontré con ese nombre. Para esa moto aparecen 004124, 004125, 004123, que tengo registradas como piezas diferentes. ¿Existe con otro nombre o código, o no la trabajamos?"
+    }
+   }
+  ]
+ },
+ "resultado_sql": {
+  "aprobados_antes": 8,
+  "1_primera_foto": [
+   {
+    "tipo": "producto_no_encontrado",
+    "veces": 1,
+    "estado": "pendiente",
+    "pregunta": "Un cliente pide horquilla de cambios para TVS y no la encontré con ese nombre. Para esa moto aparecen 004124, 004125, 004123, que tengo registradas como piezas diferentes. ¿Existe con otro nombre o código, o no la trabajamos?",
+    "motivo": "no aparece con ese nombre; hay otras piezas del mismo mecanismo",
+    "candidatos": [
+     "Z38N3102540",
+     "Z38N9100910"
+    ],
+    "historial": null
+   },
+   {
+    "tipo": "varios_candidatos",
+    "veces": 1,
+    "estado": "pendiente",
+    "pregunta": "Un cliente pide muela del selector para TVS. La foto parece mostrar horquilla de cambios (certeza media). Encontré 004124, 004125, 004123. ¿Cuál corresponde a la pieza solicitada? ¿Cómo debo distinguirlos?",
+    "motivo": "el texto y la foto sugieren piezas distintas",
+    "candidatos": [
+     "004124",
+     "004125",
+     "004123"
+    ],
+    "historial": null
+   }
+  ],
+  "2_foto_nueva_actualiza": [
+   {
+    "tipo": "producto_no_encontrado",
+    "veces": 2,
+    "estado": "pendiente",
+    "pregunta": "Un cliente pide horquilla de cambios para TVS y no la encontré con ese nombre. Para esa moto aparecen 004124, 004125, 004123, que tengo registradas como piezas diferentes. ¿Existe con otro nombre o código, o no la trabajamos?",
+    "motivo": "no aparece con ese nombre; hay otras piezas del mismo mecanismo",
+    "candidatos": [
+     "Z38N3102540",
+     "Z38N9100910"
+    ],
+    "historial": null
+   },
+   {
+    "tipo": "varios_candidatos",
+    "veces": 2,
+    "estado": "pendiente",
+    "pregunta": "Un cliente pide muela del selector para TVS. La foto parece mostrar brazo selector (certeza baja). Encontré 004124, 004125, 004123. ¿Cuál corresponde a la pieza solicitada? ¿Cómo debo distinguirlos?",
+    "motivo": "el texto y la foto sugieren piezas distintas",
+    "candidatos": [
+     "004124",
+     "004125",
+     "004123"
+    ],
+    "historial": [
+     {
+      "hasta": "2026-12-26T18:36:57.657207+00:00",
+      "motivo": "el texto y la foto sugieren piezas distintas",
+      "pregunta": "Un cliente pide muela del selector para TVS. La foto parece mostrar horquilla de cambios (certeza media). Encontré 004124, 004125, 004123. ¿Cuál corresponde a la pieza solicitada? ¿Cómo debo distinguirlos?",
+      "message_id": "322a0000-0000-4000-8000-000000000201"
+     }
+    ]
+   }
+  ],
+  "3_respondida_no_se_pisa": [
+   {
+    "tipo": "producto_no_encontrado",
+    "veces": 3,
+    "estado": "pendiente",
+    "pregunta": "Un cliente pide horquilla de cambios para TVS y no la encontré con ese nombre. Para esa moto aparecen 004124, 004125, 004123, que tengo registradas como piezas diferentes. ¿Existe con otro nombre o código, o no la trabajamos?",
+    "motivo": "no aparece con ese nombre; hay otras piezas del mismo mecanismo",
+    "candidatos": [
+     "Z38N3102540",
+     "Z38N9100910"
+    ],
+    "historial": null
+   },
+   {
+    "tipo": "varios_candidatos",
+    "veces": 3,
+    "estado": "pendiente",
+    "pregunta": "Un cliente pide muela del selector para TVS. La foto parece mostrar brazo selector (certeza baja). Encontré 004124, 004125, 004123. ¿Cuál corresponde a la pieza solicitada? ¿Cómo debo distinguirlos?",
+    "motivo": "el texto y la foto sugieren piezas distintas",
+    "candidatos": [
+     "004124",
+     "004125",
+     "004123"
+    ],
+    "historial": [
+     {
+      "hasta": "2026-12-26T18:36:57.657207+00:00",
+      "motivo": "el texto y la foto sugieren piezas distintas",
+      "pregunta": "Un cliente pide muela del selector para TVS. La foto parece mostrar horquilla de cambios (certeza media). Encontré 004124, 004125, 004123. ¿Cuál corresponde a la pieza solicitada? ¿Cómo debo distinguirlos?",
+      "message_id": "322a0000-0000-4000-8000-000000000201"
+     }
+    ]
+   }
+  ],
+  "preguntas_de_la_prueba": 2,
+  "aprobados_despues": 8,
+  "aprobadas_automaticamente": 0
+ }
+}

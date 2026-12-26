@@ -23,7 +23,7 @@ import { supervisar } from './supervisor.mjs';
 // Las MISMAS respuestas publicadas para horario, envío y ubicación (con lo que escribió la empresa).
 import { respuestaHorario, respuestaEnvio, respuestaUbicacion } from '../agenteRespuesta.mjs';
 
-export const VERSION_MOTOR = 'luna-3.2.2'; // 3.2.2: mecanismo de cambios, búsqueda por marca antes de preguntar, referencia a la pieza ya pedida
+export const VERSION_MOTOR = 'luna-3.2.2-A'; // 3.2.2: mecanismo de cambios, búsqueda por marca antes de preguntar, referencia a la pieza ya pedida
 const CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
 const metaCache = new WeakMap();
 
@@ -140,7 +140,7 @@ export async function atenderTurno(entrada) {
   let estado = entrada.estado ? structuredClone(entrada.estado) : reconstruirEstado(entrada.historial, { meta, diccionario });
   const versionAntes = estado.version || 1;
   const fuente = entrada.fuente;
-  const salida = { motor: VERSION_MOTOR, mensaje: entrada.mensaje, decision: null, texto: null, avisos: [] };
+  const salida = { motor: VERSION_MOTOR, mensaje: entrada.mensaje, decision: null, texto: null, avisos: [], retiro: null };
 
   // Mensaje repetido (doble envío del cliente o reintento del canal): no se contesta dos veces.
   const limpio = plano(entrada.mensaje);
@@ -252,16 +252,46 @@ export async function atenderTurno(entrada) {
   }
 
   // ── Retiro: lo hablado antes, verificado de nuevo, sin prometer reserva ──
+  // 3.2.2-A: existencia ≠ reserva ≠ pedido. Solo se invita a pasar si hay existencia AHORA (sin garantizar mañana) o una
+  // reserva/pedido CONFIRMADO en el sistema (evidencia estructurada: opciones.reservas, nunca lo dicho en el chat).
+  // Agotado sin reserva confirmada → no se invita a pasar: se pide verificación al equipo para evitarle el viaje.
   if (intencion === 'confirmacion_retiro') {
     estado.compromisos.push({ texto: 'el cliente dice que pasará a retirar', por: 'cliente', en: ahora });
     const previos = itemsActuales(estado).slice(-3);
-    if (!previos.length || !fuente) return cerrar('responder', '¡Perfecto, aquí te esperamos! Ten en cuenta que todavía no está apartado; si quieres asegurarlo, avísame y te lo confirma una persona.');
+    if (!previos.length || !fuente) return cerrar('responder', 'Todavía no tengo una pieza apartada para ti. Dime cuál necesitas y te confirmo si la tenemos antes de que vengas.');
     const cot = await cotizar(previos);
-    const disp = cot.lineas.filter((l) => l.en_provisional);
-    const base = '¡Perfecto, aquí te esperamos!';
-    const resumen = disp.length ? ' ' + disp.map((l) => `${l.nombre.replace(/^\w/, (c) => c.toUpperCase())} sigue en ${dinero(l.precio_unitario, { sinCentavos: op.sinCentavos })}`).join('; ') + '.' : '';
-    return supervisarYCerrar(cot, () => ({ texto: base + resumen + ' Ten en cuenta que todavía no está apartado; si quieres asegurarlo, avísame y te lo confirma una persona.',
-      menciona: disp.map((l) => ({ centavos: l.precio_unitario, item_id: l.item_id })) }), 'responder');
+    const reservas = Array.isArray(op.reservas) ? op.reservas : null; // null = el sistema no informa reservas (desconocido)
+    const de = (l) => reservas?.filter((x) => x && (x.codigo === l.codigo || (l.opciones || []).length === 0 && x.item === l.nombre)).at(-1) || null;
+    const clase = (l) => {
+      const r = de(l);
+      if (r?.estado === 'pedido_listo') return 'pedido_listo';
+      if (r?.estado === 'confirmada') return 'reserva_confirmada';
+      const hay = l.en_provisional || (l.evidencia?.existencia ?? 0) > 0;
+      if (r?.estado === 'pendiente') return hay ? 'reserva_pendiente_disponible' : 'reserva_pendiente_agotado';
+      if (l.estado === 'agotado' || (!hay && l.evidencia?.existencia === 0)) return r?.estado === 'cancelada' ? 'cancelada_agotado' : 'agotado_sin_reserva';
+      if (hay) return r?.estado === 'cancelada' ? 'cancelada_disponible' : 'disponible_sin_reserva';
+      return 'existencia_desconocida';
+    };
+    for (const l of cot.lineas) l.retiro = clase(l);
+    salida.retiro = cot.lineas.map((l) => ({ item: l.nombre, codigo: l.codigo || null, estado: l.retiro, reserva: de(l)?.estado || (reservas ? 'sin_reserva' : 'desconocida') }));
+    const N = (l) => (esFemenino(l.k) ? 'La ' : 'El ') + minusc(l.nombre);
+    const listos = cot.lineas.filter((l) => ['pedido_listo', 'reserva_confirmada'].includes(l.retiro));
+    const malos = cot.lineas.filter((l) => ['agotado_sin_reserva', 'cancelada_agotado', 'reserva_pendiente_agotado', 'existencia_desconocida'].includes(l.retiro));
+    const disp = cot.lineas.filter((l) => l.en_provisional && !listos.includes(l) && !malos.includes(l));
+    const partes = [];
+    for (const l of listos) partes.push(l.retiro === 'pedido_listo' ? `Tu pedido de ${minusc(l.nombre)} aparece listo para retirar en el sistema.` : `${N(l)} aparece reservado a tu nombre en el sistema.`);
+    for (const l of malos) partes.push(l.retiro === 'existencia_desconocida' ? `No pude confirmar ahora la existencia de ${minusc(l.nombre)}.`
+      : l.retiro === 'reserva_pendiente_agotado' ? `${N(l)} aparece agotado y la reserva todavía está pendiente de confirmación.`
+      : l.retiro === 'cancelada_agotado' ? `${N(l)} aparece agotado y la reserva figura cancelada.`
+      : `${N(l)} aparece agotado y todavía no tengo confirmación de que esté reservado.`);
+    if (disp.length) partes.push(disp.map((l) => `${N(l)} aparece disponible ahora en ${dinero(l.precio_unitario, { sinCentavos: op.sinCentavos })}`).join('; ') + '. Todavía no está apartado, así que no te puedo garantizar que siga mañana; si quieres asegurarlo, avísame y te lo confirma una persona.');
+    if (malos.length) {
+      // Antes de que venga, una persona verifica (no se le invita a pasar ni se promete nada).
+      return supervisarYCerrar(cot, () => ({ texto: partes.join(' ') + ' Déjame verificarlo con el equipo antes de que vengas, para evitarte el viaje.',
+        menciona: disp.map((l) => ({ centavos: l.precio_unitario, item_id: l.item_id })) }), 'derivar');
+    }
+    const base = listos.length && !disp.length ? ' Puedes pasar a retirarlo.' : '';
+    return supervisarYCerrar(cot, () => ({ texto: partes.join(' ') + base, menciona: disp.map((l) => ({ centavos: l.precio_unitario, item_id: l.item_id })) }), 'responder');
   }
 
   // 2.9.2.5: moto con una cifra distinta a la registrada («CG 159»): se pregunta UNA vez, diciendo por qué.
@@ -304,6 +334,12 @@ export async function atenderTurno(entrada) {
   // 3.1.2-B: marca + cc sin modelo («TVS 125») tampoco alcanza: la marca del filtro es la del REPUESTO y salían piezas de
   // otra moto (centro de PLATINA para «TVS 125»). Se pregunta el modelo.
   // (Si antes hay que aclarar el nombre de la pieza —«resbalón»—, eso va primero, como antes.)
+  // 3.2.2-A: «¿es la misma pieza?» con dos piezas distintas pedidas: no se afirma ninguna equivalencia; se dice que hay que verificarlo.
+  const distintas = [...new Map(itemsActuales(estado).map((x) => [x.k, x])).values()];
+  if (estado.misma_pieza && distintas.length >= 2 && !a.pedido.items.length) {
+    const [p1, p2] = distintas.slice(-2).map((x) => (esFemenino(x.k) ? 'la ' : 'el ') + minusc(x.nombre));
+    return cerrar('aclarar', `No te puedo confirmar que sean la misma pieza: ${p1} y ${p2} aparecen como piezas diferentes en el inventario. Para no darte una equivocada, ${estado.moto?.modelo ? 'lo verifico con el equipo.' : '¿qué modelo es tu moto? Así verifico cuál corresponde.'}`);
+  }
   const aclaraPieza = aCotizar.some((x) => x.aclarar_termino || x.ambiguo_cantidad);
   const motoDesconocida = !estado.moto || (estado.moto.estado === 'solo_marca' && !estado.moto.modelo_texto && (!estado.moto.cc || !aclaraPieza));
   // 3.2.1: lo que se pide POR MEDIDA (goma 90/90-19, batería de 6.5) no depende de la moto: se busca por la medida.
@@ -318,21 +354,57 @@ export async function atenderTurno(entrada) {
     const marcaInv = estado.moto?.marca && meta.marcas.some((m) => m.k === plano(estado.moto.marca).replace(/ /g, ''));
     if (marcaInv && fuente?.buscar && !aclaraPieza) {
       const cot = await cotizar(dependen, { exploracion: true });
-      const ex = exploracionPorMarca(cot, estado.moto);
+      const exTodo = exploracionPorMarca(cot, estado.moto);
+      // 3.2.2-A: con una pieza ACTIVA (el cliente pasó de la muela a «¿tienen la horquilla?») se responde por ESA pieza;
+      // lo anterior queda pendiente y nunca se ofrece como equivalente.
+      const activas = (estado.activa?.ids || []).filter((id) => dependen.some((x) => x.id === id));
+      const foco = activas.length && activas.length < dependen.length ? activas : null;
+      const ex = foco ? exploracionPorMarca({ lineas: cot.lineas.filter((l) => foco.includes(l.item_id)) }, estado.moto) : exTodo;
+      const piezaNueva = estado.activa?.en === ahora && (estado.transiciones || []).at(-1)?.en === ahora; // cambió/sumó pieza en ESTE mensaje
+      const cambioPieza = !!(foco && estado.activa?.en === ahora) || piezaNueva;
+      const tipoPieza = (x) => { const d = plano(x.descripcion || x.nombre); const corte = d.search(new RegExp('\\(|\\b' + plano(estado.moto.marca) + '\\b|\\d')); return (corte > 0 ? d.slice(0, corte) : d).trim().split(' ').slice(0, 3).join(' '); };
+      if (foco && !ex.candidatos.length && exTodo.candidatos.length) {
+        const nivA = (salida.busquedas || []).filter((b) => foco.includes(b.item_id)).flatMap((b) => b.niveles || []);
+        const falloA = nivA.some((v) => v.error) && !nivA.some((v) => v.resultados > 0);
+        const otraA = [...new Map(nivA.flatMap((v) => v.descartados || []).filter((d) => /otra pieza/.test(d.motivo || '')).map((d) => [d.codigo, d])).values()];
+        estado.moto = { ...estado.moto, modelos_vistos: [...new Set([...(estado.moto.modelos_vistos || []), ...exTodo.bases])] };
+        for (const l of cot.lineas) {
+          const activa = foco.includes(l.item_id);
+          Object.assign(l, { estado: activa ? 'no_encontrado' : 'requiere_aclaracion', estado_texto: activa ? 'no registrada con ese nombre' : 'pendiente (otra pieza; falta el modelo)', en_provisional: false, en_confirmado: false, importe: 0,
+            opciones: activa ? [] : exTodo.candidatos.filter((x) => x.item_id === l.item_id).map((x) => x.opcion), pieza_activa: activa });
+        }
+        cot.subtotal_provisional = 0; cot.subtotal_confirmado = 0;
+        salida.cotizacion = cot;
+        salida.exploracion = { motivo: 'pieza activa nueva con moto solo con marca: se busca la pieza activa antes de responder', marca: estado.moto.marca, cc: estado.moto.cc || null,
+          pieza_activa: dependen.filter((x) => foco.includes(x.id)).map((x) => x.nombre), resultado: falloA ? 'consulta_fallida' : 'no_registrado',
+          candidatos: [], pendientes: exTodo.candidatos.map((x) => x.codigo), modelos: exTodo.modelos, descartados: otraA.slice(0, 4).map((d) => ({ codigo: d.codigo, motivo: d.motivo })),
+          consultas: (salida.busquedas || []).reduce((n, b) => n + (b.niveles || []).filter((v) => v.resultados != null && !v.cache).length, 0) };
+        const l0 = dependen.find((x) => foco.includes(x.id)), que = (esFemenino(l0.k) ? 'la ' : 'el ') + minusc(l0.nombre);
+        const nota = otraA.length ? ` (aparece ${String(otraA[0].descripcion || '').toLowerCase().replace(/\s+/g, ' ').trim()}, que es otra pieza)` : '';
+        const otras = [...new Set(exTodo.candidatos.map(tipoPieza).filter(Boolean))];
+        const cc = estado.moto.cc ? ' ' + estado.moto.cc : '';
+        const o = (l) => l.length > 1 ? l.slice(0, -1).join(', ') + ' o ' + l.at(-1) : l[0];
+        if (falloA) return derivar(`No pude consultar ${que} en el inventario ahora mismo. Le paso tu mensaje al equipo para que te lo confirme.`, 'consulta de la pieza activa fallida');
+        return cerrar('aclarar', `Busqué ${que} para ${estado.moto.marca} y no me aparece registrada con ese nombre${nota}. Lo que me aparece para ${estado.moto.marca} es ${o(otras)}, pero ${otras.length > 1 ? 'son piezas diferentes' : 'es otra pieza'}. ${exTodo.modelos.length ? `¿Tu ${estado.moto.marca}${cc} es ${o(exTodo.modelos)} u otro modelo? Así lo verifico.` : `¿Qué modelo es tu ${estado.moto.marca}${cc}? Así lo verifico.`}`);
+      }
       salida.exploracion = { motivo: 'moto solo con marca: búsqueda por marca antes de preguntar el modelo', marca: estado.moto.marca, cc: estado.moto.cc || null,
         candidatos: ex.candidatos.map((x) => x.codigo), modelos: ex.modelos, consultas: (salida.busquedas || []).reduce((n, b) => n + (b.niveles || []).filter((v) => v.resultados != null && !v.cache).length, 0) };
       if (ex.candidatos.length) {
         estado.moto = { ...estado.moto, modelos_vistos: [...new Set([...(estado.moto.modelos_vistos || []), ...ex.bases])] };
         for (const l of cot.lineas) Object.assign(l, { estado: 'requiere_aclaracion', estado_texto: 'por aclarar (falta el modelo)', en_provisional: false, en_confirmado: false, importe: 0,
-          opciones: ex.candidatos.filter((x) => x.item_id === l.item_id).map((x) => x.opcion) });
+          opciones: exTodo.candidatos.filter((x) => x.item_id === l.item_id).map((x) => x.opcion), ...(foco ? { pieza_activa: foco.includes(l.item_id) } : {}) });
         cot.subtotal_provisional = 0; cot.subtotal_confirmado = 0;
         salida.cotizacion = cot;
         // Ya se preguntó: solo se vuelve a preguntar si el dato nuevo (los cc) acotó los modelos; si no, una persona.
         const firma = ex.modelos.join('|') + '#' + ex.candidatos.map((x) => x.codigo).join('|');
-        const acoto = estado.moto.pregunta_modelo && estado.moto.pregunta_modelo !== firma;
+        const acoto = (estado.moto.pregunta_modelo && estado.moto.pregunta_modelo !== firma) || cambioPieza;
         estado.moto = { ...estado.moto, pregunta_modelo: firma };
         if (yaPreg && !acoto) return derivar('Le paso tu mensaje al equipo para que te confirme cuál corresponde a tu moto.', `moto sin modelo después de preguntar; candidatos ${salida.exploracion.candidatos.join(', ')}`);
-        return cerrar('aclarar', preguntaModeloConCandidatos(ex, estado.moto));
+        // 3.2.2-A: la pieza pedida que no salió se dice (no desaparece de la respuesta) y su línea queda «no encontrado».
+        const sinCand = cot.lineas.filter((l) => !exTodo.candidatos.some((x) => x.item_id === l.item_id));
+        for (const l of sinCand) Object.assign(l, { estado: 'no_encontrado', estado_texto: 'no registrada con ese nombre', opciones: [] });
+        const faltan = sinCand.map((l) => (esFemenino(l.k) ? 'la ' : 'el ') + minusc(l.nombre));
+        return cerrar('aclarar', preguntaModeloConCandidatos(ex, estado.moto) + (faltan.length && !foco ? ` ${faltan.join(' y ').replace(/^./, (c) => c.toUpperCase())} no me aparece${faltan.length > 1 ? 'n' : ''} registrad${faltan.length > 1 ? 'as' : 'a'} para ${estado.moto.marca}.` : ''));
       }
       // Se buscó y no apareció: se dice así (no registrado ≠ agotado ≠ consulta fallida), con lo descartado por ser otra pieza.
       const niveles = (salida.busquedas || []).flatMap((b) => b.niveles || []);
@@ -341,8 +413,8 @@ export async function atenderTurno(entrada) {
       const agot = niveles.some((v) => (v.aceptados || []).length) && !ex.candidatos.length;
       salida.exploracion.resultado = fallo ? 'consulta_fallida' : agot ? 'agotado' : 'no_registrado';
       salida.exploracion.descartados = otra.slice(0, 4).map((d) => ({ codigo: d.codigo, motivo: d.motivo }));
-      if (!fallo && !agot && !yaPreg) {
-        const l0 = dependen[0], que = (esFemenino(l0.k) ? 'la ' : 'el ') + minusc(l0.nombre);
+      if (!fallo && !agot && (!yaPreg || piezaNueva)) {
+        const l0 = (foco && dependen.find((x) => foco.includes(x.id))) || dependen[0], que = (esFemenino(l0.k) ? 'la ' : 'el ') + minusc(l0.nombre);
         const nota = otra.length ? ` (aparece ${String(otra[0].descripcion || '').toLowerCase().replace(/\s+/g, ' ').trim()}, que es otra pieza)` : '';
         return cerrar('aclarar', `Busqué ${que} para ${estado.moto.marca} y no me aparece en el inventario${nota}. ¿Qué modelo es tu ${estado.moto.marca}? Así lo verifico.`);
       }

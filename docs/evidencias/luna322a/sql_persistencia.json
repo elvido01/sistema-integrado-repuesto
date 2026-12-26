@@ -1,0 +1,764 @@
+{
+ "migracion": "sql/luna_322a_auditoria_busquedas.sql",
+ "reversion": "sql/luna_322a_auditoria_busquedas_revertir.sql",
+ "aplicada": false,
+ "probada": "2026-12-26T18:36:53.504Z",
+ "modo": "BEGIN … ROLLBACK (nada persiste)",
+ "http": 201,
+ "version_probada": "luna-3.2.2-A",
+ "decisiones_js": [
+  {
+   "caso": "A_con_resultados",
+   "accion": "aclarar",
+   "auditoria": {
+    "v": 1,
+    "escenario": "A",
+    "escenarios": [
+     "A"
+    ],
+    "realizada": true,
+    "genera_lineas": true,
+    "motivo_sin_busqueda": null,
+    "piezas": [
+     {
+      "k": "muela_cambio",
+      "nombre": "Muela del selector",
+      "estado": "cotizado"
+     }
+    ],
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "transicion": null,
+    "moto": {
+     "marca": "TVS",
+     "modelo": null,
+     "cc": "125",
+     "estado": "solo_marca"
+    },
+    "terminos": [
+     "muela",
+     "muela tvs",
+     "selector",
+     "selector tvs"
+    ],
+    "filtros": [
+     "TVS"
+    ],
+    "consultas": 4,
+    "consultas_nuevas": 4,
+    "filas": 6,
+    "errores": 0,
+    "detalle": [
+     {
+      "pieza": "Muela del selector",
+      "nivel": "X",
+      "termino": "muela",
+      "marca": "TVS",
+      "modelo": null,
+      "resultados": 2
+     },
+     {
+      "pieza": "Muela del selector",
+      "nivel": "Xd",
+      "termino": "muela tvs",
+      "marca": null,
+      "modelo": null,
+      "resultados": 2
+     },
+     {
+      "pieza": "Muela del selector",
+      "nivel": "X",
+      "termino": "selector",
+      "marca": "TVS",
+      "modelo": null,
+      "resultados": 1
+     },
+     {
+      "pieza": "Muela del selector",
+      "nivel": "Xd",
+      "termino": "selector tvs",
+      "marca": null,
+      "modelo": null,
+      "resultados": 1
+     }
+    ],
+    "candidatos": [
+     "004124",
+     "004125",
+     "004123"
+    ],
+    "descartados": [],
+    "exploracion": {
+     "resultado": "candidatos",
+     "marca": "TVS",
+     "cc": "125",
+     "modelos": [
+      "Stryker 125"
+     ]
+    },
+    "conocimiento": [],
+    "decision": "aclarar",
+    "motivo_derivacion": null,
+    "intervencion": null
+   }
+  },
+  {
+   "caso": "B_sin_resultados",
+   "accion": "aclarar",
+   "auditoria": {
+    "v": 1,
+    "escenario": "B",
+    "escenarios": [
+     "B",
+     "G"
+    ],
+    "realizada": true,
+    "genera_lineas": false,
+    "motivo_sin_busqueda": null,
+    "piezas": [
+     {
+      "k": "muela_cambio",
+      "nombre": "Muela del selector",
+      "estado": "cotizado"
+     }
+    ],
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "transicion": null,
+    "moto": {
+     "marca": "TVS",
+     "modelo": null,
+     "cc": "125",
+     "estado": "solo_marca"
+    },
+    "terminos": [
+     "muela",
+     "muela tvs",
+     "selector",
+     "selector tvs"
+    ],
+    "filtros": [
+     "TVS"
+    ],
+    "consultas": 4,
+    "consultas_nuevas": 4,
+    "filas": 0,
+    "errores": 0,
+    "detalle": [
+     {
+      "pieza": "Muela del selector",
+      "nivel": "X",
+      "termino": "muela",
+      "marca": "TVS",
+      "modelo": null,
+      "resultados": 0
+     },
+     {
+      "pieza": "Muela del selector",
+      "nivel": "Xd",
+      "termino": "muela tvs",
+      "marca": null,
+      "modelo": null,
+      "resultados": 0
+     },
+     {
+      "pieza": "Muela del selector",
+      "nivel": "X",
+      "termino": "selector",
+      "marca": "TVS",
+      "modelo": null,
+      "resultados": 0
+     },
+     {
+      "pieza": "Muela del selector",
+      "nivel": "Xd",
+      "termino": "selector tvs",
+      "marca": null,
+      "modelo": null,
+      "resultados": 0
+     }
+    ],
+    "candidatos": [],
+    "descartados": [],
+    "exploracion": {
+     "resultado": "no_registrado",
+     "marca": "TVS",
+     "cc": "125",
+     "modelos": []
+    },
+    "conocimiento": [],
+    "decision": "aclarar",
+    "motivo_derivacion": null,
+    "intervencion": null
+   }
+  },
+  {
+   "caso": "E_fallida",
+   "accion": "aclarar",
+   "auditoria": {
+    "v": 1,
+    "escenario": "E",
+    "escenarios": [
+     "E",
+     "G"
+    ],
+    "realizada": true,
+    "genera_lineas": false,
+    "motivo_sin_busqueda": null,
+    "piezas": [
+     {
+      "k": "muela_cambio",
+      "nombre": "Muela del selector",
+      "estado": "cotizado"
+     }
+    ],
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "transicion": null,
+    "moto": {
+     "marca": "TVS",
+     "modelo": null,
+     "cc": "125",
+     "estado": "solo_marca"
+    },
+    "terminos": [
+     "muela",
+     "muela tvs",
+     "selector",
+     "selector tvs"
+    ],
+    "filtros": [
+     "TVS"
+    ],
+    "consultas": 4,
+    "consultas_nuevas": 4,
+    "filas": 0,
+    "errores": 4,
+    "detalle": [
+     {
+      "pieza": "Muela del selector",
+      "nivel": "X",
+      "termino": "muela",
+      "marca": "TVS",
+      "modelo": null,
+      "resultados": null,
+      "error": true
+     },
+     {
+      "pieza": "Muela del selector",
+      "nivel": "Xd",
+      "termino": "muela tvs",
+      "marca": null,
+      "modelo": null,
+      "resultados": null,
+      "error": true
+     },
+     {
+      "pieza": "Muela del selector",
+      "nivel": "X",
+      "termino": "selector",
+      "marca": "TVS",
+      "modelo": null,
+      "resultados": null,
+      "error": true
+     },
+     {
+      "pieza": "Muela del selector",
+      "nivel": "Xd",
+      "termino": "selector tvs",
+      "marca": null,
+      "modelo": null,
+      "resultados": null,
+      "error": true
+     }
+    ],
+    "candidatos": [],
+    "descartados": [],
+    "exploracion": {
+     "resultado": "consulta_fallida",
+     "marca": "TVS",
+     "cc": "125",
+     "modelos": []
+    },
+    "conocimiento": [],
+    "decision": "aclarar",
+    "motivo_derivacion": null,
+    "intervencion": null
+   }
+  },
+  {
+   "caso": "F_G_descartes_sin_lineas",
+   "accion": "aclarar",
+   "auditoria": {
+    "v": 1,
+    "escenario": "F",
+    "escenarios": [
+     "F",
+     "G"
+    ],
+    "realizada": true,
+    "genera_lineas": false,
+    "motivo_sin_busqueda": null,
+    "piezas": [
+     {
+      "k": "horquilla_cambio",
+      "nombre": "Horquilla de cambios",
+      "estado": "cotizado"
+     }
+    ],
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "transicion": null,
+    "moto": {
+     "marca": "TVS",
+     "modelo": null,
+     "cc": null,
+     "estado": "solo_marca"
+    },
+    "terminos": [
+     "horquilla cambio",
+     "horquilla cambio tvs",
+     "horquilla",
+     "horquilla tvs"
+    ],
+    "filtros": [
+     "TVS"
+    ],
+    "consultas": 4,
+    "consultas_nuevas": 4,
+    "filas": 4,
+    "errores": 0,
+    "detalle": [
+     {
+      "pieza": "Horquilla de cambios",
+      "nivel": "X",
+      "termino": "horquilla cambio",
+      "marca": "TVS",
+      "modelo": null,
+      "resultados": 0
+     },
+     {
+      "pieza": "Horquilla de cambios",
+      "nivel": "Xd",
+      "termino": "horquilla cambio tvs",
+      "marca": null,
+      "modelo": null,
+      "resultados": 0
+     },
+     {
+      "pieza": "Horquilla de cambios",
+      "nivel": "X",
+      "termino": "horquilla",
+      "marca": "TVS",
+      "modelo": null,
+      "resultados": 2
+     },
+     {
+      "pieza": "Horquilla de cambios",
+      "nivel": "Xd",
+      "termino": "horquilla tvs",
+      "marca": null,
+      "modelo": null,
+      "resultados": 2
+     }
+    ],
+    "candidatos": [],
+    "descartados": [
+     {
+      "codigo": "Z38N3102540",
+      "motivo": "es otra pieza (horquilla timon)"
+     },
+     {
+      "codigo": "Z38N9100910",
+      "motivo": "es otra pieza (tornillo)"
+     }
+    ],
+    "exploracion": {
+     "resultado": "no_registrado",
+     "marca": "TVS",
+     "cc": null,
+     "modelos": []
+    },
+    "conocimiento": [],
+    "decision": "aclarar",
+    "motivo_derivacion": null,
+    "intervencion": null
+   }
+  },
+  {
+   "caso": "C_saludo",
+   "accion": "responder",
+   "auditoria": {
+    "v": 1,
+    "escenario": "C",
+    "escenarios": [
+     "C"
+    ],
+    "realizada": false,
+    "genera_lineas": false,
+    "motivo_sin_busqueda": "no corresponde buscar: saludo",
+    "piezas": [],
+    "pieza_activa": null,
+    "transicion": null,
+    "moto": null,
+    "terminos": [],
+    "filtros": [],
+    "consultas": 0,
+    "consultas_nuevas": 0,
+    "filas": 0,
+    "errores": 0,
+    "detalle": [],
+    "candidatos": [],
+    "descartados": [],
+    "exploracion": null,
+    "conocimiento": [],
+    "decision": "responder",
+    "motivo_derivacion": null,
+    "intervencion": null
+   }
+  },
+  {
+   "caso": "D_pieza_sin_identificar",
+   "accion": "derivar",
+   "auditoria": {
+    "v": 1,
+    "escenario": "D",
+    "escenarios": [
+     "D"
+    ],
+    "realizada": false,
+    "genera_lineas": false,
+    "motivo_sin_busqueda": "pieza no identificada en el mensaje",
+    "piezas": [],
+    "pieza_activa": null,
+    "transicion": null,
+    "moto": null,
+    "terminos": [],
+    "filtros": [],
+    "consultas": 0,
+    "consultas_nuevas": 0,
+    "filas": 0,
+    "errores": 0,
+    "detalle": [],
+    "candidatos": [],
+    "descartados": [],
+    "exploracion": null,
+    "conocimiento": [],
+    "decision": "derivar",
+    "motivo_derivacion": "otro",
+    "intervencion": null
+   }
+  }
+ ],
+ "resultado_sql": {
+  "1": {
+   "leido": {
+    "bytes": 1256,
+    "filtros": [
+     "TVS"
+    ],
+    "version": "luna-3.2.2-A (prueba)",
+    "terminos": [
+     "muela",
+     "muela tvs",
+     "selector",
+     "selector tvs"
+    ],
+    "truncado": null,
+    "consultas": 4,
+    "escenario": "A",
+    "realizada": true,
+    "tenant_ok": true,
+    "candidatos": [
+     "004124",
+     "004125",
+     "004123"
+    ],
+    "escenarios": [
+     "A"
+    ],
+    "descartados": [],
+    "motivo_sin_busqueda": null
+   },
+   "guardar": {
+    "ok": true,
+    "aviso_nuevo": false,
+    "decision_id": "9a5718d2-ac4e-4986-a2a9-aa25faa4177c",
+    "pendiente_envio": false
+   }
+  },
+  "2": {
+   "leido": {
+    "bytes": 1224,
+    "filtros": [
+     "TVS"
+    ],
+    "version": "luna-3.2.2-A (prueba)",
+    "terminos": [
+     "muela",
+     "muela tvs",
+     "selector",
+     "selector tvs"
+    ],
+    "truncado": null,
+    "consultas": 4,
+    "escenario": "B",
+    "realizada": true,
+    "tenant_ok": true,
+    "candidatos": [],
+    "escenarios": [
+     "B",
+     "G"
+    ],
+    "descartados": [],
+    "motivo_sin_busqueda": null
+   },
+   "guardar": {
+    "ok": true,
+    "aviso_nuevo": false,
+    "decision_id": "1daf1729-1de9-4b41-b223-b89f29fc37c2",
+    "pendiente_envio": false
+   }
+  },
+  "3": {
+   "leido": {
+    "bytes": 1299,
+    "filtros": [
+     "TVS"
+    ],
+    "version": "luna-3.2.2-A (prueba)",
+    "terminos": [
+     "muela",
+     "muela tvs",
+     "selector",
+     "selector tvs"
+    ],
+    "truncado": null,
+    "consultas": 4,
+    "escenario": "E",
+    "realizada": true,
+    "tenant_ok": true,
+    "candidatos": [],
+    "escenarios": [
+     "E",
+     "G"
+    ],
+    "descartados": [],
+    "motivo_sin_busqueda": null
+   },
+   "guardar": {
+    "ok": true,
+    "aviso_nuevo": false,
+    "decision_id": "f17d5511-909a-4270-802e-56a0ad30656c",
+    "pendiente_envio": false
+   }
+  },
+  "4": {
+   "leido": {
+    "bytes": 1419,
+    "filtros": [
+     "TVS"
+    ],
+    "version": "luna-3.2.2-A (prueba)",
+    "terminos": [
+     "horquilla cambio",
+     "horquilla cambio tvs",
+     "horquilla",
+     "horquilla tvs"
+    ],
+    "truncado": null,
+    "consultas": 4,
+    "escenario": "F",
+    "realizada": true,
+    "tenant_ok": true,
+    "candidatos": [],
+    "escenarios": [
+     "F",
+     "G"
+    ],
+    "descartados": [
+     {
+      "codigo": "Z38N3102540",
+      "motivo": "es otra pieza (horquilla timon)"
+     },
+     {
+      "codigo": "Z38N9100910",
+      "motivo": "es otra pieza (tornillo)"
+     }
+    ],
+    "motivo_sin_busqueda": null
+   },
+   "guardar": {
+    "ok": true,
+    "aviso_nuevo": false,
+    "decision_id": "078c3d11-3c0c-4df1-90d1-fd0cd48ae733",
+    "pendiente_envio": false
+   }
+  },
+  "5": {
+   "leido": {
+    "bytes": 480,
+    "filtros": [],
+    "version": "luna-3.2.2-A (prueba)",
+    "terminos": [],
+    "truncado": null,
+    "consultas": 0,
+    "escenario": "C",
+    "realizada": false,
+    "tenant_ok": true,
+    "candidatos": [],
+    "escenarios": [
+     "C"
+    ],
+    "descartados": [],
+    "motivo_sin_busqueda": "no corresponde buscar: saludo"
+   },
+   "guardar": {
+    "ok": true,
+    "aviso_nuevo": false,
+    "decision_id": "c86d70ea-3789-426f-89dd-06cc0150827d",
+    "pendiente_envio": false
+   }
+  },
+  "6": {
+   "leido": {
+    "bytes": 486,
+    "filtros": [],
+    "version": "luna-3.2.2-A (prueba)",
+    "terminos": [],
+    "truncado": null,
+    "consultas": 0,
+    "escenario": "D",
+    "realizada": false,
+    "tenant_ok": true,
+    "candidatos": [],
+    "escenarios": [
+     "D"
+    ],
+    "descartados": [],
+    "motivo_sin_busqueda": "pieza no identificada en el mensaje"
+   },
+   "guardar": {
+    "ok": true,
+    "aviso_nuevo": false,
+    "decision_id": "2340ea2a-8ae9-404d-a609-c50b32b274f1",
+    "pendiente_envio": false
+   }
+  },
+  "7": {
+   "leido": {
+    "bytes": 129,
+    "filtros": null,
+    "version": "luna-3.2.2-A (prueba)",
+    "terminos": null,
+    "truncado": true,
+    "consultas": 4,
+    "escenario": "A",
+    "realizada": true,
+    "tenant_ok": true,
+    "candidatos": null,
+    "escenarios": [
+     "A"
+    ],
+    "descartados": null,
+    "motivo_sin_busqueda": null
+   },
+   "guardar": {
+    "ok": true,
+    "aviso_nuevo": false,
+    "decision_id": "06c27a1b-d71d-4c44-a321-8c89041b842d",
+    "pendiente_envio": false
+   }
+  },
+  "8": {
+   "leido": {
+    "bytes": null,
+    "filtros": null,
+    "version": "luna-3.2.2-A (prueba)",
+    "terminos": null,
+    "truncado": null,
+    "consultas": null,
+    "escenario": null,
+    "realizada": null,
+    "tenant_ok": true,
+    "candidatos": null,
+    "escenarios": null,
+    "descartados": null,
+    "motivo_sin_busqueda": null
+   },
+   "guardar": {
+    "ok": true,
+    "aviso_nuevo": false,
+    "decision_id": "26e30f9d-a358-4ea1-ae08-4c8cd5b92ecb",
+    "pendiente_envio": false
+   }
+  },
+  "aprobados_antes": 8,
+  "duplicado": {
+   "leido": {
+    "bytes": 1256,
+    "filtros": [
+     "TVS"
+    ],
+    "version": "luna-3.2.2-A (prueba)",
+    "terminos": [
+     "muela",
+     "muela tvs",
+     "selector",
+     "selector tvs"
+    ],
+    "truncado": null,
+    "consultas": 4,
+    "escenario": "A",
+    "realizada": true,
+    "tenant_ok": true,
+    "candidatos": [
+     "004124",
+     "004125",
+     "004123"
+    ],
+    "escenarios": [
+     "A"
+    ],
+    "descartados": [],
+    "motivo_sin_busqueda": null
+   },
+   "guardar": {
+    "ok": false,
+    "motivo": "decisión ya registrada para este mensaje",
+    "duplicado": true
+   }
+  },
+  "filas_mensaje_1": 1,
+  "anon_puede_leer": false,
+  "rls_activo": true,
+  "historicas_sin_tocar": 0,
+  "revertida": true,
+  "aprobados_despues": 8
+ },
+ "despues_del_rollback": [
+  {
+   "r": {
+    "filas_prueba": 0,
+    "conversacion_prueba": 0,
+    "columna_en_produccion": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+// Luna 3.2.2-A — registro auditable de la búsqueda comercial de cada decisión (luna_prod.decisiones.auditoria_busqueda).
+// Puro (sin red): lo usan producción (luna2924/produccion.mjs) y la vista del laboratorio (scripts/luna312/casos-gpt312.mjs).
+//
+// Escenarios (uno principal) — un resultado vacío NUNCA se confunde con una búsqueda no realizada:
+//   A con_resultados        se consultó y hay candidatos con existencia o líneas cotizables
+//   B sin_resultados        se consultó y el inventario no devolvió nada (o solo agotados sin descartes)
+//   C no_corresponde        no se buscó porque el mensaje no pide producto (saludo, pago, personal…)
+//   D pieza_sin_identificar no se buscó porque falta identificar la pieza (o la moto sin marca para explorar)
+//   E fallida               se intentó consultar y el inventario dio error (ningún resultado)
+//   F con_descartes         se consultó, hubo filas, pero todas se descartaron (otra pieza, otra moto…)
+//   G sin_lineas            marca adicional (genera_lineas=false): se buscó y no salió línea de cotización
+// No guarda razonamientos del modelo ni datos del cliente: solo términos de búsqueda, filtros, códigos y motivos.
+
+export const VERSION_AUDITORIA = 1;
+export const VERSION_322A = 'luna-3.2.2-A'; // = VERSION_PRODUCCION de produccion.mjs (el auditor comprueba que coinciden)
+const LIM = { consultas: 16, candidatos: 8, descartados: 8, terminos: 8, piezas: 6, motivo: 160 };
+const corto = (t, n = LIM.motivo) => (t == null ? null : String(t).replace(/\s+/g, ' ').trim().slice(0, n) || null);
+
+export const SIN_PRODUCTO = new Set(['saludo', 'despedida', 'personal', 'reclamacion', 'pago', 'administrativo', 'solicitud_recibo', 'seguimiento_envio', 'seguimiento_compromiso', 'cambio_direccion', 'llamada', 'devolucion', 'garantia', 'ubicacion', 'horario', 'envio']);
+export function motivoSinBusqueda(r) {
+  const i = r?.intencion_luna || r?.intencion?.intencion || null;
+  if (r?.accion === 'omitir') return 'no se respondió (omitir)';
+  if (SIN_PRODUCTO.has(i)) return 'no corresponde buscar: ' + i;
+  const items = r?.estado?.motor?.items?.filter?.((x) => x.estado !== 'eliminado') || [];
+  if (!items.length) return 'pieza no identificada en el mensaje';
+  const m = r?.estado?.motor?.moto;
+  if (!m) return 'falta la moto (sin marca para explorar)';
+  return 'búsqueda no ejecutada: ' + (r?.motor_motivo || 'sin motivo del motor');
+}
+
+/** r = resultado de orquestarTurno (o del motor con .busquedas/.cotizacion/.exploracion/.estado). */
+export function auditoriaBusqueda(r) {
+  const B = Array.isArray(r?.busquedas) ? r.busquedas : [];
+  const niveles = B.flatMap((b) => (b.niveles || []).map((n) => ({ ...n, pieza: b.nombre || null })));
+  // Consulta real = nivel con filtros que devolvió un número de filas o un error (los niveles de conclusión no cuentan).
+  const hechas = niveles.filter((n) => n.filtros && (n.resultados != null || n.error));
+  const nuevas = hechas.filter((n) => !n.cache);
+  const filas = hechas.reduce((s, n) => s + (Number(n.resultados) || 0), 0);
+  const errores = hechas.filter((n) => n.error).length;
+  const lineas = r?.cotizacion?.lineas || [];
+  const ex = r?.exploracion || null;
+  const candidatos = [...new Set([...lineas.flatMap((l) => [l.codigo, ...(l.opciones || []).map((o) => o?.codigo ?? o)]), ...B.flatMap((b) => (b.opciones || []).map((o) => o?.codigo ?? o)), ...(ex?.candidatos || [])].filter(Boolean))];
+  const descartados = [...new Map([...B.flatMap((b) => b.descartados || []), ...(ex?.descartados || [])].filter((d) => d?.codigo).map((d) => [d.codigo, { codigo: d.codigo, motivo: corto(d.motivo, 80) }])).values()];
+  const items = (r?.estado?.motor?.items || []).filter((x) => x.estado !== 'eliminado');
+  const moto = r?.estado?.motor?.moto || null;
+  const activa = r?.estado?.motor?.activa || null;
+  let escenario, motivo = null;
+  if (!hechas.length) {
+    motivo = motivoSinBusqueda(r);
+    escenario = /^no corresponde|omitir/.test(motivo) ? 'C' : /pieza no identificada|falta la moto/.test(motivo) ? 'D' : 'D';
+  } else if (errores && !filas) escenario = 'E';
+  else if (candidatos.length) escenario = 'A';
+  else if (filas && descartados.length) escenario = 'F';
+  else escenario = 'B';
+  const realizada = hechas.length > 0;
+  const genera_lineas = lineas.length > 0;
+  return {
+    v: VERSION_AUDITORIA,
+    escenario, escenarios: [escenario, ...(realizada && !genera_lineas ? ['G'] : [])],
+    realizada, genera_lineas, motivo_sin_busqueda: motivo,
+    piezas: items.slice(-LIM.piezas).map((x) => ({ k: x.k, nombre: corto(x.nombre, 60), estado: x.estado })),
+    pieza_activa: activa ? { ids: activa.ids, modo: activa.modo } : null,
+    transicion: (r?.estado?.motor?.transiciones || []).at(-1) || null,
+    moto: moto ? { marca: moto.marca || null, modelo: moto.modelo || null, cc: moto.cc || null, estado: moto.estado || null } : null,
+    terminos: [...new Set(hechas.map((n) => n.filtros?.descripcion).filter(Boolean))].slice(0, LIM.terminos),
+    filtros: [...new Set(hechas.map((n) => [n.filtros?.marca, n.filtros?.modelo].filter(Boolean).join(' / ')).filter(Boolean))].slice(0, LIM.terminos),
+    consultas: hechas.length, consultas_nuevas: nuevas.length, filas, errores,
+    detalle: hechas.slice(0, LIM.consultas).map((n) => ({ pieza: corto(n.pieza, 40), nivel: n.nivel, termino: n.filtros?.descripcion || null, marca: n.filtros?.marca || null, modelo: n.filtros?.modelo || null, resultados: n.resultados ?? null, ...(n.error ? { error: true } : {}), ...(n.cache ? { cache: true } : {}) })),
+    candidatos: candidatos.slice(0, LIM.candidatos), descartados: descartados.slice(0, LIM.descartados),
+    exploracion: ex ? { resultado: ex.resultado || (ex.candidatos?.length ? 'candidatos' : null), marca: ex.marca || null, cc: ex.cc || null, modelos: (ex.modelos || []).slice(0, 4) } : null,
+    conocimiento: [...new Set([...B.flatMap((b) => (b.conocimiento || []).map((x) => x?.id ?? x)), ...(r?.conocimiento_diccionario || [])])].slice(0, 20),
+    decision: r?.accion || null, motivo_derivacion: r?.accion === 'derivar' ? corto(r?.motivo || r?.resumen_interno) : null,
+    intervencion: r?.intervencion?.id || null,
+  };
+}

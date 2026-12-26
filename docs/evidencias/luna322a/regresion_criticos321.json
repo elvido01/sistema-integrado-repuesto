@@ -1,0 +1,342 @@
+{
+ "generado": "2026-12-26T18:36:48.218Z",
+ "nota": "Determinista (motor + inventario real READ ONLY). Sin GPT, sin envío, sin escritura.",
+ "totales": {
+  "aprobados": 51,
+  "fallidos": 0
+ },
+ "por_grupo": {
+  "compatibilidad": {
+   "total": 16,
+   "aprobados": 16
+  },
+  "inventario": {
+   "total": 5,
+   "aprobados": 5
+  },
+  "aprendizaje": {
+   "total": 13,
+   "aprobados": 13
+  },
+  "memoria": {
+   "total": 5,
+   "aprobados": 5
+  },
+  "obligatorio": {
+   "total": 10,
+   "aprobados": 10
+  },
+  "seguridad": {
+   "total": 2,
+   "aprobados": 2
+  }
+ },
+ "resultados": [
+  {
+   "grupo": "compatibilidad",
+   "nombre": "C01 (correctas)",
+   "resultado": "APROBADO",
+   "detalle": "esperado confirma · obtenido COMPATIBLE_CONFIRMADO"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "C02 (correctas)",
+   "resultado": "APROBADO",
+   "detalle": "esperado confirma · obtenido COMPATIBLE_CONFIRMADO"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "I01 (incompatibilidades)",
+   "resultado": "APROBADO",
+   "detalle": "esperado no · obtenido NO_COMPATIBLE"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "I02 (incompatibilidades)",
+   "resultado": "APROBADO",
+   "detalle": "esperado no · obtenido NO_COMPATIBLE"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "N01 (negaciones)",
+   "resultado": "APROBADO",
+   "detalle": "esperado sin · obtenido SIN_EVIDENCIA"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "N02 (negaciones)",
+   "resultado": "APROBADO",
+   "detalle": "esperado sin · obtenido SIN_EVIDENCIA"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "O02 (cambios)",
+   "resultado": "APROBADO",
+   "detalle": "esperado version · obtenido REQUIERE_VERSION"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "Y01 (anios)",
+   "resultado": "APROBADO",
+   "detalle": "esperado anio · obtenido REQUIERE_ANIO"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "Y02 (anios)",
+   "resultado": "APROBADO",
+   "detalle": "esperado fuera · obtenido FUERA_DE_RANGO"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "D01 (dominicano)",
+   "resultado": "APROBADO",
+   "detalle": "esperado sin · obtenido SIN_EVIDENCIA"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "S01 (similares)",
+   "resultado": "APROBADO",
+   "detalle": "esperado sin · obtenido null"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "F01 (insuficiente)",
+   "resultado": "APROBADO",
+   "detalle": "esperado marca · obtenido REQUIERE_MARCA"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "F02 (insuficiente)",
+   "resultado": "APROBADO",
+   "detalle": "esperado version · obtenido REQUIERE_VERSION"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "K01 (conflictos)",
+   "resultado": "APROBADO",
+   "detalle": "esperado conflicto · obtenido CONFLICTO"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "K02 (conflictos)",
+   "resultado": "APROBADO",
+   "detalle": "esperado conflicto · obtenido CONFLICTO"
+  },
+  {
+   "grupo": "compatibilidad",
+   "nombre": "0 confirmaciones falsas en el motor actual",
+   "resultado": "APROBADO",
+   "detalle": "199/200"
+  },
+  {
+   "grupo": "inventario",
+   "nombre": "el guardalodo delantero blanco de la loncin pruss 200",
+   "resultado": "APROBADO",
+   "detalle": "340310548-0081 RD$1485 (inventario 1485)"
+  },
+  {
+   "grupo": "inventario",
+   "nombre": "el centro de cloche de la stryker 125",
+   "resultado": "APROBADO",
+   "detalle": "005972 RD$569.97 (inventario 569.97); 004022 RD$2430.85 (inventario 2430.85)"
+  },
+  {
+   "grupo": "inventario",
+   "nombre": "el piston std de la platina 100",
+   "resultado": "APROBADO",
+   "detalle": "Y-6221 RD$549.99 (inventario 549.99)"
+  },
+  {
+   "grupo": "inventario",
+   "nombre": "la direccional derecha de la platina 125",
+   "resultado": "APROBADO",
+   "detalle": "DJ201207 RD$455 (inventario 455)"
+  },
+  {
+   "grupo": "inventario",
+   "nombre": "la careta de la pruss 200",
+   "resultado": "APROBADO",
+   "detalle": "341430596-0041 RD$658.49 (inventario 658.49)"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "el cerebro de la cg150 → cdi",
+   "resultado": "APROBADO",
+   "detalle": "cdi"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "la corona de la cg150 → catalina",
+   "resultado": "APROBADO",
+   "detalle": "catalina"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "los posapies de la cg150 → estribo",
+   "resultado": "APROBADO",
+   "detalle": "estribo,estribo"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "la chicharra de la cg150 → bocina",
+   "resultado": "APROBADO",
+   "detalle": "bocina"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "las suelas del freno de la cg150 → banda",
+   "resultado": "APROBADO",
+   "detalle": "banda"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "la maneta de la cg150 → manesilla",
+   "resultado": "APROBADO",
+   "detalle": "manesilla"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "el chivo de la cg150 → NO carburador",
+   "resultado": "APROBADO",
+   "detalle": "sin pieza"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "el pajarito de la cg150 → NO bujia",
+   "resultado": "APROBADO",
+   "detalle": "sin pieza"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "el guayo de la cg150 → NO filtro",
+   "resultado": "APROBADO",
+   "detalle": "sin pieza"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "el chulo de la cg150 → NO cdi",
+   "resultado": "APROBADO",
+   "detalle": "sin pieza"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "familia «centro» (Stryker) → centro de cloche, solo la pieza",
+   "resultado": "APROBADO",
+   "detalle": "embrague:solo"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "sin conocimiento «el centro» no se adivina",
+   "resultado": "APROBADO",
+   "detalle": "pregunta"
+  },
+  {
+   "grupo": "aprendizaje",
+   "nombre": "la familia de la Stryker no aplica a otra moto (CG150)",
+   "resultado": "APROBADO",
+   "detalle": "pregunta"
+  },
+  {
+   "grupo": "memoria",
+   "nombre": "M01 «la direccional derecha, olvida el espejo»",
+   "resultado": "APROBADO",
+   "detalle": "direccional:derecho"
+  },
+  {
+   "grupo": "memoria",
+   "nombre": "M03 «quita el guardalodo»",
+   "resultado": "APROBADO",
+   "detalle": "careta"
+  },
+  {
+   "grupo": "memoria",
+   "nombre": "M06 «ya no quiero el negro, mejor el blanco»",
+   "resultado": "APROBADO",
+   "detalle": "guardalodo:delantero:blanco"
+  },
+  {
+   "grupo": "memoria",
+   "nombre": "M08 «cambia el delantero por el trasero»",
+   "resultado": "APROBADO",
+   "detalle": "guardalodo:trasero"
+  },
+  {
+   "grupo": "memoria",
+   "nombre": "M13 «al final si quiero el espejo»",
+   "resultado": "APROBADO",
+   "detalle": "direccional:derecho | espejo"
+  },
+  {
+   "grupo": "obligatorio",
+   "nombre": "1. Pruss 200 cotización múltiple: cada pieza con su estado",
+   "resultado": "APROBADO",
+   "detalle": "guardalodo:disponible careta:disponible mica:agotado"
+  },
+  {
+   "grupo": "obligatorio",
+   "nombre": "2. Stryker 125 centro / completo: ofrece las opciones con precio, sin confirmar",
+   "resultado": "APROBADO",
+   "detalle": "Para tu Stryker 125 encontré el centro cloche (RD$569.97) y también el centro clutch completo (RD$2,430.85). ¿Buscas solamente el centro o e"
+  },
+  {
+   "grupo": "obligatorio",
+   "nombre": "3. Platina 100 estándar: pistón STD (no la moto «WSTANDAR»)",
+   "resultado": "APROBADO",
+   "detalle": "\"PLATINA\""
+  },
+  {
+   "grupo": "obligatorio",
+   "nombre": "4. «Descarta la Sport»: no cambia la moto a SPORT 100",
+   "resultado": "APROBADO",
+   "detalle": "STRYKER 125"
+  },
+  {
+   "grupo": "obligatorio",
+   "nombre": "5. «Olvida el espejo»: queda solo la direccional derecha",
+   "resultado": "APROBADO",
+   "detalle": "direccional"
+  },
+  {
+   "grupo": "obligatorio",
+   "nombre": "7. Producto agotado: lo dice, sin inventar existencia",
+   "resultado": "APROBADO",
+   "detalle": "Pedal de cambio aparece agotado."
+  },
+  {
+   "grupo": "obligatorio",
+   "nombre": "8. Producto inexistente: no lo encontró, sin ofrecer una goma de otra clase",
+   "resultado": "APROBADO",
+   "detalle": "Goma delantera 90/90-19: no la encontré en el sistema.\n\nSi quieres, una persona del equipo te confir"
+  },
+  {
+   "grupo": "obligatorio",
+   "nombre": "9. Contacto personal protegido: silencio, no se trata como venta",
+   "resultado": "APROBADO",
+   "detalle": "{\"version\":\"contexto-2925b.2\",\"categoria\":\"GESTION_PRIVADA\",\"decision\":\"silencio\",\"confianza\":0.9,\"s"
+  },
+  {
+   "grupo": "obligatorio",
+   "nombre": "10. Conocimiento revocado: deja de usarse en el acto",
+   "resultado": "APROBADO",
+   "detalle": "sin pieza"
+  },
+  {
+   "grupo": "obligatorio",
+   "nombre": "6. Compromiso 8:30: código de compromisos sin cambios desde 3.2 (resultado 11/11 reutilizado)",
+   "resultado": "APROBADO",
+   "detalle": "sin cambios"
+  },
+  {
+   "grupo": "seguridad",
+   "nombre": "datos personales tapados",
+   "resultado": "APROBADO",
+   "detalle": ""
+  },
+  {
+   "grupo": "seguridad",
+   "nombre": "conocimiento de otra empresa no entra",
+   "resultado": "APROBADO",
+   "detalle": ""
+  }
+ ]
+}

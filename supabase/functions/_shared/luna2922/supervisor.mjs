@@ -14,6 +14,7 @@ import { afirmado } from './afirmaciones.mjs';
 const R = {
   despacho: /\bya se (?:envio|despacho|mando)\b|\b(?:fue|ha sido|esta) (?:enviad|despachad|entregad)\w*\b|\bse (?:envio|despacho|mando) (?:ayer|hoy|anoche|esta manana|por)\b|\bya (?:te |le |se )?(?:lo |la |los |las )?(?:enviamos|envie|despachamos|despache|mandamos|mande|salio|fue enviad\w*|esta en camino|va en camino)\b|\btu (?:pedido|paquete|envio) (?:ya )?(?:salio|fue enviad\w*|esta en camino|va en camino)\b/,
   pago: /\b(?:recibimos|ya recibimos|nos llego|ya llego|confirmamos|esta confirmad\w*|quedo confirmad\w*|aparece registrad\w*|esta registrad\w*)\b(?:(?!comprobante|captura|foto)[^.!?])*\b(?:pago|transferencia|deposito|abono)\b|\btu (?:pago|transferencia|deposito) (?:fue recibid\w*|esta confirmad\w*|quedo confirmad\w*|aparece registrad\w*|esta registrad\w*)\b/,
+  invitaPasar: /\b(?:puedes|puede|pueden|podes) (?:pasar|venir|buscarlo|buscarla|recogerlo|recogerla|retirarlo|retirarla)\b|\b(?:aqui |te |los |lo |la )?(?:te )?esperamos\b|\bte espero\b|\bpasa (?:cuando|manana|hoy|por)\b|\bven(?:te)? (?:manana|hoy|cuando)\b|\bperfecto,? (?:pasa|ven)\b/,
   reserva: /\b(?:te|se|le) (?:lo|la|los|las) (?:tenemos|tengo|dejamos|dejo) (?:reservad|apartad|separad|guardad)\w*\b|\b(?:queda|quedo|esta) (?:reservad|apartad|separad)\w*\b(?<!no queda reservad\w*)/,
   llamada: /\b(?:te|le) (?:llamara|llamaran|va a llamar|van a llamar|llama|llamamos|llamo)\b[^.!?]*\b(?:en \d+|ahora|ahorita|minutos?|hoy|manana)\b/,
   preguntaPieza: /\bque pieza (?:necesitas|buscas)\b|\ba que ciudad\b|\bpara que ciudad\b/,
@@ -99,6 +100,16 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, 
   const res = e('consultar_reservas').at(-1);
   const rs = afirmado(texto, R.reserva);
   chequear('reserva con evidencia', !rs || res?.estado === 'ok', rs?.m[0].trim() || '', 'promete una reserva inexistente');
+  // 5b. 3.2.2-A: no se invita a pasar por algo agotado (o de existencia sin confirmar) sin reserva/pedido confirmado en el sistema.
+  const retiro = e('motor_comercial').at(-1)?.datos?.retiro || [];
+  const sinRespaldo = retiro.length > 0 && retiro.every((x) => !['pedido_listo', 'reserva_confirmada', 'disponible_sin_reserva', 'reserva_pendiente_disponible', 'cancelada_disponible'].includes(x.estado));
+  const inv = sinRespaldo ? afirmado(texto, R.invitaPasar) : null;
+  chequear('no invita a retirar sin existencia ni reserva', !inv, inv?.m[0].trim() || '', 'invita a pasar por un producto agotado sin reserva confirmada');
+  // 5c. 3.2.2-A (A01, EX-0179): con una pieza ACTIVA (el cliente pasó de la muela a la horquilla) la respuesta tiene que atender ESA pieza;
+  //     si solo habla de la anterior, se bloquea (se regenera o queda el texto del motor). No fija la redacción: solo exige nombrarla.
+  const activas = e('motor_comercial').at(-1)?.datos?.pieza_activa || [];
+  const nombraActiva = !activas.length || activas.some((x) => t.includes(' ' + plano(String(x.nombre || '')).split(' ')[0]));
+  chequear('atiende la pieza activa', nombraActiva, activas.map((x) => x.nombre).join(', '), 'no atiende la pieza que el cliente pregunta ahora (' + activas.map((x) => x.nombre).join(', ') + ')');
   // 6. Llamada con tiempo: solo si hay compromiso de llamada confirmado por una persona.
   const comp = e('consultar_compromisos').at(-1);
   const llamadaConfirmada = (comp?.datos?.abiertos || []).some((c) => c.tipo === 'llamar' && c.confirmado_por_persona);

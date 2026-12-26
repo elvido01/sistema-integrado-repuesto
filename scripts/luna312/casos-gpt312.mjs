@@ -7,6 +7,8 @@
 //   generalizacion312  §16: 20 consultas INÉDITAS congeladas antes de correrlas (A sin / B con conocimiento)
 // La unidad NO se califica aquí: guarda la vista y scripts/luna312/evaluar312.mjs la califica después, sin red y sin IA.
 import { orquestarTurno, estadoInicial2922 } from '../../supabase/functions/_shared/luna2922/orquestador.mjs';
+import { auditoriaBusqueda } from '../../supabase/functions/_shared/luna2924/auditoria.mjs';
+import { VERSION_322A } from '../../supabase/functions/_shared/luna2924/auditoria.mjs';
 import { indiceConocimiento, huellaConocimiento, VERSION_CONOCIMIENTO } from '../../supabase/functions/_shared/luna31/conocimiento.mjs';
 import { VERSION_AFIRMACIONES } from '../../supabase/functions/_shared/luna312/afirmaciones.mjs';
 import { plano } from '../../supabase/functions/_shared/luna29/texto.mjs';
@@ -127,6 +129,8 @@ export function vista(r, ix, mensajes, extra) {
     moto: r.estado?.motor?.moto ? { texto: r.estado.motor.moto.texto, modelo: r.estado.motor.moto.modelo || null, marca: r.estado.motor.moto.marca || null, anio: r.estado.motor.moto.anio || null } : null,
     usados, usados_detalle: usadosItem, diccionario_aplicado: dicc, recuperados, versiones,
     busquedas_decision: lineas.map((l) => ({ pieza: l.pieza, estado: l.estado, codigo: l.codigo, opciones: l.opciones.slice(0, 4), precio: l.precio })),
+    // 3.2.2-A: la búsqueda queda aunque no genere líneas (antes T04 «no consultó» por mirar solo las líneas). Misma función que producción.
+    auditoria_busqueda: auditoriaBusqueda(r), version_produccion: VERSION_322A, version_motor: VERSION_MOTOR,
     herramientas: (r.herramientas || []).map((h) => ({ nombre: h.herramienta, estado: h.estado })),
     supervisor: r.supervisor ? { autorizada: r.supervisor.propuesta_autorizada ?? null, regeneraciones: r.supervisor.regeneraciones ?? null, rechazadas: r.supervisor.rechazadas ?? null, bloqueos: (r.supervisor.bloqueos || r.supervisor.motivos || []).slice?.(0, 6) || null } : null };
 }

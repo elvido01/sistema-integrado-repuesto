@@ -338,8 +338,18 @@ export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() }
     } else finales.push(it);
   }
   if (operaciones.some((o) => o.tipo === 'juego') && finales.length) finales[finales.length - 1].juego = true;
+  // 3.2.2-A: piezas que el cliente NIEGA («no es la muela, es la horquilla»): no se agregan; el estado las sustituye.
+  const negadasPiezas = [...new Set(hits.filter((h) => /\b(?:no (?:es|era|son|eran|quiero|busco|necesito)|no) (?:(?:el|la|los|las|un|una) )?$/.test(t.slice(Math.max(0, h.ini - 22), h.ini))).map((h) => h.k))];
+  // 3.2.2-A: cómo se relaciona lo nombrado ahora con lo ya pedido (lo resuelve el estado):
+  //   sustitucion «no es la X, es la Y» / «no, mejor la Y» / «en vez de» · adicion «también / además» ·
+  //   consulta «¿pero ustedes tienen la Y?» (la Y pasa a ser la pieza activa; lo anterior queda pendiente).
+  const transicion = negadasPiezas.length || /^ (?:no ,? )?(?:mejor|cambia\w*|cambialo|en vez|en lugar)\b|\b(?:en vez de|en lugar de|no es (?:el|la|eso)|mejor (?:el|la|los|las))\b/.test(t) ? 'sustitucion'
+    : ADICION.test(t) ? 'adicion'
+    : /\b(?:tienen|tiene|tienes|hay|venden|vende|trabajan|manejan|consiguen)\b/.test(t) ? 'consulta' : null;
+  const mismaPieza = /\b(?:es|son|seria|sera|sería) (?:la |el |lo )?mism[oa]s?\b|\bes lo mismo\b|\bes igual (?:a|que)\b|\bson iguales\b/.test(t);
   return {
-    items: finales.map((it) => ({ ...it, nombre: it.vago ? `Piezas del ${conceptoPorClave(it.k).nombre}` : nombreItem(it), ambiguo: conceptoPorClave(it.k).ambiguo || null })),
+    negadas_piezas: negadasPiezas, transicion, misma_pieza: mismaPieza,
+    items: finales.filter((it) => !negadasPiezas.includes(it.k)).map((it) => ({ ...it, nombre: it.vago ? `Piezas del ${conceptoPorClave(it.k).nombre}` : nombreItem(it), ambiguo: conceptoPorClave(it.k).ambiguo || null })),
     operaciones, traza, adicion: ADICION.test(t),
   };
 }

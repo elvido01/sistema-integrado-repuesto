@@ -13,6 +13,7 @@ import { vista } from '../luna312/casos-gpt312.mjs';
 import { INEDITAS32 } from './ineditas32.mjs';
 import { INEDITAS321 } from '../luna321/ineditas321.mjs';
 import { CASOS_322 } from '../luna322/casos322.mjs';
+import { CASOS_322A } from '../luna322a/casos322a.mjs';
 import { CASOS32 } from './casos32.mjs';
 import { VISUAL32 } from './casos-visual32.mjs';
 import { TODAS } from '../luna2923/criterios.mjs';
@@ -22,6 +23,7 @@ const ahora0 = Date.parse('2026-12-24T15:00:00-04:00');
 export const MORLA_REAL = {
   // 3.2.2: casos congelados (scripts/luna322/casos322.huella.json), con el índice aprobado vigente de Morla.
   ...Object.fromEntries(Object.entries(CASOS_322).map(([k, v]) => [k, v.mensajes])),
+  ...Object.fromEntries(Object.entries(CASOS_322A).filter(([, v]) => v.modo === 'gpt').map(([k, v]) => [k, v.mensajes])),
   MR01: '¿Tienen botella delantera para Loncin LX200ZH?',
   MR02: 'Busco plásticos para CG150',
   MR03: '¿Tienen forro de tanque para Spray?',

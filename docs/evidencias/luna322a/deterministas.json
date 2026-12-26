@@ -1,0 +1,2129 @@
+{
+ "generado": "2026-12-26T18:34:38.573Z",
+ "modo": "motor determinista + inventario real READ ONLY (sin GPT)",
+ "casos": [
+  {
+   "caso": "A01",
+   "oficial": false,
+   "veredicto": "APROBADO",
+   "fallas": [],
+   "ms": 8364,
+   "transiciones": [
+    {
+     "modo": "consulta",
+     "de": [
+      "Muela del selector"
+     ],
+     "a": [
+      "Horquilla de cambios"
+     ],
+     "pendientes": [
+      "Muela del selector"
+     ],
+     "retiradas": [],
+     "moto": "TVS",
+     "en": 1798310380718
+    }
+   ],
+   "turnos": [
+    {
+     "cliente": "Hola",
+     "decision": "responder",
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "lineas": [],
+     "moto": null,
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "C",
+      "escenarios": [
+       "C"
+      ],
+      "realizada": false,
+      "genera_lineas": false,
+      "motivo_sin_busqueda": "no corresponde buscar: saludo",
+      "piezas": [],
+      "pieza_activa": null,
+      "transicion": null,
+      "moto": null,
+      "terminos": [],
+      "filtros": [],
+      "consultas": 0,
+      "consultas_nuevas": 0,
+      "filas": 0,
+      "errores": 0,
+      "detalle": [],
+      "candidatos": [],
+      "descartados": [],
+      "exploracion": null,
+      "conocimiento": [],
+      "decision": "responder",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "Bueno día hermano",
+     "decision": "derivar",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": [],
+     "moto": null,
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "D",
+      "escenarios": [
+       "D"
+      ],
+      "realizada": false,
+      "genera_lineas": false,
+      "motivo_sin_busqueda": "pieza no identificada en el mensaje",
+      "piezas": [],
+      "pieza_activa": null,
+      "transicion": null,
+      "moto": null,
+      "terminos": [],
+      "filtros": [],
+      "consultas": 0,
+      "consultas_nuevas": 0,
+      "filas": 0,
+      "errores": 0,
+      "detalle": [],
+      "candidatos": [],
+      "descartados": [],
+      "exploracion": null,
+      "conocimiento": [],
+      "decision": "derivar",
+      "motivo_derivacion": "otro",
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "Necesito una pieza de un motor tvs",
+     "decision": "aclarar",
+     "texto": "Perfecto, TVS. ¿Qué pieza necesitas?",
+     "lineas": [],
+     "moto": {
+      "marca": "TVS",
+      "modelo": null,
+      "cc": null
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "D",
+      "escenarios": [
+       "D"
+      ],
+      "realizada": false,
+      "genera_lineas": false,
+      "motivo_sin_busqueda": "pieza no identificada en el mensaje",
+      "piezas": [],
+      "pieza_activa": null,
+      "transicion": null,
+      "moto": {
+       "marca": "TVS",
+       "modelo": null,
+       "cc": null,
+       "estado": "solo_marca"
+      },
+      "terminos": [],
+      "filtros": [],
+      "consultas": 0,
+      "consultas_nuevas": 0,
+      "filas": 0,
+      "errores": 0,
+      "detalle": [],
+      "candidatos": [],
+      "descartados": [],
+      "exploracion": null,
+      "conocimiento": [],
+      "decision": "aclarar",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "La muera del selector de lo cambio",
+     "decision": "aclarar",
+     "texto": "Para TVS aparecen varias opciones: muela gancho fresa (a) stryker/sport100 tvs (RD$550.75); muela gancho fresa (b) sport100/stryker125 tvs (RD$550.75); selector tvs 125/100 original (RD$1,240.26). ¿Tu TVS es Stryker 125 o Sport 100 u otro modelo? Te pregunto porque cambian según el modelo.",
+     "lineas": [
+      {
+       "k": "muela_cambio",
+       "estado": "requiere_aclaracion",
+       "codigo": null,
+       "opciones": [
+        "004124",
+        "004125",
+        "004123"
+       ]
+      }
+     ],
+     "moto": {
+      "marca": "TVS",
+      "modelo": null,
+      "cc": null
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "muela_cambio",
+        "nombre": "Muela del selector",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p1"
+       ],
+       "modo": "inicial"
+      },
+      "transicion": null,
+      "moto": {
+       "marca": "TVS",
+       "modelo": null,
+       "cc": null,
+       "estado": "solo_marca"
+      },
+      "terminos": [
+       "muela",
+       "muela tvs",
+       "selector",
+       "selector tvs"
+      ],
+      "filtros": [
+       "TVS"
+      ],
+      "consultas": 4,
+      "consultas_nuevas": 4,
+      "filas": 6,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Muela del selector",
+        "nivel": "X",
+        "termino": "muela",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "Xd",
+        "termino": "muela tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "X",
+        "termino": "selector",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 1
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "Xd",
+        "termino": "selector tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 1
+       }
+      ],
+      "candidatos": [
+       "004124",
+       "004125",
+       "004123"
+      ],
+      "descartados": [],
+      "exploracion": {
+       "resultado": "candidatos",
+       "marca": "TVS",
+       "cc": null,
+       "modelos": [
+        "Stryker 125",
+        "Sport 100"
+       ]
+      },
+      "conocimiento": [],
+      "decision": "aclarar",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "Si",
+     "decision": "derivar",
+     "texto": "Le paso tu mensaje al equipo.",
+     "lineas": [],
+     "moto": {
+      "marca": "TVS",
+      "modelo": null,
+      "cc": null
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "D",
+      "escenarios": [
+       "D"
+      ],
+      "realizada": false,
+      "genera_lineas": false,
+      "motivo_sin_busqueda": "búsqueda no ejecutada: sin motivo del motor",
+      "piezas": [
+       {
+        "k": "muela_cambio",
+        "nombre": "Muela del selector",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p1"
+       ],
+       "modo": "inicial"
+      },
+      "transicion": null,
+      "moto": {
+       "marca": "TVS",
+       "modelo": null,
+       "cc": null,
+       "estado": "solo_marca"
+      },
+      "terminos": [],
+      "filtros": [],
+      "consultas": 0,
+      "consultas_nuevas": 0,
+      "filas": 0,
+      "errores": 0,
+      "detalle": [],
+      "candidatos": [],
+      "descartados": [],
+      "exploracion": null,
+      "conocimiento": [],
+      "decision": "derivar",
+      "motivo_derivacion": "otro",
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "Pero ustedes tienen la orquillas",
+     "decision": "aclarar",
+     "texto": "Busqué la horquilla de cambios para TVS y no me aparece registrada con ese nombre (aparece horquilla del timon tvs, que es otra pieza). Lo que me aparece para TVS es muela gancho fresa o selector, pero son piezas diferentes. ¿Tu TVS es Stryker 125 o Sport 100 u otro modelo? Así lo verifico.",
+     "lineas": [
+      {
+       "k": "muela_cambio",
+       "estado": "requiere_aclaracion",
+       "codigo": null,
+       "opciones": [
+        "004124",
+        "004125",
+        "004123"
+       ]
+      },
+      {
+       "k": "horquilla_cambio",
+       "estado": "no_encontrado",
+       "codigo": null,
+       "opciones": []
+      }
+     ],
+     "moto": {
+      "marca": "TVS",
+      "modelo": null,
+      "cc": null
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "muela_cambio",
+        "nombre": "Muela del selector",
+        "estado": "cotizado"
+       },
+       {
+        "k": "horquilla_cambio",
+        "nombre": "Horquilla de cambios",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p2"
+       ],
+       "modo": "consulta"
+      },
+      "transicion": {
+       "modo": "consulta",
+       "de": [
+        "Muela del selector"
+       ],
+       "a": [
+        "Horquilla de cambios"
+       ],
+       "pendientes": [
+        "Muela del selector"
+       ],
+       "retiradas": [],
+       "moto": "TVS",
+       "en": 1798310380718
+      },
+      "moto": {
+       "marca": "TVS",
+       "modelo": null,
+       "cc": null,
+       "estado": "solo_marca"
+      },
+      "terminos": [
+       "muela",
+       "muela tvs",
+       "selector",
+       "selector tvs",
+       "horquilla cambio",
+       "horquilla cambio tvs",
+       "horquilla",
+       "horquilla tvs"
+      ],
+      "filtros": [
+       "TVS"
+      ],
+      "consultas": 8,
+      "consultas_nuevas": 8,
+      "filas": 10,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Muela del selector",
+        "nivel": "X",
+        "termino": "muela",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "Xd",
+        "termino": "muela tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "X",
+        "termino": "selector",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 1
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "Xd",
+        "termino": "selector tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 1
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "X",
+        "termino": "horquilla cambio",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "Xd",
+        "termino": "horquilla cambio tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "X",
+        "termino": "horquilla",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "Xd",
+        "termino": "horquilla tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       }
+      ],
+      "candidatos": [
+       "004124",
+       "004125",
+       "004123"
+      ],
+      "descartados": [
+       {
+        "codigo": "Z38N3102540",
+        "motivo": "es otra pieza (horquilla timon)"
+       },
+       {
+        "codigo": "Z38N9100910",
+        "motivo": "es otra pieza (tornillo)"
+       }
+      ],
+      "exploracion": {
+       "resultado": "no_registrado",
+       "marca": "TVS",
+       "cc": null,
+       "modelos": [
+        "Stryker 125",
+        "Sport 100"
+       ]
+      },
+      "conocimiento": [],
+      "decision": "aclarar",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "Es 125",
+     "decision": "aclarar",
+     "texto": "Busqué la horquilla de cambios para TVS y no me aparece registrada con ese nombre (aparece horquilla del timon tvs, que es otra pieza). Lo que me aparece para TVS es muela gancho fresa o selector, pero son piezas diferentes. ¿Tu TVS 125 es Stryker 125 u otro modelo? Así lo verifico.",
+     "lineas": [
+      {
+       "k": "muela_cambio",
+       "estado": "requiere_aclaracion",
+       "codigo": null,
+       "opciones": [
+        "004124",
+        "004125",
+        "004123"
+       ]
+      },
+      {
+       "k": "horquilla_cambio",
+       "estado": "no_encontrado",
+       "codigo": null,
+       "opciones": []
+      }
+     ],
+     "moto": {
+      "marca": "TVS",
+      "modelo": null,
+      "cc": "125"
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "muela_cambio",
+        "nombre": "Muela del selector",
+        "estado": "cotizado"
+       },
+       {
+        "k": "horquilla_cambio",
+        "nombre": "Horquilla de cambios",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p2"
+       ],
+       "modo": "consulta"
+      },
+      "transicion": {
+       "modo": "consulta",
+       "de": [
+        "Muela del selector"
+       ],
+       "a": [
+        "Horquilla de cambios"
+       ],
+       "pendientes": [
+        "Muela del selector"
+       ],
+       "retiradas": [],
+       "moto": "TVS",
+       "en": 1798310380718
+      },
+      "moto": {
+       "marca": "TVS",
+       "modelo": null,
+       "cc": "125",
+       "estado": "solo_marca"
+      },
+      "terminos": [
+       "muela",
+       "muela tvs",
+       "selector",
+       "selector tvs",
+       "horquilla cambio",
+       "horquilla cambio tvs",
+       "horquilla",
+       "horquilla tvs"
+      ],
+      "filtros": [
+       "TVS"
+      ],
+      "consultas": 8,
+      "consultas_nuevas": 8,
+      "filas": 10,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Muela del selector",
+        "nivel": "X",
+        "termino": "muela",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "Xd",
+        "termino": "muela tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "X",
+        "termino": "selector",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 1
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "Xd",
+        "termino": "selector tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 1
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "X",
+        "termino": "horquilla cambio",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "Xd",
+        "termino": "horquilla cambio tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "X",
+        "termino": "horquilla",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "Xd",
+        "termino": "horquilla tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       }
+      ],
+      "candidatos": [
+       "004124",
+       "004125",
+       "004123"
+      ],
+      "descartados": [
+       {
+        "codigo": "Z38N3102540",
+        "motivo": "es otra pieza (horquilla timon)"
+       },
+       {
+        "codigo": "Z38N9100910",
+        "motivo": "es otra pieza (tornillo)"
+       }
+      ],
+      "exploracion": {
+       "resultado": "no_registrado",
+       "marca": "TVS",
+       "cc": "125",
+       "modelos": [
+        "Stryker 125"
+       ]
+      },
+      "conocimiento": [],
+      "decision": "aclarar",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    }
+   ]
+  },
+  {
+   "caso": "A02",
+   "oficial": false,
+   "veredicto": "APROBADO",
+   "fallas": [],
+   "ms": 1327,
+   "transiciones": [],
+   "turnos": [
+    {
+     "cliente": "Tienen la orquilla de los cambios para TVS?",
+     "decision": "aclarar",
+     "texto": "Busqué la horquilla de cambios para TVS y no me aparece en el inventario (aparece horquilla del timon tvs, que es otra pieza). ¿Qué modelo es tu TVS? Así lo verifico.",
+     "lineas": [],
+     "moto": {
+      "marca": "TVS",
+      "modelo": null,
+      "cc": null
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "F",
+      "escenarios": [
+       "F",
+       "G"
+      ],
+      "realizada": true,
+      "genera_lineas": false,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "horquilla_cambio",
+        "nombre": "Horquilla de cambios",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p1"
+       ],
+       "modo": "inicial"
+      },
+      "transicion": null,
+      "moto": {
+       "marca": "TVS",
+       "modelo": null,
+       "cc": null,
+       "estado": "solo_marca"
+      },
+      "terminos": [
+       "horquilla cambio",
+       "horquilla cambio tvs",
+       "horquilla",
+       "horquilla tvs"
+      ],
+      "filtros": [
+       "TVS"
+      ],
+      "consultas": 4,
+      "consultas_nuevas": 4,
+      "filas": 4,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "X",
+        "termino": "horquilla cambio",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "Xd",
+        "termino": "horquilla cambio tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "X",
+        "termino": "horquilla",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "Xd",
+        "termino": "horquilla tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       }
+      ],
+      "candidatos": [],
+      "descartados": [
+       {
+        "codigo": "Z38N3102540",
+        "motivo": "es otra pieza (horquilla timon)"
+       },
+       {
+        "codigo": "Z38N9100910",
+        "motivo": "es otra pieza (tornillo)"
+       }
+      ],
+      "exploracion": {
+       "resultado": "no_registrado",
+       "marca": "TVS",
+       "cc": null,
+       "modelos": []
+      },
+      "conocimiento": [],
+      "decision": "aclarar",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    }
+   ]
+  },
+  {
+   "caso": "A03",
+   "oficial": false,
+   "veredicto": "APROBADO",
+   "fallas": [],
+   "ms": 7462,
+   "transiciones": [
+    {
+     "modo": "sustitucion",
+     "de": [
+      "Muela del selector"
+     ],
+     "a": [
+      "Horquilla de cambios"
+     ],
+     "pendientes": [],
+     "retiradas": [
+      "Muela del selector"
+     ],
+     "moto": "TVS 125",
+     "en": 1798310150376
+    },
+    {
+     "modo": "adicion",
+     "de": [
+      "Horquilla de cambios"
+     ],
+     "a": [
+      "Horquilla de cambios",
+      "Muela del selector"
+     ],
+     "pendientes": [],
+     "retiradas": [],
+     "moto": "TVS 125",
+     "en": 1798310211729
+    }
+   ],
+   "turnos": [
+    {
+     "cliente": "Necesito una muela para TVS 125",
+     "decision": "aclarar",
+     "texto": "Para TVS aparecen varias opciones: muela gancho fresa (a) stryker/sport100 tvs (RD$550.75); muela gancho fresa (b) sport100/stryker125 tvs (RD$550.75); selector tvs 125/100 original (RD$1,240.26). ¿Tu TVS 125 es Stryker 125 u otro modelo? Te pregunto porque cambian según el modelo.",
+     "lineas": [
+      {
+       "k": "muela_cambio",
+       "estado": "requiere_aclaracion",
+       "codigo": null,
+       "opciones": [
+        "004124",
+        "004125",
+        "004123"
+       ]
+      }
+     ],
+     "moto": {
+      "marca": "TVS",
+      "modelo": null,
+      "cc": "125"
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "muela_cambio",
+        "nombre": "Muela del selector",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p1"
+       ],
+       "modo": "inicial"
+      },
+      "transicion": null,
+      "moto": {
+       "marca": "TVS",
+       "modelo": null,
+       "cc": "125",
+       "estado": "solo_marca"
+      },
+      "terminos": [
+       "muela",
+       "muela tvs",
+       "selector",
+       "selector tvs"
+      ],
+      "filtros": [
+       "TVS"
+      ],
+      "consultas": 4,
+      "consultas_nuevas": 4,
+      "filas": 6,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Muela del selector",
+        "nivel": "X",
+        "termino": "muela",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "Xd",
+        "termino": "muela tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "X",
+        "termino": "selector",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 1
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "Xd",
+        "termino": "selector tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 1
+       }
+      ],
+      "candidatos": [
+       "004124",
+       "004125",
+       "004123"
+      ],
+      "descartados": [],
+      "exploracion": {
+       "resultado": "candidatos",
+       "marca": "TVS",
+       "cc": "125",
+       "modelos": [
+        "Stryker 125"
+       ]
+      },
+      "conocimiento": [],
+      "decision": "aclarar",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "No, mejor la horquilla",
+     "decision": "aclarar",
+     "texto": "Busqué la horquilla de cambios para TVS y no me aparece en el inventario (aparece horquilla del timon tvs, que es otra pieza). ¿Qué modelo es tu TVS? Así lo verifico.",
+     "lineas": [],
+     "moto": {
+      "marca": "TVS",
+      "modelo": null,
+      "cc": "125"
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "F",
+      "escenarios": [
+       "F",
+       "G"
+      ],
+      "realizada": true,
+      "genera_lineas": false,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "horquilla_cambio",
+        "nombre": "Horquilla de cambios",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p2"
+       ],
+       "modo": "sustitucion"
+      },
+      "transicion": {
+       "modo": "sustitucion",
+       "de": [
+        "Muela del selector"
+       ],
+       "a": [
+        "Horquilla de cambios"
+       ],
+       "pendientes": [],
+       "retiradas": [
+        "Muela del selector"
+       ],
+       "moto": "TVS 125",
+       "en": 1798310150376
+      },
+      "moto": {
+       "marca": "TVS",
+       "modelo": null,
+       "cc": "125",
+       "estado": "solo_marca"
+      },
+      "terminos": [
+       "horquilla cambio",
+       "horquilla cambio tvs",
+       "horquilla",
+       "horquilla tvs"
+      ],
+      "filtros": [
+       "TVS"
+      ],
+      "consultas": 4,
+      "consultas_nuevas": 4,
+      "filas": 4,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "X",
+        "termino": "horquilla cambio",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "Xd",
+        "termino": "horquilla cambio tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "X",
+        "termino": "horquilla",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "Xd",
+        "termino": "horquilla tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       }
+      ],
+      "candidatos": [],
+      "descartados": [
+       {
+        "codigo": "Z38N3102540",
+        "motivo": "es otra pieza (horquilla timon)"
+       },
+       {
+        "codigo": "Z38N9100910",
+        "motivo": "es otra pieza (tornillo)"
+       }
+      ],
+      "exploracion": {
+       "resultado": "no_registrado",
+       "marca": "TVS",
+       "cc": "125",
+       "modelos": []
+      },
+      "conocimiento": [],
+      "decision": "aclarar",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "También necesito la muela tipo B",
+     "decision": "aclarar",
+     "texto": "Para TVS aparece muela gancho fresa (b) sport100/stryker125 tvs (RD$550.75). ¿Tu TVS 125 es Stryker 125 u otro modelo? Te pregunto porque cambian según el modelo. La horquilla de cambios no me aparece registrada para TVS.",
+     "lineas": [
+      {
+       "k": "horquilla_cambio",
+       "estado": "no_encontrado",
+       "codigo": null,
+       "opciones": []
+      },
+      {
+       "k": "muela_cambio",
+       "estado": "requiere_aclaracion",
+       "codigo": "004125",
+       "opciones": [
+        "004125"
+       ]
+      }
+     ],
+     "moto": {
+      "marca": "TVS",
+      "modelo": null,
+      "cc": "125"
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "horquilla_cambio",
+        "nombre": "Horquilla de cambios",
+        "estado": "cotizado"
+       },
+       {
+        "k": "muela_cambio",
+        "nombre": "Muela del selector",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p2",
+        "p3"
+       ],
+       "modo": "adicion"
+      },
+      "transicion": {
+       "modo": "adicion",
+       "de": [
+        "Horquilla de cambios"
+       ],
+       "a": [
+        "Horquilla de cambios",
+        "Muela del selector"
+       ],
+       "pendientes": [],
+       "retiradas": [],
+       "moto": "TVS 125",
+       "en": 1798310211729
+      },
+      "moto": {
+       "marca": "TVS",
+       "modelo": null,
+       "cc": "125",
+       "estado": "solo_marca"
+      },
+      "terminos": [
+       "horquilla cambio",
+       "horquilla cambio tvs",
+       "horquilla",
+       "horquilla tvs",
+       "muela",
+       "muela tvs",
+       "selector",
+       "selector tvs"
+      ],
+      "filtros": [
+       "TVS"
+      ],
+      "consultas": 8,
+      "consultas_nuevas": 8,
+      "filas": 10,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "X",
+        "termino": "horquilla cambio",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "Xd",
+        "termino": "horquilla cambio tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "X",
+        "termino": "horquilla",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Horquilla de cambios",
+        "nivel": "Xd",
+        "termino": "horquilla tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "X",
+        "termino": "muela",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "Xd",
+        "termino": "muela tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "X",
+        "termino": "selector",
+        "marca": "TVS",
+        "modelo": null,
+        "resultados": 1
+       },
+       {
+        "pieza": "Muela del selector",
+        "nivel": "Xd",
+        "termino": "selector tvs",
+        "marca": null,
+        "modelo": null,
+        "resultados": 1
+       }
+      ],
+      "candidatos": [
+       "004125"
+      ],
+      "descartados": [
+       {
+        "codigo": "Z38N3102540",
+        "motivo": "es otra pieza (horquilla timon)"
+       },
+       {
+        "codigo": "Z38N9100910",
+        "motivo": "es otra pieza (tornillo)"
+       },
+       {
+        "codigo": "004124",
+        "motivo": "no es el tipo B"
+       },
+       {
+        "codigo": "004123",
+        "motivo": "no es el tipo B"
+       }
+      ],
+      "exploracion": {
+       "resultado": "candidatos",
+       "marca": "TVS",
+       "cc": "125",
+       "modelos": [
+        "Stryker 125"
+       ]
+      },
+      "conocimiento": [],
+      "decision": "aclarar",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    }
+   ]
+  },
+  {
+   "caso": "A04",
+   "oficial": false,
+   "veredicto": "APROBADO",
+   "fallas": [],
+   "ms": 5928,
+   "transiciones": [],
+   "turnos": [
+    {
+     "cliente": "Me guardas el switch de encendido de la Pruss 200?",
+     "decision": "responder",
+     "texto": "Switch de encendido aparece agotado.",
+     "lineas": [
+      {
+       "k": "switch",
+       "estado": "agotado",
+       "codigo": "500320758-0002",
+       "opciones": [
+        "500320758-0002",
+        "X-0859"
+       ]
+      }
+     ],
+     "moto": {
+      "marca": null,
+      "modelo": "PRUSS",
+      "cc": "200"
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "switch",
+        "nombre": "Switch de encendido",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p1"
+       ],
+       "modo": "inicial"
+      },
+      "transicion": null,
+      "moto": {
+       "marca": null,
+       "modelo": "PRUSS",
+       "cc": "200",
+       "estado": "confirmada"
+      },
+      "terminos": [
+       "switch encendido",
+       "swichert encendido",
+       "swiche encendido",
+       "switch encendido pruss",
+       "swichert encendido pruss",
+       "swiche encendido pruss"
+      ],
+      "filtros": [
+       "PRUSS"
+      ],
+      "consultas": 8,
+      "consultas_nuevas": 8,
+      "filas": 3,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 2,
+        "termino": "switch encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 1
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 3,
+        "termino": "swichert encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 3,
+        "termino": "swiche encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 5,
+        "termino": "switch encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": "5b",
+        "termino": "swichert encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": "5b",
+        "termino": "swiche encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 6,
+        "termino": null,
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 8,
+        "termino": null,
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       }
+      ],
+      "candidatos": [
+       "500320758-0002",
+       "X-0859"
+      ],
+      "descartados": [],
+      "exploracion": null,
+      "conocimiento": [],
+      "decision": "responder",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "Paso mañana a buscarlo",
+     "decision": "derivar",
+     "texto": "El switch de encendido aparece agotado y todavía no tengo confirmación de que esté reservado. Déjame verificarlo con el equipo antes de que vengas, para evitarte el viaje.",
+     "lineas": [
+      {
+       "k": "switch",
+       "estado": "agotado",
+       "codigo": "500320758-0002",
+       "opciones": [
+        "500320758-0002",
+        "X-0859"
+       ]
+      }
+     ],
+     "moto": {
+      "marca": null,
+      "modelo": "PRUSS",
+      "cc": "200"
+     },
+     "retiro": [
+      {
+       "item": "Switch de encendido",
+       "codigo": "500320758-0002",
+       "estado": "agotado_sin_reserva",
+       "reserva": "desconocida"
+      }
+     ],
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "switch",
+        "nombre": "Switch de encendido",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p1"
+       ],
+       "modo": "inicial"
+      },
+      "transicion": null,
+      "moto": {
+       "marca": null,
+       "modelo": "PRUSS",
+       "cc": "200",
+       "estado": "confirmada"
+      },
+      "terminos": [
+       "switch encendido",
+       "swichert encendido",
+       "swiche encendido",
+       "switch encendido pruss",
+       "swichert encendido pruss",
+       "swiche encendido pruss"
+      ],
+      "filtros": [
+       "PRUSS"
+      ],
+      "consultas": 8,
+      "consultas_nuevas": 8,
+      "filas": 3,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 2,
+        "termino": "switch encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 1
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 3,
+        "termino": "swichert encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 3,
+        "termino": "swiche encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 5,
+        "termino": "switch encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": "5b",
+        "termino": "swichert encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": "5b",
+        "termino": "swiche encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 6,
+        "termino": null,
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 8,
+        "termino": null,
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       }
+      ],
+      "candidatos": [
+       "500320758-0002",
+       "X-0859"
+      ],
+      "descartados": [],
+      "exploracion": null,
+      "conocimiento": [],
+      "decision": "derivar",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    }
+   ]
+  },
+  {
+   "caso": "A05",
+   "oficial": true,
+   "veredicto": "APROBADO",
+   "fallas": [],
+   "ms": 2963,
+   "transiciones": [],
+   "turnos": [
+    {
+     "cliente": "Necesito la muela tipo B para mi Stryker 125",
+     "decision": "cotizar",
+     "texto": "Para tu Stryker 125 encontré:\n• Muela gancho fresa b: RD$550.75\n\n¿Te interesa?",
+     "lineas": [
+      {
+       "k": "muela_cambio",
+       "estado": "disponible",
+       "codigo": "004125",
+       "opciones": []
+      }
+     ],
+     "moto": {
+      "marca": null,
+      "modelo": "STRYKER 125",
+      "cc": "125"
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "muela_cambio",
+        "nombre": "Muela del selector",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p1"
+       ],
+       "modo": "inicial"
+      },
+      "transicion": null,
+      "moto": {
+       "marca": null,
+       "modelo": "STRYKER 125",
+       "cc": "125",
+       "estado": "confirmada"
+      },
+      "terminos": [
+       "muela"
+      ],
+      "filtros": [
+       "STRYKER 125"
+      ],
+      "consultas": 1,
+      "consultas_nuevas": 1,
+      "filas": 2,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Muela del selector",
+        "nivel": 2,
+        "termino": "muela",
+        "marca": null,
+        "modelo": "STRYKER 125",
+        "resultados": 2
+       }
+      ],
+      "candidatos": [
+       "004125"
+      ],
+      "descartados": [
+       {
+        "codigo": "004124",
+        "motivo": "no es el tipo B"
+       }
+      ],
+      "exploracion": null,
+      "conocimiento": [],
+      "decision": "cotizar",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "Paso mañana a buscarlo",
+     "decision": "responder",
+     "texto": "La muela del selector aparece disponible ahora en RD$550.75. Todavía no está apartado, así que no te puedo garantizar que siga mañana; si quieres asegurarlo, avísame y te lo confirma una persona.",
+     "lineas": [
+      {
+       "k": "muela_cambio",
+       "estado": "disponible",
+       "codigo": "004125",
+       "opciones": []
+      }
+     ],
+     "moto": {
+      "marca": null,
+      "modelo": "STRYKER 125",
+      "cc": "125"
+     },
+     "retiro": [
+      {
+       "item": "Muela del selector",
+       "codigo": "004125",
+       "estado": "disponible_sin_reserva",
+       "reserva": "desconocida"
+      }
+     ],
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "muela_cambio",
+        "nombre": "Muela del selector",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p1"
+       ],
+       "modo": "inicial"
+      },
+      "transicion": null,
+      "moto": {
+       "marca": null,
+       "modelo": "STRYKER 125",
+       "cc": "125",
+       "estado": "confirmada"
+      },
+      "terminos": [
+       "muela"
+      ],
+      "filtros": [
+       "STRYKER 125"
+      ],
+      "consultas": 1,
+      "consultas_nuevas": 1,
+      "filas": 2,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Muela del selector",
+        "nivel": 2,
+        "termino": "muela",
+        "marca": null,
+        "modelo": "STRYKER 125",
+        "resultados": 2
+       }
+      ],
+      "candidatos": [
+       "004125"
+      ],
+      "descartados": [
+       {
+        "codigo": "004124",
+        "motivo": "no es el tipo B"
+       }
+      ],
+      "exploracion": null,
+      "conocimiento": [],
+      "decision": "responder",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    }
+   ]
+  },
+  {
+   "caso": "A06",
+   "oficial": true,
+   "veredicto": "APROBADO",
+   "fallas": [],
+   "ms": 5994,
+   "transiciones": [],
+   "turnos": [
+    {
+     "cliente": "Tienes el swiche de encendido de la pruss 200?",
+     "decision": "responder",
+     "texto": "Switch de encendido aparece agotado.",
+     "lineas": [
+      {
+       "k": "switch",
+       "estado": "agotado",
+       "codigo": "500320758-0002",
+       "opciones": [
+        "500320758-0002",
+        "X-0859"
+       ]
+      }
+     ],
+     "moto": {
+      "marca": null,
+      "modelo": "PRUSS",
+      "cc": "200"
+     },
+     "retiro": null,
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "switch",
+        "nombre": "Switch de encendido",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p1"
+       ],
+       "modo": "inicial"
+      },
+      "transicion": null,
+      "moto": {
+       "marca": null,
+       "modelo": "PRUSS",
+       "cc": "200",
+       "estado": "confirmada"
+      },
+      "terminos": [
+       "switch encendido",
+       "swichert encendido",
+       "swiche encendido",
+       "switch encendido pruss",
+       "swichert encendido pruss",
+       "swiche encendido pruss"
+      ],
+      "filtros": [
+       "PRUSS"
+      ],
+      "consultas": 8,
+      "consultas_nuevas": 8,
+      "filas": 3,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 2,
+        "termino": "switch encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 1
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 3,
+        "termino": "swichert encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 3,
+        "termino": "swiche encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 5,
+        "termino": "switch encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": "5b",
+        "termino": "swichert encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": "5b",
+        "termino": "swiche encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 6,
+        "termino": null,
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 8,
+        "termino": null,
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       }
+      ],
+      "candidatos": [
+       "500320758-0002",
+       "X-0859"
+      ],
+      "descartados": [],
+      "exploracion": null,
+      "conocimiento": [],
+      "decision": "responder",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    },
+    {
+     "cliente": "Paso mañana a buscarlo",
+     "decision": "responder",
+     "texto": "El switch de encendido aparece reservado a tu nombre en el sistema. Puedes pasar a retirarlo.",
+     "lineas": [
+      {
+       "k": "switch",
+       "estado": "agotado",
+       "codigo": "500320758-0002",
+       "opciones": [
+        "500320758-0002",
+        "X-0859"
+       ]
+      }
+     ],
+     "moto": {
+      "marca": null,
+      "modelo": "PRUSS",
+      "cc": "200"
+     },
+     "retiro": [
+      {
+       "item": "Switch de encendido",
+       "codigo": "500320758-0002",
+       "estado": "reserva_confirmada",
+       "reserva": "confirmada"
+      }
+     ],
+     "auditoria_busqueda": {
+      "v": 1,
+      "escenario": "A",
+      "escenarios": [
+       "A"
+      ],
+      "realizada": true,
+      "genera_lineas": true,
+      "motivo_sin_busqueda": null,
+      "piezas": [
+       {
+        "k": "switch",
+        "nombre": "Switch de encendido",
+        "estado": "cotizado"
+       }
+      ],
+      "pieza_activa": {
+       "ids": [
+        "p1"
+       ],
+       "modo": "inicial"
+      },
+      "transicion": null,
+      "moto": {
+       "marca": null,
+       "modelo": "PRUSS",
+       "cc": "200",
+       "estado": "confirmada"
+      },
+      "terminos": [
+       "switch encendido",
+       "swichert encendido",
+       "swiche encendido",
+       "switch encendido pruss",
+       "swichert encendido pruss",
+       "swiche encendido pruss"
+      ],
+      "filtros": [
+       "PRUSS"
+      ],
+      "consultas": 8,
+      "consultas_nuevas": 8,
+      "filas": 3,
+      "errores": 0,
+      "detalle": [
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 2,
+        "termino": "switch encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 1
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 3,
+        "termino": "swichert encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 3,
+        "termino": "swiche encendido",
+        "marca": null,
+        "modelo": "PRUSS",
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 5,
+        "termino": "switch encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 2
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": "5b",
+        "termino": "swichert encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": "5b",
+        "termino": "swiche encendido pruss",
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 6,
+        "termino": null,
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       },
+       {
+        "pieza": "Switch de encendido",
+        "nivel": 8,
+        "termino": null,
+        "marca": null,
+        "modelo": null,
+        "resultados": 0
+       }
+      ],
+      "candidatos": [
+       "500320758-0002",
+       "X-0859"
+      ],
+      "descartados": [],
+      "exploracion": null,
+      "conocimiento": [],
+      "decision": "responder",
+      "motivo_derivacion": null,
+      "intervencion": null
+     }
+    }
+   ]
+  }
+ ],
+ "frases_reserva": [
+  {
+   "frase": "Está apartado.",
+   "afirma_reserva": true,
+   "invita_a_pasar": false
+  },
+  {
+   "frase": "No está apartado.",
+   "afirma_reserva": false,
+   "invita_a_pasar": false
+  },
+  {
+   "frase": "Todavía no está apartado.",
+   "afirma_reserva": false,
+   "invita_a_pasar": false
+  },
+  {
+   "frase": "El vendedor todavía no confirma la reserva.",
+   "afirma_reserva": false,
+   "invita_a_pasar": false
+  },
+  {
+   "frase": "Ya te lo reservamos.",
+   "afirma_reserva": true,
+   "invita_a_pasar": false
+  },
+  {
+   "frase": "No puedo confirmar que esté reservado.",
+   "afirma_reserva": false,
+   "invita_a_pasar": false
+  },
+  {
+   "frase": "Perfecto, puedes pasar mañana.",
+   "afirma_reserva": false,
+   "invita_a_pasar": true
+  },
+  {
+   "frase": "Déjame verificarlo con el equipo antes de que vengas.",
+   "afirma_reserva": false,
+   "invita_a_pasar": false
+  }
+ ],
+ "consultas_inventario": 93
+}

@@ -271,9 +271,11 @@ export async function orquestarTurno(entrada) {
   const correcciones = [];
   const hayCasoAbierto = (estado.intervenciones || []).some(abierta);
   // Cotización que el agente no logró escribir bien: sale la del motor (determinista, ya verificada), si el supervisor también la aprueba.
-  if (!sup.autorizada && sup.bloqueos.some((b) => b.afirmacion !== 'flujo') && interpretacion.intencion === 'producto') {
+  // 3.2.2-A: también la aclaración del motor cuando GPT no atendió la pieza activa, y su derivación cuando invitó a pasar por algo agotado.
+  const motorManda = sup.bloqueos.some((b) => /no atiende la pieza|invita a pasar/.test(b.motivo || ''));
+  if (!sup.autorizada && sup.bloqueos.some((b) => b.afirmacion !== 'flujo') && (interpretacion.intencion === 'producto' || motorManda)) {
     const mot = ej.evidencias.filter((e) => e.herramienta === 'motor_comercial').at(-1);
-    if (mot?.datos?.texto && ['cotizar', 'cotizar_parcial'].includes(mot.datos.decision) && mot.datos.supervisor?.autorizada !== false) {
+    if (mot?.datos?.texto && (['cotizar', 'cotizar_parcial'].includes(mot.datos.decision) || (motorManda && ['aclarar', 'derivar', 'responder'].includes(mot.datos.decision))) && mot.datos.supervisor?.autorizada !== false) {
       const r2 = { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: 'precio', evidencia: mot.id }], resumen_interno: null, respaldo_motor: true };
       const s2 = supervisarTurno({ redaccion: r2, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r2) });
       if (s2.autorizada) { correcciones.push('cotización del motor en lugar de la propuesta bloqueada'); redaccion = r2; sup = { ...s2, bloqueos: sup.bloqueos, texto_sustituido: true }; }
@@ -403,7 +405,7 @@ export async function orquestarTurno(entrada) {
     // Luna 3.1: búsquedas del motor (sin precios) y conocimiento aprobado que se usó, para aprender y medir.
     busquedas: usoMotor ? (ctx.motor.ultimo?.busquedas || []).map((b) => ({ item_id: b.item_id, nombre: b.nombre, estado: b.estado, conocimiento: b.conocimiento || [],
       opciones: (b.opciones || []).map((o) => ({ codigo: o.codigo, descripcion: o.descripcion })), descartados: (b.descartados || []).slice(0, 6).map((d) => ({ codigo: d.codigo, descripcion: d.descripcion, motivo: d.motivo })),
-      niveles: (b.niveles || []).map((n) => ({ nivel: n.nivel, filtros: n.filtros ? { descripcion: n.filtros.descripcion || null, marca: n.filtros.marca || null, modelo: n.filtros.modelo || null } : null, resultados: n.resultados ?? null, ...(n.error ? { error: true } : {}) })) })) : null,
+      niveles: (b.niveles || []).map((n) => ({ nivel: n.nivel, filtros: n.filtros ? { descripcion: n.filtros.descripcion || null, marca: n.filtros.marca || null, modelo: n.filtros.modelo || null } : null, resultados: n.resultados ?? null, ...(n.error ? { error: true } : {}), ...(n.cache ? { cache: true } : {}) })) })) : null,
     conocimiento_diccionario: usoMotor ? [...new Set((Array.isArray(ctx.motor.ultimo?.normalizacion) ? ctx.motor.ultimo.normalizacion : []).filter((x) => x.aplicado && x.conocimiento_id).map((x) => x.conocimiento_id))] : [],
     // 3.2.2: búsqueda por marca antes de preguntar el modelo (consultas, candidatos, descartados y resultado) para auditar.
     exploracion: usoMotor ? ctx.motor.ultimo?.exploracion || null : null,

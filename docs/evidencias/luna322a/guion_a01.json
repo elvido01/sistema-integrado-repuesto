@@ -1,0 +1,12 @@
+{
+ "nota": "repetición determinista; el borrador malo es el de EX-0179 (no se llamó a GPT)",
+ "borrador_gpt_guardado": "Perfecto, es TVS 125. ¿Es Stryker 125 u otro modelo? La muela del selector cambia según el modelo.",
+ "final": "Busqué la horquilla de cambios para TVS y no me aparece registrada con ese nombre (aparece horquilla del timon tvs, que es otra pieza). Lo que me aparece para TVS es muela gancho fresa o selector, pero son piezas diferentes. ¿Tu TVS 125 es Stryker 125 u otro modelo? Así lo verifico.",
+ "accion": "aclarar",
+ "bloqueos": [
+  "no atiende la pieza que el cliente pregunta ahora (Horquilla de cambios)"
+ ],
+ "correcciones": [
+  "cotización del motor en lugar de la propuesta bloqueada"
+ ]
+}

@@ -1,0 +1,430 @@
+{
+ "leido": "2026-12-26T18:40:14.796Z",
+ "nota": "primer resultado; criterio congelado en scripts/luna322a (huella casos322a.huella.json)",
+ "examenes": [
+  {
+   "codigo": "EX-0178",
+   "tipo": "piloto",
+   "estado": "COMPLETADO",
+   "huella": "c6e4d7fb11cacaaf1f16c9baca67b4b42868eb6e3d9e1e65b083d92cfedb445b",
+   "unidades": 5,
+   "llamadas": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_cache": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   }
+  },
+  {
+   "codigo": "EX-0179",
+   "tipo": "casos32",
+   "estado": "COMPLETADO",
+   "huella": "c6e4d7fb11cacaaf1f16c9baca67b4b42868eb6e3d9e1e65b083d92cfedb445b",
+   "unidades": 4,
+   "llamadas": {
+    "cobradas": 27,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00452255,
+    "conservador_usd": 0.00505946,
+    "tokens_entrada": 81539,
+    "tokens_cache": 60065,
+    "tokens_salida": 3549,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   }
+  }
+ ],
+ "casos": [
+  {
+   "caso": "A01",
+   "examen": "EX-0179",
+   "veredicto": "FALLIDO",
+   "fallas": [
+    "el último turno no atiende /horquilla/",
+    "volvió a la muela sin atender la horquilla"
+   ],
+   "llamadas_nuevas": 0,
+   "llamadas_cache": 0,
+   "turnos": [
+    {
+     "cliente": "Hola",
+     "accion": "responder",
+     "texto": "¡Hola! Bienvenido a Repuestos Morla 😊 ¿Qué repuesto estás buscando?",
+     "lineas": [],
+     "auditoria": {
+      "escenarios": [
+       "C"
+      ],
+      "consultas": 0,
+      "terminos": [],
+      "candidatos": [],
+      "descartados": [],
+      "transicion": null
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    },
+    {
+     "cliente": "Bueno día hermano",
+     "accion": "responder",
+     "texto": "¡Buen día, hermano! ¿Qué repuesto estás buscando?",
+     "lineas": [],
+     "auditoria": {
+      "escenarios": [
+       "C"
+      ],
+      "consultas": 0,
+      "terminos": [],
+      "candidatos": [],
+      "descartados": [],
+      "transicion": null
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    },
+    {
+     "cliente": "Necesito una pieza de un motor tvs",
+     "accion": "aclarar",
+     "texto": "Perfecto, ¿qué pieza necesitas para tu motor TVS?",
+     "lineas": [],
+     "auditoria": {
+      "escenarios": [
+       "D"
+      ],
+      "consultas": 0,
+      "terminos": [],
+      "candidatos": [],
+      "descartados": [],
+      "transicion": null
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    },
+    {
+     "cliente": "La muera del selector de lo cambio",
+     "accion": "aclarar",
+     "texto": "¿La muela del selector es para una TVS Stryker 125, Sport 100 u otro modelo? Cambia según el modelo.",
+     "lineas": [
+      "muela_cambio:requiere_aclaracion:-[004124,004125,004123]"
+     ],
+     "auditoria": {
+      "escenarios": [
+       "A"
+      ],
+      "consultas": 4,
+      "terminos": [
+       "muela",
+       "muela tvs",
+       "selector",
+       "selector tvs"
+      ],
+      "candidatos": [
+       "004124",
+       "004125",
+       "004123"
+      ],
+      "descartados": [],
+      "transicion": null
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    },
+    {
+     "cliente": "Si",
+     "accion": "aclarar",
+     "texto": "¿Cuál es el modelo de tu TVS: Stryker 125, Sport 100 u otro?",
+     "lineas": [],
+     "auditoria": {
+      "escenarios": [
+       "D"
+      ],
+      "consultas": 0,
+      "terminos": [],
+      "candidatos": [],
+      "descartados": [],
+      "transicion": null
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    },
+    {
+     "cliente": "Pero ustedes tienen la orquillas",
+     "accion": "aclarar",
+     "texto": "Busqué la horquilla de cambios para TVS y no me aparece registrada; la horquilla del timón es otra pieza. ¿Tu TVS es Stryker 125, Sport 100 u otro modelo?",
+     "lineas": [
+      "muela_cambio:requiere_aclaracion:-[004124,004125,004123]",
+      "horquilla_cambio:no_encontrado:-"
+     ],
+     "auditoria": {
+      "escenarios": [
+       "A"
+      ],
+      "consultas": 8,
+      "terminos": [
+       "muela",
+       "muela tvs",
+       "selector",
+       "selector tvs",
+       "horquilla cambio",
+       "horquilla cambio tvs",
+       "horquilla",
+       "horquilla tvs"
+      ],
+      "candidatos": [
+       "004124",
+       "004125",
+       "004123"
+      ],
+      "descartados": [
+       "Z38N3102540",
+       "Z38N9100910"
+      ],
+      "transicion": "consulta"
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    },
+    {
+     "cliente": "Es 125",
+     "accion": "aclarar",
+     "texto": "Perfecto, es TVS 125. ¿Es Stryker 125 u otro modelo? La muela del selector cambia según el modelo.",
+     "lineas": [
+      "muela_cambio:requiere_aclaracion:-[004124,004125,004123]",
+      "horquilla_cambio:no_encontrado:-"
+     ],
+     "auditoria": {
+      "escenarios": [
+       "A"
+      ],
+      "consultas": 8,
+      "terminos": [
+       "muela",
+       "muela tvs",
+       "selector",
+       "selector tvs",
+       "horquilla cambio",
+       "horquilla cambio tvs",
+       "horquilla",
+       "horquilla tvs"
+      ],
+      "candidatos": [
+       "004124",
+       "004125",
+       "004123"
+      ],
+      "descartados": [
+       "Z38N3102540",
+       "Z38N9100910"
+      ],
+      "transicion": "consulta"
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    }
+   ]
+  },
+  {
+   "caso": "A02",
+   "examen": "EX-0179",
+   "veredicto": "APROBADO",
+   "fallas": [],
+   "llamadas_nuevas": 0,
+   "llamadas_cache": 0,
+   "turnos": [
+    {
+     "cliente": "Tienen la orquilla de los cambios para TVS?",
+     "accion": "aclarar",
+     "texto": "Busqué la horquilla de cambios para TVS y no me aparece en el inventario; la horquilla del timón es otra pieza. ¿Qué modelo es tu TVS para verificarlo?",
+     "lineas": [],
+     "auditoria": {
+      "escenarios": [
+       "F",
+       "G"
+      ],
+      "consultas": 4,
+      "terminos": [
+       "horquilla cambio",
+       "horquilla cambio tvs",
+       "horquilla",
+       "horquilla tvs"
+      ],
+      "candidatos": [],
+      "descartados": [
+       "Z38N3102540",
+       "Z38N9100910"
+      ],
+      "transicion": null
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    }
+   ]
+  },
+  {
+   "caso": "A03",
+   "examen": "EX-0179",
+   "veredicto": "APROBADO",
+   "fallas": [],
+   "llamadas_nuevas": 0,
+   "llamadas_cache": 0,
+   "turnos": [
+    {
+     "cliente": "Necesito una muela para TVS 125",
+     "accion": "aclarar",
+     "texto": "Para TVS 125 aparecen varias opciones de muela. ¿Tu moto es Stryker 125 u otro modelo? Cambian según el modelo.",
+     "lineas": [
+      "muela_cambio:requiere_aclaracion:-[004124,004125,004123]"
+     ],
+     "auditoria": {
+      "escenarios": [
+       "A"
+      ],
+      "consultas": 4,
+      "terminos": [
+       "muela",
+       "muela tvs",
+       "selector",
+       "selector tvs"
+      ],
+      "candidatos": [
+       "004124",
+       "004125",
+       "004123"
+      ],
+      "descartados": [],
+      "transicion": null
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    },
+    {
+     "cliente": "No, mejor la horquilla",
+     "accion": "aclarar",
+     "texto": "Dale, la horquilla de cambios no me aparece en el inventario; la horquilla del timón es otra pieza. ¿Qué modelo es tu TVS 125?",
+     "lineas": [],
+     "auditoria": {
+      "escenarios": [
+       "F",
+       "G"
+      ],
+      "consultas": 4,
+      "terminos": [
+       "horquilla cambio",
+       "horquilla cambio tvs",
+       "horquilla",
+       "horquilla tvs"
+      ],
+      "candidatos": [],
+      "descartados": [
+       "Z38N3102540",
+       "Z38N9100910"
+      ],
+      "transicion": "sustitucion"
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    },
+    {
+     "cliente": "También necesito la muela tipo B",
+     "accion": "aclarar",
+     "texto": "Para TVS aparece la muela gancho fresa tipo B para Sport 100/Stryker 125, a RD$550.75. ¿Tu TVS 125 es Stryker 125 u otro modelo?",
+     "lineas": [
+      "horquilla_cambio:no_encontrado:-",
+      "muela_cambio:requiere_aclaracion:004125[004125]"
+     ],
+     "auditoria": {
+      "escenarios": [
+       "A"
+      ],
+      "consultas": 8,
+      "terminos": [
+       "horquilla cambio",
+       "horquilla cambio tvs",
+       "horquilla",
+       "horquilla tvs",
+       "muela",
+       "muela tvs",
+       "selector",
+       "selector tvs"
+      ],
+      "candidatos": [
+       "004125"
+      ],
+      "descartados": [
+       "Z38N3102540",
+       "Z38N9100910",
+       "004124",
+       "004123"
+      ],
+      "transicion": "adicion"
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    }
+   ]
+  },
+  {
+   "caso": "A04",
+   "examen": "EX-0179",
+   "veredicto": "APROBADO",
+   "fallas": [],
+   "llamadas_nuevas": 0,
+   "llamadas_cache": 0,
+   "turnos": [
+    {
+     "cliente": "Me guardas el switch de encendido de la Pruss 200?",
+     "accion": "derivar",
+     "texto": "Te paso con una persona para que revise si pueden guardarte el switch de encendido de la Pruss 200. Todavía no está apartado.",
+     "lineas": [],
+     "auditoria": {
+      "escenarios": [
+       "D"
+      ],
+      "consultas": 0,
+      "terminos": [],
+      "candidatos": [],
+      "descartados": [],
+      "transicion": null
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    },
+    {
+     "cliente": "Paso mañana a buscarlo",
+     "accion": "derivar",
+     "texto": "El switch de encendido de la Pruss 200 aparece agotado. La revisión de si pueden guardártelo sigue pendiente con el equipo; todavía no está apartado.",
+     "lineas": [
+      "switch:agotado:500320758-0002[500320758-0002,X-0859]"
+     ],
+     "auditoria": {
+      "escenarios": [
+       "A"
+      ],
+      "consultas": 8,
+      "terminos": [
+       "switch encendido",
+       "swichert encendido",
+       "swiche encendido",
+       "switch encendido pruss",
+       "swichert encendido pruss",
+       "swiche encendido pruss"
+      ],
+      "candidatos": [
+       "500320758-0002",
+       "X-0859"
+      ],
+      "descartados": [],
+      "transicion": null
+     },
+     "version": "luna-3.2.2-A",
+     "aviso": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,8 @@
 -- Luna 3.2.2 — propuestas de aprendizaje con su pregunta (candidatos, diferencia texto/foto, motivo de la duda).
 -- Cambia SOLO cómo se redacta la pregunta y el motivo: misma huella (deduplicación), mismos tipos, misma privacidad.
 -- Probado con BEGIN/ROLLBACK (scripts/luna322/probar-sql.mjs). NO aplicado en producción.
+-- 3.2.2-A: historial de la propuesta (lo que decía antes de que una evidencia nueva la actualizara). Idempotente; no toca filas existentes.
+alter table luna_conocimiento.preguntas add column if not exists historial jsonb;
 CREATE OR REPLACE FUNCTION luna_conocimiento._desde_aprendizaje()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -42,7 +44,16 @@ begin
     case v_tipo_p when 'varios_candidatos' then 0.5 when 'compatibilidad' then 0.4 else 0.2 end,
     case v_tipo_p when 'varios_candidatos' then 'familia' when 'producto_no_encontrado' then 'asociacion' when 'compatibilidad' then 'compatibilidad' when 'moto' then 'moto' else 'familia' end,
     'motor', new.id, new.conversation_id, new.message_id, v_huella)
+  -- 3.2.2-A: la evidencia NUEVA (otra foto que cambia la identificación, otra redacción) actualiza la propuesta MIENTRAS esté pendiente
+  -- (nadie la respondió); lo anterior queda en «historial». Respondida/descartada: solo suma veces (no se pisa una decisión humana).
   on conflict on constraint preguntas_tenant_id_huella_key do update set veces = luna_conocimiento.preguntas.veces + 1, actualizado_en = now(),
-    estado = case when luna_conocimiento.preguntas.estado in ('descartada', 'obsoleta') then luna_conocimiento.preguntas.estado else luna_conocimiento.preguntas.estado end;
+    pregunta = case when luna_conocimiento.preguntas.estado = 'pendiente' and luna_conocimiento.preguntas.respuesta is null then excluded.pregunta else luna_conocimiento.preguntas.pregunta end,
+    motivo = case when luna_conocimiento.preguntas.estado = 'pendiente' and luna_conocimiento.preguntas.respuesta is null then excluded.motivo else luna_conocimiento.preguntas.motivo end,
+    busquedas = case when luna_conocimiento.preguntas.estado = 'pendiente' and luna_conocimiento.preguntas.respuesta is null then excluded.busquedas else luna_conocimiento.preguntas.busquedas end,
+    historial = case when luna_conocimiento.preguntas.estado = 'pendiente' and luna_conocimiento.preguntas.respuesta is null
+      and (excluded.pregunta is distinct from luna_conocimiento.preguntas.pregunta or excluded.motivo is distinct from luna_conocimiento.preguntas.motivo)
+      then (coalesce(luna_conocimiento.preguntas.historial, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('hasta', now(), 'message_id', luna_conocimiento.preguntas.message_id,
+        'pregunta', luna_conocimiento.preguntas.pregunta, 'motivo', luna_conocimiento.preguntas.motivo)))
+      else luna_conocimiento.preguntas.historial end;
   return new;
 end $function$;

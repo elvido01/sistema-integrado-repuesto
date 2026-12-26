@@ -217,6 +217,7 @@ export function aplicarTurno(anterior, analisis, ahora) {
 
   // Piezas nuevas: a la moto actual. Si ya estaba la misma pieza (mismo lado y
   // posición) se actualiza en vez de duplicarse; si cambia el color, manda el último.
+  const tocados = new Set(); // 3.2.2-A: piezas nombradas en ESTE mensaje (nuevas o ya pedidas)
   for (const nuevo of analisis.pedido?.items || []) {
     const motoActual = e.moto?.id || null;
     // «Aletas rojas» cuando ya se pidieron las dos aletas: corrige ambas (no es una tercera).
@@ -231,7 +232,7 @@ export function aplicarTurno(anterior, analisis, ahora) {
     // (no es un switch nuevo ni se reabre la elección). Solo sin atributos nuevos y sin «también/además».
     const generico = !nuevo.lado && !nuevo.posicion && !nuevo.color && !Object.keys(nuevo.specs || {}).length && !nuevo.complemento && !analisis.pedido?.adicion && nuevo.cantidad === 1;
     const senalada = generico && activos().filter((x) => x.moto_id === motoActual && (x.k === nuevo.k ? !!x.complemento : (x.k.startsWith(nuevo.k + '_') || plano(x.nombre || '').startsWith(plano(nuevo.nombre || '') + ' '))));
-    if (senalada && senalada.length === 1) { cambios.push({ tipo: 'referencia', pieza: senalada[0].nombre }); continue; }
+    if (senalada && senalada.length === 1) { cambios.push({ tipo: 'referencia', pieza: senalada[0].nombre }); tocados.add(senalada[0].id); continue; }
     const igual = activos().find((x) => x.k === nuevo.k && x.moto_id === (e.moto?.id || null)
       && (x.lado || null) === (nuevo.lado || null) && (x.posicion || null) === (nuevo.posicion || x.posicion || null)
       && (x.complemento || '') === (nuevo.complemento || ''));
@@ -250,11 +251,14 @@ export function aplicarTurno(anterior, analisis, ahora) {
       }
       if (nuevo.cantidad > 1) igual.cantidad = nuevo.cantidad;
       igual.nombre = renombrar(igual);
+      tocados.add(igual.id);
       continue;
     }
     e.items.push({ ...nuevo, id: 'p' + (e.items.length + 1), moto_id: e.moto?.id || null, moto_texto: e.moto?.texto || null,
       estado: 'pedido', pedido_en: ahora, resultado: null });
+    tocados.add(e.items.at(-1).id);
   }
+  transicionDePieza(e, analisis, [...tocados], cambios, ahora);
   if (analisis.fotos?.length) e.fotos.push(...analisis.fotos.map((f) => ({ ...f, recibida_en: ahora })));
   if (analisis.intencion) e.intencion = analisis.intencion;
   if (['agradecimiento', 'despedida'].includes(analisis.intencion)) e.cierre = { tipo: analisis.intencion, en: ahora };
@@ -298,4 +302,38 @@ function completaLaMarca(previa, nueva) {
   if (nueva.marca) return plano(nueva.marca) === plano(previa.marca || '');
   const base = plano(nueva.modelo || '').replace(/\s*\d+.*$/, '').replace(/ /g, '');
   return !!base && (previa.modelos_vistos || []).includes(base);
+}
+
+/**
+ * 3.2.2-A — pieza ACTIVA de la consulta y transición auditable (caso real TVS: muela → «¿pero ustedes tienen la horquilla?»).
+ *   sustitucion  «no es la muela, es la horquilla» / «no, mejor la horquilla» → la anterior se retira (sustituida_por)
+ *   adicion      «también necesito la horquilla» / «la muela también»          → se mantienen las dos activas
+ *   consulta     «¿pero tienen la horquilla?»                                  → la horquilla es la activa; la muela queda pendiente
+ *   (sin marca)  otra pieza nombrada                                            → igual que consulta (nada se borra)
+ * La moto (marca, modelo, cc) no cambia por cambiar de pieza. «Olvida la muela» ya lo resuelve la operación quitar.
+ */
+function transicionDePieza(e, analisis, tocados, cambios, ahora) {
+  const vivo = (id) => e.items.some((x) => x.id === id && x.estado !== 'eliminado');
+  const modo = analisis.pedido?.transicion || null;
+  const antes = (e.activa?.ids || []).filter(vivo);
+  if (tocados.length) {
+    const previos = e.items.filter((x) => x.estado !== 'eliminado' && !tocados.includes(x.id));
+    if (modo === 'sustitucion' && previos.length) {
+      const neg = analisis.pedido?.negadas_piezas || [];
+      const fuera = neg.length ? previos.filter((x) => neg.includes(x.k)) : previos.filter((x) => antes.includes(x.id)).length ? previos.filter((x) => antes.includes(x.id)) : previos.slice(-1);
+      for (const it of fuera) { it.estado = 'eliminado'; it.eliminado_en = ahora; it.sustituida_por = tocados; cambios.push({ tipo: 'sustituir', pieza: it.nombre }); }
+    }
+    const ids = modo === 'adicion' ? [...new Set([...antes, ...tocados])].filter(vivo) : tocados.filter(vivo);
+    const efectivo = previos.length ? (modo || 'consulta') : 'inicial';
+    const cambio = ids.join() !== antes.join();
+    e.activa = { ids, modo: efectivo, en: ahora };
+    if (cambio && previos.length) {
+      const nom = (l) => l.map((id) => e.items.find((x) => x.id === id)?.nombre).filter(Boolean);
+      const t = { modo: efectivo, de: nom(antes), a: nom(ids), pendientes: nom(e.items.filter((x) => x.estado !== 'eliminado' && !ids.includes(x.id)).map((x) => x.id)),
+        retiradas: e.items.filter((x) => x.eliminado_en === ahora && x.sustituida_por).map((x) => x.nombre), moto: e.moto?.texto || null, en: ahora };
+      e.transiciones = [...(e.transiciones || []), t].slice(-10);
+      cambios.push({ tipo: 'pieza_activa', modo: efectivo, a: t.a });
+    }
+  } else if (antes.length !== (e.activa?.ids || []).length) e.activa = antes.length ? { ...e.activa, ids: antes } : null;
+  e.misma_pieza = !!analisis.pedido?.misma_pieza;
 }

@@ -25,7 +25,8 @@ import { indiceConocimiento, conocimientoParaItem, diccionarioDe } from '../luna
 import { normalizar, unirDiccionario } from '../luna29/diccionario.mjs';
 import { plano } from '../luna29/texto.mjs';
 
-export const VERSION_PRODUCCION = 'luna-3.2.1';
+import { auditoriaBusqueda, motivoSinBusqueda, SIN_PRODUCTO as SIN_PRODUCTO_AUD } from './auditoria.mjs';
+export const VERSION_PRODUCCION = 'luna-3.2.2-A';
 export const ZONA = 'America/Santo_Domingo';
 const HISTORIAL = 120;             // mensajes con los que se reconstruye la memoria (el prompt usa los últimos 6 + los de la evidencia)
 const FOTOS_POR_TURNO = 2;         // fotos nuevas que se analizan por turno (las ya vistas se reutilizan)
@@ -185,17 +186,9 @@ export function personaObligatoria(r, fotosTurno = []) {
 
 /** Oportunidades de aprendizaje para la etapa 3.1 (quedan en revisión humana; nada se incorpora solo). */
 // 3.2.2: por qué un turno no consultó el inventario (si no lo hizo). Nunca vacío en una consulta de producto.
-const SIN_PRODUCTO = new Set(['saludo', 'despedida', 'personal', 'reclamacion', 'pago', 'administrativo', 'solicitud_recibo', 'seguimiento_envio', 'seguimiento_compromiso', 'cambio_direccion', 'llamada', 'devolucion', 'garantia', 'ubicacion', 'horario', 'envio']);
-export function motivoSinBusqueda(r) {
-  const i = r?.intencion_luna || r?.intencion?.intencion || null;
-  if (r?.accion === 'omitir') return 'no se respondió (omitir)';
-  if (SIN_PRODUCTO.has(i)) return 'no corresponde buscar: ' + i;
-  const items = r?.estado?.motor?.items?.filter?.((x) => x.estado !== 'eliminado') || [];
-  if (!items.length) return 'pieza no identificada en el mensaje';
-  const m = r?.estado?.motor?.moto;
-  if (!m) return 'falta la moto (sin marca para explorar)';
-  return 'búsqueda no ejecutada: ' + (r?.motor_motivo || 'sin motivo del motor');
-}
+// 3.2.2-A: el motivo de no buscar y el registro auditable de la búsqueda viven en auditoria.mjs (también los usa el laboratorio).
+export { motivoSinBusqueda };
+const SIN_PRODUCTO = SIN_PRODUCTO_AUD;
 const sinPersonales = (t) => String(t || '').replace(/(?:\+?1[\s.-]?)?\(?(?:809|829|849)\)?[\s.-]?\d{3}[\s.-]?\d{4}/g, '[tel]').replace(/\S+@\S+/g, '[correo]').replace(/\b\d{3}-?\d{7}-?\d\b/g, '[doc]');
 /** Pregunta anonimizada para el Centro (sin cliente, sin precios ni existencias). */
 function preguntaDe({ pieza, moto, candidatos = [], foto = null }) {
@@ -212,14 +205,20 @@ export function aprendizajeDe(r, fotos, { messageId = null } = {}) {
   const busq = (l) => (r?.busquedas || []).find((b) => b.item_id === l.item_id || b.nombre === l.nombre) || null;
   const candidatosDe = (b, l) => {
     const op = (l.opciones || b?.opciones || []).map((o) => ({ codigo: o.codigo, descripcion: String(o.descripcion || '').trim().slice(0, 90), motivo: null }));
-    const desc = (b?.descartados || []).slice(0, 4).map((d) => ({ codigo: d.codigo, descripcion: String(d.descripcion || '').trim().slice(0, 90), motivo: String(d.motivo || '').slice(0, 80) }));
-    return [...op, ...desc].filter((x) => x.codigo).slice(0, 6);
+    const desc = [...new Map((b?.descartados || []).map((d) => [d.codigo, d])).values()].slice(0, 4).map((d) => ({ codigo: d.codigo, descripcion: String(d.descripcion || '').trim().slice(0, 90), motivo: String(d.motivo || '').slice(0, 80) }));
+    return [...new Map([...op, ...desc].filter((x) => x.codigo).map((x) => [x.codigo, x])).values()].slice(0, 6); // 3.2.2-A: sin repetir códigos
   };
   const nivelesDe = (b) => (b?.niveles || []).filter((n) => n.filtros?.descripcion).slice(0, 8).map((n) => ({ nivel: String(n.nivel), termino: String(n.filtros.descripcion).slice(0, 40), modelo: n.filtros.modelo || null, resultados: n.resultados ?? null }));
   for (const l of r?.cotizacion?.lineas || []) {
     const b = busq(l);
     const base = { pieza: l.nombre, concepto: l.k || null, moto, candidatos: candidatosDe(b, l), busquedas: nivelesDe(b), conocimiento: (b?.conocimiento || []).map((x) => x.id) };
-    if (l.estado === 'no_encontrado') a.push({ tipo: 'producto_no_encontrado', detalle: base });
+    if (l.estado === 'no_encontrado') {
+      // 3.2.2-A: lo que SÍ apareció para otras piezas de la misma consulta se nombra como piezas DIFERENTES (nunca como equivalencia).
+      const otras = (r?.cotizacion?.lineas || []).filter((x) => x !== l && x.estado !== 'no_encontrado').flatMap((x) => (x.opciones || []).map((o) => o.codigo)).filter(Boolean).slice(0, 4);
+      const mm = moto ? [moto.marca, moto.modelo || moto.cc].filter(Boolean).join(' ') : '';
+      a.push({ tipo: 'producto_no_encontrado', detalle: { ...base, ...(otras.length ? { otras_piezas: otras, motivo_duda: 'no aparece con ese nombre; hay otras piezas del mismo mecanismo' } : {}),
+        pregunta: `Un cliente pide ${String(l.nombre).toLowerCase()}${mm ? ' para ' + mm : ''} y no la encontré con ese nombre.${otras.length ? ` Para esa moto aparecen ${otras.join(', ')}, que tengo registradas como piezas diferentes.` : ''} ¿Existe con otro nombre o código, o no la trabajamos?`.slice(0, 480) } });
+    }
     if (l.estado === 'posible_alternativa') a.push({ tipo: 'compatibilidad_pendiente', detalle: { ...base, codigo: l.codigo } });
     if (l.estado === 'requiere_aclaracion' && (l.opciones || []).length > 1) {
       // 3.2.2: si la foto del cliente sugiere OTRA pieza (pide «muela», la foto parece «horquilla»), la pregunta lo dice.
@@ -355,8 +354,10 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
       tokens, costo_usd: Math.round(usd * 1e7) / 1e7, llamadas: registro.length, ms: Date.now() - T0,
       aprendizaje: aprendizajeDe(r, fotos, { messageId }),
       // 3.2.2: qué se buscó (o por qué no) — Codex audita que toda consulta comercial tenga búsqueda o motivo.
+      // 3.2.2-A: ahora SÍ se guarda (columna auditoria_busqueda): consultas, términos, filtros, candidatos, descartes, escenario A–G.
+      auditoria_busqueda: auditoriaBusqueda(r),
       exploracion: r.exploracion || null, sin_busqueda: busquedas.length ? null : motivoSinBusqueda(r),
-      consultas_inventario: (r.busquedas || []).reduce((n, b) => n + (b.niveles || []).filter((v) => v.resultados != null).length, 0),
+      consultas_inventario: (r.busquedas || []).reduce((n, b) => n + (b.niveles || []).filter((v) => v.filtros && (v.resultados != null || v.error)).length, 0),
       // Luna 3.1: conocimiento aprobado que influyó en la decisión (luna_conocimiento.utilizaciones lo cuenta).
       conocimiento: [...new Set([...(r.busquedas || []).flatMap((b) => (b.conocimiento || []).map((x) => x.id)), ...(r.conocimiento_diccionario || [])])].slice(0, 20),
     };
@@ -376,7 +377,7 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     const error = String(e?.message || e).replace(/sk-[\w*-]+/g, '[clave]').slice(0, 400);
     const usd = registro.reduce((s, x) => s + (x.costo || 0), 0);
     await admin.rpc('luna_prod_guardar', { p_conversation_id: conversationId, p_message_id: messageId, p_estado: null,
-      p_decision: { modo, version: VERSION_PRODUCCION, accion: null, error, costo_usd: usd, llamadas: registro.length, ms: Date.now() - T0, motor_anterior: motorAnterior } }).then(() => {}, () => {});
+      p_decision: { modo, version: VERSION_PRODUCCION, accion: null, error, auditoria_busqueda: { v: 1, escenario: 'E', escenarios: ['E'], realizada: null, motivo_sin_busqueda: 'error del motor antes de terminar: la búsqueda no quedó registrada' }, costo_usd: usd, llamadas: registro.length, ms: Date.now() - T0, motor_anterior: motorAnterior } }).then(() => {}, () => {});
     return { ok: false, error, accion: null };
   }
 }

@@ -123,8 +123,13 @@ const IMPL = {
       nota: sis.verificado ? 'pago registrado en el sistema' : comprobante ? 'hay foto de comprobante, pero el pago no está verificado en el sistema' : 'sin evidencia de pago' };
   },
   async motor_comercial(ctx, { mensaje }) {
+    // 3.2.2-A: reservas/pedidos CONFIRMADOS del sistema (evidencia estructurada). Sin sistema de reservas → null (desconocido).
+    let reservas = null;
+    if (ctx.sistema?.reservas && ctx.conversacion?.cliente_id) {
+      try { const rv = await ctx.sistema.reservas(ctx.tenant, ctx.conversacion.cliente_id); reservas = rv?.estado === 'ok' ? (rv.reservas || []) : rv?.estado === 'sin_resultados' ? [] : null; } catch { reservas = null; }
+    }
     const r = await atenderTurno({ mensaje: mensaje || ctx.mensaje.texto, estado: ctx.motor.estado, fuente: ctx.motor.fuente, metadatos: ctx.motor.metadatos,
-      empresa: ctx.tenant, ahora: ctx.ahora, opciones: { ...(ctx.motor.opciones || {}), tienda: ctx.tienda || undefined },
+      empresa: ctx.tenant, ahora: ctx.ahora, opciones: { ...(ctx.motor.opciones || {}), tienda: ctx.tienda || undefined, reservas },
       conocimiento: ctx.motor.conocimiento || null, diccionarioEmpresa: ctx.motor.diccionarioEmpresa || undefined });
     ctx.motor.estado = r.estado || ctx.motor.estado; // el estado del motor avanza con el turno
     ctx.motor.ultimo = r;
@@ -138,7 +143,12 @@ const IMPL = {
           ...(!l.aviso_disponibilidad && l.estado === 'requiere_aclaracion' && (l.opciones || []).filter((o) => Number.isInteger(o.precio?.centavos)).length > 1 ? { decir: 'nombra cada opción con su precio y pregunta cuál busca' } : {}),
           // 3.1.2: la variante buscada está agotada: hay que decirlo y preguntar si le sirve la otra (nunca ofrecerla como la misma).
           ...(l.aviso_disponibilidad ? { disponibilidad: l.aviso_disponibilidad.texto, decir: l.aviso_disponibilidad.agotada === 'ambas' ? 'di que las dos variantes aparecen agotadas' : l.aviso_disponibilidad.agotada === 'pieza_sola_no_confirmada' ? 'di que la pieza sola no está confirmada para su moto y pregunta si le sirve el conjunto completo' : 'di que la que busca aparece agotada y pregunta si le sirve la otra' } : {}) })) } : null,
-      supervisor: r.supervisor ? { autorizada: r.supervisor.autorizada } : null, consultas: r.rendimiento?.consultas || 0 };
+      supervisor: r.supervisor ? { autorizada: r.supervisor.autorizada } : null, consultas: r.rendimiento?.consultas || 0,
+      // 3.2.2-A: pieza activa (responde primero por ella; las otras son piezas DIFERENTES, nunca equivalentes) y estado del retiro.
+      ...(r.estado?.activa && (r.cotizacion?.lineas || []).some((l) => l.pieza_activa != null) ? { pieza_activa: (r.cotizacion.lineas || []).filter((l) => l.pieza_activa).map((l) => ({ nombre: l.nombre, estado: l.estado })),
+        decir_pieza_activa: 'responde primero por la pieza activa (si no aparece, dilo); las demás piezas son diferentes: no las presentes como equivalentes ni como la misma pieza' } : {}),
+      ...(r.retiro ? { retiro: r.retiro, decir_retiro: r.retiro.some((x) => /agotado|desconocida/.test(x.estado)) ? 'NO invites a pasar ni digas «te esperamos»: aparece agotado (o sin confirmar) y no hay reserva confirmada; di que lo verificas con el equipo antes de que venga para evitarle el viaje'
+        : r.retiro.some((x) => x.estado === 'disponible_sin_reserva') ? 'informa la existencia de ahora, aclara que no está apartado y no garantices que siga mañana' : 'respeta la reserva o pedido confirmado del sistema' } : {}) };
   },
   async buscar_productos_por_filtros(ctx, { termino, marca, modelo }) {
     const filas = await ctx.motor.fuente.buscar({ termino, marca: marca || null, modelo: modelo || null, incluirCero: true, limite: 8 });
