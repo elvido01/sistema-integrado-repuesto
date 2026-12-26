@@ -1,0 +1,7 @@
+{
+ "congelado": "2026-12-26T17:38:29.151Z",
+ "nota": "Criterios congelados ANTES de correr con GPT-6 Luna. Se conserva el primer resultado.",
+ "sha256_lf": {
+  "scripts/luna322/casos322.mjs": "e8b279bec613d8c265ae5fd23428688e25c4289495551ea777fb70fef9062871"
+ }
+}
