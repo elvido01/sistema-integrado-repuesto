@@ -22,7 +22,9 @@ const OWNER = '1e100000-0000-0000-0000-0000000000a1';
 const OTRO = '1e100000-0000-0000-0000-0000000000a2';
 const VEND = '1e100000-0000-0000-0000-0000000000a3';
 const TEL_DUENO = '8095550123';         // ficticio (banco aislado)
-const b = await iniciarBanco();
+// 2.8.3-C cambia a propósito este contrato (la captura real solo nace de consentimiento_c): esta suite
+// prueba la B.2/B.3 tal como se publicó; la combinación la cubre scripts/probar-luna283c.mjs.
+const b = await iniciarBanco({ sin283c: true });
 await b.modoCompat283b2(false);
 const q = (s, a) => b.q(s, a);
 const fila = async (s, a) => (await q(s, a)).rows[0];

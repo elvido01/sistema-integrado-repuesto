@@ -12,6 +12,7 @@ import { supabase } from '@/lib/customSupabaseClient'
 import { PanelContext } from '@/contexts/panelCore'
 import { LunaPilotoCaja } from '@/components/whatsapp/LunaPilotoCaja'
 import { LunaConsentimientoB1 } from '@/components/whatsapp/LunaConsentimientoB1'
+import { LunaConsentimientoC } from '@/components/whatsapp/LunaConsentimientoC'
 import { LunaLaboratorioWhatsApp } from '@/components/whatsapp/LunaLaboratorioWhatsApp'
 
 const MODOS = {
@@ -203,6 +204,7 @@ export function LunaSeguimiento() {
 
       {datos && !cfg && <p className="text-amber-700">Esta empresa todavía no tiene configuración de seguimiento.</p>}
       <LunaPilotoCaja />
+      <LunaConsentimientoC />
       <LunaConsentimientoB1 />
       <LunaLaboratorioWhatsApp />
       {cfg && <details className="rounded-lg border p-2">

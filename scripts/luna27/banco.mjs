@@ -105,6 +105,14 @@ create function registrar_migracion(p text) returns text language sql as $$ sele
 grant usage on schema public to authenticated, anon, service_role;
 `;
 
+// 2.8.3-C: forma mínima de luna_prod (lo único que lee la migración 283c).
+const LUNA_PROD_MIN = `
+create schema if not exists luna_prod;
+create table if not exists luna_prod.decisiones(id uuid primary key default gen_random_uuid(), tenant_id uuid, conversation_id uuid,
+  message_id uuid, modo text, accion text, enviado boolean, enviado_message_id uuid, creado_en timestamptz default now());
+create table if not exists luna_prod.contacto_modo(tenant_id uuid, clave text, modo text, pausa_hasta timestamptz, motivo text,
+  conversation_id uuid, cambiado_por uuid, cambiado_en timestamptz default now(), primary key (tenant_id, clave));
+`;
 // Copia exacta de public.crm_texto_es_precio de producción (lectura del 15/12/2026).
 const PRECIO_PRODUCCION = `create or replace function public.crm_texto_es_precio(p_texto text) returns boolean
   language sql immutable as $f$ SELECT COALESCE(p_texto, '') ~* (
@@ -122,7 +130,7 @@ insert into crm_ia_config values ('${A}','luna'), ('${B}','luna');
 insert into zernio_cuentas values ('cuenta-a','${A}','whatsapp',true), ('cuenta-b','${B}','whatsapp',true);
 `;
 
-export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false, sin283b1 = false, sin283b23 = false, sin283b31 = false } = {}) {
+export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false, sin283b1 = false, sin283b23 = false, sin283b31 = false, sin283c = false } = {}) {
   const root = resolve('node_modules/bench/pg27');
   const dir = mkdtempSync(root + '/test-');
   const port = 49000 + Math.floor(Math.random() * 10000);
@@ -173,6 +181,10 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   // 2.8.3-B.3.1 (identidad de la operación en el control final) encima de la B.2/B.3.
   const m283b31 = !m283b23 || sin283b31 || !existsSync('sql/luna_seguimiento_283b31.sql') ? null
     : readFileSync('sql/luna_seguimiento_283b31.sql', 'utf8');
+  // 2.8.3-C (consentimiento real por botones) encima de la B.3.1. Lee luna_prod (decisiones y modos de contacto):
+  // el banco crea su forma mínima.
+  const m283c = !m283b31 || sin283c || !existsSync('sql/luna_seguimiento_283c.sql') ? null
+    : readFileSync('sql/luna_seguimiento_283c.sql', 'utf8');
   // Suites ANTERIORES (hasta la B.1) prueban flujos con consentimientos ESCRITOS; desde la B.2
   // solo el botón autoriza. Modo compatible (SOLO del banco): el permiso efectivo vuelve a ser el
   // consentimiento escrito. La suite B.2/B.3 lo apaga y prueba el control real.
@@ -192,7 +204,7 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
     if (m283b1) await q(m283b1);
     // El permiso de tel_rd que producción tiene desde el 16/12 (sql/luna_tel_rd_permiso.sql).
     if (existsSync('sql/luna_tel_rd_permiso.sql')) await q(readFileSync('sql/luna_tel_rd_permiso.sql', 'utf8'));
-    if (m283b23) { await q(m283b23); if (m283b31) await q(m283b31); await andamiajeB2(); }
+    if (m283b23) { await q(m283b23); if (m283b31) await q(m283b31); if (m283c) { await q(LUNA_PROD_MIN); await q(m283c); } await andamiajeB2(); }
     // El reloj de la base pasa a ser el de la prueba.
     await q(`create or replace function luna_privada.ahora() returns timestamptz language sql volatile
              set search_path = '' as $$ select ahora from public.t_reloj $$`);
@@ -255,7 +267,7 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   await q('insert into t_reloj values ($1)', [iso(T)]);
 
   const banco = {
-    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, con283: !!m283, con283b1: !!m283b1, con283b23: !!m283b23, con283b31: !!m283b31, compat283b2,
+    q, pool, instalar, con277: !!m277, con2812: !!m2812, con2821: !!m2821, con283: !!m283, con283b1: !!m283b1, con283b23: !!m283b23, con283b31: !!m283b31, con283c: !!m283c, compat283b2,
     async modoCompat283b2(v) { banco.compat283b2 = v; if (m283b23) await q('update public.t_compat283b2 set on_ = $1', [v]); }, erroresPool,
     /** Reinicio real de PostgreSQL (prueba de caída temporal de la base). */
     reiniciar: () => run('pg_ctl', '-m', 'fast', '-w', 'restart'),

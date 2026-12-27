@@ -1,0 +1,194 @@
+{
+  "leido": "2026-12-27T17:31:19.129Z",
+  "modo": "solo lectura",
+  "version_luna": "luna-3.2.2-A (luna-2.9.2.3-D, luna-prompt-2924.1, luna-3.2.2-A)",
+  "ultima_decision": "2026-12-27 14:58:08.04124+00",
+  "piloto_pct": 50,
+  "piloto_canales": [
+    "whatsapp"
+  ],
+  "config_27": {
+    "modo": "automatico",
+    "envio_real_autorizado": true,
+    "pausa": false,
+    "horas_espera": 18,
+    "limite_diario": 20,
+    "dias_entre_cliente": 7,
+    "hora_inicio": 9,
+    "hora_fin": 18,
+    "consentimiento_auto": false,
+    "solo_plantillas_sistema": true
+  },
+  "consentimiento_b1": {
+    "simulacion": true,
+    "envio_real_solicitudes": false,
+    "captura_real": false
+  },
+  "empresas_con_real": 0,
+  "check_sin_real": "CHECK (((NOT envio_real_solicitudes) AND (NOT captura_real)))",
+  "tabla_consentimiento_c": false,
+  "funciones_283c": 0,
+  "migracion_283c": false,
+  "solicitudes_reales": 0,
+  "permisos_reales": 0,
+  "permisos_reales_vigentes": 0,
+  "consentimientos_escritos": 0,
+  "intentos_seguimiento": 0,
+  "seguimientos_enviados": 0,
+  "cron_luna": [
+    "luna-277-detectar",
+    "luna-27-enviar",
+    "luna-27-evaluar",
+    "luna-283-cierre-piloto",
+    "luna31-aprender-vendedores",
+    "luna-morla-auditoria-diaria"
+  ],
+  "cron_283c": 0,
+  "laboratorio_b3": {
+    "habilitada": false,
+    "max_mensajes": 5
+  },
+  "secretos_luna_nombres": [
+    "luna_morla_destino",
+    "luna_prueba_interna_destino_00000000-0000-0000-0000-000000000001"
+  ],
+  "funciones": {
+    "luna-laboratorio": {
+      "version": 31,
+      "verify_jwt": false,
+      "actualizado": 1798388125356
+    },
+    "zernio-webhook": {
+      "version": 24,
+      "verify_jwt": false,
+      "actualizado": 1798065012338
+    },
+    "luna-seguimiento": {
+      "version": 5,
+      "verify_jwt": false,
+      "actualizado": 1797395708598
+    },
+    "crm-agente": {
+      "version": 62,
+      "verify_jwt": true,
+      "actualizado": 1798389480107
+    },
+    "luna-prueba-interna": {
+      "version": 3,
+      "verify_jwt": true,
+      "actualizado": 1797603162554
+    }
+  },
+  "verificacion": [
+    {
+      "nombre": "Luna 3.2.3-A en producción (crm-agente v62)",
+      "ok": true,
+      "valor": {
+        "crm_agente": 62,
+        "ultima_decision": "2026-12-27 14:58:08.04124+00",
+        "version_ultima_decision": "luna-3.2.2-A (luna-2.9.2.3-D, luna-prompt-2924.1, luna-3.2.2-A)"
+      }
+    },
+    {
+      "nombre": "Piloto al 50 %",
+      "ok": true,
+      "valor": 50
+    },
+    {
+      "nombre": "Seguimiento automático habilitado por Codex sin cambios",
+      "ok": true,
+      "valor": {
+        "modo": "automatico",
+        "envio_real_autorizado": true,
+        "pausa": false,
+        "horas_espera": 18,
+        "limite_diario": 20,
+        "dias_entre_cliente": 7,
+        "hora_inicio": 9,
+        "hora_fin": 18,
+        "consentimiento_auto": false,
+        "solo_plantillas_sistema": true
+      }
+    },
+    {
+      "nombre": "Solicitudes y captura reales APAGADAS",
+      "ok": true,
+      "valor": {
+        "simulacion": true,
+        "envio_real_solicitudes": false,
+        "captura_real": false
+      }
+    },
+    {
+      "nombre": "CHECK «sin real» intacto (283c NO aplicada)",
+      "ok": true,
+      "valor": {
+        "check": true,
+        "tabla": false,
+        "funciones": 0,
+        "migracion": false
+      }
+    },
+    {
+      "nombre": "Cero solicitudes reales",
+      "ok": true,
+      "valor": 0
+    },
+    {
+      "nombre": "Cero permisos reales",
+      "ok": true,
+      "valor": 0
+    },
+    {
+      "nombre": "Sin cron de la 283c",
+      "ok": true,
+      "valor": [
+        "luna-277-detectar",
+        "luna-27-enviar",
+        "luna-27-evaluar",
+        "luna-283-cierre-piloto",
+        "luna31-aprender-vendedores",
+        "luna-morla-auditoria-diaria"
+      ]
+    },
+    {
+      "nombre": "Laboratorio B.3 apagado",
+      "ok": true,
+      "valor": {
+        "habilitada": false,
+        "max_mensajes": 5
+      }
+    },
+    {
+      "nombre": "Edge Functions sin publicar (luna-seguimiento v5, zernio-webhook v24)",
+      "ok": true,
+      "valor": {
+        "luna-laboratorio": {
+          "version": 31,
+          "verify_jwt": false,
+          "actualizado": 1798388125356
+        },
+        "zernio-webhook": {
+          "version": 24,
+          "verify_jwt": false,
+          "actualizado": 1798065012338
+        },
+        "luna-seguimiento": {
+          "version": 5,
+          "verify_jwt": false,
+          "actualizado": 1797395708598
+        },
+        "crm-agente": {
+          "version": 62,
+          "verify_jwt": true,
+          "actualizado": 1798389480107
+        },
+        "luna-prueba-interna": {
+          "version": 3,
+          "verify_jwt": true,
+          "actualizado": 1797603162554
+        }
+      }
+    }
+  ]
+}

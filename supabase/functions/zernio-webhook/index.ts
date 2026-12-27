@@ -15,6 +15,7 @@
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { procesarBotonWebhook } from '../_shared/consentimientoBotones.mjs';
+import { procesarTextoC } from '../_shared/consentimientoReal.mjs';
 import { adjuntoPermitido } from '../_shared/luna2925/contexto.mjs';
 
 // (28/11/2026) + WhatsApp: el número de la tienda conectado por Zernio en
@@ -249,6 +250,17 @@ async function guardar(supabase: any, ev: any) {
       }, ev, { cuenta: zernioAccountId, zernioConversacion: zConvId, chat: conversacionId, mensajeId: nuevoId },
       (m: string) => console.warn('[zernio-webhook]', m))
     : false;
+  // (27/12/2026, Luna 2.8.3-C) Texto libre en una conversación con solicitud de permiso C:
+  // se registra ANTES de cualquier envío pendiente (revocación / negativa). Nunca crea permiso
+  // y no frena al agente (el mensaje sigue su flujo normal).
+  if (entrante && platform === 'whatsapp' && nuevoId && !botonLuna) {
+    await procesarTextoC(async (fn: string, args: any) => {
+      const { data, error } = await supabase.rpc(fn, args);
+      if (error) throw new Error(error.message);
+      return data;
+    }, ev, { cuenta: zernioAccountId, zernioConversacion: zConvId, chat: conversacionId, mensajeId: nuevoId },
+    (m: string) => console.warn('[zernio-webhook]', m));
+  }
   if (entrante && nuevoId && !enEspera && !botonLuna) {
     // (28/11/2026) Nota de voz: se transcribe DESPUÉS de contestarle a Zernio y
     // solo entonces se despierta al agente, que ya la lee como texto ("🎤 …").

@@ -23,7 +23,9 @@ const U = {
   otro: '1d000000-0000-0000-0000-000000000003',
   deB: '1d000000-0000-0000-0000-000000000004',
 };
-const b = await iniciarBanco();
+// 2.8.3-C reemplaza a propósito el CHECK «sin real» por consentimiento_c (Morla + activación explícita):
+// esta suite prueba la B.1 tal como se publicó; la combinación la cubre scripts/probar-luna283c.mjs.
+const b = await iniciarBanco({ sin283c: true });
 const q = (s, a) => b.q(s, a);
 const fila = async (s, a) => (await q(s, a)).rows[0];
 const como = (u, sql, args, o) => b.comoUsuario(u, sql, args, o);

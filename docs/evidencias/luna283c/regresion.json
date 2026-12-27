@@ -1,0 +1,30 @@
+{
+  "etapa": "2.8.3-C",
+  "generado": "2026-12-27T17:30:25.987Z",
+  "nota": "Suites afectadas por los archivos modificados (banco.mjs y las funciones de permiso). Red real bloqueada en todas; 0 envíos reales; sin GPT.",
+  "suites": [
+    {
+      "suite": "scripts/probar-luna283c.mjs",
+      "con_283c": true,
+      "resultado": "38/38"
+    },
+    {
+      "suite": "scripts/probar-luna283b31.mjs",
+      "con_283c": true,
+      "resultado": "90/90",
+      "nota": "el laboratorio privado B.3.1 sigue intacto con la 283c instalada"
+    },
+    {
+      "suite": "scripts/probar-luna283b23.mjs",
+      "con_283c": false,
+      "resultado": "208/208 (críticas 50/50)",
+      "nota": "prueba el contrato B.2/B.3 forzando la captura real a mano; con la 283c eso queda prohibido a propósito (disparador), por eso corre sin ella"
+    },
+    {
+      "suite": "scripts/probar-luna283b1.mjs",
+      "con_283c": false,
+      "resultado": "232/234 (críticas 35/35)",
+      "nota": "2 fallos PREEXISTENTES ajenos a esta etapa: (1) D: b1_puede_solicitar devuelve cliente_respondio por la regla respuesta_posterior_283 añadida en la 2.8.3-B; (2) G: exige que zernio-webhook no importe consentimientoBotones, import que añadió la B.2 (17/12). Corrida sin la 283c instalada."
+    }
+  ]
+}

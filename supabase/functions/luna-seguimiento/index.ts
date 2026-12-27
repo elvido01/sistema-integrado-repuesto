@@ -5,9 +5,15 @@
 //
 // Llave 3 de 3 del envío real: el secreto LUNA_27_ENVIO_REAL debe valer 'si'.
 // Sin él, la función solo cuenta lo pendiente y NO llama a Zernio.
+//
+// 2.8.3-C: con el cuerpo {"accion":"consentimiento"} envía las SOLICITUDES DE PERMISO
+// con botones (luna283c_servicio). Exige ADEMÁS el secreto LUNA_283C_SOLICITUD_REAL='si'
+// y que la base tenga encendido consentimiento_c (todo apagado por defecto).
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3'
 import { ejecutarLote } from '../_shared/seguimientoLuna.mjs'
+import { ejecutarSolicitudes } from '../_shared/consentimientoReal.mjs'
+import { enviarZernio } from '../_shared/consentimientoBotones.mjs'
 
 const BASE = 'https://zernio.com/api/v1'
 
@@ -35,6 +41,25 @@ Deno.serve(async (req) => {
     const { data, error } = await db.rpc(nombre, { p_llave: llave, ...args })
     if (error) throw new Error(error.code === '42501' ? 'llave' : 'rpc')
     return data
+  }
+
+  let cuerpo: any = {}
+  try { cuerpo = await req.json() } catch { cuerpo = {} }
+
+  if (cuerpo?.accion === 'consentimiento') {
+    try {
+      const envioReal = Deno.env.get('LUNA_283C_SOLICITUD_REAL') === 'si' && !!Deno.env.get('ZERNIO_API_KEY')
+      const res = await ejecutarSolicitudes({
+        servicio: (accion: string, p: Record<string, unknown> = {}) => rpc('luna283c_servicio', { p_accion: accion, p }),
+        envioReal,
+        enviar: ({ conversacion, cuenta, texto, botones, clave }) =>
+          enviarZernio({ base: BASE, apiKey: Deno.env.get('ZERNIO_API_KEY'), conversacion, cuenta, texto, botones, clave }),
+        avisar: (m: string) => console.warn('[luna-seguimiento 283c]', m),
+      })
+      return Response.json(res)
+    } catch (e) {
+      return new Response(null, { status: e?.message === 'llave' ? 403 : 500 })
+    }
   }
 
   try {

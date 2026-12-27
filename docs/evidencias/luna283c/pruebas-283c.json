@@ -1,0 +1,413 @@
+{
+  "etapa": "2.8.3-C",
+  "generado": "2026-12-27T17:40:56.390Z",
+  "banco": "PostgreSQL 17 aislado y temporal (scripts/luna27/banco.mjs)",
+  "proveedor": "Zernio FALSO (contrato oficial); red real bloqueada",
+  "gpt": "ninguna llamada",
+  "costo_openai_usd": 0,
+  "inventario_tvs": {
+    "codigo": "004022",
+    "descripcion": "CENTRO CLUTCH TVS 100/125 COMPLETO",
+    "precio": "2430.85",
+    "existencia": "1",
+    "leido": "2026-12-27T17:06:33.956Z"
+  },
+  "ok": 39,
+  "total": 39,
+  "llamadas_red_reales": 0,
+  "contadores": {
+    "llamadas_proveedor_falso": 48,
+    "solicitudes_transmitidas": 45,
+    "seguimientos_transmitidos": 7,
+    "inciertos": 0,
+    "bloqueos_previstos": 13
+  },
+  "resultados": [
+    {
+      "grupo": "A",
+      "id": "A01",
+      "nombre": "Cotización válida → solicitud elegible, un envío con 2 botones opacos y texto claro",
+      "ok": true,
+      "ms": 1038,
+      "detalle": {
+        "texto": "¿Te parece bien que te escribamos mañana por aquí, desde Repuestos Morla, para darle seguimiento a esta cotización de centro clutch tvs 100/125 completo? Es solo sobre esta cotización; si prefieres que no, te seguimos atendiendo igual.",
+        "botones": [
+          "Sí, escríbeme",
+          "No, gracias"
+        ]
+      }
+    },
+    {
+      "grupo": "A",
+      "id": "A02",
+      "nombre": "Botón «Sí, escríbeme» válido → un permiso con evidencia mínima; el agente no lo contesta; un solo seguimiento",
+      "ok": true,
+      "ms": 3477,
+      "detalle": {
+        "seguimiento": "¡Saludos! 😊 ¿Pudo resolver con la pieza que le cotizamos? Si todavía la necesita, estamos a la orden para ayudarle."
+      }
+    },
+    {
+      "grupo": "A",
+      "id": "A03",
+      "nombre": "«No, gracias» → rechazo registrado; sin seguimiento; nunca se vuelve a pedir",
+      "ok": true,
+      "ms": 1981,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": "A04",
+      "nombre": "Silencio → la solicitud vence; sin permiso ni seguimiento; no se insiste",
+      "ok": true,
+      "ms": 1330,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": "A05",
+      "nombre": "Texto libre «Sí», «Ok», «Dale», «Está bien», «Perfecto», «Claro» → nunca es consentimiento",
+      "ok": true,
+      "ms": 4186,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": "A06",
+      "nombre": "Revocación escrita después de aceptar → bloquea el seguimiento antes de cualquier envío",
+      "ok": true,
+      "ms": 12780,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": "A07",
+      "nombre": "Compra después de la cotización → no se escribe",
+      "ok": true,
+      "ms": 3272,
+      "detalle": {
+        "vinculo_caja": "bloquea",
+        "factura_mismo_cliente": {
+          "estado": "comprado",
+          "motivo": "compro_otro",
+          "compra_estado": "compro_otro"
+        }
+      }
+    },
+    {
+      "grupo": "A",
+      "id": "A08",
+      "nombre": "El cliente vuelve a escribir antes del seguimiento → se suspende",
+      "ok": true,
+      "ms": 1940,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": "A09",
+      "nombre": "Intervención manual del vendedor → no hay seguimiento automático",
+      "ok": true,
+      "ms": 1753,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": "A10",
+      "nombre": "Ventana vencida → no se envía; y no se pide permiso si el seguimiento no cabría en la ventana",
+      "ok": true,
+      "ms": 2746,
+      "detalle": {
+        "cotizacion_0830": "seguimiento_fuera_de_ventana"
+      }
+    },
+    {
+      "grupo": "B",
+      "id": "B01",
+      "nombre": "Botón de otra conversación → rechazado",
+      "ok": true,
+      "ms": 1435,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B02",
+      "nombre": "Evento de otra empresa → rechazado",
+      "ok": true,
+      "ms": 843,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B03",
+      "nombre": "Destinatario incorrecto → rechazado",
+      "ok": true,
+      "ms": 837,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B04",
+      "nombre": "Cuenta remitente incorrecta (desconocida o segunda cuenta de la empresa) → rechazado",
+      "ok": true,
+      "ms": 839,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B05",
+      "nombre": "Botón manipulado, sin cita del mensaje original o vencido → rechazado",
+      "ok": true,
+      "ms": 847,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B06",
+      "nombre": "Contacto personal, familia, suplidor, interno, solo humano, excluido o pausado → nunca se pide",
+      "ok": true,
+      "ms": 16301,
+      "detalle": {
+        "bloqueados": [
+          "contacto_personal",
+          "contacto_suplidor",
+          "contacto_interno",
+          "contacto_solo_humano",
+          "contacto_observacion",
+          "contacto_pausa",
+          "contacto_excluido",
+          "no_contactar",
+          "tema_sensible",
+          "despedida",
+          "fuera_del_piloto"
+        ]
+      }
+    },
+    {
+      "grupo": "B",
+      "id": "B07",
+      "nombre": "Pulsación antigua después de revocar (o de un «No») → no reactiva nada",
+      "ok": true,
+      "ms": 3491,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B08",
+      "nombre": "Solicitud sin identificación del mensaje original (proveedor sin id) → incierta; ninguna pulsación la valida",
+      "ok": true,
+      "ms": 1262,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B09",
+      "nombre": "Autorización manual sin evidencia del cliente → imposible o sin efecto",
+      "ok": true,
+      "ms": 3137,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B10",
+      "nombre": "Empresa no habilitada → no se pide; ni la base deja encenderla",
+      "ok": true,
+      "ms": 1153,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": "C01",
+      "nombre": "Diez webhooks idénticos (mismo evento) → un permiso",
+      "ok": true,
+      "ms": 3432,
+      "detalle": {
+        "resultados": [
+          "aceptado",
+          "duplicado",
+          "duplicado",
+          "duplicado",
+          "duplicado",
+          "duplicado",
+          "duplicado",
+          "duplicado",
+          "duplicado",
+          "duplicado"
+        ]
+      }
+    },
+    {
+      "grupo": "C",
+      "id": "C02",
+      "nombre": "Diez pulsaciones simultáneas (eventos distintos) → como máximo un permiso y un seguimiento",
+      "ok": true,
+      "ms": 5482,
+      "detalle": {
+        "aceptados": 1,
+        "seguimientos": 0,
+        "nota": "nueve mensajes extra del cliente: el permiso queda sin efecto por mensajes posteriores (conservador)"
+      }
+    },
+    {
+      "grupo": "C",
+      "id": "C03",
+      "nombre": "Diez ejecuciones concurrentes (solicitud y seguimiento) → un envío de cada uno; límites del piloto",
+      "ok": true,
+      "ms": 22952,
+      "detalle": {
+        "solicitudes": 5,
+        "seguimientos": 3
+      }
+    },
+    {
+      "grupo": "C",
+      "id": "C04",
+      "nombre": "Error de red DESPUÉS de que el proveedor aceptó → incierto, sin reenvío; se concilia leyendo el historial",
+      "ok": true,
+      "ms": 3768,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": "C05",
+      "nombre": "Reintento con resultado incierto (timeout) → ni reenvío ni cambio tardío",
+      "ok": true,
+      "ms": 2205,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": "C06",
+      "nombre": "Pausa de emergencia justo antes de enviar → nada sale (solicitud y seguimiento en cola)",
+      "ok": true,
+      "ms": 4861,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": "D01",
+      "nombre": "TVS Stryker 125: cotización → solicitud → «Sí» → memoria intacta → reloj → seguimiento simulado único",
+      "ok": true,
+      "ms": 3061,
+      "detalle": {
+        "solicitud": "¿Te parece bien que te escribamos mañana por aquí, desde Repuestos Morla, para darle seguimiento a esta cotización de centro clutch tvs 100/125 completo? Es solo sobre esta cotización; si prefieres que no, te seguimos atendiendo igual.",
+        "seguimiento": "¡Saludos! 😊 ¿Pudo resolver con la pieza que le cotizamos? Si todavía la necesita, estamos a la orden para ayudarle.",
+        "inventario": "leído hoy"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": "D07",
+      "nombre": "TVS: un mensaje con el código interno no es cotización (no se pide permiso); «Sí, tenemos…» lo decide la evaluación completa",
+      "ok": true,
+      "ms": 1310,
+      "detalle": {
+        "codigo_interno": "sin oportunidad",
+        "si_tenemos": {
+          "clase": "cotizacion_confirmada",
+          "motivo_solicitud": null
+        }
+      }
+    },
+    {
+      "grupo": "D",
+      "id": "D02",
+      "nombre": "TVS: «No, gracias» → sin seguimiento",
+      "ok": true,
+      "ms": 978,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": "D03",
+      "nombre": "TVS: compra antes del seguimiento (vínculo de caja) → sin seguimiento",
+      "ok": true,
+      "ms": 1305,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": "D04",
+      "nombre": "TVS: revoca («Ya no me interesa») → sin seguimiento",
+      "ok": true,
+      "ms": 990,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": "D05",
+      "nombre": "TVS: ventana vencida → sin seguimiento",
+      "ok": true,
+      "ms": 1272,
+      "detalle": null
+    },
+    {
+      "grupo": "D",
+      "id": "D06",
+      "nombre": "TVS: la pieza se agotó antes del seguimiento → sin seguimiento",
+      "ok": true,
+      "ms": 1399,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": "X01",
+      "nombre": "Administración: estado/evidencia/suspender solo de la propia empresa; vendedor sin acceso",
+      "ok": true,
+      "ms": 1293,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": "X02",
+      "nombre": "Modo laboratorio: solo la lista de prueba; nunca el número del propietario/remitente",
+      "ok": true,
+      "ms": 958,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": "X03",
+      "nombre": "Sin secreto de envío real la Edge Function no reserva nada; historias y fechas anteriores excluidas",
+      "ok": true,
+      "ms": 800,
+      "detalle": null
+    },
+    {
+      "grupo": "X",
+      "id": "X04",
+      "nombre": "Lote completo (candidatas → envío) por la misma función que usaría luna-seguimiento",
+      "ok": true,
+      "ms": 848,
+      "detalle": {
+        "lote": {
+          "envio_real": true,
+          "candidatas": 1,
+          "enviadas": 1,
+          "inciertas": 0,
+          "fallidas": 0,
+          "bloqueadas": 0,
+          "motivos": {}
+        }
+      }
+    },
+    {
+      "grupo": "X",
+      "id": "X05",
+      "nombre": "Procedimiento de activación (paso 1, prueba privada): número desde Vault, nunca el del propietario; programador apagado no llama",
+      "ok": true,
+      "ms": 1681,
+      "detalle": {
+        "activacion": "paso 1 validado en el banco",
+        "programador_apagado": "sin llamadas"
+      }
+    },
+    {
+      "grupo": "R",
+      "id": "R01",
+      "nombre": "Reversión: apaga todo, cancela permisos C, restaura el CHECK y las funciones; reinstalar es idempotente",
+      "ok": true,
+      "ms": 1836,
+      "detalle": null
+    }
+  ]
+}
