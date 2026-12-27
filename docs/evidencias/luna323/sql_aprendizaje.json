@@ -1,0 +1,334 @@
+{
+ "modo": "BEGIN … ROLLBACK (nada persiste)",
+ "motor": "determinista + inventario real en solo lectura (sin GPT, sin fotos)",
+ "probada": "2026-12-27T15:36:15.242Z",
+ "http": 201,
+ "propuestas_js": {
+  "primera": [
+   {
+    "tipo": "producto_no_encontrado",
+    "detalle": {
+     "pieza": "Tanque",
+     "concepto": "tanque",
+     "moto": {
+      "texto": "Zuma ZQ150",
+      "marca": "Zuma",
+      "modelo": "ZQ150",
+      "cc": "150",
+      "estado": "no_registrada",
+      "en_catalogo": false,
+      "fuente": "declaración del cliente"
+     },
+     "candidatos": [
+      {
+       "codigo": "016300",
+       "descripcion": "FLOTA TANQUE GASOLINA 3KJ HAO",
+       "motivo": "es flota de la pieza, no la pieza; es de otra moto (3KJ)"
+      },
+      {
+       "codigo": "I-11058",
+       "descripcion": "FLOTA TANQUE GASOLINA CG200 GATO ORIG",
+       "motivo": "es flota de la pieza, no la pieza; es de otra moto (CG200)"
+      },
+      {
+       "codigo": "RM922",
+       "descripcion": "FLOTA TANQUE GASOLINA DIO/GY6",
+       "motivo": "es flota de la pieza, no la pieza; es de otra moto (GY6)"
+      },
+      {
+       "codigo": "Z38N8161670",
+       "descripcion": "FLOTA TANQUE GASOLINA TVS 125",
+       "motivo": "es flota de la pieza, no la pieza; es de otra moto (SPORT100, STRYKER125, TVS125"
+      }
+     ],
+     "busquedas": [
+      {
+       "nivel": "5",
+       "termino": "tanque zq150",
+       "modelo": null,
+       "resultados": 0
+      },
+      {
+       "nivel": "5v",
+       "termino": "tanque zq 150",
+       "modelo": null,
+       "resultados": 0
+      },
+      {
+       "nivel": "5m",
+       "termino": "tanque",
+       "modelo": "ZQ150",
+       "resultados": 0
+      },
+      {
+       "nivel": "5mv",
+       "termino": "tanque",
+       "modelo": "ZQ 150",
+       "resultados": 0
+      },
+      {
+       "nivel": "5d",
+       "termino": "tanque zuma",
+       "modelo": null,
+       "resultados": 0
+      },
+      {
+       "nivel": "5l",
+       "termino": "tanque zq",
+       "modelo": null,
+       "resultados": 0
+      },
+      {
+       "nivel": "3",
+       "termino": "tanque gasolina",
+       "modelo": null,
+       "resultados": 24
+      }
+     ],
+     "conocimiento": [],
+     "pregunta": "Un cliente pide tanque para Zuma ZQ150 y no la encontré con ese nombre. ¿Existe con otro nombre o código, o no la trabajamos?"
+    }
+   }
+  ],
+  "acepta_adaptable": [
+   {
+    "tipo": "producto_no_encontrado",
+    "detalle": {
+     "pieza": "Tanque",
+     "concepto": "tanque",
+     "moto": {
+      "texto": "Zuma ZQ150",
+      "marca": "Zuma",
+      "modelo": "ZQ150",
+      "cc": "150",
+      "estado": "no_registrada",
+      "en_catalogo": false,
+      "fuente": "declaración del cliente"
+     },
+     "candidatos": [
+      {
+       "codigo": "52JK0550",
+       "descripcion": "TANQUE GASOLINA NEGRO/AZUL",
+       "motivo": "alternativa de otra moto por revisar (sin compatibilidad confirmada)"
+      },
+      {
+       "codigo": "G-15662",
+       "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG",
+       "motivo": "alternativa de otra moto por revisar (sin compatibilidad confirmada)"
+      },
+      {
+       "codigo": "GX9036",
+       "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS",
+       "motivo": "alternativa de otra moto por revisar (sin compatibilidad confirmada)"
+      },
+      {
+       "codigo": "GXP036-NG",
+       "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS",
+       "motivo": "alternativa de otra moto por revisar (sin compatibilidad confirmada)"
+      },
+      {
+       "codigo": "GXP036-RJ",
+       "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS",
+       "motivo": "alternativa de otra moto por revisar (sin compatibilidad confirmada)"
+      }
+     ],
+     "busquedas": [
+      {
+       "nivel": "A",
+       "termino": "tanque gasolina",
+       "modelo": null,
+       "resultados": 24
+      },
+      {
+       "nivel": "A",
+       "termino": "tanque",
+       "modelo": null,
+       "resultados": 30
+      }
+     ],
+     "conocimiento": [],
+     "preferencia": "acepta alternativa adaptable",
+     "alternativas": [
+      {
+       "codigo": "52JK0550",
+       "descripcion": "TANQUE GASOLINA NEGRO/AZUL",
+       "estado": "por_verificar"
+      },
+      {
+       "codigo": "G-15662",
+       "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG",
+       "estado": "por_verificar"
+      },
+      {
+       "codigo": "GX9036",
+       "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS",
+       "estado": "por_verificar"
+      },
+      {
+       "codigo": "GXP036-NG",
+       "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS",
+       "estado": "por_verificar"
+      },
+      {
+       "codigo": "GXP036-RJ",
+       "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS",
+       "estado": "por_verificar"
+      }
+     ],
+     "motivo_duda": "no hay coincidencia exacta; el cliente acepta una alternativa adaptable",
+     "pregunta": "Un cliente solicita tanque para Zuma ZQ150. No se encontró una coincidencia exacta y acepta una alternativa adaptable. La búsqueda encontró de otras motos: 52JK0550, G-15662, GX9036, GXP036-NG, GXP036-RJ (sin compatibilidad confirmada). ¿Conoces alguna referencia compatible o una pieza que el equipo haya instalado anteriormente en este modelo?"
+    }
+   }
+  ]
+ },
+ "resultado_sql": {
+  "aprobados_antes": 8,
+  "1_primera_derivacion": [
+   {
+    "tenant": "00000000",
+    "tipo": "producto_no_encontrado",
+    "veces": 1,
+    "estado": "pendiente",
+    "pregunta": "Un cliente pide tanque para Zuma ZQ150 y no la encontré con ese nombre. ¿Existe con otro nombre o código, o no la trabajamos?",
+    "motivo": "ninguna búsqueda encontró la pieza",
+    "candidatos": [
+     "016300",
+     "I-11058",
+     "RM922",
+     "Z38N8161670"
+    ],
+    "historial": null
+   }
+  ],
+  "2_acepta_adaptable_actualiza": [
+   {
+    "tenant": "00000000",
+    "tipo": "producto_no_encontrado",
+    "veces": 2,
+    "estado": "pendiente",
+    "pregunta": "Un cliente solicita tanque para Zuma ZQ150. No se encontró una coincidencia exacta y acepta una alternativa adaptable. La búsqueda encontró de otras motos: 52JK0550, G-15662, GX9036, GXP036-NG, GXP036-RJ (sin compatibilidad confirmada). ¿Conoces alguna referencia compatible o una pieza que el equipo haya instalado anteriormente en este modelo?",
+    "motivo": "no hay coincidencia exacta; el cliente acepta una alternativa adaptable",
+    "candidatos": [
+     "016300",
+     "I-11058",
+     "RM922",
+     "Z38N8161670"
+    ],
+    "historial": [
+     "Un cliente pide tanque para Zuma ZQ150 y no la encontré con ese nombre. ¿Existe con otro nombre o código, o no la trabajamos?"
+    ]
+   }
+  ],
+  "3_repetida_sin_duplicar": [
+   {
+    "tenant": "00000000",
+    "tipo": "producto_no_encontrado",
+    "veces": 3,
+    "estado": "pendiente",
+    "pregunta": "Un cliente solicita tanque para Zuma ZQ150. No se encontró una coincidencia exacta y acepta una alternativa adaptable. La búsqueda encontró de otras motos: 52JK0550, G-15662, GX9036, GXP036-NG, GXP036-RJ (sin compatibilidad confirmada). ¿Conoces alguna referencia compatible o una pieza que el equipo haya instalado anteriormente en este modelo?",
+    "motivo": "no hay coincidencia exacta; el cliente acepta una alternativa adaptable",
+    "candidatos": [
+     "016300",
+     "I-11058",
+     "RM922",
+     "Z38N8161670"
+    ],
+    "historial": [
+     "Un cliente pide tanque para Zuma ZQ150 y no la encontré con ese nombre. ¿Existe con otro nombre o código, o no la trabajamos?"
+    ]
+   }
+  ],
+  "4_respondida_no_se_pisa": [
+   {
+    "tenant": "00000000",
+    "tipo": "producto_no_encontrado",
+    "veces": 4,
+    "estado": "pendiente",
+    "pregunta": "Un cliente solicita tanque para Zuma ZQ150. No se encontró una coincidencia exacta y acepta una alternativa adaptable. La búsqueda encontró de otras motos: 52JK0550, G-15662, GX9036, GXP036-NG, GXP036-RJ (sin compatibilidad confirmada). ¿Conoces alguna referencia compatible o una pieza que el equipo haya instalado anteriormente en este modelo?",
+    "motivo": "no hay coincidencia exacta; el cliente acepta una alternativa adaptable",
+    "candidatos": [
+     "016300",
+     "I-11058",
+     "RM922",
+     "Z38N8161670"
+    ],
+    "historial": [
+     "Un cliente pide tanque para Zuma ZQ150 y no la encontré con ese nombre. ¿Existe con otro nombre o código, o no la trabajamos?"
+    ]
+   }
+  ],
+  "5_otra_empresa": [
+   {
+    "tenant": "0fa9673b",
+    "tipo": "producto_no_encontrado",
+    "veces": 1,
+    "estado": "pendiente",
+    "pregunta": "Un cliente solicita tanque para Zuma ZQ150. No se encontró una coincidencia exacta y acepta una alternativa adaptable. La búsqueda encontró de otras motos: 52JK0550, G-15662, GX9036, GXP036-NG, GXP036-RJ (sin compatibilidad confirmada). ¿Conoces alguna referencia compatible o una pieza que el equipo haya instalado anteriormente en este modelo?",
+    "motivo": "no hay coincidencia exacta; el cliente acepta una alternativa adaptable",
+    "candidatos": [
+     "52JK0550",
+     "G-15662",
+     "GX9036",
+     "GXP036-NG",
+     "GXP036-RJ"
+    ],
+    "historial": null
+   }
+  ],
+  "5_morla_sin_cambios": [
+   {
+    "tenant": "00000000",
+    "tipo": "producto_no_encontrado",
+    "veces": 4,
+    "estado": "pendiente",
+    "pregunta": "Un cliente solicita tanque para Zuma ZQ150. No se encontró una coincidencia exacta y acepta una alternativa adaptable. La búsqueda encontró de otras motos: 52JK0550, G-15662, GX9036, GXP036-NG, GXP036-RJ (sin compatibilidad confirmada). ¿Conoces alguna referencia compatible o una pieza que el equipo haya instalado anteriormente en este modelo?",
+    "motivo": "no hay coincidencia exacta; el cliente acepta una alternativa adaptable",
+    "candidatos": [
+     "016300",
+     "I-11058",
+     "RM922",
+     "Z38N8161670"
+    ],
+    "historial": [
+     "Un cliente pide tanque para Zuma ZQ150 y no la encontré con ese nombre. ¿Existe con otro nombre o código, o no la trabajamos?"
+    ]
+   }
+  ],
+  "6_real_antes": {
+   "estado": "respondida",
+   "veces": 2,
+   "pregunta": "Un cliente pide tanque y no la encontré con ese nombre. ¿Existe con otro nombre o código, o no la trabajamos?",
+   "respuesta": {
+    "texto": "es un mododelo de motocicleta que no lo trabajamos por el momento"
+   }
+  },
+  "6_real_respondida_intacta": {
+   "estado": "respondida",
+   "veces": 3,
+   "pregunta": "Un cliente pide tanque y no la encontré con ese nombre. ¿Existe con otro nombre o código, o no la trabajamos?",
+   "respuesta": {
+    "texto": "es un mododelo de motocicleta que no lo trabajamos por el momento"
+   }
+  },
+  "preguntas_de_la_prueba": 2,
+  "aprobados_despues": 8,
+  "compatibilidades_despues": 0,
+  "aprobadas_automaticamente": 0
+ },
+ "despues_del_rollback": [
+  {
+   "preguntas": 0,
+   "aprendizaje": 0,
+   "config_otra": 0
+  }
+ ],
+ "comprobaciones": {
+  "actualiza_sin_duplicar": true,
+  "pregunta_con_codigos": true,
+  "respondida_no_se_pisa": true,
+  "aislamiento": true,
+  "sin_aprobacion": true,
+  "real_respondida_intacta": true,
+  "rollback": true
+ }
+}

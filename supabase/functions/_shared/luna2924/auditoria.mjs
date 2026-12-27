@@ -9,10 +9,14 @@
 //   E fallida               se intentó consultar y el inventario dio error (ningún resultado)
 //   F con_descartes         se consultó, hubo filas, pero todas se descartaron (otra pieza, otra moto…)
 //   G sin_lineas            marca adicional (genera_lineas=false): se buscó y no salió línea de cotización
+//   H alternativas          marca adicional (3.2.3): el cliente acepta algo parecido y se hizo una búsqueda NUEVA de la misma pieza
+//                           en otras motos (candidatos POR REVISAR, sin compatibilidad confirmada)
 // No guarda razonamientos del modelo ni datos del cliente: solo términos de búsqueda, filtros, códigos y motivos.
 
 export const VERSION_AUDITORIA = 1;
-export const VERSION_322A = 'luna-3.2.2-A'; // = VERSION_PRODUCCION de produccion.mjs (el auditor comprueba que coinciden)
+// = VERSION_PRODUCCION de produccion.mjs y VERSION_MOTOR (los auditores comprueban que coinciden). VERSION_322A queda como alias.
+export const VERSION_LUNA = 'luna-3.2.3';
+export const VERSION_322A = VERSION_LUNA;
 const LIM = { consultas: 16, candidatos: 8, descartados: 8, terminos: 8, piezas: 6, motivo: 160 };
 const corto = (t, n = LIM.motivo) => (t == null ? null : String(t).replace(/\s+/g, ' ').trim().slice(0, n) || null);
 
@@ -52,21 +56,30 @@ export function auditoriaBusqueda(r) {
   else if (candidatos.length) escenario = 'A';
   else if (filas && descartados.length) escenario = 'F';
   else escenario = 'B';
-  const realizada = hechas.length > 0;
+  // 3.2.3: búsqueda nueva de alternativas (otra consulta, otro registro: no se mezcla con la búsqueda exacta).
+  const alts = Array.isArray(r?.alternativas) ? r.alternativas : [];
+  const altConsultas = alts.filter((x) => !x.cache).reduce((s, x) => s + (x.consultas || []).length, 0);
+  const realizada = hechas.length > 0 || altConsultas > 0;
   const genera_lineas = lineas.length > 0;
   return {
     v: VERSION_AUDITORIA,
-    escenario, escenarios: [escenario, ...(realizada && !genera_lineas ? ['G'] : [])],
+    escenario, escenarios: [escenario, ...(realizada && !genera_lineas ? ['G'] : []), ...(alts.length ? ['H'] : [])],
     realizada, genera_lineas, motivo_sin_busqueda: motivo,
     piezas: items.slice(-LIM.piezas).map((x) => ({ k: x.k, nombre: corto(x.nombre, 60), estado: x.estado })),
     pieza_activa: activa ? { ids: activa.ids, modo: activa.modo } : null,
     transicion: (r?.estado?.motor?.transiciones || []).at(-1) || null,
-    moto: moto ? { marca: moto.marca || null, modelo: moto.modelo || null, cc: moto.cc || null, estado: moto.estado || null } : null,
+    moto: moto ? { marca: moto.marca || null, modelo: moto.modelo || null, cc: moto.cc || null, estado: moto.estado || null,
+      ...(moto.estado === 'no_registrada' ? { marca_dicha: moto.marca_declarada || null, modelo_dicho: moto.modelo_texto ? String(moto.modelo_texto).toUpperCase() : null, cc_inferido: !!moto.cc_inferido, marca_parecida: moto.marca_parecida || null } : {}) } : null,
+    preferencia: r?.estado?.motor?.preferencias?.alternativa || null,
     terminos: [...new Set(hechas.map((n) => n.filtros?.descripcion).filter(Boolean))].slice(0, LIM.terminos),
     filtros: [...new Set(hechas.map((n) => [n.filtros?.marca, n.filtros?.modelo].filter(Boolean).join(' / ')).filter(Boolean))].slice(0, LIM.terminos),
     consultas: hechas.length, consultas_nuevas: nuevas.length, filas, errores,
     detalle: hechas.slice(0, LIM.consultas).map((n) => ({ pieza: corto(n.pieza, 40), nivel: n.nivel, termino: n.filtros?.descripcion || null, marca: n.filtros?.marca || null, modelo: n.filtros?.modelo || null, resultados: n.resultados ?? null, ...(n.error ? { error: true } : {}), ...(n.cache ? { cache: true } : {}) })),
     candidatos: candidatos.slice(0, LIM.candidatos), descartados: descartados.slice(0, LIM.descartados),
+    alternativas: alts.length ? alts.map((x) => ({ pieza: corto(x.nombre, 40), reutilizada: !!x.cache, consultas: (x.consultas || []).map((q) => ({ termino: q.termino, resultados: q.resultados ?? null, ...(q.error ? { error: corto(q.error, 80) } : {}) })),
+      candidatos: (x.candidatos || []).slice(0, LIM.candidatos).map((c) => ({ codigo: c.codigo, existencia: c.existencia, estado: 'por_verificar' })),
+      descartados: (x.descartados || []).slice(0, LIM.descartados).map((d) => ({ codigo: d.codigo, motivo: corto(d.motivo, 80) })) })) : null,
+    consultas_alternativas: altConsultas,
     exploracion: ex ? { resultado: ex.resultado || (ex.candidatos?.length ? 'candidatos' : null), marca: ex.marca || null, cc: ex.cc || null, modelos: (ex.modelos || []).slice(0, 4) } : null,
     conocimiento: [...new Set([...B.flatMap((b) => (b.conocimiento || []).map((x) => x?.id ?? x)), ...(r?.conocimiento_diccionario || [])])].slice(0, 20),
     decision: r?.accion || null, motivo_derivacion: r?.accion === 'derivar' ? corto(r?.motivo || r?.resumen_interno) : null,

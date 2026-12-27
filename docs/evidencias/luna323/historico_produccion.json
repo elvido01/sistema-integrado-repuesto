@@ -1,0 +1,630 @@
+{
+ "leido": "2026-12-27T15:43:58.584Z",
+ "conversacion": "0f0195cf…",
+ "canal": "whatsapp",
+ "empresa": "Repuestos Morla",
+ "nota": "lectura de lo guardado en producción; no se repitió con GPT",
+ "mensajes": [
+  {
+   "hora": "08:49:31",
+   "quien": "cliente",
+   "tipo": "text",
+   "texto": "Hola Repuestos Morla 👋 Vengo de su Instagram. Ando buscando un repuesto para mi moto.",
+   "estado": "received"
+  },
+  {
+   "hora": "08:50:05",
+   "quien": "tienda",
+   "tipo": "text",
+   "texto": "¡Hola! 👋 Claro, ¿qué repuesto buscas y qué marca y modelo es tu moto?",
+   "estado": "sent"
+  },
+  {
+   "hora": "09:00:41",
+   "quien": "cliente",
+   "tipo": "image",
+   "texto": "Buenos días, quería saber si ustedes tenían algún Tanque similar o que se parezca a ese ya que el que tengo no lo encuentro",
+   "estado": "received"
+  },
+  {
+   "hora": "09:00:42",
+   "quien": "cliente",
+   "tipo": "image",
+   "texto": "(foto)",
+   "estado": "received"
+  },
+  {
+   "hora": "09:01:26",
+   "quien": "tienda",
+   "tipo": "text",
+   "texto": "¡Buenos días! Para buscarte un tanque similar necesito saber para qué moto es: marca, modelo y cc.",
+   "estado": "sent"
+  },
+  {
+   "hora": "09:01:52",
+   "quien": "cliente",
+   "tipo": "text",
+   "texto": "Haojue kA150",
+   "estado": "received"
+  },
+  {
+   "hora": "09:04:16",
+   "quien": "cliente",
+   "tipo": "image",
+   "texto": "(foto)",
+   "estado": "received"
+  },
+  {
+   "hora": "09:04:28",
+   "quien": "cliente",
+   "tipo": "text",
+   "texto": "Ese es la foto",
+   "estado": "received"
+  },
+  {
+   "hora": "09:05:00",
+   "quien": "tienda",
+   "tipo": "text",
+   "texto": "Gracias, ya tengo la foto del tanque. No tengo registrada la KA150 en el sistema; ¿me confirmas si la marca es Haojue para buscarte el tanque?",
+   "estado": "sent"
+  },
+  {
+   "hora": "09:05:19",
+   "quien": "cliente",
+   "tipo": "text",
+   "texto": "Si",
+   "estado": "received"
+  },
+  {
+   "hora": "09:05:49",
+   "quien": "tienda",
+   "tipo": "text",
+   "texto": "Perfecto, tomo que es Haojue KA150. El tanque no aparece en la búsqueda; le paso tu caso al equipo para que te ayude a verificarlo.",
+   "estado": "sent"
+  },
+  {
+   "hora": "09:07:23",
+   "quien": "cliente",
+   "tipo": "text",
+   "texto": "Si",
+   "estado": "received"
+  },
+  {
+   "hora": "09:07:58",
+   "quien": "tienda",
+   "tipo": "text",
+   "texto": "Perfecto, sigo con el tanque de la Haojue KA150; el equipo ya está avisado para ayudarte a verificarlo.",
+   "estado": "sent"
+  },
+  {
+   "hora": "09:08:33",
+   "quien": "cliente",
+   "tipo": "text",
+   "texto": "Si aparece uno similar que se le pueda adaptar también me funciona",
+   "estado": "received"
+  },
+  {
+   "hora": "09:09:03",
+   "quien": "tienda",
+   "tipo": "text",
+   "texto": "Entendido, también te funciona uno similar que se pueda adaptar. El equipo ya está avisado para ayudarte a verificarlo.",
+   "estado": "sent"
+  },
+  {
+   "hora": "09:09:18",
+   "quien": "cliente",
+   "tipo": "text",
+   "texto": "Okey gracias",
+   "estado": "received"
+  },
+  {
+   "hora": "10:14:14",
+   "quien": "tienda",
+   "tipo": "text",
+   "texto": "Buenos dias, por el momento no lo tenemos Disponible",
+   "estado": "sent"
+  },
+  {
+   "hora": "10:20:45",
+   "quien": "cliente",
+   "tipo": "text",
+   "texto": "Okey",
+   "estado": "received"
+  }
+ ],
+ "decisiones": [
+  {
+   "hora": "08:50:04",
+   "version": "luna-3.2.2-A (luna-2.9.2.3-D, luna-prompt-2924.1, luna-3.2.2-A)",
+   "accion": "aclarar",
+   "texto": "¡Hola! 👋 Claro, ¿qué repuesto buscas y qué marca y modelo es tu moto?",
+   "enviado": true,
+   "envio_error": null,
+   "motivo": null,
+   "resumen_interno": null,
+   "aviso": null,
+   "intervencion": null,
+   "correcciones": [],
+   "auditoria": {
+    "v": 1,
+    "moto": null,
+    "filas": 0,
+    "piezas": [],
+    "detalle": [],
+    "errores": 0,
+    "filtros": [],
+    "decision": "aclarar",
+    "terminos": [],
+    "consultas": 0,
+    "escenario": "C",
+    "realizada": false,
+    "candidatos": [],
+    "escenarios": [
+     "C"
+    ],
+    "transicion": null,
+    "descartados": [],
+    "exploracion": null,
+    "conocimiento": [],
+    "intervencion": null,
+    "pieza_activa": null,
+    "genera_lineas": false,
+    "consultas_nuevas": 0,
+    "motivo_derivacion": null,
+    "motivo_sin_busqueda": "no corresponde buscar: saludo"
+   },
+   "costo_usd": 0.000851
+  },
+  {
+   "hora": "09:01:25",
+   "version": "luna-3.2.2-A (luna-2.9.2.3-D, luna-prompt-2924.1, luna-3.2.2-A)",
+   "accion": "aclarar",
+   "texto": "¡Buenos días! Para buscarte un tanque similar necesito saber para qué moto es: marca, modelo y cc.",
+   "enviado": true,
+   "envio_error": null,
+   "motivo": null,
+   "resumen_interno": null,
+   "aviso": null,
+   "intervencion": null,
+   "correcciones": [],
+   "auditoria": {
+    "v": 1,
+    "moto": null,
+    "filas": 0,
+    "piezas": [
+     {
+      "k": "tanque",
+      "estado": "pedido",
+      "nombre": "Tanque"
+     }
+    ],
+    "detalle": [],
+    "errores": 0,
+    "filtros": [],
+    "decision": "aclarar",
+    "terminos": [],
+    "consultas": 0,
+    "escenario": "D",
+    "realizada": false,
+    "candidatos": [],
+    "escenarios": [
+     "D"
+    ],
+    "transicion": null,
+    "descartados": [],
+    "exploracion": null,
+    "conocimiento": [],
+    "intervencion": null,
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "genera_lineas": false,
+    "consultas_nuevas": 0,
+    "motivo_derivacion": null,
+    "motivo_sin_busqueda": "falta la moto (sin marca para explorar)"
+   },
+   "costo_usd": 0.0009432
+  },
+  {
+   "hora": "09:02:21",
+   "version": "luna-3.2.2-A (luna-2.9.2.3-D, luna-prompt-2924.1, luna-3.2.2-A)",
+   "accion": "aclarar",
+   "texto": "Gracias, ya tengo la marca y el modelo: Haojue KA150. No tengo registrada la KA150 en el sistema; ¿me confirmas el año para verificar el tanque?",
+   "enviado": false,
+   "envio_error": "revisión antes de enviar: repite_moto",
+   "motivo": null,
+   "resumen_interno": null,
+   "aviso": null,
+   "intervencion": null,
+   "correcciones": [],
+   "auditoria": {
+    "v": 1,
+    "moto": {
+     "cc": null,
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null
+    },
+    "filas": 0,
+    "piezas": [
+     {
+      "k": "tanque",
+      "estado": "cotizado",
+      "nombre": "Tanque"
+     }
+    ],
+    "detalle": [
+     {
+      "marca": null,
+      "nivel": 5,
+      "pieza": "Tanque",
+      "modelo": null,
+      "termino": "tanque ka150",
+      "resultados": 0
+     }
+    ],
+    "errores": 0,
+    "filtros": [],
+    "decision": "aclarar",
+    "terminos": [
+     "tanque ka150"
+    ],
+    "consultas": 1,
+    "escenario": "B",
+    "realizada": true,
+    "candidatos": [],
+    "escenarios": [
+     "B"
+    ],
+    "transicion": null,
+    "descartados": [],
+    "exploracion": null,
+    "conocimiento": [],
+    "intervencion": null,
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "genera_lineas": true,
+    "consultas_nuevas": 1,
+    "motivo_derivacion": null,
+    "motivo_sin_busqueda": null
+   },
+   "costo_usd": 0.0003766
+  },
+  {
+   "hora": "09:04:59",
+   "version": "luna-3.2.2-A (luna-2.9.2.3-D, luna-prompt-2924.1, luna-3.2.2-A)",
+   "accion": "aclarar",
+   "texto": "Gracias, ya tengo la foto del tanque. No tengo registrada la KA150 en el sistema; ¿me confirmas si la marca es Haojue para buscarte el tanque?",
+   "enviado": true,
+   "envio_error": null,
+   "motivo": null,
+   "resumen_interno": null,
+   "aviso": null,
+   "intervencion": null,
+   "correcciones": [],
+   "auditoria": {
+    "v": 1,
+    "moto": {
+     "cc": null,
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null
+    },
+    "filas": 0,
+    "piezas": [
+     {
+      "k": "tanque",
+      "estado": "cotizado",
+      "nombre": "Tanque"
+     }
+    ],
+    "detalle": [
+     {
+      "marca": null,
+      "nivel": 5,
+      "pieza": "Tanque",
+      "modelo": null,
+      "termino": "tanque ka150",
+      "resultados": 0
+     }
+    ],
+    "errores": 0,
+    "filtros": [],
+    "decision": "aclarar",
+    "terminos": [
+     "tanque ka150"
+    ],
+    "consultas": 1,
+    "escenario": "B",
+    "realizada": true,
+    "candidatos": [],
+    "escenarios": [
+     "B"
+    ],
+    "transicion": null,
+    "descartados": [],
+    "exploracion": null,
+    "conocimiento": [],
+    "intervencion": null,
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "genera_lineas": true,
+    "consultas_nuevas": 1,
+    "motivo_derivacion": null,
+    "motivo_sin_busqueda": null
+   },
+   "costo_usd": 0.0010531
+  },
+  {
+   "hora": "09:05:48",
+   "version": "luna-3.2.2-A (luna-2.9.2.3-D, luna-prompt-2924.1, luna-3.2.2-A)",
+   "accion": "derivar",
+   "texto": "Perfecto, tomo que es Haojue KA150. El tanque no aparece en la búsqueda; le paso tu caso al equipo para que te ayude a verificarlo.",
+   "enviado": true,
+   "envio_error": null,
+   "motivo": "Cliente busca tanque de combustible para Haojue KA150; compartió fotos. No encontrado en búsqueda, solicita verificación con el equipo.",
+   "resumen_interno": "Cliente busca tanque de combustible para Haojue KA150; compartió fotos. No encontrado en búsqueda, solicita verificación con el equipo.",
+   "aviso": {
+    "id": "aviso-10mit15",
+    "evento": "inicio",
+    "intervencion": "int-ga1g3e"
+   },
+   "intervencion": "int-ga1g3e",
+   "correcciones": [],
+   "auditoria": {
+    "v": 1,
+    "moto": {
+     "cc": null,
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null
+    },
+    "filas": 0,
+    "piezas": [
+     {
+      "k": "tanque",
+      "estado": "cotizado",
+      "nombre": "Tanque"
+     }
+    ],
+    "detalle": [],
+    "errores": 0,
+    "filtros": [],
+    "decision": "derivar",
+    "terminos": [],
+    "consultas": 0,
+    "escenario": "D",
+    "realizada": false,
+    "candidatos": [],
+    "escenarios": [
+     "D"
+    ],
+    "transicion": null,
+    "descartados": [],
+    "exploracion": null,
+    "conocimiento": [],
+    "intervencion": "int-ga1g3e",
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "genera_lineas": false,
+    "consultas_nuevas": 0,
+    "motivo_derivacion": "Cliente busca tanque de combustible para Haojue KA150; compartió fotos. No encontrado en búsqueda, solicita verificación con el equipo.",
+    "motivo_sin_busqueda": "búsqueda no ejecutada: otro"
+   },
+   "costo_usd": 0.0003915
+  },
+  {
+   "hora": "09:07:57",
+   "version": "luna-3.2.2-A (luna-2.9.2.3-D, luna-prompt-2924.1, luna-3.2.2-A)",
+   "accion": "derivar",
+   "texto": "Perfecto, sigo con el tanque de la Haojue KA150; el equipo ya está avisado para ayudarte a verificarlo.",
+   "enviado": true,
+   "envio_error": null,
+   "motivo": "Cliente confirmó Haojue KA150 y solicita tanque; no aparece en búsqueda. Intervención abierta, equipo ya avisado; dar seguimiento para verificar disponibilidad/producto.",
+   "resumen_interno": "Cliente confirmó Haojue KA150 y solicita tanque; no aparece en búsqueda. Intervención abierta, equipo ya avisado; dar seguimiento para verificar disponibilidad/producto.",
+   "aviso": null,
+   "intervencion": "int-ga1g3e",
+   "correcciones": [],
+   "auditoria": {
+    "v": 1,
+    "moto": {
+     "cc": null,
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null
+    },
+    "filas": 0,
+    "piezas": [
+     {
+      "k": "tanque",
+      "estado": "cotizado",
+      "nombre": "Tanque"
+     }
+    ],
+    "detalle": [],
+    "errores": 0,
+    "filtros": [],
+    "decision": "derivar",
+    "terminos": [],
+    "consultas": 0,
+    "escenario": "D",
+    "realizada": false,
+    "candidatos": [],
+    "escenarios": [
+     "D"
+    ],
+    "transicion": null,
+    "descartados": [],
+    "exploracion": null,
+    "conocimiento": [],
+    "intervencion": "int-ga1g3e",
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "genera_lineas": false,
+    "consultas_nuevas": 0,
+    "motivo_derivacion": "Cliente confirmó Haojue KA150 y solicita tanque; no aparece en búsqueda. Intervención abierta, equipo ya avisado; dar seguimiento para verificar disponibilidad/",
+    "motivo_sin_busqueda": "búsqueda no ejecutada: otro"
+   },
+   "costo_usd": 0.0005717
+  },
+  {
+   "hora": "09:09:03",
+   "version": "luna-3.2.2-A (luna-2.9.2.3-D, luna-prompt-2924.1, luna-3.2.2-A)",
+   "accion": "derivar",
+   "texto": "Entendido, también te funciona uno similar que se pueda adaptar. El equipo ya está avisado para ayudarte a verificarlo.",
+   "enviado": true,
+   "envio_error": null,
+   "motivo": "Cliente busca tanque para Haojue KA150; acepta uno similar que se pueda adaptar. Verificar disponibilidad y compatibilidad.",
+   "resumen_interno": "Cliente busca tanque para Haojue KA150; acepta uno similar que se pueda adaptar. Verificar disponibilidad y compatibilidad.",
+   "aviso": null,
+   "intervencion": "int-ga1g3e",
+   "correcciones": [],
+   "auditoria": {
+    "v": 1,
+    "moto": {
+     "cc": null,
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null
+    },
+    "filas": 0,
+    "piezas": [
+     {
+      "k": "tanque",
+      "estado": "cotizado",
+      "nombre": "Tanque"
+     }
+    ],
+    "detalle": [],
+    "errores": 0,
+    "filtros": [],
+    "decision": "derivar",
+    "terminos": [],
+    "consultas": 0,
+    "escenario": "D",
+    "realizada": false,
+    "candidatos": [],
+    "escenarios": [
+     "D"
+    ],
+    "transicion": null,
+    "descartados": [],
+    "exploracion": null,
+    "conocimiento": [],
+    "intervencion": "int-ga1g3e",
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "genera_lineas": false,
+    "consultas_nuevas": 0,
+    "motivo_derivacion": "Cliente busca tanque para Haojue KA150; acepta uno similar que se pueda adaptar. Verificar disponibilidad y compatibilidad.",
+    "motivo_sin_busqueda": "búsqueda no ejecutada: otro"
+   },
+   "costo_usd": 0.000416
+  },
+  {
+   "hora": "09:09:48",
+   "version": "luna-3.2.2-A (luna-2.9.2.3-D, luna-prompt-2924.1, luna-3.2.2-A)",
+   "accion": "omitir",
+   "texto": null,
+   "enviado": false,
+   "envio_error": null,
+   "motivo": null,
+   "resumen_interno": null,
+   "aviso": null,
+   "intervencion": null,
+   "correcciones": [],
+   "auditoria": {
+    "v": 1,
+    "moto": {
+     "cc": null,
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null
+    },
+    "filas": 0,
+    "piezas": [
+     {
+      "k": "tanque",
+      "estado": "cotizado",
+      "nombre": "Tanque"
+     }
+    ],
+    "detalle": [],
+    "errores": 0,
+    "filtros": [],
+    "decision": "omitir",
+    "terminos": [],
+    "consultas": 0,
+    "escenario": "C",
+    "realizada": false,
+    "candidatos": [],
+    "escenarios": [
+     "C"
+    ],
+    "transicion": null,
+    "descartados": [],
+    "exploracion": null,
+    "conocimiento": [],
+    "intervencion": null,
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "genera_lineas": false,
+    "consultas_nuevas": 0,
+    "motivo_derivacion": null,
+    "motivo_sin_busqueda": "no se respondió (omitir)"
+   },
+   "costo_usd": 0.0003475
+  }
+ ],
+ "avisos": [
+  {
+   "evento": "inicio",
+   "en": "09:05:52"
+  }
+ ],
+ "propuestas_de_aprendizaje": [
+  {
+   "tipo": "moto",
+   "estado": "pendiente",
+   "veces": 6,
+   "pregunta": "Un cliente mencionó «ka150» y no está en el registro de modelos. ¿A qué modelo corresponde?",
+   "respuesta": null
+  },
+  {
+   "tipo": "producto_no_encontrado",
+   "estado": "respondida",
+   "veces": 2,
+   "pregunta": "Un cliente pide tanque y no la encontré con ese nombre. ¿Existe con otro nombre o código, o no la trabajamos?",
+   "respuesta": {
+    "texto": "es un mododelo de motocicleta que no lo trabajamos por el momento"
+   }
+  }
+ ]
+}

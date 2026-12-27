@@ -219,9 +219,12 @@ export function adjuntoPermitido({ pre, tipo = 'audio', messageId = null, deTien
 }
 
 // ── Protecciones compartidas antes de ENVIAR (motor anterior y nuevo) ───────
-const PIDE_MOTO = /\b(?:de que (?:moto|marca|modelo)|que (?:moto|marca|modelo)(?: de moto)? (?:es|tienes|tiene)|para que (?:moto|modelo)|(?:dime|indicame|me dices|me das) (?:la |el )?(?:marca|modelo)|la marca(?:,)? (?:el )?modelo|marca y (?:el )?modelo|marca, (?:el )?modelo)\b/;
+// 3.2.3 (caso real Haojue KA150): se mira SOLO dentro de las preguntas. «Ya tengo la marca y el modelo: Haojue KA150» es una
+// afirmación (se bloqueaba por error) y «¿me confirmas si la marca es Haojue?» vuelve a pedir lo dicho (pasaba).
+const PIDE_MOTO = /\b(?:(?:me )?(?:confirm\w*|asegur\w*) (?:si |que )?(?:la |el |tu |su )?(?:marca|modelo|moto)|(?:la |el |tu )?(?:marca|modelo) (?:es|seria) (?:\w+ )?(?:verdad|cierto|correcto)|cual es (?:la |el |tu |su )(?:marca|modelo|moto)|que marca|que modelo|de que (?:moto|marca|modelo)|que (?:moto|marca|modelo)(?: de moto)? (?:es|tienes|tiene)|para que (?:moto|modelo)|(?:dime|indicame|me dices|me das) (?:la |el )?(?:marca|modelo)|la marca(?:,)? (?:el )?modelo|marca y (?:el )?modelo|marca, (?:el )?modelo)\b/;
 const PIDE_FOTO = /\b(?:(?:mandame|enviame|me (?:mandas|envias|puedes mandar|puedes enviar)|puedes (?:mandarme|enviarme)) (?:una |otra )?fotos?|(?:una |otra )?fotos? (?:clara|mas clara|de la pieza|completa))\b/;
-const FOTO_CONCRETA = /\b(?:donde van|de la parte|del lado|de los tornillos|de la etiqueta|del codigo|del numero|de la base|de abajo|de arriba|por detras|de frente)\b/;
+// 3.2.3: también el punto de montaje concreto para comparar una pieza alternativa (soportes, anclajes, salida, conector, rosca, medida).
+const FOTO_CONCRETA = /\b(?:donde van|de la parte|del lado|de los tornillos|de la etiqueta|del codigo|del numero|de la base|de abajo|de arriba|por detras|de frente|de los soportes|de los anclajes|de los huecos|de los ganchos|de los puntos|de la salida|del conector|de la rosca|de la medida|de las medidas)\b/;
 const PREGUNTA = /\?/;
 
 const palabrasDe = (x) => new Set(plano(x).split(' ').filter((w) => w.length > 2));
@@ -236,6 +239,12 @@ export function turnoDelCliente(historial) {
   const out = [];
   for (let i = historial.length - 1; i >= 0 && historial[i].quien === 'cliente'; i--) out.unshift(historial[i]);
   return out;
+}
+
+/** ¿Alguna PREGUNTA del texto pide (o pide confirmar) la marca, el modelo o la moto? Las afirmaciones no cuentan. */
+export function preguntaLaMoto(texto) {
+  const preguntas = String(texto || '').match(/¿[^?]*\?|[^.!?¿\n]*\?/g) || [];
+  return preguntas.some((p) => PIDE_MOTO.test(' ' + plano(p) + ' '));
 }
 
 /**
@@ -262,7 +271,7 @@ export function revisarAntesDeEnviar({ texto, historial = [], ahora = Date.now()
   const ultimo = clientes.at(-1);
   // Moto ya dicha (por el cliente o la tienda) en lo reciente → no se vuelve a pedir.
   const motoDicha = historial.slice(-20).some((h) => h.quien !== 'luna' && MOTO_CONCRETA.test(' ' + plano(h.texto) + ' '));
-  if (PIDE_MOTO.test(t) && motoDicha) return { ok: false, tipo: 'repite_moto', motivo: 'iba a pedir la moto que ya se dijo' };
+  if (preguntaLaMoto(texto) && motoDicha) return { ok: false, tipo: 'repite_moto', motivo: 'iba a pedir la moto que ya se dijo' };
   // Foto ya recibida en las últimas 24 h → no se pide «una foto» genérica otra vez (sí un detalle concreto).
   const fotoReciente = clientes.some((h) => h.tipo === 'image' && (!h.cuando || ahora - h.cuando < 24 * 3600e3));
   if (PIDE_FOTO.test(t) && fotoReciente && !FOTO_CONCRETA.test(t)) return { ok: false, tipo: 'repite_foto', motivo: 'iba a pedir otra foto sin decir qué detalle falta' };

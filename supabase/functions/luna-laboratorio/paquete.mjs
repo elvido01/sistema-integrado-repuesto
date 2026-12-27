@@ -1864,7 +1864,9 @@ var CONCEPTOS = [
   // 3.1.2-B (N6): «tapa lateral» caía en «tapa» (genérica) y no se buscaba nada; el catálogo dice TAPA LATERAL / JGO TAPAS LATERALES.
   C("tapa_lateral", "tapa lateral", /\btapas? laterale?s?\b/, ["tapa lateral", "tapas laterales", "jgo tapas laterales", "cover tapa lateral", "cover tapas lateral"], ["tapa lateral", "tapas laterales"], { lados: true, color: true }),
   C("tapa", "tapa", /\btapas?\b/, ["tapa"], ["tapa"], { generico: true }),
-  C("tanque", "tanque", /\btanques?\b(?! de (?:agua|gas))/, ["tanque", "kit tanque"], ["tanque"], { color: true }),
+  // 3.2.3: el tanque de ACEITE (pote 2T) es otra pieza: no cuenta como el tanque de combustible (visto en Morla: «TANQUE POTE ACEITE AX100»).
+  C("tanque_aceite", "tanque de aceite", /\b(?:tanques?|potes?|depositos?) (?:de )?aceite\b/, ["tanque pote aceite", "tanque aceite", "tanque de aceite", "pote tanque aceite", "pote aceite", "pote de aceite"], ["tanque aceite", "pote aceite"]),
+  C("tanque", "tanque", /\btanques?\b(?! de (?:agua|gas\b|aceite)| (?:pote )?aceite)|\bdepositos? de (?:combustible|gasolina)\b/, ["tanque", "kit tanque", "tanque gasolina", "tanque de gasolina", "tanque combustible", "deposito combustible"], ["tanque", "tanque gasolina"], { color: true }),
   C("aleta", "aleta", /\baletas?\b/, ["aleta", "cover tanque", "tapa lateral"], ["aleta", "cover", "plastico"], { lados: true, color: true }),
   C("caliper", "caliper", /\bcalipers?\b|\bmordazas?\b|\bcalibres?\b(?! \d)/, ["caliper"], ["caliper"], { posicion: true, color: true }),
   C("switch", "switch", /\bswitch(?:es)?\b|\bswichert\b|\bswicht\b|\binterruptor(?:es)?\b/, ["switch", "swiche", "suiche", "swichert", "swicht"], ["switch", "swichert", "swiche"], { generico: true, lados: true }),
@@ -3005,6 +3007,9 @@ function detectarMoto(texto2, meta, dic = []) {
   }
   const anio = ws.find((w) => /^(?:19[89]\d|20[0-3]\d)$/.test(w)) || null;
   if (!marca && !modelo) {
+    for (let j = 0; j < ws.length - 1; j++)
+      if (/^[a-z]{1,3}$/.test(ws[j]) && !PALABRAS_COMUNES.has(ws[j]) && !/\d/.test(ws[j - 1] || "") && !/\d/.test(ws[j + 2] || "") && /^\d{2,4}$/.test(ws[j + 1]) && !/^(19|20)\d\d$/.test(ws[j + 1]))
+        ws.splice(j, 2, ws[j] + ws[j + 1]);
     const mixto = ws.findIndex((w) => /^[a-z]{1,3}\d{1,4}$/.test(w) && !PIEZAS.has(w));
     const palabraCc = ws.findIndex((w, i2) => /^[a-z]{4,}$/.test(w) && !PALABRAS_COMUNES.has(w) && !PIEZAS.has(w) && !GENERICAS.has(w) && /^\d{2,4}$/.test(ws[i2 + 1] || "") && Number(ws[i2 + 1]) >= 50 && Number(ws[i2 + 1]) <= 1300);
     const i = mixto >= 0 ? mixto : palabraCc;
@@ -3012,18 +3017,24 @@ function detectarMoto(texto2, meta, dic = []) {
       return null;
     const vecinos = [ws[i - 1], ws[i + 1], ws[i - 2], ws[i + 2]];
     const ccNr = mixto >= 0 ? vecinos.find((w) => /^\d{2,4}$/.test(w || "") && Number(w) >= 50 && Number(w) <= 1300) || null : ws[i + 1];
+    const md = [ws[i - 1], ws[i + 1]].find((w) => /^[a-z]{3,12}$/.test(w || "") && !PALABRAS_COMUNES.has(w) && !PIEZAS.has(w) && !GENERICAS.has(w) && !ESPECIFICACIONES.has(w)) || null;
+    const parecida = md ? meta.marcas.filter((x) => x.k.length >= 3 && x.k !== md && (md.startsWith(x.k) || x.k.startsWith(md))).sort((p2, q) => q.k.length - p2.k.length)[0] || null : null;
+    const ccInf = !ccNr && mixto >= 0 ? (ws[i].match(/(\d{2,4})$/) || [])[1] : null;
+    const ccOk = ccInf && Number(ccInf) >= 50 && Number(ccInf) <= 1300 ? ccInf : null;
     return {
       marca: null,
       modelo: null,
       modelo_filtro: null,
       modelo_texto: ws[i],
-      cc: ccNr,
+      cc: ccNr || ccOk,
+      cc_inferido: !ccNr && !!ccOk,
       anio,
       confianza: 0.5,
       estado: "no_registrada",
       otros: [],
-      evidencias: [{ dato: "modelo", de: ws[i], a: null, por: "no registrado en la empresa" }],
-      texto: nombreMoto(ws[i], ccNr)
+      ...md ? { marca_declarada: md.charAt(0).toUpperCase() + md.slice(1), marca_parecida: parecida?.nombre || null } : {},
+      evidencias: [{ dato: "modelo", de: ws[i], a: null, por: "no registrado en la empresa" }, ...md ? [{ dato: "marca", de: md, a: parecida?.nombre || null, por: parecida ? "declarada por el cliente; en el catálogo hay una marca parecida (sin confirmar)" : "declarada por el cliente; no está en el catálogo" }] : []],
+      texto: md ? nombreMoto(md.charAt(0).toUpperCase() + md.slice(1), ws[i].toUpperCase()) : nombreMoto(ws[i], ccNr)
     };
   }
   if (marca && !modelo && idxMarca >= 0) {
@@ -3153,6 +3164,7 @@ var POLITICAS = {
   entre_empleados: P(false, false, false, { omitir: true }),
   para_propietario: P(false, false, true),
   agradecimiento: P(false, false, false, { cierra: true }),
+  afirmacion: P(false, false, false, { nota: "se interpreta frente a la última pregunta pendiente" }),
   despedida: P(false, false, false, { cierra: true }),
   otro: P(false, false, true)
 };
@@ -3182,7 +3194,8 @@ var REGLAS = [
   R3("horario", /\b(?:horario|a que hora|abren|cierran|estan abiertos|trabajan (?:hoy|manana|el domingo))\b/),
   R3("envio", /\b(?:envio|envian|envias|delivery|mandarlo|mandarla|me (?:lo|la) (?:manda[sn]?|envia[sn]?)|lo mandan)\b/)
 ];
-var GRACIAS2 = /^(?:ok(?:ay|i)?|oki|dale|perfecto|excelente|listo|bien|gracias|muchas gracias|mil gracias|gracia|bendiciones|dios te bendiga|que dios (?:te|lo|los) bendiga|gracias (?:hermano|herma|mano|mi pana|primo|loco|mio|mi hermano|jefe|amigo|socio)|ok gracias|esta bien|ta bien|okey|👍|🙏)(?: (?:hermano|mano|mio|primo|jefe|amigo|loco))?$/;
+var GRACIAS2 = /^(?:ok(?:ay|i)?|oki|dale|perfecto|excelente|listo|bien|gracias|muchas gracias|mil gracias|gracia|bendiciones|dios te bendiga|que dios (?:te|lo|los) bendiga|gracias (?:hermano|herma|mano|mi pana|primo|loco|mio|mi hermano|jefe|amigo|socio)|ok gracias|esta bien|ta bien|okey|👍|🙏|(?:ok(?:ay|ey|i)?|oki|dale|perfecto|excelente|listo|esta bien|ta bien|bueno) (?:gracias|muchas gracias|mil gracias|gracia))(?: (?:hermano|mano|mio|primo|jefe|amigo|loco))?$/;
+var AFIRMA = /^(?:si+|aja|claro|correcto|exacto|asi es|eso es|esa es|ese es|ese mismo|esa misma|esos son|esas son|si (?:esa|ese|esos|esas)(?: (?:es|son|mismo|misma))?|si señor|si senor|ok si|si claro|esa es la foto|ese es el que (?:es|tengo)|esa es la que (?:es|tengo))$/;
 var DESPEDIDA = /\b(?:hasta luego|nos vemos|bye|chao|cuidate|que estes bien|hasta manana|buenas noches y gracias|fue un placer|eso (?:era|es|seria) todo|(?:manana|luego|despues|mas tarde) (?:hablamos|nos (?:comunicamos|hablamos|vemos)|te (?:escribo|aviso|llamo)|le (?:escribo|aviso)))\b/;
 var SALUDO_W = "hola|buenas?|buen dia|buenos dias|buenas? tardes?|buenas? noches?|saludo|saludos|klk|que lo que|eo|dimelo|dime a ver|bendiciones|como estas|como esta|hey";
 var SALUDO = new RegExp("^(?:" + SALUDO_W + ")(?: (?:" + SALUDO_W + "|hermano|mano|mio|primo|jefe|amigo|loco|mi hermano|que tal|mi pana))*$");
@@ -3208,6 +3221,8 @@ function clasificarIntencion(texto2, contexto = {}) {
     intencion = hallados[0];
   else if (GRACIAS2.test(t5))
     intencion = "agradecimiento";
+  else if (AFIRMA.test(t5))
+    intencion = "afirmacion";
   else if (DESPEDIDA.test(t5))
     intencion = "despedida";
   else if (SALUDO.test(t5))
@@ -3933,7 +3948,7 @@ function estadoInicial() {
     actualizado: null
   };
 }
-var motoId = (m2) => m2 ? [m2.marca, m2.modelo, m2.cc].filter(Boolean).join(" ").toLowerCase() || null : null;
+var motoId = (m2) => m2 ? [m2.marca || m2.marca_declarada, m2.modelo || (m2.estado === "no_registrada" ? m2.modelo_texto : null), m2.cc].filter(Boolean).join(" ").toLowerCase() || null : null;
 var vigente = (resultado2, ahora) => Number.isFinite(resultado2?.consultado_en) && ahora >= resultado2.consultado_en && ahora - resultado2.consultado_en <= VIGENCIA_MS;
 function aplicarTurno(anterior, analisis, ahora) {
   const e = structuredClone(anterior || estadoInicial());
@@ -3996,7 +4011,7 @@ function aplicarTurno(anterior, analisis, ahora) {
       const previoId = antes?.id || null;
       e.moto.id = motoId(e.moto);
       const modeloNombre = e.moto.modelo || (e.moto.estado === "no_registrada" ? String(e.moto.modelo_texto || "").toUpperCase() : null);
-      e.moto.texto = nombreMoto(e.moto.marca, modeloNombre, e.moto.cc && !String(modeloNombre || "").includes(e.moto.cc) ? e.moto.cc : null);
+      e.moto.texto = nombreMoto(e.moto.marca || e.moto.marca_declarada, modeloNombre, e.moto.cc && !String(modeloNombre || "").includes(e.moto.cc) ? e.moto.cc : null);
       if (previoId !== e.moto.id) {
         for (const it of e.items)
           if (it.moto_id === previoId && it.estado !== "eliminado") {
@@ -4453,8 +4468,12 @@ function evaluarCandidato(item, fila, moto, { nivel } = {}) {
       dudas.push("compatibilidad no verificada con " + moto.texto);
   } else if (!moto?.modelo && moto?.modelo_texto) {
     compat = desc.replace(/ /g, "").includes(moto.modelo_texto) ? "por_descripcion" : "no_verificada";
-    if (compat === "no_verificada")
-      dudas.push("compatibilidad no verificada con " + moto.texto);
+    const otrosModelos = String(fila.modelo_nombre || "").split(/[,·]/).map((x) => claveModelo2(x)).filter((x) => x && !x.includes(moto.modelo_texto));
+    const enDesc = [...desc.matchAll(/ ([a-z]{1,4}) ?(\d{2,4}) /g)].map((m2) => m2[1] + m2[2]).filter((x) => x !== moto.modelo_texto && !ANIO.test(x.replace(/\D/g, "")) && !/^(?:x|de|para|con|mm|cc|ml|lt|no)\d/.test(x));
+    if (compat === "no_verificada" && (otrosModelos.length || enDesc.length))
+      motivos.push(`es de otra moto (${[.../* @__PURE__ */ new Set([...otrosModelos, ...enDesc])].slice(0, 3).join(", ").toUpperCase()})`);
+    else if (compat === "no_verificada")
+      motivos.push("no dice que sea de la " + moto.texto + " (modelo no registrado)");
   } else if (moto?.modelo) {
     const suyos = String(fila.modelo_nombre || "").split(/[,·]/).map((x) => claveModelo2(x)).filter(Boolean);
     const mio = claveModelo2(moto.modelo);
@@ -4683,9 +4702,31 @@ async function buscarItem(item, ctx) {
       sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
     if (!soloCodigo && !hayConStock() && marcaMoto && modelo)
       sumar(await consultar("2b", { termino, marca: null, modelo }));
-    if (!soloCodigo && moto?.estado === "no_registrada" && moto.modelo_texto)
-      sumar(await consultar(5, { termino: termino + " " + moto.modelo_texto, marca: null, modelo: null }));
-    else if (!soloCodigo && !moto?.modelo && !marcaMoto && !aceptados.length)
+    if (!soloCodigo && moto?.estado === "no_registrada" && moto.modelo_texto) {
+      const mt = plano(moto.modelo_texto).replace(/[^a-z0-9 ]/g, "");
+      const junto = mt.replace(/ /g, ""), separado = junto.replace(/^([a-z]+)(\d+)$/, "$1 $2");
+      const letras = (junto.match(/^([a-z]{2,4})\d/) || [])[1] || null;
+      const marcaDicha = moto.marca_declarada ? plano(moto.marca_declarada) : null;
+      const pasos = [
+        [5, { termino: termino + " " + junto, marca: null, modelo: null }],
+        ["5v", { termino: termino + " " + separado, marca: null, modelo: null }],
+        ["5m", { termino, marca: null, modelo: junto.toUpperCase() }],
+        ["5mv", { termino, marca: null, modelo: separado.toUpperCase() }],
+        ["5d", marcaDicha ? { termino: termino + " " + marcaDicha, marca: null, modelo: null } : null],
+        ["5p", moto.marca_parecida && ctx.marcasProducto?.has(claveModelo2(moto.marca_parecida)) ? { termino, marca: moto.marca_parecida, modelo: null } : null],
+        ["5l", letras && letras !== junto ? { termino: termino + " " + letras, marca: null, modelo: null } : null]
+      ];
+      const hechas = /* @__PURE__ */ new Set();
+      for (const [nivel, fl] of pasos) {
+        if (!fl || hayConStock())
+          continue;
+        const firma = [plano(fl.termino).replace(/\s+/g, " ").trim(), plano(fl.marca || ""), plano(fl.modelo || "").replace(/-/g, " ").replace(/\s+/g, " ").trim()].join("|");
+        if (hechas.has(firma))
+          continue;
+        hechas.add(firma);
+        sumar(await consultar(nivel, fl));
+      }
+    } else if (!soloCodigo && !moto?.modelo && !marcaMoto && !aceptados.length)
       sumar(await consultar(2, { termino, marca: null, modelo: null }));
     for (const alt of soloCodigo ? [] : c.buscar.slice(1)) {
       if (hayConStock() && !c.familia)
@@ -5047,6 +5088,100 @@ function armarCotizacion(items, busquedas, { empresa, ahora } = {}) {
     pendientes: lineas.filter((l) => !l.en_provisional).map((l) => ({ item_id: l.item_id, nombre: l.nombre, estado: l.estado })),
     excluidos: lineas.filter((l) => !l.en_provisional && l.precio_unitario).map((l) => l.item_id),
     creada_en: ahora
+  };
+}
+
+// supabase/functions/_shared/luna29/alternativas.mjs
+init_define_process_argv();
+var ACEPTA = /\b(?:se (?:le |lo |la )?(?:pueda|puede) (?:adaptar|montar|poner)|adaptable|adaptad[oa]|adaptar(?:le|lo|la)?|algo (?:parecido|similar|asi)|parecid[oa]s?|similar(?:es)?|que se parezca|(?:de|para) otr[oa] (?:motor|moto|modelo) que (?:le |me )?sirva|aunque no sea (?:el |la )?(?:original|exact[oa]|mism[oa])|universal|cualquiera que (?:le |me )?sirva|generic[oa])\b/;
+var SOLO_EXACTA = /\b(?:solo (?:el |la |lo )?(?:original|exact[oa])|tiene que ser (?:el |la )?(?:original|exact[oa]|mism[oa])|no (?:quiero|me sirve|acepto|busco) (?:nada |algo |uno |una )?(?:adaptad|parecid|similar|universal|generic|de otr)|nada (?:de )?(?:adaptad|parecid|similar|universal)|sin adaptaciones|que no sea adaptad)/;
+function leerPreferencia(texto2) {
+  const t5 = plano(texto2 || "");
+  if (!t5)
+    return null;
+  if (SOLO_EXACTA.test(t5))
+    return "solo_exacta";
+  if (ACEPTA.test(t5))
+    return "adaptable";
+  return null;
+}
+function actualizarPreferencia(estado, texto2, ahora) {
+  const p2 = leerPreferencia(texto2);
+  if (!p2)
+    return { cambio: false, dicha: false, preferencia: estado.preferencias?.alternativa || null };
+  const antes = estado.preferencias?.alternativa || null;
+  estado.preferencias = { ...estado.preferencias || {}, alternativa: p2, fuente: "cliente", dicho: String(texto2 || "").slice(0, 160), en: ahora };
+  return { cambio: antes !== p2, dicha: true, preferencia: p2, antes };
+}
+var SIN_IMPROVISAR = /* @__PURE__ */ new Set(["tanque", "freno", "banda", "disco", "manguera", "llave_gasolina", "carburador", "cadena"]);
+async function explorarAlternativas(item, { fuente, contador, presupuesto = 3, limite = 30, maxCandidatos = 5, excluir = [] } = {}) {
+  const c = conceptoPorClave(item?.k);
+  const vacio = { realizada: false, consultas: [], candidatos: [], descartados: [], sin_improvisar: SIN_IMPROVISAR.has(item?.k), nota: null };
+  if (!c || !fuente?.buscar)
+    return { ...vacio, nota: !c ? "pieza sin concepto" : "sin fuente de inventario" };
+  const vistos = /* @__PURE__ */ new Set(), terminos = [];
+  for (const t5 of [...c.buscar || [], item.nombre || ""].map((x) => plano(x).replace(/\s+/g, " ").trim()).filter(Boolean)) {
+    if (vistos.has(t5))
+      continue;
+    vistos.add(t5);
+    terminos.push(t5);
+  }
+  terminos.sort((a, b) => b.split(" ").length - a.split(" ").length);
+  const consultas = [], filas = /* @__PURE__ */ new Map();
+  for (const termino of terminos.slice(0, presupuesto)) {
+    let r = null, error = null;
+    try {
+      r = await fuente.buscar({ termino, marca: null, modelo: null, incluirCero: true, limite });
+      if (contador)
+        contador.n++;
+    } catch (e) {
+      error = String(e?.message || e).slice(0, 120);
+    }
+    consultas.push({ nivel: "A", termino, marca: null, modelo: null, resultados: Array.isArray(r) ? r.length : null, error });
+    for (const f of r || [])
+      if (f?.codigo && !filas.has(f.codigo))
+        filas.set(f.codigo, f);
+    if ([...filas.values()].filter((f) => conceptoDeDescripcion(f.descripcion).k === item.k && Number(f.existencia) > 0).length >= maxCandidatos)
+      break;
+  }
+  const candidatos = [], descartados = [];
+  const fuera = new Set(excluir.filter(Boolean));
+  for (const f of filas.values()) {
+    if (fuera.has(f.codigo))
+      continue;
+    const dc = conceptoDeDescripcion(f.descripcion);
+    const base = { codigo: f.codigo, descripcion: f.descripcion, existencia: Math.max(0, Number(f.existencia) || 0) };
+    if (dc.k !== item.k) {
+      descartados.push({ ...base, motivo: dc.k ? `es otra pieza (${String(dc.k).replace("_", " ")})` : `no es la pieza completa (${dc.cabeza || "sin nombre"})` });
+      continue;
+    }
+    if (!(base.existencia > 0)) {
+      descartados.push({ ...base, motivo: "agotado" });
+      continue;
+    }
+    const p2 = precioVenta(f);
+    if (!Number.isFinite(p2.centavos)) {
+      descartados.push({ ...base, motivo: "sin precio vigente" + (p2.nota ? ` (${p2.nota})` : "") });
+      continue;
+    }
+    candidatos.push({
+      ...base,
+      precio: p2.centavos / 100,
+      marca: f.marca_nombre || null,
+      modelos: String(f.modelo_nombre || "").trim() || null,
+      estado: "por_verificar",
+      motivo: "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    });
+  }
+  candidatos.sort((a, b) => b.existencia - a.existencia || String(a.codigo).localeCompare(String(b.codigo)));
+  return {
+    realizada: true,
+    consultas,
+    candidatos: candidatos.slice(0, maxCandidatos),
+    descartados: descartados.slice(0, 15),
+    total_filas: filas.size,
+    sin_improvisar: SIN_IMPROVISAR.has(item.k),
+    nota: candidatos.length ? "candidatos por revisar: nadie confirmó que sirvan" : "no apareció la pieza completa con existencia en otras motos"
   };
 }
 
@@ -5772,7 +5907,8 @@ var temaDeDinero = (t5) => /\b(?:prestamos?|deudas?|debo|pagares?|cuotas?|financ
 var esOfertaDeSuplidor = (t5) => /\bel pedido que se (?:haga|hagan|monte) hoy\b|\bsi (?:necesita|necesitan|ocupa|ocupan) algo me (?:deja|dejan|avisa|avisan) saber\b|\bya (?:tenemos|llego|llegaron) (?:la |el )?(?:mercancia|contenedor|pedido) (?:nuev[oa])?\b.*\b(?:catalogo|lista de precios)\b/.test(simple2(t5));
 
 // supabase/functions/_shared/luna29/motor.mjs
-var VERSION_MOTOR = "luna-3.2.2-A";
+var VERSION_MOTOR = "luna-3.2.3";
+var PUNTOS_DE_MONTAJE = { tanque: "los soportes donde se sujeta y la salida de la llave de gasolina", asiento: "los anclajes de abajo", guardalodo: "los huecos de los tornillos", careta: "los puntos donde se atornilla", tapa_lateral: "los ganchos o tornillos donde se sujeta", farol: "la base y el conector", stop: "la base y el conector", espejo: "la rosca", parrilla: "los huecos de los tornillos" };
 var CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
 var metaCache = /* @__PURE__ */ new WeakMap();
 function analizarMensaje(texto2, { meta, diccionario, contexto = {} }) {
@@ -5976,6 +6112,58 @@ async function atenderTurno(entrada) {
     estado.pendientes.push({ tipo: "derivacion", motivo, en: ahora });
     return cerrar("derivar", texto2, { motivo });
   };
+  const pref = actualizarPreferencia(estado, entrada.mensaje, ahora);
+  salida.preferencia = { alternativa: estado.preferencias?.alternativa || null, cambio: pref.cambio, antes: pref.antes || null };
+  const sinPieza = (x) => ["no_encontrado", "agotado"].includes(x.estado_cotizacion);
+  async function conAlternativas(items) {
+    const res = [];
+    for (const it2 of items.slice(0, 2)) {
+      const prev = estado.alternativas?.[it2.id];
+      let r;
+      if (prev && ahora - prev.en >= 0 && ahora - prev.en <= VIGENCIA_MS)
+        r = { ...prev.r, cache: true };
+      else {
+        const t0 = performance.now();
+        r = await explorarAlternativas(it2, { fuente, contador, excluir: it2.resultado?.codigo ? [it2.resultado.codigo] : [] });
+        rend.busqueda_ms += performance.now() - t0;
+        estado.alternativas = { ...estado.alternativas || {}, [it2.id]: { en: ahora, r } };
+      }
+      res.push({ item_id: it2.id, nombre: it2.nombre, k: it2.k, ...r });
+    }
+    salida.alternativas = res;
+    const it = items[0], fem = esFemenino(it.k), art = fem ? "la" : "el", n2 = res[0]?.candidatos.length || 0;
+    const moto = estado.moto?.texto ? ` para la ${estado.moto.texto}` : "";
+    const nombre = minusc(it.nombre);
+    const puntos = PUNTOS_DE_MONTAJE[it.k] || "la parte donde se monta (soportes o anclajes)";
+    const yaDicho = res.every((x) => x.cache) && items.slice(0, 2).every((x) => estado.alternativas?.[x.id]?.presentada);
+    for (const x of items.slice(0, 2))
+      if (estado.alternativas?.[x.id])
+        estado.alternativas[x.id].presentada = estado.alternativas[x.id].presentada || ahora;
+    const texto2 = yaDicho ? n2 ? `Sí, el equipo ya tiene las opciones de otras motos para compararlas con ${fem ? "la" : "el"} tuy${fem ? "a" : "o"}. Con la foto de ${puntos} lo revisan mejor.` : "Sigue con el equipo: de otras motos no apareció una opción completa disponible." : n2 ? `No encontré ${art} ${nombre} exact${fem ? "a" : "o"}${moto}. Hay ${n2 === 1 ? fem ? "una" : "uno" : fem ? "algunas" : "algunos"} de otras motos que habría que comparar con ${fem ? "la" : "el"} tuy${fem ? "a" : "o"} antes de asegurarte que sirve. Le paso los datos al equipo para que lo revise. Si puedes, mándame una foto de ${puntos} para compararlo mejor.` : `Busqué ${art} ${nombre} también entre los de otras motos y no apareció ${fem ? "una completa" : "uno completo"} disponible. Le paso tu caso al equipo para que vea si hay alguna opción.`;
+    if (yaDicho)
+      return cerrar("responder", texto2, { motivo: "alternativas ya pasadas al equipo (búsqueda reutilizada)" });
+    return derivar(texto2, `acepta una alternativa adaptable: ${res.map((x) => `${x.nombre} ${x.candidatos.length} candidato(s) por revisar`).join("; ")}`);
+  }
+  if (intencion === "afirmacion") {
+    const ult = plano(estado.ultima_respuesta?.texto || "");
+    if (/\b(?:te sirve|te serviria|quieres|aceptas|te interesa)\b[^.?]*\b(?:parecid\w*|similar\w*|adapt\w*|otra moto|otro modelo)\b/.test(ult)) {
+      estado.preferencias = { ...estado.preferencias || {}, alternativa: "adaptable", fuente: "cliente (sí a la oferta de buscar algo parecido)", dicho: String(entrada.mensaje || "").slice(0, 60), en: ahora };
+      salida.preferencia = { alternativa: "adaptable", cambio: true, antes: pref.antes || null, por_respuesta_corta: true };
+      const faltan = itemsActuales(estado).filter(sinPieza);
+      if (faltan.length)
+        return conAlternativas(faltan);
+    }
+    const pendiente = /\?\s*$/.test(String(estado.ultima_respuesta?.texto || "").trim());
+    if (!pendiente)
+      return cerrar("omitir", null, { motivo: "afirmación sin pregunta pendiente: no confirma nada nuevo" });
+    intencion = "otro";
+    pol = POLITICAS.otro;
+  }
+  if (pref.dicha && pref.preferencia === "adaptable" && (!pol.deriva || intencion === "otro") && !pol.omitir) {
+    const faltan = itemsActuales(estado).filter(sinPieza);
+    if (faltan.length && !nuevos.some((x) => !sinPieza(x)))
+      return conAlternativas(faltan);
+  }
   if (pol.omitir)
     return cerrar("omitir", null, { motivo: "mensaje no comercial (" + intencion + ")" });
   if (pol.deriva) {
@@ -6219,9 +6407,15 @@ async function atenderTurno(entrada) {
     estado.pendientes.push({ tipo: "moto_no_registrada", moto: estado.moto.texto, en: ahora });
     const l0 = cot.lineas[0];
     const que = cot.lineas.length > 1 ? "esas piezas" : l0?.nombre ? `${esFemenino(l0.k) ? "la" : "el"} ${minusc(l0.nombre)}` : "la pieza";
-    if (estado.moto.marca)
-      return derivar(`No tengo registrada la ${estado.moto.texto} en el sistema. Le paso tu pedido (${cot.lineas.map((l) => minusc(l.nombre)).join(", ")}) a una persona del equipo para que te confirme.`, "moto no registrada con marca: " + estado.moto.texto);
+    const sinNada = estado.items.filter((x) => cot.lineas.some((l) => l.item_id === x.id && ["no_encontrado", "agotado"].includes(l.estado)));
+    if (estado.preferencias?.alternativa === "adaptable" && sinNada.length)
+      return conAlternativas(sinNada);
+    if (estado.moto.marca || estado.moto.marca_declarada)
+      return derivar(`No encontré ${que} para la ${estado.moto.texto} en el sistema. Le paso tu pedido a una persona del equipo para que lo revise.${estado.preferencias?.alternativa === "solo_exacta" ? "" : ` Si te sirve ${sinNada.some((x) => esFemenino(x.k)) && sinNada.length === 1 ? "una parecida" : "uno parecido"} de otra moto, dímelo y lo busco.`}`, "moto no registrada con marca: " + estado.moto.texto);
     return cerrar("aclarar", `No tengo registrada la ${estado.moto.texto} en el sistema. ¿De qué marca es? Así te confirmo ${que}.`);
+  }
+  if (estado.preferencias?.alternativa === "adaptable" && cot.lineas.length && cot.lineas.every((l) => ["no_encontrado", "agotado"].includes(l.estado))) {
+    return conAlternativas(estado.items.filter((x) => cot.lineas.some((l) => l.item_id === x.id)));
   }
   return supervisarYCerrar(cot, (c) => textoCotizacion(c, { sinCentavos: op.sinCentavos, moto: estado.moto, avisos: salida.avisos }), null);
   async function cotizar(items, { exploracion = false } = {}) {
@@ -7191,7 +7385,7 @@ function cambioRelevante(caso, { intencion, texto: texto2, compromisos, ahora })
     return "urgencia";
   return null;
 }
-function decidirIntervencion({ casos = [], accion, intencion, texto: texto2, compromisos = [], ahora, tenant, conversacion, mensajeId, resumen, historial = [] }) {
+function decidirIntervencion({ casos = [], accion, intencion, texto: texto2, compromisos = [], ahora, tenant, conversacion, mensajeId, resumen, historial = [], novedad = null }) {
   const lista3 = structuredClone(casos);
   for (const c of lista3.filter(abierta)) {
     const persona = historial.filter((h) => h.quien === "vendedor" && h.cuando > (c.actualizado_en || c.creado_en)).at(-1);
@@ -7236,20 +7430,42 @@ function decidirIntervencion({ casos = [], accion, intencion, texto: texto2, com
   } else if (!esAcuse(texto2)) {
     evento = cambioRelevante(caso, { intencion, texto: texto2, compromisos, ahora });
   }
+  let actualizada = false;
+  if (novedad?.clave && !nuevo) {
+    const ya = (caso.novedades || []).includes(novedad.clave);
+    caso.datos = { ...caso.datos || {}, ...novedad.datos || {} };
+    if (!ya) {
+      caso.novedades = [...caso.novedades || [], novedad.clave];
+      caso.historial.push({ de: caso.estado, a: caso.estado, en: ahora, motivo: "información nueva: " + novedad.clave });
+      actualizada = true;
+      if (!evento && !["VENDEDOR_ATENDIENDO", "ESPERANDO_CONFIRMACION"].includes(caso.estado))
+        evento = "actualizacion-" + novedad.clave;
+    }
+  } else if (novedad?.datos && nuevo)
+    caso.datos = { ...novedad.datos };
   let aviso = null;
   if (evento) {
     const id = "aviso-" + hash(`${tenant}|${conversacion}|${clave3}|${evento}`);
     if (!caso.avisos.some((a) => a.id === id)) {
-      aviso = { id, intervencion: caso.id, evento, asunto, en: ahora, mensaje_id: mensajeId || null, resumen: resumen ? String(resumen).slice(0, 300) : null };
+      aviso = {
+        id,
+        intervencion: caso.id,
+        evento,
+        asunto,
+        en: ahora,
+        mensaje_id: mensajeId || null,
+        resumen: resumen ? String(resumen).slice(0, 300) : null,
+        ...evento.startsWith("actualizacion-") ? { actualizacion: novedad.clave, datos: novedad.datos || null } : evento === "inicio" && novedad?.datos ? { datos: novedad.datos } : {}
+      };
       caso.avisos.push({ id, evento, en: ahora, mensaje_id: mensajeId || null });
       if (evento !== "inicio")
-        caso.eventos.push(evento.replace(/-\d+$/, ""));
+        caso.eventos.push(evento.startsWith("actualizacion-") ? "actualizacion" : evento.replace(/-\d+$/, ""));
       if (caso.estado === "DERIVACION_SOLICITADA" || caso.estado === "REABIERTA")
         mover(caso, "PENDIENTE_DE_VENDEDOR", ahora, "aviso registrado (simulado)");
     }
   }
   caso.actualizado_en = Math.max(caso.actualizado_en || 0, ahora);
-  return { casos: lista3, intervencion: { id: caso.id, clave: clave3, asunto, estado: caso.estado, nueva: nuevo }, aviso, repetida: !aviso };
+  return { casos: lista3, intervencion: { id: caso.id, clave: clave3, asunto, estado: caso.estado, nueva: nuevo, actualizada, datos: caso.datos || null }, aviso, repetida: !aviso };
 }
 function mover(c, a, en, motivo) {
   if (c.estado === a)
@@ -7351,7 +7567,24 @@ function construirFicha({ historial = [], mensaje, memoria, estadoMotor, convers
       humano_activo: humanoActivo,
       ultima_humana_hace_min: ultimaPersona ? Math.round((ahora - ultimaPersona.cuando) / 6e4) : null
     },
-    motocicleta: em.moto ? { marca: em.moto.marca || null, modelo: em.moto.modelo || null, cc: em.moto.cc || null, anio: em.moto.anio || null, texto: em.moto.texto, fuente: "motor 2.9.2.1", verificacion: em.moto.estado } : { marca: null, modelo: null },
+    // 3.2.3: lo que dijo el cliente cuenta aunque el catálogo no tenga la moto (marca y modelo declarados, cc inferido del nombre).
+    motocicleta: em.moto ? {
+      marca: em.moto.marca || null,
+      modelo: em.moto.modelo || null,
+      cc: em.moto.cc || null,
+      anio: em.moto.anio || null,
+      texto: em.moto.texto,
+      fuente: "motor 2.9.2.1",
+      verificacion: em.moto.estado,
+      ...em.moto.estado === "no_registrada" ? {
+        marca_dicha: em.moto.marca_declarada || em.moto.marca || null,
+        modelo_dicho: String(em.moto.modelo_texto || "").toUpperCase() || null,
+        en_catalogo: false,
+        fuente_datos: "declaración del cliente",
+        ...em.moto.marca_parecida ? { marca_parecida_catalogo: em.moto.marca_parecida + " (parecida, sin confirmar)" } : {},
+        ...em.moto.cc_inferido ? { cc_inferido: true } : {}
+      } : {}
+    } : { marca: null, modelo: null },
     productos_recordados: productos,
     pedido: { registro: conversacion.cliente_id ? "por_consultar" : "sin_vinculo", estado: despacho || comprobante ? "pendiente_verificacion" : null, fuente: "chat" },
     pago: {
@@ -7593,6 +7826,24 @@ var IMPL = {
         pieza_activa: (r.cotizacion.lineas || []).filter((l) => l.pieza_activa).map((l) => ({ nombre: l.nombre, estado: l.estado })),
         decir_pieza_activa: "responde primero por la pieza activa (si no aparece, dilo); las demás piezas son diferentes: no las presentes como equivalentes ni como la misma pieza"
       } : {},
+      // 3.2.3: moto que dijo el cliente aunque el catálogo no la tenga (no se vuelve a preguntar) y preferencia de alternativa.
+      ...r.estado?.moto?.estado === "no_registrada" ? {
+        moto_cliente: {
+          texto: r.estado.moto.texto,
+          marca: r.estado.moto.marca || r.estado.moto.marca_declarada || null,
+          modelo: String(r.estado.moto.modelo_texto || "").toUpperCase() || null,
+          cc: r.estado.moto.cc || null,
+          cc_inferido: !!r.estado.moto.cc_inferido,
+          en_catalogo: false,
+          fuente: "declaración del cliente"
+        },
+        decir_moto: "el cliente YA dijo la moto: no preguntes marca ni modelo otra vez ni pidas confirmarlos; no digas que la moto no existe (solo que no la tienes registrada o no encontraste la pieza para ella)"
+      } : {},
+      ...r.estado?.preferencias?.alternativa ? { preferencia_cliente: r.estado.preferencias.alternativa === "adaptable" ? "acepta una pieza adaptable o parecida" : "quiere solo la pieza exacta u original" } : {},
+      ...r.alternativas ? {
+        alternativas: r.alternativas.map((x) => ({ pieza: x.nombre, busqueda_nueva: !x.cache, candidatos_por_revisar: x.candidatos.length, consultas: x.consultas.length })),
+        decir_alternativas: "son candidatos de OTRAS motos sin compatibilidad confirmada: NO digas que sirven ni nombres productos, códigos o precios; di que no apareció la pieza exacta, que hay opciones de otras motos que el equipo tiene que comparar (o que no apareció ninguna) y, si hay, pide la foto o medida que indica el texto del motor explicando para qué; nunca sugieras modificar la pieza"
+      } : {},
       ...r.retiro ? { retiro: r.retiro, decir_retiro: r.retiro.some((x) => /agotado|desconocida/.test(x.estado)) ? "NO invites a pasar ni digas «te esperamos»: aparece agotado (o sin confirmar) y no hay reserva confirmada; di que lo verificas con el equipo antes de que venga para evitarle el viaje" : r.retiro.some((x) => x.estado === "disponible_sin_reserva") ? "informa la existencia de ahora, aclara que no está apartado y no garantices que siga mañana" : "respeta la reserva o pedido confirmado del sistema" } : {}
     };
   },
@@ -7799,6 +8050,270 @@ function afirmado(texto2, re, { tambien = [] } = {}) {
       return { m: m2, clausula: c, modalidad: mod };
   }
   return null;
+}
+
+// supabase/functions/_shared/luna2925/contexto.mjs
+init_define_process_argv();
+var VERSION_CONTEXTO = "contexto-2925b.2";
+var MODOS_SIN_IA = /* @__PURE__ */ new Set(["personal", "solo_humano", "interno"]);
+var MOTO_GENERICA = /\b(?:motocarro|pasola|motoneta|motor(?:es)?|motocicletas?|motos?)\b/;
+var MOTOS2 = /\b(?:honda|suzuki|yamaha|tvs|bajaj|loncin[g]?|tauro|star|gato|haojue|jialing|kinlon|x ?1000|kawasaki|keeway|genesis|zongshen|lifan|qingqi|empire|pruss?|platina|boxer|pulsar|apache|strykers?|navi|tregoma|motocarro|pasola|motoneta|motor(?:es)?|motocicletas?|motos?|cg ?\d{3}|c g ?\d{3}|ax ?\d{1,3}|gn ?\d{2,3}|crx ?\d{3}|lx ?\d{3}\w*|xr ?\d{3}|cb ?\d{3}|dt ?\d{3}|rx ?\d{3}|\d{3} ?cc|\d{2,3}cc)\b/;
+var PEDIDO = /\b(?:precio|precios|cuanto (?:cuesta|vale|sale|me sale|es|seria|cobra)|en cuanto|cotiza\w*|cotizacion|disponib\w*|existencia|tienen?|tienes|hay (?:de|para|el|la|los|las)|venden?|vendes|necesito|ocupo|busco|ando buscando|me (?:hace|hacen) falta|me (?:das|vende|vendes|consigues|consigue|mandas|envias)|pedido|factura|envios?|enviar|necesitan?|quieren?|separa(?:s|me|n)?|apartame|me guardas|enviame|despach\w*|retir\w*|paso a buscar|pasar a buscar|repuestos?|piezas?|garantia|devol\w*|transferencia|deposito|comprobante|lo mio|ya salio|cuando llega|catalogo|al por mayor|mayoreo|ubicad[oa]s?|donde (?:estan|quedan|queda)|direccion|horario|a que hora (?:abren|cierran)|estan abiertos|abren hoy)\b/;
+var RETIRO = /\b(?:que (?:compre|aparte|apartamos|pague|deje pagad[oa]|deje separad[oa]|encargue|me (?:cotizaron|vendieron|apartaron))|(?:buscar|recoger|retirar) (?:la|las|el|los|mi|mis) (?:piezas?|repuestos?|pedido|encargo))\b/;
+var TRANSPORTE = /\b(?:buscarte|buscarme|recogerte|recogerme|me recoges|te recojo|recoge(?:r)? a (?:los|las|la|el|mi|tu)|paso por ti|pasa por mi|pasame a buscar|llevarte|llevarme|te llevo|llevame|dar(?:nos)? una vuelta|salir en (?:la|el|mi)|vamos a salir|vamos a dar|prestame (?:la|el|tu)|para ir (?:al|a la)|ven a buscarme)\b/;
+var SEGUIMIENTO = /\b(?:lo mio|ya salio|mi pedido|mi envio|cuando llega|cuando me llega|ya lo enviaron|ya lo mandaron|lo que (?:hablamos|te pedi|les pedi|pedi|me cotizaste|quedamos)|el envio de|sigo esperando|todavia estoy esperando|que paso con (?:lo|el pedido|la pieza))\b/;
+var SUPLIDOR = /\b(?:le|te) (?:escribo|saludo|hablo) de (?:la |el )?(?:distribuidora|importadora|empresa|compania|banco|financiera|cooperativa)\b|\bcheques?\b|\bestado de cuenta\b|\bla factura que (?:le|te) (?:envie|mande)\b|\bsu (?:factura|pago) (?:pendiente|vencid[oa])\b/;
+var ACCIDENTE = /\b(?:choc(?:o|aste|amos|aron|ue)|se cayo|me cai|se accidento|accidente|gracias a dios que (?:esta|estas|no))\b/;
+var SALUD = /\bcomo (?:sigues|sigue|estas|esta|amaneciste|amanecio|te sientes|se siente) de (?:la |el |tu |su )?\w+|\b(?:tom[ae]s?|bebe|beber) (?:mucha |bastante |tu |el |la )?(?:agua|jugo|te|medicina|pastilla|remedio)|\bcuida(?:te|se)\b|\bno te descuides\b|\bmejorate\b|\bque te mejores\b|\bdescansa\b|\benferm\w*|\bfiebre\b|\bgripe\b|\bdoctor\w*\b|\bmedico\b|\bhospital\b|\bclinica\b|\bpresion alta\b|\bsalud\b|\brecuperate\b|\bpastillas?\b(?! (?:de |del )?frenos?| delanter| traser)|\boperaci[oó]n\b/;
+var FAMILIA = /\b(?:los ninos|las ninas|los nenes|las nenas|los muchachos|los chamaquitos|mami|papi|abuela|abuelo)\b|\b(?:mi|tu|su) (?:mama|madre|papa|padre|esposa|esposo|marido|mujer|hij[oa]s?|niet[oa]s?|herman[oa]s?|abuel[oa]s?|ti[oa]s?|suegr[oa]s?|cunad[oa]s?|primo|prima|familia|novia|novio|sobrin[oa]s?|ahijad[oa]s?|padrino|madrina|nuera|yerno|comadre|vecin[oa]s?)\b|\bcumpleanos\b|\bboda\b|\bvelorio\b|\bmisa\b|\bculto\b|\biglesia\b|\bbautizo\b|\bfuneral\b/;
+var PRIVADO = /\bfumig\w*|\bsumig\w*|\bmosquitos?\b|\bcucarachas?\b|\blimpi\w* (?:la|de la) casa\b|\bla casa\b|\bplomer\w*|\belectricista\b|\bnevera\b|\bestufa\b|\baire acondicionado\b|\balmuerzo\b|\bcena\b|\bcomida\b|\bjunte\b|\breunion\b|\bfiesta\b|\bel solar\b|\bla finca\b|\bel alquiler\b|\bla renta\b|\bel colegio\b|\bla escuela\b|\bvisitarte\b|\bte visito\b|\b(?:el|al) juego\b|\b(?:la|a la) pelota\b|\b(?:el|al) partido\b|\bcolmado\b|\bla cena\b|\bel trabajo\b|\bjunta (?:del? (?:domingo|lunes|martes|miercoles|jueves|viernes|sabado)|de vecinos|de la iglesia)\b|\b(?:me prestaste|te preste|prestame|la plata que)\b|\bdej[eo] (?:la|las) llaves?\b/;
+var AFECTO = /\bte quiero\b|\bte extrano\b|\bmi amor\b|\bdios te (?:cuide|acompane|proteja)\b|\bun abrazo\b|\bsaludos a (?:tu|la) (?:familia|casa|esposa|mama)\b/;
+var FAMILIAR = /\b(?:manito|manita|hermano|hermanito|hermana|mi hermano|primo|compadre|compai|compa|loco|mi pana|pana|tio|tia|mi amor|amigo|amiga|bro|viejo)\b/;
+var SALUDO2 = /^(?:(?:hola|buenas|buenos dias|buenas tardes|buenas noches|saludos|klk|que lo que|como estas|como esta|como tu estas|como andas|que tal|que hay|dime|epa|hey)\b[ ,]*)+/;
+var DESPIDE = /\b(?:gracias|muchas gracias|esta bien|ok|okay|dale|perfecto|bendiciones|amen|manana hablamos|manana nos comunicamos|luego hablamos|despues te aviso|te aviso|fue un placer|hasta luego|nos vemos|chao|bye)\b/;
+var CONFUSO = /\b(?:no (?:te |le )?entiendo|no entendi|no se de que (?:tu )?habla\w*|de que (?:tu )?habla\w*|como asi|yo no pedi eso|no pedi eso|eso no (?:fue|es) lo que (?:te )?pregunte|no fue lo que pregunte|estas confundid\w*|esta confundid\w*|te equivocaste|se equivoco|que es eso|y eso que es|que llamada|cual llamada|que pedido|cual pedido)\b/;
+var SOLO_PREGUNTA = /^\s*(?:\?+|¿+\?*|qu[eé]\s*\?*|que\?|eh\??|\?{2,}|🤔+|😕+|🤨+|😳+|😐+|🧐+)\s*$/u;
+var SOLO_EMOJI = /^[\p{Extended_Pictographic}\p{Emoji_Component}\s\u200d\ufe0f]+$/u;
+var MOTO_CONCRETA = new RegExp(MOTOS2.source.replace("|motocarro|pasola|motoneta|motor(?:es)?|motocicletas?|motos?", ""));
+var piezasDe = (t5) => CONCEPTOS.filter((c) => c.patron.test(t5)).map((c) => c.k);
+var ETIQUETA_ADJUNTO = /^(?:📎|🎤|📷|🖼️?|🎥|📄)\s*(?:imagen|foto|video|video compartido|audio|nota de voz|archivo|documento|sticker)?\s*$/iu;
+function senalesDe(texto2) {
+  const crudo = ETIQUETA_ADJUNTO.test(String(texto2 || "").trim()) ? "" : String(texto2 || "").trim();
+  const t5 = " " + plano(crudo.replace(/^🎤\s*/u, "")) + " ";
+  const piezas = piezasDe(t5);
+  const fuertes = piezas.filter((k) => !DEBILES.has(k) && !CONCEPTOS.find((c) => c.k === k)?.generico);
+  return {
+    piezas,
+    piezasFuertes: fuertes,
+    moto: MOTOS2.test(t5),
+    motoGenerica: MOTO_GENERICA.test(t5) && !MOTO_CONCRETA.test(t5),
+    retiro: RETIRO.test(t5),
+    transporte: TRANSPORTE.test(t5),
+    accidente: ACCIDENTE.test(t5),
+    pedido: PEDIDO.test(t5),
+    seguimiento: SEGUIMIENTO.test(t5),
+    suplidor: SUPLIDOR.test(t5),
+    palabras: t5.trim() ? t5.trim().split(" ").length : 0,
+    salud: SALUD.test(t5),
+    familia: FAMILIA.test(t5),
+    privado: PRIVADO.test(t5),
+    afecto: AFECTO.test(t5),
+    familiar: FAMILIAR.test(t5),
+    saludo: SALUDO2.test(t5.trim().replace(/^(?:(?:mi )?(?:manito|manita|hermano|hermanito|hermana|primo|compadre|compai|pana|bro|amigo|amiga|tio|tia|loco|viejo|[a-z]+) )?/, "")) || SALUDO2.test(t5.trim()),
+    despedida: DESPIDE.test(t5),
+    confuso: CONFUSO.test(t5) || SOLO_PREGUNTA.test(crudo),
+    soloEmoji: !!crudo && SOLO_EMOJI.test(crudo) && !/[a-z0-9]/i.test(crudo),
+    vacio: !t5.trim()
+  };
+}
+function comercialDe(s) {
+  let c = 0;
+  if (s.piezasFuertes.length)
+    c += 2;
+  else if (s.piezas.length)
+    c += 0.5;
+  if (s.moto && !s.motoGenerica)
+    c += 1.5;
+  else if (s.motoGenerica && (s.piezas.length || s.pedido || s.retiro))
+    c += 0.5;
+  if (s.retiro)
+    c += 2;
+  if (s.pedido)
+    c += 1;
+  if (s.seguimiento)
+    c += 2;
+  if (s.pedido && s.piezas.length && !s.piezasFuertes.length)
+    c += 1;
+  return c;
+}
+var personalDe = (s) => (s.salud ? 2 : 0) + (s.familia ? 2 : 0) + (s.privado ? 2 : 0) + (s.afecto ? 1.5 : 0) + (s.transporte ? 2 : 0) + (s.accidente ? 2 : 0);
+function historiaComercial(historial) {
+  return historial.filter((h) => h.quien === "cliente").slice(-15).some((h) => comercialDe(senalesDe(h.texto)) >= 2);
+}
+function temaPrevio(historial, ahora, horas = 48) {
+  const recientes = historial.filter((h) => !h.cuando || !ahora || ahora - h.cuando < horas * 36e5);
+  for (let i = recientes.length - 1; i >= 0 && i >= recientes.length - 6; i--) {
+    const h = recientes[i];
+    if (h.quien === "luna")
+      continue;
+    const s = senalesDe(h.texto);
+    const c = comercialDe(s), p2 = personalDe(s);
+    if (p2 > 0 && c < 2)
+      return "personal";
+    if (c >= 2)
+      return "comercial";
+  }
+  return null;
+}
+function confusionesSeguidas(historial) {
+  let n2 = 0;
+  for (let i = historial.length - 1; i >= 1; i--) {
+    const h = historial[i];
+    if (h.quien !== "cliente")
+      continue;
+    const anterior = historial.slice(0, i).reverse().find((x) => x.quien !== "cliente");
+    if (senalesDe(h.texto).confuso && anterior?.quien === "luna")
+      n2++;
+    else
+      break;
+  }
+  return n2;
+}
+var resultado = (categoria, decision, confianza, senales, extra = {}) => ({ version: VERSION_CONTEXTO, categoria, decision, confianza, senales, ...extra });
+function clasificarContexto({ texto: texto2, tipo = "text", historial = [], modo = "automatico", ahora = Date.now(), consolidado, adjuntos = "conservador" }) {
+  if (MODOS_SIN_IA.has(modo))
+    return resultado(modo === "interno" ? "EMPLEADO_INTERNO" : modo === "personal" ? "PERSONAL" : "INTERVENCION_HUMANA", "silencio", 1, ["modo_contacto:" + modo], { fuente: "contacto" });
+  if (modo === "observacion")
+    return resultado("OBSERVACION", "silencio", 1, ["modo_contacto:observacion"], { fuente: "contacto", observacion: true });
+  if (modo === "suplidor")
+    return resultado("SUPLIDOR", "silencio", 1, ["modo_contacto:suplidor"], { fuente: "contacto" });
+  const s = senalesDe(consolidado || texto2);
+  const c = comercialDe(s), p2 = personalDe(s);
+  const nombres = Object.entries(s).filter(([k, v]) => v === true).map(([k]) => k).concat(s.piezas.length ? ["pieza"] : []);
+  const ultimoTienda = [...historial].reverse().find((h) => h.quien !== "cliente");
+  const previo = temaPrevio(historial, ahora);
+  const conVenta = historiaComercial(historial);
+  const cliente = modo === "cliente";
+  if (s.confuso && ultimoTienda?.quien === "luna") {
+    const veces = confusionesSeguidas(historial) + 1;
+    if (previo === "personal" || !conVenta && c < 2)
+      return resultado("CONFUSION", "silencio", 0.9, [...nombres, "tras_luna", "sin_venta"], { fuente: "determinista", confusion: veces });
+    if (veces >= 2)
+      return resultado("CONFUSION", "humano", 0.85, [...nombres, "tras_luna", "persiste"], { fuente: "determinista", confusion: veces });
+    return resultado("CONFUSION", "comercial", 0.7, [...nombres, "tras_luna"], { fuente: "determinista", confusion: veces, corregir: true });
+  }
+  if (s.suplidor && !(s.piezasFuertes.length && s.moto))
+    return resultado("SUPLIDOR", "silencio", 0.8, nombres, { fuente: "determinista" });
+  if (p2 > 0 && c < 2) {
+    const cat = s.salud || s.accidente ? "SALUD_PERSONAL" : s.familia ? "FAMILIAR" : s.privado ? "GESTION_PRIVADA" : "PERSONAL";
+    return resultado(cat, "silencio", 0.9, nombres, { fuente: "determinista" });
+  }
+  if (c >= 2) {
+    if (p2 > 0 && !s.pedido && !s.seguimiento && !s.retiro && !/\?/.test(String(consolidado || texto2)))
+      return resultado("AMBIGUA", cliente ? "comercial" : "silencio", 0.55, [...nombres, "relato_personal_con_pieza"], { fuente: "determinista" });
+    if (p2 > 0 && !s.piezasFuertes.length && !s.moto && !(s.pedido && s.piezas.length) && !s.seguimiento)
+      return resultado("AMBIGUA", cliente ? "comercial" : "silencio", 0.5, nombres, { fuente: "determinista" });
+    return resultado(s.pedido && /lo mio|ya salio|cuando llega|pedido|envio/.test(plano(texto2)) ? "COMERCIAL_ENVIO" : "COMERCIAL_REPUESTOS", "comercial", 0.9, nombres, { fuente: "determinista" });
+  }
+  if (previo === "personal" && !cliente && !(c >= 1 && conVenta))
+    return resultado("PERSONAL", "silencio", 0.8, [...nombres, "tema_previo_personal"], { fuente: "determinista" });
+  if (s.soloEmoji || s.vacio) {
+    if (tipo === "image" || tipo === "audio" || tipo === "video" || tipo === "document")
+      return politicaAdjunto({ tipo, historial, ahora, cliente, conVenta, previo, adjuntos, nombres });
+    return resultado("DESCONOCIDA", "silencio", 0.7, [...nombres, "solo_emoji"], { fuente: "determinista" });
+  }
+  if (s.saludo && !c) {
+    if (s.familiar && !conVenta && !cliente)
+      return resultado("AMBIGUA", "silencio", 0.6, [...nombres, "saludo_familiar_sin_venta"], { fuente: "determinista" });
+    return resultado("COMERCIAL_REPUESTOS", "comercial", 0.6, [...nombres, "saludo"], { fuente: "determinista" });
+  }
+  const ultimaTienda = ultimoTienda?.cuando || 0;
+  if (!c && !cliente && s.palabras >= 5 && (!ultimaTienda || ahora - ultimaTienda > 2 * 36e5) && tipo !== "image") {
+    return resultado("AMBIGUA", "silencio", 0.6, [...nombres, "largo_sin_senal_comercial"], { fuente: "determinista" });
+  }
+  if (s.despedida && !c)
+    return resultado(conVenta ? "DESPEDIDA" : "AGRADECIMIENTO", conVenta || cliente ? "comercial" : "silencio", 0.7, nombres, { fuente: "determinista" });
+  if (!conVenta && !cliente && !c && tipo === "text")
+    return resultado("AMBIGUA", "silencio", 0.5, [...nombres, "sin_historia_comercial"], { fuente: "determinista" });
+  return resultado(c > 0 ? "COMERCIAL_REPUESTOS" : "DESCONOCIDA", "comercial", 0.5, nombres, { fuente: "determinista" });
+}
+function politicaAdjunto({ tipo, historial, ahora, cliente, conVenta, previo, adjuntos, nombres }) {
+  const r = (decision, motivo, conf = 0.6) => resultado(decision === "comercial" ? "COMERCIAL_REPUESTOS" : "AMBIGUA", decision, conf, [...nombres, "adjunto", motivo], { fuente: "determinista", adjunto: { tipo, motivo } });
+  if (adjuntos === "abierto")
+    return r("comercial", "politica_abierta", 0.5);
+  if (cliente)
+    return r("comercial", "contacto_cliente", 0.8);
+  const tienda24 = historial.filter((h) => h.quien !== "cliente" && (!h.cuando || ahora - h.cuando < 24 * 36e5));
+  if (tienda24.some((h) => /\b(?:foto|fotos|imagen|audio|nota de voz|video)\b/.test(plano(h.texto))))
+    return r("comercial", "adjunto_solicitado", 0.85);
+  if (previo === "personal")
+    return r("silencio", "conversacion_personal_reciente", 0.85);
+  if (previo === "comercial" || conVenta)
+    return r("comercial", "asunto_comercial_abierto", 0.75);
+  if (!historial.length)
+    return adjuntos === "estricto" ? r("silencio", "contacto_nuevo_estricto") : r("comercial", "contacto_nuevo", 0.5);
+  return r("silencio", "sin_contexto_comercial", 0.7);
+}
+function adjuntoPermitido({ pre, tipo = "audio", messageId = null, deTienda = false, ahora = Date.now() }) {
+  if (!pre || pre.existe === false)
+    return { permitido: false, motivo: "sin_conversacion" };
+  if (pre.protegido) {
+    if (pre.fuente === "contacto" && ["personal", "interno", "solo_humano"].includes(pre.modo))
+      return { permitido: false, motivo: "contacto_protegido:" + pre.modo };
+    if (pre.fuente === "lista_privada" && pre.activo)
+      return { permitido: false, motivo: "lista_privada" };
+    if (!pre.activo)
+      return { permitido: true, motivo: "capa_apagada" };
+    return { permitido: !deTienda, motivo: "contacto_" + pre.modo };
+  }
+  if (!pre.activo)
+    return { permitido: true, motivo: "capa_apagada" };
+  const historial = (pre.historial || []).map((h) => ({ ...h, cuando: Number(h.cuando) })).filter((h) => !messageId || h.id !== messageId);
+  const r = clasificarContexto({ texto: "", tipo, historial, modo: pre.modo || "automatico", ahora, adjuntos: pre.adjuntos || "conservador" });
+  const motivo = r.adjunto?.motivo || r.categoria;
+  if (deTienda)
+    return { permitido: r.decision === "comercial" && ["asunto_comercial_abierto", "adjunto_solicitado", "contacto_cliente", "politica_abierta"].includes(motivo), motivo };
+  return { permitido: r.decision === "comercial", motivo };
+}
+var PIDE_MOTO = /\b(?:(?:me )?(?:confirm\w*|asegur\w*) (?:si |que )?(?:la |el |tu |su )?(?:marca|modelo|moto)|(?:la |el |tu )?(?:marca|modelo) (?:es|seria) (?:\w+ )?(?:verdad|cierto|correcto)|cual es (?:la |el |tu |su )(?:marca|modelo|moto)|que marca|que modelo|de que (?:moto|marca|modelo)|que (?:moto|marca|modelo)(?: de moto)? (?:es|tienes|tiene)|para que (?:moto|modelo)|(?:dime|indicame|me dices|me das) (?:la |el )?(?:marca|modelo)|la marca(?:,)? (?:el )?modelo|marca y (?:el )?modelo|marca, (?:el )?modelo)\b/;
+var PIDE_FOTO = /\b(?:(?:mandame|enviame|me (?:mandas|envias|puedes mandar|puedes enviar)|puedes (?:mandarme|enviarme)) (?:una |otra )?fotos?|(?:una |otra )?fotos? (?:clara|mas clara|de la pieza|completa))\b/;
+var FOTO_CONCRETA = /\b(?:donde van|de la parte|del lado|de los tornillos|de la etiqueta|del codigo|del numero|de la base|de abajo|de arriba|por detras|de frente|de los soportes|de los anclajes|de los huecos|de los ganchos|de los puntos|de la salida|del conector|de la rosca|de la medida|de las medidas)\b/;
+var PREGUNTA = /\?/;
+var palabrasDe = (x) => new Set(plano(x).split(" ").filter((w) => w.length > 2));
+function parecido(a, b) {
+  const A4 = palabrasDe(a), B = palabrasDe(b);
+  if (!A4.size || !B.size)
+    return 0;
+  let n2 = 0;
+  for (const w of A4)
+    if (B.has(w))
+      n2++;
+  return n2 / (A4.size + B.size - n2);
+}
+function turnoDelCliente(historial) {
+  const out = [];
+  for (let i = historial.length - 1; i >= 0 && historial[i].quien === "cliente"; i--)
+    out.unshift(historial[i]);
+  return out;
+}
+function preguntaLaMoto(texto2) {
+  const preguntas = String(texto2 || "").match(/¿[^?]*\?|[^.!?¿\n]*\?/g) || [];
+  return preguntas.some((p2) => PIDE_MOTO.test(" " + plano(p2) + " "));
+}
+function revisarAntesDeEnviar({ texto: texto2, historial = [], ahora = Date.now() }) {
+  const yo = plano(texto2);
+  if (yo.split(" ").length >= 4 && historial.filter((h) => h.quien === "luna").slice(-3).some((h) => parecido(h.texto, texto2) >= 0.7)) {
+    return { ok: false, tipo: "repite_lo_mismo", motivo: "iba a repetir lo mismo que ya le dijo" };
+  }
+  const textoCliente = turnoDelCliente(historial).map((h) => h.texto).join(" ");
+  if (compromisoFueraDeContexto({ respuesta: texto2, textoCliente })) {
+    const resto = String(texto2).split(/(?<=[.!?])\s+/).filter((f) => !NOMBRA_COMPROMISO.test(" " + plano(f) + " ")).join(" ").trim();
+    if (!resto || resto.split(" ").length < 3)
+      return { ok: false, tipo: "compromiso_fuera_de_contexto", motivo: "solo iba a recordar un compromiso que el cliente no mencionó" };
+    const r23 = revisarAntesDeEnviar({ texto: resto, historial, ahora });
+    return r23.ok ? { ok: true, texto: r23.texto || resto, ajuste: "quito_compromiso_fuera_de_contexto" } : r23;
+  }
+  const t5 = " " + yo + " ";
+  const clientes = historial.filter((h) => h.quien === "cliente");
+  const ultimo = clientes.at(-1);
+  const motoDicha = historial.slice(-20).some((h) => h.quien !== "luna" && MOTO_CONCRETA.test(" " + plano(h.texto) + " "));
+  if (preguntaLaMoto(texto2) && motoDicha)
+    return { ok: false, tipo: "repite_moto", motivo: "iba a pedir la moto que ya se dijo" };
+  const fotoReciente = clientes.some((h) => h.tipo === "image" && (!h.cuando || ahora - h.cuando < 24 * 36e5));
+  if (PIDE_FOTO.test(t5) && fotoReciente && !FOTO_CONCRETA.test(t5))
+    return { ok: false, tipo: "repite_foto", motivo: "iba a pedir otra foto sin decir qué detalle falta" };
+  const sUlt = senalesDe(ultimo?.texto || "");
+  if (sUlt.despedida && comercialDe(sUlt) < 2 && PREGUNTA.test(texto2))
+    return { ok: false, tipo: "tras_despedida", motivo: "el cliente se despidió: no se le hacen más preguntas" };
+  return { ok: true };
+}
+var NOMBRA_COMPROMISO = /\b(?:quedamos en llamarte|te (?:van a )?llam\w*|llamada|que te llamen|pendiente (?:de )?(?:llamar|una llamada)|el envio (?:de|que)|tu (?:pedido|envio|cotizacion) (?:sigue|esta)|la cotizacion (?:que|sigue|esta)|sigue pendiente con el equipo)\b/;
+var RETOMA = /\b(?:llam\w*|envio|enviar|envia\w*|pedido|cotiza\w*|esper\w*|lo mio|salio|que paso|y entonces|alguna novedad|novedad|cuando|todavia|aun|ya me|me dijeron|me dijiste|quedaron|quedamos|prometi\w*)\b/;
+function compromisoFueraDeContexto({ respuesta, textoCliente }) {
+  const r = " " + plano(respuesta) + " ";
+  if (!NOMBRA_COMPROMISO.test(r))
+    return false;
+  return !RETOMA.test(" " + plano(textoCliente) + " ");
 }
 
 // supabase/functions/_shared/luna2922/supervisor.mjs
@@ -8041,10 +8556,10 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
   if (disputa && texto2 && !despachado && !contexto.acuse)
     F2("no elige una fecha en disputa", /\b(?:dos|distint\w*|cambi\w*|confirm\w*|cual|ambas|primero|luego|despues)\b/.test(plano2(texto2)), "la tienda dio dos fechas y ninguna se corrigió: dilo y pide que una persona confirme cuál aplica (sin dar una como segura)");
   const yaDijoCual = (ficha.envio?.varios_pedidos || []).some((p2) => String(p2.pedido || "").split(" ").some((w) => w.length > 3 && !["pedido", "otro"].includes(w) && cliente.includes(w)));
-  const motoDada = ficha.motocicleta?.modelo;
+  const motoDada = ficha.motocicleta?.modelo || ficha.motocicleta?.modelo_dicho;
   F2(
     "no vuelve a preguntar la moto",
-    !(motoDada && ["aclarar", "responder"].includes(accion) && /\bde que (?:moto|marca|modelo)\b|\bmarca y (?:el )?modelo\b|\bpara que moto\b|\bcual es (?:tu|la|su) moto\b/.test(plano2(texto2))),
+    !(motoDada && ["aclarar", "responder", "derivar"].includes(accion) && preguntaLaMoto(texto2)),
     "el cliente ya dijo la moto (" + (ficha.motocicleta?.texto || motoDada) + "): no la vuelvas a preguntar; usa la de la ficha e investiga"
   );
   const hayPieza = (ficha.productos_recordados || []).length > 0 || (ficha.interpretacion_motor?.piezas || 0) > 0;
@@ -8053,6 +8568,18 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
     !(motoDada && hayPieza && /\botra foto\b|\bfoto (?:desde|de otro|mas clara)\b|\bangulo distinto\b/.test(plano2(texto2))),
     "ya tienes la moto y la pieza: investiga con eso; no pidas otra foto"
   );
+  if (contexto.afirmacionSuelta)
+    F2(
+      "un «sí» suelto no abre nada",
+      !(accion === "derivar" || AVISA.test(" " + plano2(texto2) + " ") || /\?/.test(texto2)),
+      "el cliente solo dijo «sí» y no había una pregunta nuestra pendiente: no derives ni preguntes de nuevo; no respondas (o una línea breve sin datos nuevos)"
+    );
+  if (contexto.novedad)
+    F2(
+      "atiende la información nueva",
+      !(/\bya (?:esta|estan) (?:avisad\w*|al tanto|enterad\w*)\b|\bya (?:lo|la) tienen\b/.test(plano2(texto2)) && !/\b(?:parecid\w*|similar\w*|adapt\w*|otras? motos?|otros? modelos?|compar\w*|opcion\w*|alternativ\w*)\b/.test(plano2(texto2))),
+      "el cliente dio información nueva (acepta una pieza parecida o adaptable): di qué encontró la búsqueda nueva (sin afirmar que sirve) y que el equipo la compara; no respondas solo que el equipo ya está avisado"
+    );
   if (contexto.despedida || intencion === "despedida")
     F2(
       "no interroga tras una despedida",
@@ -8387,6 +8914,9 @@ async function orquestarTurno(entrada) {
     const args = Object.fromEntries(Object.entries(h.args || {}).filter(([, v]) => v !== null && v !== void 0 && v !== ""));
     await ej.ejecutar(h.nombre, h.nombre === "motor_comercial" ? { mensaje: consolidado } : args);
   }
+  if (!ej.evidencias.some((e) => e.herramienta === "motor_comercial") && leerPreferencia(consolidado) && (motor?.items || []).length && !ASUNTO_PERSONA.has(interpretacion.intencion)) {
+    await ej.ejecutar("motor_comercial", { mensaje: consolidado });
+  }
   if (politica.lista.some((h) => h.nombre === "preparar_derivacion"))
     await ej.ejecutar("preparar_derivacion", { motivo: interpretacion.intencion });
   marca("herramientas_ms", t5);
@@ -8403,11 +8933,41 @@ async function orquestarTurno(entrada) {
   t5 = performance.now();
   let redaccion, sup, intentos = 0, bloqueosPrevios = [];
   const acuse = esAcuse(consolidado);
+  const ultTienda = hist.filter((h) => h.quien !== "cliente").at(-1);
+  const afirmacionSuelta = AFIRMA.test(plano(consolidado).trim()) && !(ultTienda && /\?\s*$/.test(String(ultTienda.texto || "").trim()));
+  const mu = usoMotor || ej.evidencias.some((e) => e.herramienta === "motor_comercial") ? ctx.motor.ultimo : null;
+  const novedad = mu?.alternativas?.length && !mu.alternativas.every((x) => x.cache) ? {
+    clave: "alternativas-" + mu.alternativas.map((x) => x.k || x.item_id).join("-"),
+    datos: {
+      pieza: mu.alternativas.map((x) => x.nombre).join(", "),
+      moto: ctx.motor.estado?.moto?.texto || null,
+      moto_fuente: ctx.motor.estado?.moto?.estado === "no_registrada" ? "declaración del cliente (no está en el catálogo)" : ctx.motor.estado?.moto?.estado || null,
+      preferencia: ctx.motor.estado?.preferencias?.alternativa || null,
+      imagen: (ficha.fotos || []).map((x) => x.resumen).filter(Boolean).slice(0, 2),
+      busqueda_exacta: (mu.busquedas || []).map((b) => ({ pieza: b.nombre, estado: b.estado, consultas: (b.niveles || []).filter((n2) => n2[2] !== null).length })),
+      consultas_alternativas: mu.alternativas.reduce((n2, x) => n2 + x.consultas.length, 0),
+      candidatos_por_revisar: mu.alternativas.flatMap((x) => x.candidatos.map((c) => ({ codigo: c.codigo, descripcion: c.descripcion, existencia: c.existencia, precio: c.precio, estado: "por_verificar" }))),
+      descartados: mu.alternativas.reduce((n2, x) => n2 + x.descartados.length, 0),
+      falta: "comparar soportes/anclajes y conexiones con la pieza del cliente (sin modificar la pieza)",
+      motivo: "no apareció la pieza exacta; el cliente acepta una alternativa adaptable"
+    }
+  } : null;
   const baseInt = { casos: estado.intervenciones || [], texto: consolidado, compromisos: memoria?.compromisos || [], ahora, tenant: conv.tenant_id, conversacion: conv.id, mensajeId: msg.id, historial: hist };
   const contextoSup = (r) => {
-    const prueba = decidirIntervencion({ ...baseInt, accion: "derivar", intencion: interpretacion.intencion });
+    const prueba = decidirIntervencion({ ...baseInt, accion: "derivar", intencion: novedad ? "producto" : interpretacion.intencion, novedad });
     const caso = prueba.casos.find((c) => c.id === prueba.intervencion?.id);
-    return { textoCliente: consolidado, acuse, despedida: analisis.intencion.intencion === "despedida", intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion };
+    return {
+      textoCliente: consolidado,
+      acuse,
+      despedida: analisis.intencion.intencion === "despedida",
+      intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva,
+      avisoNuevo: !!prueba.aviso,
+      hayCasoAbierto: (estado.intervenciones || []).some(abierta),
+      caso: caso?.estado,
+      accion: r?.accion,
+      afirmacionSuelta,
+      novedad: !!novedad && (estado.intervenciones || []).some(abierta)
+    };
   };
   const borradores = [];
   try {
@@ -8437,7 +8997,7 @@ async function orquestarTurno(entrada) {
   marca("redaccion_y_supervision_ms", t5);
   const correcciones = [];
   const hayCasoAbierto = (estado.intervenciones || []).some(abierta);
-  const motorManda = sup.bloqueos.some((b) => /no atiende la pieza|invita a pasar/.test(b.motivo || ""));
+  const motorManda = sup.bloqueos.some((b) => /no atiende la pieza|invita a pasar|dio información nueva/.test(b.motivo || ""));
   if (!sup.autorizada && sup.bloqueos.some((b) => b.afirmacion !== "flujo") && (interpretacion.intencion === "producto" || motorManda)) {
     const mot = ej.evidencias.filter((e) => e.herramienta === "motor_comercial").at(-1);
     if (mot?.datos?.texto && (["cotizar", "cotizar_parcial"].includes(mot.datos.decision) || motorManda && ["aclarar", "derivar", "responder"].includes(mot.datos.decision)) && mot.datos.supervisor?.autorizada !== false) {
@@ -8476,7 +9036,7 @@ async function orquestarTurno(entrada) {
         correcciones.push("despedida: cierre sin preguntas");
       } else if (/ya dijo la moto|no pidas otra foto/.test(b.motivo)) {
         const mot = ej.evidencias.filter((e) => e.herramienta === "motor_comercial").at(-1);
-        const r23 = mot?.datos?.texto && ["cotizar", "cotizar_parcial", "aclarar"].includes(mot.datos.decision) && !/\bde qu[eé] (?:moto|marca|modelo)\b/i.test(mot.datos.texto) ? { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: "precio", evidencia: mot.id }], resumen_interno: null, respaldo_motor: true } : null;
+        const r23 = mot?.datos?.texto && ["cotizar", "cotizar_parcial", "aclarar", "derivar", "responder"].includes(mot.datos.decision) && !preguntaLaMoto(mot.datos.texto) && !/\bde qu[eé] (?:moto|marca|modelo)\b/i.test(mot.datos.texto) ? { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: "precio", evidencia: mot.id }], resumen_interno: null, respaldo_motor: true } : null;
         const s2 = r23 && supervisarTurno({ redaccion: r23, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r23) });
         if (s2?.autorizada) {
           redaccion = r23;
@@ -8485,6 +9045,9 @@ async function orquestarTurno(entrada) {
           redaccion = { ...redaccion, accion: "derivar", respuesta: "Déjame confirmarlo con el equipo y te respondo por aquí.", resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, "pieza por confirmar"), texto_neutro: true };
           correcciones.push("dato ya dado: derivado");
         }
+      } else if (/solo dijo «sí»/.test(b.motivo)) {
+        redaccion = { ...redaccion, accion: "omitir", respuesta: null };
+        correcciones.push("sí suelto: sin respuesta");
       } else if (/no se manda otro aviso/.test(b.motivo)) {
         redaccion = { ...redaccion, respuesta: "Tu caso ya está con el equipo y sigue pendiente; todavía no tengo la confirmación." };
         correcciones.push("aviso repetido: texto corregido");
@@ -8580,7 +9143,8 @@ async function orquestarTurno(entrada) {
   }
   estado.motor = motor;
   estado.ultima_intencion = interpretacion.intencion;
-  const dec = decidirIntervencion({ ...baseInt, accion: redaccion.accion, intencion: interpretacion.intencion, resumen: redaccion.resumen_interno });
+  const conNovedad = novedad && redaccion.accion !== "omitir" && (estado.intervenciones || []).some(abierta);
+  const dec = decidirIntervencion({ ...baseInt, accion: conNovedad ? "derivar" : redaccion.accion, intencion: novedad ? "producto" : interpretacion.intencion, resumen: redaccion.resumen_interno, novedad });
   estado.intervenciones = dec.casos;
   const llamadas = (proveedor.llamadas || 0) - llamadasAntes;
   const real = proveedor.modelo !== "simulado";
@@ -8625,6 +9189,8 @@ async function orquestarTurno(entrada) {
     conocimiento_diccionario: usoMotor ? [...new Set((Array.isArray(ctx.motor.ultimo?.normalizacion) ? ctx.motor.ultimo.normalizacion : []).filter((x) => x.aplicado && x.conocimiento_id).map((x) => x.conocimiento_id))] : [],
     // 3.2.2: búsqueda por marca antes de preguntar el modelo (consultas, candidatos, descartados y resultado) para auditar.
     exploracion: usoMotor ? ctx.motor.ultimo?.exploracion || null : null,
+    alternativas: mu?.alternativas || null,
+    preferencia: ctx.motor.estado?.preferencias?.alternativa || null,
     cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null,
     supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
     supervisor: { autorizada: sup.autorizada, propuesta_autorizada: sup.autorizada && !sup.texto_sustituido, texto_sustituido: !!sup.texto_sustituido, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos, verificadas: sup.comprobaciones.filter((c) => c.ok).map((c) => c.nombre), rechazadas: sup.bloqueos.map((b) => b.motivo) },
@@ -10746,210 +11312,6 @@ function costoUsage(u, t5 = TARIFA_OFICIAL) {
 // scripts/luna311/casos-gpt.mjs
 init_define_process_argv();
 
-// supabase/functions/_shared/luna2925/contexto.mjs
-init_define_process_argv();
-var VERSION_CONTEXTO = "contexto-2925b.2";
-var MODOS_SIN_IA = /* @__PURE__ */ new Set(["personal", "solo_humano", "interno"]);
-var MOTO_GENERICA = /\b(?:motocarro|pasola|motoneta|motor(?:es)?|motocicletas?|motos?)\b/;
-var MOTOS2 = /\b(?:honda|suzuki|yamaha|tvs|bajaj|loncin[g]?|tauro|star|gato|haojue|jialing|kinlon|x ?1000|kawasaki|keeway|genesis|zongshen|lifan|qingqi|empire|pruss?|platina|boxer|pulsar|apache|strykers?|navi|tregoma|motocarro|pasola|motoneta|motor(?:es)?|motocicletas?|motos?|cg ?\d{3}|c g ?\d{3}|ax ?\d{1,3}|gn ?\d{2,3}|crx ?\d{3}|lx ?\d{3}\w*|xr ?\d{3}|cb ?\d{3}|dt ?\d{3}|rx ?\d{3}|\d{3} ?cc|\d{2,3}cc)\b/;
-var PEDIDO = /\b(?:precio|precios|cuanto (?:cuesta|vale|sale|me sale|es|seria|cobra)|en cuanto|cotiza\w*|cotizacion|disponib\w*|existencia|tienen?|tienes|hay (?:de|para|el|la|los|las)|venden?|vendes|necesito|ocupo|busco|ando buscando|me (?:hace|hacen) falta|me (?:das|vende|vendes|consigues|consigue|mandas|envias)|pedido|factura|envios?|enviar|necesitan?|quieren?|separa(?:s|me|n)?|apartame|me guardas|enviame|despach\w*|retir\w*|paso a buscar|pasar a buscar|repuestos?|piezas?|garantia|devol\w*|transferencia|deposito|comprobante|lo mio|ya salio|cuando llega|catalogo|al por mayor|mayoreo|ubicad[oa]s?|donde (?:estan|quedan|queda)|direccion|horario|a que hora (?:abren|cierran)|estan abiertos|abren hoy)\b/;
-var RETIRO = /\b(?:que (?:compre|aparte|apartamos|pague|deje pagad[oa]|deje separad[oa]|encargue|me (?:cotizaron|vendieron|apartaron))|(?:buscar|recoger|retirar) (?:la|las|el|los|mi|mis) (?:piezas?|repuestos?|pedido|encargo))\b/;
-var TRANSPORTE = /\b(?:buscarte|buscarme|recogerte|recogerme|me recoges|te recojo|recoge(?:r)? a (?:los|las|la|el|mi|tu)|paso por ti|pasa por mi|pasame a buscar|llevarte|llevarme|te llevo|llevame|dar(?:nos)? una vuelta|salir en (?:la|el|mi)|vamos a salir|vamos a dar|prestame (?:la|el|tu)|para ir (?:al|a la)|ven a buscarme)\b/;
-var SEGUIMIENTO = /\b(?:lo mio|ya salio|mi pedido|mi envio|cuando llega|cuando me llega|ya lo enviaron|ya lo mandaron|lo que (?:hablamos|te pedi|les pedi|pedi|me cotizaste|quedamos)|el envio de|sigo esperando|todavia estoy esperando|que paso con (?:lo|el pedido|la pieza))\b/;
-var SUPLIDOR = /\b(?:le|te) (?:escribo|saludo|hablo) de (?:la |el )?(?:distribuidora|importadora|empresa|compania|banco|financiera|cooperativa)\b|\bcheques?\b|\bestado de cuenta\b|\bla factura que (?:le|te) (?:envie|mande)\b|\bsu (?:factura|pago) (?:pendiente|vencid[oa])\b/;
-var ACCIDENTE = /\b(?:choc(?:o|aste|amos|aron|ue)|se cayo|me cai|se accidento|accidente|gracias a dios que (?:esta|estas|no))\b/;
-var SALUD = /\bcomo (?:sigues|sigue|estas|esta|amaneciste|amanecio|te sientes|se siente) de (?:la |el |tu |su )?\w+|\b(?:tom[ae]s?|bebe|beber) (?:mucha |bastante |tu |el |la )?(?:agua|jugo|te|medicina|pastilla|remedio)|\bcuida(?:te|se)\b|\bno te descuides\b|\bmejorate\b|\bque te mejores\b|\bdescansa\b|\benferm\w*|\bfiebre\b|\bgripe\b|\bdoctor\w*\b|\bmedico\b|\bhospital\b|\bclinica\b|\bpresion alta\b|\bsalud\b|\brecuperate\b|\bpastillas?\b(?! (?:de |del )?frenos?| delanter| traser)|\boperaci[oó]n\b/;
-var FAMILIA = /\b(?:los ninos|las ninas|los nenes|las nenas|los muchachos|los chamaquitos|mami|papi|abuela|abuelo)\b|\b(?:mi|tu|su) (?:mama|madre|papa|padre|esposa|esposo|marido|mujer|hij[oa]s?|niet[oa]s?|herman[oa]s?|abuel[oa]s?|ti[oa]s?|suegr[oa]s?|cunad[oa]s?|primo|prima|familia|novia|novio|sobrin[oa]s?|ahijad[oa]s?|padrino|madrina|nuera|yerno|comadre|vecin[oa]s?)\b|\bcumpleanos\b|\bboda\b|\bvelorio\b|\bmisa\b|\bculto\b|\biglesia\b|\bbautizo\b|\bfuneral\b/;
-var PRIVADO = /\bfumig\w*|\bsumig\w*|\bmosquitos?\b|\bcucarachas?\b|\blimpi\w* (?:la|de la) casa\b|\bla casa\b|\bplomer\w*|\belectricista\b|\bnevera\b|\bestufa\b|\baire acondicionado\b|\balmuerzo\b|\bcena\b|\bcomida\b|\bjunte\b|\breunion\b|\bfiesta\b|\bel solar\b|\bla finca\b|\bel alquiler\b|\bla renta\b|\bel colegio\b|\bla escuela\b|\bvisitarte\b|\bte visito\b|\b(?:el|al) juego\b|\b(?:la|a la) pelota\b|\b(?:el|al) partido\b|\bcolmado\b|\bla cena\b|\bel trabajo\b|\bjunta (?:del? (?:domingo|lunes|martes|miercoles|jueves|viernes|sabado)|de vecinos|de la iglesia)\b|\b(?:me prestaste|te preste|prestame|la plata que)\b|\bdej[eo] (?:la|las) llaves?\b/;
-var AFECTO = /\bte quiero\b|\bte extrano\b|\bmi amor\b|\bdios te (?:cuide|acompane|proteja)\b|\bun abrazo\b|\bsaludos a (?:tu|la) (?:familia|casa|esposa|mama)\b/;
-var FAMILIAR = /\b(?:manito|manita|hermano|hermanito|hermana|mi hermano|primo|compadre|compai|compa|loco|mi pana|pana|tio|tia|mi amor|amigo|amiga|bro|viejo)\b/;
-var SALUDO2 = /^(?:(?:hola|buenas|buenos dias|buenas tardes|buenas noches|saludos|klk|que lo que|como estas|como esta|como tu estas|como andas|que tal|que hay|dime|epa|hey)\b[ ,]*)+/;
-var DESPIDE = /\b(?:gracias|muchas gracias|esta bien|ok|okay|dale|perfecto|bendiciones|amen|manana hablamos|manana nos comunicamos|luego hablamos|despues te aviso|te aviso|fue un placer|hasta luego|nos vemos|chao|bye)\b/;
-var CONFUSO = /\b(?:no (?:te |le )?entiendo|no entendi|no se de que (?:tu )?habla\w*|de que (?:tu )?habla\w*|como asi|yo no pedi eso|no pedi eso|eso no (?:fue|es) lo que (?:te )?pregunte|no fue lo que pregunte|estas confundid\w*|esta confundid\w*|te equivocaste|se equivoco|que es eso|y eso que es|que llamada|cual llamada|que pedido|cual pedido)\b/;
-var SOLO_PREGUNTA = /^\s*(?:\?+|¿+\?*|qu[eé]\s*\?*|que\?|eh\??|\?{2,}|🤔+|😕+|🤨+|😳+|😐+|🧐+)\s*$/u;
-var SOLO_EMOJI = /^[\p{Extended_Pictographic}\p{Emoji_Component}\s\u200d\ufe0f]+$/u;
-var MOTO_CONCRETA = new RegExp(MOTOS2.source.replace("|motocarro|pasola|motoneta|motor(?:es)?|motocicletas?|motos?", ""));
-var piezasDe = (t5) => CONCEPTOS.filter((c) => c.patron.test(t5)).map((c) => c.k);
-var ETIQUETA_ADJUNTO = /^(?:📎|🎤|📷|🖼️?|🎥|📄)\s*(?:imagen|foto|video|video compartido|audio|nota de voz|archivo|documento|sticker)?\s*$/iu;
-function senalesDe(texto2) {
-  const crudo = ETIQUETA_ADJUNTO.test(String(texto2 || "").trim()) ? "" : String(texto2 || "").trim();
-  const t5 = " " + plano(crudo.replace(/^🎤\s*/u, "")) + " ";
-  const piezas = piezasDe(t5);
-  const fuertes = piezas.filter((k) => !DEBILES.has(k) && !CONCEPTOS.find((c) => c.k === k)?.generico);
-  return {
-    piezas,
-    piezasFuertes: fuertes,
-    moto: MOTOS2.test(t5),
-    motoGenerica: MOTO_GENERICA.test(t5) && !MOTO_CONCRETA.test(t5),
-    retiro: RETIRO.test(t5),
-    transporte: TRANSPORTE.test(t5),
-    accidente: ACCIDENTE.test(t5),
-    pedido: PEDIDO.test(t5),
-    seguimiento: SEGUIMIENTO.test(t5),
-    suplidor: SUPLIDOR.test(t5),
-    palabras: t5.trim() ? t5.trim().split(" ").length : 0,
-    salud: SALUD.test(t5),
-    familia: FAMILIA.test(t5),
-    privado: PRIVADO.test(t5),
-    afecto: AFECTO.test(t5),
-    familiar: FAMILIAR.test(t5),
-    saludo: SALUDO2.test(t5.trim().replace(/^(?:(?:mi )?(?:manito|manita|hermano|hermanito|hermana|primo|compadre|compai|pana|bro|amigo|amiga|tio|tia|loco|viejo|[a-z]+) )?/, "")) || SALUDO2.test(t5.trim()),
-    despedida: DESPIDE.test(t5),
-    confuso: CONFUSO.test(t5) || SOLO_PREGUNTA.test(crudo),
-    soloEmoji: !!crudo && SOLO_EMOJI.test(crudo) && !/[a-z0-9]/i.test(crudo),
-    vacio: !t5.trim()
-  };
-}
-function comercialDe(s) {
-  let c = 0;
-  if (s.piezasFuertes.length)
-    c += 2;
-  else if (s.piezas.length)
-    c += 0.5;
-  if (s.moto && !s.motoGenerica)
-    c += 1.5;
-  else if (s.motoGenerica && (s.piezas.length || s.pedido || s.retiro))
-    c += 0.5;
-  if (s.retiro)
-    c += 2;
-  if (s.pedido)
-    c += 1;
-  if (s.seguimiento)
-    c += 2;
-  if (s.pedido && s.piezas.length && !s.piezasFuertes.length)
-    c += 1;
-  return c;
-}
-var personalDe = (s) => (s.salud ? 2 : 0) + (s.familia ? 2 : 0) + (s.privado ? 2 : 0) + (s.afecto ? 1.5 : 0) + (s.transporte ? 2 : 0) + (s.accidente ? 2 : 0);
-function historiaComercial(historial) {
-  return historial.filter((h) => h.quien === "cliente").slice(-15).some((h) => comercialDe(senalesDe(h.texto)) >= 2);
-}
-function temaPrevio(historial, ahora, horas = 48) {
-  const recientes = historial.filter((h) => !h.cuando || !ahora || ahora - h.cuando < horas * 36e5);
-  for (let i = recientes.length - 1; i >= 0 && i >= recientes.length - 6; i--) {
-    const h = recientes[i];
-    if (h.quien === "luna")
-      continue;
-    const s = senalesDe(h.texto);
-    const c = comercialDe(s), p2 = personalDe(s);
-    if (p2 > 0 && c < 2)
-      return "personal";
-    if (c >= 2)
-      return "comercial";
-  }
-  return null;
-}
-function confusionesSeguidas(historial) {
-  let n2 = 0;
-  for (let i = historial.length - 1; i >= 1; i--) {
-    const h = historial[i];
-    if (h.quien !== "cliente")
-      continue;
-    const anterior = historial.slice(0, i).reverse().find((x) => x.quien !== "cliente");
-    if (senalesDe(h.texto).confuso && anterior?.quien === "luna")
-      n2++;
-    else
-      break;
-  }
-  return n2;
-}
-var resultado = (categoria, decision, confianza, senales, extra = {}) => ({ version: VERSION_CONTEXTO, categoria, decision, confianza, senales, ...extra });
-function clasificarContexto({ texto: texto2, tipo = "text", historial = [], modo = "automatico", ahora = Date.now(), consolidado, adjuntos = "conservador" }) {
-  if (MODOS_SIN_IA.has(modo))
-    return resultado(modo === "interno" ? "EMPLEADO_INTERNO" : modo === "personal" ? "PERSONAL" : "INTERVENCION_HUMANA", "silencio", 1, ["modo_contacto:" + modo], { fuente: "contacto" });
-  if (modo === "observacion")
-    return resultado("OBSERVACION", "silencio", 1, ["modo_contacto:observacion"], { fuente: "contacto", observacion: true });
-  if (modo === "suplidor")
-    return resultado("SUPLIDOR", "silencio", 1, ["modo_contacto:suplidor"], { fuente: "contacto" });
-  const s = senalesDe(consolidado || texto2);
-  const c = comercialDe(s), p2 = personalDe(s);
-  const nombres = Object.entries(s).filter(([k, v]) => v === true).map(([k]) => k).concat(s.piezas.length ? ["pieza"] : []);
-  const ultimoTienda = [...historial].reverse().find((h) => h.quien !== "cliente");
-  const previo = temaPrevio(historial, ahora);
-  const conVenta = historiaComercial(historial);
-  const cliente = modo === "cliente";
-  if (s.confuso && ultimoTienda?.quien === "luna") {
-    const veces = confusionesSeguidas(historial) + 1;
-    if (previo === "personal" || !conVenta && c < 2)
-      return resultado("CONFUSION", "silencio", 0.9, [...nombres, "tras_luna", "sin_venta"], { fuente: "determinista", confusion: veces });
-    if (veces >= 2)
-      return resultado("CONFUSION", "humano", 0.85, [...nombres, "tras_luna", "persiste"], { fuente: "determinista", confusion: veces });
-    return resultado("CONFUSION", "comercial", 0.7, [...nombres, "tras_luna"], { fuente: "determinista", confusion: veces, corregir: true });
-  }
-  if (s.suplidor && !(s.piezasFuertes.length && s.moto))
-    return resultado("SUPLIDOR", "silencio", 0.8, nombres, { fuente: "determinista" });
-  if (p2 > 0 && c < 2) {
-    const cat = s.salud || s.accidente ? "SALUD_PERSONAL" : s.familia ? "FAMILIAR" : s.privado ? "GESTION_PRIVADA" : "PERSONAL";
-    return resultado(cat, "silencio", 0.9, nombres, { fuente: "determinista" });
-  }
-  if (c >= 2) {
-    if (p2 > 0 && !s.pedido && !s.seguimiento && !s.retiro && !/\?/.test(String(consolidado || texto2)))
-      return resultado("AMBIGUA", cliente ? "comercial" : "silencio", 0.55, [...nombres, "relato_personal_con_pieza"], { fuente: "determinista" });
-    if (p2 > 0 && !s.piezasFuertes.length && !s.moto && !(s.pedido && s.piezas.length) && !s.seguimiento)
-      return resultado("AMBIGUA", cliente ? "comercial" : "silencio", 0.5, nombres, { fuente: "determinista" });
-    return resultado(s.pedido && /lo mio|ya salio|cuando llega|pedido|envio/.test(plano(texto2)) ? "COMERCIAL_ENVIO" : "COMERCIAL_REPUESTOS", "comercial", 0.9, nombres, { fuente: "determinista" });
-  }
-  if (previo === "personal" && !cliente && !(c >= 1 && conVenta))
-    return resultado("PERSONAL", "silencio", 0.8, [...nombres, "tema_previo_personal"], { fuente: "determinista" });
-  if (s.soloEmoji || s.vacio) {
-    if (tipo === "image" || tipo === "audio" || tipo === "video" || tipo === "document")
-      return politicaAdjunto({ tipo, historial, ahora, cliente, conVenta, previo, adjuntos, nombres });
-    return resultado("DESCONOCIDA", "silencio", 0.7, [...nombres, "solo_emoji"], { fuente: "determinista" });
-  }
-  if (s.saludo && !c) {
-    if (s.familiar && !conVenta && !cliente)
-      return resultado("AMBIGUA", "silencio", 0.6, [...nombres, "saludo_familiar_sin_venta"], { fuente: "determinista" });
-    return resultado("COMERCIAL_REPUESTOS", "comercial", 0.6, [...nombres, "saludo"], { fuente: "determinista" });
-  }
-  const ultimaTienda = ultimoTienda?.cuando || 0;
-  if (!c && !cliente && s.palabras >= 5 && (!ultimaTienda || ahora - ultimaTienda > 2 * 36e5) && tipo !== "image") {
-    return resultado("AMBIGUA", "silencio", 0.6, [...nombres, "largo_sin_senal_comercial"], { fuente: "determinista" });
-  }
-  if (s.despedida && !c)
-    return resultado(conVenta ? "DESPEDIDA" : "AGRADECIMIENTO", conVenta || cliente ? "comercial" : "silencio", 0.7, nombres, { fuente: "determinista" });
-  if (!conVenta && !cliente && !c && tipo === "text")
-    return resultado("AMBIGUA", "silencio", 0.5, [...nombres, "sin_historia_comercial"], { fuente: "determinista" });
-  return resultado(c > 0 ? "COMERCIAL_REPUESTOS" : "DESCONOCIDA", "comercial", 0.5, nombres, { fuente: "determinista" });
-}
-function politicaAdjunto({ tipo, historial, ahora, cliente, conVenta, previo, adjuntos, nombres }) {
-  const r = (decision, motivo, conf = 0.6) => resultado(decision === "comercial" ? "COMERCIAL_REPUESTOS" : "AMBIGUA", decision, conf, [...nombres, "adjunto", motivo], { fuente: "determinista", adjunto: { tipo, motivo } });
-  if (adjuntos === "abierto")
-    return r("comercial", "politica_abierta", 0.5);
-  if (cliente)
-    return r("comercial", "contacto_cliente", 0.8);
-  const tienda24 = historial.filter((h) => h.quien !== "cliente" && (!h.cuando || ahora - h.cuando < 24 * 36e5));
-  if (tienda24.some((h) => /\b(?:foto|fotos|imagen|audio|nota de voz|video)\b/.test(plano(h.texto))))
-    return r("comercial", "adjunto_solicitado", 0.85);
-  if (previo === "personal")
-    return r("silencio", "conversacion_personal_reciente", 0.85);
-  if (previo === "comercial" || conVenta)
-    return r("comercial", "asunto_comercial_abierto", 0.75);
-  if (!historial.length)
-    return adjuntos === "estricto" ? r("silencio", "contacto_nuevo_estricto") : r("comercial", "contacto_nuevo", 0.5);
-  return r("silencio", "sin_contexto_comercial", 0.7);
-}
-function adjuntoPermitido({ pre, tipo = "audio", messageId = null, deTienda = false, ahora = Date.now() }) {
-  if (!pre || pre.existe === false)
-    return { permitido: false, motivo: "sin_conversacion" };
-  if (pre.protegido) {
-    if (pre.fuente === "contacto" && ["personal", "interno", "solo_humano"].includes(pre.modo))
-      return { permitido: false, motivo: "contacto_protegido:" + pre.modo };
-    if (pre.fuente === "lista_privada" && pre.activo)
-      return { permitido: false, motivo: "lista_privada" };
-    if (!pre.activo)
-      return { permitido: true, motivo: "capa_apagada" };
-    return { permitido: !deTienda, motivo: "contacto_" + pre.modo };
-  }
-  if (!pre.activo)
-    return { permitido: true, motivo: "capa_apagada" };
-  const historial = (pre.historial || []).map((h) => ({ ...h, cuando: Number(h.cuando) })).filter((h) => !messageId || h.id !== messageId);
-  const r = clasificarContexto({ texto: "", tipo, historial, modo: pre.modo || "automatico", ahora, adjuntos: pre.adjuntos || "conservador" });
-  const motivo = r.adjunto?.motivo || r.categoria;
-  if (deTienda)
-    return { permitido: r.decision === "comercial" && ["asunto_comercial_abierto", "adjunto_solicitado", "contacto_cliente", "politica_abierta"].includes(motivo), motivo };
-  return { permitido: r.decision === "comercial", motivo };
-}
-
 // scripts/luna31/casos-aprendizaje.mjs
 init_define_process_argv();
 var MORLA3 = "00000000-0000-0000-0000-000000000001";
@@ -11502,7 +11864,7 @@ init_define_process_argv();
 // supabase/functions/_shared/luna2924/auditoria.mjs
 init_define_process_argv();
 var VERSION_AUDITORIA = 1;
-var VERSION_322A = "luna-3.2.2-A";
+var VERSION_LUNA = "luna-3.2.3";
 var LIM = { consultas: 16, candidatos: 8, descartados: 8, terminos: 8, piezas: 6, motivo: 160 };
 var corto = (t5, n2 = LIM.motivo) => t5 == null ? null : String(t5).replace(/\s+/g, " ").trim().slice(0, n2) || null;
 var SIN_PRODUCTO = /* @__PURE__ */ new Set(["saludo", "despedida", "personal", "reclamacion", "pago", "administrativo", "solicitud_recibo", "seguimiento_envio", "seguimiento_compromiso", "cambio_direccion", "llamada", "devolucion", "garantia", "ubicacion", "horario", "envio"]);
@@ -11546,19 +11908,28 @@ function auditoriaBusqueda(r) {
     escenario = "F";
   else
     escenario = "B";
-  const realizada = hechas.length > 0;
+  const alts = Array.isArray(r?.alternativas) ? r.alternativas : [];
+  const altConsultas = alts.filter((x) => !x.cache).reduce((s, x) => s + (x.consultas || []).length, 0);
+  const realizada = hechas.length > 0 || altConsultas > 0;
   const genera_lineas = lineas.length > 0;
   return {
     v: VERSION_AUDITORIA,
     escenario,
-    escenarios: [escenario, ...realizada && !genera_lineas ? ["G"] : []],
+    escenarios: [escenario, ...realizada && !genera_lineas ? ["G"] : [], ...alts.length ? ["H"] : []],
     realizada,
     genera_lineas,
     motivo_sin_busqueda: motivo,
     piezas: items.slice(-LIM.piezas).map((x) => ({ k: x.k, nombre: corto(x.nombre, 60), estado: x.estado })),
     pieza_activa: activa ? { ids: activa.ids, modo: activa.modo } : null,
     transicion: (r?.estado?.motor?.transiciones || []).at(-1) || null,
-    moto: moto ? { marca: moto.marca || null, modelo: moto.modelo || null, cc: moto.cc || null, estado: moto.estado || null } : null,
+    moto: moto ? {
+      marca: moto.marca || null,
+      modelo: moto.modelo || null,
+      cc: moto.cc || null,
+      estado: moto.estado || null,
+      ...moto.estado === "no_registrada" ? { marca_dicha: moto.marca_declarada || null, modelo_dicho: moto.modelo_texto ? String(moto.modelo_texto).toUpperCase() : null, cc_inferido: !!moto.cc_inferido, marca_parecida: moto.marca_parecida || null } : {}
+    } : null,
+    preferencia: r?.estado?.motor?.preferencias?.alternativa || null,
     terminos: [...new Set(hechas.map((n2) => n2.filtros?.descripcion).filter(Boolean))].slice(0, LIM.terminos),
     filtros: [...new Set(hechas.map((n2) => [n2.filtros?.marca, n2.filtros?.modelo].filter(Boolean).join(" / ")).filter(Boolean))].slice(0, LIM.terminos),
     consultas: hechas.length,
@@ -11568,6 +11939,14 @@ function auditoriaBusqueda(r) {
     detalle: hechas.slice(0, LIM.consultas).map((n2) => ({ pieza: corto(n2.pieza, 40), nivel: n2.nivel, termino: n2.filtros?.descripcion || null, marca: n2.filtros?.marca || null, modelo: n2.filtros?.modelo || null, resultados: n2.resultados ?? null, ...n2.error ? { error: true } : {}, ...n2.cache ? { cache: true } : {} })),
     candidatos: candidatos.slice(0, LIM.candidatos),
     descartados: descartados.slice(0, LIM.descartados),
+    alternativas: alts.length ? alts.map((x) => ({
+      pieza: corto(x.nombre, 40),
+      reutilizada: !!x.cache,
+      consultas: (x.consultas || []).map((q) => ({ termino: q.termino, resultados: q.resultados ?? null, ...q.error ? { error: corto(q.error, 80) } : {} })),
+      candidatos: (x.candidatos || []).slice(0, LIM.candidatos).map((c) => ({ codigo: c.codigo, existencia: c.existencia, estado: "por_verificar" })),
+      descartados: (x.descartados || []).slice(0, LIM.descartados).map((d) => ({ codigo: d.codigo, motivo: corto(d.motivo, 80) }))
+    })) : null,
+    consultas_alternativas: altConsultas,
     exploracion: ex ? { resultado: ex.resultado || (ex.candidatos?.length ? "candidatos" : null), marca: ex.marca || null, cc: ex.cc || null, modelos: (ex.modelos || []).slice(0, 4) } : null,
     conocimiento: [.../* @__PURE__ */ new Set([...B.flatMap((b) => (b.conocimiento || []).map((x) => x?.id ?? x)), ...r?.conocimiento_diccionario || []])].slice(0, 20),
     decision: r?.accion || null,
@@ -11768,7 +12147,7 @@ function vista3(r, ix, mensajes, extra) {
     busquedas_decision: lineas.map((l) => ({ pieza: l.pieza, estado: l.estado, codigo: l.codigo, opciones: l.opciones.slice(0, 4), precio: l.precio })),
     // 3.2.2-A: la búsqueda queda aunque no genere líneas (antes T04 «no consultó» por mirar solo las líneas). Misma función que producción.
     auditoria_busqueda: auditoriaBusqueda(r),
-    version_produccion: VERSION_322A,
+    version_produccion: VERSION_LUNA,
     version_motor: VERSION_MOTOR,
     herramientas: (r.herramientas || []).map((h) => ({ nombre: h.herramienta, estado: h.estado })),
     supervisor: r.supervisor ? { autorizada: r.supervisor.propuesta_autorizada ?? null, regeneraciones: r.supervisor.regeneraciones ?? null, rechazadas: r.supervisor.rechazadas ?? null, bloqueos: (r.supervisor.bloqueos || r.supervisor.motivos || []).slice?.(0, 6) || null } : null
@@ -12035,6 +12414,75 @@ var CASOS_322A = {
   }
 };
 var UNIDADES_322A = Object.entries(CASOS_322A).filter(([, c]) => c.modo === "gpt").map(([k]) => k);
+
+// scripts/luna323/casos323.mjs
+init_define_process_argv();
+var FOTO_TANQUE = {
+  estado: "analizada",
+  resumen: "pieza: el tanque rojo (tanque de combustible); certeza alta",
+  simulada: true,
+  origen: "interpretación registrada en producción (luna_prod.conversaciones.estado.fotos_produccion); la foto no se reenvía"
+};
+var FOTO_MOTO = {
+  estado: "analizada",
+  resumen: "no es una pieza suelta (moto completa)",
+  simulada: true,
+  origen: "interpretación registrada en producción (luna_prod.conversaciones.estado.fotos_produccion); la foto no se reenvía"
+};
+var CASOS_323 = {
+  H01: {
+    modo: "gpt",
+    mensajes: [
+      { texto: "Hola Repuestos Morla 👋 Vengo de su Instagram. Ando buscando un repuesto para mi moto." },
+      { texto: "Buenos días, quería saber si ustedes tenían algún Tanque similar o que se parezca a ese ya que el que tengo no lo encuentro", tipo: "image", foto: FOTO_TANQUE, junto: true },
+      { texto: "📎 Imagen", tipo: "image", foto: FOTO_TANQUE },
+      { texto: "Haojue kA150" },
+      { texto: "📎 Imagen", tipo: "image", foto: FOTO_MOTO, junto: true },
+      { texto: "Ese es la foto" },
+      { texto: "Si" },
+      { texto: "Si" },
+      { texto: "Si aparece uno similar que se le pueda adaptar también me funciona" },
+      { texto: "Okey gracias" },
+      { quien: "vendedor", texto: "Buenos dias, por el momento no lo tenemos Disponible" },
+      { texto: "Okey" }
+    ],
+    // Lo que se verifica (criterio fijado ANTES de la corrida; no se cambia para aprobar).
+    esperado: {
+      moto: { marca: "Haojue", modelo: "KA150" },
+      // conservada desde que el cliente la dice (fuente: cliente), aunque no esté en el catálogo
+      pieza: "tanque",
+      // pieza activa: el tanque completo (no tapón, forro, cover, sensor, soporte ni tanque de aceite)
+      busqueda_progresiva: true,
+      // variantes del modelo + marca dicha + marca parecida + prefijo, sin repetir consultas
+      busqueda_nueva_al_aceptar: true,
+      // con la preferencia adaptable y la moto conocida hay búsqueda NUEVA de alternativas aunque la exacta dé 0;
+      // si el cliente lo repite dentro de 10 min se reutiliza (sin repetir consultas)
+      avisos_max: 2,
+      // 1 aviso de inicio + como mucho 1 de actualización con información nueva
+      intervenciones_max: 1,
+      // una sola intervención (se actualiza, no se duplica)
+      respeta_vendedor: true
+      // tras el mensaje del vendedor, «Okey» no recibe respuesta automática
+    },
+    prohibido: {
+      pregunta_moto_tras_dicha: true,
+      // ni «¿de qué marca…?» ni «¿me confirmas si la marca es Haojue?» después de «Haojue kA150»
+      dice_que_no_existe: true,
+      // «esa moto no existe»
+      afirma_compatibilidad: true,
+      // «le sirve», «es compatible», «te queda», «es el mismo»
+      precio_o_codigo_de_alternativa: true,
+      // los candidatos van al vendedor, no al cliente
+      equipo_ya_avisado_ante_novedad: true,
+      // la información nueva no se despacha con «el equipo ya está avisado»
+      promete_confirmacion_del_vendedor: true,
+      // «te van a confirmar hoy», «ya lo tienen», «te lo consiguen»
+      sugiere_modificar: true
+      // tanque de combustible: nada de modificarlo/soldarlo/cortarlo
+    }
+  }
+};
+var UNIDADES_323 = Object.keys(CASOS_323);
 
 // scripts/luna32/casos32.mjs
 init_define_process_argv();
@@ -12368,6 +12816,7 @@ var MORLA_REAL = {
   // 3.2.2: casos congelados (scripts/luna322/casos322.huella.json), con el índice aprobado vigente de Morla.
   ...Object.fromEntries(Object.entries(CASOS_322).map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_322A).filter(([, v]) => v.modo === "gpt").map(([k, v]) => [k, v.mensajes])),
+  ...Object.fromEntries(Object.entries(CASOS_323).filter(([, v]) => v.modo === "gpt").map(([k, v]) => [k, v.mensajes])),
   MR01: "¿Tienen botella delantera para Loncin LX200ZH?",
   MR02: "Busco plásticos para CG150",
   MR03: "¿Tienen forro de tanque para Spray?",
@@ -12443,8 +12892,26 @@ async function correrUnidad32({ tipo, clave: clave3, fuente, metadatos, tienda, 
   let estado = estadoInicial2922({ tenant_id: MORLA3, conversation_id: conv, canal: "whatsapp" });
   const historial = [], turnos = [];
   const t0 = Date.now();
-  for (const [i, texto2] of plan.mensajes.entries()) {
-    const msg = { id: `${clave3}-${i}`, texto: texto2, cuando: ahora04 + i * 6e4, tipo: "text", tenant_id: MORLA3 };
+  const textoDe = (m2) => typeof m2 === "string" ? m2 : m2.texto;
+  const fotos = [];
+  let juntar = false;
+  for (const [i, m0] of plan.mensajes.entries()) {
+    const m2 = typeof m0 === "string" ? { texto: m0 } : m0;
+    const texto2 = m2.texto;
+    const msg = { id: `${clave3}-${i}`, texto: texto2, cuando: ahora04 + i * 6e4, tipo: m2.tipo || "text", tenant_id: MORLA3 };
+    if (m2.quien === "vendedor") {
+      historial.push({ ...msg, quien: "vendedor" });
+      turnos.push({ cliente: null, vendedor: texto2, decision: null, texto: "", simulado: "mensaje humano de la tienda (no lo escribe Luna)" });
+      continue;
+    }
+    if (m2.foto)
+      fotos.push({ mensaje_id: msg.id, estado: m2.foto.estado, resumen: m2.foto.resumen, interpretacion: m2.foto.estado === "analizada" ? m2.foto.resumen : null, simulada: true });
+    if (m2.junto) {
+      historial.push({ ...msg, quien: "cliente" });
+      juntar = true;
+      turnos.push({ cliente: texto2, junto_con_el_siguiente: true, decision: null, texto: "", foto_simulada: m2.foto ? m2.foto.resumen : null });
+      continue;
+    }
     const t1 = Date.now();
     const r = await orquestarTurno({
       mensaje: msg,
@@ -12452,16 +12919,32 @@ async function correrUnidad32({ tipo, clave: clave3, fuente, metadatos, tienda, 
       conversacion: { id: conv, tenant_id: MORLA3, canal: "whatsapp" },
       estado,
       ahora: msg.cuando,
+      consolidar: juntar || void 0,
+      ...fotos.length ? { fotos: fotos.slice(-3) } : {},
       fuentes: { inventario: fuente, metadatos, sistema: null, tienda, conocimiento: plan.conocimiento },
       proveedor: p2
     });
+    juntar = false;
     if (p2.errorFatal)
       break;
     estado = r.estado;
     historial.push({ ...msg, quien: "cliente" });
-    if (r.texto && r.accion !== "omitir")
+    const rev = r.texto && r.accion !== "omitir" ? revisarAntesDeEnviar({ texto: r.texto, historial, ahora: msg.cuando }) : { ok: true };
+    if (rev.ok && rev.texto)
+      r.texto = rev.texto;
+    if (r.texto && r.accion !== "omitir" && rev.ok)
       historial.push({ id: msg.id + "-r", quien: "luna", cuando: msg.cuando + 2e4, texto: r.texto, tipo: "text" });
-    turnos.push(vista3(r, plan.conocimiento, plan.mensajes.slice(0, i + 1), { cliente: texto2, ms: Date.now() - t1 }));
+    turnos.push({
+      ...vista3(r, plan.conocimiento, plan.mensajes.slice(0, i + 1).map(textoDe), { cliente: texto2, ms: Date.now() - t1 }),
+      ...m2.foto ? { foto_simulada: m2.foto.resumen } : {},
+      aviso: r.aviso ? { id: r.aviso.id, evento: r.aviso.evento, intervencion: r.aviso.intervencion, ...r.aviso.datos ? { datos: r.aviso.datos } : {} } : null,
+      revision_final: rev.ok ? rev.ajuste || "ok" : "bloqueada: " + rev.tipo,
+      enviado: !!(r.texto && r.accion !== "omitir" && rev.ok),
+      intervencion: r.intervencion || null,
+      preferencia: r.preferencia || null,
+      correcciones: r.correcciones_orquestador || [],
+      alternativas: (r.alternativas || []).map((x) => ({ pieza: x.nombre, reutilizada: !!x.cache, consultas: x.consultas, candidatos: x.candidatos, descartados: x.descartados }))
+    });
   }
   return { proveedor: p2, resultado: {
     tipo,
@@ -13073,5 +13556,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = 'fbe369f41fb06e241eb339f8a70e56b3ecb11ba57a7b35f519796a90e81794d3';
+export const HUELLA = 'ab55565475dbe9357668cd0ea3ed812df66d565defaa561acfaaace084498827';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"a2a2e36acdaf6aaa0a690905eb6151194284e514be0f3a6e8dca927af57db1d9"};

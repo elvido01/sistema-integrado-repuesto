@@ -31,7 +31,8 @@ export async function conversar(mensajes, op = {}) {
   for (const [i, x] of mensajes.entries()) {
     r = await atenderTurno({ mensaje: x, estado, fuente, metadatos: meta, empresa: MORLA, ahora: Date.now() + i * 60000, ...op }); estado = r.estado;
     turnos.push({ cliente: x, decision: r.decision, texto: r.texto, moto: estado.moto ? { texto: estado.moto.texto, estado: estado.moto.estado } : null,
-      lineas: (r.cotizacion?.lineas || r.lineas || []).map((l) => ({ pieza: l.nombre, k: l.k, estado: l.estado, codigo: l.codigo || null, opciones: (l.opciones || []).map((o) => o.codigo) })) });
+      lineas: (r.cotizacion?.lineas || r.lineas || []).map((l) => ({ pieza: l.nombre, k: l.k, estado: l.estado, codigo: l.codigo || null, opciones: (l.opciones || []).map((o) => o.codigo) })),
+      ...(r.alternativas ? { alternativas: r.alternativas } : {}), consultas: r.rendimiento?.consultas ?? null });
   }
   return { r, estado, turnos, ms: Date.now() - t0 };
 }

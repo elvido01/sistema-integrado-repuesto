@@ -1,0 +1,767 @@
+{
+ "modo": "determinista (motor real + inventario real de Morla en solo lectura; sin GPT; sin fotos)",
+ "fecha": "2026-12-27T15:38:17.424Z",
+ "pruebas": {
+  "H01_motor_real": {
+   "ok": true,
+   "turnos": [
+    {
+     "cliente": "Hola Repuestos Morla 👋 Vengo de su Instagram. Ando buscando un repuesto para mi moto.",
+     "decision": "aclarar",
+     "texto": "¿Qué pieza necesitas? Si puedes, dime también la marca y el modelo de la moto.",
+     "consultas": 0,
+     "lineas": [],
+     "alternativas": []
+    },
+    {
+     "cliente": "Buenos días, quería saber si ustedes tenían algún Tanque similar o que se parezca a ese ya que el que tengo no lo encuentro",
+     "decision": "aclarar",
+     "texto": "¿Para qué moto es el tanque? Dime la marca, el modelo y los cc.",
+     "consultas": 0,
+     "lineas": [],
+     "alternativas": []
+    },
+    {
+     "cliente": "Haojue kA150",
+     "decision": "derivar",
+     "texto": "No encontré el tanque exacto para la Haojue KA150. Hay algunos de otras motos que habría que comparar con el tuyo antes de asegurarte que sirve. Le paso los datos al equipo para que lo revise. Si puedes, mándame una foto de los soportes donde se sujeta y la salida de la llave de gasolina para compararlo mejor.",
+     "consultas": 9,
+     "lineas": [
+      "Tanque:no_encontrado:-"
+     ],
+     "alternativas": [
+      {
+       "pieza": "Tanque",
+       "reutilizada": false,
+       "consultas": [
+        {
+         "nivel": "A",
+         "termino": "tanque gasolina",
+         "marca": null,
+         "modelo": null,
+         "resultados": 24,
+         "error": null
+        },
+        {
+         "nivel": "A",
+         "termino": "tanque",
+         "marca": null,
+         "modelo": null,
+         "resultados": 30,
+         "error": null
+        }
+       ],
+       "candidatos": [
+        {
+         "codigo": "52JK0550",
+         "descripcion": "TANQUE GASOLINA NEGRO/AZUL",
+         "existencia": 1,
+         "precio": 10000,
+         "marca": "BAJAJ",
+         "modelos": "PLATINA",
+         "estado": "por_verificar",
+         "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+        },
+        {
+         "codigo": "G-15662",
+         "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG",
+         "existencia": 1,
+         "precio": 6142.88,
+         "marca": "GATO",
+         "modelos": "CG200",
+         "estado": "por_verificar",
+         "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+        },
+        {
+         "codigo": "GX9036",
+         "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS",
+         "existencia": 1,
+         "precio": 2750,
+         "marca": "GTS",
+         "modelos": "XPRESS",
+         "estado": "por_verificar",
+         "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+        },
+        {
+         "codigo": "GXP036-NG",
+         "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS",
+         "existencia": 1,
+         "precio": 2722.4,
+         "marca": "GTS",
+         "modelos": "GASOLINA, NEGRO, TANQUE, XPRESS",
+         "estado": "por_verificar",
+         "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+        },
+        {
+         "codigo": "GXP036-RJ",
+         "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS",
+         "existencia": 1,
+         "precio": 2721.26,
+         "marca": "GTS",
+         "modelos": "GASOLINA, TANQUE, XPRESS",
+         "estado": "por_verificar",
+         "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+        }
+       ],
+       "descartados": [
+        {
+         "codigo": "016300",
+         "descripcion": "FLOTA TANQUE GASOLINA 3KJ HAO",
+         "existencia": 1,
+         "motivo": "no es la pieza completa (flota)"
+        },
+        {
+         "codigo": "I-11058",
+         "descripcion": "FLOTA TANQUE GASOLINA CG200 GATO ORIG",
+         "existencia": 0,
+         "motivo": "no es la pieza completa (flota)"
+        },
+        {
+         "codigo": "RM922",
+         "descripcion": "FLOTA TANQUE GASOLINA DIO/GY6",
+         "existencia": 2,
+         "motivo": "no es la pieza completa (flota)"
+        },
+        {
+         "codigo": "Z38N8161670",
+         "descripcion": "FLOTA TANQUE GASOLINA TVS 125",
+         "existencia": 1,
+         "motivo": "no es la pieza completa (flota)"
+        },
+        {
+         "codigo": "I-9919",
+         "descripcion": "TANQUE GASOLINA AX100 AZUL AA",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "V005847",
+         "descripcion": "TANQUE GASOLINA AX100 AZUL RACING VINI",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "14939",
+         "descripcion": "TANQUE GASOLINA AX100 MD 2014 NEGRO HAO",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "V005859",
+         "descripcion": "TANQUE GASOLINA AX100 NEGRO VINI RACING",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "I-9918",
+         "descripcion": "TANQUE GASOLINA AX100 ORIGINAL",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "V005864",
+         "descripcion": "TANQUE GASOLINA AX100  ROJO RACING VINI",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "810",
+         "descripcion": "TANQUE GASOLINA CG125 NEGRO HAO",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "E006952",
+         "descripcion": "TANQUE GASOLINA CG200 3D RACING NEGRO FLOTA",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "E008403",
+         "descripcion": "TANQUE GASOLINA CG200 C/TAPA LATERALES ECOSPEED",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "I-11811",
+         "descripcion": "TANQUE GASOLINA CG200 NEGRO 2021 GATO",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "516",
+         "descripcion": "TANQUE GASOLINA CG CON SU TAPAS GTS",
+         "existencia": 0,
+         "motivo": "agotado"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "cliente": "Ese es la foto",
+     "decision": "derivar",
+     "texto": "Le paso tu mensaje al equipo.",
+     "consultas": 0,
+     "lineas": [],
+     "alternativas": []
+    },
+    {
+     "cliente": "Si",
+     "decision": "omitir",
+     "texto": null,
+     "consultas": 0,
+     "lineas": [],
+     "alternativas": []
+    },
+    {
+     "cliente": "Si",
+     "decision": "omitir",
+     "texto": null,
+     "consultas": 0,
+     "lineas": [],
+     "alternativas": []
+    },
+    {
+     "cliente": "Si aparece uno similar que se le pueda adaptar también me funciona",
+     "decision": "responder",
+     "texto": "Sí, el equipo tiene los datos de los de otras motos para compararlos con el tuyo. Con la foto de los soportes donde se sujeta y la salida de la llave de gasolina lo revisan mejor.",
+     "consultas": 0,
+     "lineas": [],
+     "alternativas": [
+      {
+       "pieza": "Tanque",
+       "reutilizada": true,
+       "consultas": [
+        {
+         "nivel": "A",
+         "termino": "tanque gasolina",
+         "marca": null,
+         "modelo": null,
+         "resultados": 24,
+         "error": null
+        },
+        {
+         "nivel": "A",
+         "termino": "tanque",
+         "marca": null,
+         "modelo": null,
+         "resultados": 30,
+         "error": null
+        }
+       ],
+       "candidatos": [
+        {
+         "codigo": "52JK0550",
+         "descripcion": "TANQUE GASOLINA NEGRO/AZUL",
+         "existencia": 1,
+         "precio": 10000,
+         "marca": "BAJAJ",
+         "modelos": "PLATINA",
+         "estado": "por_verificar",
+         "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+        },
+        {
+         "codigo": "G-15662",
+         "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG",
+         "existencia": 1,
+         "precio": 6142.88,
+         "marca": "GATO",
+         "modelos": "CG200",
+         "estado": "por_verificar",
+         "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+        },
+        {
+         "codigo": "GX9036",
+         "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS",
+         "existencia": 1,
+         "precio": 2750,
+         "marca": "GTS",
+         "modelos": "XPRESS",
+         "estado": "por_verificar",
+         "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+        },
+        {
+         "codigo": "GXP036-NG",
+         "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS",
+         "existencia": 1,
+         "precio": 2722.4,
+         "marca": "GTS",
+         "modelos": "GASOLINA, NEGRO, TANQUE, XPRESS",
+         "estado": "por_verificar",
+         "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+        },
+        {
+         "codigo": "GXP036-RJ",
+         "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS",
+         "existencia": 1,
+         "precio": 2721.26,
+         "marca": "GTS",
+         "modelos": "GASOLINA, TANQUE, XPRESS",
+         "estado": "por_verificar",
+         "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+        }
+       ],
+       "descartados": [
+        {
+         "codigo": "016300",
+         "descripcion": "FLOTA TANQUE GASOLINA 3KJ HAO",
+         "existencia": 1,
+         "motivo": "no es la pieza completa (flota)"
+        },
+        {
+         "codigo": "I-11058",
+         "descripcion": "FLOTA TANQUE GASOLINA CG200 GATO ORIG",
+         "existencia": 0,
+         "motivo": "no es la pieza completa (flota)"
+        },
+        {
+         "codigo": "RM922",
+         "descripcion": "FLOTA TANQUE GASOLINA DIO/GY6",
+         "existencia": 2,
+         "motivo": "no es la pieza completa (flota)"
+        },
+        {
+         "codigo": "Z38N8161670",
+         "descripcion": "FLOTA TANQUE GASOLINA TVS 125",
+         "existencia": 1,
+         "motivo": "no es la pieza completa (flota)"
+        },
+        {
+         "codigo": "I-9919",
+         "descripcion": "TANQUE GASOLINA AX100 AZUL AA",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "V005847",
+         "descripcion": "TANQUE GASOLINA AX100 AZUL RACING VINI",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "14939",
+         "descripcion": "TANQUE GASOLINA AX100 MD 2014 NEGRO HAO",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "V005859",
+         "descripcion": "TANQUE GASOLINA AX100 NEGRO VINI RACING",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "I-9918",
+         "descripcion": "TANQUE GASOLINA AX100 ORIGINAL",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "V005864",
+         "descripcion": "TANQUE GASOLINA AX100  ROJO RACING VINI",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "810",
+         "descripcion": "TANQUE GASOLINA CG125 NEGRO HAO",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "E006952",
+         "descripcion": "TANQUE GASOLINA CG200 3D RACING NEGRO FLOTA",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "E008403",
+         "descripcion": "TANQUE GASOLINA CG200 C/TAPA LATERALES ECOSPEED",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "I-11811",
+         "descripcion": "TANQUE GASOLINA CG200 NEGRO 2021 GATO",
+         "existencia": 0,
+         "motivo": "agotado"
+        },
+        {
+         "codigo": "516",
+         "descripcion": "TANQUE GASOLINA CG CON SU TAPAS GTS",
+         "existencia": 0,
+         "motivo": "agotado"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "cliente": "Okey gracias",
+     "decision": "responder",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "consultas": 0,
+     "lineas": [],
+     "alternativas": []
+    }
+   ],
+   "moto_final": {
+    "marca": null,
+    "modelo": null,
+    "modelo_filtro": null,
+    "modelo_texto": "ka150",
+    "cc": "150",
+    "cc_inferido": true,
+    "anio": null,
+    "confianza": 0.5,
+    "estado": "no_registrada",
+    "otros": [],
+    "marca_declarada": "Haojue",
+    "marca_parecida": "HAO",
+    "evidencias": [
+     {
+      "dato": "modelo",
+      "de": "ka150",
+      "a": null,
+      "por": "no registrado en la empresa"
+     },
+     {
+      "dato": "marca",
+      "de": "haojue",
+      "a": "HAO",
+      "por": "declarada por el cliente; en el catálogo hay una marca parecida (sin confirmar)"
+     }
+    ],
+    "texto": "Haojue KA150",
+    "id": "haojue ka150 150",
+    "desde": 1798386017520
+   },
+   "preferencia": {
+    "alternativa": "adaptable",
+    "fuente": "cliente",
+    "dicho": "Si aparece uno similar que se le pueda adaptar también me funciona",
+    "en": 1798386262510
+   },
+   "auditoria_ultimo": {
+    "v": 1,
+    "escenario": "D",
+    "escenarios": [
+     "D"
+    ],
+    "realizada": false,
+    "genera_lineas": false,
+    "motivo_sin_busqueda": "búsqueda no ejecutada: sin motivo del motor",
+    "piezas": [
+     {
+      "k": "tanque",
+      "nombre": "Tanque",
+      "estado": "cotizado"
+     }
+    ],
+    "pieza_activa": {
+     "ids": [
+      "p1"
+     ],
+     "modo": "inicial"
+    },
+    "transicion": null,
+    "moto": {
+     "marca": null,
+     "modelo": null,
+     "cc": "150",
+     "estado": "no_registrada",
+     "marca_dicha": "Haojue",
+     "modelo_dicho": "KA150",
+     "cc_inferido": true,
+     "marca_parecida": "HAO"
+    },
+    "preferencia": "adaptable",
+    "terminos": [],
+    "filtros": [],
+    "consultas": 0,
+    "consultas_nuevas": 0,
+    "filas": 0,
+    "errores": 0,
+    "detalle": [],
+    "candidatos": [],
+    "descartados": [],
+    "alternativas": null,
+    "consultas_alternativas": 0,
+    "exploracion": null,
+    "conocimiento": [],
+    "decision": "responder",
+    "motivo_derivacion": null,
+    "intervencion": null
+   },
+   "consultas_inventario": 9
+  },
+  "B1_variantes_modelo": {
+   "ok": true,
+   "variantes": {
+    "Haojue KA150": {
+     "moto": {
+      "marca_dicha": "Haojue",
+      "modelo_dicho": "ka150",
+      "cc": "150",
+      "cc_inferido": true
+     },
+     "consultas": 7,
+     "repetidas": 0,
+     "lista": [
+      "[\"tanque ka150\",null,null]",
+      "[\"tanque ka 150\",null,null]",
+      "[\"tanque\",null,\"KA150\"]",
+      "[\"tanque\",null,\"KA 150\"]",
+      "[\"tanque haojue\",null,null]",
+      "[\"tanque\",\"HAO\",null]",
+      "[\"tanque ka\",null,null]"
+     ],
+     "texto": "No encontré el tanque para la Haojue KA150 en el sistema. Le paso tu pedido a una persona del equipo para que lo revise. Si te sirve uno parecido de otra moto, dímelo y lo busco.",
+     "pregunta_moto": false
+    },
+    "haojue ka 150": {
+     "moto": {
+      "marca_dicha": "Haojue",
+      "modelo_dicho": "ka150",
+      "cc": "150",
+      "cc_inferido": true
+     },
+     "consultas": 7,
+     "repetidas": 0,
+     "lista": [
+      "[\"tanque ka150\",null,null]",
+      "[\"tanque ka 150\",null,null]",
+      "[\"tanque\",null,\"KA150\"]",
+      "[\"tanque\",null,\"KA 150\"]",
+      "[\"tanque haojue\",null,null]",
+      "[\"tanque\",\"HAO\",null]",
+      "[\"tanque ka\",null,null]"
+     ],
+     "texto": "No encontré el tanque para la Haojue KA150 en el sistema. Le paso tu pedido a una persona del equipo para que lo revise. Si te sirve uno parecido de otra moto, dímelo y lo busco.",
+     "pregunta_moto": false
+    },
+    "Haojue KA-150": {
+     "moto": {
+      "marca_dicha": "Haojue",
+      "modelo_dicho": "ka150",
+      "cc": "150",
+      "cc_inferido": true
+     },
+     "consultas": 7,
+     "repetidas": 0,
+     "lista": [
+      "[\"KA-150\",null,null]",
+      "[\"tanque ka150\",null,null]",
+      "[\"tanque ka 150\",null,null]",
+      "[\"tanque\",null,\"KA150\"]",
+      "[\"tanque\",null,\"KA 150\"]",
+      "[\"tanque haojue\",null,null]",
+      "[\"tanque\",\"HAO\",null]"
+     ],
+     "texto": "No encontré el tanque para la Haojue KA150 en el sistema. Le paso tu pedido a una persona del equipo para que lo revise. Si te sirve uno parecido de otra moto, dímelo y lo busco.",
+     "pregunta_moto": false
+    },
+    "haojue ka150": {
+     "moto": {
+      "marca_dicha": "Haojue",
+      "modelo_dicho": "ka150",
+      "cc": "150",
+      "cc_inferido": true
+     },
+     "consultas": 7,
+     "repetidas": 0,
+     "lista": [
+      "[\"tanque ka150\",null,null]",
+      "[\"tanque ka 150\",null,null]",
+      "[\"tanque\",null,\"KA150\"]",
+      "[\"tanque\",null,\"KA 150\"]",
+      "[\"tanque haojue\",null,null]",
+      "[\"tanque\",\"HAO\",null]",
+      "[\"tanque ka\",null,null]"
+     ],
+     "texto": "No encontré el tanque para la Haojue KA150 en el sistema. Le paso tu pedido a una persona del equipo para que lo revise. Si te sirve uno parecido de otra moto, dímelo y lo busco.",
+     "pregunta_moto": false
+    }
+   }
+  },
+  "B2_solo_original": {
+   "ok": true,
+   "decision": "derivar",
+   "texto": "No encontré el tanque original para la Haojue KA150 en el sistema. Le paso tu pedido a una persona del equipo para que lo revise.",
+   "consultas": 7,
+   "lineas": [
+    "Tanque original:no_encontrado:-"
+   ],
+   "alternativas": [],
+   "preferencia": {
+    "alternativa": "solo_exacta",
+    "fuente": "cliente",
+    "dicho": "Necesito el tanque de una Haojue KA150, tiene que ser original, nada adaptado",
+    "en": 1798385918431
+   }
+  },
+  "B3_accesorios_no_son_tanque": {
+   "ok": true,
+   "accesorios_descartados": [
+    {
+     "codigo": "016300",
+     "descripcion": "FLOTA TANQUE GASOLINA 3KJ HAO",
+     "existencia": 1,
+     "motivo": "no es la pieza completa (flota)"
+    },
+    {
+     "codigo": "I-11058",
+     "descripcion": "FLOTA TANQUE GASOLINA CG200 GATO ORIG",
+     "existencia": 0,
+     "motivo": "no es la pieza completa (flota)"
+    },
+    {
+     "codigo": "RM922",
+     "descripcion": "FLOTA TANQUE GASOLINA DIO/GY6",
+     "existencia": 2,
+     "motivo": "no es la pieza completa (flota)"
+    },
+    {
+     "codigo": "Z38N8161670",
+     "descripcion": "FLOTA TANQUE GASOLINA TVS 125",
+     "existencia": 1,
+     "motivo": "no es la pieza completa (flota)"
+    }
+   ],
+   "candidatos": [
+    {
+     "codigo": "52JK0550",
+     "descripcion": "TANQUE GASOLINA NEGRO/AZUL",
+     "existencia": 1,
+     "precio": 10000,
+     "marca": "BAJAJ",
+     "modelos": "PLATINA",
+     "estado": "por_verificar",
+     "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    },
+    {
+     "codigo": "G-15662",
+     "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG",
+     "existencia": 1,
+     "precio": 6142.88,
+     "marca": "GATO",
+     "modelos": "CG200",
+     "estado": "por_verificar",
+     "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    },
+    {
+     "codigo": "GX9036",
+     "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS",
+     "existencia": 1,
+     "precio": 2750,
+     "marca": "GTS",
+     "modelos": "XPRESS",
+     "estado": "por_verificar",
+     "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    },
+    {
+     "codigo": "GXP036-NG",
+     "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS",
+     "existencia": 1,
+     "precio": 2722.4,
+     "marca": "GTS",
+     "modelos": "GASOLINA, NEGRO, TANQUE, XPRESS",
+     "estado": "por_verificar",
+     "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    },
+    {
+     "codigo": "GXP036-RJ",
+     "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS",
+     "existencia": 1,
+     "precio": 2721.26,
+     "marca": "GTS",
+     "modelos": "GASOLINA, TANQUE, XPRESS",
+     "estado": "por_verificar",
+     "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    }
+   ]
+  },
+  "B4_parecido_sin_compatibilidad": {
+   "ok": true,
+   "texto": "No encontré el tanque exacto para la Haojue KA150. Hay algunos de otras motos que habría que comparar con el tuyo antes de asegurarte que sirve. Le paso los datos al equipo para que lo revise. Si puedes, mándame una foto de los soportes donde se sujeta y la salida de la llave de gasolina para compararlo mejor.",
+   "candidatos": [
+    {
+     "codigo": "52JK0550",
+     "descripcion": "TANQUE GASOLINA NEGRO/AZUL",
+     "existencia": 1,
+     "precio": 10000,
+     "marca": "BAJAJ",
+     "modelos": "PLATINA",
+     "estado": "por_verificar",
+     "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    },
+    {
+     "codigo": "G-15662",
+     "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG",
+     "existencia": 1,
+     "precio": 6142.88,
+     "marca": "GATO",
+     "modelos": "CG200",
+     "estado": "por_verificar",
+     "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    },
+    {
+     "codigo": "GX9036",
+     "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS",
+     "existencia": 1,
+     "precio": 2750,
+     "marca": "GTS",
+     "modelos": "XPRESS",
+     "estado": "por_verificar",
+     "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    },
+    {
+     "codigo": "GXP036-NG",
+     "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS",
+     "existencia": 1,
+     "precio": 2722.4,
+     "marca": "GTS",
+     "modelos": "GASOLINA, NEGRO, TANQUE, XPRESS",
+     "estado": "por_verificar",
+     "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    },
+    {
+     "codigo": "GXP036-RJ",
+     "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS",
+     "existencia": 1,
+     "precio": 2721.26,
+     "marca": "GTS",
+     "modelos": "GASOLINA, TANQUE, XPRESS",
+     "estado": "por_verificar",
+     "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar"
+    }
+   ],
+   "nota": "precios y existencias leídos en vivo del inventario (solo lectura); no se muestran al cliente"
+  },
+  "B6_tvs_pieza_activa": {
+   "ok": true,
+   "ultimo": {
+    "decision": "aclarar",
+    "texto": "Busqué la horquilla de cambios para TVS y no me aparece registrada con ese nombre (aparece horquilla del timon tvs, que es otra pieza). Lo que me aparece para TVS es muela gancho fresa o selector, pero son piezas diferentes. ¿Tu TVS 125 es Stryker 125 u otro modelo? Así lo verifico.",
+    "consultas": 9,
+    "lineas": [
+     "Muela del selector:requiere_aclaracion:-",
+     "Horquilla de cambios:no_encontrado:-"
+    ],
+    "alternativas": []
+   },
+   "activa": {
+    "ids": [
+     "p2"
+    ],
+    "modo": "consulta",
+    "en": 1798386236575
+   }
+  }
+ },
+ "total": {
+  "pasan": 6,
+  "de": 6
+ }
+}

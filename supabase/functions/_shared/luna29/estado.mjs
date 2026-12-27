@@ -71,7 +71,8 @@ export function estadoInicial() {
   };
 }
 
-const motoId = (m) => m ? [m.marca, m.modelo, m.cc].filter(Boolean).join(' ').toLowerCase() || null : null;
+// 3.2.3: una moto que el catálogo no tiene se identifica por lo que dijo el cliente (marca declarada + modelo), no solo por los cc.
+const motoId = (m) => m ? [m.marca || m.marca_declarada, m.modelo || (m.estado === 'no_registrada' ? m.modelo_texto : null), m.cc].filter(Boolean).join(' ').toLowerCase() || null : null;
 
 /** ¿El resultado guardado sigue sirviendo para decir precio o existencia? */
 export const vigente = (resultado, ahora) => Number.isFinite(resultado?.consultado_en) && ahora >= resultado.consultado_en && (ahora - resultado.consultado_en) <= VIGENCIA_MS;
@@ -129,7 +130,7 @@ export function aplicarTurno(anterior, analisis, ahora) {
       e.moto.id = motoId(e.moto);
       // 2.9.2.5: moto no registrada → su nombre es lo que dijo el cliente («No tengo registrada la  en el sistema» salía vacío).
       const modeloNombre = e.moto.modelo || (e.moto.estado === 'no_registrada' ? String(e.moto.modelo_texto || '').toUpperCase() : null);
-      e.moto.texto = nombreMoto(e.moto.marca, modeloNombre, e.moto.cc && !String(modeloNombre || '').includes(e.moto.cc) ? e.moto.cc : null);
+      e.moto.texto = nombreMoto(e.moto.marca || e.moto.marca_declarada, modeloNombre, e.moto.cc && !String(modeloNombre || '').includes(e.moto.cc) ? e.moto.cc : null);
       if (previoId !== e.moto.id) {
         for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
       }

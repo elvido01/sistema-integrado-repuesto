@@ -73,7 +73,10 @@ function cambioRelevante(caso, { intencion, texto, compromisos, ahora }) {
  * Decide el aviso de este turno. NO avisa: devuelve lo que avisaría (la simulación lo registra).
  * casos: lista persistida (estado.intervenciones). Devuelve { casos, intervencion, aviso|null, repetida }.
  */
-export function decidirIntervencion({ casos = [], accion, intencion, texto, compromisos = [], ahora, tenant, conversacion, mensajeId, resumen, historial = [] }) {
+// 3.2.3: `novedad` = información comercial NUEVA en un asunto ya derivado (p. ej. el cliente acepta una pieza adaptable y hay
+// candidatos por revisar). No abre otra intervención: se agrega a la misma (datos + historial) y deja UN aviso de actualización
+// (id fijo por novedad: repetir el turno no lo duplica). Si un vendedor ya lo está atendiendo, solo se actualizan los datos.
+export function decidirIntervencion({ casos = [], accion, intencion, texto, compromisos = [], ahora, tenant, conversacion, mensajeId, resumen, historial = [], novedad = null }) {
   const lista = structuredClone(casos);
   // 1. Lo que pasó desde el último turno: un vendedor escribió → lo está atendiendo; compromiso cumplido/cancelado → resuelta.
   for (const c of lista.filter(abierta)) {
@@ -100,18 +103,30 @@ export function decidirIntervencion({ casos = [], accion, intencion, texto, comp
   } else if (!esAcuse(texto)) {
     evento = cambioRelevante(caso, { intencion, texto, compromisos, ahora });
   }
+  let actualizada = false;
+  if (novedad?.clave && !nuevo) {
+    const ya = (caso.novedades || []).includes(novedad.clave);
+    caso.datos = { ...(caso.datos || {}), ...(novedad.datos || {}) };
+    if (!ya) {
+      caso.novedades = [...(caso.novedades || []), novedad.clave];
+      caso.historial.push({ de: caso.estado, a: caso.estado, en: ahora, motivo: 'información nueva: ' + novedad.clave });
+      actualizada = true;
+      if (!evento && !['VENDEDOR_ATENDIENDO', 'ESPERANDO_CONFIRMACION'].includes(caso.estado)) evento = 'actualizacion-' + novedad.clave;
+    }
+  } else if (novedad?.datos && nuevo) caso.datos = { ...novedad.datos };
   let aviso = null;
   if (evento) {
     const id = 'aviso-' + hash(`${tenant}|${conversacion}|${clave}|${evento}`);
     if (!caso.avisos.some((a) => a.id === id)) {
-      aviso = { id, intervencion: caso.id, evento, asunto, en: ahora, mensaje_id: mensajeId || null, resumen: resumen ? String(resumen).slice(0, 300) : null };
+      aviso = { id, intervencion: caso.id, evento, asunto, en: ahora, mensaje_id: mensajeId || null, resumen: resumen ? String(resumen).slice(0, 300) : null,
+        ...(evento.startsWith('actualizacion-') ? { actualizacion: novedad.clave, datos: novedad.datos || null } : evento === 'inicio' && novedad?.datos ? { datos: novedad.datos } : {}) };
       caso.avisos.push({ id, evento, en: ahora, mensaje_id: mensajeId || null });
-      if (evento !== 'inicio') caso.eventos.push(evento.replace(/-\d+$/, ''));
+      if (evento !== 'inicio') caso.eventos.push(evento.startsWith('actualizacion-') ? 'actualizacion' : evento.replace(/-\d+$/, ''));
       if (caso.estado === 'DERIVACION_SOLICITADA' || caso.estado === 'REABIERTA') mover(caso, 'PENDIENTE_DE_VENDEDOR', ahora, 'aviso registrado (simulado)');
     }
   }
   caso.actualizado_en = Math.max(caso.actualizado_en || 0, ahora);
-  return { casos: lista, intervencion: { id: caso.id, clave, asunto, estado: caso.estado, nueva: nuevo }, aviso, repetida: !aviso };
+  return { casos: lista, intervencion: { id: caso.id, clave, asunto, estado: caso.estado, nueva: nuevo, actualizada, datos: caso.datos || null }, aviso, repetida: !aviso };
 }
 
 function mover(c, a, en, motivo) { if (c.estado === a) return; c.historial.push({ de: c.estado, a, en, motivo }); c.estado = a; c.actualizado_en = en; }

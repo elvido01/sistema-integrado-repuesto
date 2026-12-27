@@ -24,6 +24,9 @@ import { prepararMetadatos } from '../luna29/moto.mjs';
 import { unirDiccionario, normalizar } from '../luna29/diccionario.mjs';
 import { diccionarioDe, conocimientoParaItem } from '../luna31/conocimiento.mjs';
 import { plano } from '../luna29/texto.mjs';
+import { leerPreferencia } from '../luna29/alternativas.mjs';
+import { AFIRMA } from '../luna29/intencion.mjs';
+import { preguntaLaMoto } from '../luna2925/contexto.mjs';
 
 export function aclararPlasticos(ix, analisis, texto, historial = []) {
   const items = analisis.pedido.items;
@@ -215,6 +218,11 @@ export async function orquestarTurno(entrada) {
     const args = Object.fromEntries(Object.entries(h.args || {}).filter(([, v]) => v !== null && v !== undefined && v !== ''));
     await ej.ejecutar(h.nombre, h.nombre === 'motor_comercial' ? { mensaje: consolidado } : args);
   }
+  // 3.2.3: aceptar (o rechazar) una pieza adaptable es información comercial NUEVA aunque el caso ya esté derivado: el motor
+  // la procesa (búsqueda nueva de alternativas) aunque el plan del agente no lo haya pedido.
+  if (!ej.evidencias.some((e) => e.herramienta === 'motor_comercial') && leerPreferencia(consolidado) && (motor?.items || []).length && !ASUNTO_PERSONA.has(interpretacion.intencion)) {
+    await ej.ejecutar('motor_comercial', { mensaje: consolidado });
+  }
   if (politica.lista.some((h) => h.nombre === 'preparar_derivacion')) await ej.ejecutar('preparar_derivacion', { motivo: interpretacion.intencion });
   marca('herramientas_ms', t);
   motor = ctx.motor.estado;
@@ -238,11 +246,27 @@ export async function orquestarTurno(entrada) {
   t = performance.now();
   let redaccion, sup, intentos = 0, bloqueosPrevios = [];
   const acuse = esAcuse(consolidado);
+  // 3.2.3: «sí» / «ese es» sin una pregunta nuestra pendiente (la última frase de la tienda no preguntaba nada).
+  const ultTienda = hist.filter((h) => h.quien !== 'cliente').at(-1);
+  const afirmacionSuelta = AFIRMA.test(plano(consolidado).trim()) && !(ultTienda && /\?\s*$/.test(String(ultTienda.texto || '').trim()));
+  // 3.2.3: novedad comercial del turno (el motor hizo una búsqueda NUEVA de alternativas porque el cliente acepta algo parecido).
+  const mu = usoMotor || ej.evidencias.some((e) => e.herramienta === 'motor_comercial') ? ctx.motor.ultimo : null;
+  const novedad = mu?.alternativas?.length && !mu.alternativas.every((x) => x.cache) ? {
+    clave: 'alternativas-' + mu.alternativas.map((x) => x.k || x.item_id).join('-'),
+    datos: { pieza: mu.alternativas.map((x) => x.nombre).join(', '), moto: ctx.motor.estado?.moto?.texto || null,
+      moto_fuente: ctx.motor.estado?.moto?.estado === 'no_registrada' ? 'declaración del cliente (no está en el catálogo)' : ctx.motor.estado?.moto?.estado || null,
+      preferencia: ctx.motor.estado?.preferencias?.alternativa || null, imagen: (ficha.fotos || []).map((x) => x.resumen).filter(Boolean).slice(0, 2),
+      busqueda_exacta: (mu.busquedas || []).map((b) => ({ pieza: b.nombre, estado: b.estado, consultas: (b.niveles || []).filter((n) => n[2] !== null).length })),
+      consultas_alternativas: mu.alternativas.reduce((n, x) => n + x.consultas.length, 0),
+      candidatos_por_revisar: mu.alternativas.flatMap((x) => x.candidatos.map((c) => ({ codigo: c.codigo, descripcion: c.descripcion, existencia: c.existencia, precio: c.precio, estado: 'por_verificar' }))),
+      descartados: mu.alternativas.reduce((n, x) => n + x.descartados.length, 0),
+      falta: 'comparar soportes/anclajes y conexiones con la pieza del cliente (sin modificar la pieza)', motivo: 'no apareció la pieza exacta; el cliente acepta una alternativa adaptable' } } : null;
   const baseInt = { casos: estado.intervenciones || [], texto: consolidado, compromisos: memoria?.compromisos || [], ahora, tenant: conv.tenant_id, conversacion: conv.id, mensajeId: msg.id, historial: hist };
   const contextoSup = (r) => {
-    const prueba = decidirIntervencion({ ...baseInt, accion: 'derivar', intencion: interpretacion.intencion });
+    const prueba = decidirIntervencion({ ...baseInt, accion: 'derivar', intencion: novedad ? 'producto' : interpretacion.intencion, novedad });
     const caso = prueba.casos.find((c) => c.id === prueba.intervencion?.id);
-    return { textoCliente: consolidado, acuse, despedida: analisis.intencion.intencion === 'despedida', intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion };
+    return { textoCliente: consolidado, acuse, despedida: analisis.intencion.intencion === 'despedida', intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion,
+      afirmacionSuelta, novedad: !!novedad && (estado.intervenciones || []).some(abierta) };
   };
   const borradores = []; // cada propuesta del agente y lo que dijo el supervisor (respuesta original → validación → corrección)
   try {
@@ -272,7 +296,7 @@ export async function orquestarTurno(entrada) {
   const hayCasoAbierto = (estado.intervenciones || []).some(abierta);
   // Cotización que el agente no logró escribir bien: sale la del motor (determinista, ya verificada), si el supervisor también la aprueba.
   // 3.2.2-A: también la aclaración del motor cuando GPT no atendió la pieza activa, y su derivación cuando invitó a pasar por algo agotado.
-  const motorManda = sup.bloqueos.some((b) => /no atiende la pieza|invita a pasar/.test(b.motivo || ''));
+  const motorManda = sup.bloqueos.some((b) => /no atiende la pieza|invita a pasar|dio información nueva/.test(b.motivo || ''));
   if (!sup.autorizada && sup.bloqueos.some((b) => b.afirmacion !== 'flujo') && (interpretacion.intencion === 'producto' || motorManda)) {
     const mot = ej.evidencias.filter((e) => e.herramienta === 'motor_comercial').at(-1);
     if (mot?.datos?.texto && (['cotizar', 'cotizar_parcial'].includes(mot.datos.decision) || (motorManda && ['aclarar', 'derivar', 'responder'].includes(mot.datos.decision))) && mot.datos.supervisor?.autorizada !== false) {
@@ -300,11 +324,12 @@ export async function orquestarTurno(entrada) {
       else if (/ya dijo la moto|no pidas otra foto/.test(b.motivo)) {
         // Se investiga con lo que ya dio: la cotización del motor (verificada) si la hay; si no, una persona.
         const mot = ej.evidencias.filter((e) => e.herramienta === 'motor_comercial').at(-1);
-        const r2 = mot?.datos?.texto && ['cotizar', 'cotizar_parcial', 'aclarar'].includes(mot.datos.decision) && !/\bde qu[eé] (?:moto|marca|modelo)\b/i.test(mot.datos.texto) ? { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: 'precio', evidencia: mot.id }], resumen_interno: null, respaldo_motor: true } : null;
+        const r2 = mot?.datos?.texto && ['cotizar', 'cotizar_parcial', 'aclarar', 'derivar', 'responder'].includes(mot.datos.decision) && !preguntaLaMoto(mot.datos.texto) && !/\bde qu[eé] (?:moto|marca|modelo)\b/i.test(mot.datos.texto) ? { accion: mot.datos.decision, respuesta: mot.datos.texto, afirmaciones: [{ tipo: 'precio', evidencia: mot.id }], resumen_interno: null, respaldo_motor: true } : null;
         const s2 = r2 && supervisarTurno({ redaccion: r2, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r2) });
         if (s2?.autorizada) { redaccion = r2; correcciones.push('dato ya dado: cotización del motor'); }
         else { redaccion = { ...redaccion, accion: 'derivar', respuesta: 'Déjame confirmarlo con el equipo y te respondo por aquí.', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, 'pieza por confirmar'), texto_neutro: true }; correcciones.push('dato ya dado: derivado'); }
       }
+      else if (/solo dijo «sí»/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'omitir', respuesta: null }; correcciones.push('sí suelto: sin respuesta'); }
       else if (/no se manda otro aviso/.test(b.motivo)) { redaccion = { ...redaccion, respuesta: 'Tu caso ya está con el equipo y sigue pendiente; todavía no tengo la confirmación.' }; correcciones.push('aviso repetido: texto corregido'); }
       else correcciones.push('flujo aceptado: ' + b.motivo.slice(0, 60));
     }
@@ -378,7 +403,10 @@ export async function orquestarTurno(entrada) {
   }
   estado.motor = motor;
   estado.ultima_intencion = interpretacion.intencion;
-  const dec = decidirIntervencion({ ...baseInt, accion: redaccion.accion, intencion: interpretacion.intencion, resumen: redaccion.resumen_interno });
+  // 3.2.3: la novedad comercial se agrega a la intervención de producto que ya está abierta aunque la respuesta sea «responder»
+  // (no abre otra; deja un aviso de actualización con los candidatos por revisar).
+  const conNovedad = novedad && redaccion.accion !== 'omitir' && (estado.intervenciones || []).some(abierta);
+  const dec = decidirIntervencion({ ...baseInt, accion: conNovedad ? 'derivar' : redaccion.accion, intencion: novedad ? 'producto' : interpretacion.intencion, resumen: redaccion.resumen_interno, novedad });
   estado.intervenciones = dec.casos;
 
   // Consumo (medido si el proveedor es real; estimado si es simulado).
@@ -409,6 +437,7 @@ export async function orquestarTurno(entrada) {
     conocimiento_diccionario: usoMotor ? [...new Set((Array.isArray(ctx.motor.ultimo?.normalizacion) ? ctx.motor.ultimo.normalizacion : []).filter((x) => x.aplicado && x.conocimiento_id).map((x) => x.conocimiento_id))] : [],
     // 3.2.2: búsqueda por marca antes de preguntar el modelo (consultas, candidatos, descartados y resultado) para auditar.
     exploracion: usoMotor ? ctx.motor.ultimo?.exploracion || null : null,
+    alternativas: mu?.alternativas || null, preferencia: ctx.motor.estado?.preferencias?.alternativa || null,
     cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null, supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
     supervisor: { autorizada: sup.autorizada, propuesta_autorizada: sup.autorizada && !sup.texto_sustituido, texto_sustituido: !!sup.texto_sustituido, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos, verificadas: sup.comprobaciones.filter((c) => c.ok).map((c) => c.nombre), rechazadas: sup.bloqueos.map((b) => b.motivo) }, borradores,
     correcciones_orquestador: correcciones, intervencion: dec.intervencion, aviso: dec.aviso, texto_neutro: !!redaccion.texto_neutro,

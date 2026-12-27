@@ -146,6 +146,9 @@ export function detectarMoto(texto, meta, dic = []) {
   }
   const anio = (ws.find((w) => /^(?:19[89]\d|20[0-3]\d)$/.test(w))) || null;
   if (!marca && !modelo) {
+    // 3.2.3: «KA 150», «KA-150» y «ka150» son el mismo nombre de modelo no registrado (letras + cifra juntas).
+    // (no dentro de una referencia o código: «43251-KTE-901»).
+    for (let j = 0; j < ws.length - 1; j++) if (/^[a-z]{1,3}$/.test(ws[j]) && !PALABRAS_COMUNES.has(ws[j]) && !/\d/.test(ws[j - 1] || '') && !/\d/.test(ws[j + 2] || '') && /^\d{2,4}$/.test(ws[j + 1]) && !/^(19|20)\d\d$/.test(ws[j + 1])) ws.splice(j, 2, ws[j] + ws[j + 1]);
     // Moto nombrada pero no registrada en la empresa («x1000 250», «ronco 200»): se usa su
     // nombre para buscar por descripción; no se le vuelve a preguntar lo que ya dijo.
     const mixto = ws.findIndex((w) => /^[a-z]{1,3}\d{1,4}$/.test(w) && !PIEZAS.has(w));
@@ -155,8 +158,17 @@ export function detectarMoto(texto, meta, dic = []) {
     if (i < 0) return null;
     const vecinos = [ws[i - 1], ws[i + 1], ws[i - 2], ws[i + 2]];
     const ccNr = mixto >= 0 ? (vecinos.find((w) => /^\d{2,4}$/.test(w || '') && Number(w) >= 50 && Number(w) <= 1300) || null) : ws[i + 1];
-    return { marca: null, modelo: null, modelo_filtro: null, modelo_texto: ws[i], cc: ccNr, anio, confianza: 0.5, estado: 'no_registrada', otros: [],
-      evidencias: [{ dato: 'modelo', de: ws[i], a: null, por: 'no registrado en la empresa' }], texto: nombreMoto(ws[i], ccNr) };
+    // 3.2.3 (caso real «Haojue kA150»): la palabra junto al modelo es la MARCA que dijo el cliente aunque el catálogo no la tenga
+    // («marca_declarada»). No se vuelve a preguntar. Si una marca del catálogo es su abreviatura («HAO»), queda como marca PARECIDA
+    // (solo para buscar; no es prueba de compatibilidad). Los cc del nombre («ka150» → 150) quedan como INFERIDOS, no confirmados.
+    const md = [ws[i - 1], ws[i + 1]].find((w) => /^[a-z]{3,12}$/.test(w || '') && !PALABRAS_COMUNES.has(w) && !PIEZAS.has(w) && !GENERICAS.has(w) && !ESPECIFICACIONES.has(w)) || null;
+    const parecida = md ? meta.marcas.filter((x) => x.k.length >= 3 && x.k !== md && (md.startsWith(x.k) || x.k.startsWith(md))).sort((p, q) => q.k.length - p.k.length)[0] || null : null;
+    const ccInf = !ccNr && mixto >= 0 ? (ws[i].match(/(\d{2,4})$/) || [])[1] : null;
+    const ccOk = ccInf && Number(ccInf) >= 50 && Number(ccInf) <= 1300 ? ccInf : null;
+    return { marca: null, modelo: null, modelo_filtro: null, modelo_texto: ws[i], cc: ccNr || ccOk, cc_inferido: !ccNr && !!ccOk, anio, confianza: 0.5, estado: 'no_registrada', otros: [],
+      ...(md ? { marca_declarada: md.charAt(0).toUpperCase() + md.slice(1), marca_parecida: parecida?.nombre || null } : {}),
+      evidencias: [{ dato: 'modelo', de: ws[i], a: null, por: 'no registrado en la empresa' }, ...(md ? [{ dato: 'marca', de: md, a: parecida?.nombre || null, por: parecida ? 'declarada por el cliente; en el catálogo hay una marca parecida (sin confirmar)' : 'declarada por el cliente; no está en el catálogo' }] : [])],
+      texto: md ? nombreMoto(md.charAt(0).toUpperCase() + md.slice(1), ws[i].toUpperCase()) : nombreMoto(ws[i], ccNr) };
   }
   // 2.9.2.5: marca + un modelo que la empresa no tiene registrado («Suzuki AX 4», «Tauro Star 150»): se guarda lo
   // que dijo para buscar por descripción y no volver a preguntar la moto. No se inventa ningún modelo registrado.

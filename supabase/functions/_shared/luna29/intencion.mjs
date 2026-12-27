@@ -54,6 +54,7 @@ export const POLITICAS = {
   entre_empleados: P(false, false, false, { omitir: true }),
   para_propietario: P(false, false, true),
   agradecimiento: P(false, false, false, { cierra: true }),
+  afirmacion: P(false, false, false, { nota: 'se interpreta frente a la última pregunta pendiente' }),
   despedida: P(false, false, false, { cierra: true }),
   otro: P(false, false, true),
 };
@@ -83,7 +84,10 @@ const REGLAS = [
   R('horario', /\b(?:horario|a que hora|abren|cierran|estan abiertos|trabajan (?:hoy|manana|el domingo))\b/),
   R('envio', /\b(?:envio|envian|envias|delivery|mandarlo|mandarla|me (?:lo|la) (?:manda[sn]?|envia[sn]?)|lo mandan)\b/),
 ];
-const GRACIAS = /^(?:ok(?:ay|i)?|oki|dale|perfecto|excelente|listo|bien|gracias|muchas gracias|mil gracias|gracia|bendiciones|dios te bendiga|que dios (?:te|lo|los) bendiga|gracias (?:hermano|herma|mano|mi pana|primo|loco|mio|mi hermano|jefe|amigo|socio)|ok gracias|esta bien|ta bien|okey|👍|🙏)(?: (?:hermano|mano|mio|primo|jefe|amigo|loco))?$/;
+const GRACIAS = /^(?:ok(?:ay|i)?|oki|dale|perfecto|excelente|listo|bien|gracias|muchas gracias|mil gracias|gracia|bendiciones|dios te bendiga|que dios (?:te|lo|los) bendiga|gracias (?:hermano|herma|mano|mi pana|primo|loco|mio|mi hermano|jefe|amigo|socio)|ok gracias|esta bien|ta bien|okey|👍|🙏|(?:ok(?:ay|ey|i)?|oki|dale|perfecto|excelente|listo|esta bien|ta bien|bueno) (?:gracias|muchas gracias|mil gracias|gracia))(?: (?:hermano|mano|mio|primo|jefe|amigo|loco))?$/;
+// 3.2.3: respuesta corta afirmativa («sí», «ese es», «esa es la foto»). Solo significa algo frente a la ÚLTIMA pregunta pendiente;
+// sin pregunta pendiente no confirma nada que el cliente no haya dicho.
+export const AFIRMA = /^(?:si+|aja|claro|correcto|exacto|asi es|eso es|esa es|ese es|ese mismo|esa misma|esos son|esas son|si (?:esa|ese|esos|esas)(?: (?:es|son|mismo|misma))?|si señor|si senor|ok si|si claro|esa es la foto|ese es el que (?:es|tengo)|esa es la que (?:es|tengo))$/;
 const DESPEDIDA = /\b(?:hasta luego|nos vemos|bye|chao|cuidate|que estes bien|hasta manana|buenas noches y gracias|fue un placer|eso (?:era|es|seria) todo|(?:manana|luego|despues|mas tarde) (?:hablamos|nos (?:comunicamos|hablamos|vemos)|te (?:escribo|aviso|llamo)|le (?:escribo|aviso)))\b/;
 // 2.9.2.1: «hola buena tarde», «buenas tarde», «buen dia mi hermano» (varios saludos seguidos, singular o plural).
 const SALUDO_W = 'hola|buenas?|buen dia|buenos dias|buenas? tardes?|buenas? noches?|saludo|saludos|klk|que lo que|eo|dimelo|dime a ver|bendiciones|como estas|como esta|hey';
@@ -116,6 +120,7 @@ export function clasificarIntencion(texto, contexto = {}) {
   if (!t) intencion = 'otro';
   else if (hallados.length) intencion = hallados[0];
   else if (GRACIAS.test(t)) intencion = 'agradecimiento';
+  else if (AFIRMA.test(t)) intencion = 'afirmacion';
   else if (DESPEDIDA.test(t)) intencion = 'despedida';
   else if (SALUDO.test(t)) intencion = 'saludo';
 

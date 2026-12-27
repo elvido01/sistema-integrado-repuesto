@@ -8,7 +8,7 @@
 // La unidad NO se califica aquí: guarda la vista y scripts/luna312/evaluar312.mjs la califica después, sin red y sin IA.
 import { orquestarTurno, estadoInicial2922 } from '../../supabase/functions/_shared/luna2922/orquestador.mjs';
 import { auditoriaBusqueda } from '../../supabase/functions/_shared/luna2924/auditoria.mjs';
-import { VERSION_322A } from '../../supabase/functions/_shared/luna2924/auditoria.mjs';
+import { VERSION_LUNA as VERSION_322A } from '../../supabase/functions/_shared/luna2924/auditoria.mjs';
 import { indiceConocimiento, huellaConocimiento, VERSION_CONOCIMIENTO } from '../../supabase/functions/_shared/luna31/conocimiento.mjs';
 import { VERSION_AFIRMACIONES } from '../../supabase/functions/_shared/luna312/afirmaciones.mjs';
 import { plano } from '../../supabase/functions/_shared/luna29/texto.mjs';

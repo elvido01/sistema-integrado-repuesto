@@ -15,15 +15,18 @@ import { prepararMetadatos, detectarMoto } from './moto.mjs';
 import { tapadoNegado } from '../luna312/afirmaciones.mjs';
 import { clasificarIntencion, POLITICAS } from './intencion.mjs';
 import { descomponerPedido, MARCA_PIEZA, esFemenino } from './pedido.mjs';
-import { estadoInicial, aplicarTurno, aplicarMensajeHumano, itemsActuales, itemsDeOtrasMotos } from './estado.mjs';
+import { estadoInicial, aplicarTurno, aplicarMensajeHumano, itemsActuales, itemsDeOtrasMotos, VIGENCIA_MS } from './estado.mjs';
 import { buscarVarios, PRESUPUESTO, precioVenta } from './buscador.mjs';
 import { armarCotizacion } from './cotizacion.mjs';
+import { actualizarPreferencia, explorarAlternativas } from './alternativas.mjs';
 import { textoCotizacion, TEXTOS, preguntaMoto, preguntaAclaracion } from './respuesta.mjs';
 import { supervisar } from './supervisor.mjs';
 // Las MISMAS respuestas publicadas para horario, envío y ubicación (con lo que escribió la empresa).
 import { respuestaHorario, respuestaEnvio, respuestaUbicacion } from '../agenteRespuesta.mjs';
 
-export const VERSION_MOTOR = 'luna-3.2.2-A'; // 3.2.2: mecanismo de cambios, búsqueda por marca antes de preguntar, referencia a la pieza ya pedida
+export const VERSION_MOTOR = 'luna-3.2.3';
+// 3.2.3: qué foto pedir para comparar una pieza alternativa (dónde se monta). Las piezas que no aparecen usan una frase general.
+const PUNTOS_DE_MONTAJE = { tanque: 'los soportes donde se sujeta y la salida de la llave de gasolina', asiento: 'los anclajes de abajo', guardalodo: 'los huecos de los tornillos', careta: 'los puntos donde se atornilla', tapa_lateral: 'los ganchos o tornillos donde se sujeta', farol: 'la base y el conector', stop: 'la base y el conector', espejo: 'la rosca', parrilla: 'los huecos de los tornillos' }; // 3.2.2: mecanismo de cambios, búsqueda por marca antes de preguntar, referencia a la pieza ya pedida
 const CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
 const metaCache = new WeakMap();
 
@@ -212,6 +215,63 @@ export async function atenderTurno(entrada) {
     estado.pendientes.push({ tipo: 'derivacion', motivo, en: ahora });
     return cerrar('derivar', texto, { motivo });
   };
+
+  // ── 3.2.3: el cliente acepta (o rechaza) una pieza adaptable o parecida ─────────────────────────────
+  // Es información comercial NUEVA aunque el caso ya esté derivado: se busca de nuevo (aunque antes diera cero), la misma pieza
+  // completa en otras motos, y lo encontrado va al vendedor como candidatos POR REVISAR. Al cliente no se le dice que sirve.
+  const pref = actualizarPreferencia(estado, entrada.mensaje, ahora);
+  salida.preferencia = { alternativa: estado.preferencias?.alternativa || null, cambio: pref.cambio, antes: pref.antes || null };
+  const sinPieza = (x) => ['no_encontrado', 'agotado'].includes(x.estado_cotizacion);
+  async function conAlternativas(items) {
+    const res = [];
+    for (const it of items.slice(0, 2)) {
+      const prev = estado.alternativas?.[it.id];
+      let r;
+      // Lo buscado hace menos de 10 minutos se reutiliza (no se repite la consulta).
+      if (prev && ahora - prev.en >= 0 && ahora - prev.en <= VIGENCIA_MS) r = { ...prev.r, cache: true };
+      else {
+        const t0 = performance.now();
+        r = await explorarAlternativas(it, { fuente, contador, excluir: it.resultado?.codigo ? [it.resultado.codigo] : [] });
+        rend.busqueda_ms += performance.now() - t0;
+        estado.alternativas = { ...(estado.alternativas || {}), [it.id]: { en: ahora, r } };
+      }
+      res.push({ item_id: it.id, nombre: it.nombre, k: it.k, ...r });
+    }
+    salida.alternativas = res;
+    const it = items[0], fem = esFemenino(it.k), art = fem ? 'la' : 'el', n = res[0]?.candidatos.length || 0;
+    const moto = estado.moto?.texto ? ` para la ${estado.moto.texto}` : '';
+    const nombre = minusc(it.nombre);
+    const puntos = PUNTOS_DE_MONTAJE[it.k] || 'la parte donde se monta (soportes o anclajes)';
+    // Ya se le dijo lo mismo (búsqueda reutilizada): no se repite el párrafo; se le recuerda en una línea qué falta.
+    const yaDicho = res.every((x) => x.cache) && items.slice(0, 2).every((x) => estado.alternativas?.[x.id]?.presentada);
+    for (const x of items.slice(0, 2)) if (estado.alternativas?.[x.id]) estado.alternativas[x.id].presentada = estado.alternativas[x.id].presentada || ahora;
+    const texto = yaDicho
+      ? (n ? `Sí, el equipo ya tiene las opciones de otras motos para compararlas con ${fem ? 'la' : 'el'} tuy${fem ? 'a' : 'o'}. Con la foto de ${puntos} lo revisan mejor.` : 'Sigue con el equipo: de otras motos no apareció una opción completa disponible.')
+      : n
+      ? `No encontré ${art} ${nombre} exact${fem ? 'a' : 'o'}${moto}. Hay ${n === 1 ? (fem ? 'una' : 'uno') : (fem ? 'algunas' : 'algunos')} de otras motos que habría que comparar con ${fem ? 'la' : 'el'} tuy${fem ? 'a' : 'o'} antes de asegurarte que sirve. Le paso los datos al equipo para que lo revise. Si puedes, mándame una foto de ${puntos} para compararlo mejor.`
+      : `Busqué ${art} ${nombre} también entre los de otras motos y no apareció ${fem ? 'una completa' : 'uno completo'} disponible. Le paso tu caso al equipo para que vea si hay alguna opción.`;
+    if (yaDicho) return cerrar('responder', texto, { motivo: 'alternativas ya pasadas al equipo (búsqueda reutilizada)' });
+    return derivar(texto, `acepta una alternativa adaptable: ${res.map((x) => `${x.nombre} ${x.candidatos.length} candidato(s) por revisar`).join('; ')}`);
+  }
+  // 3.2.3: «sí» / «ese es» se lee frente a la ÚLTIMA pregunta nuestra. A la oferta de buscar algo parecido = la acepta.
+  // Sin pregunta pendiente no confirma nada y no se contesta (el caso sigue como estaba).
+  if (intencion === 'afirmacion') {
+    const ult = plano(estado.ultima_respuesta?.texto || '');
+    if (/\b(?:te sirve|te serviria|quieres|aceptas|te interesa)\b[^.?]*\b(?:parecid\w*|similar\w*|adapt\w*|otra moto|otro modelo)\b/.test(ult)) {
+      estado.preferencias = { ...(estado.preferencias || {}), alternativa: 'adaptable', fuente: 'cliente (sí a la oferta de buscar algo parecido)', dicho: String(entrada.mensaje || '').slice(0, 60), en: ahora };
+      salida.preferencia = { alternativa: 'adaptable', cambio: true, antes: pref.antes || null, por_respuesta_corta: true };
+      const faltan = itemsActuales(estado).filter(sinPieza);
+      if (faltan.length) return conAlternativas(faltan);
+    }
+    const pendiente = /\?\s*$/.test(String(estado.ultima_respuesta?.texto || '').trim());
+    if (!pendiente) return cerrar('omitir', null, { motivo: 'afirmación sin pregunta pendiente: no confirma nada nuevo' });
+    intencion = 'otro'; pol = POLITICAS.otro;
+  }
+  // (una intención genérica «otro» no impide atenderla; un reclamo, un pago o una reserva sí van primero a una persona)
+  if (pref.dicha && pref.preferencia === 'adaptable' && (!pol.deriva || intencion === 'otro') && !pol.omitir) {
+    const faltan = itemsActuales(estado).filter(sinPieza);
+    if (faltan.length && !nuevos.some((x) => !sinPieza(x))) return conAlternativas(faltan);
+  }
 
   // ── Políticas que no buscan ──────────────────────────────────────────────
   if (pol.omitir) return cerrar('omitir', null, { motivo: 'mensaje no comercial (' + intencion + ')' });
@@ -440,8 +500,15 @@ export async function atenderTurno(entrada) {
     const l0 = cot.lineas[0];
     const que = cot.lineas.length > 1 ? 'esas piezas' : l0?.nombre ? `${esFemenino(l0.k) ? 'la' : 'el'} ${minusc(l0.nombre)}` : 'la pieza';
     // 2.9.2.5: si ya dijo la marca, no se le vuelve a preguntar: una persona confirma con lo pendiente.
-    if (estado.moto.marca) return derivar(`No tengo registrada la ${estado.moto.texto} en el sistema. Le paso tu pedido (${cot.lineas.map((l) => minusc(l.nombre)).join(', ')}) a una persona del equipo para que te confirme.`, 'moto no registrada con marca: ' + estado.moto.texto);
+    // 3.2.3: la marca que DIJO el cliente vale aunque el catálogo no la tenga («Haojue»): no se le vuelve a preguntar.
+    const sinNada = estado.items.filter((x) => cot.lineas.some((l) => l.item_id === x.id && ['no_encontrado', 'agotado'].includes(l.estado)));
+    if (estado.preferencias?.alternativa === 'adaptable' && sinNada.length) return conAlternativas(sinNada);
+    if (estado.moto.marca || estado.moto.marca_declarada) return derivar(`No encontré ${que} para la ${estado.moto.texto} en el sistema. Le paso tu pedido a una persona del equipo para que lo revise.${estado.preferencias?.alternativa === 'solo_exacta' ? '' : ` Si te sirve ${sinNada.some((x) => esFemenino(x.k)) && sinNada.length === 1 ? 'una parecida' : 'uno parecido'} de otra moto, dímelo y lo busco.`}`, 'moto no registrada con marca: ' + estado.moto.texto);
     return cerrar('aclarar', `No tengo registrada la ${estado.moto.texto} en el sistema. ¿De qué marca es? Así te confirmo ${que}.`);
+  }
+  // 3.2.3: nada de lo pedido apareció y el cliente acepta algo parecido: alternativas por revisar (no la cotización de «no hay»).
+  if (estado.preferencias?.alternativa === 'adaptable' && cot.lineas.length && cot.lineas.every((l) => ['no_encontrado', 'agotado'].includes(l.estado))) {
+    return conAlternativas(estado.items.filter((x) => cot.lineas.some((l) => l.item_id === x.id)));
   }
   return supervisarYCerrar(cot, (c) => textoCotizacion(c, { sinCentavos: op.sinCentavos, moto: estado.moto, avisos: salida.avisos }), null);
 

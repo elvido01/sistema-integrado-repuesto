@@ -141,7 +141,15 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
     if (compat === 'no_verificada') dudas.push('compatibilidad no verificada con ' + moto.texto);
   } else if (!moto?.modelo && moto?.modelo_texto) {
     compat = desc.replace(/ /g, '').includes(moto.modelo_texto) ? 'por_descripcion' : 'no_verificada';
-    if (compat === 'no_verificada') dudas.push('compatibilidad no verificada con ' + moto.texto);
+    // 3.2.3 (caso real: «TANQUE GASOLINA AX100 … HAO» salía como «el tanque, agotado» para una Haojue KA150): si el producto nombra
+    // OTRA moto (en su lista de modelos o en la descripción, «AX100», «CG125»), no es la pieza de esta moto. Queda solo como posible
+    // alternativa por revisar (si el cliente la acepta), nunca como su pieza.
+    const otrosModelos = String(fila.modelo_nombre || '').split(/[,·]/).map((x) => claveModelo(x)).filter((x) => x && !x.includes(moto.modelo_texto));
+    const enDesc = [...desc.matchAll(/ ([a-z]{1,4}) ?(\d{2,4}) /g)].map((m) => m[1] + m[2]).filter((x) => x !== moto.modelo_texto && !ANIO.test(x.replace(/\D/g, '')) && !/^(?:x|de|para|con|mm|cc|ml|lt|no)\d/.test(x));
+    if (compat === 'no_verificada' && (otrosModelos.length || enDesc.length)) motivos.push(`es de otra moto (${[...new Set([...otrosModelos, ...enDesc])].slice(0, 3).join(', ').toUpperCase()})`);
+    // Sin modelo en el catálogo no hay cómo verificarla: si la descripción no nombra su modelo, no es «su» pieza (ni disponible ni
+    // agotada); queda descartada y, si el cliente acepta algo parecido, la búsqueda de alternativas la presenta al vendedor por revisar.
+    else if (compat === 'no_verificada') motivos.push('no dice que sea de la ' + moto.texto + ' (modelo no registrado)');
   } else if (moto?.modelo) {
     const suyos = String(fila.modelo_nombre || '').split(/[,·]/).map((x) => claveModelo(x)).filter(Boolean);
     const mio = claveModelo(moto.modelo);
@@ -314,7 +322,34 @@ export async function buscarItem(item, ctx) {
   // Nivel 2b: sin la marca (la marca del filtro es la del REPUESTO, no la de la moto).
   if (!soloCodigo && !hayConStock() && marcaMoto && modelo) sumar(await consultar('2b', { termino, marca: null, modelo }));
   // Moto nombrada pero no registrada: la descripción con su nombre (nunca sin moto).
-  if (!soloCodigo && moto?.estado === 'no_registrada' && moto.modelo_texto) sumar(await consultar(5, { termino: termino + ' ' + moto.modelo_texto, marca: null, modelo: null }));
+  // 3.2.3 — moto que el catálogo no tiene (caso real «tanque» + «Haojue KA150»: una sola consulta «tanque ka150», 0 resultados):
+  // búsqueda PROGRESIVA y limitada, como haría un vendedor en el buscador de Ventas, con filtros SEPARADOS. Variantes del nombre
+  // (KA150 / KA 150) sin repetir consultas iguales; el filtro de modelo; la marca que dijo el cliente en la descripción; la marca
+  // PARECIDA del catálogo como filtro; el prefijo de letras del modelo. Para en cuanto hay candidato con existencia. Cada fila pasa
+  // la misma evaluación (otra pieza, otra moto): un tapón, un forro o un cover de tanque nunca cuentan como el tanque.
+  if (!soloCodigo && moto?.estado === 'no_registrada' && moto.modelo_texto) {
+    const mt = plano(moto.modelo_texto).replace(/[^a-z0-9 ]/g, '');
+    const junto = mt.replace(/ /g, ''), separado = junto.replace(/^([a-z]+)(\d+)$/, '$1 $2');
+    const letras = (junto.match(/^([a-z]{2,4})\d/) || [])[1] || null;
+    const marcaDicha = moto.marca_declarada ? plano(moto.marca_declarada) : null;
+    const pasos = [
+      [5, { termino: termino + ' ' + junto, marca: null, modelo: null }],
+      ['5v', { termino: termino + ' ' + separado, marca: null, modelo: null }],
+      ['5m', { termino, marca: null, modelo: junto.toUpperCase() }],
+      ['5mv', { termino, marca: null, modelo: separado.toUpperCase() }],
+      ['5d', marcaDicha ? { termino: termino + ' ' + marcaDicha, marca: null, modelo: null } : null],
+      ['5p', moto.marca_parecida && ctx.marcasProducto?.has(claveModelo(moto.marca_parecida)) ? { termino, marca: moto.marca_parecida, modelo: null } : null],
+      ['5l', letras && letras !== junto ? { termino: termino + ' ' + letras, marca: null, modelo: null } : null],
+    ];
+    const hechas = new Set();
+    for (const [nivel, fl] of pasos) {
+      if (!fl || hayConStock()) continue;
+      const firma = [plano(fl.termino).replace(/\s+/g, ' ').trim(), plano(fl.marca || ''), plano(fl.modelo || '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim()].join('|');
+      if (hechas.has(firma)) continue; // la normalización dio la misma consulta: no se repite
+      hechas.add(firma);
+      sumar(await consultar(nivel, fl));
+    }
+  }
   // Sin moto conocida: solo la descripción (para piezas que no dependen de la moto).
   else if (!soloCodigo && !moto?.modelo && !marcaMoto && !aceptados.length) sumar(await consultar(2, { termino, marca: null, modelo: null }));
   // Nivel 3: otros nombres confirmados de la misma pieza.

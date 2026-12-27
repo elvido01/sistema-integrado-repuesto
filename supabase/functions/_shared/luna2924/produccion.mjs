@@ -26,7 +26,7 @@ import { normalizar, unirDiccionario } from '../luna29/diccionario.mjs';
 import { plano } from '../luna29/texto.mjs';
 
 import { auditoriaBusqueda, motivoSinBusqueda, SIN_PRODUCTO as SIN_PRODUCTO_AUD } from './auditoria.mjs';
-export const VERSION_PRODUCCION = 'luna-3.2.2-A';
+export const VERSION_PRODUCCION = 'luna-3.2.3';
 export const ZONA = 'America/Santo_Domingo';
 const HISTORIAL = 120;             // mensajes con los que se reconstruye la memoria (el prompt usa los últimos 6 + los de la evidencia)
 const FOTOS_POR_TURNO = 2;         // fotos nuevas que se analizan por turno (las ya vistas se reutilizan)
@@ -200,7 +200,21 @@ function preguntaDe({ pieza, moto, candidatos = [], foto = null }) {
 export function aprendizajeDe(r, fotos, { messageId = null } = {}) {
   const a = [];
   const m = r?.estado?.motor?.moto;
-  const moto = m ? { texto: m.texto || null, marca: m.marca || null, modelo: m.modelo || null, cc: m.cc || null, estado: m.estado || null } : null;
+  // 3.2.3: la moto que dijo el cliente aunque no esté en el catálogo (marca y modelo declarados).
+  const moto = m ? { texto: m.texto || null, marca: m.marca || m.marca_declarada || null, modelo: m.modelo || (m.estado === 'no_registrada' && m.modelo_texto ? String(m.modelo_texto).toUpperCase() : null), cc: m.cc || null, estado: m.estado || null,
+    ...(m.estado === 'no_registrada' ? { en_catalogo: false, fuente: 'declaración del cliente' } : {}) } : null;
+  const altDe = (l) => (r?.alternativas || []).find((x) => x.item_id === l.item_id || x.nombre === l.nombre) || null;
+  // 3.2.3: el cliente acepta una pieza adaptable/parecida: la pregunta pide la referencia que el equipo conozca o haya instalado,
+  // con los candidatos por revisar (códigos reales de la búsqueda nueva). Nunca se aprueba sola.
+  const propuestaAlternativa = (alt, base) => {
+    const cods = (alt.candidatos || []).map((c) => c.codigo).slice(0, 5);
+    const mm = moto ? [moto.marca, moto.modelo || moto.cc].filter(Boolean).join(' ') : '';
+    const comoCandidatos = (alt.candidatos || []).slice(0, 5).map((c) => ({ codigo: c.codigo, descripcion: String(c.descripcion || '').trim().slice(0, 90), motivo: 'alternativa de otra moto por revisar (sin compatibilidad confirmada)' }));
+    return { tipo: 'producto_no_encontrado', detalle: { ...base, candidatos: [...new Map([...comoCandidatos, ...(base.candidatos || [])].map((x) => [x.codigo, x])).values()].slice(0, 6), preferencia: 'acepta alternativa adaptable', alternativas: (alt.candidatos || []).slice(0, 5).map((c) => ({ codigo: c.codigo, descripcion: String(c.descripcion || '').trim().slice(0, 90), estado: 'por_verificar' })),
+      motivo_duda: 'no hay coincidencia exacta; el cliente acepta una alternativa adaptable',
+      pregunta: `Un cliente solicita ${String(alt.nombre || base.pieza).toLowerCase()}${mm ? ' para ' + mm : ''}. No se encontró una coincidencia exacta y acepta una alternativa adaptable.${cods.length ? ` La búsqueda encontró de otras motos: ${cods.join(', ')} (sin compatibilidad confirmada).` : ''} ¿Conoces alguna referencia compatible o una pieza que el equipo haya instalado anteriormente en este modelo?`.slice(0, 480) } };
+  };
+  const usadas = new Set();
   // Luna 3.1: lo que necesita «Luna me pregunta» (sin precios, sin existencias, sin texto del cliente).
   const busq = (l) => (r?.busquedas || []).find((b) => b.item_id === l.item_id || b.nombre === l.nombre) || null;
   const candidatosDe = (b, l) => {
@@ -212,10 +226,12 @@ export function aprendizajeDe(r, fotos, { messageId = null } = {}) {
   for (const l of r?.cotizacion?.lineas || []) {
     const b = busq(l);
     const base = { pieza: l.nombre, concepto: l.k || null, moto, candidatos: candidatosDe(b, l), busquedas: nivelesDe(b), conocimiento: (b?.conocimiento || []).map((x) => x.id) };
-    if (l.estado === 'no_encontrado') {
+    if (l.estado === 'no_encontrado' || (l.estado === 'agotado' && altDe(l))) {
       // 3.2.2-A: lo que SÍ apareció para otras piezas de la misma consulta se nombra como piezas DIFERENTES (nunca como equivalencia).
       const otras = (r?.cotizacion?.lineas || []).filter((x) => x !== l && x.estado !== 'no_encontrado').flatMap((x) => (x.opciones || []).map((o) => o.codigo)).filter(Boolean).slice(0, 4);
       const mm = moto ? [moto.marca, moto.modelo || moto.cc].filter(Boolean).join(' ') : '';
+      const alt = altDe(l);
+      if (alt) { usadas.add(alt); a.push(propuestaAlternativa(alt, base)); continue; }
       a.push({ tipo: 'producto_no_encontrado', detalle: { ...base, ...(otras.length ? { otras_piezas: otras, motivo_duda: 'no aparece con ese nombre; hay otras piezas del mismo mecanismo' } : {}),
         pregunta: `Un cliente pide ${String(l.nombre).toLowerCase()}${mm ? ' para ' + mm : ''} y no la encontré con ese nombre.${otras.length ? ` Para esa moto aparecen ${otras.join(', ')}, que tengo registradas como piezas diferentes.` : ''} ¿Existe con otro nombre o código, o no la trabajamos?`.slice(0, 480) } });
     }
@@ -227,6 +243,11 @@ export function aprendizajeDe(r, fotos, { messageId = null } = {}) {
       const difiere = fp && !plano(fp.pieza + ' ' + (fp.familia || '')).includes(plano(l.nombre).split(' ')[0]);
       a.push({ tipo: 'varios_candidatos', detalle: { ...base, ...(difiere ? { foto: fp, motivo_duda: 'el texto y la foto sugieren piezas distintas' } : {}), pregunta: preguntaDe({ pieza: l.nombre, moto, candidatos: base.candidatos, foto: difiere ? fp : null }) } });
     }
+  }
+  // 3.2.3: alternativas de un turno sin cotización (el cliente acepta algo parecido después de la búsqueda exacta).
+  for (const alt of (r?.alternativas || []).filter((x) => !usadas.has(x) && !x.cache)) {
+    a.push(propuestaAlternativa(alt, { pieza: alt.nombre, concepto: alt.k || null, moto, candidatos: [],
+      busquedas: (alt.consultas || []).map((q) => ({ nivel: 'A', termino: String(q.termino || '').slice(0, 40), modelo: null, resultados: q.resultados ?? null })), conocimiento: [] }));
   }
   // 3.2.2: consulta de producto que el motor NO pudo leer como pieza (nombre popular desconocido): antes no dejaba pregunta.
   const items = r?.estado?.motor?.items?.filter?.((x) => x.estado !== 'eliminado') || [];

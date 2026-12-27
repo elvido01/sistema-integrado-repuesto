@@ -183,7 +183,9 @@ export const CONCEPTOS = [
   // 3.1.2-B (N6): «tapa lateral» caía en «tapa» (genérica) y no se buscaba nada; el catálogo dice TAPA LATERAL / JGO TAPAS LATERALES.
   C('tapa_lateral', 'tapa lateral', /\btapas? laterale?s?\b/, ['tapa lateral', 'tapas laterales', 'jgo tapas laterales', 'cover tapa lateral', 'cover tapas lateral'], ['tapa lateral', 'tapas laterales'], { lados: true, color: true }),
   C('tapa', 'tapa', /\btapas?\b/, ['tapa'], ['tapa'], { generico: true }),
-  C('tanque', 'tanque', /\btanques?\b(?! de (?:agua|gas))/, ['tanque', 'kit tanque'], ['tanque'], { color: true }),
+  // 3.2.3: el tanque de ACEITE (pote 2T) es otra pieza: no cuenta como el tanque de combustible (visto en Morla: «TANQUE POTE ACEITE AX100»).
+  C('tanque_aceite', 'tanque de aceite', /\b(?:tanques?|potes?|depositos?) (?:de )?aceite\b/, ['tanque pote aceite', 'tanque aceite', 'tanque de aceite', 'pote tanque aceite', 'pote aceite', 'pote de aceite'], ['tanque aceite', 'pote aceite']),
+  C('tanque', 'tanque', /\btanques?\b(?! de (?:agua|gas\b|aceite)| (?:pote )?aceite)|\bdepositos? de (?:combustible|gasolina)\b/, ['tanque', 'kit tanque', 'tanque gasolina', 'tanque de gasolina', 'tanque combustible', 'deposito combustible'], ['tanque', 'tanque gasolina'], { color: true }),
   C('aleta', 'aleta', /\baletas?\b/, ['aleta', 'cover tanque', 'tapa lateral'], ['aleta', 'cover', 'plastico'], { lados: true, color: true }),
   C('caliper', 'caliper', /\bcalipers?\b|\bmordazas?\b|\bcalibres?\b(?! \d)/, ['caliper'], ['caliper'], { posicion: true, color: true }),
   C('switch', 'switch', /\bswitch(?:es)?\b|\bswichert\b|\bswicht\b|\binterruptor(?:es)?\b/, ['switch', 'swiche', 'suiche', 'swichert', 'swicht'], ['switch', 'swichert', 'swiche'], { generico: true, lados: true }),

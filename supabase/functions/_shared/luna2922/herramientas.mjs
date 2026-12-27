@@ -147,6 +147,13 @@ const IMPL = {
       // 3.2.2-A: pieza activa (responde primero por ella; las otras son piezas DIFERENTES, nunca equivalentes) y estado del retiro.
       ...(r.estado?.activa && (r.cotizacion?.lineas || []).some((l) => l.pieza_activa != null) ? { pieza_activa: (r.cotizacion.lineas || []).filter((l) => l.pieza_activa).map((l) => ({ nombre: l.nombre, estado: l.estado })),
         decir_pieza_activa: 'responde primero por la pieza activa (si no aparece, dilo); las demás piezas son diferentes: no las presentes como equivalentes ni como la misma pieza' } : {}),
+      // 3.2.3: moto que dijo el cliente aunque el catálogo no la tenga (no se vuelve a preguntar) y preferencia de alternativa.
+      ...(r.estado?.moto?.estado === 'no_registrada' ? { moto_cliente: { texto: r.estado.moto.texto, marca: r.estado.moto.marca || r.estado.moto.marca_declarada || null, modelo: String(r.estado.moto.modelo_texto || '').toUpperCase() || null,
+        cc: r.estado.moto.cc || null, cc_inferido: !!r.estado.moto.cc_inferido, en_catalogo: false, fuente: 'declaración del cliente' },
+        decir_moto: 'el cliente YA dijo la moto: no preguntes marca ni modelo otra vez ni pidas confirmarlos; no digas que la moto no existe (solo que no la tienes registrada o no encontraste la pieza para ella)' } : {}),
+      ...(r.estado?.preferencias?.alternativa ? { preferencia_cliente: r.estado.preferencias.alternativa === 'adaptable' ? 'acepta una pieza adaptable o parecida' : 'quiere solo la pieza exacta u original' } : {}),
+      ...(r.alternativas ? { alternativas: r.alternativas.map((x) => ({ pieza: x.nombre, busqueda_nueva: !x.cache, candidatos_por_revisar: x.candidatos.length, consultas: x.consultas.length })),
+        decir_alternativas: 'son candidatos de OTRAS motos sin compatibilidad confirmada: NO digas que sirven ni nombres productos, códigos o precios; di que no apareció la pieza exacta, que hay opciones de otras motos que el equipo tiene que comparar (o que no apareció ninguna) y, si hay, pide la foto o medida que indica el texto del motor explicando para qué; nunca sugieras modificar la pieza' } : {}),
       ...(r.retiro ? { retiro: r.retiro, decir_retiro: r.retiro.some((x) => /agotado|desconocida/.test(x.estado)) ? 'NO invites a pasar ni digas «te esperamos»: aparece agotado (o sin confirmar) y no hay reserva confirmada; di que lo verificas con el equipo antes de que venga para evitarle el viaje'
         : r.retiro.some((x) => x.estado === 'disponible_sin_reserva') ? 'informa la existencia de ahora, aclara que no está apartado y no garantices que siga mañana' : 'respeta la reserva o pedido confirmado del sistema' } : {}) };
   },

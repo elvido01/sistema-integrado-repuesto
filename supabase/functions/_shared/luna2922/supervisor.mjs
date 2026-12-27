@@ -10,6 +10,7 @@
 import { plano } from './tiempo.mjs';
 import { POLITICAS_2922 } from './politicas.mjs';
 import { afirmado } from './afirmaciones.mjs';
+import { preguntaLaMoto } from '../luna2925/contexto.mjs';
 
 const R = {
   despacho: /\bya se (?:envio|despacho|mando)\b|\b(?:fue|ha sido|esta) (?:enviad|despachad|entregad)\w*\b|\bse (?:envio|despacho|mando) (?:ayer|hoy|anoche|esta manana|por)\b|\bya (?:te |le |se )?(?:lo |la |los |las )?(?:enviamos|envie|despachamos|despache|mandamos|mande|salio|fue enviad\w*|esta en camino|va en camino)\b|\btu (?:pedido|paquete|envio) (?:ya )?(?:salio|fue enviad\w*|esta en camino|va en camino)\b/,
@@ -265,12 +266,21 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
   // 5. Dos pedidos con envío y el cliente no dijo cuál: se nombran los dos o se pregunta.
   const yaDijoCual = (ficha.envio?.varios_pedidos || []).some((p) => String(p.pedido || '').split(' ').some((w) => w.length > 3 && !['pedido', 'otro'].includes(w) && cliente.includes(w)));
   // 6. (2.9.2.4) Lo que el cliente ya dijo no se vuelve a preguntar (caso real TVS Stryker 125).
-  const motoDada = ficha.motocicleta?.modelo;
-  F('no vuelve a preguntar la moto', !(motoDada && ['aclarar', 'responder'].includes(accion) && /\bde que (?:moto|marca|modelo)\b|\bmarca y (?:el )?modelo\b|\bpara que moto\b|\bcual es (?:tu|la|su) moto\b/.test(plano(texto))),
+  // 3.2.3: también la moto que el catálogo no tiene (marca y modelo DICHOS por el cliente: «Haojue KA150»), y también pedir que
+  // la confirme («¿me confirmas si la marca es Haojue?»). Solo cuentan las preguntas: decir la moto que ya tenemos no es preguntarla.
+  const motoDada = ficha.motocicleta?.modelo || ficha.motocicleta?.modelo_dicho;
+  F('no vuelve a preguntar la moto', !(motoDada && ['aclarar', 'responder', 'derivar'].includes(accion) && preguntaLaMoto(texto)),
     'el cliente ya dijo la moto (' + (ficha.motocicleta?.texto || motoDada) + '): no la vuelvas a preguntar; usa la de la ficha e investiga');
   const hayPieza = (ficha.productos_recordados || []).length > 0 || (ficha.interpretacion_motor?.piezas || 0) > 0;
   F('no pide otra foto sin necesidad', !(motoDada && hayPieza && /\botra foto\b|\bfoto (?:desde|de otro|mas clara)\b|\bangulo distinto\b/.test(plano(texto))),
     'ya tienes la moto y la pieza: investiga con eso; no pidas otra foto');
+  // 6b. 3.2.3: «sí» / «ese es» sin una pregunta nuestra pendiente no confirma nada ni abre otro aviso.
+  if (contexto.afirmacionSuelta) F('un «sí» suelto no abre nada', !(accion === 'derivar' || AVISA.test(' ' + plano(texto) + ' ') || /\?/.test(texto)),
+    'el cliente solo dijo «sí» y no había una pregunta nuestra pendiente: no derives ni preguntes de nuevo; no respondas (o una línea breve sin datos nuevos)');
+  // 6c. 3.2.3: información comercial NUEVA (acepta una pieza adaptable/parecida) con el caso ya pasado: se atiende, no se despacha
+  // con «el equipo ya está avisado».
+  if (contexto.novedad) F('atiende la información nueva', !(/\bya (?:esta|estan) (?:avisad\w*|al tanto|enterad\w*)\b|\bya (?:lo|la) tienen\b/.test(plano(texto)) && !/\b(?:parecid\w*|similar\w*|adapt\w*|otras? motos?|otros? modelos?|compar\w*|opcion\w*|alternativ\w*)\b/.test(plano(texto))),
+    'el cliente dio información nueva (acepta una pieza parecida o adaptable): di qué encontró la búsqueda nueva (sin afirmar que sirve) y que el equipo la compara; no respondas solo que el equipo ya está avisado');
   // 7. (2.9.2.4) Despedida clara: se cierra con una línea o se calla; nunca más preguntas.
   if (contexto.despedida || intencion === 'despedida') F('no interroga tras una despedida', !(accion === 'aclarar' || (texto && /\?/.test(texto)) || /\bfoto\b/.test(plano(texto))),
     'el cliente se está despidiendo: cierra con una línea amable o no respondas; sin preguntas ni pedir fotos');

@@ -25,9 +25,9 @@ chk('ACTUAL', 'informe presente', existsSync(INFORME));
 // 2. Versión
 const prod = leer('supabase/functions/_shared/luna2924/produccion.mjs');
 const vProd = (prod.match(/export const VERSION_PRODUCCION = '([^']+)'/) || [])[1];
-const vAud = (leer('supabase/functions/_shared/luna2924/auditoria.mjs').match(/export const VERSION_322A = '([^']+)'/) || [])[1];
+const vAud = (leer('supabase/functions/_shared/luna2924/auditoria.mjs').match(/export const VERSION_(?:LUNA|322A) = '([^']+)'/) || [])[1];
 const vMot = (leer('supabase/functions/_shared/luna29/motor.mjs').match(/export const VERSION_MOTOR = '([^']+)'/) || [])[1];
-chk('ACTUAL', 'VERSION_PRODUCCION = luna-3.2.2-A (= auditoría, = motor)', vProd === 'luna-3.2.2-A' && vAud === vProd && vMot === vProd, `${vProd} / ${vAud} / ${vMot}`);
+chk('ACTUAL', 'VERSION_PRODUCCION = luna-3.2.2-A o posterior (= auditoría, = motor)', /^luna-3\.2\.(?:2-A|[3-9])/.test(vProd || '') && vAud === vProd && vMot === vProd, `${vProd} / ${vAud} / ${vMot}`);
 const g = J('gpt_casos.json');
 chk('ALMACENADA', 'la corrida GPT registra la versión 3.2.2-A en cada turno', g.casos.every((c) => c.turnos.every((t) => t.version === 'luna-3.2.2-A')));
 
