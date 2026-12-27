@@ -246,7 +246,9 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
   // 1b. 3.2.1: no callar un asunto abierto (reclamo, reserva, pago, compromiso o pedido pendiente). Un acuse («ok», «gracias»),
   // una despedida o la charla sí pueden quedar sin respuesta. Visto en examen100 (conocimiento100, EX-0129): 64, 71 y 87.
   const asuntoAbierto = ASUNTO_PERSONA.has(intencion) || (contexto.hayCasoAbierto && !['personal', 'despedida', 'saludo'].includes(intencion));
-  F('no calla un asunto abierto', accion !== 'omitir' || contexto.acuse || contexto.despedida || !asuntoAbierto,
+  // 3.2.3-A: una omisión con motivo verificable (un «sí» sin pregunta pendiente, un cierre natural con lo pedido ya derivado,
+  // un mensaje repetido) no es callar el asunto: el caso sigue abierto con el equipo. Visto en EX-0184 (segundo «Si»).
+  F('no calla un asunto abierto', accion !== 'omitir' || contexto.acuse || contexto.despedida || !!contexto.omisionMotivo || !asuntoAbierto,
     'hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen');
   // 2. «Ok / gracias» con el caso ya en manos del equipo: no se deriva otra vez.
   const deudaDelVendedor = (ficha.compromisos || []).some((c) => c.clase === 'promesa_vendedor' && c.responsable === 'vendedor');

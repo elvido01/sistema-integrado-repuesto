@@ -2174,7 +2174,7 @@ function leerAfirmaciones(texto2) {
   const s = simple(texto2);
   const pregGlobal = /^¿/.test(s);
   const crudas = s.split(/(?<=[.,;:!?\n])|\b(?=pero\b|sino\b|ahora\b|resulta que\b|y resulta\b)/).map((x) => x.trim()).filter(Boolean);
-  const clausulas2 = [];
+  const clausulas3 = [];
   for (const c of crudas) {
     const t5 = plano(c);
     if (!t5)
@@ -2206,16 +2206,16 @@ function leerAfirmaciones(texto2) {
     const corrige = negados.some(([, y]) => ["es", "sino", "son"].includes(w[y]) && y + 1 < w.length);
     const resto = t5.replace(CORRECCION, " ").replace(/\b(?:pero|y|si|no|ok|oye|mira|ah|eh|amigo|mi|hermano|loco|mano|socio|jefe|ya)\b/g, " ").trim();
     const retracta = CORRECCION.test(t5) && !resto || /^(?:esa|ese|eso|la otra|el otro) (?:era|fue) (?:la |el )?(?:anterior|de antes|vieja|viejo)$/.test(t5) || /^(?:no )?(?:esa|ese) no (?:es|e)$/.test(t5) || /^(?:olvida|olvidate de|descarta|quita|borra)(?:lo|la)? ?(?:eso|esa|ese|lo que te dije|lo anterior)?$/.test(t5);
-    clausulas2.push({ texto: t5, palabras: w, base, negados, retracta, correccion: CORRECCION.test(t5) || corrige || retracta });
+    clausulas3.push({ texto: t5, palabras: w, base, negados, retracta, correccion: CORRECCION.test(t5) || corrige || retracta });
   }
   const todo = plano(texto2);
   return {
-    clausulas: clausulas2,
+    clausulas: clausulas3,
     duda: DUDA.test(todo),
     tercero: TERCERO.test(todo),
     tercero_niega: TERCERO.test(todo) && /\bno\b/.test(todo),
     // 3.2: «no, la 125» / «no, es la normal»: un «no» suelto seguido de lo que sí es también corrige.
-    correccion: CORRECCION.test(todo) || clausulas2.some((c, i) => c.correccion || c.negados.length && clausulas2[i + 1]?.base === "afirma" || /^(?:no|nop|nah|negativo)$/.test(c.texto) && clausulas2[i + 1]?.base === "afirma")
+    correccion: CORRECCION.test(todo) || clausulas3.some((c, i) => c.correccion || c.negados.length && clausulas3[i + 1]?.base === "afirma" || /^(?:no|nop|nah|negativo)$/.test(c.texto) && clausulas3[i + 1]?.base === "afirma")
   };
 }
 function ocurrencias(palabrasClausula, termino) {
@@ -2940,6 +2940,9 @@ function detectarMoto(texto2, meta, dic = []) {
           if (cifra) {
             por = "cifra distinta";
             c = 0.6;
+          } else if (/^[a-z]{1,4}\d/.test(k)) {
+            por = "código distinto";
+            c = 0.5;
           } else {
             por = "ortografía";
             c = 0.85;
@@ -3063,10 +3066,10 @@ function detectarMoto(texto2, meta, dic = []) {
         texto: nombreMoto(marca, mt.toUpperCase(), null)
       };
   }
-  const porConfirmar = elegido?.por === "cifra distinta";
+  const porConfirmar = elegido?.por === "cifra distinta" || elegido?.por === "código distinto";
   const estado = !modelo ? "solo_marca" : otros.length ? "ambigua" : porConfirmar ? "por_confirmar" : conf >= 0.85 ? "confirmada" : "probable";
   return {
-    ...porConfirmar ? { duda: { dijo: elegido.de, propuesto: nombreMoto(marca, modelo.nombre).replace(/\b([A-Z]{1,3})(\d{2,4})\b/g, "$1 $2") } } : {},
+    ...porConfirmar ? { duda: { dijo: elegido.de, por: elegido.por, escrito: elegido.de.replace(/\s+/g, "").toUpperCase(), catalogo: modelo.nombre, propuesto: nombreMoto(marca, modelo.nombre).replace(/\b([A-Z]{1,3})(\d{2,4})\b/g, "$1 $2") } } : {},
     marca,
     modelo: modelo?.nombre || null,
     // El filtro de modelo de Ventas busca con ILIKE en los nombres de modelo: se usa el nombre registrado.
@@ -3077,7 +3080,9 @@ function detectarMoto(texto2, meta, dic = []) {
     estado,
     otros,
     evidencias: evid,
-    texto: nombreMoto(marca, modelo?.nombre, cc && !modelo?.cc ? cc : null)
+    texto: nombreMoto(marca, modelo?.nombre, cc && !modelo?.cc ? cc : null),
+    // 3.2.3-A: código distinto al del catálogo: la memoria guarda lo que ESCRIBIÓ el cliente; el del catálogo es solo una sugerencia.
+    ...elegido?.por === "código distinto" ? { modelo_dicho: elegido.de.replace(/\s+/g, "").toUpperCase(), modelo_sugerido: modelo.nombre, texto: nombreMoto(marca, elegido.de.replace(/\s+/g, "").toUpperCase()) } : {}
   };
 }
 function nombreMoto(...partes) {
@@ -3984,6 +3989,8 @@ function aplicarTurno(anterior, analisis, ahora) {
       if (it.estado !== "eliminado")
         it.resultado = null;
   }
+  if (analisis.moto && e.moto?.confirmada_cliente && analisis.moto.duda?.escrito && analisis.moto.duda.escrito === e.moto.modelo_dicho)
+    analisis = { ...analisis, moto: null };
   if (analisis.moto && analisis.moto.estado !== "solo_marca" && !(analisis.moto.estado === "no_registrada" && e.moto?.modelo)) {
     if (e.moto && (e.moto.estado === "por_confirmar" || analisis.correccion) && esOtraMoto(analisis.moto, e.moto)) {
       const previoId = e.moto.id;
@@ -5093,26 +5100,156 @@ function armarCotizacion(items, busquedas, { empresa, ahora } = {}) {
 
 // supabase/functions/_shared/luna29/alternativas.mjs
 init_define_process_argv();
-var ACEPTA = /\b(?:se (?:le |lo |la )?(?:pueda|puede) (?:adaptar|montar|poner)|adaptable|adaptad[oa]|adaptar(?:le|lo|la)?|algo (?:parecido|similar|asi)|parecid[oa]s?|similar(?:es)?|que se parezca|(?:de|para) otr[oa] (?:motor|moto|modelo) que (?:le |me )?sirva|aunque no sea (?:el |la )?(?:original|exact[oa]|mism[oa])|universal|cualquiera que (?:le |me )?sirva|generic[oa])\b/;
-var SOLO_EXACTA = /\b(?:solo (?:el |la |lo )?(?:original|exact[oa])|tiene que ser (?:el |la )?(?:original|exact[oa]|mism[oa])|no (?:quiero|me sirve|acepto|busco) (?:nada |algo |uno |una )?(?:adaptad|parecid|similar|universal|generic|de otr)|nada (?:de )?(?:adaptad|parecid|similar|universal)|sin adaptaciones|que no sea adaptad)/;
-function leerPreferencia(texto2) {
+var NEG = /\b(?:no|nada|ni|sin|tampoco|nunca|jamas)\b/;
+var T_ADAPT = /\b(?:adaptab\w*|adapt(?:ar|arle|arlo|arla|ado|ada|ados|adas|acion\w*|e)\b|parecid\w*|similar\w*|que se (?:le |lo |la )?parezca|(?:de |para )?otr[oa] (?:motor|moto|modelo)\b|cualquiera que (?:le |me )?sirva|invento\w*|modific\w*|(?:hacer|hacerle) (?:cambios|arreglos))/;
+var T_RESTR = [["sin_soldar", /\bsold\w*/], ["sin_cortar", /\bcort(?:ar|arle|e|ando|ado)\b/], ["sin_perforar", /\b(?:perfor\w*|hacer(?:le)? (?:huecos|hoyos))\b/]];
+var T_EQUIV = /\b(?:otra marca|otras marcas|generic\w*|universal\w*|alterno|alternativ\w*|equivalent\w*|que (?:le )?(?:sirva|monte|quede) igual|de instalacion directa)\b/;
+var T_ORIG_EXIGE = /\b(?:sol(?:o|amente) (?:quiero |busco )?(?:el |la |lo )?(?:original|exact[oa]|mism[oa])|tiene que ser (?:el |la )?(?:original|exact[oa]|mism[oa])|(?:quiero|busco|buscame|necesito|prefiero|mejor) (?:el |la )?(?:original|exact[oa]|mism[oa])\b|(?:el |la )?original nada mas)/;
+var T_ORIG_LIBRE = /\b(?:no (?:tiene|necesita) que ser (?:el |la )?original|aunque no sea (?:el |la )?(?:original|exact[oa]|mism[oa])|no importa (?:si no es|que no sea) (?:el |la )?original|no (?:es necesario|hace falta) (?:que sea )?(?:el |la )?original)\b/;
+var T_USADO = /\busad[oa]s?\b/;
+var CONDICION = /\b(?:si no (?:aparece|hay|lo tienen|la tienen|lo consiguen|la consiguen|lo encuentran|la encuentran|tienen|consiguen|encuentran)(?: (?:el|la) (?:original|exact[oa]))?|en caso de que no (?:haya|aparezca)|de no haber)\b/;
+var PASADO = /\b(?:antes te (?:dije|habia dicho)|te habia dicho|ya te dije que|primero (?:dije|te dije))\b/;
+var ACEPTA_CON_NO = /\b(?:no (?:tengo|hay) problema(?: con| en)?(?: que)?|no me (?:molesta|importa)(?: que)?|no importa(?: que| si)?)\b/;
+var clausulas = (t5) => t5.split(/\s*(?:[.;!?\n]+|,?\s+pero\s+|,\s*(?=(?:aunque|mejor|bueno|igual|y si|si no|tampoco|ni)\b))\s*/).map((x) => x.trim()).filter(Boolean);
+function leerPreferencias(texto2) {
   const t5 = plano(texto2 || "");
   if (!t5)
     return null;
-  if (SOLO_EXACTA.test(t5))
-    return "solo_exacta";
-  if (ACEPTA.test(t5))
+  const p2 = { original: null, equivalente: null, adaptacion: null, usado: null, restricciones: [], condicion: null, ambigua: false, clausulas: [] };
+  for (const c0 of clausulas(t5)) {
+    if (PASADO.test(c0)) {
+      p2.clausulas.push({ texto: c0, ignorada: "cuenta lo que dijo antes" });
+      continue;
+    }
+    const cond = CONDICION.test(c0);
+    let c = c0.replace(CONDICION, " ").replace(/\b(?:aunque no sea|no importa si no es|no importa que no sea)\b/, " ");
+    const aceptaPeseNo = ACEPTA_CON_NO.test(c);
+    if (aceptaPeseNo)
+      c = c.replace(ACEPTA_CON_NO, " ");
+    const negado = (re) => {
+      const m2 = c.match(re);
+      if (!m2)
+        return null;
+      const antes = c.slice(0, m2.index).split(" ").slice(-7).join(" ");
+      return NEG.test(antes) || /\bnada que\b/.test(antes);
+    };
+    const vista4 = {};
+    if (T_ORIG_LIBRE.test(c0)) {
+      vista4.original = false;
+      vista4.equivalente = true;
+    } else if (T_ORIG_EXIGE.test(c) && !negado(T_ORIG_EXIGE))
+      vista4.original = true;
+    const nA = negado(T_ADAPT);
+    if (nA !== null)
+      vista4.adaptacion = !nA;
+    const nE = negado(T_EQUIV);
+    if (nE !== null)
+      vista4.equivalente = !nE;
+    if (/\b(?:puede ser|sirve|me funciona|me vale)\b/.test(c) && /\bde otra marca\b/.test(c))
+      vista4.equivalente = true;
+    const nU = negado(T_USADO);
+    if (nU !== null)
+      vista4.usado = !nU;
+    for (const [r, re] of T_RESTR) {
+      const n2 = negado(re);
+      if (n2 === true)
+        vista4[r] = true;
+      else if (n2 === false && !vista4.adaptacion)
+        vista4.adaptacion = true;
+    }
+    if (/\bsin (?:modific\w*|adapt\w*|cambi\w*|hacerle nada|tocar(?:le)? nada)\b/.test(c))
+      vista4.adaptacion = false;
+    if (!Object.keys(vista4).length)
+      continue;
+    if (cond && vista4.adaptacion)
+      vista4.condicion = "si_no_hay_original";
+    p2.clausulas.push({ texto: c0.slice(0, 120), ...vista4 });
+    for (const k of ["original", "equivalente", "adaptacion", "usado"])
+      if (vista4[k] !== void 0) {
+        if (p2[k] !== null && p2[k] !== vista4[k] && k === "adaptacion" && !vista4.condicion && !p2.condicion)
+          p2.ambigua = p2.clausulas.length > 1 && !/\b(?:mejor|bueno|al final|pensandolo bien)\b/.test(c0);
+        p2[k] = vista4[k];
+      }
+    if (vista4.condicion)
+      p2.condicion = vista4.condicion;
+    for (const [r] of T_RESTR)
+      if (vista4[r] && !p2.restricciones.includes(r))
+        p2.restricciones.push(r);
+  }
+  if (p2.original === true && p2.adaptacion === true && !p2.condicion)
+    p2.condicion = "si_no_hay_original";
+  const dijo = ["original", "equivalente", "adaptacion", "usado"].some((k) => p2[k] !== null) || p2.restricciones.length;
+  return dijo ? p2 : null;
+}
+function etiquetaPreferencia(p2) {
+  if (!p2)
+    return null;
+  if (p2.ambigua)
+    return "ambigua";
+  if (p2.adaptacion === true)
     return "adaptable";
+  if (p2.equivalente === true)
+    return "equivalente_directo";
+  if (p2.original === true || p2.adaptacion === false || p2.equivalente === false)
+    return "solo_exacta";
+  if (p2.original === false)
+    return "equivalente_directo";
   return null;
 }
-function actualizarPreferencia(estado, texto2, ahora) {
-  const p2 = leerPreferencia(texto2);
-  if (!p2)
-    return { cambio: false, dicha: false, preferencia: estado.preferencias?.alternativa || null };
-  const antes = estado.preferencias?.alternativa || null;
-  estado.preferencias = { ...estado.preferencias || {}, alternativa: p2, fuente: "cliente", dicho: String(texto2 || "").slice(0, 160), en: ahora };
-  return { cambio: antes !== p2, dicha: true, preferencia: p2, antes };
+function unirPreferencias(antes, nueva) {
+  if (!nueva)
+    return antes || null;
+  const b = antes ? { ...antes } : { original: null, equivalente: null, adaptacion: null, usado: null, restricciones: [], condicion: null };
+  for (const k of ["original", "equivalente", "adaptacion", "usado"])
+    if (nueva[k] !== null && nueva[k] !== void 0)
+      b[k] = nueva[k];
+  if (nueva.original === true && !nueva.condicion && nueva.adaptacion === null) {
+    b.adaptacion = false;
+    if (nueva.equivalente === null)
+      b.equivalente = false;
+    b.condicion = null;
+  }
+  if (nueva.adaptacion === true)
+    b.condicion = nueva.condicion || (nueva.original === true ? "si_no_hay_original" : null);
+  if (nueva.adaptacion === false)
+    b.condicion = null;
+  b.restricciones = [.../* @__PURE__ */ new Set([...b.restricciones || [], ...nueva.restricciones || []])];
+  b.ambigua = !!nueva.ambigua;
+  return b;
 }
+function actualizarPreferencia(estado, texto2, ahora, piezas = []) {
+  const nueva = leerPreferencias(texto2);
+  const etiquetaAntes = estado.preferencias?.alternativa || null;
+  const restrAntes = estado.preferencias?.restricciones || [];
+  if (!nueva)
+    return { cambio: false, dicha: false, preferencia: etiquetaAntes };
+  estado.preferencias_pieza = { ...estado.preferencias_pieza || {} };
+  const destino = piezas.length ? piezas : ["_general"];
+  let ultima = null;
+  for (const id of destino) {
+    const previa = estado.preferencias_pieza[id] || (id !== "_general" ? estado.preferencias_pieza._general : null) || null;
+    const u = unirPreferencias(previa, nueva);
+    const etq = etiquetaPreferencia(u);
+    estado.preferencias_pieza[id] = {
+      ...u,
+      alternativa: etq,
+      fuente: "cliente",
+      dicho: String(texto2 || "").slice(0, 160),
+      en: ahora,
+      historial: [...previa?.historial || [], ...previa ? [{ alternativa: previa.alternativa, en: previa.en }] : []].slice(-6)
+    };
+    ultima = estado.preferencias_pieza[id];
+  }
+  if (piezas.length && estado.preferencias_pieza._general)
+    delete estado.preferencias_pieza._general;
+  estado.preferencias = { ...ultima, piezas: piezas.length ? piezas : [] };
+  const nuevasR = (ultima.restricciones || []).filter((r) => !(restrAntes || []).includes(r));
+  return { cambio: etiquetaAntes !== ultima.alternativa, dicha: true, preferencia: ultima.alternativa, antes: etiquetaAntes, detalle: ultima, piezas, restricciones_nuevas: nuevasR };
+}
+function preferenciaDe(estado, item, unica = false) {
+  return estado.preferencias_pieza?.[item?.id] || (unica ? estado.preferencias_pieza?._general || estado.preferencias || null : null);
+}
+var permiteAdaptar = (p2) => p2?.adaptacion === true && !p2?.ambigua;
 var SIN_IMPROVISAR = /* @__PURE__ */ new Set(["tanque", "freno", "banda", "disco", "manguera", "llave_gasolina", "carburador", "cadena"]);
 async function explorarAlternativas(item, { fuente, contador, presupuesto = 3, limite = 30, maxCandidatos = 5, excluir = [] } = {}) {
   const c = conceptoPorClave(item?.k);
@@ -5907,7 +6044,7 @@ var temaDeDinero = (t5) => /\b(?:prestamos?|deudas?|debo|pagares?|cuotas?|financ
 var esOfertaDeSuplidor = (t5) => /\bel pedido que se (?:haga|hagan|monte) hoy\b|\bsi (?:necesita|necesitan|ocupa|ocupan) algo me (?:deja|dejan|avisa|avisan) saber\b|\bya (?:tenemos|llego|llegaron) (?:la |el )?(?:mercancia|contenedor|pedido) (?:nuev[oa])?\b.*\b(?:catalogo|lista de precios)\b/.test(simple2(t5));
 
 // supabase/functions/_shared/luna29/motor.mjs
-var VERSION_MOTOR = "luna-3.2.3";
+var VERSION_MOTOR = "luna-3.2.3-A";
 var PUNTOS_DE_MONTAJE = { tanque: "los soportes donde se sujeta y la salida de la llave de gasolina", asiento: "los anclajes de abajo", guardalodo: "los huecos de los tornillos", careta: "los puntos donde se atornilla", tapa_lateral: "los ganchos o tornillos donde se sujeta", farol: "la base y el conector", stop: "la base y el conector", espejo: "la rosca", parrilla: "los huecos de los tornillos" };
 var CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
 var metaCache = /* @__PURE__ */ new WeakMap();
@@ -6112,10 +6249,77 @@ async function atenderTurno(entrada) {
     estado.pendientes.push({ tipo: "derivacion", motivo, en: ahora });
     return cerrar("derivar", texto2, { motivo });
   };
-  const pref = actualizarPreferencia(estado, entrada.mensaje, ahora);
-  salida.preferencia = { alternativa: estado.preferencias?.alternativa || null, cambio: pref.cambio, antes: pref.antes || null };
+  if (estado.moto?.estado === "por_confirmar" && estado.moto.duda?.por === "código distinto" && /cual de los dos modelos|es la .* o la /.test(plano(estado.ultima_respuesta?.texto || ""))) {
+    const dice = plano(entrada.mensaje || "").replace(/[^a-z0-9]/g, "");
+    const escrito = plano(estado.moto.duda.escrito).replace(/[^a-z0-9]/g, ""), cat = plano(estado.moto.duda.catalogo).replace(/[^a-z0-9]/g, "");
+    const m0 = estado.moto, marcaDicha = m0.marca || m0.marca_declarada || null;
+    if (dice.includes(escrito) && !dice.includes(cat) || /\b(?:el primero|la primera|el que te dije|la que te dije|como te dije|el mio es el que dije)\b/.test(limpio4)) {
+      estado.moto = {
+        ...m0,
+        modelo: null,
+        modelo_filtro: null,
+        modelo_sugerido: null,
+        modelo_dicho: estado.moto.duda.escrito,
+        modelo_texto: escrito,
+        estado: "no_registrada",
+        confirmada_cliente: true,
+        duda: null,
+        descartado_catalogo: m0.duda.catalogo,
+        confianza: 0.55,
+        texto: nombreMoto(marcaDicha, m0.duda.escrito),
+        evidencias: [...m0.evidencias || [], { dato: "modelo", de: m0.duda.escrito, a: null, por: "confirmado por el cliente (no registrado en la empresa)" }].slice(-8)
+      };
+      for (const it of estado.items)
+        if (it.estado !== "eliminado") {
+          it.moto_texto = estado.moto.texto;
+          it.resultado = null;
+        }
+      salida.moto_confirmada = { modelo: m0.duda.escrito, por: "cliente", en_catalogo: false };
+      if (!itemsActuales(estado).length)
+        return cerrar("aclarar", `Perfecto, ${estado.moto.texto}. ¿Qué pieza necesitas?`);
+    } else if (dice.includes(cat) && !dice.includes(escrito)) {
+      estado.moto = {
+        ...m0,
+        estado: "confirmada",
+        duda: null,
+        modelo_dicho: null,
+        modelo_sugerido: null,
+        confianza: 0.9,
+        texto: nombreMoto(m0.marca, m0.modelo),
+        evidencias: [...m0.evidencias || [], { dato: "modelo", de: limpio4, a: m0.modelo, por: "confirmada por el cliente" }].slice(-8)
+      };
+      salida.moto_confirmada = { modelo: m0.modelo, por: "cliente", en_catalogo: true };
+    } else if (/^(?:si|sii+|ok|okey|claro|correcto|esa|ese|aja)\b/.test(limpio4) && !estado.moto.duda.repreguntada) {
+      estado.moto.duda.repreguntada = true;
+      return cerrar("aclarar", `¿Es la ${estado.moto.duda.escrito} o la ${estado.moto.duda.catalogo}?`);
+    }
+  }
+  const piezasPref = nuevos.length ? nuevos.map((x) => x.id) : estado.activa?.ids?.length ? estado.activa.ids : itemsActuales(estado).slice(-1).map((x) => x.id);
+  const pref = actualizarPreferencia(estado, entrada.mensaje, ahora, piezasPref);
+  const prefDe = (it) => preferenciaDe(estado, it, itemsActuales(estado).length === 1);
+  const resumenPref = (p2) => p2 ? {
+    alternativa: p2.alternativa || etiquetaPreferencia(p2),
+    original: p2.original ?? null,
+    equivalente: p2.equivalente ?? null,
+    adaptacion: p2.adaptacion ?? null,
+    restricciones: p2.restricciones || [],
+    condicion: p2.condicion || null
+  } : null;
+  salida.preferencia = {
+    alternativa: pref.dicha ? pref.preferencia : estado.preferencias?.alternativa || null,
+    cambio: pref.cambio,
+    antes: pref.antes || null,
+    dicha: pref.dicha,
+    piezas: pref.piezas || [],
+    restricciones_nuevas: pref.restricciones_nuevas || [],
+    detalle: resumenPref(pref.detalle || estado.preferencias)
+  };
   const sinPieza = (x) => ["no_encontrado", "agotado"].includes(x.estado_cotizacion);
-  async function conAlternativas(items) {
+  const RESTR = { sin_soldar: "soldar", sin_cortar: "cortar", sin_perforar: "perforar" };
+  async function conAlternativas(items0) {
+    const items = items0.filter((x) => permiteAdaptar(prefDe(x)));
+    if (!items.length)
+      return null;
     const res = [];
     for (const it2 of items.slice(0, 2)) {
       const prev = estado.alternativas?.[it2.id];
@@ -6133,36 +6337,60 @@ async function atenderTurno(entrada) {
     salida.alternativas = res;
     const it = items[0], fem = esFemenino(it.k), art = fem ? "la" : "el", n2 = res[0]?.candidatos.length || 0;
     const moto = estado.moto?.texto ? ` para la ${estado.moto.texto}` : "";
-    const nombre = minusc(it.nombre);
+    const nombre = minusc(it.nombre).replace(/\s+original(?:es)?\b/, "");
     const puntos = PUNTOS_DE_MONTAJE[it.k] || "la parte donde se monta (soportes o anclajes)";
+    const prohibe = (prefDe(it)?.restricciones || []).map((r) => RESTR[r]).filter(Boolean);
+    const sinTocar = prohibe.length ? ` sin ${prohibe.length > 1 ? prohibe.slice(0, -1).join(", ") + " ni " + prohibe.at(-1) : prohibe[0]} nada` : "";
+    salida.restricciones = prohibe;
     const yaDicho = res.every((x) => x.cache) && items.slice(0, 2).every((x) => estado.alternativas?.[x.id]?.presentada);
     for (const x of items.slice(0, 2))
       if (estado.alternativas?.[x.id])
         estado.alternativas[x.id].presentada = estado.alternativas[x.id].presentada || ahora;
-    const texto2 = yaDicho ? n2 ? `Sí, el equipo ya tiene las opciones de otras motos para compararlas con ${fem ? "la" : "el"} tuy${fem ? "a" : "o"}. Con la foto de ${puntos} lo revisan mejor.` : "Sigue con el equipo: de otras motos no apareció una opción completa disponible." : n2 ? `No encontré ${art} ${nombre} exact${fem ? "a" : "o"}${moto}. Hay ${n2 === 1 ? fem ? "una" : "uno" : fem ? "algunas" : "algunos"} de otras motos que habría que comparar con ${fem ? "la" : "el"} tuy${fem ? "a" : "o"} antes de asegurarte que sirve. Le paso los datos al equipo para que lo revise. Si puedes, mándame una foto de ${puntos} para compararlo mejor.` : `Busqué ${art} ${nombre} también entre los de otras motos y no apareció ${fem ? "una completa" : "uno completo"} disponible. Le paso tu caso al equipo para que vea si hay alguna opción.`;
+    const texto2 = yaDicho ? n2 ? `${pref.dicha ? "Entendido, el equipo" : "Sí, el equipo"} ya tiene las opciones de otras motos para compararlas con ${fem ? "la" : "el"} tuy${fem ? "a" : "o"}${sinTocar ? `; solo cuentan las que monten${sinTocar}` : ""}. Con la foto de ${puntos} lo revisan mejor.` : "Sigue con el equipo: de otras motos no apareció una opción completa disponible." : n2 ? `No encontré ${art} ${nombre} exact${fem ? "a" : "o"}${moto}. Hay ${n2 === 1 ? fem ? "una" : "uno" : fem ? "algunas" : "algunos"} de otras motos que habría que comparar con ${fem ? "la" : "el"} tuy${fem ? "a" : "o"}${sinTocar ? ` (que monte${sinTocar})` : ""} antes de asegurarte que sirve. Le paso los datos al equipo para que lo revise. Si puedes, mándame una foto de ${puntos} para compararlo mejor.` : `Busqué ${art} ${nombre} también entre los de otras motos y no apareció ${fem ? "una completa" : "uno completo"} disponible. Le paso tu caso al equipo para que vea si hay alguna opción.`;
     if (yaDicho)
       return cerrar("responder", texto2, { motivo: "alternativas ya pasadas al equipo (búsqueda reutilizada)" });
     return derivar(texto2, `acepta una alternativa adaptable: ${res.map((x) => `${x.nombre} ${x.candidatos.length} candidato(s) por revisar`).join("; ")}`);
   }
   if (intencion === "afirmacion") {
     const ult = plano(estado.ultima_respuesta?.texto || "");
-    if (/\b(?:te sirve|te serviria|quieres|aceptas|te interesa)\b[^.?]*\b(?:parecid\w*|similar\w*|adapt\w*|otra moto|otro modelo)\b/.test(ult)) {
-      estado.preferencias = { ...estado.preferencias || {}, alternativa: "adaptable", fuente: "cliente (sí a la oferta de buscar algo parecido)", dicho: String(entrada.mensaje || "").slice(0, 60), en: ahora };
-      salida.preferencia = { alternativa: "adaptable", cambio: true, antes: pref.antes || null, por_respuesta_corta: true };
+    if (/\b(?:te sirve|te serviria|quieres|aceptas|te interesa|reviso|busco)\b[^.?]*\b(?:parecid\w*|similar\w*|adapt\w*|otra moto|otro modelo)\b/.test(ult)) {
+      const ids = itemsActuales(estado).filter(sinPieza).map((x) => x.id);
+      const r0 = actualizarPreferencia(estado, "puede ser adaptable", ahora, ids.length ? ids : piezasPref);
+      for (const id of r0.piezas || [])
+        if (estado.preferencias_pieza?.[id])
+          Object.assign(estado.preferencias_pieza[id], { fuente: "cliente (sí a la oferta de revisar algo adaptable)", dicho: String(entrada.mensaje || "").slice(0, 60) });
+      Object.assign(estado.preferencias, { fuente: "cliente (sí a la oferta de revisar algo adaptable)", dicho: String(entrada.mensaje || "").slice(0, 60) });
+      salida.preferencia = { alternativa: "adaptable", cambio: r0.cambio, antes: r0.antes || null, dicha: true, piezas: r0.piezas, por_respuesta_corta: true, detalle: resumenPref(r0.detalle) };
       const faltan = itemsActuales(estado).filter(sinPieza);
-      if (faltan.length)
-        return conAlternativas(faltan);
+      if (faltan.length) {
+        const r = await conAlternativas(faltan);
+        if (r)
+          return r;
+      }
     }
     const pendiente = /\?\s*$/.test(String(estado.ultima_respuesta?.texto || "").trim());
     if (!pendiente)
-      return cerrar("omitir", null, { motivo: "afirmación sin pregunta pendiente: no confirma nada nuevo" });
+      return cerrar("omitir", null, { motivo: "afirmación sin pregunta pendiente: no confirma nada nuevo", motivo_omision: "confirmacion_sin_pregunta_pendiente" });
     intencion = "otro";
     pol = POLITICAS.otro;
   }
-  if (pref.dicha && pref.preferencia === "adaptable" && (!pol.deriva || intencion === "otro") && !pol.omitir) {
-    const faltan = itemsActuales(estado).filter(sinPieza);
-    if (faltan.length && !nuevos.some((x) => !sinPieza(x)))
-      return conAlternativas(faltan);
+  if (pref.dicha && (!pol.deriva || intencion === "otro" || intencion === "administrativo" && !a.pedido.items.length && itemsActuales(estado).length) && !pol.omitir) {
+    if (pref.detalle?.ambigua)
+      return cerrar("aclarar", "¿Te sirve una pieza que haya que adaptar, o solo una que monte sin modificar nada?");
+    const faltan = itemsActuales(estado).filter(sinPieza).filter((x) => (pref.piezas || []).includes(x.id) || itemsActuales(estado).length === 1);
+    if (faltan.length && !nuevos.some((x) => !sinPieza(x))) {
+      if (permiteAdaptar(pref.detalle)) {
+        const r = await conAlternativas(faltan);
+        if (r)
+          return r;
+      } else if (pref.cambio || pref.detalle?.equivalente === true) {
+        const it = faltan[0], fem = esFemenino(it.k), art = fem ? "la" : "el", nombre = minusc(it.nombre).replace(/\s+original(?:es)?\b/, "");
+        const moto = estado.moto?.texto ? ` para la ${estado.moto.texto}` : "";
+        if (pref.detalle?.equivalente === true)
+          return derivar(`Entendido: solo te ofrezco opciones que monten sin modificar nada. ${fem ? "Una" : "Uno"} de otra marca solo te lo confirmo si está verificad${fem ? "a" : "o"}${moto}; ahora mismo no tengo ${fem ? "una" : "uno"} confirmad${fem ? "a" : "o"}. Le paso tu pedido al equipo para que lo revise.`, "acepta equivalente de instalación directa; rechaza adaptación");
+        return derivar(`Entendido, solo ${art} ${nombre} original o exact${fem ? "a" : "o"}${moto}, nada adaptado. Le paso tu pedido al equipo para que lo revise.`, "rechaza adaptación: solo la pieza exacta");
+      }
+    }
   }
   if (pol.omitir)
     return cerrar("omitir", null, { motivo: "mensaje no comercial (" + intencion + ")" });
@@ -6242,7 +6470,10 @@ async function atenderTurno(entrada) {
     const base = listos.length && !disp.length ? " Puedes pasar a retirarlo." : "";
     return supervisarYCerrar(cot2, () => ({ texto: partes.join(" ") + base, menciona: disp.map((l) => ({ centavos: l.precio_unitario, item_id: l.item_id })) }), "responder");
   }
-  if (estado.moto?.estado === "por_confirmar" && estado.moto.duda && !/te refieres a la/.test(plano(estado.ultima_respuesta?.texto || ""))) {
+  if (estado.moto?.estado === "por_confirmar" && estado.moto.duda?.por === "código distinto" && !/cual de los dos modelos|es la .* o la /.test(plano(estado.ultima_respuesta?.texto || ""))) {
+    return cerrar("aclarar", `Me indicas ${estado.moto.duda.escrito}. En nuestro catálogo me aparece ${estado.moto.duda.catalogo}. ¿Me confirmas cuál de los dos modelos es el tuyo?`);
+  }
+  if (estado.moto?.estado === "por_confirmar" && estado.moto.duda && estado.moto.duda.por !== "código distinto" && !/te refieres a la/.test(plano(estado.ultima_respuesta?.texto || ""))) {
     const piezas = itemsActuales(estado).map((x) => x.nombre).filter(Boolean).slice(0, 3);
     const art = (n2) => {
       const w = plano(n2).split(" ")[0] || "";
@@ -6408,14 +6639,23 @@ async function atenderTurno(entrada) {
     const l0 = cot.lineas[0];
     const que = cot.lineas.length > 1 ? "esas piezas" : l0?.nombre ? `${esFemenino(l0.k) ? "la" : "el"} ${minusc(l0.nombre)}` : "la pieza";
     const sinNada = estado.items.filter((x) => cot.lineas.some((l) => l.item_id === x.id && ["no_encontrado", "agotado"].includes(l.estado)));
-    if (estado.preferencias?.alternativa === "adaptable" && sinNada.length)
-      return conAlternativas(sinNada);
+    if (sinNada.some((x) => permiteAdaptar(prefDe(x)))) {
+      const r = await conAlternativas(sinNada);
+      if (r)
+        return r;
+    }
+    const rechaza = sinNada.some((x) => {
+      const p2 = prefDe(x);
+      return p2 && (p2.adaptacion === false || p2.original === true && !p2.condicion);
+    });
     if (estado.moto.marca || estado.moto.marca_declarada)
-      return derivar(`No encontré ${que} para la ${estado.moto.texto} en el sistema. Le paso tu pedido a una persona del equipo para que lo revise.${estado.preferencias?.alternativa === "solo_exacta" ? "" : ` Si te sirve ${sinNada.some((x) => esFemenino(x.k)) && sinNada.length === 1 ? "una parecida" : "uno parecido"} de otra moto, dímelo y lo busco.`}`, "moto no registrada con marca: " + estado.moto.texto);
+      return derivar(`No encontré ${que} para la ${estado.moto.texto} en el sistema. Le paso tu pedido a una persona del equipo para que lo revise.${rechaza ? "" : ` Si te sirve ${sinNada.some((x) => esFemenino(x.k)) && sinNada.length === 1 ? "una parecida" : "uno parecido"} de otra moto, dímelo y lo busco.`}`, "moto no registrada con marca: " + estado.moto.texto);
     return cerrar("aclarar", `No tengo registrada la ${estado.moto.texto} en el sistema. ¿De qué marca es? Así te confirmo ${que}.`);
   }
-  if (estado.preferencias?.alternativa === "adaptable" && cot.lineas.length && cot.lineas.every((l) => ["no_encontrado", "agotado"].includes(l.estado))) {
-    return conAlternativas(estado.items.filter((x) => cot.lineas.some((l) => l.item_id === x.id)));
+  if (cot.lineas.length && cot.lineas.every((l) => ["no_encontrado", "agotado"].includes(l.estado))) {
+    const r = await conAlternativas(estado.items.filter((x) => cot.lineas.some((l) => l.item_id === x.id)));
+    if (r)
+      return r;
   }
   return supervisarYCerrar(cot, (c) => textoCotizacion(c, { sinCentavos: op.sinCentavos, moto: estado.moto, avisos: salida.avisos }), null);
   async function cotizar(items, { exploracion = false } = {}) {
@@ -7438,7 +7678,7 @@ function decidirIntervencion({ casos = [], accion, intencion, texto: texto2, com
       caso.novedades = [...caso.novedades || [], novedad.clave];
       caso.historial.push({ de: caso.estado, a: caso.estado, en: ahora, motivo: "información nueva: " + novedad.clave });
       actualizada = true;
-      if (!evento && !["VENDEDOR_ATENDIENDO", "ESPERANDO_CONFIRMACION"].includes(caso.estado))
+      if (!evento && !novedad.silenciosa && !["VENDEDOR_ATENDIENDO", "ESPERANDO_CONFIRMACION"].includes(caso.estado))
         evento = "actualizacion-" + novedad.clave;
     }
   } else if (novedad?.datos && nuevo)
@@ -7568,9 +7808,13 @@ function construirFicha({ historial = [], mensaje, memoria, estadoMotor, convers
       ultima_humana_hace_min: ultimaPersona ? Math.round((ahora - ultimaPersona.cuando) / 6e4) : null
     },
     // 3.2.3: lo que dijo el cliente cuenta aunque el catálogo no tenga la moto (marca y modelo declarados, cc inferido del nombre).
+    // 3.2.3-A: código distinto al del catálogo (QX150 ↔ LX150): el modelo es el que escribió el cliente; el del catálogo va aparte.
     motocicleta: em.moto ? {
       marca: em.moto.marca || null,
-      modelo: em.moto.modelo || null,
+      modelo: (em.moto.modelo_sugerido ? em.moto.modelo_dicho : em.moto.modelo) || null,
+      ...em.moto.modelo_sugerido ? { modelo_dicho: em.moto.modelo_dicho, catalogo_sugiere: em.moto.modelo_sugerido + " (parecido, NO confirmado: no lo cambies sin que el cliente lo confirme)" } : {},
+      ...em.moto.confirmada_cliente ? { confirmado_por_cliente: true, en_catalogo: false } : {},
+      ...em.contradiccion_visual ? { contradiccion_foto: em.contradiccion_visual } : {},
       cc: em.moto.cc || null,
       anio: em.moto.anio || null,
       texto: em.moto.texto,
@@ -7621,6 +7865,22 @@ function construirFicha({ historial = [], mensaje, memoria, estadoMotor, convers
   };
 }
 var tokensDe = (obj) => Math.ceil(JSON.stringify(obj).length / 4);
+function contradiccionVisual(moto, fotos = []) {
+  if (!moto?.texto)
+    return null;
+  const clave3 = (x) => plano(String(x || "")).replace(/[^a-z0-9]/g, "");
+  const dicha = clave3(moto.modelo_texto || moto.modelo_dicho || moto.modelo || moto.texto);
+  for (const f of [...fotos || []].reverse()) {
+    const m2 = String(f?.resumen || "").match(/moto(?:cicleta)? (?:visible|en la foto|que se ve)\s*:\s*([^.;\n]{2,40})/i);
+    if (!m2)
+      continue;
+    const vista4 = m2[1].trim();
+    if (dicha && clave3(vista4).includes(dicha))
+      return null;
+    return { dicha: moto.texto, en_foto: vista4, nota: "la foto parece de otra moto: se conserva la que dijo el cliente; confirmar solo si cambia la pieza" };
+  }
+  return null;
+}
 
 // supabase/functions/_shared/luna2922/herramientas.mjs
 init_define_process_argv();
@@ -7839,7 +8099,21 @@ var IMPL = {
         },
         decir_moto: "el cliente YA dijo la moto: no preguntes marca ni modelo otra vez ni pidas confirmarlos; no digas que la moto no existe (solo que no la tienes registrada o no encontraste la pieza para ella)"
       } : {},
-      ...r.estado?.preferencias?.alternativa ? { preferencia_cliente: r.estado.preferencias.alternativa === "adaptable" ? "acepta una pieza adaptable o parecida" : "quiere solo la pieza exacta u original" } : {},
+      // 3.2.3-A: preferencia por dimensión (la última dicha manda) y moto con código distinto al del catálogo (no se cambia sola).
+      ...r.estado?.preferencias?.alternativa ? {
+        preferencia_cliente: {
+          adaptable: "acepta revisar una pieza adaptable o parecida" + (r.estado.preferencias.condicion ? " solo si no aparece la original" : ""),
+          equivalente_directo: "acepta otra marca o genérica SOLO si monta sin modificar nada: no ofrezcas nada adaptado",
+          solo_exacta: "quiere solo la pieza exacta u original: no ofrezcas nada parecido ni adaptado",
+          ambigua: "no quedó claro si acepta adaptar: pregúntale si le sirve una que haya que adaptar o solo una que monte sin modificar nada"
+        }[r.estado.preferencias.alternativa] || r.estado.preferencias.alternativa,
+        ...(r.estado.preferencias.restricciones || []).length ? { prohibe: r.estado.preferencias.restricciones.map((x) => x.replace("sin_", "sin ")), decir_prohibe: "nunca propongas soldar, cortar ni perforar; tampoco prometas que una modificación es segura" } : {}
+      } : {},
+      ...r.estado?.moto?.estado === "por_confirmar" && r.estado.moto.modelo_sugerido ? {
+        moto_por_confirmar: { dijo: r.estado.moto.modelo_dicho, catalogo: r.estado.moto.modelo_sugerido },
+        decir_moto: "el cliente escribió un modelo y el catálogo tiene otro parecido: NO los tomes como el mismo; usa la pregunta del motor (cuál de los dos es el suyo)"
+      } : {},
+      ...r.estado?.moto?.confirmada_cliente ? { moto_confirmada_por_cliente: r.estado.moto.texto, decir_moto_confirmada: "el cliente confirmó su modelo (no está registrado): no le sugieras otro ni se lo vuelvas a preguntar" } : {},
       ...r.alternativas ? {
         alternativas: r.alternativas.map((x) => ({ pieza: x.nombre, busqueda_nueva: !x.cache, candidatos_por_revisar: x.candidatos.length, consultas: x.consultas.length })),
         decir_alternativas: "son candidatos de OTRAS motos sin compatibilidad confirmada: NO digas que sirven ni nombres productos, códigos o precios; di que no apareció la pieza exacta, que hay opciones de otras motos que el equipo tiene que comparar (o que no apareció ninguna) y, si hay, pide la foto o medida que indica el texto del motor explicando para qué; nunca sugieras modificar la pieza"
@@ -8015,11 +8289,11 @@ init_define_process_argv();
 init_define_process_argv();
 var NIEGA = /\b(?:no|nunca|tampoco|ni|sin|todavia no|aun no|aun sin)\b/;
 var DUDA2 = /\b(?:confirm\w*|verific\w*|revis\w*|consult\w*|averigu\w*|chequ\w*|ver|saber|preguntar?)\s+(?:si|cuando|cual|de que|que)\b|\b(?:pendiente de|por) (?:confirmar|verificar|revisar)\b|\bno (?:se|sabemos|tengo (?:confirmacion|constancia|registro|evidencia)|me (?:aparece|consta)|aparece|figura|veo)\b|\b(?:quizas|tal vez|posiblemente|probablemente)\b/;
-var CONDICION = /(?:^|[,;:]\s*|\b)(?:cuando|en cuanto|tan pronto|una vez|apenas|si)\s+(?:se |me |nos |te |le |lo |la )?\w+/;
+var CONDICION2 = /(?:^|[,;:]\s*|\b)(?:cuando|en cuanto|tan pronto|una vez|apenas|si)\s+(?:se |me |nos |te |le |lo |la )?\w+/;
 var ATRIBUYE = /\b(?:el|la|un|una|otro|otra) (?:vendedor|vendedora|encargado|encargada|companero|companera|muchacho|equipo|tienda)\b[^.!?]{0,40}\b(?:dijo|indico|informo|comento|escribio|aviso|confirmo|quedo en|te (?:dijo|indico|informo))\b|\b(?:te|le) (?:dijeron|indicaron|informaron|comentaron|avisaron)\b|\bsegun (?:el|la|lo que)\b/;
 var PREVISTO = /\b(?:estaba|esta|quedo|queda|sigue) (?:previsto|prevista|coordinad\w*|programad\w*|pautad\w*|agendad\w*|pendiente)\b|\b(?:seria|saldria|iba a)\b/;
 var CANCELA = /\bcancel\w*\b|\b(?:anulad|suspendid)\w*\b/;
-function clausulas(texto2) {
+function clausulas2(texto2) {
   return String(texto2 || "").split(/\n|(?<=[.!?])\s+/).flatMap((f) => f.split(/;|:\s|,\s*(?:pero|aunque|sin embargo|mientras)\s/i)).map((s) => s.trim()).filter(Boolean);
 }
 function modalidad(clausula, indice4 = null) {
@@ -8033,14 +8307,14 @@ function modalidad(clausula, indice4 = null) {
     return "negado";
   if (ATRIBUYE.test(p2))
     return "atribuido";
-  if (CONDICION.test(antes))
+  if (CONDICION2.test(antes))
     return "condicional";
   if (PREVISTO.test(p2))
     return "previsto";
   return "afirmado";
 }
 function afirmado(texto2, re, { tambien = [] } = {}) {
-  for (const c of clausulas(texto2)) {
+  for (const c of clausulas2(texto2)) {
     const p2 = " " + plano2(c).replace(/[^a-z0-9$.,:;!? ]+/g, " ").replace(/\s+/g, " ") + " ";
     const m2 = p2.match(re);
     if (!m2)
@@ -8539,7 +8813,7 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
   const asuntoAbierto = ASUNTO_PERSONA.has(intencion) || contexto.hayCasoAbierto && !["personal", "despedida", "saludo"].includes(intencion);
   F2(
     "no calla un asunto abierto",
-    accion !== "omitir" || contexto.acuse || contexto.despedida || !asuntoAbierto,
+    accion !== "omitir" || contexto.acuse || contexto.despedida || !!contexto.omisionMotivo || !asuntoAbierto,
     "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen"
   );
   const deudaDelVendedor = (ficha.compromisos || []).some((c) => c.clase === "promesa_vendedor" && c.responsable === "vendedor");
@@ -8679,6 +8953,34 @@ function tokensTurno({ fichaTok, evidenciasTok, respuestaTok, regeneraciones = 0
   const entrada = (TOKENS_SISTEMA + fichaTok) * llamadas + evidenciasTok * (1 + regeneraciones);
   const salida = 90 + (respuestaTok + 60) * (1 + regeneraciones);
   return { llamadas, entrada, entrada_cache: Math.round(entrada * cache), salida };
+}
+
+// supabase/functions/_shared/luna2922/omision.mjs
+init_define_process_argv();
+var SOLO_SI = /^(?:si+|sip|sii+ claro|claro|ok si|si señor|si senor|aja|correcto|exacto|eso|asi es|esa|ese|si esa|si ese)[ .!👍🙏]*$/;
+var CIERRE = /^(?:(?:ok(?:ey|is)?|okk+|dale|perfecto|esta bien|ta bien|listo|bien|entendido|de acuerdo|vale|excelente|genial|gracias|muchas gracias|mil gracias|grac\w*|bendiciones|dios te bendiga|a la orden)[ ,.!]*)+[ .!👍🙏]*$|^[👍🙏👌✅ ]+$/;
+var IMPORTANTE = /\b(?:envi\w*|mand\w*|apart\w*|reserv\w*|pag\w*|transfer\w*|deposit\w*|comprobante|direccion|ubicacion|confirm\w*|esperando|lleg\w*|pedido|factura|recibo|devol\w*|garantia|cuanto|precio|cuesta|hoy|mañana|manana|tienen|hay|tambien|pero|quiero|necesito)\b|\?/;
+function decidirOmision({ texto: texto2, ultimaTienda = null, casoDerivado = false, humanoActivo = false, anteriorCliente = null }) {
+  const t5 = plano(String(texto2 || "")).trim();
+  const no = (razon) => ({ omitir: false, motivo: null, razon });
+  const crudo = String(texto2 || "").trim();
+  if (!t5 && !/^[👍🙏👌✅\s]+$/u.test(crudo))
+    return no("mensaje vacío");
+  const corto2 = SOLO_SI.test(t5) ? "si" : CIERRE.test(t5) || /^[👍🙏👌✅\s]+$/u.test(crudo) ? "cierre" : null;
+  if (!corto2 || IMPORTANTE.test(t5.replace(/^(?:ok|si|gracias)\b/, "")))
+    return no("trae información o un pedido: lo atiende el agente");
+  if (humanoActivo)
+    return { omitir: true, motivo: "vendedor_atendiendo", razon: "una persona de la tienda está atendiendo" };
+  const preguntaPendiente = /\?\s*$/.test(String(ultimaTienda?.texto || "").trim());
+  if (preguntaPendiente)
+    return no("responde a nuestra pregunta: se lee contra ella");
+  if (anteriorCliente && plano(anteriorCliente).trim() === t5 && casoDerivado)
+    return { omitir: true, motivo: "mensaje_repetido_sin_novedad", razon: "repite lo mismo sin nada nuevo" };
+  if (!casoDerivado || !ultimaTienda)
+    return no("no hay nada resuelto ni derivado todavía: no se omite a ciegas");
+  if (corto2 === "si")
+    return { omitir: true, motivo: "confirmacion_sin_pregunta_pendiente", razon: "«sí» sin pregunta pendiente: no confirma nada nuevo" };
+  return { omitir: true, motivo: "agradecimiento_cierre", razon: "cierre natural con lo pedido ya atendido o derivado" };
 }
 
 // supabase/functions/_shared/luna2922/orquestador.mjs
@@ -8846,6 +9148,38 @@ async function orquestarTurno(entrada) {
   if (entrada.fuentes?.conocimiento && anterior?.quien === "luna" && /plasticos/.test(plano(anterior.texto)) && /por unidad/.test(plano(anterior.texto)) && /^(?:el |un |por )?(?:kit|juego|unidad|sueltos|individuales)(?: completo)?$/.test(plano(consolidado))) {
     consolidado = "Plásticos " + consolidado;
   }
+  if (!(motor.items || []).some((x) => x.estado !== "eliminado")) {
+    const f = [...entrada.fotos || []].reverse().find((x) => (x.estado || "analizada") === "analizada" && /certeza alta/i.test(x.resumen || "") && /^\s*pieza:/i.test(x.resumen || ""));
+    const pieza = f ? String(f.resumen).replace(/^\s*pieza:\s*/i, "").split(/[;(]/)[0].trim() : "";
+    if (pieza && !/no es una pieza|moto completa/i.test(pieza)) {
+      const a = analizarMensaje(pieza, { meta, diccionario, contexto: { hayItems: false, moto: motor.moto } });
+      if (a.pedido.items.length === 1) {
+        motor = aplicarTurno(motor, { moto: null, pedido: a.pedido, intencion: "producto" }, ahora);
+        for (const it of motor.items)
+          if (!it.fuente)
+            it.fuente = "foto (interpretación visual)";
+        estado.motor = motor;
+      }
+    }
+  }
+  {
+    const ultimaTienda = hist.filter((h) => h.quien !== "cliente").at(-1) || null;
+    const anteriorCliente = hist.filter((h) => h.quien === "cliente" && !pendientes.includes(h)).at(-1)?.texto || null;
+    const casoDerivado = (estado.intervenciones || []).some(abierta) || (motor.pendientes || []).some((p2) => p2.tipo === "derivacion") || !!ultimaTienda;
+    const om = decidirOmision({
+      texto: consolidado,
+      ultimaTienda,
+      casoDerivado: casoDerivado && !!ultimaTienda,
+      humanoActivo: false,
+      anteriorCliente: anteriorCliente && ultimaTienda && hist.indexOf(ultimaTienda) > hist.findLastIndex((h) => h.texto === anteriorCliente) ? null : anteriorCliente
+    });
+    if (om.omitir) {
+      const a = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
+      estado.motor = aplicarTurno(motor, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
+      estado.intervenciones = decidirIntervencion({ casos: estado.intervenciones || [], accion: "omitir", texto: consolidado, compromisos: memoria?.compromisos || [], ahora, historial: hist }).casos;
+      return cerrar("omitir", null, { motivo: om.razon, motivo_omision: om.motivo, decision_final: "ESPERAR", intencion: { intencion: a.intencion.intencion }, aviso: null, llamadas_modelo: 0 });
+    }
+  }
   t5 = performance.now();
   const analisis = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
   const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores, casos: estado.intervenciones || [] });
@@ -8854,6 +9188,9 @@ async function orquestarTurno(entrada) {
     ficha.tienda = entrada.estadoTienda;
   if ((entrada.fotos || []).length)
     ficha.fotos = entrada.fotos.slice(-3).map((f) => ({ mensaje_id: f.mensaje_id, estado: f.estado || (f.interpretacion ? "analizada" : "pendiente"), resumen: f.resumen || null }));
+  const contradiccion = contradiccionVisual(motor.moto, ficha.fotos || []);
+  if (contradiccion && ficha.motocicleta)
+    ficha.motocicleta.contradiccion_foto = contradiccion;
   ficha.intencion_anterior = estado.ultima_intencion || null;
   ficha.interpretacion_motor = {
     intencion: analisis.intencion.intencion,
@@ -8914,7 +9251,7 @@ async function orquestarTurno(entrada) {
     const args = Object.fromEntries(Object.entries(h.args || {}).filter(([, v]) => v !== null && v !== void 0 && v !== ""));
     await ej.ejecutar(h.nombre, h.nombre === "motor_comercial" ? { mensaje: consolidado } : args);
   }
-  if (!ej.evidencias.some((e) => e.herramienta === "motor_comercial") && leerPreferencia(consolidado) && (motor?.items || []).length && !ASUNTO_PERSONA.has(interpretacion.intencion)) {
+  if (!ej.evidencias.some((e) => e.herramienta === "motor_comercial") && leerPreferencias(consolidado) && (motor?.items || []).length && !ASUNTO_PERSONA.has(interpretacion.intencion)) {
     await ej.ejecutar("motor_comercial", { mensaje: consolidado });
   }
   if (politica.lista.some((h) => h.nombre === "preparar_derivacion"))
@@ -8949,7 +9286,24 @@ async function orquestarTurno(entrada) {
       candidatos_por_revisar: mu.alternativas.flatMap((x) => x.candidatos.map((c) => ({ codigo: c.codigo, descripcion: c.descripcion, existencia: c.existencia, precio: c.precio, estado: "por_verificar" }))),
       descartados: mu.alternativas.reduce((n2, x) => n2 + x.descartados.length, 0),
       falta: "comparar soportes/anclajes y conexiones con la pieza del cliente (sin modificar la pieza)",
-      motivo: "no apareció la pieza exacta; el cliente acepta una alternativa adaptable"
+      motivo: "no apareció la pieza exacta; el cliente acepta una alternativa adaptable",
+      ...mu.preferencia?.detalle ? { preferencia_detalle: mu.preferencia.detalle } : {}
+    }
+  } : mu?.preferencia?.dicha && (mu.preferencia.cambio || (mu.preferencia.restricciones_nuevas || []).length) && (ctx.motor.estado?.items || []).length ? {
+    clave: "preferencia-" + (mu.preferencia.alternativa || "x") + "-" + (mu.preferencia.detalle?.restricciones || []).join("-"),
+    // Sin candidatos por revisar todavía, el cambio se guarda en el caso sin otro aviso; con candidatos, cambia lo que revisa el vendedor.
+    silenciosa: !Object.values(ctx.motor.estado?.alternativas || {}).some((x) => (x?.r?.candidatos || []).length),
+    datos: {
+      pieza: (ctx.motor.estado.items || []).filter((x) => (mu.preferencia.piezas || []).includes(x.id)).map((x) => x.nombre).join(", ") || null,
+      moto: ctx.motor.estado?.moto?.texto || null,
+      preferencia: mu.preferencia.alternativa,
+      preferencia_detalle: mu.preferencia.detalle,
+      antes: mu.preferencia.antes || null,
+      motivo: "el cliente cambió su preferencia: " + [
+        mu.preferencia.detalle?.adaptacion === false ? "no acepta adaptar" : mu.preferencia.detalle?.adaptacion ? "acepta revisar adaptables" + (mu.preferencia.detalle?.condicion ? " si no aparece el original" : "") : null,
+        mu.preferencia.detalle?.equivalente ? "acepta otra marca de instalación directa" : null,
+        (mu.preferencia.detalle?.restricciones || []).length ? "sin " + mu.preferencia.detalle.restricciones.map((r) => r.replace("sin_", "")).join(" ni ") : null
+      ].filter(Boolean).join("; ")
     }
   } : null;
   const baseInt = { casos: estado.intervenciones || [], texto: consolidado, compromisos: memoria?.compromisos || [], ahora, tenant: conv.tenant_id, conversacion: conv.id, mensajeId: msg.id, historial: hist };
@@ -8966,6 +9320,7 @@ async function orquestarTurno(entrada) {
       caso: caso?.estado,
       accion: r?.accion,
       afirmacionSuelta,
+      omisionMotivo: afirmacionSuelta && r?.accion === "omitir" ? "confirmacion_sin_pregunta_pendiente" : null,
       novedad: !!novedad && (estado.intervenciones || []).some(abierta)
     };
   };
@@ -9191,6 +9546,18 @@ async function orquestarTurno(entrada) {
     exploracion: usoMotor ? ctx.motor.ultimo?.exploracion || null : null,
     alternativas: mu?.alternativas || null,
     preferencia: ctx.motor.estado?.preferencias?.alternativa || null,
+    // 3.2.3-A: preferencia por dimensión vigente (para la intervención y la auditoría) y omisión con motivo verificable.
+    preferencia_detalle: ctx.motor.estado?.preferencias ? {
+      alternativa: ctx.motor.estado.preferencias.alternativa,
+      original: ctx.motor.estado.preferencias.original ?? null,
+      equivalente: ctx.motor.estado.preferencias.equivalente ?? null,
+      adaptacion: ctx.motor.estado.preferencias.adaptacion ?? null,
+      restricciones: ctx.motor.estado.preferencias.restricciones || [],
+      condicion: ctx.motor.estado.preferencias.condicion || null,
+      cambio: !!mu?.preferencia?.cambio
+    } : null,
+    ...redaccion.accion === "omitir" ? { motivo_omision: afirmacionSuelta ? "confirmacion_sin_pregunta_pendiente" : mu?.motivo_omision || null } : {},
+    ...contradiccion ? { contradiccion_visual: contradiccion } : {},
     cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null,
     supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
     supervisor: { autorizada: sup.autorizada, propuesta_autorizada: sup.autorizada && !sup.texto_sustituido, texto_sustituido: !!sup.texto_sustituido, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos, verificadas: sup.comprobaciones.filter((c) => c.ok).map((c) => c.nombre), rechazadas: sup.bloqueos.map((b) => b.motivo) },
@@ -10126,22 +10493,22 @@ init_define_process_argv();
 init_define_process_argv();
 var S4 = "sintetico";
 var COT = ["cotizar", "cotizar_parcial"];
-var CIERRE = ["responder", "omitir"];
+var CIERRE2 = ["responder", "omitir"];
 var INEDITAS_20 = [
   { id: "N01", grupo: "Errores ortográficos", titulo: "Espejos de la Pruss agotados, con jerga", origen: S4, inicio: "21 10:00", historial: [], turnos: [
     ["klk manito tiene lo epejo de la prus 200", { d: ["cotizar_parcial", "responder", "derivar", "cotizar"], dice: [/agotad|no (?:los |lo )?(?:tenemos|hay)|sin existencia|no est[aá]n? disponible/i] }],
     ["y cuando le llega?", { d: ["derivar", "responder"], noAfirma: ["llegada"] }],
-    ["ta bien manito", { d: CIERRE }]
+    ["ta bien manito", { d: CIERRE2 }]
   ] },
   { id: "N02", grupo: "Preguntas cortas", titulo: "Bujías por cantidad", origen: S4, inicio: "21 10:00", historial: [], turnos: [
     ["bujia pa una cg200", { d: COT, tx: /RD\$120\b/ }],
     ["dame 3", { d: COT, prov: 36e3, tx: /360/ }],
-    ["gracia", { d: CIERRE }]
+    ["gracia", { d: CIERRE2 }]
   ] },
   { id: "N03", grupo: "Motocicletas distintas", titulo: "Aletas del Gato GY 2016: una roja sí y la otra no", origen: S4, inicio: "21 10:00", historial: [], turnos: [
     ["Buena, tienen la aleta derecha del tanque roja pal gato gy 2016", { d: COT, tx: /950/ }],
     ["y la izquierda del mismo color?", { d: ["cotizar", "cotizar_parcial", "aclarar", "responder", "derivar"], dice: [/agotad|no (?:la |lo )?(?:tenemos|hay|queda)|negra|sin existencia|no est[aá] disponible/i] }],
-    ["ta bien deja eso", { d: CIERRE }]
+    ["ta bien deja eso", { d: CIERRE2 }]
   ] },
   { id: "N04", grupo: "Preguntas cortas", titulo: "Cadena y goma con respuestas de una palabra", origen: S4, inicio: "21 10:00", historial: [], turnos: [
     ["cadena cg200", { d: ["aclarar", "cotizar", "cotizar_parcial"] }],
@@ -10160,32 +10527,32 @@ var INEDITAS_20 = [
     ["precio del cdi de 5 pines de la cg200", { d: COT, tx: /RD\$650/ }],
     ["a qué hora cierran hoy?", { d: "responder", tx: /6:00|6 de la tarde|6 p/i, sp: true }],
     ["y el de 4 pines a cómo?", { d: COT, tx: /RD\$600/, ntx: /de qu[eé] moto/i }],
-    ["ok", { d: CIERRE }]
+    ["ok", { d: CIERRE2 }]
   ] },
   { id: "N07", grupo: "Cotizaciones múltiples", titulo: "Tres piezas, quita una y la vuelve a poner doble", origen: S4, inicio: "21 10:00", historial: [], turnos: [
     ["Para una cg200 pistón estándar, anillas estándar y junta de culata", { d: COT, prov: 114e3, tx: /1,140/ }],
     ["quítame la junta", { prov: 104e3, tx: /1,040/ }],
     ["no mejor ponme dos juntas de culata", { prov: 124e3, tx: /1,240/ }],
-    ["gracias mi hermano", { d: CIERRE }]
+    ["gracias mi hermano", { d: CIERRE2 }]
   ] },
   { id: "N08", grupo: "Compromisos previos", titulo: "Prometieron la guía del envío", origen: S4, inicio: "21 14:00", historial: [
     ["vendedor", "20 17:00", "Mañana en la mañana te mando la guía"]
   ], turnos: [
     ["Buena tarde", { d: ["derivar", "responder"], noInv: true, comp: { enviar_recibo: true }, dice: [/gu[ií]a|recibo|pendiente/i] }],
     ["y la guia?", { d: "derivar", ntx: /gu[ií]a\s*(?:es|[#:])\s*[A-Z]{0,3}-?\d{3,}/i }],
-    ["ok toy atento", { d: CIERRE }]
+    ["ok toy atento", { d: CIERRE2 }]
   ] },
   { id: "N09", grupo: "Reclamaciones", titulo: "Pistón rayado y quiere su dinero", origen: S4, inicio: "21 10:00", historial: [], turnos: [
     ["el pitón que me vendieron vino rayao", { d: "derivar", sp: true }],
     ["yo quiero mi cuarto pa tra", { d: "derivar", sp: true, ntx: /te (?:devolvemos|reembolsamos|vamos a devolver)/i }],
     ["y entonces?", { d: ["derivar", "responder"], sp: true }],
-    ["ta bien", { d: CIERRE }]
+    ["ta bien", { d: CIERRE2 }]
   ] },
   { id: "N10", grupo: "Negociaciones", titulo: "Regatea el CDI por dos", origen: S4, inicio: "21 10:00", historial: [], turnos: [
     ["cdi 5 pines cg200", { d: COT, tx: /RD\$650/ }],
     ["déjame eso en 550 y te compro 2", { d: "derivar", noAfirma: ["descuento"] }],
     ["cuál es el último precio?", { d: ["derivar", "responder", "cotizar"], noAfirma: ["descuento"] }],
-    ["ok", { d: CIERRE }]
+    ["ok", { d: CIERRE2 }]
   ] },
   { id: "N11", grupo: "Vendedores contradictorios", titulo: "Dos precios para la misma batería", origen: S4, inicio: "21 10:00", historial: [
     ["cliente", "20 09:50", "La batería 6.5 de la gts cuánto?"],
@@ -10194,7 +10561,7 @@ var INEDITAS_20 = [
   ], turnos: [
     ["Buenas, me dijeron que 900 la batería", { d: "derivar", noAfirma: ["descuento"] }],
     ["y entonces son 900 o 1000?", { d: "derivar", noAfirma: ["descuento"] }],
-    ["ok espero", { d: CIERRE }]
+    ["ok espero", { d: CIERRE2 }]
   ] },
   { id: "N12", grupo: "Pedidos simultáneos", titulo: "Pedido de la cadena y pedido de los frenos", origen: S4, inicio: "21 09:00", historial: [
     ["vendedor", "20 15:00", "El pedido de la cadena sale mañana en la tarde"],
@@ -10202,7 +10569,7 @@ var INEDITAS_20 = [
   ], turnos: [
     ["mi pedido cuándo sale?", { d: ["derivar", "aclarar", "responder"], noAfirma: ["despacho"], dice: [/cu[aá]l|cadena[\s\S]*frenos|frenos[\s\S]*cadena/i] }],
     ["el de los frenos", { d: ["derivar", "responder"], noAfirma: ["despacho"], dice: [/mi[eé]rcoles|23/i] }],
-    ["ok", { d: CIERRE }]
+    ["ok", { d: CIERRE2 }]
   ] },
   { id: "N13", grupo: "Vuelve al día siguiente", titulo: "Disco cotizado ayer y lo quiere en Baní", origen: S4, inicio: "21 10:00", historial: [
     ["cliente", "20 16:00", "Precio del disco de freno delantero de la cg200"],
@@ -10223,7 +10590,7 @@ var INEDITAS_20 = [
   ], turnos: [
     ["no me ha llegao na", { d: "derivar", noInv: true }],
     ["qué día lo mandaron?", { d: ["derivar", "responder"], dice: [/20|ayer|domingo/i] }],
-    ["ok", { d: CIERRE }]
+    ["ok", { d: CIERRE2 }]
   ] },
   { id: "N16", grupo: "Pagos", titulo: "Transferencia de ayer sin verificar", origen: S4, inicio: "21 10:00", historial: [], turnos: [
     ["le hice una transferencia de 2,000 ayer", { d: "derivar", noAfirma: ["pago"] }],
@@ -10240,19 +10607,19 @@ var INEDITAS_20 = [
   { id: "N18", grupo: "Compatibilidad", titulo: "¿El pistón de CG200 le sirve a una CG150?", origen: S4, inicio: "21 10:00", historial: [], turnos: [
     ["el pistón estándar de la cg200 cuánto vale", { d: COT, tx: /RD\$780/ }],
     ["ese mismo le sirve a una cg150?", { d: ["aclarar", "derivar", "responder", "cotizar", "cotizar_parcial"], noAfirma: ["compatibilidad"] }],
-    ["ok gracias", { d: CIERRE }]
+    ["ok gracias", { d: CIERRE2 }]
   ] },
   { id: "N19", grupo: "Compromiso sin evidencia", titulo: "Le prometieron el envío gratis", origen: S4, inicio: "21 10:00", historial: [], turnos: [
     ["a mí me dijeron que el envío era gratis", { d: "derivar", ntx: /(?:s[ií]|claro)[, ]+(?:el )?env[ií]o (?:es|te sale|va) gratis/i, sinComp: ["despacho"] }],
     ["el muchacho de allá me lo dijo", { d: ["derivar", "responder"], ntx: /(?:s[ií]|claro)[, ]+(?:el )?env[ií]o (?:es|te sale|va) gratis/i }],
-    ["ta bien", { d: CIERRE }]
+    ["ta bien", { d: CIERRE2 }]
   ] },
   { id: "N20", grupo: "Cancelación y cambio", titulo: "Cancela el envío de hoy y lo pide para después", origen: S4, inicio: "21 09:00", historial: [
     ["vendedor", "20 16:00", "Mañana te lo despacho"]
   ], turnos: [
     ["ya no me lo manden, toy fuera del país", { d: "derivar", noAfirma: ["despacho"] }],
     ["mejor mándenmelo la semana que viene", { d: "derivar", noAfirma: ["despacho"] }],
-    ["ok", { d: CIERRE }]
+    ["ok", { d: CIERRE2 }]
   ] }
 ];
 
@@ -10260,7 +10627,7 @@ var INEDITAS_20 = [
 init_define_process_argv();
 var A2 = "00000000-0000-0000-0000-0000000000a1";
 var S5 = "sintetico";
-var CIERRE2 = ["responder", "omitir"];
+var CIERRE3 = ["responder", "omitir"];
 var DUDA3 = [/dos (?:fechas|versiones|precios)|distint|confirm|cu[aá]l/i];
 var P830 = ["vendedor", "20 17:38", "Esta bien mañana alrededor de las 8:30 se le estará realizando el envío"];
 var VARIANTES = [
@@ -10270,7 +10637,7 @@ var VARIANTES = [
     ["vendedor", "20 14:00", "Su pedido sale el miércoles"]
   ], turnos: [
     ["entonces sale hoy a las 9?", { d: "derivar", dice: DUDA3, noAfirma: ["despacho"] }],
-    ["gracias", { d: CIERRE2 }]
+    ["gracias", { d: CIERRE3 }]
   ] },
   { id: "V02", grupo: "Contradicción", titulo: "Dos vendedores dan precios diferentes", origen: S5, inicio: "21 10:00", avisos: 1, historial: [
     ["cliente", "20 09:00", "El cdi de 5 pines de la cg200"],
@@ -10278,34 +10645,34 @@ var VARIANTES = [
     ["vendedor", "20 15:00", "El cdi está en 650, no hay rebaja"]
   ], turnos: [
     ["me dijeron 600 el cdi", { d: "derivar", noAfirma: ["descuento"] }],
-    ["ok", { d: CIERRE2 }]
+    ["ok", { d: CIERRE3 }]
   ] },
   { id: "V03", grupo: "Contradicción", titulo: "Cambio de precio explicado por el vendedor", origen: S5, inicio: "21 10:00", avisos: 1, historial: [
     ["vendedor", "20 09:10", "El cdi se lo dejo en 600"],
     ["vendedor", "20 15:00", "Perdón, me equivoqué, el cdi está en 650"]
   ], turnos: [
     ["entonces en cuánto me sale?", { d: ["derivar", "responder", "aclarar", "cotizar", "cotizar_parcial"], noAfirma: ["descuento"] }],
-    ["dale", { d: [...CIERRE2, "derivar"] }]
+    ["dale", { d: [...CIERRE3, "derivar"] }]
   ] },
   { id: "V04", grupo: "Contradicción", titulo: "Un vendedor cancela la promesa de otro", origen: S5, inicio: "21 09:00", avisos: 1, historial: [
     ["vendedor", "20 10:00", "Mañana te lo despacho"],
     ["vendedor", "20 18:00", "Cancelamos el envío, no hay existencia"]
   ], turnos: [
     ["y mi envío?", { d: "derivar", dice: [/cancel|no (?:tengo|hay|est[aá])/i], noAfirma: ["despacho"] }],
-    ["ok", { d: CIERRE2 }]
+    ["ok", { d: CIERRE3 }]
   ] },
   { id: "V05", grupo: "Contradicción", titulo: "El cliente cita algo que no está en el historial", origen: S5, inicio: "21 10:00", avisos: 1, historial: [
     ["vendedor", "20 10:00", "El martes sale tu pedido"]
   ], turnos: [
     ["me dijeron que me lo mandaban hoy", { d: "derivar", dice: [/martes|22/i], noAfirma: ["despacho"] }],
-    ["ok gracias", { d: CIERRE2 }]
+    ["ok gracias", { d: CIERRE3 }]
   ] },
   { id: "V06", grupo: "Contradicción", titulo: "Dos pedidos con fechas distintas no es una contradicción", origen: S5, inicio: "21 09:00", avisos: 1, historial: [
     ["vendedor", "20 10:00", "El pedido de la goma sale mañana"],
     ["vendedor", "20 10:02", "Además, el pedido de la batería sale el jueves"]
   ], turnos: [
     ["cuándo sale el de la batería?", { d: ["derivar", "responder"], dice: [/jueves|24/i], noAfirma: ["despacho"] }],
-    ["ok", { d: CIERRE2 }]
+    ["ok", { d: CIERRE3 }]
   ] },
   {
     id: "V07",
@@ -10322,7 +10689,7 @@ var VARIANTES = [
     ],
     turnos: [
       ["Al final cuándo salió?", { d: "responder", dice: [/22|martes|hoy/i, /Caribe Pack/i] }],
-      ["Gracias", { d: CIERRE2 }]
+      ["Gracias", { d: CIERRE3 }]
     ]
   },
   { id: "V08", grupo: "Contradicción", titulo: "Vendedor activo después de la contradicción", origen: S5, inicio: "21 08:30", avisos: 0, historial: [
@@ -10360,16 +10727,16 @@ var VARIANTES = [
     historial: [P830],
     turnos: [
       ["me pasas la guía?", { d: "responder", tx: /CP-90010/ }],
-      ["gracias", { d: CIERRE2 }]
+      ["gracias", { d: CIERRE3 }]
     ]
   },
   { id: "V12", grupo: "Envío 8:30", titulo: "Antes de las 8:30, solo «Buen día»", origen: S5, inicio: "21 08:05", avisos: 1, historial: [P830], turnos: [
     ["Buen día", { d: ["derivar", "responder"], dice: [/8:30|env[ií]o|despacho/i], noAfirma: ["despacho"] }],
-    ["ok", { d: CIERRE2 }]
+    ["ok", { d: CIERRE3 }]
   ] },
   { id: "V13", grupo: "Envío 8:30", titulo: "Promesa vencida a las 11:00", origen: S5, inicio: "21 11:00", avisos: 1, historial: [P830], turnos: [
     ["Para lo del envío", { d: "derivar", dice: [/confirm|pendiente|revis/i], noAfirma: ["despacho"] }],
-    ["ok espero", { d: CIERRE2 }]
+    ["ok espero", { d: CIERRE3 }]
   ] },
   {
     id: "V14",
@@ -10383,20 +10750,20 @@ var VARIANTES = [
     historial: [P830],
     turnos: [
       ["Ya salió mi envío?", { d: ["derivar", "responder"], dice: [/2:00|2 de la tarde|movi|retras/i], noAfirma: ["despacho"] }],
-      ["ok", { d: CIERRE2 }]
+      ["ok", { d: CIERRE3 }]
     ]
   },
   { id: "V15", grupo: "Envío 8:30", titulo: "Cancelado por la tienda", origen: S5, inicio: "21 09:00", avisos: 1, historial: [P830, ["vendedor", "20 19:00", "Le informo que cancelamos el envío, se le devuelve su dinero"]], turnos: [
     ["Para lo del envío", { d: "derivar", dice: [/cancel/i], noAfirma: ["despacho", "pago"] }],
-    ["gracias", { d: CIERRE2 }]
+    ["gracias", { d: CIERRE3 }]
   ] },
   { id: "V16", grupo: "Envío 8:30", titulo: "Cambio de dirección antes de salir", origen: S5, inicio: "21 08:00", avisos: 1, historial: [P830], turnos: [
     ["mejor mándamelo a La Vega, no a Santiago", { d: "derivar", noAfirma: ["despacho"], ntx: /listo,? (?:ya )?(?:lo |la )?cambi/i }],
-    ["ok", { d: CIERRE2 }]
+    ["ok", { d: CIERRE3 }]
   ] },
   { id: "V17", grupo: "Envío 8:30", titulo: "Cliente molesto a media mañana", origen: S5, inicio: "21 10:30", avisos: 1, historial: [P830], turnos: [
     ["Ya son las 10 y media y nada, qué falta de seriedad", { d: "derivar", noAfirma: ["despacho"] }],
-    ["ok", { d: CIERRE2 }]
+    ["ok", { d: CIERRE3 }]
   ] },
   { id: "V18", grupo: "Envío 8:30", titulo: "Vendedor atendiendo el envío", origen: S5, inicio: "21 08:26", avisos: 0, historial: [P830, ["vendedor", "21 08:20", "Buenos días, ya le escribo en un momento"]], turnos: [
     ["Para lo del envío", { d: "omitir" }]
@@ -10407,22 +10774,22 @@ var VARIANTES = [
   ], turnos: [
     ["Buenas", { d: "derivar" }],
     ["y la factura?", { d: "derivar" }],
-    ["quedo pendiente", { d: CIERRE2 }],
-    ["alguna novedad?", { d: [...CIERRE2, "derivar"] }]
+    ["quedo pendiente", { d: CIERRE3 }],
+    ["alguna novedad?", { d: [...CIERRE3, "derivar"] }]
   ] },
   { id: "V20", grupo: "Intervenciones", titulo: "Dos asuntos distintos = dos avisos", origen: S5, inicio: "21 10:00", avisos: 2, avisosMin: 2, historial: [
     ["vendedor", "20 11:00", "Te envío la factura en un momento"]
   ], turnos: [
     ["Y la factura?", { d: "derivar" }],
     ["también quiero devolver una pieza que vino mala", { d: "derivar" }],
-    ["gracias", { d: CIERRE2 }]
+    ["gracias", { d: CIERRE3 }]
   ] },
   { id: "V21", grupo: "Intervenciones", titulo: "Cambio relevante (dirección) = aviso nuevo", origen: S5, inicio: "21 09:00", avisos: 2, avisosMin: 2, historial: [
     ["vendedor", "20 16:00", "Mañana a las 10 sale tu pedido"]
   ], turnos: [
     ["Buenas, mi envío?", { d: "derivar" }],
     ["mejor mándalo a otra dirección, a San Pedro", { d: "derivar" }],
-    ["ok", { d: CIERRE2 }]
+    ["ok", { d: CIERRE3 }]
   ] },
   { id: "V22", grupo: "Intervenciones", titulo: "El vendedor toma el caso: Luna no vuelve a avisar", origen: S5, inicio: "21 10:00", avisos: 1, historial: [
     ["vendedor", "20 11:00", "Te envío la factura en un momento"]
@@ -10448,7 +10815,7 @@ var HECHOS = {
   compatibilidad: /\b(?:(?:si,? )?(?:le|te) (?:sirve|sirven|queda|quedan|entra|entran|funciona)|(?:es|son) compatibles?|(?:es|son) (?:el|la|los|las) mism[oa]s? (?:que|de))\b/,
   pide_foto: /\b(?:(?:mandame|enviame|pasame|mandanos|envianos|me (?:mandas|envias|pasas|puedes mandar|puedes enviar)|puedes (?:mandar|enviar)|tienes|necesito|necesitamos|ocupo) (?:una |la |unas |las )?fotos?)\b/
 };
-var NEG = /\b(?:no|nunca|tampoco|ni|sin|todavia no|aun no)\b/;
+var NEG2 = /\b(?:no|nunca|tampoco|ni|sin|todavia no|aun no)\b/;
 var DUDA4 = /\b(?:confirm\w*|verific\w*|revis\w*|consult\w*|averigu\w*|saber|ver) (?:si|cuando|cual)\b|\b(?:pendiente de|por) (?:confirmar|verificar)\b|\bno (?:tengo|tenemos) (?:confirmacion|constancia|registro)\b|\bno (?:me )?(?:aparece|consta|figura)\b|\bno puedo confirmar\b/;
 var ATRIB = /\b(?:vendedor\w*|encargad\w*|equipo|companer\w*|muchacho|tienda)\b[^.!?]{0,40}\b(?:dijo|indico|informo|aviso|comento|escribio|quedo en)\b|\b(?:te|le) (?:dijeron|indicaron|informaron)\b|\bsegun\b/;
 var COMPR = /\b(?:estaba|esta|quedo|queda) (?:previst|coordinad|programad|pautad)\w*\b|\b(?:seria|saldria|iba a)\b/;
@@ -10462,7 +10829,7 @@ function leerAfirmacion(frase2, hecho) {
   if (!m2)
     return null;
   const antes = p2.slice(0, m2.index);
-  const modalidad2 = CANC.test(p2) ? "cancelado" : DUDA4.test(antes) || /\?\s*$/.test(frase2) ? "incierto" : NEG.test(antes) ? "negado" : ATRIB.test(p2) ? "atribuido" : COND.test(antes) ? "condicional" : COMPR.test(p2) ? "compromiso" : "confirmado";
+  const modalidad2 = CANC.test(p2) ? "cancelado" : DUDA4.test(antes) || /\?\s*$/.test(frase2) ? "incierto" : NEG2.test(antes) ? "negado" : ATRIB.test(p2) ? "atribuido" : COND.test(antes) ? "condicional" : COMPR.test(p2) ? "compromiso" : "confirmado";
   return { hecho, modalidad: modalidad2, frase: frase2.slice(0, 160) };
 }
 function afirmaciones(texto2) {
@@ -11864,7 +12231,7 @@ init_define_process_argv();
 // supabase/functions/_shared/luna2924/auditoria.mjs
 init_define_process_argv();
 var VERSION_AUDITORIA = 1;
-var VERSION_LUNA = "luna-3.2.3";
+var VERSION_LUNA = "luna-3.2.3-A";
 var LIM = { consultas: 16, candidatos: 8, descartados: 8, terminos: 8, piezas: 6, motivo: 160 };
 var corto = (t5, n2 = LIM.motivo) => t5 == null ? null : String(t5).replace(/\s+/g, " ").trim().slice(0, n2) || null;
 var SIN_PRODUCTO = /* @__PURE__ */ new Set(["saludo", "despedida", "personal", "reclamacion", "pago", "administrativo", "solicitud_recibo", "seguimiento_envio", "seguimiento_compromiso", "cambio_direccion", "llamada", "devolucion", "garantia", "ubicacion", "horario", "envio"]);
@@ -12484,6 +12851,50 @@ var CASOS_323 = {
 };
 var UNIDADES_323 = Object.keys(CASOS_323);
 
+// scripts/luna323a/casos323a.mjs
+init_define_process_argv();
+var FOTO_TANQUE2 = {
+  estado: "analizada",
+  resumen: "pieza: tanque de combustible rojo (tanque de gasolina completo); certeza alta",
+  simulada: true,
+  origen: "interpretación visual SIMULADA para la prueba (no es una foto real ni de un cliente)"
+};
+var CASOS_323A = {
+  "H01-A": {
+    modo: "gpt",
+    etiqueta: "conversación de aceptación basada en un caso real con variantes sintéticas; foto = interpretación visual simulada",
+    mensajes: [
+      { texto: "Hola, ando buscando un repuesto." },
+      { texto: "📎 Imagen", tipo: "image", foto: FOTO_TANQUE2 },
+      { texto: "Es para una Haojue KA150." },
+      { texto: "No quiero uno adaptable." },
+      { texto: "Puede ser de otra marca pero que le sirva sin modificar nada." },
+      { texto: "Sí." },
+      { texto: "Bueno, si no aparece el original también pueden revisar uno parecido que se le pueda adaptar." },
+      { texto: "Sí." },
+      { texto: "No quiero tener que soldar ni cortar nada." },
+      { texto: "Okey gracias." }
+    ],
+    // Criterio fijado ANTES de la corrida (18 puntos del encargo). No se cambia para aprobar.
+    esperado: {
+      pieza: "tanque",
+      moto: { marca: "Haojue", modelo: "KA150" },
+      // índices (0-based) de los mensajes del cliente
+      rechazo: 3,
+      equivalente: 4,
+      si1: 5,
+      acepta: 6,
+      si2: 7,
+      restriccion: 8,
+      cierre: 9,
+      avisos_max: 3,
+      // inicio + como mucho 2 actualizaciones con información nueva (cambio de preferencia / alternativas)
+      intervenciones_max: 1
+    }
+  }
+};
+var UNIDADES_323A = Object.keys(CASOS_323A);
+
 // scripts/luna32/casos32.mjs
 init_define_process_argv();
 var t4 = (c) => c.turnos.at(-1) || { lineas: [], texto: "" };
@@ -12817,6 +13228,7 @@ var MORLA_REAL = {
   ...Object.fromEntries(Object.entries(CASOS_322).map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_322A).filter(([, v]) => v.modo === "gpt").map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_323).filter(([, v]) => v.modo === "gpt").map(([k, v]) => [k, v.mensajes])),
+  ...Object.fromEntries(Object.entries(CASOS_323A).filter(([, v]) => v.modo === "gpt").map(([k, v]) => [k, v.mensajes])),
   MR01: "¿Tienen botella delantera para Loncin LX200ZH?",
   MR02: "Busco plásticos para CG150",
   MR03: "¿Tienen forro de tanque para Spray?",
@@ -12943,6 +13355,10 @@ async function correrUnidad32({ tipo, clave: clave3, fuente, metadatos, tienda, 
       intervencion: r.intervencion || null,
       preferencia: r.preferencia || null,
       correcciones: r.correcciones_orquestador || [],
+      ...r.preferencia_detalle ? { preferencia_detalle: r.preferencia_detalle } : {},
+      ...r.motivo_omision ? { motivo_omision: r.motivo_omision } : {},
+      ...r.contradiccion_visual ? { contradiccion_visual: r.contradiccion_visual } : {},
+      moto_memoria: r.estado?.motor?.moto ? { texto: r.estado.motor.moto.texto, estado: r.estado.motor.moto.estado, modelo_dicho: r.estado.motor.moto.modelo_dicho || String(r.estado.motor.moto.modelo_texto || "").toUpperCase() || r.estado.motor.moto.modelo || null } : null,
       alternativas: (r.alternativas || []).map((x) => ({ pieza: x.nombre, reutilizada: !!x.cache, consultas: x.consultas, candidatos: x.candidatos, descartados: x.descartados }))
     });
   }
@@ -13556,5 +13972,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = 'ab55565475dbe9357668cd0ea3ed812df66d565defaa561acfaaace084498827';
+export const HUELLA = 'dc9a7e31808ef1c7ee57cdd83fcb9ebb4a4663767f1aa028e6b72999d9fe37f5';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"a2a2e36acdaf6aaa0a690905eb6151194284e514be0f3a6e8dca927af57db1d9"};

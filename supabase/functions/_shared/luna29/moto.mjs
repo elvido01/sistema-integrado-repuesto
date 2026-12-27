@@ -93,7 +93,9 @@ export function detectarMoto(texto, meta, dic = []) {
           // 2.9.2.5: misma letra y una CIFRA distinta («CG 159» → CG150) no es un error de ortografía seguro:
           // puede ser otra moto. Se pregunta (no se corrige sola).
           const cifra = k.replace(/\d/g, '') === m.k.replace(/\d/g, '') && k.replace(/\D/g, '') !== m.k.replace(/\D/g, '');
-          if (cifra) { por = 'cifra distinta'; c = 0.6; } else { por = 'ortografía'; c = 0.85; }
+          // 3.2.3-A: en un CÓDIGO de modelo (letras y cifras: QX150, AX100) cualquier letra o cifra distinta puede ser otra moto
+          // (QX150 ≠ LX150). Nunca se corrige sola: se pregunta. La ortografía automática queda para nombres sin cifras («strker»).
+          if (cifra) { por = 'cifra distinta'; c = 0.6; } else if (/^[a-z]{1,4}\d/.test(k)) { por = 'código distinto'; c = 0.5; } else { por = 'ortografía'; c = 0.85; }
         }
       }
       // Abreviatura («pru» → PRUSS): solo si va junto a la marca o a los cc.
@@ -182,15 +184,17 @@ export function detectarMoto(texto, meta, dic = []) {
       evidencias: [...evid, { dato: 'modelo', de: mt, a: null, por: 'no registrado en la empresa (con la marca)' }], texto: nombreMoto(marca, mt.toUpperCase(), null) };
   }
   // Marca sola (sin modelo): sirve de contexto, pero no dice cuál moto es.
-  const porConfirmar = elegido?.por === 'cifra distinta';
+  const porConfirmar = elegido?.por === 'cifra distinta' || elegido?.por === 'código distinto';
   const estado = !modelo ? 'solo_marca' : otros.length ? 'ambigua' : porConfirmar ? 'por_confirmar' : conf >= 0.85 ? 'confirmada' : 'probable';
   return {
-    ...(porConfirmar ? { duda: { dijo: elegido.de, propuesto: nombreMoto(marca, modelo.nombre).replace(/\b([A-Z]{1,3})(\d{2,4})\b/g, '$1 $2') } } : {}),
+    ...(porConfirmar ? { duda: { dijo: elegido.de, por: elegido.por, escrito: elegido.de.replace(/\s+/g, '').toUpperCase(), catalogo: modelo.nombre, propuesto: nombreMoto(marca, modelo.nombre).replace(/\b([A-Z]{1,3})(\d{2,4})\b/g, '$1 $2') } } : {}),
     marca, modelo: modelo?.nombre || null,
     // El filtro de modelo de Ventas busca con ILIKE en los nombres de modelo: se usa el nombre registrado.
     modelo_filtro: modelo?.nombre || null,
     cc, anio, confianza: modelo ? conf : 0.4, estado, otros, evidencias: evid,
     texto: nombreMoto(marca, modelo?.nombre, cc && !modelo?.cc ? cc : null),
+    // 3.2.3-A: código distinto al del catálogo: la memoria guarda lo que ESCRIBIÓ el cliente; el del catálogo es solo una sugerencia.
+    ...(elegido?.por === 'código distinto' ? { modelo_dicho: elegido.de.replace(/\s+/g, '').toUpperCase(), modelo_sugerido: modelo.nombre, texto: nombreMoto(marca, elegido.de.replace(/\s+/g, '').toUpperCase()) } : {}),
   };
 }
 

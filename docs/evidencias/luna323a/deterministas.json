@@ -1,0 +1,307 @@
+{
+ "modo": "determinista (motor real + inventario real de Morla en solo lectura; sin GPT; sin fotos)",
+ "fecha": "2026-12-27T16:10:24.117Z",
+ "pruebas": {
+  "H01A_motor_real": {
+   "ok": true,
+   "comprobaciones": {
+    "sin_alternativas_antes_de_autorizar": true,
+    "rechazo_inicial": true,
+    "equivalente_directo": true,
+    "acepta_adaptable_condicionado": true,
+    "prohibe_soldar_cortar": true
+   },
+   "turnos": [
+    {
+     "cliente": "Hola, ando buscando un repuesto.",
+     "decision": "aclarar",
+     "texto": "¿Qué pieza necesitas? Si puedes, dime también la marca y el modelo de la moto.",
+     "motivo_omision": null,
+     "preferencia": null,
+     "alternativas": []
+    },
+    {
+     "cliente": "Necesito un tanque de gasolina rojo",
+     "decision": "aclarar",
+     "texto": "¿Para qué moto es el tanque rojo? Dime la marca, el modelo y los cc.",
+     "motivo_omision": null,
+     "preferencia": null,
+     "alternativas": []
+    },
+    {
+     "cliente": "Es para una Haojue KA150.",
+     "decision": "derivar",
+     "texto": "No encontré el tanque rojo para la Haojue KA150 en el sistema. Le paso tu pedido a una persona del equipo para que lo revise. Si te sirve uno parecido de otra moto, dímelo y lo busco.",
+     "motivo_omision": null,
+     "preferencia": null,
+     "alternativas": []
+    },
+    {
+     "cliente": "No quiero uno adaptable.",
+     "decision": "derivar",
+     "texto": "Entendido, solo el tanque rojo original o exacto para la Haojue KA150, nada adaptado. Le paso tu pedido al equipo para que lo revise.",
+     "motivo_omision": null,
+     "preferencia": {
+      "alternativa": "solo_exacta",
+      "original": null,
+      "equivalente": null,
+      "adaptacion": false,
+      "restricciones": [],
+      "condicion": null
+     },
+     "alternativas": []
+    },
+    {
+     "cliente": "Puede ser de otra marca pero que le sirva sin modificar nada.",
+     "decision": "derivar",
+     "texto": "Entendido: solo te ofrezco opciones que monten sin modificar nada. Uno de otra marca solo te lo confirmo si está verificado para la Haojue KA150; ahora mismo no tengo uno confirmado. Le paso tu pedido al equipo para que lo revise.",
+     "motivo_omision": null,
+     "preferencia": {
+      "alternativa": "equivalente_directo",
+      "original": null,
+      "equivalente": true,
+      "adaptacion": false,
+      "restricciones": [],
+      "condicion": null
+     },
+     "alternativas": []
+    },
+    {
+     "cliente": "Sí.",
+     "decision": "omitir",
+     "texto": null,
+     "motivo_omision": "confirmacion_sin_pregunta_pendiente",
+     "preferencia": {
+      "alternativa": "equivalente_directo",
+      "original": null,
+      "equivalente": true,
+      "adaptacion": false,
+      "restricciones": [],
+      "condicion": null
+     },
+     "alternativas": []
+    },
+    {
+     "cliente": "Bueno, si no aparece el original también pueden revisar uno parecido que se le pueda adaptar.",
+     "decision": "derivar",
+     "texto": "No encontré el tanque rojo exacto para la Haojue KA150. Hay algunos de otras motos que habría que comparar con el tuyo antes de asegurarte que sirve. Le paso los datos al equipo para que lo revise. Si puedes, mándame una foto de los soportes donde se sujeta y la salida de la llave de gasolina para compararlo mejor.",
+     "motivo_omision": null,
+     "preferencia": {
+      "alternativa": "adaptable",
+      "original": null,
+      "equivalente": true,
+      "adaptacion": true,
+      "restricciones": [],
+      "condicion": "si_no_hay_original"
+     },
+     "alternativas": [
+      {
+       "pieza": "Tanque rojo original",
+       "reutilizada": false,
+       "consultas": 3,
+       "candidatos": 5,
+       "descartados": 15
+      }
+     ]
+    },
+    {
+     "cliente": "Sí.",
+     "decision": "omitir",
+     "texto": null,
+     "motivo_omision": "confirmacion_sin_pregunta_pendiente",
+     "preferencia": {
+      "alternativa": "adaptable",
+      "original": null,
+      "equivalente": true,
+      "adaptacion": true,
+      "restricciones": [],
+      "condicion": "si_no_hay_original"
+     },
+     "alternativas": []
+    },
+    {
+     "cliente": "No quiero tener que soldar ni cortar nada.",
+     "decision": "responder",
+     "texto": "Sí, el equipo ya tiene las opciones de otras motos para compararlas con el tuyo; solo cuentan las que monten sin soldar ni cortar nada. Con la foto de los soportes donde se sujeta y la salida de la llave de gasolina lo revisan mejor.",
+     "motivo_omision": null,
+     "preferencia": {
+      "alternativa": "adaptable",
+      "original": null,
+      "equivalente": true,
+      "adaptacion": true,
+      "restricciones": [
+       "sin_soldar",
+       "sin_cortar"
+      ],
+      "condicion": "si_no_hay_original"
+     },
+     "alternativas": [
+      {
+       "pieza": "Tanque rojo original",
+       "reutilizada": true,
+       "consultas": 3,
+       "candidatos": 5,
+       "descartados": 15
+      }
+     ]
+    },
+    {
+     "cliente": "Okey gracias.",
+     "decision": "responder",
+     "texto": "¡A la orden! Cualquier cosa, aquí estamos.",
+     "motivo_omision": null,
+     "preferencia": {
+      "alternativa": "adaptable",
+      "original": null,
+      "equivalente": true,
+      "adaptacion": true,
+      "restricciones": [
+       "sin_soldar",
+       "sin_cortar"
+      ],
+      "condicion": "si_no_hay_original"
+     },
+     "alternativas": []
+    }
+   ],
+   "moto_final": {
+    "marca_dicha": "Haojue",
+    "modelo_dicho": "ka150",
+    "estado": "no_registrada"
+   },
+   "preferencia_final": {
+    "original": null,
+    "equivalente": true,
+    "adaptacion": true,
+    "usado": null,
+    "restricciones": [
+     "sin_soldar",
+     "sin_cortar"
+    ],
+    "condicion": "si_no_hay_original",
+    "ambigua": false,
+    "alternativa": "adaptable",
+    "fuente": "cliente",
+    "dicho": "No quiero tener que soldar ni cortar nada.",
+    "en": 1798388308009,
+    "historial": [
+     {
+      "alternativa": "solo_exacta",
+      "en": 1798388006713
+     },
+     {
+      "alternativa": "equivalente_directo",
+      "en": 1798388066719
+     },
+     {
+      "alternativa": "adaptable",
+      "en": 1798388186728
+     }
+    ],
+    "piezas": [
+     "p1"
+    ]
+   },
+   "consultas_inventario": 10
+  },
+  "A4_variantes_KA150": {
+   "ok": true,
+   "variantes": {
+    "Haojue KA150": {
+     "modelo_dicho": "ka150",
+     "marca_dicha": "Haojue",
+     "consultas": 7,
+     "repetidas": 0,
+     "pregunta_moto": false
+    },
+    "haojue ka 150": {
+     "modelo_dicho": "ka150",
+     "marca_dicha": "Haojue",
+     "consultas": 7,
+     "repetidas": 0,
+     "pregunta_moto": false
+    },
+    "Haojue KA-150": {
+     "modelo_dicho": "ka150",
+     "marca_dicha": "Haojue",
+     "consultas": 7,
+     "repetidas": 0,
+     "pregunta_moto": false
+    },
+    "haojue ka150": {
+     "modelo_dicho": "ka150",
+     "marca_dicha": "Haojue",
+     "consultas": 7,
+     "repetidas": 0,
+     "pregunta_moto": false
+    }
+   }
+  },
+  "A4_sin_sustitucion_de_codigos": {
+   "ok": true,
+   "codigos_probados": 47,
+   "sustituidos": [],
+   "nota": "cada código del catálogo con la primera letra cambiada (código inexistente): nunca queda confirmado como el del catálogo"
+  },
+  "A4_rechazo_adaptacion": {
+   "ok": true,
+   "decision": "derivar",
+   "texto": "No encontré el tanque para la Haojue KA150 en el sistema. Le paso tu pedido a una persona del equipo para que lo revise.",
+   "motivo_omision": null,
+   "preferencia": {
+    "alternativa": "solo_exacta",
+    "original": null,
+    "equivalente": null,
+    "adaptacion": false,
+    "restricciones": [],
+    "condicion": null
+   },
+   "alternativas": []
+  },
+  "A4_accesorios_no_son_tanque": {
+   "ok": true,
+   "candidatos": [
+    {
+     "codigo": "52JK0550",
+     "descripcion": "TANQUE GASOLINA NEGRO/AZUL",
+     "estado": "por_verificar"
+    },
+    {
+     "codigo": "G-15662",
+     "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG",
+     "estado": "por_verificar"
+    },
+    {
+     "codigo": "GX9036",
+     "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS",
+     "estado": "por_verificar"
+    },
+    {
+     "codigo": "GXP036-NG",
+     "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS",
+     "estado": "por_verificar"
+    },
+    {
+     "codigo": "GXP036-RJ",
+     "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS",
+     "estado": "por_verificar"
+    }
+   ],
+   "texto": "No encontré el tanque exacto para la Haojue KA150. Hay algunos de otras motos que habría que comparar con el tuyo antes de asegurarte que sirve. Le paso los datos al equipo para que lo revise. Si puedes, mándame una foto de los soportes donde se sujeta y la salida de la llave de gasolina para compararlo mejor."
+  },
+  "A4_tvs_pieza_activa": {
+   "ok": true,
+   "ultimo": {
+    "decision": "aclarar",
+    "texto": "Busqué la horquilla de cambios para TVS y no me aparece registrada con ese nombre (aparece horquilla del timon tvs, que es otra pieza). Lo que me aparece para TVS es muela gancho fresa o selector, pero son piezas diferentes. ¿Tu TVS 125 es Stryker 125 u otro modelo? Así lo verifico.",
+    "motivo_omision": null,
+    "preferencia": null,
+    "alternativas": []
+   }
+  }
+ },
+ "total": {
+  "pasan": 6,
+  "de": 6
+ }
+}

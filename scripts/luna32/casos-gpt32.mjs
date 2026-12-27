@@ -15,6 +15,7 @@ import { INEDITAS321 } from '../luna321/ineditas321.mjs';
 import { CASOS_322 } from '../luna322/casos322.mjs';
 import { CASOS_322A } from '../luna322a/casos322a.mjs';
 import { CASOS_323 } from '../luna323/casos323.mjs';
+import { CASOS_323A } from '../luna323a/casos323a.mjs';
 import { revisarAntesDeEnviar } from '../../supabase/functions/_shared/luna2925/contexto.mjs';
 import { CASOS32 } from './casos32.mjs';
 import { VISUAL32 } from './casos-visual32.mjs';
@@ -27,6 +28,7 @@ export const MORLA_REAL = {
   ...Object.fromEntries(Object.entries(CASOS_322).map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_322A).filter(([, v]) => v.modo === 'gpt').map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_323).filter(([, v]) => v.modo === 'gpt').map(([k, v]) => [k, v.mensajes])),
+  ...Object.fromEntries(Object.entries(CASOS_323A).filter(([, v]) => v.modo === 'gpt').map(([k, v]) => [k, v.mensajes])),
   MR01: '¿Tienen botella delantera para Loncin LX200ZH?',
   MR02: 'Busco plásticos para CG150',
   MR03: '¿Tienen forro de tanque para Spray?',
@@ -135,6 +137,8 @@ export async function correrUnidad32({ tipo, clave, fuente, metadatos, tienda, p
       aviso: r.aviso ? { id: r.aviso.id, evento: r.aviso.evento, intervencion: r.aviso.intervencion, ...(r.aviso.datos ? { datos: r.aviso.datos } : {}) } : null,
       revision_final: rev.ok ? (rev.ajuste || 'ok') : 'bloqueada: ' + rev.tipo, enviado: !!(r.texto && r.accion !== 'omitir' && rev.ok),
       intervencion: r.intervencion || null, preferencia: r.preferencia || null, correcciones: r.correcciones_orquestador || [],
+      ...(r.preferencia_detalle ? { preferencia_detalle: r.preferencia_detalle } : {}), ...(r.motivo_omision ? { motivo_omision: r.motivo_omision } : {}), ...(r.contradiccion_visual ? { contradiccion_visual: r.contradiccion_visual } : {}),
+      moto_memoria: r.estado?.motor?.moto ? { texto: r.estado.motor.moto.texto, estado: r.estado.motor.moto.estado, modelo_dicho: r.estado.motor.moto.modelo_dicho || String(r.estado.motor.moto.modelo_texto || '').toUpperCase() || r.estado.motor.moto.modelo || null } : null,
       alternativas: (r.alternativas || []).map((x) => ({ pieza: x.nombre, reutilizada: !!x.cache, consultas: x.consultas, candidatos: x.candidatos, descartados: x.descartados })) });
   }
   return { proveedor: p, resultado: { tipo, clave, modo: plan.modo, caso: plan.id, mensajes: plan.mensajes, turnos, inventario: 'real (solo lectura)',

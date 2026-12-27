@@ -29,7 +29,8 @@ const v = (f, re) => (leer(f).match(re) || [])[1];
 const vProd = v('supabase/functions/_shared/luna2924/produccion.mjs', /export const VERSION_PRODUCCION = '([^']+)'/);
 const vAud = v('supabase/functions/_shared/luna2924/auditoria.mjs', /export const VERSION_LUNA = '([^']+)'/);
 const vMot = v('supabase/functions/_shared/luna29/motor.mjs', /export const VERSION_MOTOR = '([^']+)'/);
-chk('ACTUAL', 'VERSION_PRODUCCION = auditoría = motor = luna-3.2.3', vProd === 'luna-3.2.3' && vAud === vProd && vMot === vProd, `${vProd} / ${vAud} / ${vMot}`);
+// (3.2.3-A sube la versión a luna-3.2.3-A: se acepta la 3.2.3 o una corrección suya)
+chk('ACTUAL', 'VERSION_PRODUCCION = auditoría = motor = luna-3.2.3(-A)', /^luna-3\.2\.3(?:-A)?$/.test(vProd) && vAud === vProd && vMot === vProd, `${vProd} / ${vAud} / ${vMot}`);
 const g = J('gpt_h01.json');
 const conTexto = (g.h01?.turnos || []).filter((t) => t.cliente != null && !t.junto);
 chk('ALMACENADA', 'la corrida GPT registra luna-3.2.3 en cada turno atendido', conTexto.length > 0 && conTexto.every((t) => t.version === 'luna-3.2.3' && t.motor === 'luna-3.2.3'));
@@ -47,7 +48,8 @@ const paq = leer('supabase/functions/luna-laboratorio/paquete.mjs');
 const huellaPaq = (paq.match(/export const HUELLA = '([0-9a-f]{64})'/) || [])[1];
 let paqOk = null; try { execSync('node scripts/luna2923c/empaquetar.mjs --comprobar', { stdio: 'ignore', timeout: 90000 }); paqOk = true; } catch { paqOk = false; }
 chk('ACTUAL', 'paquete del laboratorio = código de esta carpeta', paqOk, String(huellaPaq).slice(0, 16));
-chk('ACTUAL', 'código probado con GPT (huella del examen) = código actual', !!huellaPaq && !!ex?.huella && huellaPaq.startsWith(String(ex.huella).slice(0, 12)),
+// 3.2.3-A cambió el código después de EX-0184: la coincidencia se exige en scripts/luna323a/auditar.mjs; aquí se informa.
+chk('ACTUAL', 'código probado con GPT (huella del examen) = código actual', vProd === 'luna-3.2.3' ? !!huellaPaq && !!ex?.huella && huellaPaq.startsWith(String(ex.huella).slice(0, 12)) : null,
   `examen ${ex?.codigo} ${String(ex?.huella).slice(0, 12)} · actual ${String(huellaPaq).slice(0, 12)}${huellaPaq && ex?.huella && !huellaPaq.startsWith(String(ex.huella).slice(0, 12)) ? ' — DIFERENCIA: hay cambios posteriores a la corrida' : ''}`);
 chk('ACTUAL', 'laboratorio sin rutas de envío (zernio/graph.facebook)', !/zernio|graph\.facebook/i.test(paq));
 

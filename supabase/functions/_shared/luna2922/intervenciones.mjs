@@ -111,7 +111,9 @@ export function decidirIntervencion({ casos = [], accion, intencion, texto, comp
       caso.novedades = [...(caso.novedades || []), novedad.clave];
       caso.historial.push({ de: caso.estado, a: caso.estado, en: ahora, motivo: 'información nueva: ' + novedad.clave });
       actualizada = true;
-      if (!evento && !['VENDEDOR_ATENDIENDO', 'ESPERANDO_CONFIRMACION'].includes(caso.estado)) evento = 'actualizacion-' + novedad.clave;
+      // 3.2.3-A: `silenciosa` = se guarda en el caso (datos + historial) sin avisar otra vez (p. ej. el cliente cambió lo que acepta
+      // antes de que el vendedor tenga candidatos que revisar: lo verá al abrir el caso).
+      if (!evento && !novedad.silenciosa && !['VENDEDOR_ATENDIENDO', 'ESPERANDO_CONFIRMACION'].includes(caso.estado)) evento = 'actualizacion-' + novedad.clave;
     }
   } else if (novedad?.datos && nuevo) caso.datos = { ...novedad.datos };
   let aviso = null;

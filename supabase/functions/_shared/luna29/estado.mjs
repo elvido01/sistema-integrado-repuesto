@@ -104,6 +104,8 @@ export function aplicarTurno(anterior, analisis, ahora) {
   // 3.1.2: una negación o corrección del cliente cambia lo que vale de lo ya buscado: se vuelve a evaluar.
   if ((analisis.negadas || []).length || analisis.correccion) for (const it of e.items) if (it.estado !== 'eliminado') it.resultado = null;
   // Moto: misma (se completa) u otra (cambio de contexto).
+  // 3.2.3-A: el cliente ya confirmó su modelo no registrado (QX150): repetirlo no vuelve a sugerir el del catálogo (LX150).
+  if (analisis.moto && e.moto?.confirmada_cliente && analisis.moto.duda?.escrito && analisis.moto.duda.escrito === e.moto.modelo_dicho) analisis = { ...analisis, moto: null };
   if (analisis.moto && analisis.moto.estado !== 'solo_marca' && !(analisis.moto.estado === 'no_registrada' && e.moto?.modelo)) {
     // 2.9.2.5: la moto estaba POR CONFIRMAR («¿Te refieres a la CG 150?») y dice otra: es una corrección,
     // no una segunda moto. Lo pedido pasa a la moto corregida.

@@ -24,7 +24,9 @@ import { prepararMetadatos } from '../luna29/moto.mjs';
 import { unirDiccionario, normalizar } from '../luna29/diccionario.mjs';
 import { diccionarioDe, conocimientoParaItem } from '../luna31/conocimiento.mjs';
 import { plano } from '../luna29/texto.mjs';
-import { leerPreferencia } from '../luna29/alternativas.mjs';
+import { leerPreferencias } from '../luna29/alternativas.mjs';
+import { decidirOmision } from './omision.mjs';
+import { contradiccionVisual } from './contexto.mjs';
 import { AFIRMA } from '../luna29/intencion.mjs';
 import { preguntaLaMoto } from '../luna2925/contexto.mjs';
 
@@ -170,6 +172,39 @@ export async function orquestarTurno(entrada) {
     consolidado = 'Plásticos ' + consolidado;
   }
 
+  // ── 7a. 3.2.3-A: la foto dice la pieza y el cliente todavía no la nombró por escrito («📎 Imagen» + «es para una Haojue KA150»).
+  // La interpretación visual con certeza ALTA abre la pieza en el pedido (fuente: foto), para que la moto, las preferencias y las
+  // búsquedas se aten a ella. No dice nada de la compatibilidad; si no hay certeza alta, no se usa.
+  if (!(motor.items || []).some((x) => x.estado !== 'eliminado')) {
+    const f = [...(entrada.fotos || [])].reverse().find((x) => (x.estado || 'analizada') === 'analizada' && /certeza alta/i.test(x.resumen || '') && /^\s*pieza:/i.test(x.resumen || ''));
+    const pieza = f ? String(f.resumen).replace(/^\s*pieza:\s*/i, '').split(/[;(]/)[0].trim() : '';
+    if (pieza && !/no es una pieza|moto completa/i.test(pieza)) {
+      const a = analizarMensaje(pieza, { meta, diccionario, contexto: { hayItems: false, moto: motor.moto } });
+      if (a.pedido.items.length === 1) {
+        motor = aplicarTurno(motor, { moto: null, pedido: a.pedido, intencion: 'producto' }, ahora);
+        for (const it of motor.items) if (!it.fuente) it.fuente = 'foto (interpretación visual)';
+        estado.motor = motor;
+      }
+    }
+  }
+
+  // ── 7b. 3.2.3-A: confirmación breve o cierre natural que no necesita respuesta (sin GPT) ──
+  // Solo si el mensaje ENTERO es «sí» / «ok» / «gracias» / 👍, no hay pregunta nuestra pendiente y lo pedido ya está derivado o
+  // atendido. Lo demás (información nueva, pedido, pago, envío) sigue al agente. La omisión lleva un motivo verificable.
+  {
+    const ultimaTienda = hist.filter((h) => h.quien !== 'cliente').at(-1) || null;
+    const anteriorCliente = hist.filter((h) => h.quien === 'cliente' && !pendientes.includes(h)).at(-1)?.texto || null;
+    const casoDerivado = (estado.intervenciones || []).some(abierta) || (motor.pendientes || []).some((p) => p.tipo === 'derivacion') || !!ultimaTienda;
+    const om = decidirOmision({ texto: consolidado, ultimaTienda, casoDerivado: casoDerivado && !!ultimaTienda, humanoActivo: false,
+      anteriorCliente: anteriorCliente && ultimaTienda && hist.indexOf(ultimaTienda) > hist.findLastIndex((h) => h.texto === anteriorCliente) ? null : anteriorCliente });
+    if (om.omitir) {
+      const a = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
+      estado.motor = aplicarTurno(motor, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
+      estado.intervenciones = decidirIntervencion({ casos: estado.intervenciones || [], accion: 'omitir', texto: consolidado, compromisos: memoria?.compromisos || [], ahora, historial: hist }).casos;
+      return cerrar('omitir', null, { motivo: om.razon, motivo_omision: om.motivo, decision_final: 'ESPERAR', intencion: { intencion: a.intencion.intencion }, aviso: null, llamadas_modelo: 0 });
+    }
+  }
+
   // ── 8. Interpretación estructurada (motor, sin buscar) + ficha comercial ──
   t = performance.now();
   const analisis = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
@@ -178,6 +213,9 @@ export async function orquestarTurno(entrada) {
   // 2.9.2.4: estado de la tienda (abierta/cerrada según el horario de la empresa) y de las fotos (analizada / no se pudo descargar).
   if (entrada.estadoTienda) ficha.tienda = entrada.estadoTienda;
   if ((entrada.fotos || []).length) ficha.fotos = entrada.fotos.slice(-3).map((f) => ({ mensaje_id: f.mensaje_id, estado: f.estado || (f.interpretacion ? 'analizada' : 'pendiente'), resumen: f.resumen || null }));
+  // 3.2.3-A: la foto sugiere otra moto que la dicha: se conservan las dos (no se reemplaza la del cliente).
+  const contradiccion = contradiccionVisual(motor.moto, ficha.fotos || []);
+  if (contradiccion && ficha.motocicleta) ficha.motocicleta.contradiccion_foto = contradiccion;
   ficha.intencion_anterior = estado.ultima_intencion || null;
   ficha.interpretacion_motor = { intencion: analisis.intencion.intencion, secundarias: analisis.intencion.secundarias, piezas: analisis.pedido.items.length,
     moto: analisis.moto ? analisis.moto.texto : null, normalizacion: (analisis.norm?.traza || []).slice(0, 5).map((n) => `${n.de}→${n.a}`) };
@@ -220,7 +258,7 @@ export async function orquestarTurno(entrada) {
   }
   // 3.2.3: aceptar (o rechazar) una pieza adaptable es información comercial NUEVA aunque el caso ya esté derivado: el motor
   // la procesa (búsqueda nueva de alternativas) aunque el plan del agente no lo haya pedido.
-  if (!ej.evidencias.some((e) => e.herramienta === 'motor_comercial') && leerPreferencia(consolidado) && (motor?.items || []).length && !ASUNTO_PERSONA.has(interpretacion.intencion)) {
+  if (!ej.evidencias.some((e) => e.herramienta === 'motor_comercial') && leerPreferencias(consolidado) && (motor?.items || []).length && !ASUNTO_PERSONA.has(interpretacion.intencion)) {
     await ej.ejecutar('motor_comercial', { mensaje: consolidado });
   }
   if (politica.lista.some((h) => h.nombre === 'preparar_derivacion')) await ej.ejecutar('preparar_derivacion', { motivo: interpretacion.intencion });
@@ -260,13 +298,23 @@ export async function orquestarTurno(entrada) {
       consultas_alternativas: mu.alternativas.reduce((n, x) => n + x.consultas.length, 0),
       candidatos_por_revisar: mu.alternativas.flatMap((x) => x.candidatos.map((c) => ({ codigo: c.codigo, descripcion: c.descripcion, existencia: c.existencia, precio: c.precio, estado: 'por_verificar' }))),
       descartados: mu.alternativas.reduce((n, x) => n + x.descartados.length, 0),
-      falta: 'comparar soportes/anclajes y conexiones con la pieza del cliente (sin modificar la pieza)', motivo: 'no apareció la pieza exacta; el cliente acepta una alternativa adaptable' } } : null;
+      falta: 'comparar soportes/anclajes y conexiones con la pieza del cliente (sin modificar la pieza)', motivo: 'no apareció la pieza exacta; el cliente acepta una alternativa adaptable',
+      ...(mu.preferencia?.detalle ? { preferencia_detalle: mu.preferencia.detalle } : {}) } }
+    // 3.2.3-A: el cliente cambió lo que acepta (rechaza adaptar, pide el original o prohíbe soldar/cortar): el vendedor lo sabe.
+    : mu?.preferencia?.dicha && (mu.preferencia.cambio || (mu.preferencia.restricciones_nuevas || []).length) && (ctx.motor.estado?.items || []).length ? {
+      clave: 'preferencia-' + (mu.preferencia.alternativa || 'x') + '-' + (mu.preferencia.detalle?.restricciones || []).join('-'),
+      // Sin candidatos por revisar todavía, el cambio se guarda en el caso sin otro aviso; con candidatos, cambia lo que revisa el vendedor.
+      silenciosa: !Object.values(ctx.motor.estado?.alternativas || {}).some((x) => (x?.r?.candidatos || []).length),
+      datos: { pieza: (ctx.motor.estado.items || []).filter((x) => (mu.preferencia.piezas || []).includes(x.id)).map((x) => x.nombre).join(', ') || null, moto: ctx.motor.estado?.moto?.texto || null,
+        preferencia: mu.preferencia.alternativa, preferencia_detalle: mu.preferencia.detalle, antes: mu.preferencia.antes || null,
+        motivo: 'el cliente cambió su preferencia: ' + [mu.preferencia.detalle?.adaptacion === false ? 'no acepta adaptar' : mu.preferencia.detalle?.adaptacion ? 'acepta revisar adaptables' + (mu.preferencia.detalle?.condicion ? ' si no aparece el original' : '') : null,
+          mu.preferencia.detalle?.equivalente ? 'acepta otra marca de instalación directa' : null, (mu.preferencia.detalle?.restricciones || []).length ? 'sin ' + mu.preferencia.detalle.restricciones.map((r) => r.replace('sin_', '')).join(' ni ') : null].filter(Boolean).join('; ') } } : null;
   const baseInt = { casos: estado.intervenciones || [], texto: consolidado, compromisos: memoria?.compromisos || [], ahora, tenant: conv.tenant_id, conversacion: conv.id, mensajeId: msg.id, historial: hist };
   const contextoSup = (r) => {
     const prueba = decidirIntervencion({ ...baseInt, accion: 'derivar', intencion: novedad ? 'producto' : interpretacion.intencion, novedad });
     const caso = prueba.casos.find((c) => c.id === prueba.intervencion?.id);
     return { textoCliente: consolidado, acuse, despedida: analisis.intencion.intencion === 'despedida', intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion,
-      afirmacionSuelta, novedad: !!novedad && (estado.intervenciones || []).some(abierta) };
+      afirmacionSuelta, omisionMotivo: afirmacionSuelta && r?.accion === 'omitir' ? 'confirmacion_sin_pregunta_pendiente' : null, novedad: !!novedad && (estado.intervenciones || []).some(abierta) };
   };
   const borradores = []; // cada propuesta del agente y lo que dijo el supervisor (respuesta original → validación → corrección)
   try {
@@ -438,6 +486,11 @@ export async function orquestarTurno(entrada) {
     // 3.2.2: búsqueda por marca antes de preguntar el modelo (consultas, candidatos, descartados y resultado) para auditar.
     exploracion: usoMotor ? ctx.motor.ultimo?.exploracion || null : null,
     alternativas: mu?.alternativas || null, preferencia: ctx.motor.estado?.preferencias?.alternativa || null,
+    // 3.2.3-A: preferencia por dimensión vigente (para la intervención y la auditoría) y omisión con motivo verificable.
+    preferencia_detalle: ctx.motor.estado?.preferencias ? { alternativa: ctx.motor.estado.preferencias.alternativa, original: ctx.motor.estado.preferencias.original ?? null, equivalente: ctx.motor.estado.preferencias.equivalente ?? null,
+      adaptacion: ctx.motor.estado.preferencias.adaptacion ?? null, restricciones: ctx.motor.estado.preferencias.restricciones || [], condicion: ctx.motor.estado.preferencias.condicion || null, cambio: !!mu?.preferencia?.cambio } : null,
+    ...(redaccion.accion === 'omitir' ? { motivo_omision: afirmacionSuelta ? 'confirmacion_sin_pregunta_pendiente' : (mu?.motivo_omision || null) } : {}),
+    ...(contradiccion ? { contradiccion_visual: contradiccion } : {}),
     cotizacion: usoMotor ? ctx.motor.ultimo?.cotizacion || null : null, supervisor_motor: usoMotor ? ctx.motor.ultimo?.supervisor || null : null,
     supervisor: { autorizada: sup.autorizada, propuesta_autorizada: sup.autorizada && !sup.texto_sustituido, texto_sustituido: !!sup.texto_sustituido, bloqueos: sup.bloqueos, comprobaciones: sup.comprobaciones, regeneraciones: intentos, verificadas: sup.comprobaciones.filter((c) => c.ok).map((c) => c.nombre), rechazadas: sup.bloqueos.map((b) => b.motivo) }, borradores,
     correcciones_orquestador: correcciones, intervencion: dec.intervencion, aviso: dec.aviso, texto_neutro: !!redaccion.texto_neutro,

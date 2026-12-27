@@ -9,6 +9,7 @@ import { relativo, fechaLocal, fechaTexto, ZONA_MORLA } from './tiempo.mjs';
 import { casosParaFicha } from './intervenciones.mjs';
 import { ABIERTOS } from './compromisos.mjs';
 import { vigente } from '../luna29/estado.mjs';
+import { plano } from '../luna29/texto.mjs';
 
 export const VERSION_FICHA = 'ficha-2922.1';
 const PAUSA_HUMANA_MS = 30 * 60000;
@@ -90,7 +91,11 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
       ultima_interaccion: ultimoTienda ? relativo(ultimoTienda.cuando, ahora, zona) : null, humano_activo: humanoActivo,
       ultima_humana_hace_min: ultimaPersona ? Math.round((ahora - ultimaPersona.cuando) / 60000) : null },
     // 3.2.3: lo que dijo el cliente cuenta aunque el catálogo no tenga la moto (marca y modelo declarados, cc inferido del nombre).
-    motocicleta: em.moto ? { marca: em.moto.marca || null, modelo: em.moto.modelo || null, cc: em.moto.cc || null, anio: em.moto.anio || null, texto: em.moto.texto, fuente: 'motor 2.9.2.1', verificacion: em.moto.estado,
+    // 3.2.3-A: código distinto al del catálogo (QX150 ↔ LX150): el modelo es el que escribió el cliente; el del catálogo va aparte.
+    motocicleta: em.moto ? { marca: em.moto.marca || null, modelo: (em.moto.modelo_sugerido ? em.moto.modelo_dicho : em.moto.modelo) || null,
+      ...(em.moto.modelo_sugerido ? { modelo_dicho: em.moto.modelo_dicho, catalogo_sugiere: em.moto.modelo_sugerido + ' (parecido, NO confirmado: no lo cambies sin que el cliente lo confirme)' } : {}),
+      ...(em.moto.confirmada_cliente ? { confirmado_por_cliente: true, en_catalogo: false } : {}),
+      ...(em.contradiccion_visual ? { contradiccion_foto: em.contradiccion_visual } : {}), cc: em.moto.cc || null, anio: em.moto.anio || null, texto: em.moto.texto, fuente: 'motor 2.9.2.1', verificacion: em.moto.estado,
       ...(em.moto.estado === 'no_registrada' ? { marca_dicha: em.moto.marca_declarada || em.moto.marca || null, modelo_dicho: String(em.moto.modelo_texto || '').toUpperCase() || null, en_catalogo: false,
         fuente_datos: 'declaración del cliente', ...(em.moto.marca_parecida ? { marca_parecida_catalogo: em.moto.marca_parecida + ' (parecida, sin confirmar)' } : {}), ...(em.moto.cc_inferido ? { cc_inferido: true } : {}) } : {}) } : { marca: null, modelo: null },
     productos_recordados: productos,
@@ -112,3 +117,19 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
 
 /** Tamaño aproximado en tokens (para el presupuesto): ≈ 1 token cada 4 caracteres. */
 export const tokensDe = (obj) => Math.ceil(JSON.stringify(obj).length / 4);
+
+// 3.2.3-A: la foto sugiere OTRA moto que la dicha por el cliente. No se reemplaza la dicha: se guardan las dos y se marca la
+// contradicción (se pregunta solo si cambia qué pieza es; si no, lo revisa una persona). Lee «moto visible: …» de la interpretación.
+export function contradiccionVisual(moto, fotos = []) {
+  if (!moto?.texto) return null;
+  const clave = (x) => plano(String(x || '')).replace(/[^a-z0-9]/g, '');
+  const dicha = clave(moto.modelo_texto || moto.modelo_dicho || moto.modelo || moto.texto);
+  for (const f of [...(fotos || [])].reverse()) {
+    const m = String(f?.resumen || '').match(/moto(?:cicleta)? (?:visible|en la foto|que se ve)\s*:\s*([^.;\n]{2,40})/i);
+    if (!m) continue;
+    const vista = m[1].trim();
+    if (dicha && clave(vista).includes(dicha)) return null;
+    return { dicha: moto.texto, en_foto: vista, nota: 'la foto parece de otra moto: se conserva la que dijo el cliente; confirmar solo si cambia la pieza' };
+  }
+  return null;
+}

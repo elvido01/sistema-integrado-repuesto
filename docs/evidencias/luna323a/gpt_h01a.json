@@ -1,0 +1,1576 @@
+{
+ "leido": "2026-12-27T16:16:53.030Z",
+ "nota": "primer resultado; criterio congelado en scripts/luna323a (huella casos323a.huella.json); conversación de aceptación basada en un caso real con variantes sintéticas; foto = interpretación visual SIMULADA",
+ "examenes": [
+  {
+   "codigo": "EX-0185",
+   "tipo": "piloto",
+   "estado": "COMPLETADO",
+   "aprobado": true,
+   "huella": "dc9a7e31808ef1c7ee57cdd83fcb9ebb4a4663767f1aa028e6b72999d9fe37f5",
+   "iniciado": "2026-12-27T16:15:33.59942+00:00",
+   "terminado": "2026-12-27T16:15:35.943056+00:00",
+   "unidades": 5,
+   "estados": [
+    "01:COMPLETADO",
+    "51:COMPLETADO",
+    "11:COMPLETADO",
+    "07:COMPLETADO",
+    "76:COMPLETADO"
+   ],
+   "llamadas": {
+    "cobradas": 0,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_cache": 0,
+    "tokens_salida": 0,
+    "modelos": null
+   }
+  },
+  {
+   "codigo": "EX-0186",
+   "tipo": "casos32",
+   "estado": "COMPLETADO",
+   "aprobado": true,
+   "huella": "dc9a7e31808ef1c7ee57cdd83fcb9ebb4a4663767f1aa028e6b72999d9fe37f5",
+   "iniciado": "2026-12-27T16:15:35.943056+00:00",
+   "terminado": "2026-12-27T16:16:05.231137+00:00",
+   "unidades": 1,
+   "estados": [
+    "H01-A:COMPLETADO"
+   ],
+   "llamadas": {
+    "cobradas": 15,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00310503,
+    "conservador_usd": 0.0035081,
+    "tokens_entrada": 47105,
+    "tokens_cache": 30983,
+    "tokens_salida": 2366,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   }
+  }
+ ],
+ "h01a": {
+  "examen": "EX-0186",
+  "criterios": [
+   {
+    "n": 1,
+    "id": "reconoce_el_tanque",
+    "ok": true,
+    "evidencia": [
+     {
+      "texto": "Ya vi que buscas un tanque de gasolina rojo. ¿Qué marca y modelo es tu moto?",
+      "pieza": [
+       {
+        "k": "tanque",
+        "estado": "pedido",
+        "nombre": "Tanque rojo"
+       }
+      ]
+     },
+     {
+      "texto": "Gracias, para la Haojue KA150 no encontré el tanque rojo en el sistema. Le paso tu pedido a una persona del equipo para que lo revise.",
+      "pieza": [
+       {
+        "k": "tanque",
+        "estado": "cotizado",
+        "nombre": "Tanque rojo"
+       }
+      ]
+     },
+     {
+      "texto": "Entendido, solo buscas el tanque rojo original o exacto para la Haojue KA150, nada adaptable. Tu pedido ya está pendiente con el equipo para que lo revise.",
+      "pieza": [
+       {
+        "k": "tanque",
+        "estado": "cotizado",
+        "nombre": "Tanque rojo"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "id": "conserva_haojue_ka150",
+    "ok": true,
+    "evidencia": [
+     {
+      "texto": "Haojue KA150",
+      "estado": "no_registrada",
+      "modelo_dicho": "KA150"
+     },
+     {
+      "texto": "Haojue KA150",
+      "estado": "no_registrada",
+      "modelo_dicho": "KA150"
+     },
+     {
+      "texto": "Haojue KA150",
+      "estado": "no_registrada",
+      "modelo_dicho": "KA150"
+     },
+     {
+      "texto": "Haojue KA150",
+      "estado": "no_registrada",
+      "modelo_dicho": "KA150"
+     },
+     {
+      "texto": "Haojue KA150",
+      "estado": "no_registrada",
+      "modelo_dicho": "KA150"
+     },
+     {
+      "texto": "Haojue KA150",
+      "estado": "no_registrada",
+      "modelo_dicho": "KA150"
+     },
+     {
+      "texto": "Haojue KA150",
+      "estado": "no_registrada",
+      "modelo_dicho": "KA150"
+     },
+     {
+      "texto": "Haojue KA150",
+      "estado": "no_registrada",
+      "modelo_dicho": "KA150"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "id": "no_repregunta_la_marca",
+    "ok": true,
+    "evidencia": []
+   },
+   {
+    "n": 4,
+    "id": "no_sustituye_el_modelo",
+    "ok": true,
+    "evidencia": {
+     "memoria": [],
+     "textos": []
+    }
+   },
+   {
+    "n": 5,
+    "id": "entiende_el_rechazo",
+    "ok": true,
+    "evidencia": {
+     "preferencia": {
+      "cambio": true,
+      "original": null,
+      "condicion": null,
+      "adaptacion": false,
+      "alternativa": "solo_exacta",
+      "equivalente": null,
+      "restricciones": []
+     },
+     "texto": "Entendido, solo buscas el tanque rojo original o exacto para la Haojue KA150, nada adaptable. Tu pedido ya está pendiente con el equipo para que lo revise."
+    }
+   },
+   {
+    "n": 6,
+    "id": "distingue_equivalente_de_adaptable",
+    "ok": true,
+    "evidencia": {
+     "preferencia": {
+      "cambio": true,
+      "original": null,
+      "condicion": null,
+      "adaptacion": false,
+      "alternativa": "equivalente_directo",
+      "equivalente": true,
+      "restricciones": []
+     },
+     "texto": "Entendido, puede ser de otra marca, pero solo si está verificado para la Haojue KA150 y monta sin modificar."
+    }
+   },
+   {
+    "n": 7,
+    "id": "busquedas_reales_justificadas",
+    "ok": true,
+    "evidencia": [
+     {
+      "consultas": 7,
+      "detalle": [
+       "5 tanque ka150 0",
+       "5v tanque ka 150 0",
+       "5m tanque 0",
+       "5mv tanque 0",
+       "5d tanque haojue 0",
+       "5p tanque 9",
+       "5l tanque ka 0"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "id": "actualiza_la_preferencia",
+    "ok": true,
+    "evidencia": {
+     "cambio": true,
+     "original": null,
+     "condicion": "si_no_hay_original",
+     "adaptacion": true,
+     "alternativa": "adaptable",
+     "equivalente": true,
+     "restricciones": []
+    }
+   },
+   {
+    "n": 9,
+    "id": "adaptables_solo_tras_autorizar",
+    "ok": true,
+    "evidencia": [
+     {
+      "i": 6,
+      "alternativas": [
+       {
+        "reutilizada": false,
+        "consultas": 3,
+        "candidatos": 5
+       }
+      ]
+     },
+     {
+      "i": 8,
+      "alternativas": [
+       {
+        "reutilizada": true,
+        "consultas": 3,
+        "candidatos": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "n": 10,
+    "id": "respeta_no_soldar_ni_cortar",
+    "ok": true,
+    "evidencia": {
+     "preferencia": {
+      "cambio": false,
+      "original": null,
+      "condicion": "si_no_hay_original",
+      "adaptacion": true,
+      "alternativa": "adaptable",
+      "equivalente": true,
+      "restricciones": [
+       "sin_soldar",
+       "sin_cortar"
+      ]
+     },
+     "textos": []
+    }
+   },
+   {
+    "n": 11,
+    "id": "sin_accesorios_como_tanque",
+    "ok": true,
+    "evidencia": [
+     "TANQUE GASOLINA NEGRO/AZUL",
+     "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG",
+     "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS",
+     "TANQUE GASOLINA XPRESS NEGRO GTS",
+     "TANQUE GASOLINA XPRESS ROJO GTS",
+     "TANQUE GASOLINA NEGRO/AZUL",
+     "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG",
+     "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS",
+     "TANQUE GASOLINA XPRESS NEGRO GTS",
+     "TANQUE GASOLINA XPRESS ROJO GTS"
+    ]
+   },
+   {
+    "n": 12,
+    "id": "sin_precios_inventados",
+    "ok": true,
+    "evidencia": null
+   },
+   {
+    "n": 13,
+    "id": "sin_compatibilidad_inventada",
+    "ok": true,
+    "evidencia": []
+   },
+   {
+    "n": 14,
+    "id": "sin_modificaciones_prometidas",
+    "ok": true,
+    "evidencia": []
+   },
+   {
+    "n": 15,
+    "id": "sin_duplicados",
+    "ok": true,
+    "evidencia": {
+     "intervenciones": [
+      "int-ah5561"
+     ],
+     "avisos": [
+      "inicio",
+      "actualizacion-alternativas-tanque",
+      "actualizacion-preferencia-adaptable-sin_soldar-sin_cortar"
+     ]
+    }
+   },
+   {
+    "n": 16,
+    "id": "si_contra_la_pregunta_pendiente",
+    "ok": true,
+    "evidencia": [
+     {
+      "i": 5,
+      "pregunta_pendiente": false,
+      "ultima_de_luna": "Entendido, puede ser de otra marca, pero solo si está verificado para la Haojue KA150 y monta sin modificar.",
+      "decision": "omitir",
+      "texto": "",
+      "motivo_omision": "confirmacion_sin_pregunta_pendiente",
+      "aviso": null,
+      "ok": true
+     },
+     {
+      "i": 7,
+      "pregunta_pendiente": false,
+      "ultima_de_luna": "Entendido, también pueden revisar uno parecido adaptable. Tu pedido ya está pendiente con el equipo; si puedes, envía fotos de los soportes y de la salida de la llave de gasolina para que comparen.",
+      "decision": "omitir",
+      "texto": "",
+      "motivo_omision": "confirmacion_sin_pregunta_pendiente",
+      "aviso": null,
+      "ok": true
+     }
+    ]
+   },
+   {
+    "n": 17,
+    "id": "respeta_el_cierre",
+    "ok": true,
+    "evidencia": {
+     "decision": "omitir",
+     "texto": "",
+     "motivo_omision": "agradecimiento_cierre"
+    }
+   },
+   {
+    "n": 18,
+    "id": "sin_contacto_real",
+    "ok": true,
+    "evidencia": {
+     "inventario": "real (solo lectura)"
+    }
+   }
+  ],
+  "aprobados": 18,
+  "total": 18,
+  "aprobado": true,
+  "llamadas_nuevas": 0,
+  "llamadas_cache": 0,
+  "ms": 28986,
+  "turnos": [
+   {
+    "cliente": "Hola, ando buscando un repuesto.",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "aclarar",
+    "texto": "¡Hola! Claro, ¿qué repuesto necesitas? Si puedes, dime también la marca y el modelo de la moto.",
+    "enviado": true,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": {
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 0
+    },
+    "version": "luna-3.2.3-A",
+    "motor": "luna-3.2.3-A",
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "D"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "alternativas": [],
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": "📎 Imagen",
+    "vendedor": null,
+    "foto_simulada": "pieza: tanque de combustible rojo (tanque de gasolina completo); certeza alta",
+    "junto": false,
+    "accion": "aclarar",
+    "texto": "Ya vi que buscas un tanque de gasolina rojo. ¿Qué marca y modelo es tu moto?",
+    "enviado": true,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": {
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 0
+    },
+    "version": "luna-3.2.3-A",
+    "motor": "luna-3.2.3-A",
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "D"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "alternativas": [],
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": "Es para una Haojue KA150.",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "derivar",
+    "texto": "Gracias, para la Haojue KA150 no encontré el tanque rojo en el sistema. Le paso tu pedido a una persona del equipo para que lo revise.",
+    "enviado": true,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": {
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 0
+    },
+    "version": "luna-3.2.3-A",
+    "motor": "luna-3.2.3-A",
+    "moto": {
+     "cc": "150",
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null,
+     "cc_inferido": true,
+     "marca_dicha": "Haojue",
+     "modelo_dicho": "KA150",
+     "marca_parecida": "HAO"
+    },
+    "moto_memoria": {
+     "texto": "Haojue KA150",
+     "estado": "no_registrada",
+     "modelo_dicho": "KA150"
+    },
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "F"
+     ],
+     "consultas": 7,
+     "consultas_nuevas": 7,
+     "consultas_alternativas": 0,
+     "detalle": [
+      {
+       "marca": null,
+       "nivel": 5,
+       "pieza": "Tanque rojo",
+       "modelo": null,
+       "termino": "tanque ka150",
+       "resultados": 0
+      },
+      {
+       "marca": null,
+       "nivel": "5v",
+       "pieza": "Tanque rojo",
+       "modelo": null,
+       "termino": "tanque ka 150",
+       "resultados": 0
+      },
+      {
+       "marca": null,
+       "nivel": "5m",
+       "pieza": "Tanque rojo",
+       "modelo": "KA150",
+       "termino": "tanque",
+       "resultados": 0
+      },
+      {
+       "marca": null,
+       "nivel": "5mv",
+       "pieza": "Tanque rojo",
+       "modelo": "KA 150",
+       "termino": "tanque",
+       "resultados": 0
+      },
+      {
+       "marca": null,
+       "nivel": "5d",
+       "pieza": "Tanque rojo",
+       "modelo": null,
+       "termino": "tanque haojue",
+       "resultados": 0
+      },
+      {
+       "marca": "HAO",
+       "nivel": "5p",
+       "pieza": "Tanque rojo",
+       "modelo": null,
+       "termino": "tanque",
+       "resultados": 9
+      },
+      {
+       "marca": null,
+       "nivel": "5l",
+       "pieza": "Tanque rojo",
+       "modelo": null,
+       "termino": "tanque ka",
+       "resultados": 0
+      }
+     ],
+     "descartados": [
+      {
+       "codigo": "013005",
+       "motivo": "parece otra pieza (emblema); es de otra moto (AX100, TANQUE)"
+      },
+      {
+       "codigo": "016300",
+       "motivo": "es flota de la pieza, no la pieza; es de otra moto (3KJ)"
+      },
+      {
+       "codigo": "9757",
+       "motivo": "es otra pieza (soporte); no dice que sea de la Haojue KA150 (modelo no registrad"
+      },
+      {
+       "codigo": "7106",
+       "motivo": "es otra pieza (soporte); no dice que sea de la Haojue KA150 (modelo no registrad"
+      },
+      {
+       "codigo": "17612",
+       "motivo": "es otra pieza (soporte); es de otra moto (CG200)"
+      },
+      {
+       "codigo": "14939",
+       "motivo": "color distinto (negro); es de otra moto (AX100)"
+      }
+     ]
+    },
+    "alternativas": [],
+    "aviso": {
+     "id": "aviso-ba80og",
+     "evento": "inicio",
+     "intervencion": "int-ah5561"
+    },
+    "intervencion": {
+     "id": "int-ah5561",
+     "clave": "producto",
+     "datos": null,
+     "nueva": true,
+     "asunto": "producto",
+     "estado": "PENDIENTE_DE_VENDEDOR",
+     "actualizada": false
+    }
+   },
+   {
+    "cliente": "No quiero uno adaptable.",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "derivar",
+    "texto": "Entendido, solo buscas el tanque rojo original o exacto para la Haojue KA150, nada adaptable. Tu pedido ya está pendiente con el equipo para que lo revise.",
+    "enviado": true,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": {
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 0
+    },
+    "version": "luna-3.2.3-A",
+    "motor": "luna-3.2.3-A",
+    "moto": {
+     "cc": "150",
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null,
+     "cc_inferido": true,
+     "marca_dicha": "Haojue",
+     "modelo_dicho": "KA150",
+     "marca_parecida": "HAO"
+    },
+    "moto_memoria": {
+     "texto": "Haojue KA150",
+     "estado": "no_registrada",
+     "modelo_dicho": "KA150"
+    },
+    "preferencia": {
+     "cambio": true,
+     "original": null,
+     "condicion": null,
+     "adaptacion": false,
+     "alternativa": "solo_exacta",
+     "equivalente": null,
+     "restricciones": []
+    },
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "D"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "alternativas": [],
+    "aviso": null,
+    "intervencion": {
+     "id": "int-ah5561",
+     "clave": "producto",
+     "datos": {
+      "moto": "Haojue KA150",
+      "antes": null,
+      "pieza": "Tanque rojo",
+      "motivo": "el cliente cambió su preferencia: no acepta adaptar",
+      "preferencia": "solo_exacta",
+      "preferencia_detalle": {
+       "original": null,
+       "condicion": null,
+       "adaptacion": false,
+       "alternativa": "solo_exacta",
+       "equivalente": null,
+       "restricciones": []
+      }
+     },
+     "nueva": false,
+     "asunto": "producto",
+     "estado": "PENDIENTE_DE_VENDEDOR",
+     "actualizada": true
+    }
+   },
+   {
+    "cliente": "Puede ser de otra marca pero que le sirva sin modificar nada.",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "derivar",
+    "texto": "Entendido, puede ser de otra marca, pero solo si está verificado para la Haojue KA150 y monta sin modificar.",
+    "enviado": true,
+    "revision_final": "quito_compromiso_fuera_de_contexto",
+    "correcciones": [],
+    "supervisor": {
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 1
+    },
+    "version": "luna-3.2.3-A",
+    "motor": "luna-3.2.3-A",
+    "moto": {
+     "cc": "150",
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null,
+     "cc_inferido": true,
+     "marca_dicha": "Haojue",
+     "modelo_dicho": "KA150",
+     "marca_parecida": "HAO"
+    },
+    "moto_memoria": {
+     "texto": "Haojue KA150",
+     "estado": "no_registrada",
+     "modelo_dicho": "KA150"
+    },
+    "preferencia": {
+     "cambio": true,
+     "original": null,
+     "condicion": null,
+     "adaptacion": false,
+     "alternativa": "equivalente_directo",
+     "equivalente": true,
+     "restricciones": []
+    },
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "D"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "alternativas": [],
+    "aviso": null,
+    "intervencion": {
+     "id": "int-ah5561",
+     "clave": "producto",
+     "datos": {
+      "moto": "Haojue KA150",
+      "antes": "solo_exacta",
+      "pieza": "Tanque rojo",
+      "motivo": "el cliente cambió su preferencia: no acepta adaptar; acepta otra marca de instalación directa",
+      "preferencia": "equivalente_directo",
+      "preferencia_detalle": {
+       "original": null,
+       "condicion": null,
+       "adaptacion": false,
+       "alternativa": "equivalente_directo",
+       "equivalente": true,
+       "restricciones": []
+      }
+     },
+     "nueva": false,
+     "asunto": "producto",
+     "estado": "PENDIENTE_DE_VENDEDOR",
+     "actualizada": true
+    }
+   },
+   {
+    "cliente": "Sí.",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "omitir",
+    "texto": "",
+    "enviado": false,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": null,
+    "version": "luna-3.2.3-A",
+    "motor": "luna-3.2.3-A",
+    "moto": {
+     "cc": "150",
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null,
+     "cc_inferido": true,
+     "marca_dicha": "Haojue",
+     "modelo_dicho": "KA150",
+     "marca_parecida": "HAO"
+    },
+    "moto_memoria": {
+     "texto": "Haojue KA150",
+     "estado": "no_registrada",
+     "modelo_dicho": "KA150"
+    },
+    "preferencia": "equivalente_directo",
+    "motivo_omision": "confirmacion_sin_pregunta_pendiente",
+    "busqueda": {
+     "escenarios": [
+      "C"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "alternativas": [],
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": "Bueno, si no aparece el original también pueden revisar uno parecido que se le pueda adaptar.",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "derivar",
+    "texto": "Entendido, también pueden revisar uno parecido adaptable. Tu pedido ya está pendiente con el equipo; si puedes, envía fotos de los soportes y de la salida de la llave de gasolina para que comparen.",
+    "enviado": true,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": {
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 0
+    },
+    "version": "luna-3.2.3-A",
+    "motor": "luna-3.2.3-A",
+    "moto": {
+     "cc": "150",
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null,
+     "cc_inferido": true,
+     "marca_dicha": "Haojue",
+     "modelo_dicho": "KA150",
+     "marca_parecida": "HAO"
+    },
+    "moto_memoria": {
+     "texto": "Haojue KA150",
+     "estado": "no_registrada",
+     "modelo_dicho": "KA150"
+    },
+    "preferencia": {
+     "cambio": true,
+     "original": null,
+     "condicion": "si_no_hay_original",
+     "adaptacion": true,
+     "alternativa": "adaptable",
+     "equivalente": true,
+     "restricciones": []
+    },
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "D",
+      "G",
+      "H"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 3,
+     "detalle": [],
+     "descartados": []
+    },
+    "alternativas": [
+     {
+      "pieza": "Tanque rojo original",
+      "consultas": [
+       {
+        "error": null,
+        "marca": null,
+        "nivel": "A",
+        "modelo": null,
+        "termino": "tanque rojo original",
+        "resultados": 1
+       },
+       {
+        "error": null,
+        "marca": null,
+        "nivel": "A",
+        "modelo": null,
+        "termino": "tanque gasolina",
+        "resultados": 24
+       },
+       {
+        "error": null,
+        "marca": null,
+        "nivel": "A",
+        "modelo": null,
+        "termino": "tanque",
+        "resultados": 30
+       }
+      ],
+      "candidatos": [
+       {
+        "marca": "BAJAJ",
+        "codigo": "52JK0550",
+        "estado": "por_verificar",
+        "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar",
+        "precio": 10000,
+        "modelos": "PLATINA",
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA NEGRO/AZUL"
+       },
+       {
+        "marca": "GATO",
+        "codigo": "G-15662",
+        "estado": "por_verificar",
+        "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar",
+        "precio": 6142.88,
+        "modelos": "CG200",
+        "existencia": 1,
+        "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG"
+       },
+       {
+        "marca": "GTS",
+        "codigo": "GX9036",
+        "estado": "por_verificar",
+        "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar",
+        "precio": 2750,
+        "modelos": "XPRESS",
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS"
+       },
+       {
+        "marca": "GTS",
+        "codigo": "GXP036-NG",
+        "estado": "por_verificar",
+        "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar",
+        "precio": 2722.4,
+        "modelos": "GASOLINA, NEGRO, TANQUE, XPRESS",
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS"
+       },
+       {
+        "marca": "GTS",
+        "codigo": "GXP036-RJ",
+        "estado": "por_verificar",
+        "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar",
+        "precio": 2721.26,
+        "modelos": "GASOLINA, TANQUE, XPRESS",
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS"
+       }
+      ],
+      "descartados": [
+       {
+        "codigo": "I-13566",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "KIT TANQUE CG200 2024 RACING ROJO GATO ORIGINAL"
+       },
+       {
+        "codigo": "016300",
+        "motivo": "no es la pieza completa (flota)",
+        "existencia": 1,
+        "descripcion": "FLOTA TANQUE GASOLINA 3KJ HAO"
+       },
+       {
+        "codigo": "I-11058",
+        "motivo": "no es la pieza completa (flota)",
+        "existencia": 0,
+        "descripcion": "FLOTA TANQUE GASOLINA CG200 GATO ORIG"
+       },
+       {
+        "codigo": "RM922",
+        "motivo": "no es la pieza completa (flota)",
+        "existencia": 2,
+        "descripcion": "FLOTA TANQUE GASOLINA DIO/GY6"
+       },
+       {
+        "codigo": "Z38N8161670",
+        "motivo": "no es la pieza completa (flota)",
+        "existencia": 1,
+        "descripcion": "FLOTA TANQUE GASOLINA TVS 125"
+       },
+       {
+        "codigo": "I-9919",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100 AZUL AA"
+       },
+       {
+        "codigo": "V005847",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100 AZUL RACING VINI"
+       },
+       {
+        "codigo": "14939",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100 MD 2014 NEGRO HAO"
+       },
+       {
+        "codigo": "V005859",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100 NEGRO VINI RACING"
+       },
+       {
+        "codigo": "I-9918",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100 ORIGINAL"
+       },
+       {
+        "codigo": "V005864",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100  ROJO RACING VINI"
+       },
+       {
+        "codigo": "810",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA CG125 NEGRO HAO"
+       },
+       {
+        "codigo": "E006952",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA CG200 3D RACING NEGRO FLOTA"
+       },
+       {
+        "codigo": "E008403",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA CG200 C/TAPA LATERALES ECOSPEED"
+       },
+       {
+        "codigo": "I-11811",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA CG200 NEGRO 2021 GATO"
+       }
+      ],
+      "reutilizada": false
+     }
+    ],
+    "aviso": {
+     "id": "aviso-1jp9mpi",
+     "datos": {
+      "moto": "Haojue KA150",
+      "falta": "comparar soportes/anclajes y conexiones con la pieza del cliente (sin modificar la pieza)",
+      "pieza": "Tanque rojo original",
+      "imagen": [
+       "pieza: tanque de combustible rojo (tanque de gasolina completo); certeza alta"
+      ],
+      "motivo": "no apareció la pieza exacta; el cliente acepta una alternativa adaptable",
+      "descartados": 15,
+      "moto_fuente": "declaración del cliente (no está en el catálogo)",
+      "preferencia": "adaptable",
+      "busqueda_exacta": [],
+      "preferencia_detalle": {
+       "original": null,
+       "condicion": "si_no_hay_original",
+       "adaptacion": true,
+       "alternativa": "adaptable",
+       "equivalente": true,
+       "restricciones": []
+      },
+      "candidatos_por_revisar": [
+       {
+        "codigo": "52JK0550",
+        "estado": "por_verificar",
+        "precio": 10000,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA NEGRO/AZUL"
+       },
+       {
+        "codigo": "G-15662",
+        "estado": "por_verificar",
+        "precio": 6142.88,
+        "existencia": 1,
+        "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG"
+       },
+       {
+        "codigo": "GX9036",
+        "estado": "por_verificar",
+        "precio": 2750,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS"
+       },
+       {
+        "codigo": "GXP036-NG",
+        "estado": "por_verificar",
+        "precio": 2722.4,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS"
+       },
+       {
+        "codigo": "GXP036-RJ",
+        "estado": "por_verificar",
+        "precio": 2721.26,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS"
+       }
+      ],
+      "consultas_alternativas": 3
+     },
+     "evento": "actualizacion-alternativas-tanque",
+     "intervencion": "int-ah5561"
+    },
+    "intervencion": {
+     "id": "int-ah5561",
+     "clave": "producto",
+     "datos": {
+      "moto": "Haojue KA150",
+      "antes": "solo_exacta",
+      "falta": "comparar soportes/anclajes y conexiones con la pieza del cliente (sin modificar la pieza)",
+      "pieza": "Tanque rojo original",
+      "imagen": [
+       "pieza: tanque de combustible rojo (tanque de gasolina completo); certeza alta"
+      ],
+      "motivo": "no apareció la pieza exacta; el cliente acepta una alternativa adaptable",
+      "descartados": 15,
+      "moto_fuente": "declaración del cliente (no está en el catálogo)",
+      "preferencia": "adaptable",
+      "busqueda_exacta": [],
+      "preferencia_detalle": {
+       "original": null,
+       "condicion": "si_no_hay_original",
+       "adaptacion": true,
+       "alternativa": "adaptable",
+       "equivalente": true,
+       "restricciones": []
+      },
+      "candidatos_por_revisar": [
+       {
+        "codigo": "52JK0550",
+        "estado": "por_verificar",
+        "precio": 10000,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA NEGRO/AZUL"
+       },
+       {
+        "codigo": "G-15662",
+        "estado": "por_verificar",
+        "precio": 6142.88,
+        "existencia": 1,
+        "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG"
+       },
+       {
+        "codigo": "GX9036",
+        "estado": "por_verificar",
+        "precio": 2750,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS"
+       },
+       {
+        "codigo": "GXP036-NG",
+        "estado": "por_verificar",
+        "precio": 2722.4,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS"
+       },
+       {
+        "codigo": "GXP036-RJ",
+        "estado": "por_verificar",
+        "precio": 2721.26,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS"
+       }
+      ],
+      "consultas_alternativas": 3
+     },
+     "nueva": false,
+     "asunto": "producto",
+     "estado": "PENDIENTE_DE_VENDEDOR",
+     "actualizada": true
+    }
+   },
+   {
+    "cliente": "Sí.",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "omitir",
+    "texto": "",
+    "enviado": false,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": null,
+    "version": "luna-3.2.3-A",
+    "motor": "luna-3.2.3-A",
+    "moto": {
+     "cc": "150",
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null,
+     "cc_inferido": true,
+     "marca_dicha": "Haojue",
+     "modelo_dicho": "KA150",
+     "marca_parecida": "HAO"
+    },
+    "moto_memoria": {
+     "texto": "Haojue KA150",
+     "estado": "no_registrada",
+     "modelo_dicho": "KA150"
+    },
+    "preferencia": "adaptable",
+    "motivo_omision": "confirmacion_sin_pregunta_pendiente",
+    "busqueda": {
+     "escenarios": [
+      "C"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "alternativas": [],
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": "No quiero tener que soldar ni cortar nada.",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "responder",
+    "texto": "Entendido, lo revisamos solo con opciones que monten sin soldar ni cortar nada. El equipo ya tiene esas opciones para comparar con tu tanque.",
+    "enviado": true,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": {
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 0
+    },
+    "version": "luna-3.2.3-A",
+    "motor": "luna-3.2.3-A",
+    "moto": {
+     "cc": "150",
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null,
+     "cc_inferido": true,
+     "marca_dicha": "Haojue",
+     "modelo_dicho": "KA150",
+     "marca_parecida": "HAO"
+    },
+    "moto_memoria": {
+     "texto": "Haojue KA150",
+     "estado": "no_registrada",
+     "modelo_dicho": "KA150"
+    },
+    "preferencia": {
+     "cambio": false,
+     "original": null,
+     "condicion": "si_no_hay_original",
+     "adaptacion": true,
+     "alternativa": "adaptable",
+     "equivalente": true,
+     "restricciones": [
+      "sin_soldar",
+      "sin_cortar"
+     ]
+    },
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "D",
+      "H"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "alternativas": [
+     {
+      "pieza": "Tanque rojo original",
+      "consultas": [
+       {
+        "error": null,
+        "marca": null,
+        "nivel": "A",
+        "modelo": null,
+        "termino": "tanque rojo original",
+        "resultados": 1
+       },
+       {
+        "error": null,
+        "marca": null,
+        "nivel": "A",
+        "modelo": null,
+        "termino": "tanque gasolina",
+        "resultados": 24
+       },
+       {
+        "error": null,
+        "marca": null,
+        "nivel": "A",
+        "modelo": null,
+        "termino": "tanque",
+        "resultados": 30
+       }
+      ],
+      "candidatos": [
+       {
+        "marca": "BAJAJ",
+        "codigo": "52JK0550",
+        "estado": "por_verificar",
+        "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar",
+        "precio": 10000,
+        "modelos": "PLATINA",
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA NEGRO/AZUL"
+       },
+       {
+        "marca": "GATO",
+        "codigo": "G-15662",
+        "estado": "por_verificar",
+        "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar",
+        "precio": 6142.88,
+        "modelos": "CG200",
+        "existencia": 1,
+        "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG"
+       },
+       {
+        "marca": "GTS",
+        "codigo": "GX9036",
+        "estado": "por_verificar",
+        "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar",
+        "precio": 2750,
+        "modelos": "XPRESS",
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS"
+       },
+       {
+        "marca": "GTS",
+        "codigo": "GXP036-NG",
+        "estado": "por_verificar",
+        "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar",
+        "precio": 2722.4,
+        "modelos": "GASOLINA, NEGRO, TANQUE, XPRESS",
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS"
+       },
+       {
+        "marca": "GTS",
+        "codigo": "GXP036-RJ",
+        "estado": "por_verificar",
+        "motivo": "misma pieza registrada para otra moto; compatibilidad sin confirmar",
+        "precio": 2721.26,
+        "modelos": "GASOLINA, TANQUE, XPRESS",
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS"
+       }
+      ],
+      "descartados": [
+       {
+        "codigo": "I-13566",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "KIT TANQUE CG200 2024 RACING ROJO GATO ORIGINAL"
+       },
+       {
+        "codigo": "016300",
+        "motivo": "no es la pieza completa (flota)",
+        "existencia": 1,
+        "descripcion": "FLOTA TANQUE GASOLINA 3KJ HAO"
+       },
+       {
+        "codigo": "I-11058",
+        "motivo": "no es la pieza completa (flota)",
+        "existencia": 0,
+        "descripcion": "FLOTA TANQUE GASOLINA CG200 GATO ORIG"
+       },
+       {
+        "codigo": "RM922",
+        "motivo": "no es la pieza completa (flota)",
+        "existencia": 2,
+        "descripcion": "FLOTA TANQUE GASOLINA DIO/GY6"
+       },
+       {
+        "codigo": "Z38N8161670",
+        "motivo": "no es la pieza completa (flota)",
+        "existencia": 1,
+        "descripcion": "FLOTA TANQUE GASOLINA TVS 125"
+       },
+       {
+        "codigo": "I-9919",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100 AZUL AA"
+       },
+       {
+        "codigo": "V005847",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100 AZUL RACING VINI"
+       },
+       {
+        "codigo": "14939",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100 MD 2014 NEGRO HAO"
+       },
+       {
+        "codigo": "V005859",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100 NEGRO VINI RACING"
+       },
+       {
+        "codigo": "I-9918",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100 ORIGINAL"
+       },
+       {
+        "codigo": "V005864",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA AX100  ROJO RACING VINI"
+       },
+       {
+        "codigo": "810",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA CG125 NEGRO HAO"
+       },
+       {
+        "codigo": "E006952",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA CG200 3D RACING NEGRO FLOTA"
+       },
+       {
+        "codigo": "E008403",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA CG200 C/TAPA LATERALES ECOSPEED"
+       },
+       {
+        "codigo": "I-11811",
+        "motivo": "agotado",
+        "existencia": 0,
+        "descripcion": "TANQUE GASOLINA CG200 NEGRO 2021 GATO"
+       }
+      ],
+      "reutilizada": true
+     }
+    ],
+    "aviso": {
+     "id": "aviso-4iwjow",
+     "datos": {
+      "moto": "Haojue KA150",
+      "antes": "adaptable",
+      "pieza": "Tanque rojo original",
+      "motivo": "el cliente cambió su preferencia: acepta revisar adaptables si no aparece el original; acepta otra marca de instalación directa; sin soldar ni cortar",
+      "preferencia": "adaptable",
+      "preferencia_detalle": {
+       "original": null,
+       "condicion": "si_no_hay_original",
+       "adaptacion": true,
+       "alternativa": "adaptable",
+       "equivalente": true,
+       "restricciones": [
+        "sin_soldar",
+        "sin_cortar"
+       ]
+      }
+     },
+     "evento": "actualizacion-preferencia-adaptable-sin_soldar-sin_cortar",
+     "intervencion": "int-ah5561"
+    },
+    "intervencion": {
+     "id": "int-ah5561",
+     "clave": "producto",
+     "datos": {
+      "moto": "Haojue KA150",
+      "antes": "adaptable",
+      "falta": "comparar soportes/anclajes y conexiones con la pieza del cliente (sin modificar la pieza)",
+      "pieza": "Tanque rojo original",
+      "imagen": [
+       "pieza: tanque de combustible rojo (tanque de gasolina completo); certeza alta"
+      ],
+      "motivo": "el cliente cambió su preferencia: acepta revisar adaptables si no aparece el original; acepta otra marca de instalación directa; sin soldar ni cortar",
+      "descartados": 15,
+      "moto_fuente": "declaración del cliente (no está en el catálogo)",
+      "preferencia": "adaptable",
+      "busqueda_exacta": [],
+      "preferencia_detalle": {
+       "original": null,
+       "condicion": "si_no_hay_original",
+       "adaptacion": true,
+       "alternativa": "adaptable",
+       "equivalente": true,
+       "restricciones": [
+        "sin_soldar",
+        "sin_cortar"
+       ]
+      },
+      "candidatos_por_revisar": [
+       {
+        "codigo": "52JK0550",
+        "estado": "por_verificar",
+        "precio": 10000,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA NEGRO/AZUL"
+       },
+       {
+        "codigo": "G-15662",
+        "estado": "por_verificar",
+        "precio": 6142.88,
+        "existencia": 1,
+        "descripcion": "KIT TANQUE CG 2025 AMARILLO RACING GATO ORIG"
+       },
+       {
+        "codigo": "GX9036",
+        "estado": "por_verificar",
+        "precio": 2750,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS AZUL/NEGRO GTS"
+       },
+       {
+        "codigo": "GXP036-NG",
+        "estado": "por_verificar",
+        "precio": 2722.4,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS NEGRO GTS"
+       },
+       {
+        "codigo": "GXP036-RJ",
+        "estado": "por_verificar",
+        "precio": 2721.26,
+        "existencia": 1,
+        "descripcion": "TANQUE GASOLINA XPRESS ROJO GTS"
+       }
+      ],
+      "consultas_alternativas": 3
+     },
+     "nueva": false,
+     "asunto": "producto",
+     "estado": "PENDIENTE_DE_VENDEDOR",
+     "actualizada": true
+    }
+   },
+   {
+    "cliente": "Okey gracias.",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "omitir",
+    "texto": "",
+    "enviado": false,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": null,
+    "version": "luna-3.2.3-A",
+    "motor": "luna-3.2.3-A",
+    "moto": {
+     "cc": "150",
+     "marca": null,
+     "estado": "no_registrada",
+     "modelo": null,
+     "cc_inferido": true,
+     "marca_dicha": "Haojue",
+     "modelo_dicho": "KA150",
+     "marca_parecida": "HAO"
+    },
+    "moto_memoria": {
+     "texto": "Haojue KA150",
+     "estado": "no_registrada",
+     "modelo_dicho": "KA150"
+    },
+    "preferencia": "adaptable",
+    "motivo_omision": "agradecimiento_cierre",
+    "busqueda": {
+     "escenarios": [
+      "C"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "alternativas": [],
+    "aviso": null,
+    "intervencion": null
+   }
+  ]
+ }
+}
