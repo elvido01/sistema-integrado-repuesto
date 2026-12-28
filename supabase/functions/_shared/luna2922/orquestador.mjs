@@ -30,10 +30,11 @@ import { contradiccionVisual } from './contexto.mjs';
 import { AFIRMA } from '../luna29/intencion.mjs';
 import { preguntaLaMoto } from '../luna2925/contexto.mjs';
 
-export function aclararPlasticos(ix, analisis, texto, historial = []) {
+export function aclararPlasticos(ix, analisis, texto, historial = [], aclaracionGeneral = false) {
   const items = analisis.pedido.items;
   const pieza = items.find(i => i.k === 'plastico');
-  if (!ix || !pieza || items.length !== 1 || !conocimientoParaItem(ix, pieza, analisis.moto)?.preguntarVariante) return false;
+  if (!pieza || items.length !== 1 || !(aclaracionGeneral || conocimientoParaItem(ix, pieza, analisis.moto)?.preguntarVariante)) return false;
+  if (historial.slice(-5).some(h => h.quien === 'luna' && /kit|juego/.test(plano(h.texto)) && /por unidad/.test(plano(h.texto)))) return false;
   const indica = /\b(kit[s]?|juegos?|set|jgo|complet[oa]s?|unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza|tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?|solo una?|solamente una?)\b/;
   if (indica.test(plano(texto)) || pieza.juego || pieza.solo_pieza) return false;
   for (const h of historial.slice(-6).reverse()) {
@@ -265,12 +266,21 @@ export async function orquestarTurno(entrada) {
   marca('herramientas_ms', t);
   motor = ctx.motor.estado;
   const usoMotor = ej.evidencias.some((e) => e.herramienta === 'motor_comercial');
-  const articulo = analisis.pedido.items.length === 1 && analisis.pedido.items[0];
+  // El cliente puede dar la moto un turno después de pedir los plásticos.
+  const activos = (motor.items || []).filter(i => i.estado !== 'eliminado');
+  const completaPlasticos = !analisis.pedido.items.length && analisis.moto && activos.length === 1 && activos[0].k === 'plastico';
+  const articulo = completaPlasticos ? activos[0] : analisis.pedido.items.length === 1 && analisis.pedido.items[0];
   const aprendido = articulo && interpretacion.intencion === 'producto' &&
     conocimientoParaItem(ctx.motor.conocimiento, articulo, analisis.moto || motor.moto);
   const linea = ctx.motor.ultimo?.cotizacion?.lineas?.find(l => l.k === articulo?.k);
-  const pedirPresentacion = aprendido && aclararPlasticos(ctx.motor.conocimiento, { ...analisis, moto: analisis.moto || motor.moto }, consolidado, hist);
-  const pedirPieza = aprendido?.preguntarVariante && articulo.k === 'plastico' &&
+  // Pregunta de presentación de Morla. No importar códigos ni compatibilidades
+  // de familias aprobadas para otros modelos.
+  const general = articulo?.k === 'plastico' && ctx.motor.conocimiento?.tenant === '00000000-0000-0000-0000-000000000001'
+    && conv.tenant_id === ctx.motor.conocimiento.tenant && motor.moto?.estado === 'no_registrada'
+    && ctx.motor.conocimiento.familias?.some(f => f.concepto === 'plastico' && f.regla === 'preguntar_variante');
+  const pedirPresentacion = articulo?.k === 'plastico' && usoMotor && interpretacion.intencion === 'producto' &&
+    aclararPlasticos(ctx.motor.conocimiento, { pedido: { items: [articulo] }, moto: analisis.moto || motor.moto }, consolidado, hist, general);
+  const pedirPieza = (aprendido?.preguntarVariante || (general && usoMotor && interpretacion.intencion === 'producto')) && articulo?.k === 'plastico' &&
     /\b(unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza)\b/.test(plano(consolidado)) &&
     !/\b(tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?)\b/.test(plano(consolidado));
   const pedirReferencia = aprendido && articulo.k === 'botella' && linea?.estado === 'no_encontrado' &&

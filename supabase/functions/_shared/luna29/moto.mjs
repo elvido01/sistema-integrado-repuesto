@@ -53,7 +53,7 @@ export function detectarMoto(texto, meta, dic = []) {
   if (!meta) return null;
   // Teléfonos fuera antes de buscar la moto: «Santiago, 809-555-0100» no es la moto «Santiago 809».
   const sinTelefonos = String(texto || '').replace(/(?:\+?1[\s.-]?)?\(?(?:809|829|849)\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, ' ');
-  const ws = plano(sinTelefonos).split(' ').filter(Boolean);
+  const ws = plano(sinTelefonos.replace(/\b(\d{2,4})\s*cc\b/gi, '$1 cc')).split(' ').filter(Boolean);
   const alias = new Map(dic.filter((e) => ['marca', 'modelo'].includes(e.ambito) && e.estado !== 'desactivada')
     .map((e) => [plano(e.expresion), e]));
   const evid = [];
@@ -119,6 +119,16 @@ export function detectarMoto(texto, meta, dic = []) {
     }
   }
   // Un modelo que se llama igual que la marca (GATO) cede ante otro modelo nombrado.
+  const codigoDeclarado = /^[a-z]{1,4}\d{1,4}$/.test(ws[idxMarca + 1] || '')
+    || (/^[a-z]{1,4}$/.test(ws[idxMarca + 1] || '') && /^\d{1,3}$/.test(ws[idxMarca + 2] || ''));
+  if (marca && idxMarca >= 0 && codigoDeclarado) {
+    // Una única palabra de marca no acredita también un modelo. «Loncin SX3»
+    // puede nombrar una moto que aún no está entre los modelos de Ventas.
+    for (let j = candidatos.length - 1; j >= 0; j--) {
+      const x = candidatos[j];
+      if (x.i === idxMarca && x.n === 1 && x.m.k === clave(marca)) candidatos.splice(j, 1);
+    }
+  }
   if (marca && candidatos.length > 1) {
     const sinMarca = candidatos.filter((x) => x.m.k !== clave(marca));
     if (sinMarca.length) candidatos.splice(0, candidatos.length, ...sinMarca);
@@ -138,7 +148,9 @@ export function detectarMoto(texto, meta, dic = []) {
   }
 
   // Cilindraje: el número junto a la marca o el modelo (o el del propio modelo: CG250).
-  let cc = modelo?.cc || null;
+  const ccDicho = ws.find((w, i) => ws[i + 1] === 'cc' && /^\d{2,4}$/.test(w)
+    && +w >= 50 && +w <= 1300 && [idxModelo, idxMarca].some(j => j >= 0 && i > j && i - j <= 3));
+  let cc = ccDicho || modelo?.cc || null;
   if (!cc) {
     const cerca = [...new Set([idxModelo, idxMarca, ...candidatos.filter((x) => x.m === modelo).map((x) => x.i + x.n - 1)])].filter((x) => x >= 0);
     for (const j of cerca) for (const d of [1, -1, 2, -2]) {
@@ -181,7 +193,7 @@ export function detectarMoto(texto, meta, dic = []) {
     if (/^[a-z]{1,4}\d{1,4}$/.test(a1) && !PIEZAS.has(a1)) mt = a1;
     else if (valido(a1) && /^\d{1,4}$/.test(a2)) { mt = a1 + ' ' + a2; if (Number(a2) >= 50 && Number(a2) <= 1300) ccNr = ccNr || a2; }
     if (mt) return { marca, modelo: null, modelo_filtro: null, modelo_texto: mt, cc: ccNr, anio, confianza: 0.55, estado: 'no_registrada', otros: [],
-      evidencias: [...evid, { dato: 'modelo', de: mt, a: null, por: 'no registrado en la empresa (con la marca)' }], texto: nombreMoto(marca, mt.toUpperCase(), null) };
+      evidencias: [...evid, { dato: 'modelo', de: mt, a: null, por: 'no registrado en la empresa (con la marca)' }], texto: nombreMoto(marca, mt.toUpperCase(), ccDicho && !mt.endsWith(ccDicho) ? ccDicho + 'cc' : null) };
   }
   // Marca sola (sin modelo): sirve de contexto, pero no dice cuál moto es.
   const porConfirmar = elegido?.por === 'cifra distinta' || elegido?.por === 'código distinto';
@@ -219,6 +231,11 @@ export function esOtraMoto(nueva, actual) {
 export function completarMoto(actual, nueva) {
   if (!actual) return nueva;
   if (!nueva) return actual;
+  if (nueva.modelo_texto && !nueva.marca_declarada && (actual.estado === 'solo_marca' || (actual.modelo && clave(actual.modelo) === clave(actual.marca || '')))
+      && actual.marca && (!nueva.marca || clave(actual.marca) === clave(nueva.marca))) {
+    return { ...nueva, marca: actual.marca, id: actual.id, desde: actual.desde,
+      texto: nueva.marca ? nueva.texto : nombreMoto(actual.marca, nueva.texto), cc: nueva.cc || actual.cc || null };
+  }
   // 3.2.2: tenía SOLO la marca («TVS») y ahora dice el modelo («Stryker 125»): el modelo completa la moto. La marca se conserva si
   // el modelo apareció en los candidatos de esa marca o el cliente la repite; si no, no se mezcla (podría ser de otra marca).
   if (actual.estado === 'solo_marca' && !actual.modelo && nueva.modelo) {

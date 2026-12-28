@@ -2896,7 +2896,7 @@ function detectarMoto(texto2, meta, dic = []) {
   if (!meta)
     return null;
   const sinTelefonos = String(texto2 || "").replace(/(?:\+?1[\s.-]?)?\(?(?:809|829|849)\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, " ");
-  const ws = plano(sinTelefonos).split(" ").filter(Boolean);
+  const ws = plano(sinTelefonos.replace(/\b(\d{2,4})\s*cc\b/gi, "$1 cc")).split(" ").filter(Boolean);
   const alias = new Map(dic.filter((e) => ["marca", "modelo"].includes(e.ambito) && e.estado !== "desactivada").map((e) => [plano(e.expresion), e]));
   const evid = [];
   let marca = null, modelo = null, conf = 0, idxModelo = -1, idxMarca = -1;
@@ -2975,6 +2975,14 @@ function detectarMoto(texto2, meta, dic = []) {
         candidatos.push({ m: m2, i, n: n2, por, c, de: grupo.join(" ") });
     }
   }
+  const codigoDeclarado = /^[a-z]{1,4}\d{1,4}$/.test(ws[idxMarca + 1] || "") || /^[a-z]{1,4}$/.test(ws[idxMarca + 1] || "") && /^\d{1,3}$/.test(ws[idxMarca + 2] || "");
+  if (marca && idxMarca >= 0 && codigoDeclarado) {
+    for (let j = candidatos.length - 1; j >= 0; j--) {
+      const x = candidatos[j];
+      if (x.i === idxMarca && x.n === 1 && x.m.k === clave(marca))
+        candidatos.splice(j, 1);
+    }
+  }
   if (marca && candidatos.length > 1) {
     const sinMarca = candidatos.filter((x) => x.m.k !== clave(marca));
     if (sinMarca.length)
@@ -2998,7 +3006,8 @@ function detectarMoto(texto2, meta, dic = []) {
     } else
       evid.push({ dato: "marca_descartada", de: marcaAprox.w, a: marcaAprox.m.nombre, por: "parecido de una letra lejos del modelo" });
   }
-  let cc = modelo?.cc || null;
+  const ccDicho = ws.find((w, i) => ws[i + 1] === "cc" && /^\d{2,4}$/.test(w) && +w >= 50 && +w <= 1300 && [idxModelo, idxMarca].some((j) => j >= 0 && i > j && i - j <= 3));
+  let cc = ccDicho || modelo?.cc || null;
   if (!cc) {
     const cerca = [.../* @__PURE__ */ new Set([idxModelo, idxMarca, ...candidatos.filter((x) => x.m === modelo).map((x) => x.i + x.n - 1)])].filter((x) => x >= 0);
     for (const j of cerca)
@@ -3063,7 +3072,7 @@ function detectarMoto(texto2, meta, dic = []) {
         estado: "no_registrada",
         otros: [],
         evidencias: [...evid, { dato: "modelo", de: mt, a: null, por: "no registrado en la empresa (con la marca)" }],
-        texto: nombreMoto(marca, mt.toUpperCase(), null)
+        texto: nombreMoto(marca, mt.toUpperCase(), ccDicho && !mt.endsWith(ccDicho) ? ccDicho + "cc" : null)
       };
   }
   const porConfirmar = elegido?.por === "cifra distinta" || elegido?.por === "código distinto";
@@ -3112,6 +3121,16 @@ function completarMoto(actual, nueva) {
     return nueva;
   if (!nueva)
     return actual;
+  if (nueva.modelo_texto && !nueva.marca_declarada && (actual.estado === "solo_marca" || actual.modelo && clave(actual.modelo) === clave(actual.marca || "")) && actual.marca && (!nueva.marca || clave(actual.marca) === clave(nueva.marca))) {
+    return {
+      ...nueva,
+      marca: actual.marca,
+      id: actual.id,
+      desde: actual.desde,
+      texto: nueva.marca ? nueva.texto : nombreMoto(actual.marca, nueva.texto),
+      cc: nueva.cc || actual.cc || null
+    };
+  }
   if (actual.estado === "solo_marca" && !actual.modelo && nueva.modelo) {
     const base = plano(nueva.modelo).replace(/\s*\d+.*$/, "").replace(/ /g, "");
     const deLaMarca = nueva.marca && clave(nueva.marca) === clave(actual.marca || "") || (actual.modelos_vistos || []).includes(base);
@@ -4474,7 +4493,9 @@ function evaluarCandidato(item, fila, moto, { nivel } = {}) {
     if (compat === "no_verificada")
       dudas.push("compatibilidad no verificada con " + moto.texto);
   } else if (!moto?.modelo && moto?.modelo_texto) {
-    compat = desc.replace(/ /g, "").includes(moto.modelo_texto) ? "por_descripcion" : "no_verificada";
+    const codigoDicho = /^([a-z]{1,4}) ?(\d{1,4})$/.exec(moto.modelo_texto);
+    const coincide = codigoDicho ? new RegExp("\\b" + codigoDicho[1] + " ?" + codigoDicho[2] + "\\b").test(desc) : desc.replace(/ /g, "").includes(moto.modelo_texto.replace(/ /g, ""));
+    compat = coincide ? "por_descripcion" : "no_verificada";
     const otrosModelos = String(fila.modelo_nombre || "").split(/[,·]/).map((x) => claveModelo2(x)).filter((x) => x && !x.includes(moto.modelo_texto));
     const enDesc = [...desc.matchAll(/ ([a-z]{1,4}) ?(\d{2,4}) /g)].map((m2) => m2[1] + m2[2]).filter((x) => x !== moto.modelo_texto && !ANIO.test(x.replace(/\D/g, "")) && !/^(?:x|de|para|con|mm|cc|ml|lt|no)\d/.test(x));
     if (compat === "no_verificada" && (otrosModelos.length || enDesc.length))
@@ -4676,7 +4697,7 @@ async function buscarItem(item, ctx) {
   };
   const hayConStock = () => aceptados.some((a) => numero(a.fila.existencia) > 0 && a.compat !== "no_verificada");
   const termino = [c.buscar[0], ...item.terminos_extra || []].join(" ");
-  const modelo = moto?.modelo_filtro || null;
+  const modelo = moto?.estado === "no_registrada" ? null : moto?.modelo_filtro || null;
   const marcaMoto = moto?.marca && ctx.marcasProducto?.has(claveModelo2(moto.marca)) ? moto.marca : null;
   if (item.codigo) {
     const evs = await consultar(1, { termino: item.codigo, marca: null, modelo: null });
@@ -4705,7 +4726,7 @@ async function buscarItem(item, ctx) {
     }
   }
   if (!explorar) {
-    if (!soloCodigo && !hayConStock() && (modelo || marcaMoto))
+    if (!soloCodigo && !hayConStock() && (modelo || marcaMoto && !moto.modelo_texto))
       sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
     if (!soloCodigo && !hayConStock() && marcaMoto && modelo)
       sumar(await consultar("2b", { termino, marca: null, modelo }));
@@ -4713,11 +4734,14 @@ async function buscarItem(item, ctx) {
       const mt = plano(moto.modelo_texto).replace(/[^a-z0-9 ]/g, "");
       const junto = mt.replace(/ /g, ""), separado = junto.replace(/^([a-z]+)(\d+)$/, "$1 $2");
       const letras = (junto.match(/^([a-z]{2,4})\d/) || [])[1] || null;
-      const marcaDicha = moto.marca_declarada ? plano(moto.marca_declarada) : null;
+      const marcaDicha = plano(moto.marca_declarada || moto.marca || "");
       const pasos = [
+        ["5mm", marcaMoto ? { termino, marca: marcaMoto, modelo: junto.toUpperCase() } : null],
         [5, { termino: termino + " " + junto, marca: null, modelo: null }],
-        ["5v", { termino: termino + " " + separado, marca: null, modelo: null }],
         ["5m", { termino, marca: null, modelo: junto.toUpperCase() }],
+        ["5cc", moto.cc && !moto.cc_inferido && marcaDicha ? { termino: termino + " " + marcaDicha + " " + moto.cc, marca: null, modelo: null } : null],
+        ...item.k === "plastico" ? ["tapa lateral", "carenado"].map((t5) => ["5pieza", { termino: t5 + " " + junto, marca: null, modelo: null }]) : [],
+        ["5v", { termino: termino + " " + separado, marca: null, modelo: null }],
         ["5mv", { termino, marca: null, modelo: separado.toUpperCase() }],
         ["5d", marcaDicha ? { termino: termino + " " + marcaDicha, marca: null, modelo: null } : null],
         ["5p", moto.marca_parecida && ctx.marcasProducto?.has(claveModelo2(moto.marca_parecida)) ? { termino, marca: moto.marca_parecida, modelo: null } : null],
@@ -5510,6 +5534,8 @@ function preguntaAclaracion(linea, moto) {
   return `¿Me confirmas cuál ${minus(linea.nombre)} necesitas?`;
 }
 function preguntaMoto(lineas, moto = null) {
+  if (!moto?.marca && lineas.length === 1 && lineas[0].k === "plastico")
+    return "¿Para qué moto son los plásticos? Dime la marca, el modelo y los cc.";
   const nombres = nombresAgrupados(lineas).slice(0, 3);
   if (moto?.marca && !moto.modelo) {
     const art = (n2) => /^(?:los|las) /.test(n2) ? n2 : (n2.match(/^(?:careta|mica|junta|anilla|valvula|tapa|cadena|bateria|culata|manesilla|bomba|goma|banda|bujia|aleta|franja|muela|horquilla|estrella|fresa)/) ? "la " : "el ") + n2;
@@ -6044,7 +6070,7 @@ var temaDeDinero = (t5) => /\b(?:prestamos?|deudas?|debo|pagares?|cuotas?|financ
 var esOfertaDeSuplidor = (t5) => /\bel pedido que se (?:haga|hagan|monte) hoy\b|\bsi (?:necesita|necesitan|ocupa|ocupan) algo me (?:deja|dejan|avisa|avisan) saber\b|\bya (?:tenemos|llego|llegaron) (?:la |el )?(?:mercancia|contenedor|pedido) (?:nuev[oa])?\b.*\b(?:catalogo|lista de precios)\b/.test(simple2(t5));
 
 // supabase/functions/_shared/luna29/motor.mjs
-var VERSION_MOTOR = "luna-3.2.3-A";
+var VERSION_MOTOR = "luna-3.2.4";
 var PUNTOS_DE_MONTAJE = { tanque: "los soportes donde se sujeta y la salida de la llave de gasolina", asiento: "los anclajes de abajo", guardalodo: "los huecos de los tornillos", careta: "los puntos donde se atornilla", tapa_lateral: "los ganchos o tornillos donde se sujeta", farol: "la base y el conector", stop: "la base y el conector", espejo: "la rosca", parrilla: "los huecos de los tornillos" };
 var CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
 var metaCache = /* @__PURE__ */ new WeakMap();
@@ -8984,10 +9010,12 @@ function decidirOmision({ texto: texto2, ultimaTienda = null, casoDerivado = fal
 }
 
 // supabase/functions/_shared/luna2922/orquestador.mjs
-function aclararPlasticos(ix, analisis, texto2, historial = []) {
+function aclararPlasticos(ix, analisis, texto2, historial = [], aclaracionGeneral = false) {
   const items = analisis.pedido.items;
   const pieza = items.find((i) => i.k === "plastico");
-  if (!ix || !pieza || items.length !== 1 || !conocimientoParaItem(ix, pieza, analisis.moto)?.preguntarVariante)
+  if (!pieza || items.length !== 1 || !(aclaracionGeneral || conocimientoParaItem(ix, pieza, analisis.moto)?.preguntarVariante))
+    return false;
+  if (historial.slice(-5).some((h) => h.quien === "luna" && /kit|juego/.test(plano(h.texto)) && /por unidad/.test(plano(h.texto))))
     return false;
   const indica = /\b(kit[s]?|juegos?|set|jgo|complet[oa]s?|unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza|tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?|solo una?|solamente una?)\b/;
   if (indica.test(plano(texto2)) || pieza.juego || pieza.solo_pieza)
@@ -9259,11 +9287,14 @@ async function orquestarTurno(entrada) {
   marca("herramientas_ms", t5);
   motor = ctx.motor.estado;
   const usoMotor = ej.evidencias.some((e) => e.herramienta === "motor_comercial");
-  const articulo = analisis.pedido.items.length === 1 && analisis.pedido.items[0];
+  const activos = (motor.items || []).filter((i) => i.estado !== "eliminado");
+  const completaPlasticos = !analisis.pedido.items.length && analisis.moto && activos.length === 1 && activos[0].k === "plastico";
+  const articulo = completaPlasticos ? activos[0] : analisis.pedido.items.length === 1 && analisis.pedido.items[0];
   const aprendido = articulo && interpretacion.intencion === "producto" && conocimientoParaItem(ctx.motor.conocimiento, articulo, analisis.moto || motor.moto);
   const linea = ctx.motor.ultimo?.cotizacion?.lineas?.find((l) => l.k === articulo?.k);
-  const pedirPresentacion = aprendido && aclararPlasticos(ctx.motor.conocimiento, { ...analisis, moto: analisis.moto || motor.moto }, consolidado, hist);
-  const pedirPieza = aprendido?.preguntarVariante && articulo.k === "plastico" && /\b(unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza)\b/.test(plano(consolidado)) && !/\b(tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?)\b/.test(plano(consolidado));
+  const general = articulo?.k === "plastico" && ctx.motor.conocimiento?.tenant === "00000000-0000-0000-0000-000000000001" && conv.tenant_id === ctx.motor.conocimiento.tenant && motor.moto?.estado === "no_registrada" && ctx.motor.conocimiento.familias?.some((f) => f.concepto === "plastico" && f.regla === "preguntar_variante");
+  const pedirPresentacion = articulo?.k === "plastico" && usoMotor && interpretacion.intencion === "producto" && aclararPlasticos(ctx.motor.conocimiento, { pedido: { items: [articulo] }, moto: analisis.moto || motor.moto }, consolidado, hist, general);
+  const pedirPieza = (aprendido?.preguntarVariante || general && usoMotor && interpretacion.intencion === "producto") && articulo?.k === "plastico" && /\b(unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza)\b/.test(plano(consolidado)) && !/\b(tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?)\b/.test(plano(consolidado));
   const pedirReferencia = aprendido && articulo.k === "botella" && linea?.estado === "no_encontrado" && !ficha.fotos?.length && !hist.some((h) => h.tipo === "image" || h.tipo === "imagen") && !/\b(foto|referencia|codigo|imagen)\b/.test(plano(consolidado)) && !hist.some((h) => h.quien === "luna" && /foto o referencia/i.test(h.texto));
   if (aprendido && articulo.k === "forro" && linea?.estado === "agotado")
     ficha.aclaracion = "El forro encontrado es candidato agotado. Explica que su compatibilidad está sin confirmar.";
@@ -12231,7 +12262,7 @@ init_define_process_argv();
 // supabase/functions/_shared/luna2924/auditoria.mjs
 init_define_process_argv();
 var VERSION_AUDITORIA = 1;
-var VERSION_LUNA = "luna-3.2.3-A";
+var VERSION_LUNA = "luna-3.2.4";
 var LIM = { consultas: 16, candidatos: 8, descartados: 8, terminos: 8, piezas: 6, motivo: 160 };
 var corto = (t5, n2 = LIM.motivo) => t5 == null ? null : String(t5).replace(/\s+/g, " ").trim().slice(0, n2) || null;
 var SIN_PRODUCTO = /* @__PURE__ */ new Set(["saludo", "despedida", "personal", "reclamacion", "pago", "administrativo", "solicitud_recibo", "seguimiento_envio", "seguimiento_compromiso", "cambio_direccion", "llamada", "devolucion", "garantia", "ubicacion", "horario", "envio"]);
@@ -13972,5 +14003,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = 'dc9a7e31808ef1c7ee57cdd83fcb9ebb4a4663767f1aa028e6b72999d9fe37f5';
+export const HUELLA = '9cedcbff1d490aa8f26db27a5807dc28d2a49d63c882d403d50850be9eda3e33';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"a2a2e36acdaf6aaa0a690905eb6151194284e514be0f3a6e8dca927af57db1d9"};

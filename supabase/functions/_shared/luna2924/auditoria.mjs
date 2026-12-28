@@ -15,7 +15,7 @@
 
 export const VERSION_AUDITORIA = 1;
 // = VERSION_PRODUCCION de produccion.mjs y VERSION_MOTOR (los auditores comprueban que coinciden). VERSION_322A queda como alias.
-export const VERSION_LUNA = 'luna-3.2.3-A';
+export const VERSION_LUNA = 'luna-3.2.4';
 export const VERSION_322A = VERSION_LUNA;
 const LIM = { consultas: 16, candidatos: 8, descartados: 8, terminos: 8, piezas: 6, motivo: 160 };
 const corto = (t, n = LIM.motivo) => (t == null ? null : String(t).replace(/\s+/g, ' ').trim().slice(0, n) || null);

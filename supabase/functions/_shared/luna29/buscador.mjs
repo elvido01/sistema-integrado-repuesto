@@ -140,7 +140,11 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
     compat = moto.cc && new RegExp(`(^|[^0-9])${moto.cc}([^0-9]|$)`).test(desc) ? 'por_descripcion' : 'no_verificada';
     if (compat === 'no_verificada') dudas.push('compatibilidad no verificada con ' + moto.texto);
   } else if (!moto?.modelo && moto?.modelo_texto) {
-    compat = desc.replace(/ /g, '').includes(moto.modelo_texto) ? 'por_descripcion' : 'no_verificada';
+    const codigoDicho = /^([a-z]{1,4}) ?(\d{1,4})$/.exec(moto.modelo_texto);
+    const coincide = codigoDicho
+      ? new RegExp('\\b' + codigoDicho[1] + ' ?' + codigoDicho[2] + '\\b').test(desc)
+      : desc.replace(/ /g, '').includes(moto.modelo_texto.replace(/ /g, ''));
+    compat = coincide ? 'por_descripcion' : 'no_verificada';
     // 3.2.3 (caso real: «TANQUE GASOLINA AX100 … HAO» salía como «el tanque, agotado» para una Haojue KA150): si el producto nombra
     // OTRA moto (en su lista de modelos o en la descripción, «AX100», «CG125»), no es la pieza de esta moto. Queda solo como posible
     // alternativa por revisar (si el cliente la acepta), nunca como su pieza.
@@ -287,7 +291,9 @@ export async function buscarItem(item, ctx) {
   const sumar = (evs) => { for (const e of evs || []) if (!aceptados.some((a) => a.fila.codigo === e.fila.codigo)) aceptados.push(e); };
   const hayConStock = () => aceptados.some((a) => numero(a.fila.existencia) > 0 && a.compat !== 'no_verificada');
   const termino = [c.buscar[0], ...(item.terminos_extra || [])].join(' ');
-  const modelo = moto?.modelo_filtro || null;
+  // Un modelo declarado no registrado se busca por sus variantes, sin reutilizar
+  // filtros de catálogo de una sesión anterior.
+  const modelo = moto?.estado === 'no_registrada' ? null : moto?.modelo_filtro || null;
   const marcaMoto = moto?.marca && ctx.marcasProducto?.has(claveModelo(moto.marca)) ? moto.marca : null;
 
   // Nivel 1: código o referencia exacta que escribió el cliente.
@@ -318,7 +324,7 @@ export async function buscarItem(item, ctx) {
   }
   if (!explorar) {
   // Nivel 2: descripción + modelo + marca de la moto (separados, como en Ventas).
-  if (!soloCodigo && !hayConStock() && (modelo || marcaMoto)) sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
+  if (!soloCodigo && !hayConStock() && (modelo || (marcaMoto && !moto.modelo_texto))) sumar(await consultar(2, { termino, marca: marcaMoto, modelo }));
   // Nivel 2b: sin la marca (la marca del filtro es la del REPUESTO, no la de la moto).
   if (!soloCodigo && !hayConStock() && marcaMoto && modelo) sumar(await consultar('2b', { termino, marca: null, modelo }));
   // Moto nombrada pero no registrada: la descripción con su nombre (nunca sin moto).
@@ -331,11 +337,14 @@ export async function buscarItem(item, ctx) {
     const mt = plano(moto.modelo_texto).replace(/[^a-z0-9 ]/g, '');
     const junto = mt.replace(/ /g, ''), separado = junto.replace(/^([a-z]+)(\d+)$/, '$1 $2');
     const letras = (junto.match(/^([a-z]{2,4})\d/) || [])[1] || null;
-    const marcaDicha = moto.marca_declarada ? plano(moto.marca_declarada) : null;
+    const marcaDicha = plano(moto.marca_declarada || moto.marca || '');
     const pasos = [
+      ['5mm', marcaMoto ? { termino, marca: marcaMoto, modelo: junto.toUpperCase() } : null],
       [5, { termino: termino + ' ' + junto, marca: null, modelo: null }],
-      ['5v', { termino: termino + ' ' + separado, marca: null, modelo: null }],
       ['5m', { termino, marca: null, modelo: junto.toUpperCase() }],
+      ['5cc', moto.cc && !moto.cc_inferido && marcaDicha ? { termino: termino + ' ' + marcaDicha + ' ' + moto.cc, marca: null, modelo: null } : null],
+      ...(item.k === 'plastico' ? ['tapa lateral', 'carenado'].map(t => ['5pieza', { termino: t + ' ' + junto, marca: null, modelo: null }]) : []),
+      ['5v', { termino: termino + ' ' + separado, marca: null, modelo: null }],
       ['5mv', { termino, marca: null, modelo: separado.toUpperCase() }],
       ['5d', marcaDicha ? { termino: termino + ' ' + marcaDicha, marca: null, modelo: null } : null],
       ['5p', moto.marca_parecida && ctx.marcasProducto?.has(claveModelo(moto.marca_parecida)) ? { termino, marca: moto.marca_parecida, modelo: null } : null],

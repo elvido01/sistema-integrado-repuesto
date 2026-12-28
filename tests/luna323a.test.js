@@ -37,8 +37,8 @@ async function conversar(mensajes, { filas = FILAS, log = [] } = {}) {
 const etq = (t) => leerPreferencia(t);
 
 describe('3.2.3-A — versión', () => {
-  it('motor, producción y auditoría dicen luna-3.2.3-A', () => {
-    expect(VERSION_MOTOR).toBe('luna-3.2.3-A'); expect(VERSION_PRODUCCION).toBe('luna-3.2.3-A'); expect(VERSION_LUNA).toBe('luna-3.2.3-A');
+  it('motor, producción y auditoría dicen luna-3.2.4', () => {
+    expect(VERSION_MOTOR).toBe('luna-3.2.4'); expect(VERSION_PRODUCCION).toBe('luna-3.2.4'); expect(VERSION_LUNA).toBe('luna-3.2.4');
   });
 });
 

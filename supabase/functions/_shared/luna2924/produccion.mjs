@@ -26,7 +26,7 @@ import { normalizar, unirDiccionario } from '../luna29/diccionario.mjs';
 import { plano } from '../luna29/texto.mjs';
 
 import { auditoriaBusqueda, motivoSinBusqueda, SIN_PRODUCTO as SIN_PRODUCTO_AUD } from './auditoria.mjs';
-export const VERSION_PRODUCCION = 'luna-3.2.3-A';
+export const VERSION_PRODUCCION = 'luna-3.2.4';
 export const ZONA = 'America/Santo_Domingo';
 const HISTORIAL = 120;             // mensajes con los que se reconstruye la memoria (el prompt usa los últimos 6 + los de la evidencia)
 const FOTOS_POR_TURNO = 2;         // fotos nuevas que se analizan por turno (las ya vistas se reutilizan)

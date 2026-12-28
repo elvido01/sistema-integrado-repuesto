@@ -176,6 +176,8 @@ export function preguntaAclaracion(linea, moto) {
 
 /** Pregunta de moto específica: solo cuando de verdad falta. */
 export function preguntaMoto(lineas, moto = null) {
+  if (!moto?.marca && lineas.length === 1 && lineas[0].k === 'plastico')
+    return '¿Para qué moto son los plásticos? Dime la marca, el modelo y los cc.';
   const nombres = nombresAgrupados(lineas).slice(0, 3);
   // 3.1.2-B: ya dijo la marca (y quizá los cc): no se le vuelve a pedir; se pregunta solo el modelo.
   if (moto?.marca && !moto.modelo) { const art = (n) => (/^(?:los|las) /.test(n) ? n : (n.match(/^(?:careta|mica|junta|anilla|valvula|tapa|cadena|bateria|culata|manesilla|bomba|goma|banda|bujia|aleta|franja|muela|horquilla|estrella|fresa)/) ? 'la ' : 'el ') + n);

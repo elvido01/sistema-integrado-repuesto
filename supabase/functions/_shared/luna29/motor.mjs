@@ -24,7 +24,7 @@ import { supervisar } from './supervisor.mjs';
 // Las MISMAS respuestas publicadas para horario, envío y ubicación (con lo que escribió la empresa).
 import { respuestaHorario, respuestaEnvio, respuestaUbicacion } from '../agenteRespuesta.mjs';
 
-export const VERSION_MOTOR = 'luna-3.2.3-A';
+export const VERSION_MOTOR = 'luna-3.2.4';
 // 3.2.3: qué foto pedir para comparar una pieza alternativa (dónde se monta). Las piezas que no aparecen usan una frase general.
 const PUNTOS_DE_MONTAJE = { tanque: 'los soportes donde se sujeta y la salida de la llave de gasolina', asiento: 'los anclajes de abajo', guardalodo: 'los huecos de los tornillos', careta: 'los puntos donde se atornilla', tapa_lateral: 'los ganchos o tornillos donde se sujeta', farol: 'la base y el conector', stop: 'la base y el conector', espejo: 'la rosca', parrilla: 'los huecos de los tornillos' }; // 3.2.2: mecanismo de cambios, búsqueda por marca antes de preguntar, referencia a la pieza ya pedida
 const CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;

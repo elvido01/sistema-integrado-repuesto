@@ -33,9 +33,9 @@ const TVS = ['Necesito una pieza de un motor tvs', 'La muera del selector de lo 
 
 describe('3.2.2-A — versión identificable', () => {
   it('producción, auditoría y motor dicen 3.2.2-A (distinto de 3.2.1)', () => {
-    expect(VERSION_PRODUCCION).toBe('luna-3.2.3-A'); // 3.2.3 sube la versión (la 3.2.2-A quedó publicada)
+    expect(VERSION_PRODUCCION).toBe('luna-3.2.4'); // 3.2.3 sube la versión (la 3.2.2-A quedó publicada)
     expect(VERSION_322A).toBe(VERSION_PRODUCCION);
-    expect(VERSION_MOTOR).toBe('luna-3.2.3-A');
+    expect(VERSION_MOTOR).toBe('luna-3.2.4');
     expect(readFileSync('supabase/functions/_shared/luna2924/produccion.mjs', 'utf8')).not.toMatch(/VERSION_PRODUCCION = 'luna-3\.2\.1'/);
   });
 });
