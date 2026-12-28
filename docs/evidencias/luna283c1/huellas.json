@@ -1,0 +1,23 @@
+{
+  "etapa": "2.8.3-C.1",
+  "fijado": "2026-12-28T23:21:31.488Z",
+  "huellas": {
+    "sql/luna_seguimiento_283c.sql": "744258b7a4cab8b5b76450c83a68bb504afe565ab8e25b084bfd1ab8d0be3e52",
+    "sql/luna_seguimiento_283c_revertir.sql": "67c643769718a3ed5611fe4c7043c9e9d596ecfa0255ec537ef2f629d271173e",
+    "sql/luna_seguimiento_283c_cron.sql": "e8f265aab4d8a68b8228725f20b1bcd507eff8884e0958b645a37c6ab4cbf4a2",
+    "sql/luna_seguimiento_283c_activar.sql": "4c2cba9ab94d275d657966cccf8a0d6052b10d047ee770330d325171102d7b78",
+    "supabase/functions/_shared/consentimientoReal.mjs": "7e6878d8c1c82d806c59e0af25fdd0c4e1e2671cf1c022d3ecab05b25371dcea",
+    "supabase/functions/_shared/consentimientoBotones.mjs": "6926d0d27774ea056694bd9b03352df7a8d73969be5f9fcf371e0f2a35bf7fbd",
+    "supabase/functions/_shared/seguimientoLuna.mjs": "0f631aff37397307bbae5b72fb04f169a90ef7c3c7a5bf662d6eb1178f074684",
+    "supabase/functions/luna-seguimiento/index.ts": "af7766ef75471392c6336d8cbd45a8baf3e8529690ab02dc25688aaaa34e2eb0",
+    "supabase/functions/zernio-webhook/index.ts": "665ab02e0ff30e0b568a9f9dc879fcba8e31d347927ad837bca940d49ad9e9db",
+    "scripts/luna27/banco.mjs": "6346cbe6d10103a1fb58b5ed3ef38ac724ad7a4c8b6861ad29feeb3974f92bd1",
+    "scripts/probar-luna283c.mjs": "697ccc6992b86c6eaccc87f36a3fbc8a77c02a1ab2d1e49e8a4820a33e9c55a4",
+    "scripts/probar-luna283c1.mjs": "69eb8e7b5afdad5cea9ca0617e4e8aa5c8e7613c4c7cde5026d6820bf33aae2c",
+    "scripts/luna283c/estado-produccion.mjs": "b99264faf4e5b3ae21821b9463e401b7c4e677ba12ffc193d62e2c77045ac471",
+    "docs/evidencias/luna283c/pruebas-283c.json": "2e35fa32f0698d41aac3b9322d56d2e7755e21c42a7e1da8e859ab3ac3a4fc8a",
+    "docs/evidencias/luna283c1/pruebas-283c1.json": "bf4db192572e47c906d8eda7b8bfb52a8419e21bf7340b77fc21de18e04e1b5b",
+    "docs/evidencias/luna283c1/estado-produccion.json": "fde3a6f3d14133114f99f873e957da7e2f22bb1008f824d03ba204e0a4a5ed5f",
+    "docs/CRM_LUNA_ETAPA_2_8_3_C1_AUDITORIA_CODEX.md": "9fa8b57c291c0b13c66e57d6f8fdb3236fdeaf4f1a3e4a57197e2b2918421c5b"
+  }
+}

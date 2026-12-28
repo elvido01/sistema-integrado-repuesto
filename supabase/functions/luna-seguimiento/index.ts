@@ -9,10 +9,12 @@
 // 2.8.3-C: con el cuerpo {"accion":"consentimiento"} envía las SOLICITUDES DE PERMISO
 // con botones (luna283c_servicio). Exige ADEMÁS el secreto LUNA_283C_SOLICITUD_REAL='si'
 // y que la base tenga encendido consentimiento_c (todo apagado por defecto).
+// 2.8.3-C.1: {"accion":"laboratorio"} es la PRUEBA PRIVADA, con su propio secreto
+// LUNA_283C_LABORATORIO='si' y su propia ruta. Ninguna de las dos acciones sirve para la otra.
 // @ts-nocheck
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3'
 import { ejecutarLote } from '../_shared/seguimientoLuna.mjs'
-import { ejecutarSolicitudes } from '../_shared/consentimientoReal.mjs'
+import { ejecutarSolicitudes, ejecutarSeguimientosLab } from '../_shared/consentimientoReal.mjs'
 import { enviarZernio } from '../_shared/consentimientoBotones.mjs'
 
 const BASE = 'https://zernio.com/api/v1'
@@ -46,17 +48,21 @@ Deno.serve(async (req) => {
   let cuerpo: any = {}
   try { cuerpo = await req.json() } catch { cuerpo = {} }
 
-  if (cuerpo?.accion === 'consentimiento') {
+  if (cuerpo?.accion === 'consentimiento' || cuerpo?.accion === 'laboratorio') {
     try {
-      const envioReal = Deno.env.get('LUNA_283C_SOLICITUD_REAL') === 'si' && !!Deno.env.get('ZERNIO_API_KEY')
-      const res = await ejecutarSolicitudes({
+      const lab = cuerpo.accion === 'laboratorio'
+      const secreto = lab ? 'LUNA_283C_LABORATORIO' : 'LUNA_283C_SOLICITUD_REAL'
+      const envioReal = Deno.env.get(secreto) === 'si' && !!Deno.env.get('ZERNIO_API_KEY')
+      const deps = {
         servicio: (accion: string, p: Record<string, unknown> = {}) => rpc('luna283c_servicio', { p_accion: accion, p }),
         envioReal,
+        entorno: lab ? 'laboratorio' : 'comercial',
         enviar: ({ conversacion, cuenta, texto, botones, clave }) =>
           enviarZernio({ base: BASE, apiKey: Deno.env.get('ZERNIO_API_KEY'), conversacion, cuenta, texto, botones, clave }),
         avisar: (m: string) => console.warn('[luna-seguimiento 283c]', m),
-      })
-      return Response.json(res)
+      }
+      const res = await ejecutarSolicitudes(deps)
+      return Response.json(lab ? { solicitudes: res, seguimientos: await ejecutarSeguimientosLab(deps) } : res)
     } catch (e) {
       return new Response(null, { status: e?.message === 'llave' ? 403 : 500 })
     }

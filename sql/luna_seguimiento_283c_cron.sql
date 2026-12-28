@@ -1,7 +1,8 @@
 -- Luna 2.8.3-C — programador de las SOLICITUDES DE PERMISO con botones.
 -- NO APLICADO. Se aplica solo después de la auditoría de Codex y de la migración 283c.
 -- Cada 3 min de 8:00 a 19:59 (hora local). NO hace ninguna llamada HTTP mientras
--- ninguna empresa tenga las solicitudes reales encendidas en consentimiento_c; aun
+-- ninguna empresa tenga las solicitudes COMERCIALES encendidas en consentimiento_c (la
+-- prueba privada no tiene programador: se dispara a mano, ver ..._activar.sql); aun
 -- así la Edge Function exige el secreto LUNA_283C_SOLICITUD_REAL='si'.
 -- Reversión: select cron.unschedule('luna-283c-solicitar');
 begin;

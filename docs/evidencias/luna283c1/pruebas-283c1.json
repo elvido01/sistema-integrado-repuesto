@@ -1,0 +1,291 @@
+{
+  "etapa": "2.8.3-C.1",
+  "generado": "2026-12-28T23:18:53.974Z",
+  "banco": "PostgreSQL 17 aislado y temporal; reloj controlado",
+  "proveedor": "Zernio FALSO; red real bloqueada",
+  "gpt": "ninguna llamada",
+  "costo_openai_usd": 0,
+  "llamadas_red_reales": 0,
+  "fallo_codex": {
+    "prueba": "ENVIO_SIMULADO_TRAS_QUITAR_DESTINATARIO",
+    "antes": {
+      "commit": "797f350a9",
+      "resultado": 1
+    },
+    "despues": 0
+  },
+  "envios_al_proveedor_falso": {
+    "solicitudes": 38,
+    "seguimientos_laboratorio": 3,
+    "seguimientos_comerciales": 3
+  },
+  "ok": 29,
+  "total": 29,
+  "resultados": [
+    {
+      "grupo": "A",
+      "id": "A00",
+      "nombre": "La implementación anterior reproduce el fallo de Codex (1 envío tras retirar el destinatario)",
+      "ok": true,
+      "detalle": {
+        "ENVIO_SIMULADO_TRAS_QUITAR_DESTINATARIO": 1,
+        "modo_guardado": "real",
+        "es_prueba": false
+      }
+    },
+    {
+      "grupo": "A",
+      "id": "A01",
+      "nombre": "Fallo de Codex: retirar el número tras aceptar y antes del seguimiento → 0 envíos",
+      "ok": true,
+      "detalle": {
+        "ENVIO_SIMULADO_TRAS_QUITAR_DESTINATARIO": 0,
+        "permiso": "cancelado",
+        "motivo": "destinatario_retirado",
+        "reservas": 0,
+        "intentos_comerciales": 0
+      }
+    },
+    {
+      "grupo": "A",
+      "id": "A02",
+      "nombre": "La autorización vence después de aceptar → 0 envíos",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": "A03",
+      "nombre": "Retirar con el seguimiento RESERVADO y sin transmitir → 0 envíos",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": "A04",
+      "nombre": "Revocar después de encolar y antes de la transmisión final → 0 envíos (privado y comercial)",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": "A05",
+      "nombre": "Retirar y volver a agregar el mismo número → lo anterior sigue invalidado",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "A",
+      "id": "A06",
+      "nombre": "Cambio de número, cuenta o conversación después del permiso → 0 envíos al original y al nuevo",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B01",
+      "nombre": "Permiso de laboratorio usado en modo comercial → bloqueado",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B02",
+      "nombre": "Permiso comercial usado en laboratorio → bloqueado",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B03",
+      "nombre": "Laboratorio con oportunidades comerciales existentes → ninguna recibe solicitudes privadas",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B04",
+      "nombre": "Laboratorio → piloto después de aceptar: el permiso de prueba no se convierte en comercial",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "B",
+      "id": "B05",
+      "nombre": "Contacto personal, número emisor, propietario o destinatario no autorizado → bloqueado",
+      "ok": true,
+      "detalle": {
+        "personal": "contacto_personal",
+        "suplidor": "contacto_suplidor",
+        "interno": "contacto_interno",
+        "propietario": "numero_del_propietario",
+        "emisor": "numero_emisor",
+        "no_autorizado": "fuera_de_la_lista_de_prueba"
+      }
+    },
+    {
+      "grupo": "B",
+      "id": "B06",
+      "nombre": "Camino positivo del laboratorio: solo el destinatario privado, una vez, sin tocar lo comercial",
+      "ok": true,
+      "detalle": {
+        "envios": 1,
+        "comercial_sin_cambios": {
+          "oportunidades": 0,
+          "intentos": 0,
+          "permisos": 0,
+          "solicitudes": 0,
+          "salientes": 0,
+          "eventos27": 2
+        }
+      }
+    },
+    {
+      "grupo": "C",
+      "id": "C01",
+      "nombre": "Pausa antes de pedir permiso → 0 solicitudes (privadas y comerciales)",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": "C02",
+      "nombre": "Pausa tras el permiso y antes del seguimiento → 0; quitarla no lo reactiva; un «Sí» en pausa no vale",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": "C03",
+      "nombre": "Pausa con un envío reservado → 0 transmisiones posteriores",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": "C04",
+      "nombre": "Revocación o «No» recibidos durante la pausa → se procesan y permanecen",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": "C05",
+      "nombre": "Diez ejecuciones concurrentes autorizadas → como máximo una transmisión",
+      "ok": true,
+      "detalle": {
+        "laboratorio": 1,
+        "controles_ganadores": 1,
+        "comercial": 1
+      }
+    },
+    {
+      "grupo": "C",
+      "id": "C06",
+      "nombre": "Diez ejecuciones concurrentes con la autorización retirada → 0 transmisiones",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "C",
+      "id": "C07",
+      "nombre": "Resultado incierto y luego revocación → sin reenvío; conciliación solo de lectura",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "S",
+      "id": "S01",
+      "nombre": "La app no puede llamar las funciones internas ni leer las tablas; otra empresa no ve nada; laboratorio y comercial son excluyentes",
+      "ok": true,
+      "detalle": null
+    },
+    {
+      "grupo": "S",
+      "id": "S02",
+      "nombre": "Reversión con operaciones pendientes: nada se reactiva; reinstalar queda apagado",
+      "ok": true,
+      "detalle": {
+        "boton": "f9fb6356f5861394",
+        "evento": "67de9f0cbfd16dff"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": "D01",
+      "nombre": "Consentimiento válido mediante botón",
+      "ok": true,
+      "detalle": {
+        "suite": "probar-luna283c.mjs",
+        "prueba": "A02",
+        "generado": "2026-12-28T23:15:17.899Z"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": "D02",
+      "nombre": "Rechazo del consentimiento",
+      "ok": true,
+      "detalle": {
+        "suite": "probar-luna283c.mjs",
+        "prueba": "A03",
+        "generado": "2026-12-28T23:15:17.899Z"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": "D03",
+      "nombre": "Compra antes del seguimiento",
+      "ok": true,
+      "detalle": {
+        "suite": "probar-luna283c.mjs",
+        "prueba": "A07",
+        "generado": "2026-12-28T23:15:17.899Z"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": "D04",
+      "nombre": "El cliente vuelve a escribir",
+      "ok": true,
+      "detalle": {
+        "suite": "probar-luna283c.mjs",
+        "prueba": "A08",
+        "generado": "2026-12-28T23:15:17.899Z"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": "D05",
+      "nombre": "«Sí» escrito no es consentimiento",
+      "ok": true,
+      "detalle": {
+        "suite": "probar-luna283c.mjs",
+        "prueba": "A05",
+        "generado": "2026-12-28T23:15:17.899Z"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": "D06",
+      "nombre": "Flujo comercial completo con proveedor simulado",
+      "ok": true,
+      "detalle": {
+        "suite": "probar-luna283c.mjs",
+        "prueba": "D01",
+        "generado": "2026-12-28T23:15:17.899Z"
+      }
+    },
+    {
+      "grupo": "D",
+      "id": "D07",
+      "nombre": "Aislamiento entre empresas",
+      "ok": true,
+      "detalle": {
+        "suite": "probar-luna283c.mjs",
+        "prueba": "B02",
+        "generado": "2026-12-28T23:15:17.899Z"
+      }
+    }
+  ]
+}

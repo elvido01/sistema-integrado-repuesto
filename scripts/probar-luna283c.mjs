@@ -12,7 +12,7 @@
 // C duplicados y concurrencia (C01–C06) · D TVS Stryker 125 (y variantes) ·
 // X adicionales · R reversión.
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { iniciarBanco, proveedorFalso, A, B, ADMIN_A, ADMIN_B, VENDEDOR_A, T, H, iso } from './luna27/banco.mjs';
 import { solicitarUna, ejecutarSolicitudes, procesarTextoC } from '../supabase/functions/_shared/consentimientoReal.mjs';
@@ -71,8 +71,8 @@ const rpcApp = async (fn, args) => {
 // ── Preparación ─────────────────────────────────────────────────────────
 async function preparar() {
   await b.reset();
-  await q('truncate luna_privada.c_historial, luna_privada.c_lista_prueba, luna_prod.decisiones, luna_prod.contacto_modo');
-  await q(`update luna_privada.consentimiento_c set solicitud_real = false, captura_real = false, seguimiento_piloto = false, pausa = false,
+  await q('truncate luna_privada.c_historial, luna_privada.c_lista_prueba, luna_privada.c_lab_seguimientos, luna_privada.c_lab_operaciones, luna_privada.c_autorizaciones, luna_prod.decisiones, luna_prod.contacto_modo');
+  await q(`update luna_privada.consentimiento_c set laboratorio = false, emisor_hash = null, solicitud_real = false, captura_real = false, seguimiento_piloto = false, pausa = false,
            pausa_motivo = null, modo = 'laboratorio', inicio = null, excluir_antes_de = null, activado_por = null, activado_en = null,
            limite_solicitudes_dia = 5, limite_seguimientos_dia = 3 where empresa = $1`, [A]);
   await q('delete from luna_privada.consentimiento_c where empresa <> $1', [A]);
@@ -103,7 +103,9 @@ async function cotizacion(o = {}) {
   if (o.productoId) await q('update luna_privada.oportunidades_27 set producto_id = $1 where chat = $2', [o.productoId, k.chat]);
   await b.evaluar();
   if (o.productoId) await q('update luna_privada.oportunidades_27 set producto_id = $1 where chat = $2', [o.productoId, k.chat]);
-  const opp = await fila('select * from luna_privada.oportunidades_27 where chat = $1', [k.chat]);
+  // C.1: la cotización a un número autorizado para pruebas vive en c_lab_operaciones, no en las tablas comerciales.
+  const opp = await fila('select * from luna_privada.oportunidades_27 where chat = $1', [k.chat])
+    ?? await fila('select * from luna_privada.c_lab_operaciones where chat = $1', [k.chat]);
   const zc = (await fila(`select metadata->>'zernio_conversation_id' z from sales_conversations where id = $1`, [k.chat])).z;
   return { ...k, opp, zc, cuentaId: empresa === A ? 'cuenta-a' : 'cuenta-b' };
 }
@@ -662,7 +664,7 @@ await prueba('C', 'C06', 'Pausa de emergencia justo antes de enviar → nada sal
   assert.equal(res.ok, true);
   await b.comoUsuario(ADMIN_A, `select public.luna283c_admin('pausar', '{"motivo":"prueba"}'::jsonb) r`);
   const ctl = await srv('control', { solicitud: res.solicitud, clave: res.clave });
-  assert.equal(ctl.ok, false); assert.equal(ctl.motivo, 'pausa');
+  assert.equal(ctl.ok, false); assert.equal(ctl.motivo, 'pausa_emergencia');
   // Seguimiento ya en cola: la pausa entre «preparar» y el control final lo detiene.
   await preparar(); await b.reloj(T);
   const { k: k2 } = await aceptado();
@@ -674,7 +676,7 @@ await prueba('C', 'C06', 'Pausa de emergencia justo antes de enviar → nada sal
   await preparar(); await b.reloj(T);
   const k3 = await cotizacion(); await activar();
   await q('update luna_privada.config_27 set pausa = true where empresa = $1', [A]);
-  assert.equal(await motivoSol(k3), 'pausa');
+  assert.equal(await motivoSol(k3), 'pausa_emergencia');
 });
 
 // ═════════════════════ D — TVS STRYKER 125 ═══════════════════════════════
@@ -769,12 +771,15 @@ await prueba('X', 'X01', 'Administración: estado/evidencia/suspender solo de la
   await rechaza(() => b.comoUsuario(ADMIN_A, `select public.luna283c_admin('limites', '{"limite_solicitudes_dia": 20}'::jsonb) r`), /check|limite/i);
 });
 await prueba('X', 'X02', 'Modo laboratorio: solo la lista de prueba; nunca el número del propietario/remitente', async () => {
-  const k = await cotizacion();
-  await activar({ modo: 'laboratorio', seguimiento_piloto: false });
-  assert.equal(await motivoSol(k), 'fuera_de_la_lista_de_prueba');
+  const tel = nuevoTel();
+  const previa = await cotizacion({ tel });
+  await activar({ modo: 'laboratorio', laboratorio: true, solicitud_real: false, captura_real: false, seguimiento_piloto: false, emisor_hash: 'hash-del-emisor' });
+  assert.equal(await motivoSol(previa), 'fuera_de_la_lista_de_prueba');
   await q(`insert into luna_privada.c_lista_prueba (empresa, destinatario_hash, mascara, autorizado_por, creado, vence, activo)
-           values ($1, luna_privada.b3_hash($2), '***', $3, now(), now() + interval '2 days', true)`, [A, k.tel, ADMIN_A]);
+           values ($1, luna_privada.b3_hash($2), '***', $3, now(), now() + interval '2 days', true)`, [A, tel, ADMIN_A]);
   await q(`update luna_privada.c_lista_prueba set creado = $1, vence = $2`, [iso(T - H), iso(T + 24 * H)]);
+  assert.equal(await motivoSol(previa), 'oportunidad_comercial_previa', 'C.1: lo comercial anterior no sirve para la prueba');
+  const k = await cotizacion({ tel });
   assert.equal(await motivoSol(k), null);
   await q('update luna_privada.b3_config set destinatario_hash = luna_privada.b3_hash($1) where empresa = $2', [k.tel, A]);
   assert.equal(await motivoSol(k), 'numero_del_propietario');
@@ -803,28 +808,34 @@ await prueba('X', 'X04', 'Lote completo (candidatas → envío) por la misma fun
 });
 
 await prueba('X', 'X05', 'Procedimiento de activación (paso 1, prueba privada): número desde Vault, nunca el del propietario; programador apagado no llama', async () => {
-  const k = await cotizacion();
+  const k0 = { tel: nuevoTel() };
   const sql = readFileSync('sql/luna_seguimiento_283c_activar.sql', 'utf8');
   await rechaza(() => q(sql), /Edite v_responsable/);
   const editado = sql.replace("v_responsable uuid := null;", `v_responsable uuid := '${ADMIN_A}';`);
   await rechaza(() => q(editado), /Falta el número de prueba/);
-  await q(`insert into vault.decrypted_secrets values ('luna_283c_prueba_destino', $1)`, ['+1 ' + k.tel]);
-  await q('update luna_privada.b3_config set destinatario_hash = luna_privada.b3_hash($1) where empresa = $2', [k.tel, A]);
+  await q(`insert into vault.decrypted_secrets values ('luna_283c_prueba_destino', $1)`, ['+1 ' + k0.tel]);
+  await q('update luna_privada.b3_config set destinatario_hash = luna_privada.b3_hash($1) where empresa = $2', [k0.tel, A]);
   await rechaza(() => q(editado), /propietario/);
   await q('update luna_privada.b3_config set destinatario_hash = null where empresa = $1', [A]);
   await b.reloj(T);
+  await rechaza(() => q(editado), /Falta el número emisor/);
+  await q(`insert into vault.decrypted_secrets values ('luna_283c_numero_emisor', $1)`, [k0.tel]);
+  await rechaza(() => q(editado), /número emisor/);
+  await q(`update vault.decrypted_secrets set decrypted_secret = '8095550001' where name = 'luna_283c_numero_emisor'`);
   await q(editado);
   const c = await fila('select * from luna_privada.consentimiento_c where empresa = $1', [A]);
   assert.equal(c.modo, 'laboratorio'); assert.equal(c.limite_solicitudes_dia, 1);
+  assert.equal(c.solicitud_real || c.captura_real || c.seguimiento_piloto, false, 'C.1: la prueba privada no enciende nada comercial');
   // El paso 1 usa now() real: el reloj de la prueba se alinea con esa activación.
   await q('update luna_privada.consentimiento_c set inicio = $2, excluir_antes_de = $2 where empresa = $1', [A, iso(T - H)]);
   await q('update luna_privada.c_lista_prueba set creado = $1, vence = $2', [iso(T - H), iso(T + 24 * H)]);
+  // C.1: solo sirve una cotización hecha DESPUÉS de autorizar el número.
+  const k = await cotizacion({ tel: k0.tel });
   assert.equal(await motivoSol(k), null);
   const otro = await cotizacion();
   assert.equal(await motivoSol(otro), 'fuera_de_la_lista_de_prueba', 'ningún cliente real en la prueba privada');
   // Programador: con todo apagado no hace ni una llamada HTTP.
   await q(readFileSync('sql/luna_seguimiento_283c_cron.sql', 'utf8'));
-  await q('update luna_privada.consentimiento_c set solicitud_real = false, seguimiento_piloto = false where empresa = $1', [A]);
   const antes = await num('select count(*) n from net.llamadas');
   assert.equal((await fila('select luna_privada.disparar_consentimiento_c() r')).r, null);
   assert.equal(await num('select count(*) n from net.llamadas'), antes);
@@ -860,6 +871,7 @@ if (!SOLO) {
     etapa: '2.8.3-C', generado: new Date().toISOString(), banco: 'PostgreSQL 17 aislado y temporal (scripts/luna27/banco.mjs)',
     proveedor: 'Zernio FALSO (contrato oficial); red real bloqueada', gpt: 'ninguna llamada', costo_openai_usd: 0,
     inventario_tvs: INV_SINTETICO ? 'sintético (sin existencia real)' : { codigo: INV.codigo, descripcion: INV.descripcion, precio: INV.precio, existencia: INV.existencia, leido: INV.leido },
+    migracion_sha256: createHash('sha256').update(readFileSync('sql/luna_seguimiento_283c.sql', 'utf8').replace(/\r\n/g, '\n')).digest('hex'),
     ok, total, llamadas_red_reales: llamadasReales, contadores: cuenta, resultados,
   }, null, 2) + '\n');
 }

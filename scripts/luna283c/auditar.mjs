@@ -70,10 +70,10 @@ ok('estatico', 'Límites del piloto acotados (≤5 solicitudes, ≤3 seguimiento
 ok('estatico', 'Servicio solo service_role; admin solo authenticated', /revoke all on function public\.luna283c_servicio[^;]+from public, anon, authenticated/.test(sql) && /grant execute on function public\.luna283c_admin\(text, jsonb\) to authenticated/.test(sql));
 ok('estatico', 'El administrador no puede crear aceptaciones ni reanudar', !/p_accion = '(aceptar|reanudar|activar)'/.test(sql));
 const js = readFileSync('supabase/functions/_shared/consentimientoReal.mjs', 'utf8');
-ok('estatico', 'Una sola transmisión por solicitud (sin reintentos)', (js.match(/await enviar\(/g) || []).length === 1 && !/for\s*\(.*intento|retry|reintent(ar|o)\s*\(/i.test(js.replace(/\/\/.*$/gm, '')));
+ok('estatico', 'Una transmisión por solicitud y una por seguimiento privado (C.1), sin reintentos', (js.match(/await enviar\(/g) || []).length === 2 && !/for\s*\(.*intento|retry|reintent(ar|o)\s*\(/i.test(js.replace(/\/\/.*$/gm, '')));
 ok('estatico', 'Sin secreto de envío real no se reserva nada', /if \(!envioReal\) return res;/.test(js));
 const edge = readFileSync('supabase/functions/luna-seguimiento/index.ts', 'utf8');
-ok('estatico', 'luna-seguimiento exige LUNA_283C_SOLICITUD_REAL', /LUNA_283C_SOLICITUD_REAL'\) === 'si'/.test(edge));
+ok('estatico', 'luna-seguimiento exige LUNA_283C_SOLICITUD_REAL', /lab \? 'LUNA_283C_LABORATORIO' : 'LUNA_283C_SOLICITUD_REAL'/.test(edge) && /Deno\.env\.get\(secreto\) === 'si'/.test(edge));
 const wh = readFileSync('supabase/functions/zernio-webhook/index.ts', 'utf8');
 ok('estatico', 'zernio-webhook: el texto libre nunca intercepta al agente', /if \(entrante && platform === 'whatsapp' && nuevoId && !botonLuna\) \{\s*\n?\s*await procesarTextoC/.test(wh.replace(/\r\n/g, '\n')) && /!enEspera && !botonLuna\)/.test(wh));
 const personales = [];

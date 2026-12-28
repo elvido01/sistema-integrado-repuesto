@@ -130,7 +130,7 @@ insert into crm_ia_config values ('${A}','luna'), ('${B}','luna');
 insert into zernio_cuentas values ('cuenta-a','${A}','whatsapp',true), ('cuenta-b','${B}','whatsapp',true);
 `;
 
-export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false, sin283b1 = false, sin283b23 = false, sin283b31 = false, sin283c = false } = {}) {
+export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin277 = false, sin2812 = false, sin2821 = false, sin283 = false, sin283b1 = false, sin283b23 = false, sin283b31 = false, sin283c = false, sql283c = null } = {}) {
   const root = resolve('node_modules/bench/pg27');
   const dir = mkdtempSync(root + '/test-');
   const port = 49000 + Math.floor(Math.random() * 10000);
@@ -184,7 +184,7 @@ export async function iniciarBanco({ silencioso = true, sinInstalar = false, sin
   // 2.8.3-C (consentimiento real por botones) encima de la B.3.1. Lee luna_prod (decisiones y modos de contacto):
   // el banco crea su forma mínima.
   const m283c = !m283b31 || sin283c || !existsSync('sql/luna_seguimiento_283c.sql') ? null
-    : readFileSync('sql/luna_seguimiento_283c.sql', 'utf8');
+    : (sql283c ?? readFileSync('sql/luna_seguimiento_283c.sql', 'utf8'));   // sql283c: texto de otra versión (prueba «antes» de la C.1)
   // Suites ANTERIORES (hasta la B.1) prueban flujos con consentimientos ESCRITOS; desde la B.2
   // solo el botón autoriza. Modo compatible (SOLO del banco): el permiso efectivo vuelve a ser el
   // consentimiento escrito. La suite B.2/B.3 lo apaga y prueba el control real.

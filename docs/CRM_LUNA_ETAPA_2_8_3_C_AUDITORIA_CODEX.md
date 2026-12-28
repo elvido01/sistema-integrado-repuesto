@@ -3,6 +3,8 @@
 Informe para la auditoría independiente de Codex. Fecha: 27/12/2026. Rama `feat/mercancias-filtros`.
 **Nada de esta etapa está aplicado ni publicado en producción.**
 
+> **Actualización 28/12/2026:** la migración y la activación se corrigieron en la 2.8.3-C.1. Donde difieran (§13, §18, §19, §21), vale `docs/CRM_LUNA_ETAPA_2_8_3_C1_AUDITORIA_CODEX.md`.
+
 ## 1. Resumen ejecutivo
 
 - Queda lista la infraestructura completa para que Luna:
