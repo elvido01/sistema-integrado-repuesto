@@ -7814,7 +7814,7 @@ init_define_process_argv();
 var ABIERTA = /* @__PURE__ */ new Set(["DERIVACION_SOLICITADA", "PENDIENTE_DE_VENDEDOR", "VENDEDOR_ATENDIENDO", "ESPERANDO_CONFIRMACION", "REABIERTA"]);
 var abierta = (i) => !!i && ABIERTA.has(i.estado);
 var ACUSE = /^(?:ok(?:ey|is)?|okk+|dale|perfecto|bien|esta bien|ta bien|listo|gracias|muchas gracias|graci|mil gracias|todo bien|excelente|bendiciones|de acuerdo|entendido|va|vale|claro|espero|ok espero|quedo (?:atento|pendiente)|estare atento|toy atento|estoy pendiente|alguna novedad|y entonces|nada aun|aun nada|todavia nada)(?: (?:espero|aguardo|quedo (?:atento|pendiente)|estare atento|estoy pendiente|gracias|entonces|bien|hermano|manito|mi hermano|amigo|jefe|a la orden|toy atento))*[ .!?👍🙏]*$/;
-var esAcuse = (texto2) => ACUSE.test(plano2(texto2).replace(/[^a-z ?!.👍🙏]/g, " ").replace(/\s+/g, " ").trim());
+var esAcuse = (texto2) => /^[👍🙏👌✅\ufe0f\s\u{1F3FB}-\u{1F3FF}]+$/u.test(String(texto2 || "").trim()) || ACUSE.test(plano2(texto2).replace(/[^a-z ?!.👍🙏]/g, " ").replace(/\s+/g, " ").trim());
 var POR_TIPO = {
   despacho: "envio",
   enviar_recibo: "recibo",
@@ -14436,5 +14436,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = '8b37b0ec5410480c9fda2564034be065e26254ff1f4e08681743eef86c3ca4b6';
+export const HUELLA = '3ce835e6dac515709734e86eec6fd3661b103d6773b4b128f8631eacb22ef800';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"a2a2e36acdaf6aaa0a690905eb6151194284e514be0f3a6e8dca927af57db1d9"};

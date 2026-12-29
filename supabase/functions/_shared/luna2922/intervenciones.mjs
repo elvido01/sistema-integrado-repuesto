@@ -19,7 +19,8 @@ export const abierta = (i) => !!i && ABIERTA.has(i.estado);
 
 /** «Ok», «gracias», «quedo pendiente», «¿alguna novedad?»: no trae nada nuevo. */
 export const ACUSE = /^(?:ok(?:ey|is)?|okk+|dale|perfecto|bien|esta bien|ta bien|listo|gracias|muchas gracias|graci|mil gracias|todo bien|excelente|bendiciones|de acuerdo|entendido|va|vale|claro|espero|ok espero|quedo (?:atento|pendiente)|estare atento|toy atento|estoy pendiente|alguna novedad|y entonces|nada aun|aun nada|todavia nada)(?: (?:espero|aguardo|quedo (?:atento|pendiente)|estare atento|estoy pendiente|gracias|entonces|bien|hermano|manito|mi hermano|amigo|jefe|a la orden|toy atento))*[ .!?👍🙏]*$/;
-export const esAcuse = (texto) => ACUSE.test(plano(texto).replace(/[^a-z ?!.👍🙏]/g, ' ').replace(/\s+/g, ' ').trim());
+// 3.2.5 (P01, EX-0190): un 👍 solo quedaba en texto vacío y no contaba como acuse: Luna quería callar bien y se le exigía contestar.
+export const esAcuse = (texto) => /^[👍🙏👌✅\ufe0f\s\u{1F3FB}-\u{1F3FF}]+$/u.test(String(texto || '').trim()) || ACUSE.test(plano(texto).replace(/[^a-z ?!.👍🙏]/g, ' ').replace(/\s+/g, ' ').trim());
 
 const POR_TIPO = { despacho: 'envio', enviar_recibo: 'recibo', enviar_factura: 'factura', enviar_cotizacion: 'cotizacion', consultar_suplidor: 'averiguar', averiguar: 'averiguar',
   avisar_llegada: 'llegada', llamar: 'llamada', reserva: 'reserva', pieza_pendiente: 'pieza_pendiente' };

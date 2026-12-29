@@ -165,6 +165,14 @@ describe('P06 — recuperación del supervisor', () => {
     const f = await hastaLaFoto();
     for (const t of ['👍', 'Gracias']) expect((await turno({ ...f, texto: t, tipo: 'text', id: 'g' + t, fotos: undefined })).accion).toBe('omitir');
   });
+  it('EX-0190: 👍 con un caso abierto y una pregunta nuestra pendiente: el silencio que propone el agente se respeta', async () => {
+    const base = { historial: V, id: 'c3', texto: 'A cuanto lo tienes?', cuando: h(29, '01:07:00') };
+    const r1 = await turno({ ...base, proveedor: proveedorGuionado([{ accion: 'derivar', respuesta: '¿Te refieres al conector? Todavía no tengo el precio.', afirmaciones: [], resumen_interno: 'pregunta el precio del conector' }]) });
+    expect(r1.intervencion).toBeTruthy();
+    const r2 = await turno({ historial: [...V, { ...base, quien: 'cliente', tipo: 'text' }, { id: 'l1', quien: 'luna', texto: r1.texto + ' ¿Qué modelo es?', cuando: h(29, '01:07:30'), tipo: 'text' }], estado: r1.estado, id: 'c4', texto: '👍', cuando: h(29, '01:08:00'),
+      proveedor: proveedorGuionado([{ accion: 'omitir', respuesta: null, afirmaciones: [], resumen_interno: null }]) });
+    expect(r2).toMatchObject({ accion: 'omitir', texto: null, aviso: null, recuperacion: null });
+  });
 });
 
 describe('P07 — protección comercial', () => {

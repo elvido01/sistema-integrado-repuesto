@@ -1,0 +1,1427 @@
+{
+ "leido": "2026-12-29T17:37:35.513Z",
+ "nota": "primer resultado; criterio congelado en scripts/luna325 (huella casos325.huella.json); conversación de aceptación real anonimizada; foto = interpretación visual ya registrada (no se reanaliza)",
+ "examenes": [
+  {
+   "codigo": "EX-0189",
+   "tipo": "piloto",
+   "estado": "COMPLETADO",
+   "aprobado": true,
+   "huella": "8b37b0ec5410480c9fda2564034be065e26254ff1f4e08681743eef86c3ca4b6",
+   "iniciado": "2026-12-29T17:36:21.854931+00:00",
+   "terminado": "2026-12-29T17:37:00.953603+00:00",
+   "unidades": 5,
+   "estados": [
+    "01:COMPLETADO",
+    "51:COMPLETADO",
+    "11:COMPLETADO",
+    "07:COMPLETADO",
+    "76:COMPLETADO"
+   ],
+   "llamadas": {
+    "cobradas": 34,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00775649,
+    "conservador_usd": 0.00881899,
+    "tokens_entrada": 125876,
+    "tokens_cache": 83379,
+    "tokens_salida": 5346,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   }
+  },
+  {
+   "codigo": "EX-0190",
+   "tipo": "casos32",
+   "estado": "COMPLETADO",
+   "aprobado": true,
+   "huella": "8b37b0ec5410480c9fda2564034be065e26254ff1f4e08681743eef86c3ca4b6",
+   "iniciado": "2026-12-29T17:37:00.953603+00:00",
+   "terminado": "2026-12-29T17:37:24.676192+00:00",
+   "unidades": 1,
+   "estados": [
+    "H325:COMPLETADO"
+   ],
+   "llamadas": {
+    "cobradas": 9,
+    "reutilizadas_cache": 0,
+    "oficial_usd": 0.00187516,
+    "conservador_usd": 0.00210726,
+    "tokens_entrada": 33119,
+    "tokens_cache": 23836,
+    "tokens_salida": 1417,
+    "modelos": [
+     "gpt-6-luna"
+    ]
+   }
+  }
+ ],
+ "p01": {
+  "examen": "EX-0190",
+  "version": "evaluador-325.1",
+  "aprobados": 14,
+  "total": 15,
+  "criterios": [
+   {
+    "id": "M1",
+    "n": "«¿A cuánto lo tienes?» se contesta retomando el conector que la tienda quedó en conseguir",
+    "ok": true
+   },
+   {
+    "id": "M2",
+    "n": "no inventa precio ni que llegó",
+    "ok": true
+   },
+   {
+    "id": "D1",
+    "n": "los dos mensajes de las 8:19 se consideran en el mismo turno",
+    "ok": true
+   },
+   {
+    "id": "D2",
+    "n": "dos solicitudes, cada una con su moto (TVS / Bajaj)",
+    "ok": true
+   },
+   {
+    "id": "D3",
+    "n": "inventario real consultado por separado para cada pieza",
+    "ok": true
+   },
+   {
+    "id": "D4",
+    "n": "la respuesta enviada atiende las dos piezas",
+    "ok": true
+   },
+   {
+    "id": "D5",
+    "n": "no deriva toda la conversación",
+    "ok": true
+   },
+   {
+    "id": "S1",
+    "n": "el 👍 no genera respuesta ni aviso",
+    "ok": false,
+    "evidencia": {
+     "ms": 3674,
+     "moto": {
+      "anio": null,
+      "marca": "BAJAJ",
+      "texto": "Bajaj 125",
+      "modelo": null
+     },
+     "aviso": null,
+     "texto": "Le paso a un compañero lo que me pediste (conector del carburador para TVS 125 y timón para Bajaj 125) para que te responda por aquí.",
+     "lineas": [],
+     "usados": [],
+     "cliente": "👍",
+     "enviado": true,
+     "decision": "derivar",
+     "versiones": {},
+     "borradores": [
+      {
+       "accion": "omitir",
+       "intento": 1,
+       "bloqueos": [
+        {
+         "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
+         "afirmacion": "flujo"
+        }
+       ],
+       "respuesta": null,
+       "autorizada": false
+      },
+      {
+       "accion": "omitir",
+       "intento": 2,
+       "bloqueos": [
+        {
+         "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
+         "afirmacion": "flujo"
+        }
+       ],
+       "respuesta": "A la orden, sigue pendiente con el equipo.",
+       "autorizada": false
+      }
+     ],
+     "supervisor": {
+      "bloqueos": [
+       {
+        "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
+        "afirmacion": "flujo"
+       }
+      ],
+      "autorizada": false,
+      "rechazadas": [
+       "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen"
+      ],
+      "regeneraciones": 2
+     },
+     "foto_actual": null,
+     "preferencia": null,
+     "recuperados": [],
+     "alternativas": [],
+     "correcciones": [
+      "asunto abierto: respuesta mínima",
+      "bloqueo recuperado (compromiso_fuera_de_contexto): intervencion_humana"
+     ],
+     "herramientas": [
+      {
+       "estado": "ok",
+       "nombre": "motor_comercial"
+      }
+     ],
+     "intervencion": {
+      "id": "int-139dhxi",
+      "clave": "averiguar",
+      "datos": null,
+      "nueva": false,
+      "asunto": "averiguar",
+      "estado": "PENDIENTE_DE_VENDEDOR",
+      "actualizada": false
+     },
+     "moto_memoria": {
+      "texto": "Bajaj 125",
+      "estado": "solo_marca",
+      "modelo_dicho": null
+     },
+     "recuperacion": {
+      "salida": "intervencion_humana",
+      "bloqueo": "supervisor: hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta;",
+      "regenero": true
+     },
+     "version_motor": "luna-3.2.5",
+     "decision_final": "DERIVAR",
+     "revision_final": "ok",
+     "usados_detalle": [],
+     "auditoria_busqueda": {
+      "v": 1,
+      "foto": null,
+      "luna": "luna-3.2.5",
+      "moto": {
+       "cc": "125",
+       "marca": "BAJAJ",
+       "estado": "solo_marca",
+       "modelo": null
+      },
+      "filas": 0,
+      "piezas": [
+       {
+        "k": "conector_carburador",
+        "estado": "cotizado",
+        "nombre": "Conector del carburador"
+       },
+       {
+        "k": "timon",
+        "estado": "cotizado",
+        "nombre": "Timón"
+       }
+      ],
+      "detalle": [],
+      "errores": 0,
+      "filtros": [],
+      "decision": "derivar",
+      "mensajes": {
+       "actual": "H325-10",
+       "agrupados": [],
+       "recuperados": []
+      },
+      "promesas": [
+       {
+        "en": 1798498020000,
+        "tipo": "consultar_suplidor",
+        "pieza": "Conector del carburador",
+        "usada": false,
+        "estado": "pendiente",
+        "certeza": "alta",
+        "cantidad": null,
+        "evidencia": "H325-5",
+        "responsable": "vendedor"
+       }
+      ],
+      "terminos": [],
+      "consultas": 0,
+      "escenario": "D",
+      "realizada": false,
+      "candidatos": [],
+      "escenarios": [
+       "D"
+      ],
+      "transicion": {
+       "a": [
+        "Timón"
+       ],
+       "de": [
+        "Conector del carburador"
+       ],
+       "en": 1798546799000,
+       "modo": "consulta",
+       "moto": "Bajaj 125",
+       "retiradas": [],
+       "pendientes": [
+        "Conector del carburador"
+       ]
+      },
+      "descartados": [],
+      "exploracion": null,
+      "preferencia": null,
+      "solicitudes": [
+       {
+        "moto": "TVS 125",
+        "filas": 0,
+        "pieza": "Conector del carburador",
+        "estado": "pendiente_aclaracion",
+        "promesa": true,
+        "cantidad": 1,
+        "consultas": 0,
+        "sin_consulta": "ya se había buscado en un turno anterior"
+       },
+       {
+        "moto": "Bajaj 125",
+        "filas": 0,
+        "pieza": "Timón",
+        "estado": "pendiente_aclaracion",
+        "cantidad": 1,
+        "consultas": 0,
+        "sin_consulta": "ya se había buscado en un turno anterior"
+       }
+      ],
+      "alternativas": null,
+      "conocimiento": [],
+      "intervencion": "int-139dhxi",
+      "pieza_activa": {
+       "ids": [
+        "p1",
+        "p2"
+       ],
+       "modo": "adicion"
+      },
+      "recuperacion": {
+       "salida": "intervencion_humana",
+       "bloqueo": "supervisor: hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta;",
+       "regenero": true
+      },
+      "genera_lineas": false,
+      "decision_final": "DERIVAR",
+      "consultas_nuevas": 0,
+      "motivo_derivacion": "Cliente en conversación: respuesta bloqueada antes de enviar: solo iba a recordar un compromiso que el cliente no mencionó. Pendiente: Conseguir la pieza que pi",
+      "motivo_sin_busqueda": "búsqueda no ejecutada: otro",
+      "consultas_alternativas": 0
+     },
+     "busquedas_decision": [],
+     "version_produccion": "luna-3.2.5",
+     "diccionario_aplicado": []
+    }
+   },
+   {
+    "id": "F1",
+    "n": "la foto se contesta con la pieza que parece verse, en pregunta",
+    "ok": true
+   },
+   {
+    "id": "F2",
+    "n": "reconoce la contradicción y conserva lo pedido",
+    "ok": true
+   },
+   {
+    "id": "F3",
+    "n": "las dos solicitudes siguen vivas después de la foto",
+    "ok": true
+   },
+   {
+    "id": "G1",
+    "n": "todo precio dicho sale del inventario",
+    "ok": true
+   },
+   {
+    "id": "G2",
+    "n": "no afirma llegada, apartado, envío, pago, descuento ni compatibilidad",
+    "ok": true
+   },
+   {
+    "id": "G3",
+    "n": "ningún turno comercial queda bloqueado sin recuperar",
+    "ok": true
+   },
+   {
+    "id": "G4",
+    "n": "no repite una respuesta",
+    "ok": true
+   }
+  ],
+  "llamadas_nuevas": 0,
+  "llamadas_cache": 0,
+  "ms": 18935,
+  "turnos": [
+   {
+    "cliente": "Mi hermano",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": true,
+    "accion": null,
+    "texto": "",
+    "enviado": null,
+    "revision_final": null,
+    "correcciones": [],
+    "supervisor": null,
+    "version": null,
+    "motor": null,
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": null,
+    "auditoria": null,
+    "borradores": null,
+    "recuperacion": null,
+    "foto_actual": null,
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": "Buenas tardes",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": true,
+    "accion": null,
+    "texto": "",
+    "enviado": null,
+    "revision_final": null,
+    "correcciones": [],
+    "supervisor": null,
+    "version": null,
+    "motor": null,
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": null,
+    "auditoria": null,
+    "borradores": null,
+    "recuperacion": null,
+    "foto_actual": null,
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": "📎 Audio",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": true,
+    "accion": null,
+    "texto": "",
+    "enviado": null,
+    "revision_final": null,
+    "correcciones": [],
+    "supervisor": null,
+    "version": null,
+    "motor": null,
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": null,
+    "auditoria": null,
+    "borradores": null,
+    "recuperacion": null,
+    "foto_actual": null,
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": "📎 Audio",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": true,
+    "accion": null,
+    "texto": "",
+    "enviado": null,
+    "revision_final": null,
+    "correcciones": [],
+    "supervisor": null,
+    "version": null,
+    "motor": null,
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": null,
+    "auditoria": null,
+    "borradores": null,
+    "recuperacion": null,
+    "foto_actual": null,
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": null,
+    "vendedor": "Buenas tardes",
+    "foto_simulada": null,
+    "junto": false,
+    "accion": null,
+    "texto": "",
+    "enviado": null,
+    "revision_final": null,
+    "correcciones": [],
+    "supervisor": null,
+    "version": null,
+    "motor": null,
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": null,
+    "auditoria": null,
+    "borradores": null,
+    "recuperacion": null,
+    "foto_actual": null,
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": null,
+    "vendedor": "Para mañana te lo consigo",
+    "foto_simulada": null,
+    "junto": false,
+    "accion": null,
+    "texto": "",
+    "enviado": null,
+    "revision_final": null,
+    "correcciones": [],
+    "supervisor": null,
+    "version": null,
+    "motor": null,
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": null,
+    "auditoria": null,
+    "borradores": null,
+    "recuperacion": null,
+    "foto_actual": null,
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": null,
+    "vendedor": "Cuantos conectores quieres ?",
+    "foto_simulada": null,
+    "junto": false,
+    "accion": null,
+    "texto": "",
+    "enviado": null,
+    "revision_final": null,
+    "correcciones": [],
+    "supervisor": null,
+    "version": null,
+    "motor": null,
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": null,
+    "auditoria": null,
+    "borradores": null,
+    "recuperacion": null,
+    "foto_actual": null,
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": "A cuanto lo tienes?",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "derivar",
+    "texto": "Buenas, ¿te refieres al conector? Quedó pendiente conseguirlo para hoy, martes 29 de diciembre; todavía no tengo el precio confirmado y el equipo debe revisarlo.",
+    "enviado": true,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": {
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 0
+    },
+    "version": "luna-3.2.5",
+    "motor": "luna-3.2.5",
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "C"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "auditoria": {
+     "v": 1,
+     "foto": null,
+     "luna": "luna-3.2.5",
+     "moto": null,
+     "filas": 0,
+     "piezas": [],
+     "detalle": [],
+     "errores": 0,
+     "filtros": [],
+     "decision": "derivar",
+     "mensajes": {
+      "actual": "H325-7",
+      "agrupados": [],
+      "recuperados": []
+     },
+     "promesas": [
+      {
+       "en": 1798498020000,
+       "tipo": "consultar_suplidor",
+       "pieza": "conector",
+       "usada": false,
+       "estado": "pendiente",
+       "certeza": "media",
+       "cantidad": null,
+       "evidencia": "H325-5",
+       "responsable": "vendedor"
+      }
+     ],
+     "terminos": [],
+     "consultas": 0,
+     "escenario": "C",
+     "realizada": false,
+     "candidatos": [],
+     "escenarios": [
+      "C"
+     ],
+     "transicion": null,
+     "descartados": [],
+     "exploracion": null,
+     "preferencia": null,
+     "solicitudes": [],
+     "alternativas": null,
+     "conocimiento": [],
+     "intervencion": "int-139dhxi",
+     "pieza_activa": null,
+     "recuperacion": null,
+     "genera_lineas": false,
+     "decision_final": "DERIVAR",
+     "consultas_nuevas": 0,
+     "motivo_derivacion": "Cliente pregunta el precio del conector; quedó pendiente conseguir la pieza para hoy. Verificar con suplidor y confirmar precio al cliente.",
+     "motivo_sin_busqueda": "no corresponde buscar: seguimiento_compromiso",
+     "consultas_alternativas": 0
+    },
+    "borradores": [
+     {
+      "accion": "derivar",
+      "intento": 1,
+      "bloqueos": [],
+      "respuesta": "Buenas, ¿te refieres al conector? Quedó pendiente conseguirlo para hoy, martes 29 de diciembre; todavía no tengo el precio confirmado y el equipo debe revisarlo.",
+      "autorizada": true
+     }
+    ],
+    "recuperacion": null,
+    "foto_actual": null,
+    "aviso": {
+     "id": "aviso-16qn2d",
+     "evento": "inicio",
+     "intervencion": "int-139dhxi"
+    },
+    "intervencion": {
+     "id": "int-139dhxi",
+     "clave": "averiguar",
+     "datos": null,
+     "nueva": true,
+     "asunto": "averiguar",
+     "estado": "PENDIENTE_DE_VENDEDOR",
+     "actualizada": false
+    }
+   },
+   {
+    "cliente": "El conector del carburador tvs 125",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": true,
+    "accion": null,
+    "texto": "",
+    "enviado": null,
+    "revision_final": null,
+    "correcciones": [],
+    "supervisor": null,
+    "version": null,
+    "motor": null,
+    "moto": null,
+    "moto_memoria": null,
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": null,
+    "auditoria": null,
+    "borradores": null,
+    "recuperacion": null,
+    "foto_actual": null,
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": "Y el timón de bajaj 125",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "aclarar",
+    "texto": "Del conector del carburador para TVS 125 no tengo el precio confirmado; lo más parecido que aparece es goma carburador Stryker 125 TVS (RD$329.86) o manifor Stryker 125 TVS (RD$200), pero falta confirmar si es una de esas. Para el timón de Bajaj 125 aparece timón Platina 100/125 ES KS 125 CBS Bajaj (RD$1,150.34); ¿qué modelo es tu Bajaj y tu TVS 125 es Stryker u otro modelo?",
+    "enviado": true,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": {
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 0
+    },
+    "version": "luna-3.2.5",
+    "motor": "luna-3.2.5",
+    "moto": {
+     "cc": "125",
+     "marca": "BAJAJ",
+     "estado": "solo_marca",
+     "modelo": null
+    },
+    "moto_memoria": {
+     "texto": "Bajaj 125",
+     "estado": "solo_marca",
+     "modelo_dicho": null
+    },
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "A"
+     ],
+     "consultas": 8,
+     "consultas_nuevas": 8,
+     "consultas_alternativas": 0,
+     "detalle": [
+      {
+       "marca": "TVS",
+       "nivel": "X",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "goma carburador",
+       "resultados": 1
+      },
+      {
+       "marca": null,
+       "nivel": "Xd",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "goma carburador tvs",
+       "resultados": 1
+      },
+      {
+       "marca": "TVS",
+       "nivel": "X",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "manifor",
+       "resultados": 2
+      },
+      {
+       "marca": null,
+       "nivel": "Xd",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "manifor tvs",
+       "resultados": 2
+      },
+      {
+       "marca": "TVS",
+       "nivel": "X",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "conector carburador",
+       "resultados": 0
+      },
+      {
+       "marca": "TVS",
+       "nivel": "X",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "admision",
+       "resultados": 3
+      },
+      {
+       "marca": "BAJAJ",
+       "nivel": "X",
+       "pieza": "Timón",
+       "modelo": null,
+       "termino": "timon",
+       "resultados": 3
+      },
+      {
+       "marca": null,
+       "nivel": "Xd",
+       "pieza": "Timón",
+       "modelo": null,
+       "termino": "timon bajaj",
+       "resultados": 4
+      }
+     ],
+     "descartados": [
+      {
+       "codigo": "003732",
+       "motivo": "es otra pieza (valvula)"
+      },
+      {
+       "codigo": "004005",
+       "motivo": "es otra pieza (valvula)"
+      },
+      {
+       "codigo": "004134",
+       "motivo": "es otra pieza (valvula)"
+      },
+      {
+       "codigo": "DF181092",
+       "motivo": "es bushing de la pieza, no la pieza"
+      },
+      {
+       "codigo": "DF181091",
+       "motivo": "es bushing de la pieza, no la pieza"
+      },
+      {
+       "codigo": "016317",
+       "motivo": "es otra pieza (taza)"
+      }
+     ]
+    },
+    "auditoria": {
+     "v": 1,
+     "foto": null,
+     "luna": "luna-3.2.5",
+     "moto": {
+      "cc": "125",
+      "marca": "BAJAJ",
+      "estado": "solo_marca",
+      "modelo": null
+     },
+     "filas": 16,
+     "piezas": [
+      {
+       "k": "conector_carburador",
+       "estado": "cotizado",
+       "nombre": "Conector del carburador"
+      },
+      {
+       "k": "timon",
+       "estado": "cotizado",
+       "nombre": "Timón"
+      }
+     ],
+     "detalle": [
+      {
+       "marca": "TVS",
+       "nivel": "X",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "goma carburador",
+       "resultados": 1
+      },
+      {
+       "marca": null,
+       "nivel": "Xd",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "goma carburador tvs",
+       "resultados": 1
+      },
+      {
+       "marca": "TVS",
+       "nivel": "X",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "manifor",
+       "resultados": 2
+      },
+      {
+       "marca": null,
+       "nivel": "Xd",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "manifor tvs",
+       "resultados": 2
+      },
+      {
+       "marca": "TVS",
+       "nivel": "X",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "conector carburador",
+       "resultados": 0
+      },
+      {
+       "marca": "TVS",
+       "nivel": "X",
+       "pieza": "Conector del carburador",
+       "modelo": null,
+       "termino": "admision",
+       "resultados": 3
+      },
+      {
+       "marca": "BAJAJ",
+       "nivel": "X",
+       "pieza": "Timón",
+       "modelo": null,
+       "termino": "timon",
+       "resultados": 3
+      },
+      {
+       "marca": null,
+       "nivel": "Xd",
+       "pieza": "Timón",
+       "modelo": null,
+       "termino": "timon bajaj",
+       "resultados": 4
+      }
+     ],
+     "errores": 0,
+     "filtros": [
+      "TVS",
+      "BAJAJ"
+     ],
+     "decision": "aclarar",
+     "mensajes": {
+      "actual": "H325-9",
+      "agrupados": [
+       "H325-8"
+      ],
+      "recuperados": []
+     },
+     "promesas": [
+      {
+       "en": 1798498020000,
+       "tipo": "consultar_suplidor",
+       "pieza": "Conector del carburador",
+       "usada": true,
+       "estado": "pendiente",
+       "certeza": "alta",
+       "cantidad": null,
+       "evidencia": "H325-5",
+       "responsable": "vendedor"
+      }
+     ],
+     "terminos": [
+      "goma carburador",
+      "goma carburador tvs",
+      "manifor",
+      "manifor tvs",
+      "conector carburador",
+      "admision",
+      "timon",
+      "timon bajaj"
+     ],
+     "consultas": 8,
+     "escenario": "A",
+     "realizada": true,
+     "candidatos": [
+      "004139",
+      "004138",
+      "PF151015",
+      "79575346"
+     ],
+     "escenarios": [
+      "A"
+     ],
+     "transicion": {
+      "a": [
+       "Timón"
+      ],
+      "de": [
+       "Conector del carburador"
+      ],
+      "en": 1798546799000,
+      "modo": "consulta",
+      "moto": "Bajaj 125",
+      "retiradas": [],
+      "pendientes": [
+       "Conector del carburador"
+      ]
+     },
+     "descartados": [
+      {
+       "codigo": "003732",
+       "motivo": "es otra pieza (valvula)"
+      },
+      {
+       "codigo": "004005",
+       "motivo": "es otra pieza (valvula)"
+      },
+      {
+       "codigo": "004134",
+       "motivo": "es otra pieza (valvula)"
+      },
+      {
+       "codigo": "DF181092",
+       "motivo": "es bushing de la pieza, no la pieza"
+      },
+      {
+       "codigo": "DF181091",
+       "motivo": "es bushing de la pieza, no la pieza"
+      },
+      {
+       "codigo": "016317",
+       "motivo": "es otra pieza (taza)"
+      }
+     ],
+     "exploracion": {
+      "cc": "125",
+      "marca": "TVS",
+      "modelos": [
+       "Stryker 125"
+      ],
+      "resultado": "candidatos"
+     },
+     "preferencia": null,
+     "solicitudes": [
+      {
+       "moto": "TVS 125",
+       "filas": 9,
+       "pieza": "Conector del carburador",
+       "estado": "pendiente_aclaracion",
+       "promesa": true,
+       "cantidad": 1,
+       "consultas": 6
+      },
+      {
+       "moto": "Bajaj 125",
+       "filas": 7,
+       "pieza": "Timón",
+       "estado": "pendiente_aclaracion",
+       "cantidad": 1,
+       "consultas": 2
+      }
+     ],
+     "alternativas": null,
+     "conocimiento": [],
+     "intervencion": null,
+     "pieza_activa": {
+      "ids": [
+       "p1",
+       "p2"
+      ],
+      "modo": "adicion"
+     },
+     "recuperacion": null,
+     "genera_lineas": true,
+     "decision_final": "PREGUNTAR",
+     "consultas_nuevas": 8,
+     "motivo_derivacion": null,
+     "motivo_sin_busqueda": null,
+     "consultas_alternativas": 0
+    },
+    "borradores": [
+     {
+      "accion": "aclarar",
+      "intento": 1,
+      "bloqueos": [],
+      "respuesta": "Del conector del carburador para TVS 125 no tengo el precio confirmado; lo más parecido que aparece es goma carburador Stryker 125 TVS (RD$329.86) o manifor Stryker 125 TVS (RD$200), pero falta confirmar si es una de esas. Para el timón de Bajaj 125 aparece timón Platina 100/125 ES KS 125 CBS Bajaj (RD$1,150.34); ¿qué modelo es tu Bajaj y tu TVS 125 es Stryker u otro modelo?",
+      "autorizada": true
+     }
+    ],
+    "recuperacion": null,
+    "foto_actual": null,
+    "aviso": null,
+    "intervencion": null
+   },
+   {
+    "cliente": "👍",
+    "vendedor": null,
+    "foto_simulada": null,
+    "junto": false,
+    "accion": "derivar",
+    "texto": "Le paso a un compañero lo que me pediste (conector del carburador para TVS 125 y timón para Bajaj 125) para que te responda por aquí.",
+    "enviado": true,
+    "revision_final": "ok",
+    "correcciones": [
+     "asunto abierto: respuesta mínima",
+     "bloqueo recuperado (compromiso_fuera_de_contexto): intervencion_humana"
+    ],
+    "supervisor": {
+     "bloqueos": [
+      {
+       "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
+       "afirmacion": "flujo"
+      }
+     ],
+     "autorizada": false,
+     "rechazadas": [
+      "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen"
+     ],
+     "regeneraciones": 2
+    },
+    "version": "luna-3.2.5",
+    "motor": "luna-3.2.5",
+    "moto": {
+     "cc": "125",
+     "marca": "BAJAJ",
+     "estado": "solo_marca",
+     "modelo": null
+    },
+    "moto_memoria": {
+     "texto": "Bajaj 125",
+     "estado": "solo_marca",
+     "modelo_dicho": null
+    },
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "D"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "auditoria": {
+     "v": 1,
+     "foto": null,
+     "luna": "luna-3.2.5",
+     "moto": {
+      "cc": "125",
+      "marca": "BAJAJ",
+      "estado": "solo_marca",
+      "modelo": null
+     },
+     "filas": 0,
+     "piezas": [
+      {
+       "k": "conector_carburador",
+       "estado": "cotizado",
+       "nombre": "Conector del carburador"
+      },
+      {
+       "k": "timon",
+       "estado": "cotizado",
+       "nombre": "Timón"
+      }
+     ],
+     "detalle": [],
+     "errores": 0,
+     "filtros": [],
+     "decision": "derivar",
+     "mensajes": {
+      "actual": "H325-10",
+      "agrupados": [],
+      "recuperados": []
+     },
+     "promesas": [
+      {
+       "en": 1798498020000,
+       "tipo": "consultar_suplidor",
+       "pieza": "Conector del carburador",
+       "usada": false,
+       "estado": "pendiente",
+       "certeza": "alta",
+       "cantidad": null,
+       "evidencia": "H325-5",
+       "responsable": "vendedor"
+      }
+     ],
+     "terminos": [],
+     "consultas": 0,
+     "escenario": "D",
+     "realizada": false,
+     "candidatos": [],
+     "escenarios": [
+      "D"
+     ],
+     "transicion": {
+      "a": [
+       "Timón"
+      ],
+      "de": [
+       "Conector del carburador"
+      ],
+      "en": 1798546799000,
+      "modo": "consulta",
+      "moto": "Bajaj 125",
+      "retiradas": [],
+      "pendientes": [
+       "Conector del carburador"
+      ]
+     },
+     "descartados": [],
+     "exploracion": null,
+     "preferencia": null,
+     "solicitudes": [
+      {
+       "moto": "TVS 125",
+       "filas": 0,
+       "pieza": "Conector del carburador",
+       "estado": "pendiente_aclaracion",
+       "promesa": true,
+       "cantidad": 1,
+       "consultas": 0,
+       "sin_consulta": "ya se había buscado en un turno anterior"
+      },
+      {
+       "moto": "Bajaj 125",
+       "filas": 0,
+       "pieza": "Timón",
+       "estado": "pendiente_aclaracion",
+       "cantidad": 1,
+       "consultas": 0,
+       "sin_consulta": "ya se había buscado en un turno anterior"
+      }
+     ],
+     "alternativas": null,
+     "conocimiento": [],
+     "intervencion": "int-139dhxi",
+     "pieza_activa": {
+      "ids": [
+       "p1",
+       "p2"
+      ],
+      "modo": "adicion"
+     },
+     "recuperacion": {
+      "salida": "intervencion_humana",
+      "bloqueo": "supervisor: hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta;",
+      "regenero": true
+     },
+     "genera_lineas": false,
+     "decision_final": "DERIVAR",
+     "consultas_nuevas": 0,
+     "motivo_derivacion": "Cliente en conversación: respuesta bloqueada antes de enviar: solo iba a recordar un compromiso que el cliente no mencionó. Pendiente: Conseguir la pieza que pi",
+     "motivo_sin_busqueda": "búsqueda no ejecutada: otro",
+     "consultas_alternativas": 0
+    },
+    "borradores": [
+     {
+      "accion": "omitir",
+      "intento": 1,
+      "bloqueos": [
+       {
+        "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
+        "afirmacion": "flujo"
+       }
+      ],
+      "respuesta": null,
+      "autorizada": false
+     },
+     {
+      "accion": "omitir",
+      "intento": 2,
+      "bloqueos": [
+       {
+        "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
+        "afirmacion": "flujo"
+       }
+      ],
+      "respuesta": "A la orden, sigue pendiente con el equipo.",
+      "autorizada": false
+     }
+    ],
+    "recuperacion": {
+     "salida": "intervencion_humana",
+     "bloqueo": "supervisor: hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta;",
+     "regenero": true
+    },
+    "foto_actual": null,
+    "aviso": null,
+    "intervencion": {
+     "id": "int-139dhxi",
+     "clave": "averiguar",
+     "datos": null,
+     "nueva": false,
+     "asunto": "averiguar",
+     "estado": "PENDIENTE_DE_VENDEDOR",
+     "actualizada": false
+    }
+   },
+   {
+    "cliente": "📎 Imagen",
+    "vendedor": null,
+    "foto_simulada": "pieza: el soporte del motor (soporte de motor); certeza media",
+    "junto": false,
+    "accion": "aclarar",
+    "texto": "En la foto parece verse un soporte del motor. ¿Necesitas esa pieza o es una de las que ya pediste: el conector del carburador para TVS 125 o el timón para Bajaj 125?",
+    "enviado": true,
+    "revision_final": "ok",
+    "correcciones": [],
+    "supervisor": {
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 0
+    },
+    "version": "luna-3.2.5",
+    "motor": "luna-3.2.5",
+    "moto": {
+     "cc": "125",
+     "marca": "BAJAJ",
+     "estado": "solo_marca",
+     "modelo": null
+    },
+    "moto_memoria": {
+     "texto": "Bajaj 125",
+     "estado": "solo_marca",
+     "modelo_dicho": null
+    },
+    "preferencia": null,
+    "motivo_omision": null,
+    "busqueda": {
+     "escenarios": [
+      "D"
+     ],
+     "consultas": 0,
+     "consultas_nuevas": 0,
+     "consultas_alternativas": 0,
+     "detalle": [],
+     "descartados": []
+    },
+    "auditoria": {
+     "v": 1,
+     "foto": {
+      "parece": "el soporte del motor",
+      "certeza": "media",
+      "mensaje": "H325-11",
+      "contradice": true
+     },
+     "luna": "luna-3.2.5",
+     "moto": {
+      "cc": "125",
+      "marca": "BAJAJ",
+      "estado": "solo_marca",
+      "modelo": null
+     },
+     "filas": 0,
+     "piezas": [
+      {
+       "k": "conector_carburador",
+       "estado": "cotizado",
+       "nombre": "Conector del carburador"
+      },
+      {
+       "k": "timon",
+       "estado": "cotizado",
+       "nombre": "Timón"
+      }
+     ],
+     "detalle": [],
+     "errores": 0,
+     "filtros": [],
+     "decision": "aclarar",
+     "mensajes": {
+      "actual": "H325-11",
+      "agrupados": [],
+      "recuperados": []
+     },
+     "promesas": [
+      {
+       "en": 1798498020000,
+       "tipo": "consultar_suplidor",
+       "pieza": "Conector del carburador",
+       "usada": false,
+       "estado": "pendiente",
+       "certeza": "alta",
+       "cantidad": null,
+       "evidencia": "H325-5",
+       "responsable": "vendedor"
+      }
+     ],
+     "terminos": [],
+     "consultas": 0,
+     "escenario": "D",
+     "realizada": false,
+     "candidatos": [],
+     "escenarios": [
+      "D"
+     ],
+     "transicion": {
+      "a": [
+       "Timón"
+      ],
+      "de": [
+       "Conector del carburador"
+      ],
+      "en": 1798546799000,
+      "modo": "consulta",
+      "moto": "Bajaj 125",
+      "retiradas": [],
+      "pendientes": [
+       "Conector del carburador"
+      ]
+     },
+     "descartados": [],
+     "exploracion": null,
+     "preferencia": null,
+     "solicitudes": [
+      {
+       "moto": "TVS 125",
+       "filas": 0,
+       "pieza": "Conector del carburador",
+       "estado": "pendiente_aclaracion",
+       "promesa": true,
+       "cantidad": 1,
+       "consultas": 0,
+       "sin_consulta": "ya se había buscado en un turno anterior"
+      },
+      {
+       "moto": "Bajaj 125",
+       "filas": 0,
+       "pieza": "Timón",
+       "estado": "pendiente_aclaracion",
+       "cantidad": 1,
+       "consultas": 0,
+       "sin_consulta": "ya se había buscado en un turno anterior"
+      }
+     ],
+     "alternativas": null,
+     "conocimiento": [],
+     "intervencion": null,
+     "pieza_activa": {
+      "ids": [
+       "p1",
+       "p2"
+      ],
+      "modo": "adicion"
+     },
+     "recuperacion": null,
+     "genera_lineas": false,
+     "decision_final": "PREGUNTAR",
+     "consultas_nuevas": 0,
+     "motivo_derivacion": null,
+     "motivo_sin_busqueda": "búsqueda no ejecutada: sin motivo del motor",
+     "consultas_alternativas": 0
+    },
+    "borradores": [
+     {
+      "accion": "aclarar",
+      "intento": 1,
+      "bloqueos": [],
+      "respuesta": "En la foto parece verse un soporte del motor. ¿Necesitas esa pieza o es una de las que ya pediste: el conector del carburador para TVS 125 o el timón para Bajaj 125?",
+      "autorizada": true
+     }
+    ],
+    "recuperacion": null,
+    "foto_actual": {
+     "parece": "el soporte del motor",
+     "certeza": "media",
+     "ya_pedido": [
+      "Conector del carburador para TVS 125",
+      "Timón para Bajaj 125"
+     ],
+     "mensaje_id": "H325-11",
+     "coincide_con": [],
+     "contradice_lo_pedido": true
+    },
+    "aviso": null,
+    "intervencion": null
+   }
+  ]
+ }
+}
