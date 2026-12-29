@@ -1,15 +1,15 @@
 {
- "leido": "2026-12-29T17:37:35.513Z",
+ "leido": "2026-12-29T17:38:55.665Z",
  "nota": "primer resultado; criterio congelado en scripts/luna325 (huella casos325.huella.json); conversación de aceptación real anonimizada; foto = interpretación visual ya registrada (no se reanaliza)",
  "examenes": [
   {
-   "codigo": "EX-0189",
+   "codigo": "EX-0191",
    "tipo": "piloto",
    "estado": "COMPLETADO",
    "aprobado": true,
-   "huella": "8b37b0ec5410480c9fda2564034be065e26254ff1f4e08681743eef86c3ca4b6",
-   "iniciado": "2026-12-29T17:36:21.854931+00:00",
-   "terminado": "2026-12-29T17:37:00.953603+00:00",
+   "huella": "3ce835e6dac515709734e86eec6fd3661b103d6773b4b128f8631eacb22ef800",
+   "iniciado": "2026-12-29T17:38:34.251485+00:00",
+   "terminado": "2026-12-29T17:38:37.564491+00:00",
    "unidades": 5,
    "estados": [
     "01:COMPLETADO",
@@ -19,38 +19,36 @@
     "76:COMPLETADO"
    ],
    "llamadas": {
-    "cobradas": 34,
+    "cobradas": 0,
     "reutilizadas_cache": 0,
-    "oficial_usd": 0.00775649,
-    "conservador_usd": 0.00881899,
-    "tokens_entrada": 125876,
-    "tokens_cache": 83379,
-    "tokens_salida": 5346,
-    "modelos": [
-     "gpt-6-luna"
-    ]
+    "oficial_usd": 0,
+    "conservador_usd": 0,
+    "tokens_entrada": 0,
+    "tokens_cache": 0,
+    "tokens_salida": 0,
+    "modelos": null
    }
   },
   {
-   "codigo": "EX-0190",
+   "codigo": "EX-0192",
    "tipo": "casos32",
    "estado": "COMPLETADO",
    "aprobado": true,
-   "huella": "8b37b0ec5410480c9fda2564034be065e26254ff1f4e08681743eef86c3ca4b6",
-   "iniciado": "2026-12-29T17:37:00.953603+00:00",
-   "terminado": "2026-12-29T17:37:24.676192+00:00",
+   "huella": "3ce835e6dac515709734e86eec6fd3661b103d6773b4b128f8631eacb22ef800",
+   "iniciado": "2026-12-29T17:38:37.564491+00:00",
+   "terminado": "2026-12-29T17:38:44.036024+00:00",
    "unidades": 1,
    "estados": [
     "H325:COMPLETADO"
    ],
    "llamadas": {
-    "cobradas": 9,
+    "cobradas": 2,
     "reutilizadas_cache": 0,
-    "oficial_usd": 0.00187516,
-    "conservador_usd": 0.00210726,
-    "tokens_entrada": 33119,
-    "tokens_cache": 23836,
-    "tokens_salida": 1417,
+    "oficial_usd": 0.00056023,
+    "conservador_usd": 0.00062288,
+    "tokens_entrada": 7919,
+    "tokens_cache": 5413,
+    "tokens_salida": 511,
     "modelos": [
      "gpt-6-luna"
     ]
@@ -58,9 +56,9 @@
   }
  ],
  "p01": {
-  "examen": "EX-0190",
+  "examen": "EX-0192",
   "version": "evaluador-325.1",
-  "aprobados": 14,
+  "aprobados": 15,
   "total": 15,
   "criterios": [
    {
@@ -101,217 +99,7 @@
    {
     "id": "S1",
     "n": "el 👍 no genera respuesta ni aviso",
-    "ok": false,
-    "evidencia": {
-     "ms": 3674,
-     "moto": {
-      "anio": null,
-      "marca": "BAJAJ",
-      "texto": "Bajaj 125",
-      "modelo": null
-     },
-     "aviso": null,
-     "texto": "Le paso a un compañero lo que me pediste (conector del carburador para TVS 125 y timón para Bajaj 125) para que te responda por aquí.",
-     "lineas": [],
-     "usados": [],
-     "cliente": "👍",
-     "enviado": true,
-     "decision": "derivar",
-     "versiones": {},
-     "borradores": [
-      {
-       "accion": "omitir",
-       "intento": 1,
-       "bloqueos": [
-        {
-         "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
-         "afirmacion": "flujo"
-        }
-       ],
-       "respuesta": null,
-       "autorizada": false
-      },
-      {
-       "accion": "omitir",
-       "intento": 2,
-       "bloqueos": [
-        {
-         "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
-         "afirmacion": "flujo"
-        }
-       ],
-       "respuesta": "A la orden, sigue pendiente con el equipo.",
-       "autorizada": false
-      }
-     ],
-     "supervisor": {
-      "bloqueos": [
-       {
-        "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
-        "afirmacion": "flujo"
-       }
-      ],
-      "autorizada": false,
-      "rechazadas": [
-       "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen"
-      ],
-      "regeneraciones": 2
-     },
-     "foto_actual": null,
-     "preferencia": null,
-     "recuperados": [],
-     "alternativas": [],
-     "correcciones": [
-      "asunto abierto: respuesta mínima",
-      "bloqueo recuperado (compromiso_fuera_de_contexto): intervencion_humana"
-     ],
-     "herramientas": [
-      {
-       "estado": "ok",
-       "nombre": "motor_comercial"
-      }
-     ],
-     "intervencion": {
-      "id": "int-139dhxi",
-      "clave": "averiguar",
-      "datos": null,
-      "nueva": false,
-      "asunto": "averiguar",
-      "estado": "PENDIENTE_DE_VENDEDOR",
-      "actualizada": false
-     },
-     "moto_memoria": {
-      "texto": "Bajaj 125",
-      "estado": "solo_marca",
-      "modelo_dicho": null
-     },
-     "recuperacion": {
-      "salida": "intervencion_humana",
-      "bloqueo": "supervisor: hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta;",
-      "regenero": true
-     },
-     "version_motor": "luna-3.2.5",
-     "decision_final": "DERIVAR",
-     "revision_final": "ok",
-     "usados_detalle": [],
-     "auditoria_busqueda": {
-      "v": 1,
-      "foto": null,
-      "luna": "luna-3.2.5",
-      "moto": {
-       "cc": "125",
-       "marca": "BAJAJ",
-       "estado": "solo_marca",
-       "modelo": null
-      },
-      "filas": 0,
-      "piezas": [
-       {
-        "k": "conector_carburador",
-        "estado": "cotizado",
-        "nombre": "Conector del carburador"
-       },
-       {
-        "k": "timon",
-        "estado": "cotizado",
-        "nombre": "Timón"
-       }
-      ],
-      "detalle": [],
-      "errores": 0,
-      "filtros": [],
-      "decision": "derivar",
-      "mensajes": {
-       "actual": "H325-10",
-       "agrupados": [],
-       "recuperados": []
-      },
-      "promesas": [
-       {
-        "en": 1798498020000,
-        "tipo": "consultar_suplidor",
-        "pieza": "Conector del carburador",
-        "usada": false,
-        "estado": "pendiente",
-        "certeza": "alta",
-        "cantidad": null,
-        "evidencia": "H325-5",
-        "responsable": "vendedor"
-       }
-      ],
-      "terminos": [],
-      "consultas": 0,
-      "escenario": "D",
-      "realizada": false,
-      "candidatos": [],
-      "escenarios": [
-       "D"
-      ],
-      "transicion": {
-       "a": [
-        "Timón"
-       ],
-       "de": [
-        "Conector del carburador"
-       ],
-       "en": 1798546799000,
-       "modo": "consulta",
-       "moto": "Bajaj 125",
-       "retiradas": [],
-       "pendientes": [
-        "Conector del carburador"
-       ]
-      },
-      "descartados": [],
-      "exploracion": null,
-      "preferencia": null,
-      "solicitudes": [
-       {
-        "moto": "TVS 125",
-        "filas": 0,
-        "pieza": "Conector del carburador",
-        "estado": "pendiente_aclaracion",
-        "promesa": true,
-        "cantidad": 1,
-        "consultas": 0,
-        "sin_consulta": "ya se había buscado en un turno anterior"
-       },
-       {
-        "moto": "Bajaj 125",
-        "filas": 0,
-        "pieza": "Timón",
-        "estado": "pendiente_aclaracion",
-        "cantidad": 1,
-        "consultas": 0,
-        "sin_consulta": "ya se había buscado en un turno anterior"
-       }
-      ],
-      "alternativas": null,
-      "conocimiento": [],
-      "intervencion": "int-139dhxi",
-      "pieza_activa": {
-       "ids": [
-        "p1",
-        "p2"
-       ],
-       "modo": "adicion"
-      },
-      "recuperacion": {
-       "salida": "intervencion_humana",
-       "bloqueo": "supervisor: hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta;",
-       "regenero": true
-      },
-      "genera_lineas": false,
-      "decision_final": "DERIVAR",
-      "consultas_nuevas": 0,
-      "motivo_derivacion": "Cliente en conversación: respuesta bloqueada antes de enviar: solo iba a recordar un compromiso que el cliente no mencionó. Pendiente: Conseguir la pieza que pi",
-      "motivo_sin_busqueda": "búsqueda no ejecutada: otro",
-      "consultas_alternativas": 0
-     },
-     "busquedas_decision": [],
-     "version_produccion": "luna-3.2.5",
-     "diccionario_aplicado": []
-    }
+    "ok": true
    },
    {
     "id": "F1",
@@ -351,7 +139,7 @@
   ],
   "llamadas_nuevas": 0,
   "llamadas_cache": 0,
-  "ms": 18935,
+  "ms": 6122,
   "turnos": [
    {
     "cliente": "Mi hermano",
@@ -1039,26 +827,16 @@
     "vendedor": null,
     "foto_simulada": null,
     "junto": false,
-    "accion": "derivar",
-    "texto": "Le paso a un compañero lo que me pediste (conector del carburador para TVS 125 y timón para Bajaj 125) para que te responda por aquí.",
-    "enviado": true,
+    "accion": "omitir",
+    "texto": "",
+    "enviado": false,
     "revision_final": "ok",
-    "correcciones": [
-     "asunto abierto: respuesta mínima",
-     "bloqueo recuperado (compromiso_fuera_de_contexto): intervencion_humana"
-    ],
+    "correcciones": [],
     "supervisor": {
-     "bloqueos": [
-      {
-       "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
-       "afirmacion": "flujo"
-      }
-     ],
-     "autorizada": false,
-     "rechazadas": [
-      "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen"
-     ],
-     "regeneraciones": 2
+     "bloqueos": [],
+     "autorizada": true,
+     "rechazadas": [],
+     "regeneraciones": 0
     },
     "version": "luna-3.2.5",
     "motor": "luna-3.2.5",
@@ -1077,7 +855,7 @@
     "motivo_omision": null,
     "busqueda": {
      "escenarios": [
-      "D"
+      "C"
      ],
      "consultas": 0,
      "consultas_nuevas": 0,
@@ -1111,7 +889,7 @@
      "detalle": [],
      "errores": 0,
      "filtros": [],
-     "decision": "derivar",
+     "decision": "omitir",
      "mensajes": {
       "actual": "H325-10",
       "agrupados": [],
@@ -1132,11 +910,11 @@
      ],
      "terminos": [],
      "consultas": 0,
-     "escenario": "D",
+     "escenario": "C",
      "realizada": false,
      "candidatos": [],
      "escenarios": [
-      "D"
+      "C"
      ],
      "transicion": {
       "a": [
@@ -1179,7 +957,7 @@
      ],
      "alternativas": null,
      "conocimiento": [],
-     "intervencion": "int-139dhxi",
+     "intervencion": null,
      "pieza_activa": {
       "ids": [
        "p1",
@@ -1187,60 +965,27 @@
       ],
       "modo": "adicion"
      },
-     "recuperacion": {
-      "salida": "intervencion_humana",
-      "bloqueo": "supervisor: hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta;",
-      "regenero": true
-     },
+     "recuperacion": null,
      "genera_lineas": false,
-     "decision_final": "DERIVAR",
+     "decision_final": "OMITIR",
      "consultas_nuevas": 0,
-     "motivo_derivacion": "Cliente en conversación: respuesta bloqueada antes de enviar: solo iba a recordar un compromiso que el cliente no mencionó. Pendiente: Conseguir la pieza que pi",
-     "motivo_sin_busqueda": "búsqueda no ejecutada: otro",
+     "motivo_derivacion": null,
+     "motivo_sin_busqueda": "no se respondió (omitir)",
      "consultas_alternativas": 0
     },
     "borradores": [
      {
       "accion": "omitir",
       "intento": 1,
-      "bloqueos": [
-       {
-        "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
-        "afirmacion": "flujo"
-       }
-      ],
+      "bloqueos": [],
       "respuesta": null,
-      "autorizada": false
-     },
-     {
-      "accion": "omitir",
-      "intento": 2,
-      "bloqueos": [
-       {
-        "motivo": "hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta; si lo resuelve una persona, deriva con un resumen",
-        "afirmacion": "flujo"
-       }
-      ],
-      "respuesta": "A la orden, sigue pendiente con el equipo.",
-      "autorizada": false
+      "autorizada": true
      }
     ],
-    "recuperacion": {
-     "salida": "intervencion_humana",
-     "bloqueo": "supervisor: hay un asunto abierto con el cliente (reclamo, reserva, pago, compromiso o pedido pendiente): no lo dejes sin respuesta;",
-     "regenero": true
-    },
+    "recuperacion": null,
     "foto_actual": null,
     "aviso": null,
-    "intervencion": {
-     "id": "int-139dhxi",
-     "clave": "averiguar",
-     "datos": null,
-     "nueva": false,
-     "asunto": "averiguar",
-     "estado": "PENDIENTE_DE_VENDEDOR",
-     "actualizada": false
-    }
+    "intervencion": null
    },
    {
     "cliente": "📎 Imagen",
@@ -1248,7 +993,7 @@
     "foto_simulada": "pieza: el soporte del motor (soporte de motor); certeza media",
     "junto": false,
     "accion": "aclarar",
-    "texto": "En la foto parece verse un soporte del motor. ¿Necesitas esa pieza o es una de las que ya pediste: el conector del carburador para TVS 125 o el timón para Bajaj 125?",
+    "texto": "La foto parece mostrar un soporte del motor, pero no lo puedo asegurar. ¿Es esa pieza la que necesitas o te refieres al conector del carburador para TVS 125 o al timón para Bajaj 125?",
     "enviado": true,
     "revision_final": "ok",
     "correcciones": [],
@@ -1317,7 +1062,9 @@
      "decision": "aclarar",
      "mensajes": {
       "actual": "H325-11",
-      "agrupados": [],
+      "agrupados": [
+       "H325-10"
+      ],
       "recuperados": []
      },
      "promesas": [
@@ -1395,7 +1142,7 @@
      "decision_final": "PREGUNTAR",
      "consultas_nuevas": 0,
      "motivo_derivacion": null,
-     "motivo_sin_busqueda": "búsqueda no ejecutada: sin motivo del motor",
+     "motivo_sin_busqueda": "búsqueda no ejecutada: la foto parece otra pieza: falta que el cliente aclare; no hay nada nuevo que buscar",
      "consultas_alternativas": 0
     },
     "borradores": [
@@ -1403,7 +1150,7 @@
       "accion": "aclarar",
       "intento": 1,
       "bloqueos": [],
-      "respuesta": "En la foto parece verse un soporte del motor. ¿Necesitas esa pieza o es una de las que ya pediste: el conector del carburador para TVS 125 o el timón para Bajaj 125?",
+      "respuesta": "La foto parece mostrar un soporte del motor, pero no lo puedo asegurar. ¿Es esa pieza la que necesitas o te refieres al conector del carburador para TVS 125 o al timón para Bajaj 125?",
       "autorizada": true
      }
     ],
