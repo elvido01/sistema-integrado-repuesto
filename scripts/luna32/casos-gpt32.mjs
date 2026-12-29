@@ -24,6 +24,11 @@ import { TODAS } from '../luna2923/criterios.mjs';
 export const VERSION_CASOS_GPT32 = 'casos-gpt-32.1';
 const ahora0 = Date.parse('2026-12-24T15:00:00-04:00');
 export const MORLA_REAL = {
+  H324: [
+    { texto: 'Tienen esos plasticos disponible', foto: { estado: 'analizada', resumen: 'pieza: el plástico lateral delantero blanco (carenado lateral delantero); moto visible: Loncin; certeza media' } },
+    { texto: 'Loncin sx3 300cc' },
+    { texto: 'Ok gracias' },
+  ],
   // 3.2.2: casos congelados (scripts/luna322/casos322.huella.json), con el índice aprobado vigente de Morla.
   ...Object.fromEntries(Object.entries(CASOS_322).map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_322A).filter(([, v]) => v.modo === 'gpt').map(([k, v]) => [k, v.mensajes])),

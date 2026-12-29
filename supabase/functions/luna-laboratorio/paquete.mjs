@@ -13255,6 +13255,11 @@ async function correrVisual32({ clave: clave3, modelo, solicitar }) {
 var VERSION_CASOS_GPT32 = "casos-gpt-32.1";
 var ahora04 = Date.parse("2026-12-24T15:00:00-04:00");
 var MORLA_REAL = {
+  H324: [
+    { texto: "Tienen esos plasticos disponible", foto: { estado: "analizada", resumen: "pieza: el plástico lateral delantero blanco (carenado lateral delantero); moto visible: Loncin; certeza media" } },
+    { texto: "Loncin sx3 300cc" },
+    { texto: "Ok gracias" }
+  ],
   // 3.2.2: casos congelados (scripts/luna322/casos322.huella.json), con el índice aprobado vigente de Morla.
   ...Object.fromEntries(Object.entries(CASOS_322).map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_322A).filter(([, v]) => v.modo === "gpt").map(([k, v]) => [k, v.mensajes])),
@@ -14003,5 +14008,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = '9cedcbff1d490aa8f26db27a5807dc28d2a49d63c882d403d50850be9eda3e33';
+export const HUELLA = 'ccf4f5d0ad08bad65d467a8aa09a676a88e623af632b7bb49c78d789697565f5';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"a2a2e36acdaf6aaa0a690905eb6151194284e514be0f3a6e8dca927af57db1d9"};
