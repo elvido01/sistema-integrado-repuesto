@@ -84,6 +84,8 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
       else dudas.push('nombre poco común: confirmar que es la pieza');
     }
     if (dc.conjunto && !item.juego) dudas.push('es un kit o juego');
+    // 3.2.5: el cliente la nombra de una forma que el catálogo no usa («conector»): candidata, por confirmar.
+    if (c.nombreDudoso?.test(plano(item.texto || '')) && !c.nombreDudoso.test(desc)) dudas.push('el catálogo la llama de otra forma: confirmar que es la pieza que busca');
   }
   // 2. Complemento («junta DE CULATA», «protector DE FAROL»).
   if (item.complemento) {
@@ -321,6 +323,8 @@ export async function buscarItem(item, ctx) {
       sumar(await consultar('X', { termino: [term, ...(item.terminos_extra || [])].join(' '), marca: marcaMoto, modelo: null }));
       sumar(await consultar('Xd', { termino: [term, ...(item.terminos_extra || []), plano(marcaMoto)].join(' '), marca: null, modelo: null }));
     }
+    // 3.2.5: nombres alternativos de una pieza que el catálogo llama de otra forma (quedan registrados aunque den cero).
+    if (c.explorarTodos) for (const term of c.buscar.slice(2)) sumar(await consultar('X', { termino: term, marca: marcaMoto, modelo: null }));
   }
   if (!explorar) {
   // Nivel 2: descripción + modelo + marca de la moto (separados, como en Ventas).

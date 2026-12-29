@@ -16,6 +16,7 @@ import { CASOS_322 } from '../luna322/casos322.mjs';
 import { CASOS_322A } from '../luna322a/casos322a.mjs';
 import { CASOS_323 } from '../luna323/casos323.mjs';
 import { CASOS_323A } from '../luna323a/casos323a.mjs';
+import { CASOS_325 } from '../luna325/casos325.mjs';
 import { revisarAntesDeEnviar } from '../../supabase/functions/_shared/luna2925/contexto.mjs';
 import { CASOS32 } from './casos32.mjs';
 import { VISUAL32 } from './casos-visual32.mjs';
@@ -34,6 +35,7 @@ export const MORLA_REAL = {
   ...Object.fromEntries(Object.entries(CASOS_322A).filter(([, v]) => v.modo === 'gpt').map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_323).filter(([, v]) => v.modo === 'gpt').map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_323A).filter(([, v]) => v.modo === 'gpt').map(([k, v]) => [k, v.mensajes])),
+  ...Object.fromEntries(Object.entries(CASOS_325).map(([k, v]) => [k, v.mensajes])),
   MR01: '¿Tienen botella delantera para Loncin LX200ZH?',
   MR02: 'Busco plásticos para CG150',
   MR03: '¿Tienen forro de tanque para Spray?',
@@ -120,12 +122,13 @@ export async function correrUnidad32({ tipo, clave, fuente, metadatos, tienda, p
   for (const [i, m0] of plan.mensajes.entries()) {
     const m = typeof m0 === 'string' ? { texto: m0 } : m0;
     const texto = m.texto;
-    const msg = { id: `${clave}-${i}`, texto, cuando: ahora0 + i * 60000, tipo: m.tipo || 'text', tenant_id: MORLA };
-    if (m.quien === 'vendedor') { historial.push({ ...msg, quien: 'vendedor' }); turnos.push({ cliente: null, vendedor: texto, decision: null, texto: '', simulado: 'mensaje humano de la tienda (no lo escribe Luna)' }); continue; }
+    const msg = { id: `${clave}-${i}`, texto, cuando: m.cuando ?? ahora0 + i * 60000, tipo: m.tipo || 'text', tenant_id: MORLA };
+    if (m.quien === 'vendedor') { historial.push({ ...msg, quien: 'vendedor' }); juntar = false; turnos.push({ cliente: null, vendedor: texto, decision: null, texto: '', simulado: 'mensaje humano de la tienda (no lo escribe Luna)' }); continue; }
     if (m.foto) fotos.push({ mensaje_id: msg.id, estado: m.foto.estado, resumen: m.foto.resumen, interpretacion: m.foto.estado === 'analizada' ? m.foto.resumen : null, simulada: true });
     if (m.junto) { historial.push({ ...msg, quien: 'cliente' }); juntar = true; turnos.push({ cliente: texto, junto_con_el_siguiente: true, decision: null, texto: '', foto_simulada: m.foto ? m.foto.resumen : null }); continue; }
     const t1 = Date.now();
-    const r = await orquestarTurno({ mensaje: msg, historial, conversacion: { id: conv, tenant_id: MORLA, canal: 'whatsapp' }, estado, ahora: msg.cuando, consolidar: juntar || undefined,
+    const r = await orquestarTurno({ mensaje: msg, historial, conversacion: { id: conv, tenant_id: MORLA, canal: 'whatsapp' }, estado, ahora: msg.cuando, consolidar: juntar || !!m.cuando || undefined, // 3.2.5: los casos con hora real corren como producción (agrupa siempre; sin pausa propia)
+      opciones: { revisionEnvio: true, ...(m.cuando ? { pausaHumanaMs: 0 } : {}) },
       ...(fotos.length ? { fotos: fotos.slice(-3) } : {}),
       fuentes: { inventario: fuente, metadatos, sistema: null, tienda, conocimiento: plan.conocimiento }, proveedor: p });
     juntar = false;
@@ -134,7 +137,7 @@ export async function correrUnidad32({ tipo, clave, fuente, metadatos, tienda, p
     historial.push({ ...msg, quien: 'cliente' });
     // 3.2.3: la MISMA revisión final que hace crm-agente antes de enviar (en producción bloqueó por error «ya tengo la marca y el
     // modelo…»). Lo que no pasa no se «envía» (no entra al historial), igual que en producción.
-    const rev = r.texto && r.accion !== 'omitir' ? revisarAntesDeEnviar({ texto: r.texto, historial, ahora: msg.cuando }) : { ok: true };
+    const rev = r.texto && r.accion !== 'omitir' ? revisarAntesDeEnviar({ texto: r.texto, historial, ahora: msg.cuando, faltaModelo: !!r.falta_modelo }) : { ok: true };
     if (rev.ok && rev.texto) r.texto = rev.texto;
     if (r.texto && r.accion !== 'omitir' && rev.ok) historial.push({ id: msg.id + '-r', quien: 'luna', cuando: msg.cuando + 20000, texto: r.texto, tipo: 'text' });
     turnos.push({ ...vista(r, plan.conocimiento, plan.mensajes.slice(0, i + 1).map(textoDe), { cliente: texto, ms: Date.now() - t1 }),
@@ -144,6 +147,7 @@ export async function correrUnidad32({ tipo, clave, fuente, metadatos, tienda, p
       intervencion: r.intervencion || null, preferencia: r.preferencia || null, correcciones: r.correcciones_orquestador || [],
       ...(r.preferencia_detalle ? { preferencia_detalle: r.preferencia_detalle } : {}), ...(r.motivo_omision ? { motivo_omision: r.motivo_omision } : {}), ...(r.contradiccion_visual ? { contradiccion_visual: r.contradiccion_visual } : {}),
       moto_memoria: r.estado?.motor?.moto ? { texto: r.estado.motor.moto.texto, estado: r.estado.motor.moto.estado, modelo_dicho: r.estado.motor.moto.modelo_dicho || String(r.estado.motor.moto.modelo_texto || '').toUpperCase() || r.estado.motor.moto.modelo || null } : null,
+      ...(m.cuando ? { recuperacion: r.recuperacion || null, borradores: r.borradores || [], foto_actual: r.foto_actual || null } : {}),
       alternativas: (r.alternativas || []).map((x) => ({ pieza: x.nombre, reutilizada: !!x.cache, consultas: x.consultas, candidatos: x.candidatos, descartados: x.descartados })) });
   }
   return { proveedor: p, resultado: { tipo, clave, modo: plan.modo, caso: plan.id, mensajes: plan.mensajes, turnos, inventario: 'real (solo lectura)',

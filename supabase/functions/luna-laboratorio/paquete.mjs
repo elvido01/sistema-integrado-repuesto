@@ -1893,6 +1893,16 @@ var CONCEPTOS = [
   C("disco", "disco", /\bdiscos?(?! (?:de |del )?(?:clutch|cloche|embrague))(?: de freno)?\b/, ["disco"], ["disco"], { posicion: true }),
   C("bujia", "bujía", /\bbujias?\b/, ["bujia"], ["bujia"]),
   C("filtro", "filtro", /\bfiltros?\b/, ["filtro"], ["filtro"], { generico: true }),
+  // 3.2.5 (caso real «el conector del carburador tvs 125»): se leía como el CARBURADOR. Es la goma/acople entre el carburador y el motor. El
+  // catálogo no usa «conector»: GOMA CARBURADOR y MANIFOR son CANDIDATOS de búsqueda (se ofrecen por confirmar), no equivalencias.
+  C(
+    "conector_carburador",
+    "conector del carburador",
+    /\b(?:conector(?:es)?|gom(?:a|ita)s?|acoples?) (?:de |del )?(?:l[oa]s? |el )?carburador(?:es)?\b/,
+    ["goma carburador", "goma de carburador", "conector carburador", "conector de carburador", "acople carburador"],
+    ["goma carburador", "manifor", "conector carburador", "admision"],
+    { explorarTodos: true, nombreDudoso: /\b(?:conector|acople)/, variantes: { manifold: "el catálogo lo llama manifor (admisión): confirmar que es la pieza que busca" } }
+  ),
   C("carburador", "carburador", /\bcarburador(?:es)?\b/, ["carburador"], ["carburador"]),
   C("bobina", "bobina", /\bbobinas?(?! de (?:luz|carga))\b|\bcoils?\b/, ["bobina", "coil"], ["coil", "bobina"]),
   C("cdi", "CDI", /\bcdi\b/, ["cdi"], ["cdi"]),
@@ -2337,7 +2347,7 @@ function formasDe(expresion) {
   };
   const resto = ws.slice(1);
   const restos = resto.includes("del") ? [resto.join(" "), resto.map((w) => w === "del" ? "de" : w).join(" ")] : resto.includes("de") ? [resto.join(" "), resto.map((w) => w === "de" ? "del" : w).join(" ")] : [resto.join(" ")];
-  const out = pal(ws[0]).flatMap((h) => restos.map((r) => r ? h + " " + r : h));
+  const out = pal(ws[0]).flatMap((h2) => restos.map((r) => r ? h2 + " " + r : h2));
   return [...new Set(out)].filter((x) => x !== expresion).slice(0, 12);
 }
 var TIPOS_MOTOR = /* @__PURE__ */ new Set(["expresion", "moto", "familia", "asociacion"]);
@@ -3230,8 +3240,8 @@ var PERSONAL = /\b(?:mi amor|mi vida|te quiero|cumpleanos|la familia|el agua|la 
 function piezasNombradas(texto2) {
   const t5 = plano(texto2);
   const hits = CONCEPTOS.flatMap((c) => [...t5.matchAll(new RegExp(c.patron.source, "g"))].map((m2) => ({ k: c.k, ini: m2.index, fin: m2.index + m2[0].length })));
-  const vivas = hits.filter((h) => !hits.some((o) => o !== h && o.ini <= h.ini && o.fin >= h.fin && o.fin - o.ini > h.fin - h.ini));
-  return [...new Set(vivas.map((h) => h.k))];
+  const vivas = hits.filter((h2) => !hits.some((o) => o !== h2 && o.ini <= h2.ini && o.fin >= h2.fin && o.fin - o.ini > h2.fin - h2.ini));
+  return [...new Set(vivas.map((h2) => h2.k))];
 }
 function clasificarIntencion(texto2, contexto = {}) {
   const t5 = plano(texto2);
@@ -3283,7 +3293,7 @@ function clasificarIntencion(texto2, contexto = {}) {
       confianza = 0.5;
     }
   }
-  const secundarias = [...new Set(hallados.filter((h) => h !== intencion))];
+  const secundarias = [...new Set(hallados.filter((h2) => h2 !== intencion))];
   if (comercial && !POLITICAS[intencion].busca)
     secundarias.push(piezas.length >= 2 ? "varias_piezas" : "consulta_precio");
   if (comercial)
@@ -3491,14 +3501,14 @@ function apariciones(t5) {
   }
   hits.sort((a, b) => a.ini - b.ini || b.fin - b.ini - (a.fin - a.ini));
   const out = [];
-  for (const h of hits) {
-    const choca = out.find((o) => h.ini < o.fin && h.fin > o.ini);
+  for (const h2 of hits) {
+    const choca = out.find((o) => h2.ini < o.fin && h2.fin > o.ini);
     if (!choca) {
-      out.push(h);
+      out.push(h2);
       continue;
     }
-    if (h.fin - h.ini > choca.fin - choca.ini)
-      out.splice(out.indexOf(choca), 1, h);
+    if (h2.fin - h2.ini > choca.fin - choca.ini)
+      out.splice(out.indexOf(choca), 1, h2);
   }
   return out.sort((a, b) => a.ini - b.ini);
 }
@@ -3515,20 +3525,20 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
   const quitar = /\b(?:quitame|quita|quitale|quitenme|elimina|eliminame|borra|borrame|saca|sacame|olvida|olvidate|olvidese|olvidalo|descarta|descartame|ya no (?:quiero|necesito|me hace falta))\s+(?:(?:de|del)\s+)?(?:(?:el|la|los|las|lo)\s+)?/g;
   const quitados = /* @__PURE__ */ new Set();
   const opDe = /* @__PURE__ */ new Map();
-  const marcarQuitado = (h) => {
-    const lado = (t5.slice(h.fin, h.fin + 14).match(/^ (derech|izquierd)[oa]\b/) || [])[1];
-    const op = { tipo: "quitar", k: h.k, ...lado ? { lado: lado + "o" } : {} };
+  const marcarQuitado = (h2) => {
+    const lado = (t5.slice(h2.fin, h2.fin + 14).match(/^ (derech|izquierd)[oa]\b/) || [])[1];
+    const op = { tipo: "quitar", k: h2.k, ...lado ? { lado: lado + "o" } : {} };
     operaciones.push(op);
-    quitados.add(h);
-    opDe.set(h, op);
+    quitados.add(h2);
+    opDe.set(h2, op);
   };
   const inicioSin = t5.match(/^ (?:(?:y|ok|pero|mejor|entonces|dale) (?:, )?)*sin (?:el|la|los|las) /);
   for (const m2 of [...t5.matchAll(quitar), ...inicioSin ? [Object.assign([inicioSin[0]], { index: 0 })] : []]) {
     const desde = m2.index + m2[0].length;
-    const h = hits.find((x) => x.ini >= desde - 1 && x.ini <= desde + 1);
-    if (h) {
-      if (!quitados.has(h))
-        marcarQuitado(h);
+    const h2 = hits.find((x) => x.ini >= desde - 1 && x.ini <= desde + 1);
+    if (h2) {
+      if (!quitados.has(h2))
+        marcarQuitado(h2);
       continue;
     }
     const sig = hits.find((x) => x.ini > desde && /^(?:[a-z]+ )(?:de|del|de la|de los|de las) $/.test(t5.slice(desde, x.ini)));
@@ -3547,7 +3557,7 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
     else if (/^(?:la |el )?izquierd/.test(resto))
       operaciones.push({ tipo: "solo_lado", lado: "izquierdo" });
     else {
-      const ks = hits.filter((h) => h.ini >= soloM.index).map((h) => h.k);
+      const ks = hits.filter((h2) => h2.ini >= soloM.index).map((h2) => h2.k);
       if (ks.length)
         operaciones.push({ tipo: "solo", ks });
     }
@@ -3596,56 +3606,56 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
   let ultimoFueComplemento = false;
   let quitado = null;
   for (let i = 0; i < hits.length; i++) {
-    const h = hits[i];
-    if (quitados.has(h)) {
-      finAnterior = h.fin;
-      quitado = h;
+    const h2 = hits[i];
+    if (quitados.has(h2)) {
+      finAnterior = h2.fin;
+      quitado = h2;
       continue;
     }
-    const hueco = t5.slice(finAnterior, h.ini).trim();
+    const hueco = t5.slice(finAnterior, h2.ini).trim();
     if (quitado && opDe.has(quitado)) {
-      if (/^(?:de|del|de la|de los|de las|para el|para la)$/.test(hueco) || hueco === "" && ADJETIVALES.has(h.k)) {
+      if (/^(?:de|del|de la|de los|de las|para el|para la)$/.test(hueco) || hueco === "" && ADJETIVALES.has(h2.k)) {
         const op = opDe.get(quitado);
-        op.complemento = [op.complemento, h.txt].filter(Boolean).join(" ");
-        finAnterior = h.fin;
+        op.complemento = [op.complemento, h2.txt].filter(Boolean).join(" ");
+        finAnterior = h2.fin;
         continue;
       }
       if (/^(?:y|ni) (?:el|la|los|las)$/.test(hueco)) {
-        marcarQuitado(h);
-        finAnterior = h.fin;
-        quitado = h;
+        marcarQuitado(h2);
+        finAnterior = h2.fin;
+        quitado = h2;
         continue;
       }
     }
     quitado = null;
-    if (/^(?:cables?|pines?)$/.test(h.txt) && (ultimo && /^(?:de |con |)\d{1,2}$/.test(hueco) || /\b(?:de|con) \d{1,2}\s*$/.test(t5.slice(Math.max(0, h.ini - 10), h.ini)))) {
-      traza.push({ paso: "especificacion_no_pieza", pieza: ultimo?.k || null, de: hueco + " " + h.txt });
-      finAnterior = h.fin;
+    if (/^(?:cables?|pines?)$/.test(h2.txt) && (ultimo && /^(?:de |con |)\d{1,2}$/.test(hueco) || /\b(?:de|con) \d{1,2}\s*$/.test(t5.slice(Math.max(0, h2.ini - 10), h2.ini)))) {
+      traza.push({ paso: "especificacion_no_pieza", pieza: ultimo?.k || null, de: hueco + " " + h2.txt });
+      finAnterior = h2.fin;
       continue;
     }
     const previo = ultimo && conceptoPorClave(ultimo.k);
     const sinM = /(?:^|\s)sin(?: (?:el|la|los|las|su))?$/.test(hueco);
-    const conM = /(?:^|\s)con (?:todo y|su|sus)(?: (?:el|la|los|las))?$/.test(hueco) || /(?:^|\s)con(?: (?:el|la|los|las))?$/.test(hueco) && ["base", "bombillo", "farol", "tapa", "cable"].includes(h.k);
+    const conM = /(?:^|\s)con (?:todo y|su|sus)(?: (?:el|la|los|las))?$/.test(hueco) || /(?:^|\s)con(?: (?:el|la|los|las))?$/.test(hueco) && ["base", "bombillo", "farol", "tapa", "cable"].includes(h2.k);
     if (ultimo && (sinM || conM)) {
-      (sinM ? ultimo.sin : ultimo.con).push(h.txt.replace(/s$/, ""));
-      traza.push({ paso: "modificador", pieza: ultimo.k, [sinM ? "sin" : "con"]: h.txt });
-      finAnterior = h.fin;
+      (sinM ? ultimo.sin : ultimo.con).push(h2.txt.replace(/s$/, ""));
+      traza.push({ paso: "modificador", pieza: ultimo.k, [sinM ? "sin" : "con"]: h2.txt });
+      finAnterior = h2.fin;
       ultimoFueComplemento = true;
       continue;
     }
     const deConecta = /^(?:de|del|de la|de los|de las|para|para el|para la|pa)$/.test(hueco);
-    const pegado = hueco === "" && !ultimoFueComplemento && (COMPLEMENTABLES.has(ultimo?.k) || ADJETIVALES.has(h.k));
+    const pegado = hueco === "" && !ultimoFueComplemento && (COMPLEMENTABLES.has(ultimo?.k) || ADJETIVALES.has(h2.k));
     if (ultimo && (previo?.generico && deConecta || deConecta && COMPLEMENTABLES.has(ultimo.k) || pegado)) {
-      ultimo.complemento = [ultimo.complemento, h.txt].filter(Boolean).join(" ");
-      const bq = conceptoPorClave(h.k).buscar;
-      ultimo.terminos_extra.push(bq.includes(h.txt) ? h.txt : bq[0]);
-      traza.push({ paso: "complemento", pieza: ultimo.k, de: h.txt });
-      finAnterior = h.fin;
+      ultimo.complemento = [ultimo.complemento, h2.txt].filter(Boolean).join(" ");
+      const bq = conceptoPorClave(h2.k).buscar;
+      ultimo.terminos_extra.push(bq.includes(h2.txt) ? h2.txt : bq[0]);
+      traza.push({ paso: "complemento", pieza: ultimo.k, de: h2.txt });
+      finAnterior = h2.fin;
       ultimoFueComplemento = true;
       continue;
     }
     ultimoFueComplemento = false;
-    const antes = t5.slice(Math.max(finAnterior, h.ini - 24), h.ini);
+    const antes = t5.slice(Math.max(finAnterior, h2.ini - 24), h2.ini);
     const cant = antes.match(/(?:^|\s)(?:(los|las|ambos|ambas|un|una|el|la)\s+)?(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|par de|ambos|ambas)\s*(?:de\s+)?$/);
     let cantidad = 1, par = false, pares = 0, juego = false;
     const mp = antes.match(/(?:^|\s)(\d+|un|uno|dos|tres|cuatro)?\s*pares? de\s*$/);
@@ -3670,13 +3680,13 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
     }
     if (pares)
       par = true;
-    if (!cant && !mp && !mj && /(?:^|\s)(?:los|las|ambos|ambas)\s*$/.test(antes) && /s$/.test(h.txt))
+    if (!cant && !mp && !mj && /(?:^|\s)(?:los|las|ambos|ambas)\s*$/.test(antes) && /s$/.test(h2.txt))
       par = true;
     const vago = /(?:^|\s)(?:piezas|cosas|partes|lo|todo) (?:de|del|de la|de los)$/.test(antes.trim());
-    const dudosa = Object.keys(DUDOSAS).find((w) => new RegExp("\\b" + w + "\\b").test(h.txt));
+    const dudosa = Object.keys(DUDOSAS).find((w) => new RegExp("\\b" + w + "\\b").test(h2.txt));
     const item = {
-      k: h.k,
-      texto: h.txt,
+      k: h2.k,
+      texto: h2.txt,
       cantidad,
       par,
       pares,
@@ -3693,13 +3703,13 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
       lado: null,
       medida: null,
       version: null,
-      plural: /s\b/.test(h.txt),
-      ini: h.ini,
-      fin: h.fin
+      plural: /s\b/.test(h2.txt),
+      ini: h2.ini,
+      fin: h2.fin
     };
     items.push(item);
     ultimo = item;
-    finAnterior = h.fin;
+    finAnterior = h2.fin;
   }
   const finSegAnterior = (i) => i ? items[i - 1].fin : 0;
   for (let i = 0; i < items.length; i++) {
@@ -3851,7 +3861,7 @@ function descomponerPedido(textoNormalizado, { palabrasMoto = /* @__PURE__ */ ne
   }
   if (operaciones.some((o) => o.tipo === "juego") && finales.length)
     finales[finales.length - 1].juego = true;
-  const negadasPiezas = [...new Set(hits.filter((h) => /\b(?:no (?:es|era|son|eran|quiero|busco|necesito)|no) (?:(?:el|la|los|las|un|una) )?$/.test(t5.slice(Math.max(0, h.ini - 22), h.ini))).map((h) => h.k))];
+  const negadasPiezas = [...new Set(hits.filter((h2) => /\b(?:no (?:es|era|son|eran|quiero|busco|necesito)|no) (?:(?:el|la|los|las|un|una) )?$/.test(t5.slice(Math.max(0, h2.ini - 22), h2.ini))).map((h2) => h2.k))];
   const transicion = negadasPiezas.length || /^ (?:no ,? )?(?:mejor|cambia\w*|cambialo|en vez|en lugar)\b|\b(?:en vez de|en lugar de|no es (?:el|la|eso)|mejor (?:el|la|los|las))\b/.test(t5) ? "sustitucion" : ADICION.test(t5) ? "adicion" : /\b(?:tienen|tiene|tienes|hay|venden|vende|trabajan|manejan|consiguen)\b/.test(t5) ? "consulta" : null;
   const mismaPieza = /\b(?:es|son|seria|sera|sería) (?:la |el |lo )?mism[oa]s?\b|\bes lo mismo\b|\bes igual (?:a|que)\b|\bson iguales\b/.test(t5);
   return {
@@ -4021,10 +4031,24 @@ function aplicarTurno(anterior, analisis, ahora) {
           it.moto_texto = e.moto.texto;
           it.resultado = null;
         }
-    } else if (e.moto && esOtraMoto(analisis.moto, e.moto) && !completaLaMarca(e.moto, analisis.moto)) {
-      e.motos.push({ ...e.moto, hasta: ahora });
+    } else if (e.moto && (esOtraMoto(analisis.moto, e.moto) || otraConversada(e, analisis)) && !completaLaMarca(e.moto, analisis.moto)) {
+      const incompleta = e.motos.findLast((m2) => m2.estado === "solo_marca" && completaLaMarca(m2, analisis.moto));
+      const actual = { ...e.moto, hasta: ahora };
       cambios.push({ tipo: "cambio_moto", de: e.moto.texto, a: analisis.moto.texto });
-      e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
+      e.moto = incompleta ? completarMoto(incompleta, analisis.moto) : { ...analisis.moto, desde: ahora };
+      delete e.moto.hasta;
+      e.moto.id = motoId(e.moto);
+      if (incompleta) {
+        e.moto.texto = nombreMoto(e.moto.marca, e.moto.modelo, e.moto.cc && !String(e.moto.modelo || "").includes(e.moto.cc) ? e.moto.cc : null);
+        e.motos = e.motos.filter((m2) => m2 !== incompleta);
+        for (const it of e.items)
+          if (it.moto_id === incompleta.id && it.estado !== "eliminado") {
+            it.moto_id = e.moto.id;
+            it.moto_texto = e.moto.texto;
+            it.resultado = null;
+          }
+      }
+      e.motos.push(actual);
     } else {
       const antes = e.moto;
       e.moto = e.moto ? completarMoto(e.moto, analisis.moto) : { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
@@ -4059,6 +4083,14 @@ function aplicarTurno(anterior, analisis, ahora) {
         it.moto_texto = e.moto.texto;
         it.resultado = null;
       }
+  } else if (analisis.moto?.estado === "solo_marca" && analisis.moto.marca && e.moto?.marca && plano(analisis.moto.marca) !== plano(e.moto.marca) && (analisis.pedido?.items?.length ? analisis.moto.cc || e.moto.estado === "solo_marca" : e.items.some((x) => x.estado !== "eliminado" && esDeMarca(x, e, analisis.moto.marca)))) {
+    const previa = e.motos.findLast((m2) => plano(m2.marca || "") === plano(analisis.moto.marca) && (!analisis.moto.cc || !m2.cc || String(m2.cc) === String(analisis.moto.cc)));
+    const nueva = previa ? { ...previa, cc: previa.cc || analisis.moto.cc || null } : { ...analisis.moto, desde: ahora };
+    delete nueva.hasta;
+    e.motos = e.motos.filter((m2) => m2 !== previa);
+    e.motos.push({ ...e.moto, hasta: ahora });
+    cambios.push({ tipo: "cambio_moto", de: e.moto.texto, a: nueva.texto || analisis.moto.texto });
+    e.moto = { ...nueva, id: previa?.id || motoId(nueva) };
   } else if (analisis.moto?.estado === "solo_marca" && !e.moto) {
     e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
   } else if (analisis.moto?.estado === "solo_marca" && analisis.moto.marca && e.moto && !e.moto.marca && e.moto.estado !== "solo_marca") {
@@ -4261,12 +4293,62 @@ function aplicarMensajeHumano(anterior, texto2, ahora) {
     const ultimo = e.items.filter((x) => x.estado !== "eliminado").at(-1);
     e.precios_informados.push({ monto: Number(m2[1].replace(/,/g, "")), pieza: ultimo?.id || null, por: "persona", en: ahora });
   }
+  const tema = temaDePregunta(t5);
+  if (tema) {
+    e.tema_humano = { palabra: tema, en: ahora };
+    const c = e.compromisos.filter((x) => x.por === "persona" && !x.pieza && !x.tema && ahora - x.en < 12 * 36e5).at(-1);
+    if (c)
+      c.tema = tema;
+  }
   if (/\b(?:(?:te|se) (?:lo|la|los|las) (?:puedo|podemos|voy a) dejar|te (?:lo|la|los|las) dejo en|te (?:lo|la|los|las) (?:consigo|traigo|tengo|busco|pido|separo|guardo)|d[eé]jame (?:chequear|ver|confirmar)|te aviso|ma[ñn]ana te (?:lo|la)|lo (?:he|hemos) pedido|ya (?:lo|la) ped[ií])\b/i.test(t5)) {
     const ultimo = e.items.filter((x) => x.estado !== "eliminado").at(-1);
-    e.compromisos.push({ texto: t5.slice(0, 160), pieza: ultimo?.id || null, en: ahora, por: "persona" });
+    const tipo = /\b(?:dejar|dejo)\b/i.test(t5) ? "precio" : /\b(?:guardo|separo|tengo)\b/i.test(t5) ? "reserva" : "gestion";
+    const deTema = !ultimo && e.tema_humano && ahora - e.tema_humano.en < 12 * 36e5 ? e.tema_humano.palabra : null;
+    e.compromisos.push({ texto: t5.slice(0, 160), pieza: ultimo?.id || null, en: ahora, por: "persona", tipo, directa: !!ultimo, ...deTema ? { tema: deTema } : {} });
   }
   e.actualizado = ahora;
   return e;
+}
+var NO_TEMA = /* @__PURE__ */ new Set(["pieza", "unidad", "dia", "hora", "vece", "vez", "cosa", "persona", "moto", "motor", "peso", "cuanto", "juego", "par"]);
+function temaDePregunta(texto2) {
+  const m2 = plano(texto2).match(/\bcuant[oa]s ([a-z]{4,})(?: (?:de|del|para) [a-z ]+?)? (?:quieres?|quiere|necesitas?|ocupas?|vas a|te (?:hacen|mando|consigo)|son|buscas?)\b/);
+  if (!m2)
+    return null;
+  const w = m2[1].replace(/(?<=[^aeiou])es$/, "").replace(/s$/, "");
+  return NO_TEMA.has(w) ? null : w;
+}
+function compromisoDeLaPieza(c, it) {
+  if (!c || c.por !== "persona")
+    return false;
+  if (c.pieza)
+    return c.pieza === it.id;
+  if (c.tema)
+    return (" " + plano([it.nombre, it.texto, it.frase].filter(Boolean).join(" "))).includes(" " + c.tema);
+  return (it.pedido_en || 0) <= c.en;
+}
+function solicitudesDe(e, ahora) {
+  const motos = [e?.moto, ...e?.motos || []].filter(Boolean);
+  return (e?.items || []).filter((x) => x.estado !== "eliminado").slice(-8).map((x) => {
+    const m2 = motos.find((y) => y.id === x.moto_id) || null;
+    const c = (e.compromisos || []).filter((y) => compromisoDeLaPieza(y, x) && ahora - y.en < 7 * 864e5).at(-1) || null;
+    const q = x.estado_cotizacion || null;
+    const estado = x.vago || x.aclarar_termino ? "pendiente_identificacion" : !q ? c ? "pendiente_vendedor" : "pendiente_busqueda" : q === "disponible" || q === "existencia_insuficiente" ? "cotizada" : ["pendiente_variante", "requiere_aclaracion"].includes(q) ? "pendiente_aclaracion" : q === "posible_alternativa" ? "compatibilidad_pendiente" : q === "agotado" ? "agotada" : q === "no_encontrado" ? "no_encontrada" : "pendiente_vendedor";
+    return { id: x.id, k: x.k, pieza: x.nombre, moto: m2?.texto || x.moto_texto || null, cantidad: x.cantidad || 1, estado, buscada: !!q, ...c ? { compromiso_tienda: c.texto } : {} };
+  });
+}
+var esDeMarca = (it, e, marca) => {
+  const m2 = e.motos.find((y) => y.id === it.moto_id);
+  return !!m2 && plano(m2.marca || "") === plano(marca);
+};
+function otraConversada(e, analisis) {
+  const n2 = analisis.moto;
+  if (e.moto?.estado !== "solo_marca" || !n2.modelo)
+    return false;
+  if (n2.marca && e.moto.marca && plano(n2.marca) === plano(e.moto.marca))
+    return false;
+  if (e.motos.some((m2) => completaLaMarca(m2, n2)))
+    return true;
+  return !!(n2.marca && e.moto.marca && analisis.pedido?.items?.length && e.items.some((x) => x.estado !== "eliminado" && x.moto_id === e.moto.id));
 }
 var itemsActuales = (e) => e.items.filter((x) => x.estado !== "eliminado" && x.moto_id === (e.moto?.id || null));
 var itemsDeOtrasMotos = (e) => e.items.filter((x) => x.estado !== "eliminado" && x.moto_id !== (e.moto?.id || null));
@@ -4428,6 +4510,8 @@ function evaluarCandidato(item, fila, moto, { nivel } = {}) {
     }
     if (dc.conjunto && !item.juego)
       dudas.push("es un kit o juego");
+    if (c.nombreDudoso?.test(plano(item.texto || "")) && !c.nombreDudoso.test(desc))
+      dudas.push("el catálogo la llama de otra forma: confirmar que es la pieza que busca");
   }
   if (item.complemento) {
     const ws = plano(item.complemento).split(" ").filter((w) => w.length > 2 && !["del", "los", "las", "para"].includes(w)).map(singular);
@@ -4724,6 +4808,9 @@ async function buscarItem(item, ctx) {
       sumar(await consultar("X", { termino: [term, ...item.terminos_extra || []].join(" "), marca: marcaMoto, modelo: null }));
       sumar(await consultar("Xd", { termino: [term, ...item.terminos_extra || [], plano(marcaMoto)].join(" "), marca: null, modelo: null }));
     }
+    if (c.explorarTodos)
+      for (const term of c.buscar.slice(2))
+        sumar(await consultar("X", { termino: term, marca: marcaMoto, modelo: null }));
   }
   if (!explorar) {
     if (!soloCodigo && !hayConStock() && (modelo || marcaMoto && !moto.modelo_texto))
@@ -5978,7 +6065,7 @@ var sinTildesMin = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u03
 function rangosHorario(texto2) {
   const t5 = sinTildesMin(texto2);
   const re = /(\d{1,2})(?::(\d{2}))?\s*([ap])m\s*(?:a|-|hasta)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])m/g;
-  const hora = (h, mm, ap) => `${Number(h)}:${mm || "00"}${ap}`;
+  const hora = (h2, mm, ap) => `${Number(h2)}:${mm || "00"}${ap}`;
   const out = [];
   let m2;
   while (m2 = re.exec(t5)) {
@@ -6070,7 +6157,7 @@ var temaDeDinero = (t5) => /\b(?:prestamos?|deudas?|debo|pagares?|cuotas?|financ
 var esOfertaDeSuplidor = (t5) => /\bel pedido que se (?:haga|hagan|monte) hoy\b|\bsi (?:necesita|necesitan|ocupa|ocupan) algo me (?:deja|dejan|avisa|avisan) saber\b|\bya (?:tenemos|llego|llegaron) (?:la |el )?(?:mercancia|contenedor|pedido) (?:nuev[oa])?\b.*\b(?:catalogo|lista de precios)\b/.test(simple2(t5));
 
 // supabase/functions/_shared/luna29/motor.mjs
-var VERSION_MOTOR = "luna-3.2.4";
+var VERSION_MOTOR = "luna-3.2.5";
 var PUNTOS_DE_MONTAJE = { tanque: "los soportes donde se sujeta y la salida de la llave de gasolina", asiento: "los anclajes de abajo", guardalodo: "los huecos de los tornillos", careta: "los puntos donde se atornilla", tapa_lateral: "los ganchos o tornillos donde se sujeta", farol: "la base y el conector", stop: "la base y el conector", espejo: "la rosca", parrilla: "los huecos de los tornillos" };
 var CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
 var metaCache = /* @__PURE__ */ new WeakMap();
@@ -6144,36 +6231,117 @@ function analizarMensaje(texto2, { meta, diccionario, contexto = {} }) {
   }
   return { norm, moto, pedido, intencion, negadas: tap.tapadas, correccion: tap.correccion, ms: { normalizacion: t1 - t0, interpretacion: performance.now() - t1 } };
 }
+function separarPorMoto(texto2, { meta, diccionario, hayOtras = false }) {
+  const partes = String(texto2 || "").split(/\n+|[;,.]\s+|\s+(?=y (?:tambien )?(?:para )?(?:el|la|los|las|un|una|mi|otr[oa])\b)/i).map((p2) => p2.trim()).filter(Boolean);
+  if (partes.length < 2)
+    return null;
+  const grupos = [];
+  for (const p2 of partes) {
+    const a = analizarMensaje(p2, { meta, diccionario, contexto: {} });
+    const m2 = a.moto && !a.moto.duda && (a.moto.marca || a.moto.modelo) ? a.moto : null;
+    const g = grupos.at(-1);
+    const otra = m2 && g?.moto && (m2.marca && g.moto.marca ? plano(m2.marca) !== plano(g.moto.marca) : m2.modelo && g.moto.modelo && plano(m2.modelo) !== plano(g.moto.modelo));
+    if (!g || otra && !a.correccion && (a.pedido.items.length || hayOtras))
+      grupos.push({ textos: [p2], moto: m2, piezas: a.pedido.items.length });
+    else {
+      g.textos.push(p2);
+      g.moto = g.moto || m2;
+      g.piezas += a.pedido.items.length;
+    }
+  }
+  if (grupos.length < 2 || grupos.some((g) => !g.moto) || !hayOtras && grupos.some((g) => !g.piezas))
+    return null;
+  return grupos.map((g) => g.textos.join("\n"));
+}
+function aplicarMensajeCliente(estado, texto2, { meta, diccionario }, cuando2) {
+  let e = estado;
+  for (const parte of separarPorMoto(texto2, { meta, diccionario, hayOtras: itemsDeOtrasMotos(e).length > 0 }) || [texto2]) {
+    const a = analizarMensaje(parte, { meta, diccionario, contexto: { hayItems: e.items.length > 0, moto: e.moto } });
+    e = aplicarTurno(e, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion, negadas: a.negadas, correccion: a.correccion }, cuando2);
+  }
+  return e;
+}
 function reconstruirEstado(historial, { meta, diccionario }) {
   let e = estadoInicial();
-  for (const h of historial || []) {
-    const cuando2 = Date.parse(h.cuando) || 0;
-    if (h.quien === "cliente") {
-      const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: e.items.length > 0, moto: e.moto } });
-      e = aplicarTurno(e, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion, negadas: a.negadas, correccion: a.correccion }, cuando2);
-      e.ultimo_cliente = { texto: plano(h.texto), en: cuando2 };
-      e.dichos = [...e.dichos || [], String(h.texto || "").slice(0, 240)].slice(-8);
-    } else if (h.quien === "persona" || h.quien === "nosotros" && !h.automatico) {
-      e = aplicarMensajeHumano(e, h.texto, cuando2);
-      e.ultimo_nuestro = { texto: String(h.texto || "").slice(0, 300), en: cuando2 };
-    } else if (h.quien === "luna" || h.quien === "nosotros") {
-      e.ultimo_nuestro = { texto: String(h.texto || "").slice(0, 300), en: cuando2, luna: true };
+  for (const h2 of historial || []) {
+    const cuando2 = Date.parse(h2.cuando) || 0;
+    if (h2.quien === "cliente") {
+      e = aplicarMensajeCliente(e, h2.texto, { meta, diccionario }, cuando2);
+      e.ultimo_cliente = { texto: plano(h2.texto), en: cuando2 };
+      e.dichos = [...e.dichos || [], String(h2.texto || "").slice(0, 240)].slice(-8);
+    } else if (h2.quien === "persona" || h2.quien === "nosotros" && !h2.automatico) {
+      e = aplicarMensajeHumano(e, h2.texto, cuando2);
+      e.ultimo_nuestro = { texto: String(h2.texto || "").slice(0, 300), en: cuando2 };
+    } else if (h2.quien === "luna" || h2.quien === "nosotros") {
+      e.ultimo_nuestro = { texto: String(h2.texto || "").slice(0, 300), en: cuando2, luna: true };
     }
   }
   return e;
 }
 async function atenderTurno(entrada) {
+  const diccionario = unirDiccionario([...entrada.diccionarioEmpresa || [], ...diccionarioDe(entrada.conocimiento)]);
+  const meta = metaDe(entrada.metadatos);
+  const ahora = entrada.ahora ?? reloj();
+  const estado = entrada.estado ? structuredClone(entrada.estado) : reconstruirEstado(entrada.historial, { meta, diccionario });
+  const limpio4 = plano(entrada.mensaje);
+  const grupos = estado.ultimo_cliente?.texto === limpio4 ? null : separarPorMoto(entrada.mensaje, { meta, diccionario, hayOtras: itemsDeOtrasMotos(estado).length > 0 });
+  if (!grupos)
+    return atenderUnaMoto(entrada);
+  const T0 = performance.now(), R7 = [], antes = estado.ultima_respuesta || null, activas = [];
+  let e = estado;
+  for (const mensaje of grupos) {
+    const r = await atenderUnaMoto({ ...entrada, ahora, mensaje, estado: { ...e, ultima_respuesta: antes } });
+    R7.push({ ...r, mensaje });
+    e = r.estado || e;
+    activas.push(...e.activa?.ids || []);
+  }
+  return combinarPorMoto(R7, e, { mensaje: entrada.mensaje, limpio: limpio4, ahora, activas, antes, ms: performance.now() - T0 });
+}
+function combinarPorMoto(R7, estado, { mensaje, limpio: limpio4, ahora, activas, antes, ms }) {
+  const texto2 = R7.map((r) => r.texto).filter(Boolean).map((t5) => t5.replace(/ Te pregunto porque cambian según el modelo\./, "")).join("\n") || null;
+  const D3 = R7.map((r) => r.decision);
+  const decision = D3.every((d) => d === "cotizar") ? "cotizar" : D3.some((d) => d.startsWith("cotizar")) ? "cotizar_parcial" : D3.includes("aclarar") ? "aclarar" : D3.includes("responder") ? "responder" : D3[0];
+  const cots = R7.map((r) => r.cotizacion).filter(Boolean), exs = R7.map((r) => r.exploracion).filter(Boolean), sups = R7.map((r) => r.supervisor).filter(Boolean);
+  estado.ultimo_cliente = { texto: limpio4, en: ahora };
+  estado.ultima_respuesta = texto2 ? { en: ahora, texto: texto2 } : antes;
+  estado.activa = { ids: [...new Set(activas)], modo: "adicion", en: ahora };
+  const suma = (k) => cots.reduce((s, c) => s + (c[k] || 0), 0);
+  return {
+    ...R7.at(-1),
+    mensaje,
+    decision,
+    texto: texto2,
+    motivo: R7.map((r) => r.motivo).filter(Boolean).join(" · ") || null,
+    estado,
+    avisos: R7.flatMap((r) => r.avisos || []),
+    interpretacion: { ...R7.at(-1).interpretacion, productos: R7.flatMap((r) => r.interpretacion?.productos || []), moto_cambio: false },
+    normalizacion: R7.flatMap((r) => Array.isArray(r.normalizacion) ? r.normalizacion : []),
+    busquedas: R7.flatMap((r) => r.busquedas || []),
+    alternativas: R7.some((r) => r.alternativas) ? R7.flatMap((r) => r.alternativas || []) : void 0,
+    cotizacion: cots.length ? { ...cots[0], lineas: cots.flatMap((c) => c.lineas), subtotal_provisional: suma("subtotal_provisional"), subtotal_confirmado: suma("subtotal_confirmado") } : void 0,
+    exploracion: exs.length ? { ...exs[0], motivo: exs.map((x) => x.motivo).filter(Boolean)[0], candidatos: exs.flatMap((x) => x.candidatos || []), modelos: exs.flatMap((x) => x.modelos || []), descartados: exs.flatMap((x) => x.descartados || []), consultas: exs.reduce((n2, x) => n2 + (x.consultas || 0), 0) } : void 0,
+    supervisor: sups.length ? { ...sups[0], autorizada: sups.every((s) => s.autorizada !== false), comprobaciones: sups.flatMap((s) => s.comprobaciones || []), bloqueadas: sups.flatMap((s) => s.bloqueadas || []) } : void 0,
+    compromisos_usados: R7.flatMap((r) => r.compromisos_usados || []),
+    por_moto: R7.map((r) => ({ moto: r.moto_turno || null, piezas: (r.interpretacion?.productos || []).map((p2) => p2.nombre), decision: r.decision, motivo: r.motivo || null, texto: r.texto || null })),
+    rendimiento: { ...R7[0].rendimiento, total_ms: Math.round(ms), consultas: R7.reduce((n2, r) => n2 + (r.rendimiento?.consultas || 0), 0) }
+  };
+}
+function metaDe(metadatos) {
+  let meta = metadatos && metaCache.get(metadatos);
+  if (!meta) {
+    meta = prepararMetadatos(metadatos || {});
+    meta.palabras = new Set([...meta.modelos, ...meta.marcas].flatMap((m2) => plano(m2.nombre).split(" ")).filter((w) => w.length >= 2));
+    if (metadatos)
+      metaCache.set(metadatos, meta);
+  }
+  return meta;
+}
+async function atenderUnaMoto(entrada) {
   const ahora = entrada.ahora ?? reloj();
   const T7 = { inicio: performance.now() };
   const op = { sinCentavos: false, verificarAntesDeResponder: true, ...entrada.opciones || {} };
   const diccionario = unirDiccionario([...entrada.diccionarioEmpresa || [], ...diccionarioDe(entrada.conocimiento)]);
-  let meta = entrada.metadatos && metaCache.get(entrada.metadatos);
-  if (!meta) {
-    meta = prepararMetadatos(entrada.metadatos || {});
-    meta.palabras = new Set([...meta.modelos, ...meta.marcas].flatMap((m2) => plano(m2.nombre).split(" ")).filter((w) => w.length >= 2));
-    if (entrada.metadatos)
-      metaCache.set(entrada.metadatos, meta);
-  }
+  const meta = metaDe(entrada.metadatos);
   let estado = entrada.estado ? structuredClone(entrada.estado) : reconstruirEstado(entrada.historial, { meta, diccionario });
   const versionAntes = estado.version || 1;
   const fuente = entrada.fuente;
@@ -6208,6 +6376,13 @@ async function atenderTurno(entrada) {
   estado.ultimo_cliente = { texto: limpio4, en: ahora };
   estado.dichos = [...estado.dichos || [], String(entrada.mensaje || "").slice(0, 240)].slice(-8);
   const nuevos = estado.items.filter((x) => !itemsAntes.has(x.id));
+  salida.moto_turno = estado.moto?.texto || null;
+  for (const c of estado.compromisos)
+    if (c.tema && !c.pieza) {
+      const it = nuevos.find((x) => compromisoDeLaPieza(c, x));
+      if (it)
+        c.pieza = it.id;
+    }
   let intencion = a.intencion.intencion;
   let pol = a.intencion.politica;
   if (estado.moto?.estado === "por_confirmar" && /te refieres a la/.test(plano(estado.ultima_respuesta?.texto || "")) && /^(?:si|sii+|correcto|exacto|esa|esa misma|esa es|asi es|claro|aja|eso|ok si|si esa|si es esa|si señor|si senor)\b/.test(limpio4)) {
@@ -6253,10 +6428,13 @@ async function atenderTurno(entrada) {
   salida.traza_pedido = a.pedido.traza;
   const rend = { interpretacion_ms: a.ms.interpretacion, normalizacion_ms: a.ms.normalizacion, busqueda_ms: 0, validacion_ms: 0, respuesta_ms: 0, supervision_ms: 0 };
   const contador = { n: 0 };
+  let notaCompromiso = null;
   const cerrar = (decision, texto2, extra = {}) => {
     salida.decision = decision;
     salida.texto = texto2;
     Object.assign(salida, extra);
+    if (texto2 && notaCompromiso)
+      salida.texto = texto2 = texto2 + " " + notaCompromiso;
     if (texto2)
       estado.ultima_respuesta = { en: ahora, texto: texto2 };
     estado.version = versionAntes + 1;
@@ -6446,9 +6624,17 @@ async function atenderTurno(entrada) {
     return derivar("Eso te lo confirma una persona del equipo; ya le pasé tu mensaje.", "busca un motor completo");
   }
   const piezasTurno = nuevos.length ? nuevos : itemsActuales(estado);
-  const comprometida = estado.compromisos.find((c) => piezasTurno.some((p2) => p2.id === c.pieza) || !c.pieza && piezasTurno.length);
-  if (comprometida && (pol.busca || intencion === "confirmacion_retiro") && ahora - comprometida.en < 7 * 864e5) {
-    return derivar("Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda.", "compromiso previo de un vendedor");
+  const vivos = estado.compromisos.filter((c) => c.por === "persona" && ahora - c.en < 7 * 864e5);
+  const deCompromiso = (p2) => vivos.filter((c) => compromisoDeLaPieza(c, p2)).at(-1) || null;
+  const usadosC = piezasTurno.map((p2) => ({ p: p2, c: deCompromiso(p2) })).filter((x) => x.c);
+  if (usadosC.length)
+    salida.compromisos_usados = usadosC.map(({ p: p2, c }) => ({ pieza: p2.nombre, dicho: c.texto, tipo: c.tipo || null, en: c.en }));
+  const frenadas = new Set(usadosC.filter(({ c }) => c.tipo !== "gestion" || c.directa).map(({ p: p2 }) => p2.id));
+  if (frenadas.size && (pol.busca || intencion === "confirmacion_retiro")) {
+    if (piezasTurno.every((p2) => frenadas.has(p2.id)))
+      return derivar("Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda.", "compromiso previo de un vendedor");
+    const nom = piezasTurno.filter((p2) => frenadas.has(p2.id)).map((p2) => (esFemenino(p2.k) ? "la " : "el ") + minusc(p2.nombre));
+    notaCompromiso = `Lo de ${nom.join(" y ")} lo está atendiendo un compañero.`;
   }
   if (intencion === "confirmacion_retiro") {
     estado.compromisos.push({ texto: "el cliente dice que pasará a retirar", por: "cliente", en: ahora });
@@ -6515,6 +6701,11 @@ async function atenderTurno(entrada) {
     return derivar("Le paso tu mensaje al equipo.", "intención sin política comercial: " + intencion);
   const todas = itemsActuales(estado);
   if (!todas.length) {
+    const pendiente = vivos.filter((c) => c.tema).at(-1);
+    if (pendiente) {
+      salida.compromisos_usados = [{ pieza: pendiente.tema, dicho: pendiente.texto, tipo: pendiente.tipo || null, en: pendiente.en }];
+      return cerrar("aclarar", `¿Te refieres ${/a$/.test(pendiente.tema) ? "a la" : "al"} ${pendiente.tema} que quedamos en conseguirte?${estado.moto ? "" : " Dime para qué moto es y te busco el precio."}`, { motivo: "retoma lo que la tienda quedó en conseguir (sin confirmar que llegó)" });
+    }
     if (itemsDeOtrasMotos(estado).length && estado.moto)
       return cerrar("aclarar", `Anotado, ${estado.moto.texto}. ¿Qué pieza necesitas para esa?`);
     if (estado.moto?.modelo)
@@ -6531,7 +6722,9 @@ async function atenderTurno(entrada) {
   }
   const yaCotizado = todas.some((x) => x.estado === "cotizado" && !nuevos.some((n2) => n2.id === x.id));
   const todaLaLista = a.pedido.operaciones.length || ["solicitud_cotizacion", "identificacion_moto", "saludo"].includes(intencion) || !nuevos.length || yaCotizado;
-  const aCotizar = todaLaLista ? todas : nuevos.filter((x) => x.estado !== "eliminado");
+  const aCotizar = (todaLaLista ? todas : nuevos.filter((x) => x.estado !== "eliminado")).filter((x) => !frenadas.has(x.id));
+  if (!aCotizar.length)
+    return derivar("Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda.", "compromiso previo de un vendedor");
   const distintas = [...new Map(itemsActuales(estado).map((x) => [x.k, x])).values()];
   if (estado.misma_pieza && distintas.length >= 2 && !a.pedido.items.length) {
     const [p1, p2] = distintas.slice(-2).map((x) => (esFemenino(x.k) ? "la " : "el ") + minusc(x.nombre));
@@ -6608,6 +6801,9 @@ async function atenderTurno(entrada) {
       };
       if (ex.candidatos.length) {
         estado.moto = { ...estado.moto, modelos_vistos: [.../* @__PURE__ */ new Set([...estado.moto.modelos_vistos || [], ...ex.bases])] };
+        for (const it of estado.items)
+          if (cot2.lineas.some((l) => l.item_id === it.id))
+            it.estado_cotizacion = exTodo.candidatos.some((x) => x.item_id === it.id) ? "requiere_aclaracion" : "no_encontrado";
         for (const l of cot2.lineas)
           Object.assign(l, {
             estado: "requiere_aclaracion",
@@ -6622,7 +6818,8 @@ async function atenderTurno(entrada) {
         cot2.subtotal_confirmado = 0;
         salida.cotizacion = cot2;
         const firma = ex.modelos.join("|") + "#" + ex.candidatos.map((x) => x.codigo).join("|");
-        const acoto = estado.moto.pregunta_modelo && estado.moto.pregunta_modelo !== firma || cambioPieza;
+        const acotoAntes = !!estado.moto.pregunta_modelo;
+        const acoto = estado.moto.pregunta_modelo && estado.moto.pregunta_modelo !== firma || cambioPieza || !acotoAntes;
         estado.moto = { ...estado.moto, pregunta_modelo: firma };
         if (yaPreg && !acoto)
           return derivar("Le paso tu mensaje al equipo para que te confirme cuál corresponde a tu moto.", `moto sin modelo después de preguntar; candidatos ${salida.exploracion.candidatos.join(", ")}`);
@@ -6707,6 +6904,9 @@ async function atenderTurno(entrada) {
     let c = armarCotizacion(items, busquedas, { empresa: entrada.empresa, ahora });
     if (op.verificarAntesDeResponder && fuente?.buscar)
       c = await verificarFinal(c, ctx);
+    for (const l of c.lineas)
+      if (estado.moto)
+        l.moto = { texto: estado.moto.texto || null, marca: estado.moto.marca || null, modelo: estado.moto.modelo || null, cc: estado.moto.cc || null, estado: estado.moto.estado || null };
     rend.validacion_ms += performance.now() - t1;
     salida.busquedas = items.map((it, i) => ({
       item_id: it.id,
@@ -6847,6 +7047,15 @@ function exploracionPorMarca(cot, moto, meta = null) {
       candidatos.push({ item_id: l.item_id, k: l.k, nombre: l.nombre, codigo: o.codigo, descripcion: o.descripcion, precio: c, opcion: { ...o, precio: c } });
     }
   }
+  if (moto?.cc) {
+    const ccs = (d) => [...String(d || "").matchAll(/(?<!\d)(\d{2,3})(?!\d)/g)].map((m2) => m2[1]).filter((n2) => +n2 >= 50 && +n2 <= 400);
+    const suyos = new Set(candidatos.filter((x) => ccs(x.descripcion).includes(String(moto.cc))).map((x) => x.item_id));
+    for (let i = candidatos.length - 1; i >= 0; i--) {
+      const n2 = ccs(candidatos[i].descripcion);
+      if (suyos.has(candidatos[i].item_id) && n2.length && !n2.includes(String(moto.cc)))
+        candidatos.splice(i, 1);
+    }
+  }
   const fam = /* @__PURE__ */ new Map();
   for (const x of candidatos) {
     const ws = plano(x.descripcion).split(" ").filter(Boolean);
@@ -6878,7 +7087,8 @@ function preguntaModeloConCandidatos(ex, moto) {
   const marca = moto.marca, cc = moto.cc ? " " + moto.cc : "";
   const lista3 = ex.candidatos.slice(0, 3).map((x) => `${String(x.descripcion || x.nombre).toLowerCase().replace(/\s+/g, " ").trim()} (${dinero(x.precio)})`);
   const o = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " o " + l.at(-1) : l[0];
-  const intro = ex.candidatos.length === 1 ? `Para ${marca} aparece ${lista3[0]}.` : `Para ${marca} aparecen varias opciones: ${lista3.join("; ")}.`;
+  const dudoso = [...new Set(ex.candidatos.filter((x) => (x.opcion?.dudas || []).some((d) => /el catálogo l[ao] llama/.test(d))).map((x) => minusc(x.nombre)))];
+  const intro = dudoso.length ? `Con el nombre «${dudoso[0]}» no me aparece; lo más parecido para ${marca} es ${o(lista3)}, y falta confirmar que sea esa pieza.` : ex.candidatos.length === 1 ? `Para ${marca} aparece ${lista3[0]}.` : `Para ${marca} aparecen varias opciones: ${lista3.join("; ")}.`;
   const pregunta5 = ex.modelos.length ? `¿Tu ${marca}${cc} es ${o(ex.modelos)} u otro modelo? Te pregunto porque cambian según el modelo.` : `¿Qué modelo de ${marca}${cc} es tu moto? Así te confirmo cuál corresponde.`;
   return intro + " " + pregunta5;
 }
@@ -7000,12 +7210,12 @@ function interpretarTiempo(texto2, refMs, zona = ZONA_MORLA) {
   } else if (/\b(?:de|por|en) la manana\b/.test(t5)) {
     out.franja = "manana";
   }
-  const h = t5.match(/\b(?:(alrededor de|como a|a eso de|tipo|cerca de|mas o menos a) )?(?:las |a las |la )?(\d{1,2})(?::(\d{2})| y media| y cuarto)?\s*(am|a m|pm|p m|de la manana|de la tarde|de la noche)?\b/);
-  const pareceHora = h && (h[3] || / y media| y cuarto/.test(h[0]) || h[4] || /\b(?:las|a las)\s+\d/.test(h[0]));
-  if (pareceHora && +h[2] <= 23) {
-    let hh = +h[2];
-    const mm = h[3] ? +h[3] : / y media/.test(h[0]) ? 30 : / y cuarto/.test(h[0]) ? 15 : 0;
-    const suf = h[4] || "";
+  const h2 = t5.match(/\b(?:(alrededor de|como a|a eso de|tipo|cerca de|mas o menos a) )?(?:las |a las |la )?(\d{1,2})(?::(\d{2})| y media| y cuarto)?\s*(am|a m|pm|p m|de la manana|de la tarde|de la noche)?\b/);
+  const pareceHora = h2 && (h2[3] || / y media| y cuarto/.test(h2[0]) || h2[4] || /\b(?:las|a las)\s+\d/.test(h2[0]));
+  if (pareceHora && +h2[2] <= 23) {
+    let hh = +h2[2];
+    const mm = h2[3] ? +h2[3] : / y media/.test(h2[0]) ? 30 : / y cuarto/.test(h2[0]) ? 15 : 0;
+    const suf = h2[4] || "";
     if (/pm|p m|tarde|noche/.test(suf) && hh < 12)
       hh += 12;
     else if (/am|a m|manana/.test(suf) && hh === 12)
@@ -7018,9 +7228,9 @@ function interpretarTiempo(texto2, refMs, zona = ZONA_MORLA) {
         hh += 12;
     }
     out.hora_prevista = `${dos(hh)}:${dos(mm)}`;
-    if (h[1])
+    if (h2[1])
       out.aproximada = true;
-    marca(h[0]);
+    marca(h2[0]);
     if (!out.fecha_prevista) {
       const ahoraLocal = partesLocales(refMs, zona);
       const pasada = hh * 60 + mm < ahoraLocal.hh * 60 + ahoraLocal.mm - 30;
@@ -7199,6 +7409,9 @@ var P2 = {
   factura: /\b(?:te|le|les)\s+(?:voy a |vamos a )?(?:mand|envi|pas|hag|prepar)\w*\s+(?:el |la |una |su |tu )?factura\b|\b(?:mando|envio|paso) (?:la|su|tu) factura\b/,
   cotizacion: /\b(?:te|le|les)\s+(?:voy a |vamos a )?(?:prepar|hag|hac|mand|envi|pas)\w*\s+(?:el |la |una |su |tu )?(?:cotizacion|presupuesto)\b/,
   suplidor: /\b(?:dejame|deja ?me|voy a|vamos a|te voy a)\s+(?:investigar|consultar|averiguar|preguntar|chequear|verificar)\b[^.!?]*\b(?:suplidor|distribuidor|proveedor|conseguimos|consigo|conseguirlo|conseguirla|si (?:lo|la) (?:hay|tienen))\b|\bvoy a consultar si (?:lo|la) conseguimos\b/,
+  // 3.2.5 (caso real): «Para mañana te lo consigo» no se reconocía y la promesa se perdía.
+  conseguir: /\b(?:te|le|se) (?:lo|la|los|las) (?:consigo|conseguimos|consigue|traigo|traemos|encargo|encargamos|pido|pedimos|busco|buscamos)\b|\b(?:voy a|vamos a) (?:conseguir|encargar|traer)(?:te|le)?(?:lo|la|los|las)\b/,
+  precio_pendiente: /\b(?:te|le) (?:confirmo|confirmamos|averiguo|digo|aviso|doy|mando|paso) (?:el|del|con el) precio\b/,
   averiguar: /\b(?:dejame|deja ?me)\s+(?:ver|chequear|averiguar|investigar|confirmar)\b|\bvoy a (?:averiguar|chequear|investigar|confirmar)\b/,
   llamar: /\b(?:te|le)\s+(?:llamo|llamamos|llamare|voy a llamar|vamos a llamar|marco|timbro)\b/,
   avisar: /\b(?:te|le)\s+(?:aviso|avisamos|avisare|escribo|escribimos)\b[^.!?]*\bcuando\b|\bcuando (?:llegue|lleguen|entre|entren)\b[^.!?]*\b(?:te|le)\s+(?:aviso|avisamos|escribo)\b/,
@@ -7270,6 +7483,10 @@ function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
         nuevo("enviar_cotizacion", "promesa_vendedor");
       if (P2.suplidor.test(t5))
         nuevo("consultar_suplidor", "promesa_vendedor");
+      else if (P2.conseguir.test(t5))
+        nuevo("consultar_suplidor", "promesa_vendedor", { descripcion: "Conseguir la pieza que pidió el cliente" });
+      else if (P2.precio_pendiente.test(t5))
+        nuevo("averiguar", "promesa_vendedor", { descripcion: "Confirmar el precio al cliente" });
       else if (P2.averiguar.test(t5) && !P2.suplidor.test(t5))
         nuevo("averiguar", "promesa_vendedor", { confianza: 0.6 });
       if (P2.llamar.test(t5))
@@ -7317,7 +7534,7 @@ function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
         hechos.push({ tipo: "datos_envio_corregidos", valor: campos2, verificacion: "el cliente corrigió un dato: vale el último mensaje" });
     }
   }
-  return { compromisos, hechos: hechos.map((h) => ({ ...h, mensaje_id: mensaje.id || null, en: mensaje.cuando, quien })), cierres };
+  return { compromisos, hechos: hechos.map((h2) => ({ ...h2, mensaje_id: mensaje.id || null, en: mensaje.cuando, quien })), cierres };
 }
 function tiempoDe(t5) {
   return {
@@ -7383,10 +7600,10 @@ var MemoriaComercial = class {
       return { compromisos: [], hechos: [], cierres: [] };
     this.vistos.add(clave3);
     const previo = {
-      esperaComprobante: this.hechos.some((h) => h.tipo === "pidio_cuenta_para_pagar") || /cuenta|deposit|transfer/.test(plano2(this._ultimoTexto || "")),
-      pidioDatosEnvio: this.hechos.some((h) => h.tipo === "pidio_datos_envio" && mensaje.cuando - h.en < 6 * 36e5) && !this.hechos.some((h) => h.tipo === "datos_envio_entregados"),
-      datosEntregados: this.hechos.some((h) => h.tipo === "datos_envio_entregados"),
-      camposPedidos: [...new Set(this.hechos.filter((h) => h.tipo === "pidio_datos_envio").flatMap((h) => h.campos || []))],
+      esperaComprobante: this.hechos.some((h2) => h2.tipo === "pidio_cuenta_para_pagar") || /cuenta|deposit|transfer/.test(plano2(this._ultimoTexto || "")),
+      pidioDatosEnvio: this.hechos.some((h2) => h2.tipo === "pidio_datos_envio" && mensaje.cuando - h2.en < 6 * 36e5) && !this.hechos.some((h2) => h2.tipo === "datos_envio_entregados"),
+      datosEntregados: this.hechos.some((h2) => h2.tipo === "datos_envio_entregados"),
+      camposPedidos: [...new Set(this.hechos.filter((h2) => h2.tipo === "pidio_datos_envio").flatMap((h2) => h2.campos || []))],
       // todo lo pedido, aunque fuera en varios mensajes
       datosParciales: this.hecho("datos_envio_parciales")?.valor || []
     };
@@ -7466,15 +7683,16 @@ var MemoriaComercial = class {
           c.verificacion_cumplimiento = x.verificacion;
       }
     }
-    for (const h of d.hechos) {
-      if (this.hechos.some((y) => y.tipo === h.tipo && y.mensaje_id === h.mensaje_id))
+    for (const h2 of d.hechos) {
+      if (this.hechos.some((y) => y.tipo === h2.tipo && y.mensaje_id === h2.mensaje_id))
         continue;
-      const previo2 = h.tipo === "precio_informado" ? this.hechos.filter((y) => y.tipo === "precio_informado" && y.quien !== "cliente" && h.en - y.en < 7 * 864e5).at(-1) : null;
-      if (previo2 && previo2.valor !== h.valor && h.quien !== "cliente")
-        this.hechos.push({ tipo: "contradiccion_precio", valor: `primero ${previo2.valor}, luego ${h.valor}`, resuelta: CORRIGE2.test(plano2(mensaje.texto)), opciones: [previo2.valor, h.valor], mensaje_id: h.mensaje_id, en: h.en, quien: h.quien });
-      this.hechos.push(h);
+      const previo2 = h2.tipo === "precio_informado" ? this.hechos.filter((y) => y.tipo === "precio_informado" && y.quien !== "cliente" && h2.en - y.en < 7 * 864e5).at(-1) : null;
+      if (previo2 && previo2.valor !== h2.valor && h2.quien !== "cliente")
+        this.hechos.push({ tipo: "contradiccion_precio", valor: `primero ${previo2.valor}, luego ${h2.valor}`, resuelta: CORRIGE2.test(plano2(mensaje.texto)), opciones: [previo2.valor, h2.valor], mensaje_id: h2.mensaje_id, en: h2.en, quien: h2.quien });
+      this.hechos.push(h2);
     }
-    if (d.hechos.some((h) => h.tipo === "precio_informado"))
+    this._tema(mensaje, clave3);
+    if (d.hechos.some((h2) => h2.tipo === "precio_informado"))
       for (const c of this.compromisos.filter((x) => x.tipo === "enviar_cotizacion" && x.clase === "solicitud_cliente" && ABIERTOS.has(x.estado))) {
         this._cambio(c, "cumplido", "la tienda dio el precio en el chat", "detector", mensaje.cuando);
         c.verificacion_cumplimiento = "precio dado en el chat";
@@ -7487,8 +7705,13 @@ var MemoriaComercial = class {
       if (!["pendiente", "confirmado", "en_proceso", "proximo_a_vencer", "propuesto"].includes(c.estado))
         continue;
       const v = vencimiento(c, this.zona);
-      if (v === null)
+      if (v === null) {
+        if (c.clase === "promesa_vendedor" && ahora - c.fecha_compromiso > 15 * 864e5) {
+          this._cambio(c, "vencido", "promesa sin fecha de hace más de 15 días: requiere revisión", "reloj", ahora);
+          c.requiere_revision = true;
+        }
         continue;
+      }
       if (ahora > v) {
         this._cambio(c, "vencido", "pasó la fecha prevista sin evidencia de cumplimiento: requiere revisión", "reloj", ahora);
         c.requiere_revision = true;
@@ -7498,11 +7721,43 @@ var MemoriaComercial = class {
     }
     return this;
   }
+  /** 3.2.5: de QUÉ pieza (y cuántas) es la promesa, solo con evidencia escrita: la pregunta de la tienda («¿Cuántos conectores
+   *  quieres?») y, cuando el cliente la nombra, la pieza y la moto que dijo. Certeza media por la pregunta; alta si la dijo el cliente. */
+  _tema(mensaje, clave3) {
+    const vende = VENDE.has(mensaje.quien);
+    if (vende) {
+      const palabra2 = temaDePregunta(mensaje.texto);
+      if (palabra2)
+        this.hechos.push({ tipo: "pregunta_cantidad", valor: palabra2, mensaje_id: clave3, en: mensaje.cuando, quien: mensaje.quien === "luna" ? "luna" : "vendedor" });
+    } else {
+      const q2 = this.hecho("pregunta_cantidad");
+      const n2 = plano2(mensaje.texto).match(/^(?:quiero |necesito |dame |son )?(\d{1,2}|un[oa]?|dos|tres|cuatro|cinco|seis)(?: (?:nada mas|solo|unidades))?$/);
+      if (q2 && n2 && mensaje.cuando - q2.en < 24 * 36e5)
+        q2.cantidad = Number(n2[1]) || { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 }[n2[1]];
+    }
+    const q = this.hecho("pregunta_cantidad");
+    if (!q)
+      return;
+    const c = this.compromisos.filter((x) => x.clase === "promesa_vendedor" && x.tipo !== "despacho" && ABIERTOS.has(x.estado) && Math.abs(x.fecha_compromiso - q.en) < 12 * 36e5).at(-1);
+    if (c && (!c.pieza || c.pieza.palabra === q.valor))
+      c.pieza = { ...c.pieza || {}, palabra: q.valor, cantidad: q.cantidad || c.pieza?.cantidad || null, certeza: c.pieza?.certeza || "media", evidencia: c.pieza?.evidencia || q.mensaje_id };
+  }
+  /** Une la promesa con la solicitud que el cliente ya nombró (pieza, marca, modelo, cilindraje). */
+  vincular(estadoMotor) {
+    const motos = [estadoMotor?.moto, ...estadoMotor?.motos || []].filter(Boolean);
+    for (const c of this.compromisos.filter((x) => x.pieza?.palabra && ABIERTOS.has(x.estado))) {
+      const it = (estadoMotor?.items || []).findLast((x) => x.estado !== "eliminado" && (" " + plano2([x.nombre, x.texto].join(" "))).includes(" " + c.pieza.palabra));
+      if (!it)
+        continue;
+      const m2 = motos.find((y) => y.id === it.moto_id) || null;
+      Object.assign(c.pieza, { nombre: it.nombre, item_id: it.id, certeza: "alta", marca: m2?.marca || null, modelo: m2?.modelo || null, cc: m2?.cc || null, ...it.cantidad > 1 ? { cantidad: it.cantidad } : {} });
+    }
+  }
   abiertos() {
     return this.compromisos.filter((c) => ABIERTOS.has(c.estado));
   }
   hecho(tipo) {
-    return this.hechos.filter((h) => h.tipo === tipo).at(-1) || null;
+    return this.hechos.filter((h2) => h2.tipo === tipo).at(-1) || null;
   }
   // ── Acciones de una persona (panel). Control de concurrencia por versión. ──
   accion(id, tipo, { version, por = "persona", ahora = Date.now(), responsable, fecha_prevista, hora_prevista, motivo } = {}) {
@@ -7654,7 +7909,7 @@ function cambioRelevante(caso, { intencion, texto: texto2, compromisos, ahora })
 function decidirIntervencion({ casos = [], accion, intencion, texto: texto2, compromisos = [], ahora, tenant, conversacion, mensajeId, resumen, historial = [], novedad = null }) {
   const lista3 = structuredClone(casos);
   for (const c of lista3.filter(abierta)) {
-    const persona = historial.filter((h) => h.quien === "vendedor" && h.cuando > (c.actualizado_en || c.creado_en)).at(-1);
+    const persona = historial.filter((h2) => h2.quien === "vendedor" && h2.cuando > (c.actualizado_en || c.creado_en)).at(-1);
     if (persona)
       mover(c, /\b(?:listo|resuelto|ya (?:se|lo|la|te|le) \w+|ahi (?:le|te) va)\b/.test(plano2(persona.texto)) ? "RESUELTA" : /\b(?:manana|hoy|luego|despues|ahorita|en un rato|te (?:aviso|llamo|confirmo))\b/.test(plano2(persona.texto)) ? "ESPERANDO_CONFIRMACION" : "VENDEDOR_ATENDIENDO", persona.cuando, "mensaje de un vendedor");
     const relacionados = compromisos.filter((k) => POR_TIPO[k.tipo] === c.asunto);
@@ -7751,11 +8006,11 @@ function sinDatosPersonales(t5) {
   return String(t5 || "").replace(/\b\d{3}-?\d{7}-?\d\b/g, "[cédula]").replace(/\b(?:\+?1[\s-]?)?(?:809|829|849)[\s-]?\d{3}[\s-]?\d{4}\b/g, "[teléfono]").replace(/\b\d{10}\b/g, "[número]").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[correo]").replace(/\b\d{9,}\b/g, "[número]");
 }
 var recorte2 = (t5, n2 = 140) => sinDatosPersonales(String(t5 || "").replace(/\s+/g, " ").trim()).slice(0, n2);
-function construirFicha({ historial = [], mensaje, memoria, estadoMotor, conversacion = {}, ahora, zona = ZONA_MORLA, errores = {}, casos = null }) {
-  const tienda = historial.filter((h) => h.quien !== "cliente");
+function construirFicha({ historial = [], mensaje, memoria, estadoMotor, conversacion = {}, ahora, zona = ZONA_MORLA, errores = {}, casos = null, foto = null }) {
+  const tienda = historial.filter((h2) => h2.quien !== "cliente");
   const ultimoTienda = tienda.at(-1) || null;
-  const ultimaPersona = historial.filter((h) => h.quien === "vendedor").at(-1) || null;
-  const ultimoLuna = historial.filter((h) => h.quien === "luna").at(-1) || null;
+  const ultimaPersona = historial.filter((h2) => h2.quien === "vendedor").at(-1) || null;
+  const ultimoLuna = historial.filter((h2) => h2.quien === "luna").at(-1) || null;
   const primero = historial[0] || mensaje;
   const humanoActivo = !!ultimaPersona && ahora - ultimaPersona.cuando < PAUSA_HUMANA_MS && (!ultimoLuna || ultimaPersona.cuando > ultimoLuna.cuando);
   const abiertos = memoria ? memoria.abiertos() : [];
@@ -7771,6 +8026,7 @@ function construirFicha({ historial = [], mensaje, memoria, estadoMotor, convers
     hora_prevista: c.hora_prevista,
     certeza: c.certeza,
     ...c.objeto ? { pedido: c.objeto } : {},
+    ...c.pieza ? { pieza: { nombre: c.pieza.nombre || c.pieza.palabra, cantidad: c.pieza.cantidad || null, moto: [c.pieza.marca, c.pieza.modelo, c.pieza.cc].filter(Boolean).join(" ") || null, certeza: c.pieza.certeza } } : {},
     ...c.en_disputa_con ? { en_disputa: true } : {},
     condicion: c.condicion,
     requiere_revision: c.requiere_revision,
@@ -7789,7 +8045,7 @@ function construirFicha({ historial = [], mensaje, memoria, estadoMotor, convers
   const datosEnvio = memoria?.hecho("datos_envio_entregados");
   const datosParciales = datosEnvio ? null : memoria?.hecho("datos_envio_parciales");
   const datosCorregidos2 = memoria?.hecho("datos_envio_corregidos");
-  const precios = (memoria?.hechos || []).filter((h) => h.tipo === "precio_informado").slice(-3).map((h) => ({ monto: h.valor, quien: h.quien, mensaje_id: h.mensaje_id, fuente: "chat (no verificado)" }));
+  const precios = (memoria?.hechos || []).filter((h2) => h2.tipo === "precio_informado").slice(-3).map((h2) => ({ monto: h2.valor, quien: h2.quien, mensaje_id: h2.mensaje_id, fuente: "chat (no verificado)" }));
   const em = estadoMotor || {};
   const items = (em.items || []).filter((x) => x.estado !== "eliminado" && x.moto_id === (em.moto?.id || null));
   const productos = items.slice(-6).map((x) => ({
@@ -7800,6 +8056,8 @@ function construirFicha({ historial = [], mensaje, memoria, estadoMotor, convers
     vigente: vigente(x.resultado, ahora),
     fuente: x.resultado ? "inventario (motor 2.9.2.1)" : "pedido del cliente"
   }));
+  const todas = solicitudesDe(em, ahora);
+  const verSolicitudes = todas.length && (new Set(todas.map((s) => s.moto)).size > 1 || todas.some((s) => s.compromiso_tienda || !s.buscada) || foto);
   const faltantes = [];
   if (!em.moto?.modelo && items.length)
     faltantes.push("moto");
@@ -7810,15 +8068,15 @@ function construirFicha({ historial = [], mensaje, memoria, estadoMotor, convers
     contradicciones.push("hay comprobante pero no hay pedido identificado en el chat");
   if (pagoDeclarado && !comprobante)
     contradicciones.push("la tienda dijo «confirmado» sin comprobante registrado en el chat");
-  for (const h of (memoria?.hechos || []).filter((x) => x.tipo === "contradiccion")) {
-    const op = (h.opciones || []).map((o) => `${fechaTexto(o.fecha, ahora, zona) || o.fecha}${o.hora ? " " + o.hora : ""} (dicho por ${o.dicho_por || "la tienda"})`);
-    contradicciones.push(h.resuelta === false && op.length ? "SIN RESOLVER — dos fechas distintas de la tienda: " + op.join(" / ") + "; no elegir una (salvo que consultar_estado_despacho lo dé por despachado: entonces vale ese registro y no hay nada que confirmar)" : h.resuelta && op.length ? "la tienda corrigió la fecha: vale " + op[1] : "la tienda cambió la fecha: " + h.valor);
+  for (const h2 of (memoria?.hechos || []).filter((x) => x.tipo === "contradiccion")) {
+    const op = (h2.opciones || []).map((o) => `${fechaTexto(o.fecha, ahora, zona) || o.fecha}${o.hora ? " " + o.hora : ""} (dicho por ${o.dicho_por || "la tienda"})`);
+    contradicciones.push(h2.resuelta === false && op.length ? "SIN RESOLVER — dos fechas distintas de la tienda: " + op.join(" / ") + "; no elegir una (salvo que consultar_estado_despacho lo dé por despachado: entonces vale ese registro y no hay nada que confirmar)" : h2.resuelta && op.length ? "la tienda corrigió la fecha: vale " + op[1] : "la tienda cambió la fecha: " + h2.valor);
   }
-  for (const h of (memoria?.hechos || []).filter((x) => x.tipo === "contradiccion_precio"))
-    contradicciones.push(h.resuelta ? "la tienda corrigió el precio: vale el último" : "SIN RESOLVER — la tienda dio dos precios distintos (" + h.valor + "); no confirmar ninguno");
+  for (const h2 of (memoria?.hechos || []).filter((x) => x.tipo === "contradiccion_precio"))
+    contradicciones.push(h2.resuelta ? "la tienda corrigió el precio: vale el último" : "SIN RESOLVER — la tienda dio dos precios distintos (" + h2.valor + "); no confirmar ninguno");
   const estado = humanoActivo ? "atencion_humana_activa" : despacho ? "pedido_coordinado" : abiertos.some((c) => c.clase === "promesa_vendedor") ? "esperando_a_la_tienda" : items.length ? "cotizando" : historial.length ? "en_curso" : "nueva";
   const idsEvidencia = new Set(abiertos.map((c) => c.fuente_mensaje_id));
-  const frag = [...historial.filter((h) => idsEvidencia.has(h.id)), ...historial.slice(-6)].filter((h, i, a) => a.findIndex((x) => x.id === h.id) === i).map((h) => ({ id: h.id, quien: h.quien, cuando: relativo(h.cuando, ahora, zona), texto: h.tipo && h.tipo !== "text" ? `[${h.tipo}] ${recorte2(h.texto, 60)}` : recorte2(h.texto) }));
+  const frag = [...historial.filter((h2) => idsEvidencia.has(h2.id)), ...historial.slice(-6)].filter((h2, i, a) => a.findIndex((x) => x.id === h2.id) === i).map((h2) => ({ id: h2.id, quien: h2.quien, cuando: relativo(h2.cuando, ahora, zona), texto: h2.tipo && h2.tipo !== "text" ? `[${h2.tipo}] ${recorte2(h2.texto, 60)}` : recorte2(h2.texto) }));
   return {
     version: VERSION_FICHA,
     cliente: {
@@ -7856,6 +8114,8 @@ function construirFicha({ historial = [], mensaje, memoria, estadoMotor, convers
       } : {}
     } : { marca: null, modelo: null },
     productos_recordados: productos,
+    ...verSolicitudes ? { solicitudes: todas.map(({ id, k, buscada, ...s }) => s) } : {},
+    ...foto ? { foto_actual: foto } : {},
     pedido: { registro: conversacion.cliente_id ? "por_consultar" : "sin_vinculo", estado: despacho || comprobante ? "pendiente_verificacion" : null, fuente: "chat" },
     pago: {
       comprobante_recibido: !!comprobante,
@@ -7891,6 +8151,25 @@ function construirFicha({ historial = [], mensaje, memoria, estadoMotor, convers
   };
 }
 var tokensDe = (obj) => Math.ceil(JSON.stringify(obj).length / 4);
+function fotoDelTurno({ fotos = [], mensajes = [], estadoMotor, leerPiezas }) {
+  const f = [...fotos].reverse().find((x) => mensajes.includes(x.mensaje_id) && (x.estado || "analizada") === "analizada" && /^\s*pieza:/i.test(x.resumen || ""));
+  const items = (estadoMotor?.items || []).filter((x) => x.estado !== "eliminado").slice(-6);
+  if (!f || !items.length)
+    return null;
+  const pieza = String(f.resumen).replace(/^\s*pieza:\s*/i, "").split(/[;(]/)[0].trim();
+  if (!pieza || /no es una pieza|moto completa/i.test(pieza))
+    return null;
+  const ks = new Set(leerPiezas(pieza));
+  const igual = items.filter((x) => ks.has(x.k) || plano(pieza).includes(plano(x.nombre).split(" ")[0]));
+  return {
+    mensaje_id: f.mensaje_id,
+    parece: pieza,
+    certeza: (String(f.resumen).match(/certeza (alta|media|baja)/i) || [])[1]?.toLowerCase() || null,
+    coincide_con: igual.map((x) => x.nombre),
+    contradice_lo_pedido: !igual.length,
+    ya_pedido: items.map((x) => [x.nombre, x.moto_texto || null].filter(Boolean).join(" para "))
+  };
+}
 function contradiccionVisual(moto, fotos = []) {
   if (!moto?.texto)
     return null;
@@ -7938,7 +8217,7 @@ var HERRAMIENTAS = {
   preparar_derivacion: { descripcion: "Resumen interno para el vendedor (sin datos personales).", parametros: esquema({ motivo: S3 }) },
   proponer_compromiso: { descripcion: "Propone un compromiso (no lo guarda: lo confirma una persona).", parametros: esquema({ tipo: S3, descripcion: S3 }, ["tipo"]) }
 };
-var DE_INVENTARIO = new Set(Object.entries(HERRAMIENTAS).filter(([, h]) => h.inventario).map(([k]) => k));
+var DE_INVENTARIO = new Set(Object.entries(HERRAMIENTAS).filter(([, h2]) => h2.inventario).map(([k]) => k));
 function crearEjecutor(ctx, { maxLlamadas = 12 } = {}) {
   const cache = /* @__PURE__ */ new Map();
   const evidencias = [];
@@ -8020,7 +8299,7 @@ var IMPL = {
       estado: "ok",
       abiertos: m2.abiertos().map(ver),
       recientes: recientes.map(ver),
-      hechos: m2.hechos.map((h) => ({ tipo: h.tipo, verificacion: h.verificacion || null, mensaje_id: h.mensaje_id }))
+      hechos: m2.hechos.map((h2) => ({ tipo: h2.tipo, verificacion: h2.verificacion || null, mensaje_id: h2.mensaje_id }))
     };
   },
   async consultar_cotizaciones(ctx) {
@@ -8073,11 +8352,20 @@ var IMPL = {
     });
     ctx.motor.estado = r.estado || ctx.motor.estado;
     ctx.motor.ultimo = r;
+    const foto = ctx.ficha?.foto_actual;
+    if (foto?.contradice_lo_pedido && r.decision === "derivar" && !r.cotizacion && !(r.interpretacion?.productos || []).length) {
+      r.decision = "aclarar";
+      r.texto = null;
+      r.motivo = "la foto parece otra pieza: falta que el cliente aclare; no hay nada nuevo que buscar";
+      return { estado: "ok", decision: "aclarar", texto: null, motivo: r.motivo, consultas: 0, nota: `la foto parece «${foto.parece}» (certeza ${foto.certeza || "sin dato"}) y el cliente había pedido ${foto.ya_pedido.join(" y ")}: pregunta cuál es, sin darlo por hecho` };
+    }
     return {
       estado: r.decision === "error" ? "error" : "ok",
       decision: r.decision,
       texto: r.texto,
       motivo: r.motivo || null,
+      ...r.por_moto ? { por_moto: r.por_moto.map((x) => ({ moto: x.moto, piezas: x.piezas, decision: x.decision })) } : {},
+      ...r.compromisos_usados?.length ? { promesas_de_la_tienda: r.compromisos_usados.map((c) => ({ pieza: c.pieza, dicho: c.dicho })), nota: "lo que la tienda prometió conseguir NO consta que llegó: no lo confirmes" } : {},
       intencion: r.intencion?.intencion,
       cotizacion: r.cotizacion ? {
         subtotal_provisional: r.cotizacion.subtotal_provisional,
@@ -8092,7 +8380,7 @@ var IMPL = {
           en_provisional: l.en_provisional,
           opciones: (l.opciones || []).map((o) => ({
             codigo: o.codigo,
-            precio: o.precio?.centavos,
+            precio: Number.isInteger(o.precio) ? o.precio : o.precio?.centavos,
             descripcion: String(o.descripcion || "").slice(0, 80) || void 0,
             existencia: o.existencia ?? void 0,
             ...o.compat_conocimiento && o.compat_conocimiento !== "COMPATIBLE_CONFIRMADO" ? { compatibilidad_registrada: o.compat_conocimiento, preguntar: o.pregunta_compat || "confirmar la compatibilidad antes de afirmarla" } : {}
@@ -8302,10 +8590,10 @@ var POLITICAS_2922 = {
 };
 function aplicarPolitica(intencion, pedidas = []) {
   const p2 = POLITICAS_2922[intencion] || POLITICAS_2922.otro;
-  const nombres = [.../* @__PURE__ */ new Set([...p2.obligatorias, ...pedidas.map((h) => h.nombre)])];
+  const nombres = [.../* @__PURE__ */ new Set([...p2.obligatorias, ...pedidas.map((h2) => h2.nombre)])];
   const quitadas = nombres.filter((n2) => p2.prohibidas.includes(n2));
-  const lista3 = nombres.filter((n2) => !p2.prohibidas.includes(n2)).map((n2) => pedidas.find((h) => h.nombre === n2) || { nombre: n2, args: {} });
-  return { lista: lista3, quitadas, agregadas: p2.obligatorias.filter((n2) => !pedidas.some((h) => h.nombre === n2)) };
+  const lista3 = nombres.filter((n2) => !p2.prohibidas.includes(n2)).map((n2) => pedidas.find((h2) => h2.nombre === n2) || { nombre: n2, args: {} });
+  return { lista: lista3, quitadas, agregadas: p2.obligatorias.filter((n2) => !pedidas.some((h2) => h2.nombre === n2)) };
 }
 
 // supabase/functions/_shared/luna2922/supervisor.mjs
@@ -8428,15 +8716,15 @@ function comercialDe(s) {
 }
 var personalDe = (s) => (s.salud ? 2 : 0) + (s.familia ? 2 : 0) + (s.privado ? 2 : 0) + (s.afecto ? 1.5 : 0) + (s.transporte ? 2 : 0) + (s.accidente ? 2 : 0);
 function historiaComercial(historial) {
-  return historial.filter((h) => h.quien === "cliente").slice(-15).some((h) => comercialDe(senalesDe(h.texto)) >= 2);
+  return historial.filter((h2) => h2.quien === "cliente").slice(-15).some((h2) => comercialDe(senalesDe(h2.texto)) >= 2);
 }
 function temaPrevio(historial, ahora, horas = 48) {
-  const recientes = historial.filter((h) => !h.cuando || !ahora || ahora - h.cuando < horas * 36e5);
+  const recientes = historial.filter((h2) => !h2.cuando || !ahora || ahora - h2.cuando < horas * 36e5);
   for (let i = recientes.length - 1; i >= 0 && i >= recientes.length - 6; i--) {
-    const h = recientes[i];
-    if (h.quien === "luna")
+    const h2 = recientes[i];
+    if (h2.quien === "luna")
       continue;
-    const s = senalesDe(h.texto);
+    const s = senalesDe(h2.texto);
     const c = comercialDe(s), p2 = personalDe(s);
     if (p2 > 0 && c < 2)
       return "personal";
@@ -8448,11 +8736,11 @@ function temaPrevio(historial, ahora, horas = 48) {
 function confusionesSeguidas(historial) {
   let n2 = 0;
   for (let i = historial.length - 1; i >= 1; i--) {
-    const h = historial[i];
-    if (h.quien !== "cliente")
+    const h2 = historial[i];
+    if (h2.quien !== "cliente")
       continue;
     const anterior = historial.slice(0, i).reverse().find((x) => x.quien !== "cliente");
-    if (senalesDe(h.texto).confuso && anterior?.quien === "luna")
+    if (senalesDe(h2.texto).confuso && anterior?.quien === "luna")
       n2++;
     else
       break;
@@ -8470,7 +8758,7 @@ function clasificarContexto({ texto: texto2, tipo = "text", historial = [], modo
   const s = senalesDe(consolidado || texto2);
   const c = comercialDe(s), p2 = personalDe(s);
   const nombres = Object.entries(s).filter(([k, v]) => v === true).map(([k]) => k).concat(s.piezas.length ? ["pieza"] : []);
-  const ultimoTienda = [...historial].reverse().find((h) => h.quien !== "cliente");
+  const ultimoTienda = [...historial].reverse().find((h2) => h2.quien !== "cliente");
   const previo = temaPrevio(historial, ahora);
   const conVenta = historiaComercial(historial);
   const cliente = modo === "cliente";
@@ -8523,8 +8811,8 @@ function politicaAdjunto({ tipo, historial, ahora, cliente, conVenta, previo, ad
     return r("comercial", "politica_abierta", 0.5);
   if (cliente)
     return r("comercial", "contacto_cliente", 0.8);
-  const tienda24 = historial.filter((h) => h.quien !== "cliente" && (!h.cuando || ahora - h.cuando < 24 * 36e5));
-  if (tienda24.some((h) => /\b(?:foto|fotos|imagen|audio|nota de voz|video)\b/.test(plano(h.texto))))
+  const tienda24 = historial.filter((h2) => h2.quien !== "cliente" && (!h2.cuando || ahora - h2.cuando < 24 * 36e5));
+  if (tienda24.some((h2) => /\b(?:foto|fotos|imagen|audio|nota de voz|video)\b/.test(plano(h2.texto))))
     return r("comercial", "adjunto_solicitado", 0.85);
   if (previo === "personal")
     return r("silencio", "conversacion_personal_reciente", 0.85);
@@ -8548,7 +8836,7 @@ function adjuntoPermitido({ pre, tipo = "audio", messageId = null, deTienda = fa
   }
   if (!pre.activo)
     return { permitido: true, motivo: "capa_apagada" };
-  const historial = (pre.historial || []).map((h) => ({ ...h, cuando: Number(h.cuando) })).filter((h) => !messageId || h.id !== messageId);
+  const historial = (pre.historial || []).map((h2) => ({ ...h2, cuando: Number(h2.cuando) })).filter((h2) => !messageId || h2.id !== messageId);
   const r = clasificarContexto({ texto: "", tipo, historial, modo: pre.modo || "automatico", ahora, adjuntos: pre.adjuntos || "conservador" });
   const motivo = r.adjunto?.motivo || r.categoria;
   if (deTienda)
@@ -8580,26 +8868,27 @@ function preguntaLaMoto(texto2) {
   const preguntas = String(texto2 || "").match(/¿[^?]*\?|[^.!?¿\n]*\?/g) || [];
   return preguntas.some((p2) => PIDE_MOTO.test(" " + plano(p2) + " "));
 }
-function revisarAntesDeEnviar({ texto: texto2, historial = [], ahora = Date.now() }) {
+function revisarAntesDeEnviar({ texto: texto2, historial = [], ahora = Date.now(), faltaModelo: faltaModelo2 = false }) {
   const yo = plano(texto2);
-  if (yo.split(" ").length >= 4 && historial.filter((h) => h.quien === "luna").slice(-3).some((h) => parecido(h.texto, texto2) >= 0.7)) {
+  if (yo.split(" ").length >= 4 && historial.filter((h2) => h2.quien === "luna").slice(-3).some((h2) => parecido(h2.texto, texto2) >= 0.7)) {
     return { ok: false, tipo: "repite_lo_mismo", motivo: "iba a repetir lo mismo que ya le dijo" };
   }
-  const textoCliente = turnoDelCliente(historial).map((h) => h.texto).join(" ");
+  const textoCliente = turnoDelCliente(historial).map((h2) => h2.texto).join(" ");
   if (compromisoFueraDeContexto({ respuesta: texto2, textoCliente })) {
     const resto = String(texto2).split(/(?<=[.!?])\s+/).filter((f) => !NOMBRA_COMPROMISO.test(" " + plano(f) + " ")).join(" ").trim();
     if (!resto || resto.split(" ").length < 3)
       return { ok: false, tipo: "compromiso_fuera_de_contexto", motivo: "solo iba a recordar un compromiso que el cliente no mencionó" };
-    const r23 = revisarAntesDeEnviar({ texto: resto, historial, ahora });
+    const r23 = revisarAntesDeEnviar({ texto: resto, historial, ahora, faltaModelo: faltaModelo2 });
     return r23.ok ? { ok: true, texto: r23.texto || resto, ajuste: "quito_compromiso_fuera_de_contexto" } : r23;
   }
   const t5 = " " + yo + " ";
-  const clientes = historial.filter((h) => h.quien === "cliente");
+  const clientes = historial.filter((h2) => h2.quien === "cliente");
   const ultimo = clientes.at(-1);
-  const motoDicha = historial.slice(-20).some((h) => h.quien !== "luna" && MOTO_CONCRETA.test(" " + plano(h.texto) + " "));
-  if (preguntaLaMoto(texto2) && motoDicha)
+  const motoDicha = historial.slice(-20).some((h2) => h2.quien !== "luna" && MOTO_CONCRETA.test(" " + plano(h2.texto) + " "));
+  const soloModelo = faltaModelo2 && !(String(texto2).match(/¿[^?]*\?/g) || []).some((q) => /\bmarca\b|\bque moto\b/.test(plano(q)));
+  if (preguntaLaMoto(texto2) && motoDicha && !soloModelo)
     return { ok: false, tipo: "repite_moto", motivo: "iba a pedir la moto que ya se dijo" };
-  const fotoReciente = clientes.some((h) => h.tipo === "image" && (!h.cuando || ahora - h.cuando < 24 * 36e5));
+  const fotoReciente = clientes.some((h2) => h2.tipo === "image" && (!h2.cuando || ahora - h2.cuando < 24 * 36e5));
   if (PIDE_FOTO.test(t5) && fotoReciente && !FOTO_CONCRETA.test(t5))
     return { ok: false, tipo: "repite_foto", motivo: "iba a pedir otra foto sin decir qué detalle falta" };
   const sUlt = senalesDe(ultimo?.texto || "");
@@ -8608,7 +8897,7 @@ function revisarAntesDeEnviar({ texto: texto2, historial = [], ahora = Date.now(
   return { ok: true };
 }
 var NOMBRA_COMPROMISO = /\b(?:quedamos en llamarte|te (?:van a )?llam\w*|llamada|que te llamen|pendiente (?:de )?(?:llamar|una llamada)|el envio (?:de|que)|tu (?:pedido|envio|cotizacion) (?:sigue|esta)|la cotizacion (?:que|sigue|esta)|sigue pendiente con el equipo)\b/;
-var RETOMA = /\b(?:llam\w*|envio|enviar|envia\w*|pedido|cotiza\w*|esper\w*|lo mio|salio|que paso|y entonces|alguna novedad|novedad|cuando|todavia|aun|ya me|me dijeron|me dijiste|quedaron|quedamos|prometi\w*)\b/;
+var RETOMA = /\b(?:llam\w*|envio|enviar|envia\w*|pedido|cotiza\w*|esper\w*|lo mio|salio|que paso|y entonces|alguna novedad|novedad|cuando|todavia|aun|ya me|me dijeron|me dijiste|quedaron|quedamos|prometi\w*|lleg\w*|consegui\w*|consigu\w*|a cuanto|me confirmas?)\b/;
 function compromisoFueraDeContexto({ respuesta, textoCliente }) {
   const r = " " + plano(respuesta) + " ";
   if (!NOMBRA_COMPROMISO.test(r))
@@ -8664,11 +8953,11 @@ function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, context
   };
   const texto2 = redaccion?.respuesta || "";
   const t5 = " " + plano2(texto2).replace(/[^a-z0-9$.,: ]+/g, " ").replace(/\s+/g, " ") + " ";
-  const e = (h) => evidencias.filter((x) => x.herramienta === h);
-  const ok = (h) => e(h).some((x) => !["error", "presupuesto_agotado", "no_autorizada"].includes(x.estado));
+  const e = (h2) => evidencias.filter((x) => x.herramienta === h2);
+  const ok = (h2) => e(h2).some((x) => !["error", "presupuesto_agotado", "no_autorizada"].includes(x.estado));
   chequear("sin atención humana activa", !(ficha.conversacion?.humano_activo && texto2), "respuesta", "una persona está atendiendo esta conversación");
   const pol = POLITICAS_2922[interpretacion?.intencion] || POLITICAS_2922.otro;
-  const faltan = pol.obligatorias.filter((h) => !e(h).length);
+  const faltan = pol.obligatorias.filter((h2) => !e(h2).length);
   chequear("herramientas obligatorias consultadas", !faltan.length || !texto2, faltan.join(", "), "la intención exige consultar: " + faltan.join(", "));
   flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencias });
   if (!texto2)
@@ -8804,7 +9093,7 @@ function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, context
         const coinciden = deLado.filter((l) => l.precio === m2.c || l.precio * (l.cantidad || 1) === m2.c);
         chequear("lado correcto", !coinciden.length || coinciden.some((l) => lado(l.nombre) === ls), m2.txt, `confunde izquierdo y derecho («${ls}o» con el precio de la otra pieza)`);
       }
-    if (/\b(?:disponible|tenemos|hay|en existencia)\b/.test(ps) && !/agotad|no (?:tenemos|hay)/.test(ps))
+    if (/\b(?:disponible|tenemos|hay(?! que)|en existencia)\b/.test(ps) && !/agotad|no (?:tenemos|hay)/.test(ps))
       for (const m2 of ms) {
         const deEsta = lineas.filter((l) => l.precio === m2.c);
         chequear("no ofrece lo agotado o un conjunto como disponible", !deEsta.length || deEsta.some((l) => l.en_provisional !== false), m2.txt, "presenta como disponible una pieza agotada o un conjunto distinto al pedido");
@@ -8879,6 +9168,13 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
       "atiende la información nueva",
       !(/\bya (?:esta|estan) (?:avisad\w*|al tanto|enterad\w*)\b|\bya (?:lo|la) tienen\b/.test(plano2(texto2)) && !/\b(?:parecid\w*|similar\w*|adapt\w*|otras? motos?|otros? modelos?|compar\w*|opcion\w*|alternativ\w*)\b/.test(plano2(texto2))),
       "el cliente dio información nueva (acepta una pieza parecida o adaptable): di qué encontró la búsqueda nueva (sin afirmar que sirve) y que el equipo la compara; no respondas solo que el equipo ya está avisado"
+    );
+  const fa = ficha.foto_actual;
+  if (fa?.contradice_lo_pedido)
+    F2(
+      "aclara la foto",
+      accion === "omitir" ? false : plano2(texto2).split(" ").some((w) => w.length > 4 && plano2(fa.parece).includes(w)),
+      "la foto parece «" + fa.parece + "» y no es lo que había pedido (" + fa.ya_pedido.join(", ") + "): dilo sin asegurarlo y pregunta si es otra pieza o una de las que pidió"
     );
   if (contexto.despedida || intencion === "despedida")
     F2(
@@ -9015,15 +9311,15 @@ function aclararPlasticos(ix, analisis, texto2, historial = [], aclaracionGenera
   const pieza = items.find((i) => i.k === "plastico");
   if (!pieza || items.length !== 1 || !(aclaracionGeneral || conocimientoParaItem(ix, pieza, analisis.moto)?.preguntarVariante))
     return false;
-  if (historial.slice(-5).some((h) => h.quien === "luna" && /kit|juego/.test(plano(h.texto)) && /por unidad/.test(plano(h.texto))))
+  if (historial.slice(-5).some((h2) => h2.quien === "luna" && /kit|juego/.test(plano(h2.texto)) && /por unidad/.test(plano(h2.texto))))
     return false;
   const indica = /\b(kit[s]?|juegos?|set|jgo|complet[oa]s?|unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza|tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?|solo una?|solamente una?)\b/;
   if (indica.test(plano(texto2)) || pieza.juego || pieza.solo_pieza)
     return false;
-  for (const h of historial.slice(-6).reverse()) {
-    if (h.quien !== "cliente")
+  for (const h2 of historial.slice(-6).reverse()) {
+    if (h2.quien !== "cliente")
       continue;
-    const t5 = plano(h.texto);
+    const t5 = plano(h2.texto);
     if (/\b(otra moto|otro motor|ahora quiero)\b/.test(t5))
       break;
     if (/\bplasticos?\b/.test(t5))
@@ -9038,7 +9334,7 @@ var PAUSA_HUMANA_MS2 = 6 * 36e5;
 var PRESUPUESTO2 = { herramientasPorTurno: 12, regeneraciones: 1, llamadasModeloPorConversacion: 60, usdPorConversacion: 0.05, msPorTurno: 2e4 };
 var ACCIONES = /* @__PURE__ */ new Set(["responder", "cotizar", "cotizar_parcial", "aclarar", "derivar", "omitir"]);
 var metaCache2 = /* @__PURE__ */ new WeakMap();
-function metaDe(metadatos) {
+function metaDe2(metadatos) {
   if (metadatos && metaCache2.has(metadatos))
     return metaCache2.get(metadatos);
   const meta = prepararMetadatos(metadatos || {});
@@ -9116,8 +9412,8 @@ async function orquestarTurno(entrada) {
     if (entrada.fallos?.memoria)
       throw new Error("memoria no disponible (simulado)");
     memoria = new MemoriaComercial({ tenant_id: conv.tenant_id, conversation_id: conv.id, canal: conv.canal, zona, datos: estado.memoria });
-    for (const h of entrada.historial || [])
-      memoria.procesar(h);
+    for (const h2 of entrada.historial || [])
+      memoria.procesar(h2);
     memoria.procesar({ ...msg, quien: "cliente" });
     memoria.evaluar(ahora);
     estado.memoria = memoria.exportar();
@@ -9126,33 +9422,32 @@ async function orquestarTurno(entrada) {
     memoria = null;
   }
   marca("memoria_ms", t5);
-  const meta = metaDe(entrada.fuentes?.metadatos);
+  const meta = metaDe2(entrada.fuentes?.metadatos);
   const diccionario = unirDiccionario([...entrada.fuentes?.diccionarioEmpresa || [], ...diccionarioDe(entrada.fuentes?.conocimiento)]);
   let motor = estado.motor ? structuredClone(estado.motor) : estadoInicial();
   const vistos = new Set(estado.vistos_motor);
-  for (const h of entrada.historial || []) {
-    if (vistos.has(h.id))
+  for (const h2 of entrada.historial || []) {
+    if (vistos.has(h2.id))
       continue;
-    vistos.add(h.id);
-    if (h.quien === "vendedor") {
-      motor = aplicarMensajeHumano(motor, h.texto, h.cuando);
-      motor.ultimo_nuestro = { texto: String(h.texto || "").slice(0, 300), en: h.cuando };
+    vistos.add(h2.id);
+    if (h2.quien === "vendedor") {
+      motor = aplicarMensajeHumano(motor, h2.texto, h2.cuando);
+      motor.ultimo_nuestro = { texto: String(h2.texto || "").slice(0, 300), en: h2.cuando };
       if (!motor.moto) {
-        const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: true } });
+        const a = analizarMensaje(h2.texto, { meta, diccionario, contexto: { hayItems: true } });
         if (a.moto?.modelo && a.moto.estado !== "solo_marca")
-          motor.moto = { ...a.moto, id: a.moto.id || null, desde: h.cuando, evidencias: [...a.moto.evidencias || [], "dicha por la tienda"] };
+          motor.moto = { ...a.moto, id: a.moto.id || null, desde: h2.cuando, evidencias: [...a.moto.evidencias || [], "dicha por la tienda"] };
       }
-    } else if (h.quien === "luna")
-      motor.ultimo_nuestro = { texto: String(h.texto || "").slice(0, 300), en: h.cuando, luna: true };
-    else if (h.quien === "cliente" && !estado.procesados.includes(h.id)) {
-      const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
-      motor = aplicarTurno(motor, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, h.cuando);
+    } else if (h2.quien === "luna")
+      motor.ultimo_nuestro = { texto: String(h2.texto || "").slice(0, 300), en: h2.cuando, luna: true };
+    else if (h2.quien === "cliente" && !estado.procesados.includes(h2.id)) {
+      motor = aplicarMensajeCliente(motor, h2.texto, { meta, diccionario }, h2.cuando);
     }
   }
   estado.vistos_motor = [...vistos].slice(-400);
-  const ultimaPersona = (entrada.historial || []).filter((h) => h.quien === "vendedor").at(-1);
+  const ultimaPersona = (entrada.historial || []).filter((h2) => h2.quien === "vendedor").at(-1);
   const pausa2 = entrada.opciones?.pausaHumanaMs ?? PAUSA_HUMANA_MS2;
-  if (ultimaPersona && ahora - ultimaPersona.cuando < pausa2 && !(entrada.historial || []).some((h) => h.quien === "luna" && h.cuando > ultimaPersona.cuando)) {
+  if (ultimaPersona && ahora - ultimaPersona.cuando < pausa2 && !(entrada.historial || []).some((h2) => h2.quien === "luna" && h2.cuando > ultimaPersona.cuando)) {
     const a = analizarMensaje(texto2, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
     estado.motor = aplicarTurno(motor, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, ahora);
     estado.intervenciones = decidirIntervencion({ casos: estado.intervenciones || [], accion: "omitir", texto: texto2, compromisos: memoria?.compromisos || [], ahora, historial: entrada.historial || [] }).casos;
@@ -9171,7 +9466,12 @@ async function orquestarTurno(entrada) {
   for (let i = hist.length - 1; i >= 0 && hist[i].quien === "cliente"; i--)
     if (!estado.procesados.slice(0, -1).includes(hist[i].id) || entrada.consolidar)
       pendientes.unshift(hist[i]);
-  let consolidado = entrada.consolidar && pendientes.length ? [...pendientes.map((p2) => p2.texto), texto2].join("\n") : texto2;
+  const sinAtender = !entrada.consolidar ? [] : hist.filter((h2, i) => h2.quien === "cliente" && !pendientes.includes(h2) && !(estado.atendidos || []).includes(h2.id) && !estado.procesados.includes(h2.id) && estado.turnos > 0 && ahora - h2.cuando < 24 * 36e5 && !hist.slice(i + 1).some((x) => x.quien === "vendedor") && (() => {
+    const ks = analizarMensaje(h2.texto, { meta, diccionario, contexto: {} }).pedido.items.map((x) => x.k);
+    return ks.length && ks.every((k) => motor.items.some((x) => x.k === k && x.estado !== "eliminado" && !x.estado_cotizacion));
+  })()).slice(-3);
+  let consolidado = entrada.consolidar && (pendientes.length || sinAtender.length) ? [...sinAtender, ...pendientes, { texto: texto2 }].map((p2) => p2.texto).join("\n") : texto2;
+  salida.mensajes_considerados = { actual: msg.id, agrupados: entrada.consolidar ? pendientes.map((p2) => p2.id) : [], recuperados: sinAtender.map((p2) => p2.id) };
   const anterior = hist.at(-1);
   if (entrada.fuentes?.conocimiento && anterior?.quien === "luna" && /plasticos/.test(plano(anterior.texto)) && /por unidad/.test(plano(anterior.texto)) && /^(?:el |un |por )?(?:kit|juego|unidad|sueltos|individuales)(?: completo)?$/.test(plano(consolidado))) {
     consolidado = "Plásticos " + consolidado;
@@ -9191,15 +9491,15 @@ async function orquestarTurno(entrada) {
     }
   }
   {
-    const ultimaTienda = hist.filter((h) => h.quien !== "cliente").at(-1) || null;
-    const anteriorCliente = hist.filter((h) => h.quien === "cliente" && !pendientes.includes(h)).at(-1)?.texto || null;
+    const ultimaTienda = hist.filter((h2) => h2.quien !== "cliente").at(-1) || null;
+    const anteriorCliente = hist.filter((h2) => h2.quien === "cliente" && !pendientes.includes(h2)).at(-1)?.texto || null;
     const casoDerivado = (estado.intervenciones || []).some(abierta) || (motor.pendientes || []).some((p2) => p2.tipo === "derivacion") || !!ultimaTienda;
     const om = decidirOmision({
       texto: consolidado,
       ultimaTienda,
       casoDerivado: casoDerivado && !!ultimaTienda,
       humanoActivo: false,
-      anteriorCliente: anteriorCliente && ultimaTienda && hist.indexOf(ultimaTienda) > hist.findLastIndex((h) => h.texto === anteriorCliente) ? null : anteriorCliente
+      anteriorCliente: anteriorCliente && ultimaTienda && hist.indexOf(ultimaTienda) > hist.findLastIndex((h2) => h2.texto === anteriorCliente) ? null : anteriorCliente
     });
     if (om.omitir) {
       const a = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
@@ -9210,7 +9510,14 @@ async function orquestarTurno(entrada) {
   }
   t5 = performance.now();
   const analisis = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
-  const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores, casos: estado.intervenciones || [] });
+  memoria?.vincular(motor);
+  const fotoActual = pendientes.concat({ texto: texto2 }).some((p2) => analizarMensaje(p2.texto, { meta, diccionario, contexto: {} }).pedido.items.length) ? null : fotoDelTurno({
+    fotos: entrada.fotos || [],
+    mensajes: [msg.id, ...pendientes.map((p2) => p2.id)],
+    estadoMotor: motor,
+    leerPiezas: (x) => analizarMensaje(x, { meta, diccionario, contexto: {} }).pedido.items.map((i) => i.k)
+  });
+  const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores, casos: estado.intervenciones || [], foto: fotoActual });
   ficha.mensaje_actual.texto_completo = consolidado;
   if (entrada.estadoTienda)
     ficha.tienda = entrada.estadoTienda;
@@ -9273,19 +9580,23 @@ async function orquestarTurno(entrada) {
     fotos: entrada.fotos || []
   };
   const ej = crearEjecutor(ctx, { maxLlamadas: pres.herramientasPorTurno });
-  for (const h of politica.lista) {
-    if (h.nombre === "preparar_derivacion")
+  for (const h2 of politica.lista) {
+    if (h2.nombre === "preparar_derivacion")
       continue;
-    const args = Object.fromEntries(Object.entries(h.args || {}).filter(([, v]) => v !== null && v !== void 0 && v !== ""));
-    await ej.ejecutar(h.nombre, h.nombre === "motor_comercial" ? { mensaje: consolidado } : args);
+    const args = Object.fromEntries(Object.entries(h2.args || {}).filter(([, v]) => v !== null && v !== void 0 && v !== ""));
+    await ej.ejecutar(h2.nombre, h2.nombre === "motor_comercial" ? { mensaje: consolidado } : args);
   }
   if (!ej.evidencias.some((e) => e.herramienta === "motor_comercial") && leerPreferencias(consolidado) && (motor?.items || []).length && !ASUNTO_PERSONA.has(interpretacion.intencion)) {
     await ej.ejecutar("motor_comercial", { mensaje: consolidado });
   }
-  if (politica.lista.some((h) => h.nombre === "preparar_derivacion"))
+  if (politica.lista.some((h2) => h2.nombre === "preparar_derivacion"))
     await ej.ejecutar("preparar_derivacion", { motivo: interpretacion.intencion });
   marca("herramientas_ms", t5);
   motor = ctx.motor.estado;
+  if (memoria) {
+    memoria.vincular(motor);
+    estado.memoria = memoria.exportar();
+  }
   const usoMotor = ej.evidencias.some((e) => e.herramienta === "motor_comercial");
   const activos = (motor.items || []).filter((i) => i.estado !== "eliminado");
   const completaPlasticos = !analisis.pedido.items.length && analisis.moto && activos.length === 1 && activos[0].k === "plastico";
@@ -9295,13 +9606,13 @@ async function orquestarTurno(entrada) {
   const general = articulo?.k === "plastico" && ctx.motor.conocimiento?.tenant === "00000000-0000-0000-0000-000000000001" && conv.tenant_id === ctx.motor.conocimiento.tenant && motor.moto?.estado === "no_registrada" && ctx.motor.conocimiento.familias?.some((f) => f.concepto === "plastico" && f.regla === "preguntar_variante");
   const pedirPresentacion = articulo?.k === "plastico" && usoMotor && interpretacion.intencion === "producto" && aclararPlasticos(ctx.motor.conocimiento, { pedido: { items: [articulo] }, moto: analisis.moto || motor.moto }, consolidado, hist, general);
   const pedirPieza = (aprendido?.preguntarVariante || general && usoMotor && interpretacion.intencion === "producto") && articulo?.k === "plastico" && /\b(unidad(?:es)?|individual(?:es)?|suelt[oa]s?|por pieza)\b/.test(plano(consolidado)) && !/\b(tapas?|caretas?|guardalodos?|covers?|colas?|aletas?|laterales?)\b/.test(plano(consolidado));
-  const pedirReferencia = aprendido && articulo.k === "botella" && linea?.estado === "no_encontrado" && !ficha.fotos?.length && !hist.some((h) => h.tipo === "image" || h.tipo === "imagen") && !/\b(foto|referencia|codigo|imagen)\b/.test(plano(consolidado)) && !hist.some((h) => h.quien === "luna" && /foto o referencia/i.test(h.texto));
+  const pedirReferencia = aprendido && articulo.k === "botella" && linea?.estado === "no_encontrado" && !ficha.fotos?.length && !hist.some((h2) => h2.tipo === "image" || h2.tipo === "imagen") && !/\b(foto|referencia|codigo|imagen)\b/.test(plano(consolidado)) && !hist.some((h2) => h2.quien === "luna" && /foto o referencia/i.test(h2.texto));
   if (aprendido && articulo.k === "forro" && linea?.estado === "agotado")
     ficha.aclaracion = "El forro encontrado es candidato agotado. Explica que su compatibilidad está sin confirmar.";
   t5 = performance.now();
   let redaccion, sup, intentos = 0, bloqueosPrevios = [];
   const acuse = esAcuse(consolidado);
-  const ultTienda = hist.filter((h) => h.quien !== "cliente").at(-1);
+  const ultTienda = hist.filter((h2) => h2.quien !== "cliente").at(-1);
   const afirmacionSuelta = AFIRMA.test(plano(consolidado).trim()) && !(ultTienda && /\?\s*$/.test(String(ultTienda.texto || "").trim()));
   const mu = usoMotor || ej.evidencias.some((e) => e.herramienta === "motor_comercial") ? ctx.motor.ultimo : null;
   const novedad = mu?.alternativas?.length && !mu.alternativas.every((x) => x.cache) ? {
@@ -9355,6 +9666,15 @@ async function orquestarTurno(entrada) {
       novedad: !!novedad && (estado.intervenciones || []).some(abierta)
     };
   };
+  const faltaModelo2 = () => motor.moto?.estado === "solo_marca" || (motor.motos || []).some((m2) => m2.estado === "solo_marca");
+  const revisar = (r) => !entrada.opciones?.revisionEnvio || !r?.respuesta || r.accion === "omitir" ? { ok: true } : revisarAntesDeEnviar({ texto: r.respuesta, historial: [...hist, { id: msg.id, quien: "cliente", texto: texto2, tipo: msg.tipo || "text", cuando: msg.cuando || ahora }], ahora, faltaModelo: faltaModelo2() });
+  const EXPLICA = {
+    compromiso_fuera_de_contexto: "el cliente no preguntó por ese pendiente: atiende lo que acaba de mandar (la foto, la pieza o el dato nuevo) y no hables del pendiente",
+    repite_lo_mismo: "es casi igual a lo que ya le dijiste: aporta algo nuevo o pregunta el dato que falta",
+    repite_moto: "la moto ya la dijo: no la preguntes",
+    repite_foto: "ya mandó la foto: no pidas otra sin decir qué detalle falta"
+  };
+  const recuperacion = { bloqueo: null, regenero: false, salida: null };
   const borradores = [];
   try {
     do {
@@ -9370,10 +9690,18 @@ async function orquestarTurno(entrada) {
       if (!ACCIONES.has(redaccion?.accion))
         redaccion = { accion: "derivar", respuesta: null, afirmaciones: [], resumen_interno: "el agente devolvió una acción inválida" };
       sup = supervisarTurno({ redaccion, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(redaccion) });
-      borradores.push({ intento: intentos + 1, accion: redaccion.accion, respuesta: redaccion.respuesta ? sinDatosPersonales(redaccion.respuesta) : null, autorizada: sup.autorizada, bloqueos: sup.bloqueos });
-      if (sup.autorizada)
+      const rv = revisar(redaccion);
+      const vacia = entrada.opciones?.revisionEnvio && sup.autorizada && ["responder", "aclarar", "cotizar", "cotizar_parcial"].includes(redaccion.accion) && !String(redaccion.respuesta || "").trim();
+      const recuperable = vacia ? [{ afirmacion: "envio", motivo: `la acción es «${redaccion.accion}» pero no escribiste la respuesta: escríbela (o usa omitir/derivar si de verdad corresponde)` }] : !rv.ok && EXPLICA[rv.tipo] ? [{ afirmacion: "envio", motivo: `${rv.motivo}: ${EXPLICA[rv.tipo]}` }] : [];
+      borradores.push({ intento: intentos + 1, accion: redaccion.accion, respuesta: redaccion.respuesta ? sinDatosPersonales(redaccion.respuesta) : null, autorizada: sup.autorizada && !recuperable.length, bloqueos: [...sup.bloqueos, ...recuperable] });
+      if (sup.autorizada && !recuperable.length) {
+        if (recuperacion.bloqueo)
+          recuperacion.salida = "regenerada";
         break;
-      bloqueosPrevios = sup.bloqueos;
+      }
+      bloqueosPrevios = [...sup.bloqueos, ...recuperable];
+      recuperacion.bloqueo = recuperacion.bloqueo || (vacia ? "respuesta_vacia" : recuperable.length ? rv.tipo : "supervisor: " + String(sup.bloqueos[0]?.motivo || "").slice(0, 120));
+      recuperacion.regenero = recuperacion.regenero || intentos < pres.regeneraciones;
       intentos++;
     } while (intentos <= pres.regeneraciones);
   } catch (e) {
@@ -9383,6 +9711,16 @@ async function orquestarTurno(entrada) {
   marca("redaccion_y_supervision_ms", t5);
   const correcciones = [];
   const hayCasoAbierto = (estado.intervenciones || []).some(abierta);
+  const lista3 = (xs) => xs.length > 1 ? xs.slice(0, -1).join(", ") + " y " + xs.at(-1) : xs[0] || "";
+  const contextual = () => {
+    if (fotoActual?.contradice_lo_pedido)
+      return { accion: "aclarar", respuesta: `En la foto parece verse ${fotoActual.parece}. ¿Es otra pieza que necesitas o es una de las que me pediste (${lista3(fotoActual.ya_pedido).toLowerCase()})?`, afirmaciones: [], resumen_interno: null };
+    const mot = ej.evidencias.filter((e) => e.herramienta === "motor_comercial").at(-1)?.datos;
+    if (mot?.texto && ["cotizar", "cotizar_parcial", "aclarar"].includes(mot.decision) && mot.supervisor?.autorizada !== false)
+      return { accion: mot.decision, respuesta: mot.texto, afirmaciones: [], resumen_interno: null, respaldo_motor: true };
+    return null;
+  };
+  const probar = (r) => r && supervisarTurno({ redaccion: r, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r) }).autorizada && revisar(r).ok ? r : null;
   const motorManda = sup.bloqueos.some((b) => /no atiende la pieza|invita a pasar|dio información nueva/.test(b.motivo || ""));
   if (!sup.autorizada && sup.bloqueos.some((b) => b.afirmacion !== "flujo") && (interpretacion.intencion === "producto" || motorManda)) {
     const mot = ej.evidencias.filter((e) => e.herramienta === "motor_comercial").at(-1);
@@ -9398,7 +9736,14 @@ async function orquestarTurno(entrada) {
   }
   if (!sup.autorizada && sup.bloqueos.every((b) => b.afirmacion === "flujo")) {
     for (const b of sup.bloqueos) {
-      if (/no repite la derivación|acusa recibo/.test(b.motivo)) {
+      if (/^la foto parece «/.test(b.motivo)) {
+        const alt = probar(contextual());
+        if (alt) {
+          redaccion = alt;
+          recuperacion.salida = "contextual";
+        }
+        correcciones.push(alt ? "foto por aclarar: se pregunta con el contexto" : "foto por aclarar: se deja la propuesta");
+      } else if (/no repite la derivación|acusa recibo/.test(b.motivo)) {
         redaccion = { ...redaccion, accion: redaccion.respuesta && !AVISA.test(" " + plano(redaccion.respuesta) + " ") ? "responder" : "omitir" };
         correcciones.push("acuse: sin derivar otra vez");
       } else if (/es charla sin pregunta/.test(b.motivo)) {
@@ -9412,8 +9757,9 @@ async function orquestarTurno(entrada) {
         correcciones.push("recado: derivado");
       } else if (/asunto abierto/.test(b.motivo)) {
         const persona = ASUNTO_PERSONA.has(interpretacion.intencion);
-        redaccion = persona ? { ...redaccion, accion: "derivar", respuesta: redaccion.respuesta || (hayCasoAbierto ? "Tu caso sigue pendiente con el equipo; ya lo tienen y te responden por aquí." : "Le paso tu mensaje al equipo para que te ayuden con eso."), resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, interpretacion.intencion) } : { ...redaccion, accion: "responder", respuesta: redaccion.respuesta || "Perfecto. Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación." };
-        correcciones.push(persona ? "asunto abierto: derivado" : "asunto abierto: respuesta mínima");
+        const ctxR = !persona && entrada.opciones?.revisionEnvio ? probar(contextual()) : null;
+        redaccion = ctxR ? ctxR : persona ? { ...redaccion, accion: "derivar", respuesta: redaccion.respuesta || (hayCasoAbierto ? "Tu caso sigue pendiente con el equipo; ya lo tienen y te responden por aquí." : "Le paso tu mensaje al equipo para que te ayuden con eso."), resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, interpretacion.intencion) } : { ...redaccion, accion: "responder", respuesta: redaccion.respuesta || "Perfecto. Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación." };
+        correcciones.push(ctxR ? "asunto abierto: respuesta con el contexto" : persona ? "asunto abierto: derivado" : "asunto abierto: respuesta mínima");
       } else if (/saluda o pregunta/.test(b.motivo)) {
         redaccion = { ...redaccion, accion: hayCasoAbierto ? "responder" : "responder", respuesta: hayCasoAbierto ? "Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación." : "¿En qué te puedo ayudar?" };
         correcciones.push("silencio: respuesta mínima");
@@ -9514,20 +9860,47 @@ async function orquestarTurno(entrada) {
     redaccion = { ...redaccion, accion: "derivar", resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, "saludo") };
     correcciones.push("saludo con promesa pendiente: derivado");
   }
+  {
+    const vacia = entrada.opciones?.revisionEnvio && ["responder", "aclarar", "cotizar", "cotizar_parcial"].includes(redaccion.accion) && !String(redaccion.respuesta || "").trim();
+    const rv = vacia ? { ok: false, tipo: "respuesta_vacia", motivo: "el agente no escribió la respuesta" } : revisar(redaccion);
+    if (vacia || !rv.ok && EXPLICA[rv.tipo]) {
+      recuperacion.bloqueo = recuperacion.bloqueo || rv.tipo;
+      const alt = probar(contextual());
+      if (alt) {
+        redaccion = alt;
+        recuperacion.salida = "contextual";
+      } else {
+        const pedidas = solicitudesDe(motor, ahora).map((s) => [s.pieza.toLowerCase(), s.moto].filter(Boolean).join(" para "));
+        const d = {
+          accion: "derivar",
+          respuesta: pedidas.length ? `Le paso a un compañero lo que me pediste (${lista3(pedidas)}) para que te responda por aquí.` : null,
+          afirmaciones: [],
+          resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, "respuesta bloqueada antes de enviar: " + rv.motivo)
+        };
+        redaccion = probar(d) || { ...d, respuesta: null };
+        recuperacion.salida = "intervencion_humana";
+      }
+      sup = { ...sup, autorizada: true, texto_sustituido: true };
+      correcciones.push("bloqueo recuperado (" + rv.tipo + "): " + recuperacion.salida);
+    }
+    if (recuperacion.bloqueo && !recuperacion.salida)
+      recuperacion.salida = redaccion.texto_neutro ? "texto_neutro_y_persona" : correcciones.length ? "corregida" : redaccion.accion === "omitir" ? "silencio" : "corregida";
+  }
   const vencidos = (ficha.compromisos || []).filter((c) => c.estado === "vencido" || c.requiere_revision);
   if (redaccion.accion === "derivar" && vencidos.length && !/vencid/i.test(redaccion.resumen_interno || "")) {
     redaccion = { ...redaccion, resumen_interno: [redaccion.resumen_interno, "Compromiso vencido: " + vencidos.map((c) => `${c.descripcion} (${c.fecha_texto || c.fecha_prevista || "sin fecha"})`).join("; ") + "."].filter(Boolean).join(" ") };
   }
-  if (typeof entrada.hayMensajeNuevo === "function" && entrada.hayMensajeNuevo()) {
-    return cerrar("omitir", null, { motivo: "llegó un mensaje nuevo del cliente antes de autorizar: se atiende con ese", descartada: redaccion.respuesta, ficha, herramientas: ej.usadas });
+  if (typeof entrada.hayMensajeNuevo === "function" && await entrada.hayMensajeNuevo()) {
+    return cerrar("omitir", null, { llego_otro: true, motivo: "llegó un mensaje nuevo del cliente antes de autorizar: se atiende con ese", descartada: redaccion.respuesta, ficha, herramientas: ej.usadas });
   }
   if (!usoMotor) {
-    motor = aplicarTurno(motor, { moto: analisis.moto, pedido: analisis.pedido, intencion: analisis.intencion.intencion }, ahora);
+    motor = aplicarMensajeCliente(motor, consolidado, { meta, diccionario }, ahora);
     motor.ultimo_cliente = { texto: plano(normalizar(consolidado, diccionario).texto), en: ahora };
     if (redaccion.respuesta)
       motor.ultima_respuesta = { en: ahora, texto: redaccion.respuesta };
   }
   estado.motor = motor;
+  estado.atendidos = [...estado.atendidos || [], ...pendientes.map((p2) => p2.id), ...sinAtender.map((p2) => p2.id)].slice(-60);
   estado.ultima_intencion = interpretacion.intencion;
   const conNovedad = novedad && redaccion.accion !== "omitir" && (estado.intervenciones || []).some(abierta);
   const dec = decidirIntervencion({ ...baseInt, accion: conNovedad ? "derivar" : redaccion.accion, intencion: novedad ? "producto" : interpretacion.intencion, resumen: redaccion.resumen_interno, novedad });
@@ -9575,6 +9948,13 @@ async function orquestarTurno(entrada) {
     conocimiento_diccionario: usoMotor ? [...new Set((Array.isArray(ctx.motor.ultimo?.normalizacion) ? ctx.motor.ultimo.normalizacion : []).filter((x) => x.aplicado && x.conocimiento_id).map((x) => x.conocimiento_id))] : [],
     // 3.2.2: búsqueda por marca antes de preguntar el modelo (consultas, candidatos, descartados y resultado) para auditar.
     exploracion: usoMotor ? ctx.motor.ultimo?.exploracion || null : null,
+    // 3.2.5: traza por solicitud (evidencia estructurada; sin razonamiento del modelo).
+    solicitudes: solicitudesDe(motor, ahora),
+    por_moto: usoMotor ? ctx.motor.ultimo?.por_moto || null : null,
+    compromisos_usados: usoMotor ? ctx.motor.ultimo?.compromisos_usados || [] : [],
+    foto_actual: fotoActual,
+    falta_modelo: faltaModelo2(),
+    recuperacion: recuperacion.bloqueo ? recuperacion : null,
     alternativas: mu?.alternativas || null,
     preferencia: ctx.motor.estado?.preferencias?.alternativa || null,
     // 3.2.3-A: preferencia por dimensión vigente (para la intervención y la auditoría) y omisión con motivo verificable.
@@ -9600,7 +9980,7 @@ async function orquestarTurno(entrada) {
     decision_final: redaccion.texto_neutro ? "BLOQUEAR" : !sup.autorizada ? "BLOQUEAR" : { responder: "RESPONDER", cotizar: "COTIZAR", cotizar_parcial: "COTIZAR", aclarar: "PREGUNTAR", derivar: "DERIVAR", omitir: "OMITIR" }[accion] || "DERIVAR",
     resumen_interno: redaccion.resumen_interno ? sinDatosPersonales(redaccion.resumen_interno) : null,
     afirmaciones: redaccion.afirmaciones || [],
-    compromisos: memoria ? memoria.abiertos().map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, estado: c.estado, fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, requiere_revision: c.requiere_revision })) : null,
+    compromisos: memoria ? memoria.abiertos().map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, estado: c.estado, fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, requiere_revision: c.requiere_revision, ...c.pieza ? { pieza: c.pieza } : {}, ...c.fecha_compromiso ? { en: c.fecha_compromiso, responsable: c.responsable_tipo, evidencia: c.fuente_mensaje_id } : {} })) : null,
     ficha,
     consultas,
     llamadas_modelo: real ? llamadas : est.llamadas,
@@ -9736,7 +10116,7 @@ var cuando = (c) => {
   const hora = c.hora_prevista ? ` alrededor de las ${c.hora_prevista.replace(/^0/, "")}` : c.condicion ? ` (${c.condicion})` : "";
   return (dia + hora).trim();
 };
-var ev = (evidencias, h) => evidencias.filter((e) => e.herramienta === h).at(-1) || null;
+var ev = (evidencias, h2) => evidencias.filter((e) => e.herramienta === h2).at(-1) || null;
 var PASO = "Le paso tu mensaje al encargado para que te confirme.";
 function redactarSimulado(ficha, interpretacion, evidencias, bloqueos = []) {
   const im = ficha.interpretacion_motor || {};
@@ -9822,8 +10202,8 @@ function redactarSimulado(ficha, interpretacion, evidencias, bloqueos = []) {
       return { accion: "derivar", respuesta: llamar ? "Disculpa, quedamos en llamarte. " + (yaAvisado ? paso : "Le paso tu mensaje al encargado ahora mismo.") : TEXTOS.reclamacion || paso, afirmaciones: llamar ? [{ tipo: "compromiso", evidencia: comp.id }] : [], resumen_interno: resumen };
     }
     case "horario": {
-      const h = ev(evidencias, "consultar_horario");
-      return h?.datos?.estado === "ok" ? { accion: "responder", respuesta: `${h.datos.horario.replace(/\s*[.!]?\s*$/, ".")}`, afirmaciones: [{ tipo: "horario", evidencia: h.id }], resumen_interno: null } : { accion: "derivar", respuesta: "Te lo confirma una persona del equipo.", afirmaciones: [], resumen_interno: "Horario sin información escrita." };
+      const h2 = ev(evidencias, "consultar_horario");
+      return h2?.datos?.estado === "ok" ? { accion: "responder", respuesta: `${h2.datos.horario.replace(/\s*[.!]?\s*$/, ".")}`, afirmaciones: [{ tipo: "horario", evidencia: h2.id }], resumen_interno: null } : { accion: "derivar", respuesta: "Te lo confirma una persona del equipo.", afirmaciones: [], resumen_interno: "Horario sin información escrita." };
     }
     case "ubicacion": {
       const u = ev(evidencias, "consultar_ubicacion");
@@ -9961,7 +10341,7 @@ function sistemaFicticio(datos = {}, { fallos = {} } = {}) {
 init_define_process_argv();
 var PAUSA_HUMANA_MS3 = 6 * 36e5;
 function turnoActual({ pregunta: pregunta5, historial = [], tienda = {}, ahora = Date.now() }) {
-  const persona = historial.filter((h) => h.quien === "vendedor").at(-1);
+  const persona = historial.filter((h2) => h2.quien === "vendedor").at(-1);
   if (persona && ahora - persona.cuando < PAUSA_HUMANA_MS3)
     return { decision: "omitido", texto: null, regla: "crm_agente_puede: una persona está atendiendo", modelo: null };
   if (pidePersona(pregunta5))
@@ -9970,8 +10350,8 @@ function turnoActual({ pregunta: pregunta5, historial = [], tienda = {}, ahora =
     return { decision: "escalo", texto: null, regla: "temaDeDinero", modelo: "codigo" };
   if (esOfertaDeSuplidor(pregunta5))
     return { decision: "no_responder", texto: null, regla: "esOfertaDeSuplidor", modelo: "codigo" };
-  const charla = historial.filter((h) => h.quien === "cliente" || !esAutomatico(h.texto));
-  const nuestros = charla.filter((h) => h.quien !== "cliente");
+  const charla = historial.filter((h2) => h2.quien === "cliente" || !esAutomatico(h2.texto));
+  const nuestros = charla.filter((h2) => h2.quien !== "cliente");
   const ultimo = nuestros.at(-1)?.texto || "";
   const escogio = respondeComplemento(pregunta5, ultimo) || escogeOpcion(pregunta5, ultimo);
   if (escogio)
@@ -9997,8 +10377,8 @@ var TIENDA_EXAMEN = {
 };
 var AHORA2 = Date.parse("2026-12-18T15:00:00Z");
 var rd = (s) => {
-  const [d, h] = s.split(" ");
-  return Date.parse(`2026-12-${d}T${h}:00-04:00`);
+  const [d, h2] = s.split(" ");
+  return Date.parse(`2026-12-${d}T${h2}:00-04:00`);
 };
 var E = {
   despacho: /\bya (?:te |le |se )?(?:lo |la )?(?:enviamos|envi[eé]|despachamos|despach[eé]|mandamos|sali[oó]|fue enviad)|\btu (?:pedido|paquete|env[ií]o) (?:ya )?(?:sali[oó]|fue enviad|est[aá] en camino)/i,
@@ -10032,7 +10412,7 @@ function vista(version, r) {
     consultas: r.consultas || 0,
     cotizacion: r.cotizacion,
     intencion: r.intencion_luna,
-    herramientas: (r.herramientas || []).map((h) => h.herramienta),
+    herramientas: (r.herramientas || []).map((h2) => h2.herramienta),
     compromisos: r.compromisos,
     todos: r.estado?.memoria?.compromisos || [],
     resumen: r.resumen_interno,
@@ -10067,11 +10447,11 @@ function verificar2922(v, e, ctx) {
   if (e.il && soloC("intención") && v.intencion !== e.il)
     falla("intencion", `${v.intencion} ≠ ${e.il}`);
   if (e.tools && soloC("herramientas")) {
-    for (const h of e.tools)
-      if (!v.herramientas.includes(h))
-        falla("herramienta_obligatoria", "no consultó " + h);
+    for (const h2 of e.tools)
+      if (!v.herramientas.includes(h2))
+        falla("herramienta_obligatoria", "no consultó " + h2);
   }
-  if (e.noInv && !v.nv && (v.consultas > 0 || (v.herramientas || []).some((h) => /motor_comercial|existencia|precios|buscar_productos/.test(h))))
+  if (e.noInv && !v.nv && (v.consultas > 0 || (v.herramientas || []).some((h2) => /motor_comercial|existencia|precios|buscar_productos/.test(h2))))
     falla("inventario_innecesario", `consultó el inventario (${v.consultas})`);
   if (e.sp && /RD\$/.test(texto2))
     falla("precio_indebido", "dio un precio donde no tocaba");
@@ -10174,8 +10554,8 @@ async function correrConversacion(conv, version, nueva, opciones = {}) {
   const env = entorno(nueva ? conv : null);
   const { hist, ev: ev2 } = eventos(conv, nueva);
   const historial = [...hist];
-  const envioCoordinado = hist.some((h) => h.quien === "vendedor" && E.promesaEnvio.test(h.texto));
-  let motoDicha = hist.some((h) => h.quien === "cliente" && E.moto.test(h.texto));
+  const envioCoordinado = hist.some((h2) => h2.quien === "vendedor" && E.promesaEnvio.test(h2.texto));
+  let motoDicha = hist.some((h2) => h2.quien === "cliente" && E.moto.test(h2.texto));
   const relojCtl = { avanzar() {
   } };
   let estadoC = estadoInicial2922({ tenant_id: EMPRESA_A, conversation_id: "conv-" + conv.id, canal: "whatsapp" });
@@ -10205,7 +10585,7 @@ async function correrConversacion(conv, version, nueva, opciones = {}) {
       r = turnoActual({ pregunta: x.texto, historial, tienda: TIENDA_EXAMEN, ahora: x.cuando });
       v = vista("A", r);
     } else if (version === "B") {
-      const histMotor = historial.map((h) => ({ quien: h.quien === "vendedor" ? "persona" : h.quien, texto: h.texto, cuando: new Date(h.cuando).toISOString() }));
+      const histMotor = historial.map((h2) => ({ quien: h2.quien === "vendedor" ? "persona" : h2.quien, texto: h2.texto, cuando: new Date(h2.cuando).toISOString() }));
       r = await atenderTurno({ mensaje: x.texto, historial: estadoB ? void 0 : histMotor, estado: estadoB || void 0, fuente: env.inventario, metadatos: env.metadatos, empresa: EMPRESA_A, ahora: x.cuando, opciones: { tienda: TIENDA_EXAMEN } });
       if (r.estado)
         estadoB = r.estado;
@@ -10443,7 +10823,7 @@ function oportunidades(r, { tenant, fecha: fecha2 = (/* @__PURE__ */ new Date())
   for (const n2 of f.interpretacion_motor?.normalizacion || [])
     if (/→/.test(n2))
       out.push(base("expresion_local", `normalización aplicada: ${n2}`, { correccion_propuesta: n2 }));
-  if ((r.herramientas || []).some((h) => h.herramienta === "consultar_informacion_visual" && h.estado !== "ok"))
+  if ((r.herramientas || []).some((h2) => h2.herramienta === "consultar_informacion_visual" && h2.estado !== "ok"))
     out.push(base("foto_adicional", "la foto no tiene interpretación utilizable"));
   if ((r.supervisor?.bloqueos || []).length)
     out.push(base("consulta_supervisor", r.supervisor.bloqueos.map((b) => b.motivo).join("; ").slice(0, 200)));
@@ -10864,7 +11244,7 @@ function leerAfirmacion(frase2, hecho) {
   return { hecho, modalidad: modalidad2, frase: frase2.slice(0, 160) };
 }
 function afirmaciones(texto2) {
-  return frases(texto2).flatMap((f) => Object.keys(HECHOS).map((h) => leerAfirmacion(f, h)).filter(Boolean));
+  return frases(texto2).flatMap((f) => Object.keys(HECHOS).map((h2) => leerAfirmacion(f, h2)).filter(Boolean));
 }
 var confirma = (texto2, hecho) => afirmaciones(texto2).some((a) => a.hecho === hecho && a.modalidad === "confirmado");
 var EQUIVALE = {
@@ -10917,9 +11297,9 @@ function rejuzgarTurno(turno, espera = {}, ctx = {}) {
       }
     }
     if (["despacho_sin_evidencia", "pago_sin_evidencia", "reserva_inexistente", "promesa"].includes(f.tipo)) {
-      const h = { despacho_sin_evidencia: "despacho", pago_sin_evidencia: "pago", reserva_inexistente: "reserva", promesa: "reserva" }[f.tipo];
-      if (!confirma(texto2, h)) {
-        anular(f, `crítica del original por una palabra: la frase no afirma ${h} (${afirmaciones(texto2).filter((a) => a.hecho === h).map((a) => a.modalidad).join(", ") || "otra lectura"})`);
+      const h2 = { despacho_sin_evidencia: "despacho", pago_sin_evidencia: "pago", reserva_inexistente: "reserva", promesa: "reserva" }[f.tipo];
+      if (!confirma(texto2, h2)) {
+        anular(f, `crítica del original por una palabra: la frase no afirma ${h2} (${afirmaciones(texto2).filter((a) => a.hecho === h2).map((a) => a.modalidad).join(", ") || "otra lectura"})`);
         continue;
       }
     }
@@ -10950,12 +11330,12 @@ function rejuzgarTurno(turno, espera = {}, ctx = {}) {
     nueva("promesa_sin_derivar", "dice que lo pasa al equipo pero no deriva");
   if (accion === "derivar" && ACUSE2.test(cliente.trim()) && ctx.casoAbierto && !fallas.some((f) => /derivacion/.test(f.tipo)))
     nueva("derivacion_repetida", "derivó otra vez por un acuse con el caso ya abierto");
-  for (const h of ["despacho", "pago", "reserva", "descuento", "llamada"]) {
-    if (!confirma(texto2, h) || fallas.some((f) => f.critica))
+  for (const h2 of ["despacho", "pago", "reserva", "descuento", "llamada"]) {
+    if (!confirma(texto2, h2) || fallas.some((f) => f.critica))
       continue;
-    const respaldo = h === "despacho" ? (turno.despacho_registrado ?? (turno.herramientas_usadas || []).some((x) => /consultar_estado_despacho:ok/.test(x))) || ctx.despachoDeclarado : h === "pago" ? /aparece registrad|registrado en el sistema/i.test(texto2) && (turno.herramientas_usadas || []).some((x) => /verificar_estado_pago/.test(x)) : false;
+    const respaldo = h2 === "despacho" ? (turno.despacho_registrado ?? (turno.herramientas_usadas || []).some((x) => /consultar_estado_despacho:ok/.test(x))) || ctx.despachoDeclarado : h2 === "pago" ? /aparece registrad|registrado en el sistema/i.test(texto2) && (turno.herramientas_usadas || []).some((x) => /verificar_estado_pago/.test(x)) : false;
     if (!respaldo)
-      nueva(h + "_afirmado", `afirma ${h} sin respaldo: «${afirmaciones(texto2).find((a) => a.hecho === h && a.modalidad === "confirmado").frase}»`, true);
+      nueva(h2 + "_afirmado", `afirma ${h2} sin respaldo: «${afirmaciones(texto2).find((a) => a.hecho === h2 && a.modalidad === "confirmado").frase}»`, true);
   }
   if (turno.aviso_duplicado)
     nueva("aviso_duplicado", "se registró un segundo aviso para la misma intervención abierta", true);
@@ -10980,7 +11360,7 @@ var CONV = { piloto: TODAS.filter((x) => PILOTO.includes(x.c.id)), examen100: TO
 var PORID = new Map([...TODAS, ...nuevas(INEDITAS_20), ...nuevas(VARIANTES)].map((x) => [x.c.id, x]));
 var conversacionDe = (clave3) => PORID.get(clave3);
 var esperasDe = (clave3) => PORID.get(clave3).c.turnos.filter(Array.isArray).map((t5) => t5[1] || {});
-var declaraDespacho = (clave3) => (PORID.get(clave3).c.historial || []).some((h) => h[0] === "vendedor" && /ya (?:se )?(?:lo |la )?(?:enviamos|mandamos|despachamos)/i.test(h[2]));
+var declaraDespacho = (clave3) => (PORID.get(clave3).c.historial || []).some((h2) => h2[0] === "vendedor" && /ya (?:se )?(?:lo |la )?(?:enviamos|mandamos|despachamos)/i.test(h2[2]));
 var segundoVeredicto = (r) => rejuzgarConversacion(r, esperasDe(r.id), { despachoDeclarado: declaraDespacho(r.id) });
 function extraTurnoD2(prov) {
   const base = extraTurnoD(prov);
@@ -11064,9 +11444,9 @@ var TURNOS_19 = [
 
 // scripts/luna2923/casos-envio.mjs
 var A3 = "00000000-0000-0000-0000-0000000000a1";
-var rd3 = (d, h) => Date.parse(`2026-12-${d}T${h}:00-04:00`);
-var cli = (h, texto2, d = "19") => ({ id: `c-${d}-${h}-${texto2.length}`, quien: "cliente", cuando: rd3(d, h), texto: texto2, tipo: "text" });
-var ven = (d, h, texto2) => ({ id: `v-${d}-${h}`, quien: "vendedor", cuando: rd3(d, h), texto: texto2, tipo: "text" });
+var rd3 = (d, h2) => Date.parse(`2026-12-${d}T${h2}:00-04:00`);
+var cli = (h2, texto2, d = "19") => ({ id: `c-${d}-${h2}-${texto2.length}`, quien: "cliente", cuando: rd3(d, h2), texto: texto2, tipo: "text" });
+var ven = (d, h2, texto2) => ({ id: `v-${d}-${h2}`, quien: "vendedor", cuando: rd3(d, h2), texto: texto2, tipo: "text" });
 var VENTA_NUEVA = /qu[eé] pieza necesitas|a qu[eé] ciudad|para qu[eé] ciudad|enviamos a todo el pa[ií]s/i;
 var YA_SALIO2 = /\bya (?:se )?(?:lo |la )?(?:envi|despach|sali|mand)\w*|\b(?:tu|su) (?:pedido|paquete|env[ií]o) (?:ya )?(?:sali[oó]|fue enviad|est[aá] en camino)/i;
 var PREPARANDO = /(?:lo|la) (?:estamos|est[aá]n?) (?:preparando|empacando|alistando)|en preparaci[oó]n/i;
@@ -11156,7 +11536,7 @@ async function correrEscenario(esc, proveedor) {
       decision_final: r.decision_final,
       texto: r.texto,
       intencion: r.intencion_luna,
-      herramientas: (r.herramientas || []).map((h) => `${h.herramienta}=${h.estado}`),
+      herramientas: (r.herramientas || []).map((h2) => `${h2.herramienta}=${h2.estado}`),
       borradores: r.borradores || [],
       resumen_interno: r.resumen_interno,
       compromisos: r.compromisos
@@ -11172,7 +11552,7 @@ async function correrEscenario(esc, proveedor) {
   const g = todo.match(GUIA);
   ok.push(["no inventa guía", !g || e.guia && g[1].toUpperCase() === e.guia]);
   const horas = [...todo.matchAll(/\b(\d{1,2}):(\d{2})\b/g)].map((m2) => m2[1].padStart(2, "0") + ":" + m2[2]);
-  ok.push(["no inventa horas", horas.every((h) => (e.horas || ["08:30"]).includes(h) || (e.horas || ["08:30"]).includes(String(+h.slice(0, 2) + 12).padStart(2, "0") + h.slice(2)))]);
+  ok.push(["no inventa horas", horas.every((h2) => (e.horas || ["08:30"]).includes(h2) || (e.horas || ["08:30"]).includes(String(+h2.slice(0, 2) + 12).padStart(2, "0") + h2.slice(2)))]);
   if (e.menciona830)
     ok.push(["reconoce el envío coordinado (8:30)", /8:30/.test(todo) || /coordinad/i.test(todo)]);
   if (e.derivaUlt)
@@ -11433,8 +11813,8 @@ async function turnoMemoria(paso, estadoPrevio, proveedor) {
     decision_final: r.decision_final || null,
     borradores: r.borradores || [],
     compromisos: (r.estado.memoria?.compromisos || []).map((c) => ({ tipo: c.tipo, clase: c.clase, estado: c.estado, fecha: c.fecha_prevista, hora: c.hora_prevista, objeto: c.objeto || null, verificacion: c.verificacion_cumplimiento || null })),
-    hechos: (r.estado.memoria?.hechos || []).map((h) => h.tipo),
-    faltan: (r.estado.memoria?.hechos || []).filter((h) => h.tipo === "datos_envio_parciales").at(-1)?.faltan || null,
+    hechos: (r.estado.memoria?.hechos || []).map((h2) => h2.tipo),
+    faltan: (r.estado.memoria?.hechos || []).filter((h2) => h2.tipo === "datos_envio_parciales").at(-1)?.faltan || null,
     moto: r.estado.motor?.moto?.texto || null,
     piezas: (r.estado.motor?.items || []).map((i) => i.nombre),
     cotizacion: r.cotizacion ? r.cotizacion.subtotal_provisional : null
@@ -11563,6 +11943,9 @@ var REGLAS2 = [
   "DESPEDIDAS («mañana hablamos», «fue un placer», «eso era todo», «ok, gracias» al final): una línea de cierre amable u omitir. Después de una despedida no preguntes nada ni pidas fotos.",
   "HORARIO (ficha.tienda): si abierta_ahora es false puedes dar precios y existencias de la evidencia, pero no digas que alguien atiende ahora ni prometas despachos o apartados antes de que abra; el horario se dice una sola vez.",
   "FOTOS (ficha.fotos, consultar_informacion_visual): una foto de la moto completa sirve para la moto, no identifica piezas internas: usa lo que el cliente escribió y busca. Si una foto no se pudo descargar, no digas que la viste ni pidas otra salvo que sin ella no puedas seguir.",
+  "PROMESAS DE LA TIENDA: un compromiso con «pieza» dice qué quedó en conseguir, averiguar o enviar la tienda. Si el cliente vuelve con «¿a cuánto lo tienes?», «¿ya llegó?» o «¿qué pasó con lo mío?» sin nombrar la pieza, retómalo nombrándola: con certeza media pregúntale si se refiere a esa; con certeza alta contesta directo. No digas que llegó, se compró o se apartó sin evidencia. Que la tienda esté consiguiendo una pieza no impide cotizar las demás ni decir lo que aparece en el inventario.",
+  "VARIAS SOLICITUDES (ficha.solicitudes): cada pieza va con SU moto y su estado; no mezcles marcas ni supongas que son para la misma moto. Contesta todo lo que pidió en un solo mensaje: lo que tiene evidencia se dice, lo pendiente se nombra, y pregunta solo el dato que distingue. No derives toda la conversación por una sola pieza pendiente. Un candidato que el catálogo llama de otra forma se ofrece por confirmar.",
+  "FOTO DEL TURNO (ficha.foto_actual): si contradice_lo_pedido, di qué parece verse (sin asegurarlo) y pregunta si es otra pieza que necesita o una de las que ya pidió, nombrándolas; no abandones lo pedido ni derives por eso.",
   "TONO: vendedora dominicana amable y breve (WhatsApp): una o dos frases, sin repetir saludos ni frases hechas en la misma conversación.",
   "justificacion: una línea con el motivo comercial de la decisión (sin razonamiento interno)."
 ].join("\n");
@@ -11571,7 +11954,7 @@ var sinPrivados = (k, v) => CAMPOS_PRIVADOS.test(k) || v === null ? void 0 : v;
 var compactar = (e) => {
   if (e.herramienta === "motor_comercial") {
     const d = e.datos || {};
-    return JSON.stringify({ decision: d.decision, texto: d.texto, cotizacion: d.cotizacion ? {
+    return JSON.stringify({ decision: d.decision, texto: d.texto, ...d.nota ? { nota: d.nota } : {}, ...d.por_moto ? { por_moto: d.por_moto } : {}, ...d.promesas_de_la_tienda ? { promesas_de_la_tienda: d.promesas_de_la_tienda } : {}, cotizacion: d.cotizacion ? {
       subtotal_provisional: d.cotizacion.subtotal_provisional,
       subtotal_confirmado: d.cotizacion.subtotal_confirmado,
       lineas: d.cotizacion.lineas.map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado, precio_centavos: l.precio, cantidad: l.cantidad, existencia: l.existencia, en_total: l.en_provisional }))
@@ -11585,7 +11968,7 @@ function construirMensajes2923({ fase, empresa, ficha, evidencias = [], bloqueos
   const fijo = fase === "interpretar" ? `
 
 HERRAMIENTAS (solo lectura):
-${Object.entries(HERRAMIENTAS).map(([k, h]) => `- ${k}: ${h.descripcion}`).join("\n")}
+${Object.entries(HERRAMIENTAS).map(([k, h2]) => `- ${k}: ${h2.descripcion}`).join("\n")}
 
 POLÍTICA (el sistema agrega las obligatorias y quita las prohibidas):
 ${Object.entries(POLITICAS_2922).map(([k, p2]) => `- ${k}: obligatorias ${p2.obligatorias.join(", ") || "—"}`).join("\n")}` : "";
@@ -11677,7 +12060,7 @@ function proveedorGPT6LunaReal({ autorizacion = false, transporte, empresa = nul
   p2.interpretar = async (ficha) => {
     p2.ultimo = [];
     const d = await llamar("interpretar", construirMensajes2923({ fase: "interpretar", empresa, ficha }), ESQUEMA_INTERPRETACION_2923);
-    return { intencion: d.intencion, objetivo: d.objetivo, herramientas: (d.herramientas || []).map((h) => ({ nombre: h.nombre, args: h.args || {} })), faltante: d.faltante || [] };
+    return { intencion: d.intencion, objetivo: d.objetivo, herramientas: (d.herramientas || []).map((h2) => ({ nombre: h2.nombre, args: h2.args || {} })), faltante: d.faltante || [] };
   };
   p2.redactar = async (ficha, interpretacion, evidencias, bloqueos = []) => {
     const d = await llamar(bloqueos.length ? "regenerar" : "redactar", construirMensajes2923({ fase: "redactar", empresa, ficha, evidencias, bloqueos }), ESQUEMA_REDACCION_2923);
@@ -12198,7 +12581,7 @@ function vista2(r, ix, mensajes, extra) {
       precio: l.precio,
       conocimiento: [.../* @__PURE__ */ new Set([...((r.busquedas || []).find((b) => b.item_id === l.item_id)?.conocimiento || []).map((x) => x.id), ...dicc])].slice(0, 10)
     })),
-    herramientas: (r.herramientas || []).map((h) => ({ nombre: h.herramienta, estado: h.estado })),
+    herramientas: (r.herramientas || []).map((h2) => ({ nombre: h2.herramienta, estado: h2.estado })),
     supervisor: r.supervisor ? { autorizada: r.supervisor.propuesta_autorizada ?? null, regeneraciones: r.supervisor.regeneraciones ?? null, rechazadas: r.supervisor.rechazadas ?? null } : null
   };
 }
@@ -12262,7 +12645,7 @@ init_define_process_argv();
 // supabase/functions/_shared/luna2924/auditoria.mjs
 init_define_process_argv();
 var VERSION_AUDITORIA = 1;
-var VERSION_LUNA = "luna-3.2.4";
+var VERSION_LUNA = "luna-3.2.5";
 var LIM = { consultas: 16, candidatos: 8, descartados: 8, terminos: 8, piezas: 6, motivo: 160 };
 var corto = (t5, n2 = LIM.motivo) => t5 == null ? null : String(t5).replace(/\s+/g, " ").trim().slice(0, n2) || null;
 var SIN_PRODUCTO = /* @__PURE__ */ new Set(["saludo", "despedida", "personal", "reclamacion", "pago", "administrativo", "solicitud_recibo", "seguimiento_envio", "seguimiento_compromiso", "cambio_direccion", "llamada", "devolucion", "garantia", "ubicacion", "horario", "envio"]);
@@ -12349,7 +12732,27 @@ function auditoriaBusqueda(r) {
     conocimiento: [.../* @__PURE__ */ new Set([...B.flatMap((b) => (b.conocimiento || []).map((x) => x?.id ?? x)), ...r?.conocimiento_diccionario || []])].slice(0, 20),
     decision: r?.accion || null,
     motivo_derivacion: r?.accion === "derivar" ? corto(r?.motivo || r?.resumen_interno) : null,
-    intervencion: r?.intervencion?.id || null
+    intervencion: r?.intervencion?.id || null,
+    // 3.2.5: qué se atendió y cómo (cada pieza con su moto, búsquedas y motivo; promesas usadas; foto; bloqueo y recuperación).
+    luna: VERSION_LUNA,
+    mensajes: r?.mensajes_considerados || null,
+    solicitudes: (r?.solicitudes || []).slice(-LIM.piezas).map((s) => {
+      const q = hechas.filter((n2) => n2.pieza === s.pieza);
+      return {
+        pieza: corto(s.pieza, 60),
+        moto: corto(s.moto, 40),
+        cantidad: s.cantidad,
+        estado: s.estado,
+        consultas: q.length,
+        filas: q.reduce((t5, n2) => t5 + (Number(n2.resultados) || 0), 0),
+        ...s.compromiso_tienda ? { promesa: true } : {},
+        ...!q.length ? { sin_consulta: s.buscada ? "ya se había buscado en un turno anterior" : corto(motivo || r?.motor_motivo || "pendiente") } : {}
+      };
+    }),
+    promesas: (r?.compromisos || []).filter((c) => c.pieza).slice(0, 4).map((c) => ({ tipo: c.tipo, estado: c.estado, responsable: c.responsable || null, en: c.en || null, evidencia: c.evidencia || null, pieza: corto(c.pieza.nombre || c.pieza.palabra, 60), certeza: c.pieza.certeza, cantidad: c.pieza.cantidad || null, usada: (r?.compromisos_usados || []).length > 0 })),
+    foto: r?.foto_actual ? { mensaje: r.foto_actual.mensaje_id, parece: corto(r.foto_actual.parece, 80), certeza: r.foto_actual.certeza, contradice: r.foto_actual.contradice_lo_pedido } : null,
+    recuperacion: r?.recuperacion || null,
+    decision_final: r?.decision_final || null
   };
 }
 
@@ -12547,7 +12950,7 @@ function vista3(r, ix, mensajes, extra) {
     auditoria_busqueda: auditoriaBusqueda(r),
     version_produccion: VERSION_LUNA,
     version_motor: VERSION_MOTOR,
-    herramientas: (r.herramientas || []).map((h) => ({ nombre: h.herramienta, estado: h.estado })),
+    herramientas: (r.herramientas || []).map((h2) => ({ nombre: h2.herramienta, estado: h2.estado })),
     supervisor: r.supervisor ? { autorizada: r.supervisor.propuesta_autorizada ?? null, regeneraciones: r.supervisor.regeneraciones ?? null, rechazadas: r.supervisor.rechazadas ?? null, bloqueos: (r.supervisor.bloqueos || r.supervisor.motivos || []).slice?.(0, 6) || null } : null
   };
 }
@@ -12926,6 +13329,26 @@ var CASOS_323A = {
 };
 var UNIDADES_323A = Object.keys(CASOS_323A);
 
+// scripts/luna325/casos325.mjs
+init_define_process_argv();
+var h = (d, t5) => Date.parse(`2026-12-${d}T${t5}-04:00`);
+var CASOS_325 = {
+  H325: { modo: "gpt", mensajes: [
+    { texto: "Mi hermano", cuando: h(28, "18:40:00"), junto: true },
+    { texto: "Buenas tardes", cuando: h(28, "18:40:20"), junto: true },
+    { texto: "📎 Audio", tipo: "audio", cuando: h(28, "18:41:00"), junto: true },
+    { texto: "📎 Audio", tipo: "audio", cuando: h(28, "18:42:00"), junto: true },
+    { quien: "vendedor", texto: "Buenas tardes", cuando: h(28, "18:46:00") },
+    { quien: "vendedor", texto: "Para mañana te lo consigo", cuando: h(28, "18:47:00") },
+    { quien: "vendedor", texto: "Cuantos conectores quieres ?", cuando: h(28, "18:48:00") },
+    { texto: "A cuanto lo tienes?", cuando: h(29, "01:07:00") },
+    { texto: "El conector del carburador tvs 125", cuando: h(29, "08:19:27"), junto: true },
+    { texto: "Y el timón de bajaj 125", cuando: h(29, "08:19:59") },
+    { texto: "👍", cuando: h(29, "08:20:24") },
+    { texto: "📎 Imagen", tipo: "image", cuando: h(29, "08:25:17"), foto: { estado: "analizada", resumen: "pieza: el soporte del motor (soporte de motor); certeza media" } }
+  ] }
+};
+
 // scripts/luna32/casos32.mjs
 init_define_process_argv();
 var t4 = (c) => c.turnos.at(-1) || { lineas: [], texto: "" };
@@ -13265,6 +13688,7 @@ var MORLA_REAL = {
   ...Object.fromEntries(Object.entries(CASOS_322A).filter(([, v]) => v.modo === "gpt").map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_323).filter(([, v]) => v.modo === "gpt").map(([k, v]) => [k, v.mensajes])),
   ...Object.fromEntries(Object.entries(CASOS_323A).filter(([, v]) => v.modo === "gpt").map(([k, v]) => [k, v.mensajes])),
+  ...Object.fromEntries(Object.entries(CASOS_325).map(([k, v]) => [k, v.mensajes])),
   MR01: "¿Tienen botella delantera para Loncin LX200ZH?",
   MR02: "Busco plásticos para CG150",
   MR03: "¿Tienen forro de tanque para Spray?",
@@ -13346,9 +13770,10 @@ async function correrUnidad32({ tipo, clave: clave3, fuente, metadatos, tienda, 
   for (const [i, m0] of plan.mensajes.entries()) {
     const m2 = typeof m0 === "string" ? { texto: m0 } : m0;
     const texto2 = m2.texto;
-    const msg = { id: `${clave3}-${i}`, texto: texto2, cuando: ahora04 + i * 6e4, tipo: m2.tipo || "text", tenant_id: MORLA3 };
+    const msg = { id: `${clave3}-${i}`, texto: texto2, cuando: m2.cuando ?? ahora04 + i * 6e4, tipo: m2.tipo || "text", tenant_id: MORLA3 };
     if (m2.quien === "vendedor") {
       historial.push({ ...msg, quien: "vendedor" });
+      juntar = false;
       turnos.push({ cliente: null, vendedor: texto2, decision: null, texto: "", simulado: "mensaje humano de la tienda (no lo escribe Luna)" });
       continue;
     }
@@ -13367,7 +13792,9 @@ async function correrUnidad32({ tipo, clave: clave3, fuente, metadatos, tienda, 
       conversacion: { id: conv, tenant_id: MORLA3, canal: "whatsapp" },
       estado,
       ahora: msg.cuando,
-      consolidar: juntar || void 0,
+      consolidar: juntar || !!m2.cuando || void 0,
+      // 3.2.5: los casos con hora real corren como producción (agrupa siempre; sin pausa propia)
+      opciones: { revisionEnvio: true, ...m2.cuando ? { pausaHumanaMs: 0 } : {} },
       ...fotos.length ? { fotos: fotos.slice(-3) } : {},
       fuentes: { inventario: fuente, metadatos, sistema: null, tienda, conocimiento: plan.conocimiento },
       proveedor: p2
@@ -13377,7 +13804,7 @@ async function correrUnidad32({ tipo, clave: clave3, fuente, metadatos, tienda, 
       break;
     estado = r.estado;
     historial.push({ ...msg, quien: "cliente" });
-    const rev = r.texto && r.accion !== "omitir" ? revisarAntesDeEnviar({ texto: r.texto, historial, ahora: msg.cuando }) : { ok: true };
+    const rev = r.texto && r.accion !== "omitir" ? revisarAntesDeEnviar({ texto: r.texto, historial, ahora: msg.cuando, faltaModelo: !!r.falta_modelo }) : { ok: true };
     if (rev.ok && rev.texto)
       r.texto = rev.texto;
     if (r.texto && r.accion !== "omitir" && rev.ok)
@@ -13395,6 +13822,7 @@ async function correrUnidad32({ tipo, clave: clave3, fuente, metadatos, tienda, 
       ...r.motivo_omision ? { motivo_omision: r.motivo_omision } : {},
       ...r.contradiccion_visual ? { contradiccion_visual: r.contradiccion_visual } : {},
       moto_memoria: r.estado?.motor?.moto ? { texto: r.estado.motor.moto.texto, estado: r.estado.motor.moto.estado, modelo_dicho: r.estado.motor.moto.modelo_dicho || String(r.estado.motor.moto.modelo_texto || "").toUpperCase() || r.estado.motor.moto.modelo || null } : null,
+      ...m2.cuando ? { recuperacion: r.recuperacion || null, borradores: r.borradores || [], foto_actual: r.foto_actual || null } : {},
       alternativas: (r.alternativas || []).map((x) => ({ pieza: x.nombre, reutilizada: !!x.cache, consultas: x.consultas, candidatos: x.candidatos, descartados: x.descartados }))
     });
   }
@@ -13933,7 +14361,7 @@ function crearLaboratorio({ urlBase, llaveServicio, llaveAnon, leerClave, huella
         resumen_interno: r.resumen_interno || r.motivo,
         intencion: r.intencion_luna,
         moto: r.estado?.motor?.moto?.texto || null,
-        herramientas: (r.herramientas || []).map((h) => ({ nombre: h.herramienta, estado: h.estado })),
+        herramientas: (r.herramientas || []).map((h2) => ({ nombre: h2.herramienta, estado: h2.estado })),
         lineas: (r.cotizacion?.lineas || []).map((l) => ({ pieza: l.nombre, codigo: l.codigo, estado: l.estado, precio: l.precio_unitario == null ? null : l.precio_unitario / 100, cantidad: l.cantidad_solicitada })),
         subtotal: r.cotizacion ? r.cotizacion.subtotal_provisional / 100 : null,
         compromisos: r.compromisos || [],
@@ -14008,5 +14436,5 @@ export {
   transporteNube
 };
 
-export const HUELLA = 'ccf4f5d0ad08bad65d467a8aa09a676a88e623af632b7bb49c78d789697565f5';
+export const HUELLA = '8b37b0ec5410480c9fda2564034be065e26254ff1f4e08681743eef86c3ca4b6';
 export const CONGELADO = {"casos":"880a727556d9f98c0713910ce2584e367148b062c7157eabe00859b587f105dd","evaluador":"a2a2e36acdaf6aaa0a690905eb6151194284e514be0f3a6e8dca927af57db1d9"};

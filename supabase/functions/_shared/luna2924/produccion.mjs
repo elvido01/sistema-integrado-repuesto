@@ -26,7 +26,7 @@ import { normalizar, unirDiccionario } from '../luna29/diccionario.mjs';
 import { plano } from '../luna29/texto.mjs';
 
 import { auditoriaBusqueda, motivoSinBusqueda, SIN_PRODUCTO as SIN_PRODUCTO_AUD } from './auditoria.mjs';
-export const VERSION_PRODUCCION = 'luna-3.2.4';
+export const VERSION_PRODUCCION = 'luna-3.2.5';
 export const ZONA = 'America/Santo_Domingo';
 const HISTORIAL = 120;             // mensajes con los que se reconstruye la memoria (el prompt usa los últimos 6 + los de la evidencia)
 const FOTOS_POR_TURNO = 2;         // fotos nuevas que se analizan por turno (las ya vistas se reutilizan)
@@ -199,10 +199,11 @@ function preguntaDe({ pieza, moto, candidatos = [], foto = null }) {
 }
 export function aprendizajeDe(r, fotos, { messageId = null } = {}) {
   const a = [];
-  const m = r?.estado?.motor?.moto;
+  let m = r?.estado?.motor?.moto;
   // 3.2.3: la moto que dijo el cliente aunque no esté en el catálogo (marca y modelo declarados).
-  const moto = m ? { texto: m.texto || null, marca: m.marca || m.marca_declarada || null, modelo: m.modelo || (m.estado === 'no_registrada' && m.modelo_texto ? String(m.modelo_texto).toUpperCase() : null), cc: m.cc || null, estado: m.estado || null,
+  const motoDe = (m) => m ? { texto: m.texto || null, marca: m.marca || m.marca_declarada || null, modelo: m.modelo || (m.estado === 'no_registrada' && m.modelo_texto ? String(m.modelo_texto).toUpperCase() : null), cc: m.cc || null, estado: m.estado || null,
     ...(m.estado === 'no_registrada' ? { en_catalogo: false, fuente: 'declaración del cliente' } : {}) } : null;
+  let moto = motoDe(m);
   const altDe = (l) => (r?.alternativas || []).find((x) => x.item_id === l.item_id || x.nombre === l.nombre) || null;
   // 3.2.3: el cliente acepta una pieza adaptable/parecida: la pregunta pide la referencia que el equipo conozca o haya instalado,
   // con los candidatos por revisar (códigos reales de la búsqueda nueva). Nunca se aprueba sola.
@@ -225,6 +226,7 @@ export function aprendizajeDe(r, fotos, { messageId = null } = {}) {
   const nivelesDe = (b) => (b?.niveles || []).filter((n) => n.filtros?.descripcion).slice(0, 8).map((n) => ({ nivel: String(n.nivel), termino: String(n.filtros.descripcion).slice(0, 40), modelo: n.filtros.modelo || null, resultados: n.resultados ?? null }));
   for (const l of r?.cotizacion?.lineas || []) {
     const b = busq(l);
+    if (r?.por_moto && l.moto) moto = motoDe(l.moto); // 3.2.5: cada pieza con SU moto
     const base = { pieza: l.nombre, concepto: l.k || null, moto, candidatos: candidatosDe(b, l), busquedas: nivelesDe(b), conocimiento: (b?.conocimiento || []).map((x) => x.id) };
     if (l.estado === 'no_encontrado' || (l.estado === 'agotado' && altDe(l))) {
       // 3.2.2-A: lo que SÍ apareció para otras piezas de la misma consulta se nombra como piezas DIFERENTES (nunca como equivalencia).
@@ -259,7 +261,8 @@ export function aprendizajeDe(r, fotos, { messageId = null } = {}) {
   // Solo fotos de repuestos o motos van a la bandeja de aprendizaje: comprobantes, documentos, personas y capturas NO se guardan.
   // 3.2.2: solo la foto de ESTE mensaje (antes se volvía a anotar en cada turno: 3 filas de la misma foto en 98d93).
   for (const f of (fotos || []).filter((x) => !messageId || !x.mensaje_id || x.mensaje_id === messageId)) if (f.estado === 'analizada' && f.interpretacion && ['repuesto', 'moto_completa'].includes(f.interpretacion.clase || (f.interpretacion.es_pieza ? 'repuesto' : 'otro'))
-    && (!f.interpretacion.es_pieza || f.interpretacion.certeza !== 'alta')) a.push({ tipo: 'foto_no_reconocida', detalle: { foto_message_id: f.mensaje_id || null, clase: f.interpretacion.clase || null, pieza: f.interpretacion.pieza || null, familia: f.interpretacion.familia || null, marca: f.interpretacion.marca || null, modelo: f.interpretacion.modelo || null, certeza: f.interpretacion.certeza, moto } });
+    && (!f.interpretacion.es_pieza || f.interpretacion.certeza !== 'alta')) a.push({ tipo: 'foto_no_reconocida', detalle: { foto_message_id: f.mensaje_id || null, clase: f.interpretacion.clase || null, pieza: f.interpretacion.pieza || null, familia: f.interpretacion.familia || null, marca: f.interpretacion.marca || null, modelo: f.interpretacion.modelo || null, certeza: f.interpretacion.certeza, moto,
+      ...(r?.foto_actual?.contradice_lo_pedido && r.foto_actual.mensaje_id === f.mensaje_id ? { motivo_duda: ('la foto parece «' + r.foto_actual.parece + '» y el cliente había pedido ' + r.foto_actual.ya_pedido.join(' y ')).slice(0, 240) } : {}) } });
   if (r?.accion === 'derivar' && r?.motor_decision && ['cotizar', 'cotizar_parcial'].includes(r.motor_decision)) a.push({ tipo: 'derivacion_evitable', detalle: { motivo: String(r.motivo || '').slice(0, 160), moto } });
   return a.slice(0, 6);
 }
@@ -293,6 +296,13 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     const actual = orden.find((m) => m.id === messageId);
     if (!actual) throw new Error('el mensaje no está en la conversación');
     const hist = historialDe(orden.filter((m) => m.id !== messageId && Date.parse(m.enviado_en || m.created_at) <= Date.parse(actual.enviado_en || actual.created_at)));
+    // 3.2.5: lo que Luna YA mandó después de este mensaje (salió mientras llegaba) entra al historial: no se le repite lo mismo.
+    if (!repaso) {
+      const { data: despues } = await admin.from('sales_messages').select('id, sender_type, message_text, message_type, media_url, raw_data, enviado_en, created_at')
+        .eq('conversation_id', conversationId).gt('created_at', este.created_at).order('created_at', { ascending: true }).limit(5);
+      const vistosH = new Set(hist.map((h) => h.id));
+      hist.push(...historialDe(despues || []).filter((h) => h.quien === 'luna' && !vistosH.has(h.id)));
+    }
     // La sombra tiene su propia memoria: lo que propuso (y no se envió) nunca contamina la conversación real.
     estado = (modo === 'sombra' ? lease.estado_sombra : lease.estado) || estadoInicial2922({ tenant_id: conv.tenant_id, conversation_id: conversationId, canal: conv.platform });
 
@@ -323,6 +333,15 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     // ¿Escribió otra vez el cliente mientras Luna pensaba? (se consulta cada 3 s; el orquestador lo mira antes de autorizar)
     let llegoOtro = false;
     const desde = actual.created_at;
+    const escribioOtra = async () => {
+      if (repaso || llegoOtro) return llegoOtro;
+      // 3.2.5: consulta FINAL (antes solo contaba el sondeo de cada 3 s: un mensaje de los últimos segundos se perdía).
+      try {
+        const { data } = await admin.from('sales_messages').select('id').eq('conversation_id', conversationId).eq('sender_type', 'user').gt('created_at', desde).order('created_at', { ascending: false }).limit(1);
+        if (data?.length) llegoOtro = true;
+      } catch { /* sin consulta: el freno de crm-agente antes de enviar sigue */ }
+      return llegoOtro;
+    };
     // En el repaso (mensajes ya atendidos) siempre hay mensajes posteriores: no se vigila.
     if (!repaso) vigia = setInterval(() => {
       try {
@@ -340,8 +359,8 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
       fotos: fotos.map((f) => ({ mensaje_id: f.mensaje_id, estado: f.estado, resumen: f.resumen, interpretacion: f.estado === 'analizada' ? f.resumen : null })),
       proveedor,
       // crm_agente_puede ya frena por persona atendiendo (2 h); aquí no se duplica esa regla.
-      opciones: { pausaHumanaMs: 0, sinCentavos: false },
-      hayMensajeNuevo: () => llegoOtro,
+      opciones: { pausaHumanaMs: 0, sinCentavos: false, revisionEnvio: true },
+      hayMensajeNuevo: escribioOtra,
     });
     clearInterval(vigia); vigia = null;
     // 3.1.1: si la respuesta usó conocimiento y se retiró mientras Luna la preparaba, no se envía: la atiende una persona.
@@ -391,7 +410,7 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     if (g?.sin_candado) return { ok: false, ocupado: true, accion: 'omitir', motivo: g.motivo, decision_id: g.decision_id };
     if (fallo) return { ok: false, error: decision.error, accion: null, decision_id: g?.decision_id };
     return { ok: true, accion: r.accion, texto: r.texto, resumen_interno: r.resumen_interno, motivo: r.motivo, aviso_nuevo: !!g?.aviso_nuevo, decision_id: g?.decision_id,
-      forzado_humano: forzado || retiradoAntes, llego_otro: llegoOtro,
+      forzado_humano: forzado || retiradoAntes, llego_otro: llegoOtro, falta_modelo: !!r.falta_modelo,
       intervencion: r.intervencion || null, costo_usd: decision.costo_usd, version: decision.version };
   } catch (e) {
     if (vigia) clearInterval(vigia);

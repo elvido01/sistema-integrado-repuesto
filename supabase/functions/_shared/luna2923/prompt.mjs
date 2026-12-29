@@ -11,7 +11,7 @@ import { PERMANENTES } from '../luna2922/prompt.mjs';
 import { HERRAMIENTAS } from '../luna2922/herramientas.mjs';
 import { POLITICAS_2922, INTENCIONES_2922 } from '../luna2922/politicas.mjs';
 
-export const VERSION_PROMPT_2923 = 'luna-prompt-2924.1';
+export const VERSION_PROMPT_2923 = 'luna-prompt-2924.2';
 const NULO = (t = 'string') => ({ type: [t, 'null'] });
 
 export const ESQUEMA_INTERPRETACION_2923 = {
@@ -67,6 +67,9 @@ const REGLAS = [
   'DESPEDIDAS («mañana hablamos», «fue un placer», «eso era todo», «ok, gracias» al final): una línea de cierre amable u omitir. Después de una despedida no preguntes nada ni pidas fotos.',
   'HORARIO (ficha.tienda): si abierta_ahora es false puedes dar precios y existencias de la evidencia, pero no digas que alguien atiende ahora ni prometas despachos o apartados antes de que abra; el horario se dice una sola vez.',
   'FOTOS (ficha.fotos, consultar_informacion_visual): una foto de la moto completa sirve para la moto, no identifica piezas internas: usa lo que el cliente escribió y busca. Si una foto no se pudo descargar, no digas que la viste ni pidas otra salvo que sin ella no puedas seguir.',
+  'PROMESAS DE LA TIENDA: un compromiso con «pieza» dice qué quedó en conseguir, averiguar o enviar la tienda. Si el cliente vuelve con «¿a cuánto lo tienes?», «¿ya llegó?» o «¿qué pasó con lo mío?» sin nombrar la pieza, retómalo nombrándola: con certeza media pregúntale si se refiere a esa; con certeza alta contesta directo. No digas que llegó, se compró o se apartó sin evidencia. Que la tienda esté consiguiendo una pieza no impide cotizar las demás ni decir lo que aparece en el inventario.',
+  'VARIAS SOLICITUDES (ficha.solicitudes): cada pieza va con SU moto y su estado; no mezcles marcas ni supongas que son para la misma moto. Contesta todo lo que pidió en un solo mensaje: lo que tiene evidencia se dice, lo pendiente se nombra, y pregunta solo el dato que distingue. No derives toda la conversación por una sola pieza pendiente. Un candidato que el catálogo llama de otra forma se ofrece por confirmar.',
+  'FOTO DEL TURNO (ficha.foto_actual): si contradice_lo_pedido, di qué parece verse (sin asegurarlo) y pregunta si es otra pieza que necesita o una de las que ya pidió, nombrándolas; no abandones lo pedido ni derives por eso.',
   'TONO: vendedora dominicana amable y breve (WhatsApp): una o dos frases, sin repetir saludos ni frases hechas en la misma conversación.',
   'justificacion: una línea con el motivo comercial de la decisión (sin razonamiento interno).',
 ].join('\n');
@@ -77,7 +80,7 @@ const sinPrivados = (k, v) => (CAMPOS_PRIVADOS.test(k) || v === null ? undefined
 const compactar = (e) => {
   if (e.herramienta === 'motor_comercial') {
     const d = e.datos || {};
-    return JSON.stringify({ decision: d.decision, texto: d.texto, cotizacion: d.cotizacion ? { subtotal_provisional: d.cotizacion.subtotal_provisional, subtotal_confirmado: d.cotizacion.subtotal_confirmado,
+    return JSON.stringify({ decision: d.decision, texto: d.texto, ...(d.nota ? { nota: d.nota } : {}), ...(d.por_moto ? { por_moto: d.por_moto } : {}), ...(d.promesas_de_la_tienda ? { promesas_de_la_tienda: d.promesas_de_la_tienda } : {}), cotizacion: d.cotizacion ? { subtotal_provisional: d.cotizacion.subtotal_provisional, subtotal_confirmado: d.cotizacion.subtotal_confirmado,
       lineas: d.cotizacion.lineas.map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado, precio_centavos: l.precio, cantidad: l.cantidad, existencia: l.existencia, en_total: l.en_provisional })) } : null }).slice(0, 2500);
   }
   // La ficha ya va completa arriba: no se repite (ni se corta a la mitad).

@@ -133,9 +133,16 @@ const IMPL = {
       conocimiento: ctx.motor.conocimiento || null, diccionarioEmpresa: ctx.motor.diccionarioEmpresa || undefined });
     ctx.motor.estado = r.estado || ctx.motor.estado; // el estado del motor avanza con el turno
     ctx.motor.ultimo = r;
-    return { estado: r.decision === 'error' ? 'error' : 'ok', decision: r.decision, texto: r.texto, motivo: r.motivo || null, intencion: r.intencion?.intencion,
+    // 3.2.5: foto por aclarar (o mensaje sin pieza nueva) con solicitudes abiertas: no es motivo para derivar toda la conversación.
+    const foto = ctx.ficha?.foto_actual;
+    if (foto?.contradice_lo_pedido && r.decision === 'derivar' && !r.cotizacion && !(r.interpretacion?.productos || []).length) {
+      r.decision = 'aclarar'; r.texto = null; r.motivo = 'la foto parece otra pieza: falta que el cliente aclare; no hay nada nuevo que buscar';
+      return { estado: 'ok', decision: 'aclarar', texto: null, motivo: r.motivo, consultas: 0, nota: `la foto parece «${foto.parece}» (certeza ${foto.certeza || 'sin dato'}) y el cliente había pedido ${foto.ya_pedido.join(' y ')}: pregunta cuál es, sin darlo por hecho` };
+    }
+    return { estado: r.decision === 'error' ? 'error' : 'ok', decision: r.decision, texto: r.texto, motivo: r.motivo || null, ...(r.por_moto ? { por_moto: r.por_moto.map((x) => ({ moto: x.moto, piezas: x.piezas, decision: x.decision })) } : {}),
+      ...(r.compromisos_usados?.length ? { promesas_de_la_tienda: r.compromisos_usados.map((c) => ({ pieza: c.pieza, dicho: c.dicho })), nota: 'lo que la tienda prometió conseguir NO consta que llegó: no lo confirmes' } : {}), intencion: r.intencion?.intencion,
       cotizacion: r.cotizacion ? { subtotal_provisional: r.cotizacion.subtotal_provisional, subtotal_confirmado: r.cotizacion.subtotal_confirmado,
-        lineas: r.cotizacion.lineas.map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado, precio: l.precio_unitario, cantidad: l.cantidad_solicitada, existencia: l.evidencia?.existencia ?? null, en_provisional: l.en_provisional, opciones: (l.opciones || []).map((o) => ({ codigo: o.codigo, precio: o.precio?.centavos, descripcion: String(o.descripcion || '').slice(0, 80) || undefined, existencia: o.existencia ?? undefined,
+        lineas: r.cotizacion.lineas.map((l) => ({ nombre: l.nombre, codigo: l.codigo, estado: l.estado, precio: l.precio_unitario, cantidad: l.cantidad_solicitada, existencia: l.evidencia?.existencia ?? null, en_provisional: l.en_provisional, opciones: (l.opciones || []).map((o) => ({ codigo: o.codigo, precio: Number.isInteger(o.precio) ? o.precio : o.precio?.centavos, descripcion: String(o.descripcion || '').slice(0, 80) || undefined, existencia: o.existencia ?? undefined,
             ...(o.compat_conocimiento && o.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO' ? { compatibilidad_registrada: o.compat_conocimiento, preguntar: o.pregunta_compat || 'confirmar la compatibilidad antes de afirmarla' } : {}) })),
           // 3.1.1: compatibilidad condicionada por conocimiento aprobado → no se confirma; se pregunta lo que falta (solo aparece si aplica).
           ...(l.compat_conocimiento && l.compat_conocimiento !== 'COMPATIBLE_CONFIRMADO' ? { compatibilidad_registrada: l.compat_conocimiento, preguntar: l.pregunta_compat || 'confirmar la compatibilidad antes de afirmarla' } : {}),

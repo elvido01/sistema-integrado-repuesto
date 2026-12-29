@@ -115,10 +115,20 @@ export function aplicarTurno(anterior, analisis, ahora) {
       cambios.push({ tipo: 'correccion_moto', de: e.moto.duda?.dijo || e.moto.texto, a: analisis.moto.texto });
       e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
       for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
-    } else if (e.moto && esOtraMoto(analisis.moto, e.moto) && !completaLaMarca(e.moto, analisis.moto)) {
-      e.motos.push({ ...e.moto, hasta: ahora });
+    } else if (e.moto && (esOtraMoto(analisis.moto, e.moto) || otraConversada(e, analisis)) && !completaLaMarca(e.moto, analisis.moto)) {
+      // 3.2.5: «es la Stryker» cuando la conversación ya va por la Bajaj: completa la TVS que se había preguntado (y lo pedido para ella).
+      const incompleta = e.motos.findLast((m) => m.estado === 'solo_marca' && completaLaMarca(m, analisis.moto));
+      const actual = { ...e.moto, hasta: ahora };
       cambios.push({ tipo: 'cambio_moto', de: e.moto.texto, a: analisis.moto.texto });
-      e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
+      e.moto = incompleta ? completarMoto(incompleta, analisis.moto) : { ...analisis.moto, desde: ahora };
+      delete e.moto.hasta;
+      e.moto.id = motoId(e.moto);
+      if (incompleta) {
+        e.moto.texto = nombreMoto(e.moto.marca, e.moto.modelo, e.moto.cc && !String(e.moto.modelo || '').includes(e.moto.cc) ? e.moto.cc : null);
+        e.motos = e.motos.filter((m) => m !== incompleta);
+        for (const it of e.items) if (it.moto_id === incompleta.id && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
+      }
+      e.motos.push(actual);
     } else {
       const antes = e.moto;
       e.moto = e.moto ? completarMoto(e.moto, analisis.moto) : { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
@@ -145,6 +155,17 @@ export function aplicarTurno(anterior, analisis, ahora) {
     e.moto = { ...e.moto, cc: analisis.moto.cc };
     e.moto.id = motoId(e.moto); e.moto.texto = nombreMoto(e.moto.marca, null, e.moto.cc);
     for (const it of e.items) if (it.moto_id === previoId && it.estado !== 'eliminado') { it.moto_id = e.moto.id; it.moto_texto = e.moto.texto; it.resultado = null; }
+  } else if (analisis.moto?.estado === 'solo_marca' && analisis.moto.marca && e.moto?.marca && plano(analisis.moto.marca) !== plano(e.moto.marca)
+    && (analisis.pedido?.items?.length ? (analisis.moto.cc || e.moto.estado === 'solo_marca') : e.items.some((x) => x.estado !== 'eliminado' && esDeMarca(x, e, analisis.moto.marca)))) {
+    // 3.2.5 (caso real: «conector… tvs 125» y luego «el timón de bajaj 125»): otra marca con su propia pieza es OTRA moto. Antes el
+    // timón quedaba atado a la TVS. Si ya se había hablado de esa marca, se retoma esa misma moto (con lo que tenía pedido).
+    const previa = e.motos.findLast((m) => plano(m.marca || '') === plano(analisis.moto.marca) && (!analisis.moto.cc || !m.cc || String(m.cc) === String(analisis.moto.cc)));
+    const nueva = previa ? { ...previa, cc: previa.cc || analisis.moto.cc || null } : { ...analisis.moto, desde: ahora };
+    delete nueva.hasta;
+    e.motos = e.motos.filter((m) => m !== previa);
+    e.motos.push({ ...e.moto, hasta: ahora });
+    cambios.push({ tipo: 'cambio_moto', de: e.moto.texto, a: nueva.texto || analisis.moto.texto });
+    e.moto = { ...nueva, id: previa?.id || motoId(nueva) };
   } else if (analisis.moto?.estado === 'solo_marca' && !e.moto) {
     e.moto = { ...analisis.moto, id: motoId(analisis.moto), desde: ahora };
   } else if (analisis.moto?.estado === 'solo_marca' && analisis.moto.marca && e.moto && !e.moto.marca && e.moto.estado !== 'solo_marca') {
@@ -283,12 +304,67 @@ export function aplicarMensajeHumano(anterior, texto, ahora) {
     const ultimo = e.items.filter((x) => x.estado !== 'eliminado').at(-1);
     e.precios_informados.push({ monto: Number(m[1].replace(/,/g, '')), pieza: ultimo?.id || null, por: 'persona', en: ahora });
   }
+  // 3.2.5: «¿Cuántos conectores quieres?» dice de QUÉ pieza se hablaba (evidencia de la tienda), aunque el cliente no la haya escrito.
+  const tema = temaDePregunta(t);
+  if (tema) {
+    e.tema_humano = { palabra: tema, en: ahora };
+    const c = e.compromisos.filter((x) => x.por === 'persona' && !x.pieza && !x.tema && ahora - x.en < 12 * 3600000).at(-1);
+    if (c) c.tema = tema;
+  }
   if (/\b(?:(?:te|se) (?:lo|la|los|las) (?:puedo|podemos|voy a) dejar|te (?:lo|la|los|las) dejo en|te (?:lo|la|los|las) (?:consigo|traigo|tengo|busco|pido|separo|guardo)|d[eé]jame (?:chequear|ver|confirmar)|te aviso|ma[ñn]ana te (?:lo|la)|lo (?:he|hemos) pedido|ya (?:lo|la) ped[ií])\b/i.test(t)) {
     const ultimo = e.items.filter((x) => x.estado !== 'eliminado').at(-1);
-    e.compromisos.push({ texto: t.slice(0, 160), pieza: ultimo?.id || null, en: ahora, por: 'persona' });
+    // 3.2.5: precio o reserva hablados por una persona = no se le contradice; gestión («te lo consigo», «te aviso») = se puede buscar.
+    const tipo = /\b(?:dejar|dejo)\b/i.test(t) ? 'precio' : /\b(?:guardo|separo|tengo)\b/i.test(t) ? 'reserva' : 'gestion';
+    const deTema = !ultimo && e.tema_humano && ahora - e.tema_humano.en < 12 * 3600000 ? e.tema_humano.palabra : null;
+    e.compromisos.push({ texto: t.slice(0, 160), pieza: ultimo?.id || null, en: ahora, por: 'persona', tipo, directa: !!ultimo, ...(deTema ? { tema: deTema } : {}) });
   }
   e.actualizado = ahora;
   return e;
+}
+
+const NO_TEMA = new Set(['pieza', 'unidad', 'dia', 'hora', 'vece', 'vez', 'cosa', 'persona', 'moto', 'motor', 'peso', 'cuanto', 'juego', 'par']);
+/** «¿Cuántos conectores quieres?» → «conector» (la palabra tal como la dijo la tienda, en singular). */
+export function temaDePregunta(texto) {
+  const m = plano(texto).match(/\bcuant[oa]s ([a-z]{4,})(?: (?:de|del|para) [a-z ]+?)? (?:quieres?|quiere|necesitas?|ocupas?|vas a|te (?:hacen|mando|consigo)|son|buscas?)\b/);
+  if (!m) return null;
+  const w = m[1].replace(/(?<=[^aeiou])es$/, '').replace(/s$/, '');
+  return NO_TEMA.has(w) ? null : w;
+}
+
+/** ¿Este compromiso de una persona es sobre esta pieza? Con pieza o tema conocidos, solo esa; sin ellos, solo lo pedido ANTES. */
+export function compromisoDeLaPieza(c, it) {
+  if (!c || c.por !== 'persona') return false;
+  if (c.pieza) return c.pieza === it.id;
+  if (c.tema) return (' ' + plano([it.nombre, it.texto, it.frase].filter(Boolean).join(' '))).includes(' ' + c.tema);
+  return (it.pedido_en || 0) <= c.en;
+}
+
+/** 3.2.5: estado propio de CADA solicitud (de todas las motos). Un pendiente de una pieza no detiene a las demás. */
+export function solicitudesDe(e, ahora) {
+  const motos = [e?.moto, ...(e?.motos || [])].filter(Boolean);
+  return (e?.items || []).filter((x) => x.estado !== 'eliminado').slice(-8).map((x) => {
+    const m = motos.find((y) => y.id === x.moto_id) || null;
+    const c = (e.compromisos || []).filter((y) => compromisoDeLaPieza(y, x) && ahora - y.en < 7 * 86400000).at(-1) || null;
+    const q = x.estado_cotizacion || null;
+    const estado = x.vago || x.aclarar_termino ? 'pendiente_identificacion'
+      : !q ? (c ? 'pendiente_vendedor' : 'pendiente_busqueda')
+      : q === 'disponible' || q === 'existencia_insuficiente' ? 'cotizada'
+      : ['pendiente_variante', 'requiere_aclaracion'].includes(q) ? 'pendiente_aclaracion'
+      : q === 'posible_alternativa' ? 'compatibilidad_pendiente'
+      : q === 'agotado' ? 'agotada' : q === 'no_encontrado' ? 'no_encontrada' : 'pendiente_vendedor';
+    return { id: x.id, k: x.k, pieza: x.nombre, moto: m?.texto || x.moto_texto || null, cantidad: x.cantidad || 1, estado, buscada: !!q, ...(c ? { compromiso_tienda: c.texto } : {}) };
+  });
+}
+
+const esDeMarca = (it, e, marca) => { const m = e.motos.find((y) => y.id === it.moto_id); return !!m && plano(m.marca || '') === plano(marca); };
+
+/** 3.2.5: va por «Bajaj 125» y dice «la TVS es Stryker» (o pide otra pieza «de la Stryker»): es la otra moto, no el modelo de la Bajaj. */
+function otraConversada(e, analisis) {
+  const n = analisis.moto;
+  if (e.moto?.estado !== 'solo_marca' || !n.modelo) return false;
+  if (n.marca && e.moto.marca && plano(n.marca) === plano(e.moto.marca)) return false;
+  if (e.motos.some((m) => completaLaMarca(m, n))) return true;
+  return !!(n.marca && e.moto.marca && analisis.pedido?.items?.length && e.items.some((x) => x.estado !== 'eliminado' && x.moto_id === e.moto.id));
 }
 
 /** Piezas de la moto actual que siguen pedidas. */

@@ -1,0 +1,8 @@
+{
+ "congelado": "2026-12-29T17:35:09.086Z",
+ "nota": "Caso P01 (H325) y evaluador (15 puntos) congelados ANTES de correr con GPT-6 Luna. Se conserva el primer resultado; no se cambian para aprobar.",
+ "sha256_lf": {
+  "scripts/luna325/casos325.mjs": "12658851096d93b4c6e3289089c0686ca9de4c7a76210185542d4116e385cb8f",
+  "scripts/luna325/evaluar325.mjs": "baebb4a10774f8e5d49d56c25c40e4758214c9dd6f855a53b304486f1601779f"
+ }
+}

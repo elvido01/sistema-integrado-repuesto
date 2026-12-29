@@ -16,6 +16,7 @@
 // sql/luna_2922_compromisos_borrador.sql es el mismo contrato en la base (NO aplicado).
 
 import { interpretarTiempo, vencimiento, plano, ZONA_MORLA } from './tiempo.mjs';
+import { temaDePregunta } from '../luna29/estado.mjs';
 import { datosDeEnvio, datosPedidos, datosFaltantes, datosCorregidos } from './datosEnvio.mjs';
 
 export const ESTADOS = ['detectado', 'propuesto', 'confirmado', 'pendiente', 'en_proceso', 'proximo_a_vencer', 'vencido',
@@ -43,6 +44,9 @@ const P = {
   factura: /\b(?:te|le|les)\s+(?:voy a |vamos a )?(?:mand|envi|pas|hag|prepar)\w*\s+(?:el |la |una |su |tu )?factura\b|\b(?:mando|envio|paso) (?:la|su|tu) factura\b/,
   cotizacion: /\b(?:te|le|les)\s+(?:voy a |vamos a )?(?:prepar|hag|hac|mand|envi|pas)\w*\s+(?:el |la |una |su |tu )?(?:cotizacion|presupuesto)\b/,
   suplidor: /\b(?:dejame|deja ?me|voy a|vamos a|te voy a)\s+(?:investigar|consultar|averiguar|preguntar|chequear|verificar)\b[^.!?]*\b(?:suplidor|distribuidor|proveedor|conseguimos|consigo|conseguirlo|conseguirla|si (?:lo|la) (?:hay|tienen))\b|\bvoy a consultar si (?:lo|la) conseguimos\b/,
+  // 3.2.5 (caso real): «Para mañana te lo consigo» no se reconocía y la promesa se perdía.
+  conseguir: /\b(?:te|le|se) (?:lo|la|los|las) (?:consigo|conseguimos|consigue|traigo|traemos|encargo|encargamos|pido|pedimos|busco|buscamos)\b|\b(?:voy a|vamos a) (?:conseguir|encargar|traer)(?:te|le)?(?:lo|la|los|las)\b/,
+  precio_pendiente: /\b(?:te|le) (?:confirmo|confirmamos|averiguo|digo|aviso|doy|mando|paso) (?:el|del|con el) precio\b/,
   averiguar: /\b(?:dejame|deja ?me)\s+(?:ver|chequear|averiguar|investigar|confirmar)\b|\bvoy a (?:averiguar|chequear|investigar|confirmar)\b/,
   llamar: /\b(?:te|le)\s+(?:llamo|llamamos|llamare|voy a llamar|vamos a llamar|marco|timbro)\b/,
   avisar: /\b(?:te|le)\s+(?:aviso|avisamos|avisare|escribo|escribimos)\b[^.!?]*\bcuando\b|\bcuando (?:llegue|lleguen|entre|entren)\b[^.!?]*\b(?:te|le)\s+(?:aviso|avisamos|escribo)\b/,
@@ -98,6 +102,8 @@ export function detectar(mensaje, { zona = ZONA_MORLA, previo = null } = {}) {
       else if (P.factura.test(t)) nuevo('enviar_factura', 'promesa_vendedor');
       else if (P.cotizacion.test(t)) nuevo('enviar_cotizacion', 'promesa_vendedor');
       if (P.suplidor.test(t)) nuevo('consultar_suplidor', 'promesa_vendedor');
+      else if (P.conseguir.test(t)) nuevo('consultar_suplidor', 'promesa_vendedor', { descripcion: 'Conseguir la pieza que pidió el cliente' });
+      else if (P.precio_pendiente.test(t)) nuevo('averiguar', 'promesa_vendedor', { descripcion: 'Confirmar el precio al cliente' });
       else if (P.averiguar.test(t) && !P.suplidor.test(t)) nuevo('averiguar', 'promesa_vendedor', { confianza: 0.6 });
       if (P.llamar.test(t)) nuevo('llamar', 'promesa_vendedor');
       else if (P.avisar.test(t)) nuevo('avisar_llegada', 'promesa_vendedor');
@@ -231,6 +237,7 @@ export class MemoriaComercial {
       if (previo && previo.valor !== h.valor && h.quien !== 'cliente') this.hechos.push({ tipo: 'contradiccion_precio', valor: `primero ${previo.valor}, luego ${h.valor}`, resuelta: CORRIGE.test(plano(mensaje.texto)), opciones: [previo.valor, h.valor], mensaje_id: h.mensaje_id, en: h.en, quien: h.quien });
       this.hechos.push(h);
     }
+    this._tema(mensaje, clave);
     // La tienda dio el precio en el chat: la cotización que pidió el cliente quedó atendida.
     if (d.hechos.some((h) => h.tipo === 'precio_informado')) for (const c of this.compromisos.filter((x) => x.tipo === 'enviar_cotizacion' && x.clase === 'solicitud_cliente' && ABIERTOS.has(x.estado))) { this._cambio(c, 'cumplido', 'la tienda dio el precio en el chat', 'detector', mensaje.cuando); c.verificacion_cumplimiento = 'precio dado en el chat'; }
     return { compromisos: creados, hechos: d.hechos, cierres: d.cierres };
@@ -241,11 +248,41 @@ export class MemoriaComercial {
     for (const c of this.compromisos) {
       if (!['pendiente', 'confirmado', 'en_proceso', 'proximo_a_vencer', 'propuesto'].includes(c.estado)) continue;
       const v = vencimiento(c, this.zona);
-      if (v === null) continue;
+      // 3.2.5: una promesa sin fecha no queda viva para siempre: a los 15 días pide revisión (no se retoma como activa).
+      if (v === null) { if (c.clase === 'promesa_vendedor' && ahora - c.fecha_compromiso > 15 * 86400000) { this._cambio(c, 'vencido', 'promesa sin fecha de hace más de 15 días: requiere revisión', 'reloj', ahora); c.requiere_revision = true; } continue; }
       if (ahora > v) { this._cambio(c, 'vencido', 'pasó la fecha prevista sin evidencia de cumplimiento: requiere revisión', 'reloj', ahora); c.requiere_revision = true; c.prioridad = 'alta'; }
       else if (v - ahora < 2 * 3600000 && c.estado !== 'proximo_a_vencer') this._cambio(c, 'proximo_a_vencer', 'vence en menos de 2 horas', 'reloj', ahora);
     }
     return this;
+  }
+
+  /** 3.2.5: de QUÉ pieza (y cuántas) es la promesa, solo con evidencia escrita: la pregunta de la tienda («¿Cuántos conectores
+   *  quieres?») y, cuando el cliente la nombra, la pieza y la moto que dijo. Certeza media por la pregunta; alta si la dijo el cliente. */
+  _tema(mensaje, clave) {
+    const vende = VENDE.has(mensaje.quien);
+    if (vende) {
+      const palabra = temaDePregunta(mensaje.texto);
+      if (palabra) this.hechos.push({ tipo: 'pregunta_cantidad', valor: palabra, mensaje_id: clave, en: mensaje.cuando, quien: mensaje.quien === 'luna' ? 'luna' : 'vendedor' });
+    } else {
+      const q = this.hecho('pregunta_cantidad');
+      const n = plano(mensaje.texto).match(/^(?:quiero |necesito |dame |son )?(\d{1,2}|un[oa]?|dos|tres|cuatro|cinco|seis)(?: (?:nada mas|solo|unidades))?$/);
+      if (q && n && mensaje.cuando - q.en < 24 * 3600000) q.cantidad = Number(n[1]) || { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 }[n[1]];
+    }
+    const q = this.hecho('pregunta_cantidad');
+    if (!q) return;
+    const c = this.compromisos.filter((x) => x.clase === 'promesa_vendedor' && x.tipo !== 'despacho' && ABIERTOS.has(x.estado) && Math.abs(x.fecha_compromiso - q.en) < 12 * 3600000).at(-1);
+    if (c && (!c.pieza || c.pieza.palabra === q.valor)) c.pieza = { ...(c.pieza || {}), palabra: q.valor, cantidad: q.cantidad || c.pieza?.cantidad || null, certeza: c.pieza?.certeza || 'media', evidencia: c.pieza?.evidencia || q.mensaje_id };
+  }
+
+  /** Une la promesa con la solicitud que el cliente ya nombró (pieza, marca, modelo, cilindraje). */
+  vincular(estadoMotor) {
+    const motos = [estadoMotor?.moto, ...(estadoMotor?.motos || [])].filter(Boolean);
+    for (const c of this.compromisos.filter((x) => x.pieza?.palabra && ABIERTOS.has(x.estado))) {
+      const it = (estadoMotor?.items || []).findLast((x) => x.estado !== 'eliminado' && (' ' + plano([x.nombre, x.texto].join(' '))).includes(' ' + c.pieza.palabra));
+      if (!it) continue;
+      const m = motos.find((y) => y.id === it.moto_id) || null;
+      Object.assign(c.pieza, { nombre: it.nombre, item_id: it.id, certeza: 'alta', marca: m?.marca || null, modelo: m?.modelo || null, cc: m?.cc || null, ...(it.cantidad > 1 ? { cantidad: it.cantidad } : {}) });
+    }
   }
 
   abiertos() { return this.compromisos.filter((c) => ABIERTOS.has(c.estado)); }

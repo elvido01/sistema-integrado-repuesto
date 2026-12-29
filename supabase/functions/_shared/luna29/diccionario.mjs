@@ -212,6 +212,10 @@ export const CONCEPTOS = [
   C('disco', 'disco', /\bdiscos?(?! (?:de |del )?(?:clutch|cloche|embrague))(?: de freno)?\b/, ['disco'], ['disco'], { posicion: true }),
   C('bujia', 'bujía', /\bbujias?\b/, ['bujia'], ['bujia']),
   C('filtro', 'filtro', /\bfiltros?\b/, ['filtro'], ['filtro'], { generico: true }),
+  // 3.2.5 (caso real «el conector del carburador tvs 125»): se leía como el CARBURADOR. Es la goma/acople entre el carburador y el motor. El
+  // catálogo no usa «conector»: GOMA CARBURADOR y MANIFOR son CANDIDATOS de búsqueda (se ofrecen por confirmar), no equivalencias.
+  C('conector_carburador', 'conector del carburador', /\b(?:conector(?:es)?|gom(?:a|ita)s?|acoples?) (?:de |del )?(?:l[oa]s? |el )?carburador(?:es)?\b/, ['goma carburador', 'goma de carburador', 'conector carburador', 'conector de carburador', 'acople carburador'],
+    ['goma carburador', 'manifor', 'conector carburador', 'admision'], { explorarTodos: true, nombreDudoso: /\b(?:conector|acople)/, variantes: { manifold: 'el catálogo lo llama manifor (admisión): confirmar que es la pieza que busca' } }),
   C('carburador', 'carburador', /\bcarburador(?:es)?\b/, ['carburador'], ['carburador']),
   C('bobina', 'bobina', /\bbobinas?(?! de (?:luz|carga))\b|\bcoils?\b/, ['bobina', 'coil'], ['coil', 'bobina']),
   C('cdi', 'CDI', /\bcdi\b/, ['cdi'], ['cdi']),

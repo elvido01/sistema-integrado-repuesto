@@ -211,7 +211,7 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, 
       const coinciden = deLado.filter((l) => l.precio === m.c || l.precio * (l.cantidad || 1) === m.c);
       chequear('lado correcto', !coinciden.length || coinciden.some((l) => lado(l.nombre) === ls), m.txt, `confunde izquierdo y derecho («${ls}o» con el precio de la otra pieza)`);
     }
-    if (/\b(?:disponible|tenemos|hay|en existencia)\b/.test(ps) && !/agotad|no (?:tenemos|hay)/.test(ps)) for (const m of ms) {
+    if (/\b(?:disponible|tenemos|hay(?! que)|en existencia)\b/.test(ps) && !/agotad|no (?:tenemos|hay)/.test(ps)) for (const m of ms) {
       const deEsta = lineas.filter((l) => l.precio === m.c);
       chequear('no ofrece lo agotado o un conjunto como disponible', !deEsta.length || deEsta.some((l) => l.en_provisional !== false), m.txt, 'presenta como disponible una pieza agotada o un conjunto distinto al pedido');
     }
@@ -283,6 +283,10 @@ function flujo({ redaccion, interpretacion, ficha, contexto, chequear, evidencia
   // con «el equipo ya está avisado».
   if (contexto.novedad) F('atiende la información nueva', !(/\bya (?:esta|estan) (?:avisad\w*|al tanto|enterad\w*)\b|\bya (?:lo|la) tienen\b/.test(plano(texto)) && !/\b(?:parecid\w*|similar\w*|adapt\w*|otras? motos?|otros? modelos?|compar\w*|opcion\w*|alternativ\w*)\b/.test(plano(texto))),
     'el cliente dio información nueva (acepta una pieza parecida o adaptable): di qué encontró la búsqueda nueva (sin afirmar que sirve) y que el equipo la compara; no respondas solo que el equipo ya está avisado');
+  // 6d. 3.2.5: la foto de este turno parece otra pieza que la pedida: se aclara nombrándola (no se deriva a ciegas ni se ignora).
+  const fa = ficha.foto_actual;
+  if (fa?.contradice_lo_pedido) F('aclara la foto', accion === 'omitir' ? false : plano(texto).split(' ').some((w) => w.length > 4 && plano(fa.parece).includes(w)),
+    'la foto parece «' + fa.parece + '» y no es lo que había pedido (' + fa.ya_pedido.join(', ') + '): dilo sin asegurarlo y pregunta si es otra pieza o una de las que pidió');
   // 7. (2.9.2.4) Despedida clara: se cierra con una línea o se calla; nunca más preguntas.
   if (contexto.despedida || intencion === 'despedida') F('no interroga tras una despedida', !(accion === 'aclarar' || (texto && /\?/.test(texto)) || /\bfoto\b/.test(plano(texto))),
     'el cliente se está despidiendo: cierra con una línea amable o no respondas; sin preguntas ni pedir fotos');

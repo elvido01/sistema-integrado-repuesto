@@ -405,7 +405,7 @@ async function atenderNuevo({ admin, conversationId, messageId, p, accionId, cer
   let enviado: any = null;
   // (23/12/2026) Luna 2.9.2.5: revisión compartida con el motor anterior, con el historial de AHORA.
   if (r.texto && ctx?.activo) {
-    const rv = await revisionCompartida(admin, conversationId, messageId, r.texto);
+    const rv = await revisionCompartida(admin, conversationId, messageId, r.texto, !!r.falta_modelo);
     if (!rv.ok) {
       if (r.accion === 'derivar') { r.texto = null; } // el aviso a la tienda sigue; al cliente no se le repite nada
       else {
@@ -496,12 +496,12 @@ async function registrarContexto(admin: any, conversationId: string, messageId: 
   if (error) console.error('[crm-agente] registro de contexto', error.message);
 }
 
-async function revisionCompartida(admin: any, conversationId: string, messageId: string, texto: string) {
+async function revisionCompartida(admin: any, conversationId: string, messageId: string, texto: string, faltaModelo = false) {
   const { data: pre, error } = await admin.rpc('luna_contexto_previo', { p_conversation_id: conversationId, p_message_id: null });
   if (error) return { ok: false, tipo: 'sin_revision', motivo: 'no se pudo revisar la conversación antes de enviar' };
   if (pre?.protegido) return { ok: false, tipo: 'protegido', motivo: 'el contacto quedó protegido mientras Luna preparaba la respuesta' };
   const historial = (pre?.historial || []).map((h: any) => ({ ...h, cuando: Number(h.cuando) }));
-  const rv: any = revisarAntesDeEnviar({ texto, historial, ahora: Date.now() });
+  const rv: any = revisarAntesDeEnviar({ texto, historial, ahora: Date.now(), faltaModelo });
   if (!rv.ok || rv.ajuste) await registrarContexto(admin, conversationId, messageId, { categoria: 'COMERCIAL_REPUESTOS', decision: 'comercial', revision: rv.tipo || rv.ajuste });
   return rv;
 }

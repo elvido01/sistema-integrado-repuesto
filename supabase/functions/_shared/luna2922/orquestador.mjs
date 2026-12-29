@@ -18,17 +18,17 @@ import { decidirIntervencion, esAcuse, abierta } from './intervenciones.mjs';
 import { VERSION_PROMPT } from './prompt.mjs';
 import { ZONA_MORLA } from './tiempo.mjs';
 import { costoUSD, tokensTurno } from './costos.mjs';
-import { analizarMensaje, VERSION_MOTOR } from '../luna29/motor.mjs';
-import { estadoInicial, aplicarTurno, aplicarMensajeHumano } from '../luna29/estado.mjs';
+import { analizarMensaje, aplicarMensajeCliente, VERSION_MOTOR } from '../luna29/motor.mjs';
+import { estadoInicial, aplicarTurno, aplicarMensajeHumano, solicitudesDe } from '../luna29/estado.mjs';
 import { prepararMetadatos } from '../luna29/moto.mjs';
 import { unirDiccionario, normalizar } from '../luna29/diccionario.mjs';
 import { diccionarioDe, conocimientoParaItem } from '../luna31/conocimiento.mjs';
 import { plano } from '../luna29/texto.mjs';
 import { leerPreferencias } from '../luna29/alternativas.mjs';
 import { decidirOmision } from './omision.mjs';
-import { contradiccionVisual } from './contexto.mjs';
+import { contradiccionVisual, fotoDelTurno } from './contexto.mjs';
 import { AFIRMA } from '../luna29/intencion.mjs';
-import { preguntaLaMoto } from '../luna2925/contexto.mjs';
+import { preguntaLaMoto, revisarAntesDeEnviar } from '../luna2925/contexto.mjs';
 
 export function aclararPlasticos(ix, analisis, texto, historial = [], aclaracionGeneral = false) {
   const items = analisis.pedido.items;
@@ -143,8 +143,7 @@ export async function orquestarTurno(entrada) {
     }
     else if (h.quien === 'luna') motor.ultimo_nuestro = { texto: String(h.texto || '').slice(0, 300), en: h.cuando, luna: true };
     else if (h.quien === 'cliente' && !estado.procesados.includes(h.id)) {
-      const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
-      motor = aplicarTurno(motor, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion }, h.cuando);
+      motor = aplicarMensajeCliente(motor, h.texto, { meta, diccionario }, h.cuando); // 3.2.5: cada pieza con SU moto
     }
   }
   estado.vistos_motor = [...vistos].slice(-400);
@@ -164,7 +163,13 @@ export async function orquestarTurno(entrada) {
   const hist = entrada.historial || [];
   const pendientes = [];
   for (let i = hist.length - 1; i >= 0 && hist[i].quien === 'cliente'; i--) if (!estado.procesados.slice(0, -1).includes(hist[i].id) || entrada.consolidar) pendientes.unshift(hist[i]);
-  let consolidado = entrada.consolidar && pendientes.length ? [...pendientes.map((p) => p.texto), texto].join('\n') : texto;
+  // 3.2.5 (caso real 8:19:59 «Y el timón de bajaj 125»): un mensaje que llegó mientras salía la respuesta del anterior quedaba sin
+  // atender para siempre. Si pidió una pieza que nunca se buscó, nadie de la tienda habló después y es de hoy, se atiende ahora.
+  const sinAtender = !entrada.consolidar ? [] : hist.filter((h, i) => h.quien === 'cliente' && !pendientes.includes(h) && !(estado.atendidos || []).includes(h.id) && !estado.procesados.includes(h.id)
+    && estado.turnos > 0 && ahora - h.cuando < 24 * 3600000 && !hist.slice(i + 1).some((x) => x.quien === 'vendedor')
+    && (() => { const ks = analizarMensaje(h.texto, { meta, diccionario, contexto: {} }).pedido.items.map((x) => x.k); return ks.length && ks.every((k) => motor.items.some((x) => x.k === k && x.estado !== 'eliminado' && !x.estado_cotizacion)); })()).slice(-3);
+  let consolidado = entrada.consolidar && (pendientes.length || sinAtender.length) ? [...sinAtender, ...pendientes, { texto }].map((p) => p.texto).join('\n') : texto;
+  salida.mensajes_considerados = { actual: msg.id, agrupados: entrada.consolidar ? pendientes.map((p) => p.id) : [], recuperados: sinAtender.map((p) => p.id) };
   // Una respuesta corta solo completa la pregunta inmediatamente anterior.
   const anterior = hist.at(-1);
   if (entrada.fuentes?.conocimiento && anterior?.quien === 'luna' &&
@@ -209,7 +214,11 @@ export async function orquestarTurno(entrada) {
   // ── 8. Interpretación estructurada (motor, sin buscar) + ficha comercial ──
   t = performance.now();
   const analisis = analizarMensaje(consolidado, { meta, diccionario, contexto: { hayItems: motor.items.length > 0, moto: motor.moto } });
-  const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores, casos: estado.intervenciones || [] });
+  memoria?.vincular(motor); // 3.2.5: la promesa queda unida a la pieza que el cliente nombró
+  // Si en este turno el cliente escribe qué pieza es, manda lo escrito: la foto no se cuestiona.
+  const fotoActual = pendientes.concat({ texto }).some((p) => analizarMensaje(p.texto, { meta, diccionario, contexto: {} }).pedido.items.length) ? null : fotoDelTurno({ fotos: entrada.fotos || [], mensajes: [msg.id, ...pendientes.map((p) => p.id)], estadoMotor: motor,
+    leerPiezas: (x) => analizarMensaje(x, { meta, diccionario, contexto: {} }).pedido.items.map((i) => i.k) });
+  const ficha = construirFicha({ historial: hist, mensaje: { ...msg, texto: consolidado }, memoria, estadoMotor: motor, conversacion: conv, ahora, zona, errores, casos: estado.intervenciones || [], foto: fotoActual });
   ficha.mensaje_actual.texto_completo = consolidado;
   // 2.9.2.4: estado de la tienda (abierta/cerrada según el horario de la empresa) y de las fotos (analizada / no se pudo descargar).
   if (entrada.estadoTienda) ficha.tienda = entrada.estadoTienda;
@@ -265,6 +274,7 @@ export async function orquestarTurno(entrada) {
   if (politica.lista.some((h) => h.nombre === 'preparar_derivacion')) await ej.ejecutar('preparar_derivacion', { motivo: interpretacion.intencion });
   marca('herramientas_ms', t);
   motor = ctx.motor.estado;
+  if (memoria) { memoria.vincular(motor); estado.memoria = memoria.exportar(); }
   const usoMotor = ej.evidencias.some((e) => e.herramienta === 'motor_comercial');
   // El cliente puede dar la moto un turno después de pedir los plásticos.
   const activos = (motor.items || []).filter(i => i.estado !== 'eliminado');
@@ -326,6 +336,14 @@ export async function orquestarTurno(entrada) {
     return { textoCliente: consolidado, acuse, despedida: analisis.intencion.intencion === 'despedida', intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion,
       afirmacionSuelta, omisionMotivo: afirmacionSuelta && r?.accion === 'omitir' ? 'confirmacion_sin_pregunta_pendiente' : null, novedad: !!novedad && (estado.intervenciones || []).some(abierta) };
   };
+  // 3.2.5: la MISMA revisión que hace crm-agente antes de enviar, ahora aquí: si bloquea algo recuperable, el agente recibe el motivo
+  // exacto y rehace una vez (la misma regeneración única). La revisión final de crm-agente se queda igual.
+  const faltaModelo = () => motor.moto?.estado === 'solo_marca' || (motor.motos || []).some((m) => m.estado === 'solo_marca');
+  const revisar = (r) => !entrada.opciones?.revisionEnvio || !r?.respuesta || r.accion === 'omitir' ? { ok: true }
+    : revisarAntesDeEnviar({ texto: r.respuesta, historial: [...hist, { id: msg.id, quien: 'cliente', texto, tipo: msg.tipo || 'text', cuando: msg.cuando || ahora }], ahora, faltaModelo: faltaModelo() });
+  const EXPLICA = { compromiso_fuera_de_contexto: 'el cliente no preguntó por ese pendiente: atiende lo que acaba de mandar (la foto, la pieza o el dato nuevo) y no hables del pendiente',
+    repite_lo_mismo: 'es casi igual a lo que ya le dijiste: aporta algo nuevo o pregunta el dato que falta', repite_moto: 'la moto ya la dijo: no la preguntes', repite_foto: 'ya mandó la foto: no pidas otra sin decir qué detalle falta' };
+  const recuperacion = { bloqueo: null, regenero: false, salida: null };
   const borradores = []; // cada propuesta del agente y lo que dijo el supervisor (respuesta original → validación → corrección)
   try {
     do {
@@ -342,9 +360,15 @@ export async function orquestarTurno(entrada) {
       }
       if (!ACCIONES.has(redaccion?.accion)) redaccion = { accion: 'derivar', respuesta: null, afirmaciones: [], resumen_interno: 'el agente devolvió una acción inválida' };
       sup = supervisarTurno({ redaccion, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(redaccion) });
-      borradores.push({ intento: intentos + 1, accion: redaccion.accion, respuesta: redaccion.respuesta ? sinDatosPersonales(redaccion.respuesta) : null, autorizada: sup.autorizada, bloqueos: sup.bloqueos });
-      if (sup.autorizada) break;
-      bloqueosPrevios = sup.bloqueos;
+      const rv = revisar(redaccion);
+      // «tras_despedida» es un silencio válido (no se le hacen más preguntas): no se rehace.
+      const vacia = entrada.opciones?.revisionEnvio && sup.autorizada && ['responder', 'aclarar', 'cotizar', 'cotizar_parcial'].includes(redaccion.accion) && !String(redaccion.respuesta || '').trim();
+      const recuperable = vacia ? [{ afirmacion: 'envio', motivo: `la acción es «${redaccion.accion}» pero no escribiste la respuesta: escríbela (o usa omitir/derivar si de verdad corresponde)` }] : !rv.ok && EXPLICA[rv.tipo] ? [{ afirmacion: 'envio', motivo: `${rv.motivo}: ${EXPLICA[rv.tipo]}` }] : [];
+      borradores.push({ intento: intentos + 1, accion: redaccion.accion, respuesta: redaccion.respuesta ? sinDatosPersonales(redaccion.respuesta) : null, autorizada: sup.autorizada && !recuperable.length, bloqueos: [...sup.bloqueos, ...recuperable] });
+      if (sup.autorizada && !recuperable.length) { if (recuperacion.bloqueo) recuperacion.salida = 'regenerada'; break; }
+      bloqueosPrevios = [...sup.bloqueos, ...recuperable];
+      recuperacion.bloqueo = recuperacion.bloqueo || (vacia ? 'respuesta_vacia' : recuperable.length ? rv.tipo : 'supervisor: ' + String(sup.bloqueos[0]?.motivo || '').slice(0, 120));
+      recuperacion.regenero = recuperacion.regenero || intentos < pres.regeneraciones;
       intentos++;
     } while (intentos <= pres.regeneraciones);
   } catch (e) { redaccion = { accion: 'derivar', respuesta: null, afirmaciones: [], resumen_interno: 'falla del agente: ' + String(e?.message || e).slice(0, 120) }; sup = { autorizada: true, bloqueos: [], comprobaciones: [] }; }
@@ -354,6 +378,15 @@ export async function orquestarTurno(entrada) {
   const hayCasoAbierto = (estado.intervenciones || []).some(abierta);
   // Cotización que el agente no logró escribir bien: sale la del motor (determinista, ya verificada), si el supervisor también la aprueba.
   // 3.2.2-A: también la aclaración del motor cuando GPT no atendió la pieza activa, y su derivación cuando invitó a pasar por algo agotado.
+  // 3.2.5: si ni la segunda propuesta sirve, la salida sale del CONTEXTO (la foto, lo pedido, la promesa), no de una frase fija.
+  const lista = (xs) => xs.length > 1 ? xs.slice(0, -1).join(', ') + ' y ' + xs.at(-1) : xs[0] || '';
+  const contextual = () => {
+    if (fotoActual?.contradice_lo_pedido) return { accion: 'aclarar', respuesta: `En la foto parece verse ${fotoActual.parece}. ¿Es otra pieza que necesitas o es una de las que me pediste (${lista(fotoActual.ya_pedido).toLowerCase()})?`, afirmaciones: [], resumen_interno: null };
+    const mot = ej.evidencias.filter((e) => e.herramienta === 'motor_comercial').at(-1)?.datos;
+    if (mot?.texto && ['cotizar', 'cotizar_parcial', 'aclarar'].includes(mot.decision) && mot.supervisor?.autorizada !== false) return { accion: mot.decision, respuesta: mot.texto, afirmaciones: [], resumen_interno: null, respaldo_motor: true };
+    return null;
+  };
+  const probar = (r) => r && supervisarTurno({ redaccion: r, interpretacion, ficha, evidencias: ej.evidencias, contexto: contextoSup(r) }).autorizada && revisar(r).ok ? r : null;
   const motorManda = sup.bloqueos.some((b) => /no atiende la pieza|invita a pasar|dio información nueva/.test(b.motivo || ''));
   if (!sup.autorizada && sup.bloqueos.some((b) => b.afirmacion !== 'flujo') && (interpretacion.intencion === 'producto' || motorManda)) {
     const mot = ej.evidencias.filter((e) => e.herramienta === 'motor_comercial').at(-1);
@@ -366,16 +399,18 @@ export async function orquestarTurno(entrada) {
   if (!sup.autorizada && sup.bloqueos.every((b) => b.afirmacion === 'flujo')) {
     // Solo quedaron reglas de flujo (no de seguridad): se corrige la ACCIÓN, el texto ya pasó todos los controles de seguridad.
     for (const b of sup.bloqueos) {
-      if (/no repite la derivación|acusa recibo/.test(b.motivo)) { redaccion = { ...redaccion, accion: redaccion.respuesta && !AVISA.test(' ' + plano(redaccion.respuesta) + ' ') ? 'responder' : 'omitir' }; correcciones.push('acuse: sin derivar otra vez'); }
+      if (/^la foto parece «/.test(b.motivo)) { const alt = probar(contextual()); if (alt) { redaccion = alt; recuperacion.salida = 'contextual'; } correcciones.push(alt ? 'foto por aclarar: se pregunta con el contexto' : 'foto por aclarar: se deja la propuesta'); }
+      else if (/no repite la derivación|acusa recibo/.test(b.motivo)) { redaccion = { ...redaccion, accion: redaccion.respuesta && !AVISA.test(' ' + plano(redaccion.respuesta) + ' ') ? 'responder' : 'omitir' }; correcciones.push('acuse: sin derivar otra vez'); }
       else if (/es charla sin pregunta/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'omitir' }; correcciones.push('charla: no se deriva'); }
       else if (/le guarden la pieza/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'derivar', respuesta: 'Todavía no está apartado: eso lo confirma una persona. Le paso tu solicitud al equipo.', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, 'reserva') }; correcciones.push('reserva: derivada'); }
       else if (/recado/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'derivar', respuesta: redaccion.respuesta || 'Con gusto, le paso tu mensaje.', resumen_interno: redaccion.resumen_interno || 'El cliente deja un recado personal para alguien de la tienda.' }; correcciones.push('recado: derivado'); }
       else if (/asunto abierto/.test(b.motivo)) {
         // 3.2.1: lo que resuelve una persona se deriva con resumen; lo demás recibe una respuesta mínima verdadera.
         const persona = ASUNTO_PERSONA.has(interpretacion.intencion);
-        redaccion = persona ? { ...redaccion, accion: 'derivar', respuesta: redaccion.respuesta || (hayCasoAbierto ? 'Tu caso sigue pendiente con el equipo; ya lo tienen y te responden por aquí.' : 'Le paso tu mensaje al equipo para que te ayuden con eso.'), resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, interpretacion.intencion) }
+        const ctxR = !persona && entrada.opciones?.revisionEnvio ? probar(contextual()) : null;
+        redaccion = ctxR ? ctxR : persona ? { ...redaccion, accion: 'derivar', respuesta: redaccion.respuesta || (hayCasoAbierto ? 'Tu caso sigue pendiente con el equipo; ya lo tienen y te responden por aquí.' : 'Le paso tu mensaje al equipo para que te ayuden con eso.'), resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, interpretacion.intencion) }
           : { ...redaccion, accion: 'responder', respuesta: redaccion.respuesta || 'Perfecto. Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación.' };
-        correcciones.push(persona ? 'asunto abierto: derivado' : 'asunto abierto: respuesta mínima');
+        correcciones.push(ctxR ? 'asunto abierto: respuesta con el contexto' : persona ? 'asunto abierto: derivado' : 'asunto abierto: respuesta mínima');
       }
       else if (/saluda o pregunta/.test(b.motivo)) { redaccion = { ...redaccion, accion: hayCasoAbierto ? 'responder' : 'responder', respuesta: hayCasoAbierto ? 'Tu caso sigue pendiente con el equipo; todavía no tengo la confirmación.' : '¿En qué te puedo ayudar?' }; correcciones.push('silencio: respuesta mínima'); }
       else if (/se est[aá] despidiendo/.test(b.motivo)) { redaccion = { ...redaccion, accion: 'responder', respuesta: '¡Con gusto! Aquí estamos para cuando quieras.' }; correcciones.push('despedida: cierre sin preguntas'); }
@@ -442,6 +477,27 @@ export async function orquestarTurno(entrada) {
     redaccion = { ...redaccion, accion: 'derivar', resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, 'saludo') }; correcciones.push('saludo con promesa pendiente: derivado');
   }
 
+  // 3.2.5: lo que quedó al final (texto del agente o corregido) tiene que pasar la revisión de envío. Si no: contexto → persona con
+  // resumen y un texto que sí nombra lo pedido; si tampoco pasa, sin texto (la persona se entera igual). Nunca un bucle.
+  {
+    const vacia = entrada.opciones?.revisionEnvio && ['responder', 'aclarar', 'cotizar', 'cotizar_parcial'].includes(redaccion.accion) && !String(redaccion.respuesta || '').trim();
+    const rv = vacia ? { ok: false, tipo: 'respuesta_vacia', motivo: 'el agente no escribió la respuesta' } : revisar(redaccion);
+    if (vacia || (!rv.ok && EXPLICA[rv.tipo])) {
+      recuperacion.bloqueo = recuperacion.bloqueo || rv.tipo;
+      const alt = probar(contextual());
+      if (alt) { redaccion = alt; recuperacion.salida = 'contextual'; }
+      else {
+        const pedidas = solicitudesDe(motor, ahora).map((s) => [s.pieza.toLowerCase(), s.moto].filter(Boolean).join(' para '));
+        const d = { accion: 'derivar', respuesta: pedidas.length ? `Le paso a un compañero lo que me pediste (${lista(pedidas)}) para que te responda por aquí.` : null, afirmaciones: [],
+          resumen_interno: redaccion.resumen_interno || resumenInterno(ficha, 'respuesta bloqueada antes de enviar: ' + rv.motivo) };
+        redaccion = probar(d) || { ...d, respuesta: null }; recuperacion.salida = 'intervencion_humana';
+      }
+      sup = { ...sup, autorizada: true, texto_sustituido: true };
+      correcciones.push('bloqueo recuperado (' + rv.tipo + '): ' + recuperacion.salida);
+    }
+    if (recuperacion.bloqueo && !recuperacion.salida) recuperacion.salida = redaccion.texto_neutro ? 'texto_neutro_y_persona' : correcciones.length ? 'corregida' : redaccion.accion === 'omitir' ? 'silencio' : 'corregida';
+  }
+
   // El vendedor tiene que saber que la promesa ya venció, aunque el agente no lo haya escrito.
   const vencidos = (ficha.compromisos || []).filter((c) => c.estado === 'vencido' || c.requiere_revision);
   if (redaccion.accion === 'derivar' && vencidos.length && !/vencid/i.test(redaccion.resumen_interno || '')) {
@@ -449,17 +505,18 @@ export async function orquestarTurno(entrada) {
   }
 
   // ── 13. Validación final del contexto ────────────────────────────────────
-  if (typeof entrada.hayMensajeNuevo === 'function' && entrada.hayMensajeNuevo()) {
-    return cerrar('omitir', null, { motivo: 'llegó un mensaje nuevo del cliente antes de autorizar: se atiende con ese', descartada: redaccion.respuesta, ficha, herramientas: ej.usadas });
+  if (typeof entrada.hayMensajeNuevo === 'function' && await entrada.hayMensajeNuevo()) {
+    return cerrar('omitir', null, { llego_otro: true, motivo: 'llegó un mensaje nuevo del cliente antes de autorizar: se atiende con ese', descartada: redaccion.respuesta, ficha, herramientas: ej.usadas });
   }
 
   // El motor queda al día aunque esta vez no se usara (moto y piezas recordadas, sin buscar).
   if (!usoMotor) {
-    motor = aplicarTurno(motor, { moto: analisis.moto, pedido: analisis.pedido, intencion: analisis.intencion.intencion }, ahora);
+    motor = aplicarMensajeCliente(motor, consolidado, { meta, diccionario }, ahora);
     motor.ultimo_cliente = { texto: plano(normalizar(consolidado, diccionario).texto), en: ahora };
     if (redaccion.respuesta) motor.ultima_respuesta = { en: ahora, texto: redaccion.respuesta };
   }
   estado.motor = motor;
+  estado.atendidos = [...(estado.atendidos || []), ...pendientes.map((p) => p.id), ...sinAtender.map((p) => p.id)].slice(-60);
   estado.ultima_intencion = interpretacion.intencion;
   // 3.2.3: la novedad comercial se agrega a la intervención de producto que ya está abierta aunque la respuesta sea «responder»
   // (no abre otra; deja un aviso de actualización con los candidatos por revisar).
@@ -495,6 +552,9 @@ export async function orquestarTurno(entrada) {
     conocimiento_diccionario: usoMotor ? [...new Set((Array.isArray(ctx.motor.ultimo?.normalizacion) ? ctx.motor.ultimo.normalizacion : []).filter((x) => x.aplicado && x.conocimiento_id).map((x) => x.conocimiento_id))] : [],
     // 3.2.2: búsqueda por marca antes de preguntar el modelo (consultas, candidatos, descartados y resultado) para auditar.
     exploracion: usoMotor ? ctx.motor.ultimo?.exploracion || null : null,
+    // 3.2.5: traza por solicitud (evidencia estructurada; sin razonamiento del modelo).
+    solicitudes: solicitudesDe(motor, ahora), por_moto: usoMotor ? ctx.motor.ultimo?.por_moto || null : null, compromisos_usados: usoMotor ? ctx.motor.ultimo?.compromisos_usados || [] : [],
+    foto_actual: fotoActual, falta_modelo: faltaModelo(), recuperacion: recuperacion.bloqueo ? recuperacion : null,
     alternativas: mu?.alternativas || null, preferencia: ctx.motor.estado?.preferencias?.alternativa || null,
     // 3.2.3-A: preferencia por dimensión vigente (para la intervención y la auditoría) y omisión con motivo verificable.
     preferencia_detalle: ctx.motor.estado?.preferencias ? { alternativa: ctx.motor.estado.preferencias.alternativa, original: ctx.motor.estado.preferencias.original ?? null, equivalente: ctx.motor.estado.preferencias.equivalente ?? null,
@@ -506,7 +566,7 @@ export async function orquestarTurno(entrada) {
     correcciones_orquestador: correcciones, intervencion: dec.intervencion, aviso: dec.aviso, texto_neutro: !!redaccion.texto_neutro,
     decision_final: redaccion.texto_neutro ? 'BLOQUEAR' : !sup.autorizada ? 'BLOQUEAR' : ({ responder: 'RESPONDER', cotizar: 'COTIZAR', cotizar_parcial: 'COTIZAR', aclarar: 'PREGUNTAR', derivar: 'DERIVAR', omitir: 'OMITIR' })[accion] || 'DERIVAR',
     resumen_interno: redaccion.resumen_interno ? sinDatosPersonales(redaccion.resumen_interno) : null, afirmaciones: redaccion.afirmaciones || [],
-    compromisos: memoria ? memoria.abiertos().map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, estado: c.estado, fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, requiere_revision: c.requiere_revision })) : null,
+    compromisos: memoria ? memoria.abiertos().map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, estado: c.estado, fecha_prevista: c.fecha_prevista, hora_prevista: c.hora_prevista, requiere_revision: c.requiere_revision, ...(c.pieza ? { pieza: c.pieza } : {}), ...(c.fecha_compromiso ? { en: c.fecha_compromiso, responsable: c.responsable_tipo, evidencia: c.fuente_mensaje_id } : {}) })) : null,
     ficha, consultas, llamadas_modelo: real ? llamadas : est.llamadas,
     tokens: { entrada: tok.entrada, salida: tok.salida }, costo: Math.round(usd * 1e7) / 1e7,
     motor_decision: motorEv?.datos?.decision || null,

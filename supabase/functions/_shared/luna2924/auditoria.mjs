@@ -15,7 +15,7 @@
 
 export const VERSION_AUDITORIA = 1;
 // = VERSION_PRODUCCION de produccion.mjs y VERSION_MOTOR (los auditores comprueban que coinciden). VERSION_322A queda como alias.
-export const VERSION_LUNA = 'luna-3.2.4';
+export const VERSION_LUNA = 'luna-3.2.5';
 export const VERSION_322A = VERSION_LUNA;
 const LIM = { consultas: 16, candidatos: 8, descartados: 8, terminos: 8, piezas: 6, motivo: 160 };
 const corto = (t, n = LIM.motivo) => (t == null ? null : String(t).replace(/\s+/g, ' ').trim().slice(0, n) || null);
@@ -84,5 +84,13 @@ export function auditoriaBusqueda(r) {
     conocimiento: [...new Set([...B.flatMap((b) => (b.conocimiento || []).map((x) => x?.id ?? x)), ...(r?.conocimiento_diccionario || [])])].slice(0, 20),
     decision: r?.accion || null, motivo_derivacion: r?.accion === 'derivar' ? corto(r?.motivo || r?.resumen_interno) : null,
     intervencion: r?.intervencion?.id || null,
+    // 3.2.5: qué se atendió y cómo (cada pieza con su moto, búsquedas y motivo; promesas usadas; foto; bloqueo y recuperación).
+    luna: VERSION_LUNA, mensajes: r?.mensajes_considerados || null,
+    solicitudes: (r?.solicitudes || []).slice(-LIM.piezas).map((s) => { const q = hechas.filter((n) => n.pieza === s.pieza);
+      return { pieza: corto(s.pieza, 60), moto: corto(s.moto, 40), cantidad: s.cantidad, estado: s.estado, consultas: q.length, filas: q.reduce((t, n) => t + (Number(n.resultados) || 0), 0),
+        ...(s.compromiso_tienda ? { promesa: true } : {}), ...(!q.length ? { sin_consulta: s.buscada ? 'ya se había buscado en un turno anterior' : corto(motivo || r?.motor_motivo || 'pendiente') } : {}) }; }),
+    promesas: (r?.compromisos || []).filter((c) => c.pieza).slice(0, 4).map((c) => ({ tipo: c.tipo, estado: c.estado, responsable: c.responsable || null, en: c.en || null, evidencia: c.evidencia || null, pieza: corto(c.pieza.nombre || c.pieza.palabra, 60), certeza: c.pieza.certeza, cantidad: c.pieza.cantidad || null, usada: (r?.compromisos_usados || []).length > 0 })),
+    foto: r?.foto_actual ? { mensaje: r.foto_actual.mensaje_id, parece: corto(r.foto_actual.parece, 80), certeza: r.foto_actual.certeza, contradice: r.foto_actual.contradice_lo_pedido } : null,
+    recuperacion: r?.recuperacion || null, decision_final: r?.decision_final || null,
   };
 }

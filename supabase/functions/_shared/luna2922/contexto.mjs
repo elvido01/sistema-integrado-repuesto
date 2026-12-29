@@ -8,7 +8,7 @@
 import { relativo, fechaLocal, fechaTexto, ZONA_MORLA } from './tiempo.mjs';
 import { casosParaFicha } from './intervenciones.mjs';
 import { ABIERTOS } from './compromisos.mjs';
-import { vigente } from '../luna29/estado.mjs';
+import { vigente, solicitudesDe } from '../luna29/estado.mjs';
 import { plano } from '../luna29/texto.mjs';
 
 export const VERSION_FICHA = 'ficha-2922.1';
@@ -29,7 +29,7 @@ const recorte = (t, n = 140) => sinDatosPersonales(String(t || '').replace(/\s+/
  * historial: [{ id, quien:'cliente'|'vendedor'|'luna', texto, cuando(ms), tipo }]
  * Devuelve la ficha (objeto pequeño y serializable).
  */
-export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, conversacion = {}, ahora, zona = ZONA_MORLA, errores = {}, casos = null }) {
+export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, conversacion = {}, ahora, zona = ZONA_MORLA, errores = {}, casos = null, foto = null }) {
   const tienda = historial.filter((h) => h.quien !== 'cliente');
   const ultimoTienda = tienda.at(-1) || null;
   const ultimaPersona = historial.filter((h) => h.quien === 'vendedor').at(-1) || null;
@@ -39,7 +39,8 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
 
   const abiertos = memoria ? memoria.abiertos() : [];
   const compromisos = abiertos.map((c) => ({ id: c.id, tipo: c.tipo, clase: c.clase, descripcion: c.descripcion, responsable: c.responsable_tipo, estado: c.estado,
-    fecha_prevista: c.fecha_prevista, fecha_texto: fechaTexto(c.fecha_prevista, ahora, zona), hora_prevista: c.hora_prevista, certeza: c.certeza, ...(c.objeto ? { pedido: c.objeto } : {}), ...(c.en_disputa_con ? { en_disputa: true } : {}), condicion: c.condicion, requiere_revision: c.requiere_revision,
+    fecha_prevista: c.fecha_prevista, fecha_texto: fechaTexto(c.fecha_prevista, ahora, zona), hora_prevista: c.hora_prevista, certeza: c.certeza, ...(c.objeto ? { pedido: c.objeto } : {}),
+    ...(c.pieza ? { pieza: { nombre: c.pieza.nombre || c.pieza.palabra, cantidad: c.pieza.cantidad || null, moto: [c.pieza.marca, c.pieza.modelo, c.pieza.cc].filter(Boolean).join(' ') || null, certeza: c.pieza.certeza } } : {}), ...(c.en_disputa_con ? { en_disputa: true } : {}), condicion: c.condicion, requiere_revision: c.requiere_revision,
     fecha_relativa: c.fecha_compromiso ? `pactado ${relativo(c.fecha_compromiso, ahora, zona)}` : null, para_hoy: c.fecha_prevista === fechaLocal(ahora, zona),
     confirmado_por_persona: c.confirmado_por_persona, fuente: 'mensaje ' + c.fuente_mensaje_id, verificacion: c.confirmado_por_persona ? 'confirmado_por_persona' : 'detectado_automaticamente' }));
   const despachos = abiertos.filter((c) => c.tipo === 'despacho');
@@ -60,6 +61,9 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
   const productos = items.slice(-6).map((x) => ({ nombre: x.nombre, codigo: x.resultado?.codigo || null, estado: x.estado_cotizacion || x.estado,
     precio_centavos: x.resultado?.precio?.centavos ?? null, vigente: vigente(x.resultado, ahora), fuente: x.resultado ? 'inventario (motor 2.9.2.1)' : 'pedido del cliente' }));
 
+  // 3.2.5: todas las solicitudes (de todas las motos) con su estado propio; solo cuando hay más de una moto, una promesa o una foto.
+  const todas = solicitudesDe(em, ahora);
+  const verSolicitudes = todas.length && (new Set(todas.map((s) => s.moto)).size > 1 || todas.some((s) => s.compromiso_tienda || !s.buscada) || foto);
   const faltantes = [];
   if (!em.moto?.modelo && items.length) faltantes.push('moto');
   if (!conversacion.cliente_id) faltantes.push('vinculo_cliente_sistema');
@@ -99,6 +103,8 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
       ...(em.moto.estado === 'no_registrada' ? { marca_dicha: em.moto.marca_declarada || em.moto.marca || null, modelo_dicho: String(em.moto.modelo_texto || '').toUpperCase() || null, en_catalogo: false,
         fuente_datos: 'declaración del cliente', ...(em.moto.marca_parecida ? { marca_parecida_catalogo: em.moto.marca_parecida + ' (parecida, sin confirmar)' } : {}), ...(em.moto.cc_inferido ? { cc_inferido: true } : {}) } : {}) } : { marca: null, modelo: null },
     productos_recordados: productos,
+    ...(verSolicitudes ? { solicitudes: todas.map(({ id, k, buscada, ...s }) => s) } : {}),
+    ...(foto ? { foto_actual: foto } : {}),
     pedido: { registro: conversacion.cliente_id ? 'por_consultar' : 'sin_vinculo', estado: despacho || comprobante ? 'pendiente_verificacion' : null, fuente: 'chat' },
     pago: { comprobante_recibido: !!comprobante, verificado: false, declarado_por_tienda: !!pagoDeclarado, fuente: comprobante ? 'mensaje ' + comprobante.mensaje_id : null,
       nota: 'verificado solo con registro contable (herramienta verificar_estado_pago)' },
@@ -117,6 +123,22 @@ export function construirFicha({ historial = [], mensaje, memoria, estadoMotor, 
 
 /** Tamaño aproximado en tokens (para el presupuesto): ≈ 1 token cada 4 caracteres. */
 export const tokensDe = (obj) => Math.ceil(JSON.stringify(obj).length / 4);
+
+/**
+ * 3.2.5: la foto de ESTE turno frente a lo que el cliente ya pidió. Usa la interpretación ya registrada (no vuelve a mirar la foto).
+ * leerPiezas(texto) → conceptos del diccionario. Devuelve null si no hay foto de pieza o no había nada pedido.
+ */
+export function fotoDelTurno({ fotos = [], mensajes = [], estadoMotor, leerPiezas }) {
+  const f = [...fotos].reverse().find((x) => mensajes.includes(x.mensaje_id) && (x.estado || 'analizada') === 'analizada' && /^\s*pieza:/i.test(x.resumen || ''));
+  const items = (estadoMotor?.items || []).filter((x) => x.estado !== 'eliminado').slice(-6);
+  if (!f || !items.length) return null;
+  const pieza = String(f.resumen).replace(/^\s*pieza:\s*/i, '').split(/[;(]/)[0].trim();
+  if (!pieza || /no es una pieza|moto completa/i.test(pieza)) return null;
+  const ks = new Set(leerPiezas(pieza));
+  const igual = items.filter((x) => ks.has(x.k) || plano(pieza).includes(plano(x.nombre).split(' ')[0]));
+  return { mensaje_id: f.mensaje_id, parece: pieza, certeza: (String(f.resumen).match(/certeza (alta|media|baja)/i) || [])[1]?.toLowerCase() || null,
+    coincide_con: igual.map((x) => x.nombre), contradice_lo_pedido: !igual.length, ya_pedido: items.map((x) => [x.nombre, x.moto_texto || null].filter(Boolean).join(' para ')) };
+}
 
 // 3.2.3-A: la foto sugiere OTRA moto que la dicha por el cliente. No se reemplaza la dicha: se guardan las dos y se marca la
 // contradicción (se pregunta solo si cambia qué pieza es; si no, lo revisa una persona). Lee «moto visible: …» de la interpretación.

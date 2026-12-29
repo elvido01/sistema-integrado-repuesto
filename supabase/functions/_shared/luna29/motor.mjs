@@ -15,7 +15,7 @@ import { prepararMetadatos, detectarMoto, nombreMoto } from './moto.mjs';
 import { tapadoNegado } from '../luna312/afirmaciones.mjs';
 import { clasificarIntencion, POLITICAS } from './intencion.mjs';
 import { descomponerPedido, MARCA_PIEZA, esFemenino } from './pedido.mjs';
-import { estadoInicial, aplicarTurno, aplicarMensajeHumano, itemsActuales, itemsDeOtrasMotos, VIGENCIA_MS } from './estado.mjs';
+import { estadoInicial, aplicarTurno, aplicarMensajeHumano, itemsActuales, itemsDeOtrasMotos, compromisoDeLaPieza, VIGENCIA_MS } from './estado.mjs';
 import { buscarVarios, PRESUPUESTO, precioVenta } from './buscador.mjs';
 import { armarCotizacion } from './cotizacion.mjs';
 import { actualizarPreferencia, explorarAlternativas, preferenciaDe, permiteAdaptar, etiquetaPreferencia } from './alternativas.mjs';
@@ -24,7 +24,7 @@ import { supervisar } from './supervisor.mjs';
 // Las MISMAS respuestas publicadas para horario, envío y ubicación (con lo que escribió la empresa).
 import { respuestaHorario, respuestaEnvio, respuestaUbicacion } from '../agenteRespuesta.mjs';
 
-export const VERSION_MOTOR = 'luna-3.2.4';
+export const VERSION_MOTOR = 'luna-3.2.5';
 // 3.2.3: qué foto pedir para comparar una pieza alternativa (dónde se monta). Las piezas que no aparecen usan una frase general.
 const PUNTOS_DE_MONTAJE = { tanque: 'los soportes donde se sujeta y la salida de la llave de gasolina', asiento: 'los anclajes de abajo', guardalodo: 'los huecos de los tornillos', careta: 'los puntos donde se atornilla', tapa_lateral: 'los ganchos o tornillos donde se sujeta', farol: 'la base y el conector', stop: 'la base y el conector', espejo: 'la rosca', parrilla: 'los huecos de los tornillos' }; // 3.2.2: mecanismo de cambios, búsqueda por marca antes de preguntar, referencia a la pieza ya pedida
 const CODIGO = /\b(\d{6,}-\d{3,4}|\d{4,6}-[a-z0-9]{2,4}-[a-z0-9]{2,4}|[a-z]{1,3}-\d{3,6}(?:-[a-z]{1,3})?)\b/i;
@@ -103,14 +103,44 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
   return { norm, moto, pedido, intencion, negadas: tap.tapadas, correccion: tap.correccion, ms: { normalizacion: t1 - t0, interpretacion: performance.now() - t1 } };
 }
 
+/**
+ * 3.2.5: un mensaje con piezas de DOS motos («El conector del carburador tvs 125 / Y el timón de bajaj 125») se separa por moto.
+ * Antes todo quedaba en la primera (el timón de la Bajaj se buscaba para la TVS o no se buscaba). Devuelve los textos por moto, en
+ * orden, o null si el mensaje habla de una sola moto (lo normal: nada cambia).
+ */
+export function separarPorMoto(texto, { meta, diccionario, hayOtras = false }) {
+  const partes = String(texto || '').split(/\n+|[;,.]\s+|\s+(?=y (?:tambien )?(?:para )?(?:el|la|los|las|un|una|mi|otr[oa])\b)/i).map((p) => p.trim()).filter(Boolean);
+  if (partes.length < 2) return null;
+  const grupos = [];
+  for (const p of partes) {
+    const a = analizarMensaje(p, { meta, diccionario, contexto: {} });
+    const m = a.moto && !a.moto.duda && (a.moto.marca || a.moto.modelo) ? a.moto : null;
+    const g = grupos.at(-1);
+    const otra = m && g?.moto && (m.marca && g.moto.marca ? plano(m.marca) !== plano(g.moto.marca) : m.modelo && g.moto.modelo && plano(m.modelo) !== plano(g.moto.modelo));
+    if (!g || (otra && !a.correccion && (a.pedido.items.length || hayOtras))) grupos.push({ textos: [p], moto: m, piezas: a.pedido.items.length });
+    else { g.textos.push(p); g.moto = g.moto || m; g.piezas += a.pedido.items.length; }
+  }
+  if (grupos.length < 2 || grupos.some((g) => !g.moto) || (!hayOtras && grupos.some((g) => !g.piezas))) return null;
+  return grupos.map((g) => g.textos.join('\n'));
+}
+
+/** Aplica al estado UN mensaje del cliente ya leído (sin buscar), separado por moto si nombra dos. */
+export function aplicarMensajeCliente(estado, texto, { meta, diccionario }, cuando) {
+  let e = estado;
+  for (const parte of separarPorMoto(texto, { meta, diccionario, hayOtras: itemsDeOtrasMotos(e).length > 0 }) || [texto]) {
+    const a = analizarMensaje(parte, { meta, diccionario, contexto: { hayItems: e.items.length > 0, moto: e.moto } });
+    e = aplicarTurno(e, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion, negadas: a.negadas, correccion: a.correccion }, cuando);
+  }
+  return e;
+}
+
 /** Rehace el estado desde el historial (sin consultas): cliente analiza, persona deja huella. */
 export function reconstruirEstado(historial, { meta, diccionario }) {
   let e = estadoInicial();
   for (const h of historial || []) {
     const cuando = Date.parse(h.cuando) || 0;
     if (h.quien === 'cliente') {
-      const a = analizarMensaje(h.texto, { meta, diccionario, contexto: { hayItems: e.items.length > 0, moto: e.moto } });
-      e = aplicarTurno(e, { moto: a.moto, pedido: a.pedido, intencion: a.intencion.intencion, negadas: a.negadas, correccion: a.correccion }, cuando);
+      e = aplicarMensajeCliente(e, h.texto, { meta, diccionario }, cuando);
       e.ultimo_cliente = { texto: plano(h.texto), en: cuando };
       e.dichos = [...(e.dichos || []), String(h.texto || '').slice(0, 240)].slice(-8);
     } else if (h.quien === 'persona' || (h.quien === 'nosotros' && !h.automatico)) {
@@ -129,17 +159,63 @@ export function reconstruirEstado(historial, { meta, diccionario }) {
  *   empresa, ahora, opciones:{ sinCentavos, info:{ubicacion,horario,envio}, verificarAntesDeResponder } }
  */
 export async function atenderTurno(entrada) {
+  const diccionario = unirDiccionario([...(entrada.diccionarioEmpresa || []), ...diccionarioDe(entrada.conocimiento)]);
+  const meta = metaDe(entrada.metadatos);
+  const ahora = entrada.ahora ?? reloj();
+  const estado = entrada.estado ? structuredClone(entrada.estado) : reconstruirEstado(entrada.historial, { meta, diccionario });
+  const limpio = plano(entrada.mensaje);
+  const grupos = estado.ultimo_cliente?.texto === limpio ? null : separarPorMoto(entrada.mensaje, { meta, diccionario, hayOtras: itemsDeOtrasMotos(estado).length > 0 });
+  if (!grupos) return atenderUnaMoto(entrada);
+  // Cada moto se atiende por separado (su búsqueda, sus filtros, su respuesta) y se responden juntas.
+  const T0 = performance.now(), R = [], antes = estado.ultima_respuesta || null, activas = [];
+  let e = estado;
+  for (const mensaje of grupos) {
+    const r = await atenderUnaMoto({ ...entrada, ahora, mensaje, estado: { ...e, ultima_respuesta: antes } });
+    R.push({ ...r, mensaje });
+    e = r.estado || e;
+    activas.push(...(e.activa?.ids || []));
+  }
+  return combinarPorMoto(R, e, { mensaje: entrada.mensaje, limpio, ahora, activas, antes, ms: performance.now() - T0 });
+}
+
+function combinarPorMoto(R, estado, { mensaje, limpio, ahora, activas, antes, ms }) {
+  const texto = R.map((r) => r.texto).filter(Boolean).map((t) => t.replace(/ Te pregunto porque cambian según el modelo\./, '')).join('\n') || null;
+  const D = R.map((r) => r.decision);
+  const decision = D.every((d) => d === 'cotizar') ? 'cotizar' : D.some((d) => d.startsWith('cotizar')) ? 'cotizar_parcial' : D.includes('aclarar') ? 'aclarar' : D.includes('responder') ? 'responder' : D[0];
+  const cots = R.map((r) => r.cotizacion).filter(Boolean), exs = R.map((r) => r.exploracion).filter(Boolean), sups = R.map((r) => r.supervisor).filter(Boolean);
+  estado.ultimo_cliente = { texto: limpio, en: ahora };
+  estado.ultima_respuesta = texto ? { en: ahora, texto } : antes;
+  estado.activa = { ids: [...new Set(activas)], modo: 'adicion', en: ahora };
+  const suma = (k) => cots.reduce((s, c) => s + (c[k] || 0), 0);
+  return { ...R.at(-1), mensaje, decision, texto, motivo: R.map((r) => r.motivo).filter(Boolean).join(' · ') || null, estado, avisos: R.flatMap((r) => r.avisos || []),
+    interpretacion: { ...R.at(-1).interpretacion, productos: R.flatMap((r) => r.interpretacion?.productos || []), moto_cambio: false },
+    normalizacion: R.flatMap((r) => (Array.isArray(r.normalizacion) ? r.normalizacion : [])),
+    busquedas: R.flatMap((r) => r.busquedas || []), alternativas: R.some((r) => r.alternativas) ? R.flatMap((r) => r.alternativas || []) : undefined,
+    cotizacion: cots.length ? { ...cots[0], lineas: cots.flatMap((c) => c.lineas), subtotal_provisional: suma('subtotal_provisional'), subtotal_confirmado: suma('subtotal_confirmado') } : undefined,
+    exploracion: exs.length ? { ...exs[0], motivo: exs.map((x) => x.motivo).filter(Boolean)[0], candidatos: exs.flatMap((x) => x.candidatos || []), modelos: exs.flatMap((x) => x.modelos || []), descartados: exs.flatMap((x) => x.descartados || []), consultas: exs.reduce((n, x) => n + (x.consultas || 0), 0) } : undefined,
+    supervisor: sups.length ? { ...sups[0], autorizada: sups.every((s) => s.autorizada !== false), comprobaciones: sups.flatMap((s) => s.comprobaciones || []), bloqueadas: sups.flatMap((s) => s.bloqueadas || []) } : undefined,
+    compromisos_usados: R.flatMap((r) => r.compromisos_usados || []),
+    por_moto: R.map((r) => ({ moto: r.moto_turno || null, piezas: (r.interpretacion?.productos || []).map((p) => p.nombre), decision: r.decision, motivo: r.motivo || null, texto: r.texto || null })),
+    rendimiento: { ...R[0].rendimiento, total_ms: Math.round(ms), consultas: R.reduce((n, r) => n + (r.rendimiento?.consultas || 0), 0) } };
+}
+
+function metaDe(metadatos) {
+  let meta = metadatos && metaCache.get(metadatos);
+  if (!meta) {
+    meta = prepararMetadatos(metadatos || {});
+    meta.palabras = new Set([...meta.modelos, ...meta.marcas].flatMap((m) => plano(m.nombre).split(' ')).filter((w) => w.length >= 2));
+    if (metadatos) metaCache.set(metadatos, meta);
+  }
+  return meta;
+}
+
+async function atenderUnaMoto(entrada) {
   const ahora = entrada.ahora ?? reloj();
   const T = { inicio: performance.now() };
   // 2.9.2.1: precios EXACTOS por defecto (paridad con Ventas). La regla 16 (sin centavos) se pide explícitamente.
   const op = { sinCentavos: false, verificarAntesDeResponder: true, ...(entrada.opciones || {}) };
   const diccionario = unirDiccionario([...(entrada.diccionarioEmpresa || []), ...diccionarioDe(entrada.conocimiento)]);
-  let meta = entrada.metadatos && metaCache.get(entrada.metadatos);
-  if (!meta) {
-    meta = prepararMetadatos(entrada.metadatos || {});
-    meta.palabras = new Set([...meta.modelos, ...meta.marcas].flatMap((m) => plano(m.nombre).split(' ')).filter((w) => w.length >= 2));
-    if (entrada.metadatos) metaCache.set(entrada.metadatos, meta);
-  }
+  const meta = metaDe(entrada.metadatos);
   let estado = entrada.estado ? structuredClone(entrada.estado) : reconstruirEstado(entrada.historial, { meta, diccionario });
   const versionAntes = estado.version || 1;
   const fuente = entrada.fuente;
@@ -178,6 +254,9 @@ export async function atenderTurno(entrada) {
   // 3.1.2: lo que dijo el cliente, en orden (con signos), para leer negaciones y correcciones al evaluar compatibilidades.
   estado.dichos = [...(estado.dichos || []), String(entrada.mensaje || '').slice(0, 240)].slice(-8);
   const nuevos = estado.items.filter((x) => !itemsAntes.has(x.id));
+  salida.moto_turno = estado.moto?.texto || null;
+  // 3.2.5: la promesa de la tienda («te lo consigo» + «¿cuántos conectores quieres?») queda unida a la pieza cuando el cliente la nombra.
+  for (const c of estado.compromisos) if (c.tema && !c.pieza) { const it = nuevos.find((x) => compromisoDeLaPieza(c, x)); if (it) c.pieza = it.id; }
   let intencion = a.intencion.intencion;
   let pol = a.intencion.politica;
   // 2.9.2.5: «sí» a «¿Te refieres a la CG 150?» confirma la moto y sigue con lo pedido.
@@ -200,9 +279,11 @@ export async function atenderTurno(entrada) {
   salida.traza_pedido = a.pedido.traza; // cómo leyó cantidades, pares, especificaciones y ajustes
   const rend = { interpretacion_ms: a.ms.interpretacion, normalizacion_ms: a.ms.normalizacion, busqueda_ms: 0, validacion_ms: 0, respuesta_ms: 0, supervision_ms: 0 };
   const contador = { n: 0 };
+  let notaCompromiso = null; // 3.2.5: lo que atiende una persona se dice sin detener lo demás
   const cerrar = (decision, texto, extra = {}) => {
     salida.decision = decision; salida.texto = texto;
     Object.assign(salida, extra);
+    if (texto && notaCompromiso) salida.texto = texto = texto + ' ' + notaCompromiso;
     if (texto) estado.ultima_respuesta = { en: ahora, texto };
     estado.version = versionAntes + 1;
     salida.estado = estado;
@@ -359,9 +440,18 @@ export async function atenderTurno(entrada) {
   }
   // Compromiso de un vendedor sobre esta pieza: no se le contradice.
   const piezasTurno = nuevos.length ? nuevos : itemsActuales(estado);
-  const comprometida = estado.compromisos.find((c) => piezasTurno.some((p) => p.id === c.pieza) || (!c.pieza && piezasTurno.length));
-  if (comprometida && (pol.busca || intencion === 'confirmacion_retiro') && ahora - comprometida.en < 7 * 86400000) {
-    return derivar('Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda.', 'compromiso previo de un vendedor');
+  // 3.2.5: el compromiso vale SOLO para su pieza (antes uno sin pieza frenaba cualquier búsqueda: 0 consultas en el caso real). Si fue
+  // un precio o una reserva, esa pieza la sigue la persona y las demás se atienden; si fue una gestión («te lo consigo», «te aviso») sobre
+  // algo que el cliente aún no había escrito (audio, foto), la pieza se busca igual: el inventario puede tenerla ya. Nada de esto confirma que llegó.
+  const vivos = estado.compromisos.filter((c) => c.por === 'persona' && ahora - c.en < 7 * 86400000);
+  const deCompromiso = (p) => vivos.filter((c) => compromisoDeLaPieza(c, p)).at(-1) || null;
+  const usadosC = piezasTurno.map((p) => ({ p, c: deCompromiso(p) })).filter((x) => x.c);
+  if (usadosC.length) salida.compromisos_usados = usadosC.map(({ p, c }) => ({ pieza: p.nombre, dicho: c.texto, tipo: c.tipo || null, en: c.en }));
+  const frenadas = new Set(usadosC.filter(({ c }) => c.tipo !== 'gestion' || c.directa).map(({ p }) => p.id));
+  if (frenadas.size && (pol.busca || intencion === 'confirmacion_retiro')) {
+    if (piezasTurno.every((p) => frenadas.has(p.id))) return derivar('Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda.', 'compromiso previo de un vendedor');
+    const nom = piezasTurno.filter((p) => frenadas.has(p.id)).map((p) => (esFemenino(p.k) ? 'la ' : 'el ') + minusc(p.nombre));
+    notaCompromiso = `Lo de ${nom.join(' y ')} lo está atendiendo un compañero.`;
   }
 
   // ── Retiro: lo hablado antes, verificado de nuevo, sin prometer reserva ──
@@ -427,6 +517,12 @@ export async function atenderTurno(entrada) {
   if (!pol.busca && intencion !== 'identificacion_moto' && intencion !== 'saludo') return derivar('Le paso tu mensaje al equipo.', 'intención sin política comercial: ' + intencion);
   const todas = itemsActuales(estado);
   if (!todas.length) {
+    // 3.2.5: «¿A cuánto lo tienes?» después de «mañana te lo consigo» + «¿cuántos conectores quieres?»: se pregunta por ESO.
+    const pendiente = vivos.filter((c) => c.tema).at(-1);
+    if (pendiente) {
+      salida.compromisos_usados = [{ pieza: pendiente.tema, dicho: pendiente.texto, tipo: pendiente.tipo || null, en: pendiente.en }];
+      return cerrar('aclarar', `¿Te refieres ${/a$/.test(pendiente.tema) ? 'a la' : 'al'} ${pendiente.tema} que quedamos en conseguirte?${estado.moto ? '' : ' Dime para qué moto es y te busco el precio.'}`, { motivo: 'retoma lo que la tienda quedó en conseguir (sin confirmar que llegó)' });
+    }
     if (itemsDeOtrasMotos(estado).length && estado.moto) return cerrar('aclarar', `Anotado, ${estado.moto.texto}. ¿Qué pieza necesitas para esa?`);
     if (estado.moto?.modelo) return cerrar('aclarar', `Perfecto, para tu ${estado.moto.texto}. ¿Qué piezas necesitas?`);
     return cerrar('aclarar', '¿Qué pieza necesitas? Si puedes, dime también la marca y el modelo de la moto.');
@@ -444,7 +540,8 @@ export async function atenderTurno(entrada) {
   // 2.9.2.1: si ya se le cotizó algo de esta moto, lo que agregue se cotiza con lo anterior (total acumulado).
   const yaCotizado = todas.some((x) => x.estado === 'cotizado' && !nuevos.some((n) => n.id === x.id));
   const todaLaLista = a.pedido.operaciones.length || ['solicitud_cotizacion', 'identificacion_moto', 'saludo'].includes(intencion) || !nuevos.length || yaCotizado;
-  const aCotizar = todaLaLista ? todas : nuevos.filter((x) => x.estado !== 'eliminado');
+  const aCotizar = (todaLaLista ? todas : nuevos.filter((x) => x.estado !== 'eliminado')).filter((x) => !frenadas.has(x.id));
+  if (!aCotizar.length) return derivar('Eso lo está atendiendo un compañero; le paso tu mensaje para que te responda.', 'compromiso previo de un vendedor');
 
   // Sin la moto no se cotiza una pieza que depende de ella (aunque salga UNA): se pregunta, una vez.
   // 3.1.2-B: marca + cc sin modelo («TVS 125») tampoco alcanza: la marca del filtro es la del REPUESTO y salían piezas de
@@ -507,13 +604,16 @@ export async function atenderTurno(entrada) {
         candidatos: ex.candidatos.map((x) => x.codigo), modelos: ex.modelos, consultas: (salida.busquedas || []).reduce((n, b) => n + (b.niveles || []).filter((v) => v.resultados != null && !v.cache).length, 0) };
       if (ex.candidatos.length) {
         estado.moto = { ...estado.moto, modelos_vistos: [...new Set([...(estado.moto.modelos_vistos || []), ...ex.bases])] };
+        for (const it of estado.items) if (cot.lineas.some((l) => l.item_id === it.id)) it.estado_cotizacion = exTodo.candidatos.some((x) => x.item_id === it.id) ? 'requiere_aclaracion' : 'no_encontrado';
         for (const l of cot.lineas) Object.assign(l, { estado: 'requiere_aclaracion', estado_texto: 'por aclarar (falta el modelo)', en_provisional: false, en_confirmado: false, importe: 0,
           opciones: exTodo.candidatos.filter((x) => x.item_id === l.item_id).map((x) => x.opcion), ...(foco ? { pieza_activa: foco.includes(l.item_id) } : {}) });
         cot.subtotal_provisional = 0; cot.subtotal_confirmado = 0;
         salida.cotizacion = cot;
         // Ya se preguntó: solo se vuelve a preguntar si el dato nuevo (los cc) acotó los modelos; si no, una persona.
         const firma = ex.modelos.join('|') + '#' + ex.candidatos.map((x) => x.codigo).join('|');
-        const acoto = (estado.moto.pregunta_modelo && estado.moto.pregunta_modelo !== firma) || cambioPieza;
+        const acotoAntes = !!estado.moto.pregunta_modelo;
+        const acoto = (estado.moto.pregunta_modelo && estado.moto.pregunta_modelo !== firma) || cambioPieza
+          || !acotoAntes; // 3.2.5: «dime para qué moto es» se contestó con la pieza y la marca: aún no se ha preguntado el modelo
         estado.moto = { ...estado.moto, pregunta_modelo: firma };
         if (yaPreg && !acoto) return derivar('Le paso tu mensaje al equipo para que te confirme cuál corresponde a tu moto.', `moto sin modelo después de preguntar; candidatos ${salida.exploracion.candidatos.join(', ')}`);
         // 3.2.2-A: la pieza pedida que no salió se dice (no desaparece de la respuesta) y su línea queda «no encontrado».
@@ -583,6 +683,7 @@ export async function atenderTurno(entrada) {
     const t1 = performance.now();
     let c = armarCotizacion(items, busquedas, { empresa: entrada.empresa, ahora });
     if (op.verificarAntesDeResponder && fuente?.buscar) c = await verificarFinal(c, ctx);
+    for (const l of c.lineas) if (estado.moto) l.moto = { texto: estado.moto.texto || null, marca: estado.moto.marca || null, modelo: estado.moto.modelo || null, cc: estado.moto.cc || null, estado: estado.moto.estado || null };
     rend.validacion_ms += performance.now() - t1;
     salida.busquedas = items.map((it, i) => ({ item_id: it.id, nombre: it.nombre, estado: busquedas[i].estado, niveles: busquedas[i].niveles,
       descartados: busquedas[i].descartados, opciones: busquedas[i].opciones, consultas: busquedas[i].consultas, conocimiento: busquedas[i].conocimiento || [],
@@ -684,6 +785,12 @@ export function exploracionPorMarca(cot, moto, meta = null) {
       candidatos.push({ item_id: l.item_id, k: l.k, nombre: l.nombre, codigo: o.codigo, descripcion: o.descripcion, precio: c, opcion: { ...o, precio: c } });
     }
   }
+  // 3.2.5: con los cc dichos («TVS 125»), lo que nombra OTRO cilindraje («MANIFOR APACHE 160/180») no es candidato si hay de los suyos.
+  if (moto?.cc) {
+    const ccs = (d) => [...String(d || '').matchAll(/(?<!\d)(\d{2,3})(?!\d)/g)].map((m) => m[1]).filter((n) => +n >= 50 && +n <= 400);
+    const suyos = new Set(candidatos.filter((x) => ccs(x.descripcion).includes(String(moto.cc))).map((x) => x.item_id));
+    for (let i = candidatos.length - 1; i >= 0; i--) { const n = ccs(candidatos[i].descripcion); if (suyos.has(candidatos[i].item_id) && n.length && !n.includes(String(moto.cc))) candidatos.splice(i, 1); }
+  }
   // Modelos nombrados en las descripciones («STRYKER/SPORT100»), por familia; con los cc de la moto, solo los que coinciden.
   const fam = new Map();
   for (const x of candidatos) {
@@ -710,7 +817,8 @@ function preguntaModeloConCandidatos(ex, moto) {
   const marca = moto.marca, cc = moto.cc ? ' ' + moto.cc : '';
   const lista = ex.candidatos.slice(0, 3).map((x) => `${String(x.descripcion || x.nombre).toLowerCase().replace(/\s+/g, ' ').trim()} (${dinero(x.precio)})`);
   const o = (l) => l.length > 1 ? l.slice(0, -1).join(', ') + ' o ' + l.at(-1) : l[0];
-  const intro = ex.candidatos.length === 1 ? `Para ${marca} aparece ${lista[0]}.` : `Para ${marca} aparecen varias opciones: ${lista.join('; ')}.`;
+  const dudoso = [...new Set(ex.candidatos.filter((x) => (x.opcion?.dudas || []).some((d) => /el catálogo l[ao] llama/.test(d))).map((x) => minusc(x.nombre)))];
+  const intro = dudoso.length ? `Con el nombre «${dudoso[0]}» no me aparece; lo más parecido para ${marca} es ${o(lista)}, y falta confirmar que sea esa pieza.` : ex.candidatos.length === 1 ? `Para ${marca} aparece ${lista[0]}.` : `Para ${marca} aparecen varias opciones: ${lista.join('; ')}.`;
   const pregunta = ex.modelos.length ? `¿Tu ${marca}${cc} es ${o(ex.modelos)} u otro modelo? Te pregunto porque cambian según el modelo.` : `¿Qué modelo de ${marca}${cc} es tu moto? Así te confirmo cuál corresponde.`;
   return intro + ' ' + pregunta;
 }

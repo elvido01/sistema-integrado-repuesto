@@ -252,7 +252,7 @@ export function preguntaLaMoto(texto) {
  * historial incluye el mensaje actual al final. Devuelve { ok, motivo, tipo } y, si solo hubo que quitar una
  * frase (compromiso viejo que el cliente no retomó), { ok: true, texto, ajuste }.
  */
-export function revisarAntesDeEnviar({ texto, historial = [], ahora = Date.now() }) {
+export function revisarAntesDeEnviar({ texto, historial = [], ahora = Date.now(), faltaModelo = false }) {
   // Anti-bucle: lo mismo (o casi) que Luna ya dijo en sus últimos mensajes no se repite.
   const yo = plano(texto);
   if (yo.split(' ').length >= 4 && historial.filter((h) => h.quien === 'luna').slice(-3).some((h) => parecido(h.texto, texto) >= 0.7)) {
@@ -263,7 +263,7 @@ export function revisarAntesDeEnviar({ texto, historial = [], ahora = Date.now()
   if (compromisoFueraDeContexto({ respuesta: texto, textoCliente })) {
     const resto = String(texto).split(/(?<=[.!?])\s+/).filter((f) => !NOMBRA_COMPROMISO.test(' ' + plano(f) + ' ')).join(' ').trim();
     if (!resto || resto.split(' ').length < 3) return { ok: false, tipo: 'compromiso_fuera_de_contexto', motivo: 'solo iba a recordar un compromiso que el cliente no mencionó' };
-    const r2 = revisarAntesDeEnviar({ texto: resto, historial, ahora });
+    const r2 = revisarAntesDeEnviar({ texto: resto, historial, ahora, faltaModelo });
     return r2.ok ? { ok: true, texto: r2.texto || resto, ajuste: 'quito_compromiso_fuera_de_contexto' } : r2;
   }
   const t = ' ' + yo + ' ';
@@ -271,7 +271,9 @@ export function revisarAntesDeEnviar({ texto, historial = [], ahora = Date.now()
   const ultimo = clientes.at(-1);
   // Moto ya dicha (por el cliente o la tienda) en lo reciente → no se vuelve a pedir.
   const motoDicha = historial.slice(-20).some((h) => h.quien !== 'luna' && MOTO_CONCRETA.test(' ' + plano(h.texto) + ' '));
-  if (preguntaLaMoto(texto) && motoDicha) return { ok: false, tipo: 'repite_moto', motivo: 'iba a pedir la moto que ya se dijo' };
+  // 3.2.5: con SOLO la marca dicha («Bajaj 125») preguntar el modelo es el dato que falta, no repetir la pregunta.
+  const soloModelo = faltaModelo && !(String(texto).match(/¿[^?]*\?/g) || []).some((q) => /\bmarca\b|\bque moto\b/.test(plano(q)));
+  if (preguntaLaMoto(texto) && motoDicha && !soloModelo) return { ok: false, tipo: 'repite_moto', motivo: 'iba a pedir la moto que ya se dijo' };
   // Foto ya recibida en las últimas 24 h → no se pide «una foto» genérica otra vez (sí un detalle concreto).
   const fotoReciente = clientes.some((h) => h.tipo === 'image' && (!h.cuando || ahora - h.cuando < 24 * 3600e3));
   if (PIDE_FOTO.test(t) && fotoReciente && !FOTO_CONCRETA.test(t)) return { ok: false, tipo: 'repite_foto', motivo: 'iba a pedir otra foto sin decir qué detalle falta' };
@@ -283,7 +285,7 @@ export function revisarAntesDeEnviar({ texto, historial = [], ahora = Date.now()
 
 // ── Memoria en su contexto ─────────────────────────────────────────────────
 const NOMBRA_COMPROMISO = /\b(?:quedamos en llamarte|te (?:van a )?llam\w*|llamada|que te llamen|pendiente (?:de )?(?:llamar|una llamada)|el envio (?:de|que)|tu (?:pedido|envio|cotizacion) (?:sigue|esta)|la cotizacion (?:que|sigue|esta)|sigue pendiente con el equipo)\b/;
-const RETOMA = /\b(?:llam\w*|envio|enviar|envia\w*|pedido|cotiza\w*|esper\w*|lo mio|salio|que paso|y entonces|alguna novedad|novedad|cuando|todavia|aun|ya me|me dijeron|me dijiste|quedaron|quedamos|prometi\w*)\b/;
+const RETOMA = /\b(?:llam\w*|envio|enviar|envia\w*|pedido|cotiza\w*|esper\w*|lo mio|salio|que paso|y entonces|alguna novedad|novedad|cuando|todavia|aun|ya me|me dijeron|me dijiste|quedaron|quedamos|prometi\w*|lleg\w*|consegui\w*|consigu\w*|a cuanto|me confirmas?)\b/;
 /** ¿La respuesta saca un compromiso anterior que el cliente no está retomando? */
 export function compromisoFueraDeContexto({ respuesta, textoCliente }) {
   const r = ' ' + plano(respuesta) + ' ';
