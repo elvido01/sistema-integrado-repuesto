@@ -215,10 +215,12 @@ describe('3.1.2: la pregunta de compatibilidad del motor no se pierde en la reda
     if (!fuente) return; // sin acceso al inventario (CI sin red): la prueba real está en docs/evidencias/luna312
     const { correrUnidad } = await import('../scripts/luna311/casos-gpt.mjs');
     const { proveedorSimulado } = await import('../supabase/functions/_shared/luna2922/proveedores.mjs');
+    // La 004022 se agotó el 29/12/2026: la prueba es de la redacción con DOS opciones, no de la existencia del día.
+    const conAmbos = { ...fuente, buscar: async (q) => ((await fuente.buscar(q)) || []).map((x) => (x.codigo === '004022' && !(Number(x.existencia) > 0) ? { ...x, existencia: 1 } : x)) };
     const base = proveedorSimulado();
     const prov = { ...base, async redactar(f, it, ev) { const r = await base.redactar(f, it, ev); return { ...r, accion: 'aclarar', respuesta: 'Para tu TVS Stryker 125 encontré el centro cloche (RD$569.97) y el centro clutch completo (RD$2,430.85). ¿Buscas solo el centro o el conjunto completo?' }; } };
     let r;
-    try { ({ resultado: r } = await correrUnidad({ tipo: 'stryker311', clave: 'F', fuente, metadatos: { marcas: meta.marcas, modelos: meta.modelos }, tienda: { nombre: 'Repuestos Morla' }, proveedorDe: () => prov })); } catch { return; }
+    try { ({ resultado: r } = await correrUnidad({ tipo: 'stryker311', clave: 'F', fuente: conAmbos, metadatos: { marcas: meta.marcas, modelos: meta.modelos }, tienda: { nombre: 'Repuestos Morla' }, proveedorDe: () => prov })); } catch { return; }
     const t = r.turnos.at(-1).texto;
     expect(t).toMatch(/de qué año/i);
     expect(t).not.toMatch(/es compatible|s[ií] le sirve|s[ií] te sirve/i);

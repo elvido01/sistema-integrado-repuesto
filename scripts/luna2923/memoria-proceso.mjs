@@ -11,4 +11,4 @@ const { estado, salida } = await turnoMemoria(paso, almacen.leer(paso.tenant, pa
 prov.cerrar();
 almacen.guardar(paso.tenant, paso.conv, estado);
 const r = prov.resumen();
-process.stdout.write(JSON.stringify({ ...salida, pid: process.pid, llamadas: r.llamadas || 0, modelos: r.modelos_respuesta || [], costo_usd: r.costo_oficial_usd || 0 }));
+process.stdout.write(JSON.stringify({ ...salida, pid: `${process.pid}-${performance.timeOrigin}`, llamadas: r.llamadas || 0, modelos: r.modelos_respuesta || [], costo_usd: r.costo_oficial_usd || 0 }));

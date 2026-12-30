@@ -66,10 +66,12 @@ describe('3.1.2-B §3.2 (S4/P2): las opciones se nombran con su precio aunque la
     if (!fuente) return; // sin red: la prueba real está en docs/evidencias/luna312b
     const { correrUnidad } = await import('../scripts/luna311/casos-gpt.mjs');
     const { proveedorSimulado } = await import('../supabase/functions/_shared/luna2922/proveedores.mjs');
+    // La 004022 se agotó el 29/12/2026: la prueba es de la redacción con DOS opciones, no de la existencia del día.
+    const conAmbos = { ...fuente, buscar: async (q) => ((await fuente.buscar(q)) || []).map((x) => (x.codigo === '004022' && !(Number(x.existencia) > 0) ? { ...x, existencia: 1 } : x)) };
     const base = proveedorSimulado();
     const prov = { ...base, async redactar(f, it, ev) { const r = await base.redactar(f, it, ev); return { ...r, accion: 'aclarar', respuesta: 'Para la Stryker 125 encontré el centro cloche y también el centro clutch completo. ¿Buscas solamente el centro o el conjunto completo?' }; } };
     let r;
-    try { ({ resultado: r } = await correrUnidad({ tipo: 'aprendizaje54', clave: 'B-S4', fuente, metadatos: { marcas: meta.marcas, modelos: meta.modelos }, tienda: { nombre: 'Repuestos Morla' }, proveedorDe: () => prov })); } catch (e) { if (!/HTTP|fetch|lectura|ENOTFOUND|ECONN/i.test(String(e?.message))) throw e; return; }
+    try { ({ resultado: r } = await correrUnidad({ tipo: 'aprendizaje54', clave: 'B-S4', fuente: conAmbos, metadatos: { marcas: meta.marcas, modelos: meta.modelos }, tienda: { nombre: 'Repuestos Morla' }, proveedorDe: () => prov })); } catch (e) { if (!/HTTP|fetch|lectura|ENOTFOUND|ECONN/i.test(String(e?.message))) throw e; return; }
     const t = r.turnos.at(-1).texto, precios = r.precios_hoy;
     for (const c of ['004022', '005972']) expect(t).toContain(Number(precios[c]).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     expect(t.indexOf('RD$')).toBeLessThan(t.lastIndexOf('¿')); // los precios van antes de la pregunta
