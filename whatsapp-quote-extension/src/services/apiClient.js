@@ -984,6 +984,21 @@ export async function registrarChatsSinLeer(chats) {
   }
 }
 
+// (30/12/2026) Nombres guardados en el celular (sql/crm_agenda_telefono.sql).
+export async function registrarAgendaCelular(contactos) {
+  if (!contactos?.length) return null;
+  try {
+    const headers = await getAuthHeaders();
+    return await fetchJson(`${SUPABASE_URL}/rest/v1/rpc/crm_agenda_registrar`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_contactos: contactos }),
+    });
+  } catch {
+    return null;
+  }
+}
+
 // (15/10/2026) Clientes esperando respuesta en todos los canales
 // (sql/omni_clientes_esperando.sql). Silencioso: el aviso nunca estorba.
 export async function clientesEsperando(minutos = 60) {

@@ -108,6 +108,33 @@
     try { window.postMessage({ source: 'motoflow-omni', type: 'unread-chats', chats }, '*'); } catch { /* nada */ }
   }, 30000);
 
+  // (30/12/2026) Nombres guardados en el CELULAR, para que el Sales Hub muestre
+  // el mismo que WhatsApp. contact.name solo existe si el contacto está en la
+  // agenda; el que se puso el cliente (pushname) no se manda. SOLO LECTURA.
+  const leerAgenda = () => {
+    const col = coleccionDeChats();
+    if (!col) return null;
+    let lista = [];
+    try { lista = col.getModelsArray ? col.getModelsArray() : (col.models || []); } catch { return null; }
+    const out = [];
+    for (const c of lista) {
+      try {
+        const jid = c.id?._serialized || '';
+        if (!jid || /@(g\.us|broadcast|newsletter)$/i.test(jid) || c.isGroup) continue;
+        const nombre = c.contact?.name || c.contact?.__x_name || '';
+        if (nombre) out.push({ jid, pn: c.contact?.phoneNumber?._serialized || null, nombre: String(nombre).slice(0, 120) });
+        if (out.length >= 1500) break;
+      } catch { /* chat raro: se salta */ }
+    }
+    return out;
+  };
+  const anunciarAgenda = () => {
+    const contactos = leerAgenda();
+    if (!contactos?.length) return;
+    try { window.postMessage({ source: 'motoflow-omni', type: 'agenda-celular', contactos }, '*'); } catch { /* nada */ }
+  };
+  window.setInterval(anunciarAgenda, 60000);
+
   // Se anuncia al cambiar de chat Y cada 10 s aunque no cambie: el content
   // script da por vencido el dato a los 20 s, y antes solo se avisaba al
   // cambiar — quedarse más de 20 s en un chat lo dejaba sin número.

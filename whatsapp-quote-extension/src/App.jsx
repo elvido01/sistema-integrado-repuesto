@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import SeguimientoForm from './components/seguimiento/SeguimientoForm.jsx';
 import SeguimientosHoy from './components/seguimiento/SeguimientosHoy.jsx';
-import { cerrarVentaConversacion, crearSeguimiento, getSeguimientosPendientes, cerrarSeguimiento, listarChatsExcluidos, excluirChatOmni, registrarChatsSinLeer, clientesEsperando, casosAbiertos, resolverCaso } from './services/apiClient.js';
+import { cerrarVentaConversacion, crearSeguimiento, getSeguimientosPendientes, cerrarSeguimiento, listarChatsExcluidos, excluirChatOmni, registrarChatsSinLeer,
+  registrarAgendaCelular, clientesEsperando, casosAbiertos, resolverCaso } from './services/apiClient.js';
 import { slugNombreChat, parseJid } from './utils/jid.js';
 import { DIAS_EN_BANDEJA, asociarClienteConversacion, castigarPrestamo, conversacionDeWhatsApp, engancharCotizacion, conversacionEsperaRespuesta, marcarUsoSugerencia, sugerirRespuesta, closeCobroGestiones, createOutOfStockRequests, createQuote, getAvailableProductNotifications, getClienteFicha, getClientesMorosos, getCobroGestiones, getEmpresasUsuarioExtension, getRobadoClienteIds, getOmniConversations, getOutOfStockRequest, getStoredSession, loadStoredSession, getVendors, insertCobroGestion, logConversationEvent, marcarEnvioCobranza, markNotificationsRead, markOutOfStockCustomerNotified, mirrorWhatsAppConversation, adjuntarFotos, getMirrorStatus, sendMirrorHeartbeat, searchCustomers, searchProducts, sendOmniReply, setClienteTelefono, setCobranzaSeguimiento, setEmpresaActivaExtension, signInWithPassword, signOut, updateOmniConversationStatus } from './services/apiClient.js';
 import { attachFileToWhatsApp, getCurrentChat, leerChatsSinLeer, getWhatsAppDraftText, identidadDelChat, openWhatsAppChatViaInternalLink, openWhatsAppChatViaSearch, pasteTextIntoWhatsApp, readCurrentConversation } from './utils/whatsappDom.js';
@@ -644,6 +645,32 @@ export default function App() {
       }).filter((c) => !excluidosRef.current.has(c.external_conversation_id) && !excluidosRef.current.has(c.name_key));
       ultimoEnvio = Date.now();
       if (lista.length) registrarChatsSinLeer(lista);
+    };
+    window.addEventListener('message', alMensaje);
+    return () => window.removeEventListener('message', alMensaje);
+  }, [safeMode, session?.access_token, empresaPending]);
+
+  // (30/12/2026) El nombre guardado en el celular → Sales Hub. El servidor solo
+  // guarda los de números que ya tienen chat en la empresa. Se manda al entrar,
+  // cuando algo cambia y, si no, cada 30 min (por los chats nuevos).
+  useEffect(() => {
+    if (safeMode || !session?.access_token || empresaPending) return undefined;
+    let firma = '';
+    let ultimoEnvio = 0;
+    const alMensaje = async (ev) => {
+      const d = ev?.data;
+      if (!d || d.source !== 'motoflow-omni' || d.type !== 'agenda-celular' || !Array.isArray(d.contactos)) return;
+      const lista = d.contactos.map((c) => ({
+        telefono: parseJid(c.pn).phone || parseJid(c.jid).phone || '',
+        nombre: String(c.nombre || '').trim(),
+      })).filter((c) => c.telefono && c.nombre
+        && !excluidosRef.current.has(`whatsapp:${c.telefono}`) && !excluidosRef.current.has(claveNombre(c.nombre)));
+      if (!lista.length) return;
+      const nueva = lista.map((c) => `${c.telefono}=${c.nombre}`).sort().join('|');
+      if (nueva === firma && Date.now() - ultimoEnvio < 30 * 60000) return;
+      ultimoEnvio = Date.now();
+      const r = await registrarAgendaCelular(lista);
+      if (r?.ok) firma = nueva; // si falló, se repite al próximo aviso
     };
     window.addEventListener('message', alMensaje);
     return () => window.removeEventListener('message', alMensaje);

@@ -18,6 +18,9 @@ import NewManualConversationModal from '@/components/whatsapp/NewManualConversat
 import { useAvisosCrm, contarAvisos, marcarAvisosVistos, abrirAvisoCrm, nombreEmpresa } from '@/lib/avisosCrm';
 import EmbudoCrm from '@/components/whatsapp/EmbudoCrm';
 import LeccionesHermes from '@/components/whatsapp/LeccionesHermes';
+import NotaDeVoz from '@/components/whatsapp/NotaDeVoz';
+import ArchivoDelChat from '@/components/whatsapp/ArchivoDelChat';
+import TextoWhatsApp from '@/components/whatsapp/TextoWhatsApp';
 import EstadoLunaContacto from '@/components/whatsapp/EstadoLunaContacto';
 import { Label } from '@/components/ui/label';
 import ProductSearchModal from '@/components/ventas/ProductSearchModal';
@@ -27,6 +30,7 @@ import { useFacturacion } from '@/contexts/FacturacionContext';
 import { useLayout } from '@/contexts/LayoutContext';
 import { ID_GENERICO_FINAL } from '@/lib/clienteGenerico';
 import { precioDeVenta, firmaDelBorrador, partirMensaje } from '@/lib/cotizacionChat';
+import { textoDelMensaje } from '../../supabase/functions/_shared/archivoChat.mjs';
 import { explicarFalloEnvio } from '../../supabase/functions/_shared/whatsappCloud.mjs';
 
 const scoreStyles = {
@@ -307,8 +311,28 @@ const getConversationPhone = (conv) => {
   return formatDominicanPhone(rawPhone);
 };
 
+// (30/12/2026) El nombre guardado en el celular (lo manda la extensión) va
+// primero; el que se puso el cliente en su perfil queda en nombre_perfil. Si la
+// agenda no responde, la lista sigue con los nombres de siempre.
+const clave10 = (conv) => cleanPhone(getConversationPhone(conv)).slice(-10);
+const conNombresDelCelular = async (tenantId, filas) => {
+  const telefonos = [...new Set(filas.filter(c => (c.platform || 'whatsapp') === 'whatsapp').map(clave10).filter(t => t.length === 10))];
+  if (!telefonos.length) return filas;
+  const { data, error } = await supabase.from('crm_agenda_telefono')
+    .select('telefono, nombre').eq('tenant_id', tenantId).in('telefono', telefonos);
+  if (error || !data?.length) return filas;
+  const agenda = new Map(data.map(a => [a.telefono, a.nombre]));
+  return filas.map((c) => {
+    const nombre = (c.platform || 'whatsapp') === 'whatsapp' ? agenda.get(clave10(c)) : null;
+    if (!nombre) return c;
+    return { ...c, cliente_nombre: nombre, contact_name: nombre, nombre_perfil: c.cliente_nombre || c.contact_name || '' };
+  });
+};
+
 const getConversationContactLabel = (conv) =>
   getConversationPhone(conv) || (looksLikeWhatsAppLid(conv?.phone || conv?.customer_external_id) ? 'Telefono no disponible' : conv?.phone || conv?.customer_external_id || '');
+
+const vistaPrevia = (t) => String(t || '').replace(/^📎 Audio$/, '🎤 Nota de voz').replace(/^📎 Imagen$/, '📷 Foto');
 
 const getConversationLogo = (conv) => conv?.cliente_logo_url || conv?.logo_url || '';
 
@@ -368,6 +392,9 @@ const EstadoEnvio = ({ status }) => {
   if (status === 'sent') return <Check className="ml-0.5 h-3.5 w-3.5" aria-label="enviado" />;
   return status ? <span className="ml-0.5 opacity-75">{status}</span> : null;
 };
+
+// Fondo del chat: dibujitos tenues de taller (dibujo propio, no el de WhatsApp).
+const FONDO_CHAT = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='#86715c' stroke-opacity='.13' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='42' cy='44' r='17'/><circle cx='42' cy='44' r='5'/><path d='M42 27v12M42 49v12M25 44h12M47 44h12'/><path d='M128 22l12 12-26 26a7 7 0 0 1-10-10l26-26zM140 34l7-7-6-6-7 7'/><path d='M186 92l13 7v15l-13 7-13-7V99z'/><circle cx='186' cy='106.5' r='5'/><circle cx='76' cy='128' r='11'/><circle cx='118' cy='128' r='11'/><path d='M76 128l12-18h18l12 18M88 110l-5-7h-8M106 110l4-9h8'/><path d='M24 176h30v18a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6zM54 180h7v10h-7M32 168v-5M40 168v-5M47 168v-5'/><path d='M152 160h34v24h-20l-8 8v-8h-6zM159 168h20M159 175h13'/><path d='M96 182l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z'/></svg>`)}")`;
 
 const WhatsAppCrmPage = ({ extraData } = {}) => {
   const { empresa, tenantId, user } = useAuth();
@@ -455,14 +482,24 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
     });
   }, []);
 
+  const altoChatRef = useRef(0);
   const handleChatScroll = useCallback(() => {
     const node = chatScrollRef.current;
     if (!node) return;
     const distanceFromBottom = node.scrollHeight - node.scrollTop - node.clientHeight;
     const atBottom = distanceFromBottom < 96;
+    // Creció el contenido (cargó una foto), no fue la persona quien subió: sigue abajo.
+    const crecio = node.scrollHeight !== altoChatRef.current;
+    altoChatRef.current = node.scrollHeight;
+    if (!atBottom && crecio && isAtBottomRef.current) { node.scrollTop = node.scrollHeight; return; }
     isAtBottomRef.current = atBottom;
     if (atBottom) setShowNewMessagesButton(false);
   }, []);
+
+  // Una foto que termina de cargar empuja el chat: si estaba abajo, sigue abajo.
+  const alCargarArchivo = useCallback(() => {
+    if (isAtBottomRef.current) scrollMessagesToBottom('auto');
+  }, [scrollMessagesToBottom]);
 
   useEffect(() => {
     isAtBottomRef.current = true;
@@ -524,7 +561,8 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
     } else {
       const whatsappRows = (whatsappData || []).map(conv => ({ ...conv, platform: 'whatsapp', source_table: 'crm_whatsapp' }));
       const salesRows = [...(salesError ? [] : (salesData || [])), ...(oficialData || [])].map(normalizeSalesConversation);
-      const rows = [...whatsappRows, ...salesRows].sort((a, b) => new Date(b.last_message_at || 0) - new Date(a.last_message_at || 0));
+      const rows = (await conNombresDelCelular(tenantId, [...whatsappRows, ...salesRows]))
+        .sort((a, b) => new Date(b.last_message_at || 0) - new Date(a.last_message_at || 0));
       setConversations(rows);
       syncUnreadCounts?.(rows);
       if (!selectedRef.current && rows?.length) setSelected(rows[0]);
@@ -546,12 +584,12 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
     if (loading) return;
     pedidoAtendidoRef.current = extraData;
     supabase.from('sales_conversations_view').select('*').eq('id', id).maybeSingle()
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (error || !data) {
           toast({ variant: 'destructive', title: 'No se encontró ese chat', description: error?.message || 'No está en la empresa activa.' });
           return;
         }
-        const conv = normalizeSalesConversation(data);
+        const [conv] = await conNombresDelCelular(tenantId, [normalizeSalesConversation(data)]);
         setConversations((prev) => (prev.some((c) => c.id === conv.id) ? prev : [conv, ...prev]));
         setSelected(conv);
       });
@@ -963,6 +1001,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
     const filtered = !term ? source : source.filter(c =>
       String(c.contact_name || '').toLowerCase().includes(term) ||
       String(c.cliente_nombre || '').toLowerCase().includes(term) ||
+      String(c.nombre_perfil || '').toLowerCase().includes(term) ||
       String(c.cliente_telefono || '').includes(term) ||
       String(c.phone || '').includes(term) ||
       String(c.customer_external_id || '').includes(term) ||
@@ -1107,6 +1146,11 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
         error = { message: 'La conversacion no tiene un contacto asociado.' };
       }
       if (error) throw error;
+      // El nombre puesto a mano manda sobre el del celular.
+      if (clave10(selected).length === 10 && (selected.platform || 'whatsapp') === 'whatsapp') {
+        const { error: errAgenda } = await supabase.rpc('crm_agenda_nombrar', { p_telefono: clave10(selected), p_nombre: nuevoNombre });
+        if (errAgenda) console.error('[SalesHub] agenda', errAgenda.message);
+      }
       updateConversationLocal(selected.id, { contact_name: nuevoNombre, cliente_nombre: nuevoNombre });
       setShowRenameModal(false);
       toast({ title: 'Nombre actualizado', description: `El contacto ahora se llama "${nuevoNombre}".` });
@@ -2352,9 +2396,8 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
                 <Input className="h-10 rounded-full border-0 bg-slate-100 pl-9 shadow-none focus-visible:ring-1 focus-visible:ring-emerald-500" placeholder="Buscar un chat o iniciar uno nuevo" value={search} onChange={(e) => setSearch(e.target.value)} />
               </div>
-              <div className="mt-3 grid grid-cols-2 2xl:grid-cols-3 gap-1 rounded-md bg-slate-100 p-1">
+              <div className="mt-3 flex flex-wrap gap-1.5">
                 {salesTabs.map(tab => {
-                  const TabIcon = tab.icon;
                   const count = tab.value === 'followups'
                     ? followupCount
                     : tab.value === 'unread'
@@ -2366,12 +2409,11 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                       key={tab.value}
                       type="button"
                       onClick={() => setInboxTab(tab.value)}
-                      className={`h-8 min-w-0 rounded px-1 text-[11px] font-bold inline-flex items-center justify-center gap-1 ${inboxTab === tab.value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                      className={`h-8 rounded-full border px-3 text-[13px] font-medium inline-flex items-center justify-center gap-1 ${inboxTab === tab.value ? 'border-emerald-200 bg-emerald-100 text-emerald-900' : 'border-slate-200 text-slate-600 hover:bg-slate-100'}`}
                       title={tab.label}
                     >
-                      <TabIcon className="h-3.5 w-3.5" />
                       <span className="truncate">{tab.label}</span>
-                      {count ? <span>({count})</span> : null}
+                      {count ? <span>{count}</span> : null}
                       {avisosTab > 0 && (
                         <span title={avisosTab + ' aviso(s) del agente: contesta tú'} className="min-w-4 h-4 px-1 rounded-full bg-red-500 text-[9px] font-black leading-none text-white flex items-center justify-center">
                           {avisosTab > 99 ? '99+' : avisosTab}
@@ -2435,6 +2477,9 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                   const platform = conv.platform || 'whatsapp';
                   const meta = channelMeta[platform] || channelMeta.whatsapp;
                   const ChannelIcon = meta.icon;
+                  // «En atención» es lo normal y no dice nada: la fila queda limpia, como en WhatsApp.
+                  const etiquetaVisible = conv.status && !['en_atencion', 'abierta'].includes(conv.status);
+                  const tieneEtiquetas = etiquetaVisible || avisoDe(conv) > 0 || conv.quote_items_count > 0 || needsFollowup(conv);
                   return (
                     <button
                       key={conv.id}
@@ -2446,22 +2491,29 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                         const idsAviso = listaAvisosCrm.filter(a => esDelChat(a, conv)).map(a => a.id);
                         if (idsAviso.length) marcarAvisosVistos(idsAviso).catch(e => console.error('[avisosCrm] marcar', e.message));
                       }}
-                      className={`w-full min-w-0 text-left px-3 2xl:px-4 py-3 transition-colors hover:bg-[#f5f6f6] ${selected?.id === conv.id ? 'bg-[#f0f2f5]' : unreadCount ? 'bg-white' : 'bg-white'}`}
+                      className={`mx-2 mb-0.5 block w-[calc(100%-1rem)] min-w-0 rounded-xl px-3 py-2.5 text-left transition-colors ${selected?.id === conv.id ? 'bg-[#f0f2f5]' : 'bg-white hover:bg-[#f5f6f6]'}`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        {renderConversationAvatar(conv, 'relative h-11 w-11 2xl:h-12 2xl:w-12 shrink-0 rounded-full text-sm', unreadCount)}
+                        <div className="relative shrink-0" title={meta.label}>
+                          {renderConversationAvatar(conv, 'h-12 w-12 rounded-full text-base')}
+                          {platform !== 'whatsapp' && (
+                            <span className={`absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border ${meta.className}`}>
+                              <ChannelIcon className="h-3 w-3" />
+                            </span>
+                          )}
+                        </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <p className={`truncate text-sm ${unreadCount ? 'font-black text-slate-950' : 'font-semibold text-slate-900'}`}>
+                            <p className={`truncate text-base ${unreadCount ? 'font-semibold text-slate-950' : 'text-slate-900'}`}>
                               {renderConversationName(conv)}
                             </p>
-                            <span className={`shrink-0 text-[11px] ${unreadCount ? 'font-black text-emerald-600' : 'text-slate-500'}`}>
+                            <span className={`shrink-0 text-xs ${unreadCount ? 'font-semibold text-emerald-600' : 'text-slate-500'}`}>
                               {formatConversationTime(conv.last_message_at)}
                             </span>
                           </div>
                           <div className="mt-0.5 flex items-center justify-between gap-2">
-                            <p className={`min-w-0 truncate text-xs ${unreadCount ? 'font-bold text-slate-900' : 'text-slate-500'}`}>
-                              {conv.last_message_preview || getConversationContactLabel(conv) || 'Sin mensajes'}
+                            <p className={`min-w-0 truncate text-sm ${unreadCount ? 'font-medium text-slate-900' : 'text-slate-500'}`}>
+                              {vistaPrevia(conv.last_message_preview) || getConversationContactLabel(conv) || 'Sin mensajes'}
                             </p>
                             <div className="flex shrink-0 items-center gap-1">
                               {!soundEnabled && <VolumeX className="h-3.5 w-3.5 text-slate-400" />}
@@ -2472,15 +2524,14 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                               )}
                             </div>
                           </div>
-                          <div className="mt-1.5 flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                          {tieneEtiquetas && (
+                          <div className="mt-1 flex items-center justify-between gap-2">
                             <div className="min-w-0 flex flex-wrap items-center gap-1.5">
-                              <Badge className={`border text-[10px] ${meta.className}`}>
-                                <ChannelIcon className="h-3 w-3 mr-1" />
-                                {meta.label}
-                              </Badge>
-                              <Badge className={`border text-[10px] ${conversationStatusStyles[conv.status] || conversationStatusStyles.abierta}`}>
-                                {conversationStatusLabels[conv.status] || conv.status}
-                              </Badge>
+                              {etiquetaVisible && (
+                                <Badge className={`border text-[10px] ${conversationStatusStyles[conv.status] || conversationStatusStyles.abierta}`}>
+                                  {conversationStatusLabels[conv.status] || conv.status}
+                                </Badge>
+                              )}
                               {avisoDe(conv) > 0 && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black text-white animate-pulse" title="El agente te pasó este chat: contéstale tú">
                                   <AlertTriangle className="h-3 w-3" /> Contesta tú
@@ -2497,6 +2548,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                               </span>
                             )}
                           </div>
+                          )}
                         </div>
                       </div>
                     </button>
@@ -2544,20 +2596,18 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                         </Badge>
                       </div>
                       <p className="text-xs text-slate-500 truncate">
-                        {[getConversationContactLabel(selected) || 'Sin contacto directo', selected.intent || 'intencion general']
+                        {[getConversationContactLabel(selected) || 'Sin contacto directo', selected.nombre_perfil && selected.nombre_perfil !== selected.cliente_nombre ? `~${selected.nombre_perfil}` : '']
                           .filter(Boolean)
-                          .join(' - ')}
+                          .join(' · ')}
                       </p>
                     </div>
                   </div>
                   <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 xl:shrink-0 2xl:gap-2">
                     <Button variant="outline" size="sm" className="h-9 px-2 2xl:h-10 2xl:px-3" onClick={handleTakeConversation} title="Tomar conversacion">
-                      <Handshake className="h-4 w-4 2xl:mr-2" />
-                      <span className="hidden 2xl:inline">Tomar</span>
+                      <Handshake className="h-4 w-4" />
                     </Button>
                     <Button variant="outline" size="sm" className="h-9 px-2 2xl:h-10 2xl:px-3" onClick={handleMarkFollowup} title="Marcar seguimiento">
-                      <CalendarClock className="h-4 w-4 2xl:mr-2" />
-                      <span className="hidden 2xl:inline">Seguimiento</span>
+                      <CalendarClock className="h-4 w-4" />
                     </Button>
                     {/* (30/09/2026) "Crear lead" quitado: creaba filas en sales_leads
                         que ninguna pantalla muestra (344 en "nuevo", nadie las movió).
@@ -2567,7 +2617,6 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                         <Button variant="outline" size="sm" className="h-9 rounded-full px-2 gap-1.5 bg-white 2xl:h-10 2xl:px-4 2xl:gap-2" title="Etiquetar chat">
                           <SlidersHorizontal className="h-4 w-4" />
                           <span className="hidden lg:inline">Etiquetar</span>
-                          <span className="hidden 2xl:inline"> chat</span>
                           <ChevronDown className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -2610,12 +2659,10 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                     {/* (23/12/2026) Luna 2.9.2.5: cómo atiende Luna a este contacto (proteger, pausar, reactivar). */}
                     {selected.source_table === 'sales' && <EstadoLunaContacto conversationId={selected.id} />}
                     <Button variant="outline" size="sm" className="h-9 px-2 2xl:h-10 2xl:px-3" onClick={handleToggleBot} title={`Bot ${selected.bot_enabled ? 'ON' : 'OFF'}`}>
-                      {selected.bot_enabled ? <Power className="h-4 w-4 2xl:mr-2 text-emerald-600" /> : <PowerOff className="h-4 w-4 2xl:mr-2 text-red-600" />}
-                      <span className="hidden 2xl:inline">Bot {selected.bot_enabled ? 'ON' : 'OFF'}</span>
+                      {selected.bot_enabled ? <Power className="h-4 w-4 text-emerald-600" /> : <PowerOff className="h-4 w-4 text-red-600" />}
                     </Button>
                     <Button variant="outline" size="sm" className="h-9 px-2 2xl:h-10 2xl:px-3" onClick={handleOpenQuotePanel} disabled={!puedeCotizar(selected)} title="Cotizacion">
-                      <FileText className="h-4 w-4 2xl:mr-2" />
-                      <span className="hidden 2xl:inline">Cotizacion</span>
+                      <FileText className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
@@ -2625,12 +2672,8 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                     <div
                       ref={chatScrollRef}
                       onScroll={handleChatScroll}
-                      className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 2xl:p-6"
-                      style={{
-                        backgroundColor: '#efeae2',
-                        backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(134, 113, 92, 0.13) 1px, transparent 0)',
-                        backgroundSize: '22px 22px',
-                      }}
+                      className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-[#efeae2] px-4 py-3 sm:px-[5%]"
+                      style={{ backgroundImage: FONDO_CHAT }}
                     >
                       {detailLoading ? (
                         <div className="h-40 flex items-center justify-center">
@@ -2656,6 +2699,21 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                             // nombra el origen cuando dice algo (Bot, CRM, Celular).
                             const showSource = ['Bot', 'CRM', 'Celular'].includes(sourceLabel);
                             const hora = format(new Date(message.created_at), 'h:mm a', { locale: es }).replace('AM', 'a. m.').replace('PM', 'p. m.');
+                            // Mensajes seguidos de la misma persona van pegados; el piquito, solo en el primero.
+                            const anterior = messages[index - 1];
+                            const primero = showDate || !anterior || (['assistant', 'agent'].includes(anterior.role) !== mine);
+                            const tipoArchivo = message.metadata?.media_type;
+                            const urlArchivo = message.metadata?.media_url;
+                            const esAudio = Boolean(urlArchivo) && tipoArchivo === 'audio';
+                            const texto = textoDelMensaje(message.content, Boolean(urlArchivo));
+                            const siguiente = messages[index + 1];
+                            const siguienteAudio = esAudio && siguiente?.metadata?.media_type === 'audio' && siguiente.metadata.media_url ? siguiente.id : null;
+                            const pieHora = (
+                              <span className="ml-auto flex shrink-0 items-center gap-0.5 text-[11px] leading-none text-slate-500">
+                                {hora}
+                                {mine && <EstadoEnvio status={message.status} />}
+                              </span>
+                            );
                             return (
                               <React.Fragment key={message.id}>
                                 {showDate && (
@@ -2665,8 +2723,11 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                                     </span>
                                   </div>
                                 )}
-                                <div className={`flex animate-in fade-in slide-in-from-bottom-1 duration-200 ${mine ? 'justify-end' : 'justify-start'}`}>
-                                  <div className={`max-w-[86%] sm:max-w-[72%] 2xl:max-w-[65%] min-w-0 rounded-lg px-2 py-1 shadow-sm break-words [overflow-wrap:anywhere] ${mine ? 'bg-[#d9fdd3] text-slate-900 rounded-tr-sm' : 'bg-white text-slate-900 rounded-tl-sm'}`}>
+                                <div className={`flex ${primero ? 'pt-2' : ''} ${mine ? 'justify-end' : 'justify-start'}`}>
+                                  <div className={`max-w-[86%] sm:max-w-[72%] 2xl:max-w-[65%] relative min-w-0 rounded-lg px-2 py-1 text-slate-900 shadow-sm break-words [overflow-wrap:anywhere] ${mine ? 'bg-[#d9fdd3]' : 'bg-white'} ${primero ? (mine ? 'rounded-tr-none' : 'rounded-tl-none') : ''}`}>
+                                  {primero && (
+                                    <span aria-hidden className={`absolute top-0 h-3 w-2 ${mine ? '-right-2 bg-[#d9fdd3] [clip-path:polygon(0_0,100%_0,0_100%)]' : '-left-2 bg-white [clip-path:polygon(0_0,100%_0,100%_100%)]'}`} />
+                                  )}
                                   {(showSource || isQuoteMessage) && (
                                   <div className="flex min-w-0 items-start justify-between gap-2">
                                     <div className="flex min-w-0 flex-wrap items-center gap-1 opacity-70">
@@ -2707,39 +2768,40 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                                     )}
                                   </div>
                                   )}
-                                  {message.metadata?.media_url && (
-                                    <div className="mb-1">
-                                      {(message.metadata.media_type === 'image' || message.metadata.media_type === 'sticker') ? (
-                                        <a href={message.metadata.media_url} target="_blank" rel="noreferrer">
-                                          <img src={message.metadata.media_url} alt="adjunto" className="rounded-md max-w-full max-h-72 object-contain" />
-                                        </a>
-                                      ) : message.metadata.media_type === 'audio' ? (
-                                        <div className="flex min-w-0 items-center gap-2 rounded-full bg-white/70 px-2 py-1">
-                                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                                            <Mic className="h-4 w-4" />
-                                          </span>
-                                          <div className="min-w-0 flex-1">
-                                            <p className="text-[11px] font-bold text-slate-600">Nota de voz</p>
-                                            <audio controls src={message.metadata.media_url} className="h-8 max-w-full" />
-                                          </div>
-                                        </div>
-                                      ) : message.metadata.media_type === 'video' ? (
-                                        <video controls src={message.metadata.media_url} className="rounded max-w-full max-h-64" />
-                                      ) : (
-                                        <a href={message.metadata.media_url} target="_blank" rel="noreferrer" className="underline text-xs inline-flex items-center gap-1">
-                                          <FileText className="h-3 w-3" /> Descargar archivo
-                                        </a>
+                                  {esAudio ? (
+                                    <>
+                                      <NotaDeVoz
+                                        id={message.id}
+                                        url={urlArchivo}
+                                        mine={mine}
+                                        siguienteId={siguienteAudio}
+                                        pie={pieHora}
+                                        avatar={mine
+                                          ? (empresa?.logo_url
+                                            ? <img src={empresa.logo_url} alt="" className="h-[52px] w-[52px] rounded-full border border-slate-200 bg-white object-contain" />
+                                            : <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><UserRound className="h-6 w-6" /></span>)
+                                          : renderConversationAvatar(selected, 'h-[52px] w-[52px] rounded-full text-lg')}
+                                      />
+                                      {texto && (
+                                        <p className="mb-0.5 mt-1 max-w-[330px] border-t border-black/5 pt-1 text-xs italic leading-snug text-slate-500" title="Transcripción automática">
+                                          {texto.replace(/^🎤\s*/u, '')}
+                                        </p>
                                       )}
-                                    </div>
+                                    </>
+                                  ) : (
+                                    <>
+                                      {urlArchivo && (
+                                        <div className="-mx-1 mb-1">
+                                          <ArchivoDelChat id={message.id} url={urlArchivo} tipo={tipoArchivo} alCargar={alCargarArchivo} />
+                                        </div>
+                                      )}
+                                      {/* La hora va en la misma línea del texto cuando cabe (como WhatsApp Web). */}
+                                      <div className="flex min-w-0 flex-wrap items-end justify-end gap-x-2">
+                                        {texto && <p className="min-w-0 flex-1 basis-auto text-[14.2px] leading-[19px] whitespace-pre-wrap break-words [overflow-wrap:anywhere]"><TextoWhatsApp texto={texto} /></p>}
+                                        {pieHora}
+                                      </div>
+                                    </>
                                   )}
-                                  {/* La hora va en la misma línea del texto cuando cabe (como WhatsApp Web). */}
-                                  <div className="flex min-w-0 flex-wrap items-end justify-end gap-x-2">
-                                    <p className="min-w-0 flex-1 basis-auto text-sm leading-snug whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{message.content}</p>
-                                    <span className="ml-auto flex shrink-0 items-center gap-0.5 translate-y-0.5 text-[10px] leading-none text-slate-500">
-                                      {hora}
-                                      {mine && <EstadoEnvio status={message.status} />}
-                                    </span>
-                                  </div>
                                   </div>
                                 </div>
                               </React.Fragment>
@@ -2763,7 +2825,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                       )}
                     </div>
 
-                    <div className="px-3 sm:px-4 py-3 border-t bg-[#f0f2f5]">
+                    <div className="bg-[#efeae2] px-3 pb-3 pt-1 sm:px-4">
                       {/* Hermes sugiere. NO envía: propone, y el vendedor manda,
                           corrige o descarta. Esa decisión es la que enseña. */}
                       {sugerencia && (
@@ -2819,10 +2881,10 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                           </button>
                         </div>
                       )}
-                      <div className="flex min-w-0 items-end gap-2">
+                      <div className="flex min-w-0 items-end gap-1 rounded-3xl bg-white px-1.5 py-1 shadow-sm">
                         <Button
                           variant="ghost" size="icon"
-                          className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-full text-violet-500 hover:bg-violet-50"
+                          className="h-10 w-10 shrink-0 rounded-full text-violet-500 hover:bg-violet-50"
                           title="Pedirle a Hermes que sugiera la respuesta"
                           onClick={pedirSugerencia}
                           disabled={pidiendoSugerencia}
@@ -2833,7 +2895,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                         </Button>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-full text-slate-500 hover:bg-white" title="Acciones rapidas">
+                            <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-full text-slate-500 hover:bg-slate-100" title="Acciones rapidas">
                               <PlusCircle className="h-6 w-6" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -2887,6 +2949,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                             </div>
                           )}
                           <Textarea
+                            rows={1}
                             ref={replyInputRef}
                             value={reply}
                             onChange={(e) => setReply(e.target.value)}
@@ -2895,7 +2958,7 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                               : (comentarioPendiente
                                 ? (modoComentario ? 'Responder el comentario en público' : 'Escribirle al privado')
                                 : 'Guardar seguimiento interno')}
-                            className="min-h-[42px] max-h-28 min-w-0 resize-none rounded-2xl border-0 bg-white px-4 py-2 shadow-none focus-visible:ring-1 focus-visible:ring-emerald-500"
+                            className="min-h-[40px] max-h-28 min-w-0 resize-none border-0 bg-transparent px-2 py-2.5 text-[15px] leading-5 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' && !e.shiftKey) {
                                 e.preventDefault();
@@ -2904,22 +2967,25 @@ const WhatsAppCrmPage = ({ extraData } = {}) => {
                             }}
                           />
                         </div>
-                        <Button className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-full self-end bg-emerald-500 hover:bg-emerald-600 shadow-sm" onClick={handleSend} disabled={!reply.trim() || sending}>
+                        <Button className="h-10 w-10 p-0 shrink-0 rounded-full self-end bg-emerald-500 hover:bg-emerald-600 shadow-sm" onClick={handleSend} disabled={!reply.trim() || sending}>
                           {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
                         </Button>
+                        {/* La nota de voz solo sale por el WhatsApp viejo: en los demás el botón no hacía nada. */}
+                        {isWhatsAppConversation(selected) && (
                         <Button
                           variant={recordingAudio ? 'destructive' : 'outline'}
-                          className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-full self-end bg-white shadow-sm"
+                          className="h-10 w-10 p-0 shrink-0 rounded-full self-end border-0"
                           onClick={handleToggleAudioRecording}
                           disabled={!selected || sendingAudio || !isWhatsAppConversation(selected)}
                           title={recordingAudio ? 'Detener y enviar audio' : 'Grabar nota de voz'}
                         >
                           {sendingAudio ? <Loader2 className="h-5 w-5 animate-spin" /> : recordingAudio ? <Square className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
                         </Button>
+                        )}
                         {selected && !isWhatsAppConversation(selected) && !esWhatsAppOficial(selected) && (
                           <Button
                             variant="outline"
-                            className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-full self-end bg-white shadow-sm"
+                            className="h-10 w-10 p-0 shrink-0 rounded-full self-end border-0"
                             onClick={handleRecordIncomingManual}
                             title="Pegar mensaje del cliente (registro manual)"
                           >
