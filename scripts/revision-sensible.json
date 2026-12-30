@@ -546,18 +546,16 @@
     "supabase/functions/_shared/luna29/inventarioFicticio.mjs": "4655ea461913f254",
     "supabase/functions/_shared/luna2923/almacen.mjs": "e2f42ed814201146",
     "src/lib/lunaFuenteVentas.js": "435ec6c546b7ef19",
-    "sql/luna_lab_2923c_arreglo_inventario.sql": "d97bc57452bfdb7c"
+    "sql/luna_lab_2923c_arreglo_inventario.sql": "d97bc57452bfdb7c",
+    "sql/luna_326a_cierre.sql": "c3e3f86dba4243e3",
+    "sql/luna_326a_cierre_revertir.sql": "c3d620de08fb26b6",
+    "sql/luna_326b_cierre_emergencia.sql": "394a3e5f1456d508",
+    "sql/luna_326b_cierre_restaurar_retiro.sql": "df6f13f7cc080702",
+    "sql/luna_326b_cierre_retiro_estructural.sql": "aa66272bb7fd6369",
+    "sql/luna_326b_cierre_revertir_plataforma.sql": "b4ab6fda929b9958",
+    "sql/luna_326b_cierre_sombra.sql": "d77c6b7c6078f858"
   },
   "historial": [
-    {
-      "fecha": "2026-11-26",
-      "nota": "code-review high (2 pasadas): pie de página compartido (pieEmpresa) en 6 comprobantes, sin repetir; total/firmas/título de formas de pago no caen en el pie (espacioPara); tablas con margen inferior; fecha pelada sin día de menos; ITBIS 0 en compra ya no sale 18%; raya del encabezado solo en página 1; empresa null",
-      "archivos": [
-        "src/components/common/pdf/compraPDF.js",
-        "src/components/common/pdf/pagoCompromisoPDF.js",
-        "src/components/common/pdf/pagoSuplidorPDF.js"
-      ]
-    },
     {
       "fecha": "2026-11-26",
       "nota": "code-review high: vencimiento e-CF propuesto y vigilado; corregido: regla por rango (piso = 1ra carga, techo = año que viene) para no fallar en renovaciones, nunca sugiere fecha pasada, sin aviso hasta leer las secuencias, confirmación después de archivo/contraseña; SQL pagarés 28845 con concat_ws (ya aplicado, verificado)",
@@ -1050,6 +1048,19 @@
       "nota": "code-review high 21/12/2026 sobre luna_lab_2923c_arreglo_inventario.sql + 2.9.2.4 (luna_2924_produccion.sql, luna_2924_auditoria.sql, luna2924/produccion.mjs, crm-agente, MotorComercialLuna.jsx): 0 hallazgos en el archivo del candado; 13 en producción (memoria pendiente hasta enviar, aviso solo si salió, candado en duplicados y turnos largos, costo en presentaciones, identidad Hermes, sombra sin pago en controlado, tope también en sombra, timeouts como error, visión aparte, persona obligatoria en pago/reclamo/comprobante, reasignación tras revertir, escape HTML) corregidos; base 125/0, adaptador 52/0, inventario real 14/0",
       "archivos": [
         "sql/luna_lab_2923c_arreglo_inventario.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-30",
+      "nota": "code-review high: Codex revisó los siete SQL de Luna 326 B.1 en 03b6da9ea. Corregidas suspensión y reversión por empresa. 72/72 locales, solo sombra TikTok Morla.",
+      "archivos": [
+        "sql/luna_326a_cierre.sql",
+        "sql/luna_326a_cierre_revertir.sql",
+        "sql/luna_326b_cierre_emergencia.sql",
+        "sql/luna_326b_cierre_restaurar_retiro.sql",
+        "sql/luna_326b_cierre_retiro_estructural.sql",
+        "sql/luna_326b_cierre_revertir_plataforma.sql",
+        "sql/luna_326b_cierre_sombra.sql"
       ]
     }
   ]
