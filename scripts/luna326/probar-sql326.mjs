@@ -1,0 +1,84 @@
+// Luna 3.2.6 — prueba la migración y su reversión en un Postgres DESECHABLE en memoria (PGlite). No se conecta a Supabase.
+//   PGLITE=<carpeta con node_modules/@electric-sql/pglite> FUNCIONES=<json con las definiciones vigentes> node scripts/luna326/probar-sql326.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const { PGlite } = await import(pathToFileURL(process.env.PGLITE + '/node_modules/@electric-sql/pglite/dist/index.js').href);
+const F = JSON.parse(readFileSync(process.env.FUNCIONES, 'utf8')), M = '00000000-0000-0000-0000-000000000001', O = '00000000-0000-0000-0000-000000000002', U = '10000000-0000-0000-0000-000000000001';
+const db = new PGlite(), q = async (s, p) => (await db.query(s, p)).rows, sql = (f) => readFileSync(new URL('../../sql/' + f, import.meta.url), 'utf8');
+await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create schema luna_prod; create schema luna_conocimiento;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('t.uid', true), '')::uuid $$;
+create function public.get_user_tenant() returns uuid language sql stable as $$ select nullif(current_setting('t.tenant', true), '')::uuid $$;
+create table public.profiles (id uuid, tenant_id uuid, role text); create table public.usuarios_empresas (user_id uuid, tenant_id uuid, rol text);
+create table public.sales_conversations (id uuid primary key, tenant_id uuid, platform text);
+create table public.sales_messages (id uuid default gen_random_uuid(), tenant_id uuid, conversation_id uuid, platform text, sender_type text, message_text text, raw_data jsonb, created_at timestamptz default now());
+create table public.productos (id uuid default gen_random_uuid(), tenant_id uuid, codigo text);
+create table public.social_posts (id uuid default gen_random_uuid(), tenant_id uuid, platform text, external_post_id text, external_url text, producto_id uuid, title text, description text, created_at timestamptz default now());
+create table luna_prod.config (tenant_id uuid primary key, motor text, porcentaje int, canales text[], tope_usd_dia numeric, max_errores_30min int, ventana_agrupar_s int, actualizado_por uuid, actualizado_en timestamptz, motivo text);
+create table luna_prod.conversaciones (conversation_id uuid primary key, tenant_id uuid, asignado text, asignado_en timestamptz, bucket int, estado jsonb, ultima_actividad timestamptz, actualizado_en timestamptz);
+create table luna_prod.decisiones (id uuid default gen_random_uuid(), tenant_id uuid, conversation_id uuid, modo text, error text, costo_usd numeric, creado_en timestamptz default now());
+create table luna_prod.consumo (dia date, tenant_id uuid, modo text, usd numeric);
+create table luna_prod.eventos (id bigint generated always as identity, tenant_id uuid, tipo text, de text, a text, porcentaje int, motivo text, detalle jsonb, por uuid);`);
+for (const f of ['luna_prod_revertir', '_luna_motor_admin', '_luna_es_miembro', 'luna_prod_motor_para', 'luna_prod_salud']) await db.exec(F[f]);
+await db.exec(`insert into luna_prod.config values ('${M}', 'controlado', 50, '{whatsapp}', 3, 3, 20); insert into public.profiles values ('${U}', '${M}', 'owner');
+insert into public.sales_conversations select md5('c' || g)::uuid, case when g > 90 then '${O}'::uuid else '${M}'::uuid end, case when g % 3 = 0 then 'tiktok' when g % 3 = 1 then 'whatsapp' else 'instagram' end from generate_series(1, 100) g;
+insert into public.productos (tenant_id, codigo) values ('${M}', 'P-1'), ('${O}', 'P-AJENO');`);
+const R = []; const ok = (n, v, d) => { R.push({ prueba: n, ok: !!v, ...(v ? {} : { detalle: d }) }); console.log(v ? '✓' : '✗', n, v ? '' : JSON.stringify(d)); };
+const motores = async () => (await q(`select s.platform, s.tenant_id, public.luna_prod_motor_para(s.id) r from public.sales_conversations s order by s.id`)).map((x) => ({ ...x, m: x.r.motor }));
+const falla = async (s) => { try { await db.query(s); return null; } catch (e) { return e.message; } };
+const defs = async () => q(`select proname, pg_get_functiondef(oid) d from pg_proc where proname in ('luna_prod_motor_para', 'luna_prod_salud') order by 1`);
+const antes = await motores(), defAntes = await defs();
+await db.exec(sql('luna_326_canales.sql'));
+const desp = await motores();
+ok('WhatsApp e Instagram: el selector contesta lo mismo que antes', JSON.stringify(antes.filter((x) => x.platform !== 'tiktok').map((x) => x.r)) === JSON.stringify(desp.filter((x) => x.platform !== 'tiktok').map((x) => x.r)));
+ok('WhatsApp sigue «controlado» al 50 %', desp.filter((x) => x.platform === 'whatsapp' && x.tenant_id === M).every((x) => x.r.porcentaje === 50 && x.r.modo_empresa === 'controlado'));
+ok('TikTok en simulación: motor anterior siempre (el flujo desplegado no cambia)', desp.filter((x) => x.platform === 'tiktok' && x.tenant_id === M).every((x) => x.m === 'anterior' && x.r.simulacion === true));
+ok('otra empresa: sin fila de canal, sin cambios', desp.filter((x) => x.tenant_id === O).every((x) => x.m === 'anterior' && !x.r.origen));
+await db.exec(sql('luna_326_canales.sql')); ok('volver a correrla no duplica nada', (await q('select count(*)::int n from luna_prod.canales'))[0].n === 1);
+const ct = (await q(`select id from public.sales_conversations where platform = 'tiktok' and tenant_id = '${M}' limit 1`))[0].id, cw = (await q(`select id from public.sales_conversations where platform = 'whatsapp' and tenant_id = '${M}' limit 1`))[0].id;
+// permisos y cambios
+ok('sin sesión no se cambia el canal', /empresa activa/.test(await falla(`select public.luna_prod_canal_cambiar('tiktok', 'sombra', 0, false, 'x')`) || ''));
+await db.exec(`set t.uid = '${U}'; set t.tenant = '${M}'`);
+ok('WhatsApp no se puede tocar por aquí', /solo se configura TikTok/.test(await falla(`select public.luna_prod_canal_cambiar('whatsapp', 'activo', 100, false, 'x')`) || ''));
+await q(`select public.luna_prod_canal_cambiar('tiktok', 'controlado', 40, false, 'prueba')`);
+const pc = (await motores()).filter((x) => x.platform === 'tiktok' && x.tenant_id === M);
+ok('controlado: reparte por porcentaje propio', pc.every((x) => x.m === (x.r.bucket < 40 ? 'nuevo' : 'anterior')));
+ok('y WhatsApp no se mueve', JSON.stringify((await motores()).filter((x) => x.platform === 'whatsapp').map((x) => x.r)) === JSON.stringify(antes.filter((x) => x.platform === 'whatsapp').map((x) => x.r)));
+// errores de TikTok → solo TikTok
+for (let i = 0; i < 3; i++) await q(`insert into luna_prod.decisiones (tenant_id, conversation_id, modo, error, costo_usd) values ('${M}', '${ct}', 'nuevo', 'x', 0.9)`);
+await q(`insert into luna_prod.consumo values ((now() at time zone 'America/Santo_Domingo')::date, '${M}', 'nuevo', 4)`);
+const s1 = (await q(`select public.luna_prod_salud('${M}') r`))[0].r;
+ok('3 errores y el gasto de TikTok NO revierten WhatsApp', s1.ok && s1.errores_30min === 0 && Math.abs(s1.usd_hoy - 1.3) < 1e-9, s1);
+const s2 = (await q(`select public.luna_prod_salud_canal('${M}', 'tiktok') r`))[0].r;
+ok('…y sí apagan TikTok (interruptor de emergencia)', !s2.ok && (await motores()).filter((x) => x.platform === 'tiktok').every((x) => x.m === 'anterior'), s2);
+ok('queda en el historial', (await q(`select count(*)::int n from luna_prod.canales_historial where automatico`))[0].n === 1);
+// videos
+const V = '9000000000000001';
+await q(`select public.luna326_video_proponer('${M}', $1)`, [{ canal: 'tiktok', publicacion_id: V, pieza: 'aro', codigo: 'P-1' }]);
+await q(`select public.luna326_video_proponer('${M}', $1)`, [{ canal: 'tiktok', publicacion_id: V, pieza: 'goma' }]);
+let v = (await q(`select public.luna326_video('${M}', 'tiktok', '${V}') r`))[0].r;
+ok('un video puede tener varios productos y entran como «propuesta»', v.asociaciones.length === 2 && v.asociaciones.every((a) => a.estado === 'propuesta'), v);
+ok('otra empresa u otro canal no lo ven', !(await q(`select public.luna326_video('${O}', 'tiktok', '${V}') r`))[0].r.asociaciones.length && !(await q(`select public.luna326_video('${M}', 'instagram', '${V}') r`))[0].r.asociaciones.length);
+const pid = (await q(`select id from luna_conocimiento.publicacion_productos where codigo = 'P-1'`))[0].id;
+ok('no se aprueba con un código de otra empresa', /no es de tu empresa/.test(await falla(`select public.luna326_video_decidir('${pid}', 'aprobada', '{"codigo":"P-AJENO"}')`) || ''));
+await q(`select public.luna326_video_decidir('${pid}', 'aprobada', '{}')`);
+v = (await q(`select public.luna326_video('${M}', 'tiktok', '${V}') r`))[0].r; ok('la persona aprueba y queda con fecha de revisión', v.asociaciones.some((a) => a.estado === 'aprobada' && a.revisar_en));
+ok('la tabla no tiene precio ni existencia', !(await q(`select column_name c from information_schema.columns where table_schema = 'luna_conocimiento'`)).some((x) => /precio|exist|costo/.test(x.c)));
+// oportunidades
+const op = { estado: 'esperando_vendedor', solicitud: 'leva', solicitudes: [{ pieza: 'Leva' }], dato_faltante: ['modelo'], hallazgos: [{ codigo: 'X' }] };
+const id1 = (await q(`select public.luna326_oportunidad('${M}', '${ct}', null, $1) id`, [op]))[0].id;
+const id2 = (await q(`select public.luna326_oportunidad('${M}', '${ct}', null, $1) id`, [{ ...op, estado: 'esperando_cliente', solicitudes: [], hallazgos: [] }]))[0].id;
+const fila = (await q(`select * from luna_prod.oportunidades`))[0];
+ok('una sola oportunidad abierta por conversación, sin perder lo ya pedido', id1 === id2 && fila.solicitudes.length === 1 && fila.hallazgos.length === 1);
+ok('no se registra en una conversación de otra empresa', /no es de esa empresa/.test(await falla(`select public.luna326_oportunidad('${O}', '${ct}', null, '{"estado":"x"}')`) || ''));
+ok('la bandeja muestra las de la empresa', (await q(`select * from public.luna326_oportunidades('tiktok')`)).length === 1);
+await db.exec(`set t.tenant = '${O}'`); ok('otra empresa no ve la bandeja', (await q(`select * from public.luna326_oportunidades()`)).length === 0); await db.exec(`set t.tenant = '${M}'`);
+await q(`select public.luna326_oportunidad_accion('${id1}', 'resolver')`); ok('resolver la cierra y otra solicitud abre una nueva', (await q(`select public.luna326_oportunidad('${M}', '${ct}', null, $1) id`, [op]))[0].id !== id1);
+ok('authenticated no toca las tablas ni las funciones de servicio', (await q(`select has_table_privilege('authenticated', 'luna_prod.oportunidades', 'select') t, has_function_privilege('authenticated', 'public.luna326_oportunidad(uuid,uuid,uuid,jsonb)', 'execute') f, has_function_privilege('anon', 'public.luna326_oportunidades(text,boolean)', 'execute') a`)).every((x) => !x.t && !x.f && !x.a));
+// reversión
+await db.exec(sql('luna_326_canales_revertir.sql'));
+const defDesp = await defs();
+ok('la reversión deja el selector y la salud idénticos', JSON.stringify(defAntes) === JSON.stringify(defDesp), defDesp.map((x, i) => x.d === defAntes[i].d));
+ok('y no queda nada de 3.2.6', !(await q(`select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relname in ('canales', 'oportunidades', 'publicaciones') union all select 1 from pg_proc where proname like 'luna326%'`)).length);
+const n = R.filter((x) => x.ok).length; console.log(`${n}/${R.length}`);
+writeFileSync(new URL('../../docs/evidencias/luna326/sql-local.json', import.meta.url), JSON.stringify({ motor: 'PGlite en memoria (sin Supabase)', aplicada_en_produccion: false, aprobadas: n, total: R.length, pruebas: R }, null, 1) + '\n');
+if (n !== R.length) process.exitCode = 1;

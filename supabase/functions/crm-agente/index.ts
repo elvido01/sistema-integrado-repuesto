@@ -33,6 +33,7 @@ import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar, enlaceInventado } from '../_shared/agenteRespuesta.mjs';
 // (21/12/2026) Luna 2.9.2.4: motor comercial nuevo (orquestador + GPT-6 Luna) por empresa y por conversación.
 import { atenderMotorNuevo } from '../_shared/luna2924/produccion.mjs';
+import { atenderCanal, canalPropio, depsCanal } from '../_shared/luna326/runtime.mjs';
 import { clasificarContexto, revisarAntesDeEnviar, turnoDelCliente, VERSION_CONTEXTO } from '../_shared/luna2925/contexto.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
@@ -134,6 +135,44 @@ Deno.serve(async (req: Request) => {
 async function atender(conversationId: string, messageId: string) {
   await new Promise((r) => setTimeout(r, ESPERA_MS));
   const admin = createClient(URL_BASE, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
+  // (30/12/2026) Luna 3.2.6: canal con piloto PROPIO (TikTok). Sin fila en luna_prod.canales, en simulación o si algo falla: null = como siempre.
+  const canal = await canalPropio(admin, conversationId);
+  if (canal?.motor === 'nuevo') { await atenderPorCanal(admin, conversationId, messageId, canal); return; }
+  try { await atenderSiempre(admin, conversationId, messageId); }
+  finally { if (canal?.motor === 'sombra') await sombraDeCanal(admin, conversationId, messageId, canal); }
+}
+
+async function atenderPorCanal(admin: any, conversationId: string, messageId: string, sel: any) {
+  const r: any = await atenderCanal({ admin, conversationId, messageId, sel, espera: Math.min(40, Math.max(0, Number(sel.ventana_agrupar_s || 0) - ESPERA_MS / 1000)) * 1000 }, {
+    motor: atenderMotorNuevo, base: depsNuevo(admin), esperar: (ms: number) => new Promise((ok) => setTimeout(ok, ms)),
+    puede: async (accionId: string | null) => {
+      const { data, error } = await admin.rpc('crm_agente_puede', { p_conversation_id: conversationId, p_message_id: messageId, ...(accionId ? { p_accion_id: accionId } : {}) });
+      return error ? { actuar: false, motivo: error.message } : data;
+    },
+    enviar: (p: any, accionId: string, texto: string, extra: any) => enviarDelAgente(admin, p, conversationId, accionId, texto, extra),
+    revisar: (texto: string, falta: boolean) => revisionCompartida(admin, conversationId, messageId, texto, falta),
+    avisar: async (cliente: string, motivo: string, borrador?: string, titulo?: string) => {
+      if (!titulo) { await avisar(admin, conversationId, cliente, motivo, borrador); return true; }
+      const { error } = await admin.rpc('crm_agente_avisar', { p_conversation_id: conversationId, p_titulo: titulo,
+        p_mensaje: `${motivo}${borrador ? ` Luna le dijo: «${String(borrador).slice(0, 200)}»` : ''} Ábrelo en el Sales Hub.` });
+      return !error;
+    },
+  });
+  if (r?.error) console.error('[crm-agente] luna 3.2.6', r.error);
+}
+
+// Sombra del canal: propone y guarda la decisión para comparar; no envía ni avisa.
+async function sombraDeCanal(admin: any, conversationId: string, messageId: string, sel: any) {
+  try {
+    const { data: pre, error } = await admin.rpc('luna_contexto_previo', { p_conversation_id: conversationId, p_message_id: messageId });
+    if (error || pre?.protegido) return;
+    const r: any = await atenderMotorNuevo({ conversationId, messageId, modo: 'sombra' }, depsCanal(depsNuevo(admin), { admin, tenant_id: sel.tenant_id, canal: sel.canal }));
+    if (!r.ok && r.error) console.error('[crm-agente] sombra 3.2.6', r.error);
+    await admin.rpc('luna_prod_salud_canal', { p_tenant: sel.tenant_id, p_canal: sel.canal });
+  } catch (e) { console.error('[crm-agente] sombra 3.2.6', e?.message || e); }
+}
+
+async function atenderSiempre(admin: any, conversationId: string, messageId: string) {
   // (23/12/2026) Luna 2.9.2.5: CONTEXTO antes de cualquier IA (encargo, motor anterior, motor nuevo).
   // Contacto protegido por una persona o mensaje personal/ambiguo: nadie contesta, ni se lee con IA.
   const ctx = await contextoPrevio(admin, conversationId, messageId);
@@ -223,7 +262,7 @@ async function atender(conversationId: string, messageId: string) {
     const sel = p.tipo_mensaje === 'comment' ? { motor: 'anterior' } : await motorPara(admin, conversationId);
     if (ctx.activo) await registrarContexto(admin, conversationId, messageId, { ...ctx.r, motor: sel.motor });
     if (sel.motor === 'nuevo') { await atenderNuevo({ admin, conversationId, messageId, p, accionId, cerrar, ventana: sel.ventana_agrupar_s, ctx }); return; }
-    sombra = sel.motor === 'sombra';
+    sombra = sel.motor === 'sombra' && sel.origen !== 'canal'; // la del canal corre aparte (3.2.6)
     const tokenHermes = await sesionDe(admin, p.hermes_user_id);
     const r = await fetch(`${URL_BASE}/functions/v1/hermes-sugerir`, {
       method: 'POST',

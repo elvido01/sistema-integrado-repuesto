@@ -28,7 +28,7 @@ const LADO_D = /\b(?:derech[oa]s?|de la derecha)\b/;
 const LADO_I = /\b(?:izquierd[oa]s?|de la izquierda)\b/;
 const MEDIDA = /\b(?:std|estandar|standard)\b|\b0 ?(25|50|75)\b|\b(?:a|en) (25|50|75)\b/;
 const NUMEROS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, par: 2 };
-const FEMENINO = new Set(['muela_cambio', 'horquilla_cambio', 'horquilla_timon', 'estrella_selectora', 'fresa_cambio', 'pastilla', 'careta', 'curva_escape', 'base_motor', 'mica', 'junta', 'anilla', 'valvula', 'tapa', 'cadena', 'cadenita', 'volanta', 'aleta',
+const FEMENINO = new Set(['leva', 'muela_cambio', 'horquilla_cambio', 'horquilla_timon', 'estrella_selectora', 'fresa_cambio', 'pastilla', 'careta', 'curva_escape', 'base_motor', 'mica', 'junta', 'anilla', 'valvula', 'tapa', 'cadena', 'cadenita', 'volanta', 'aleta',
   'bateria', 'culata', 'manesilla', 'bomba', 'manguera', 'goma', 'parrilla', 'banda', 'bujia', 'bobina', 'colita', 'biela',
   'abrazadera', 'defensa', 'botella', 'franja', 'palanca_freno', 'base', 'catalina', 'caja_filtro', 'tuerca', 'arandela', 'correa', 'taza',
   'varilla', 'cola', 'bocina', 'cubierta', 'pesa', 'campana', 'transmision', 'forro_x', 'taira', 'copa', 'oreja', 'visera', 'falda', 'barra', 'llave', 'mata_perro']);
@@ -52,9 +52,9 @@ function concordar(adj, k) {
 }
 
 /** Todas las apariciones de piezas, sin solaparse (gana la más larga). */
-function apariciones(t) {
+function apariciones(t, conceptos = CONCEPTOS) {
   const hits = [];
-  for (const c of CONCEPTOS) {
+  for (const c of conceptos) {
     const re = new RegExp(c.patron.source, 'g');
     for (const m of t.matchAll(re)) hits.push({ k: c.k, ini: m.index, fin: m.index + m[0].length, txt: m[0] });
   }
@@ -72,12 +72,12 @@ function apariciones(t) {
  * Lee un mensaje. Devuelve { items, operaciones, traza }.
  * Los items aún no tienen moto: el estado se la pone (moto actual).
  */
-export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set() } = {}) {
+export function descomponerPedido(textoNormalizado, { palabrasMoto = new Set(), conceptos = CONCEPTOS } = {}) {
   // Las comas y los puntos separan piezas: se conservan como « , » para leer los huecos.
   const t = ' ' + simple(textoNormalizado).replace(/[,.;:]+/g, ' , ').replace(/[^a-z0-9, ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   const operaciones = [];
   const traza = [];
-  const hits = apariciones(t);
+  const hits = apariciones(t, conceptos);
 
   // Encabezados de sección («la parte de atrás»): posición por defecto de lo que sigue.
   const headers = [...t.matchAll(HEADER)].map((m) => ({ ini: m.index, fin: m.index + m[0].length,

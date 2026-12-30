@@ -24,6 +24,8 @@ import LunaPrivada from '@/components/whatsapp/LunaPrivada';
 import LunaDecisiones from '@/components/whatsapp/LunaDecisiones';
 // (19/12/2026) Laboratorio 2.9.2.3-C: solo existe con «vite --mode laboratorio»; en la web normal no se genera.
 const LaboratorioLuna = import.meta.env.MODE === 'laboratorio' ? React.lazy(() => import('@/components/whatsapp/LaboratorioLuna')) : null;
+// (30/12/2026) Luna 3.2.6: aparte para no cargar el motor con la pantalla.
+const OportunidadesLuna = React.lazy(() => import('@/components/whatsapp/OportunidadesLuna'));
 import { ExistenciasSuplidor } from '@/components/whatsapp/ExistenciasSuplidor';
 import { LunaSeguimiento } from '@/components/whatsapp/LunaSeguimiento';
 
@@ -315,6 +317,7 @@ export default function CrmAgentePage() {
       {tenantId && <AdministradorIA key={tenantId} tenantId={tenantId} />}
       {tenantId && profile?.id && ['owner','admin'].includes(profile.role) &&
         <LunaPrivada key={tenantId + profile.id} tenantId={tenantId} />}
+      {tenantId && ['owner','admin'].includes(profile?.role) && <React.Suspense fallback={null}><OportunidadesLuna key={'luna326-' + tenantId} tenantId={tenantId} /></React.Suspense>}
       {/* (19/12/2026) Luna 2.9.2.2: decisiones, comparador y compromisos — SOLO simulación (datos ficticios, sin red). */}
       {tenantId && profile?.id && ['owner','admin'].includes(profile.role) && <LunaDecisiones key={'luna2922-' + tenantId} />}
       {LaboratorioLuna && tenantId && ['owner','admin'].includes(profile?.role) && <React.Suspense fallback={null}><LaboratorioLuna key={'luna-lab-' + tenantId} /></React.Suspense>}

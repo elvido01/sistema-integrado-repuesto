@@ -317,15 +317,28 @@ export const CONCEPTOS = [
 // Encabezados que no son la pieza (se saltan para leer qué es la descripción).
 const PREFIJOS_CONJUNTO = new Set(['kit', 'juego', 'jgo', 'set']);
 
-/** El concepto de una descripción del catálogo: el núcleo más largo con que empieza. */
-export function conceptoDeDescripcion(descripcion) {
+// 3.2.6: piezas que solo entran si el canal las pide (diccionario con ambito «concepto»). Sin esa entrada nada cambia: WhatsApp
+// sigue leyendo exactamente los mismos conceptos. «leva» = eje de levas (caso real de TikTok); «leva de freno/clutch» es otra pieza.
+export const CONCEPTOS_CANAL = [
+  C('leva', 'leva', /\b(?:eje (?:de )?)?levas?\b(?! (?:del? )?(?:freno|clutch|cloche|embrague))/, ['eje de leva', 'eje leva', 'leva'], ['leva']),
+];
+export const ENTRADAS_CANAL = CONCEPTOS_CANAL.map((c) => ({ expresion: c.k, interpretacion: c.k, ambito: 'concepto', estado: 'aprobada', confianza: 1 }));
+/** Conceptos que valen con este diccionario (los de siempre + los que pidió el canal). */
+export function conceptosActivos(diccionario) {
+  const pedidos = new Set((diccionario || []).filter((e) => e.ambito === 'concepto').map((e) => e.interpretacion));
+  return pedidos.size ? [...CONCEPTOS, ...CONCEPTOS_CANAL.filter((c) => pedidos.has(c.k))] : CONCEPTOS;
+}
+
+/** El concepto de una descripción del catálogo: el núcleo más largo con que empieza. `k`: pieza buscada (solo importa si es de canal). */
+export function conceptoDeDescripcion(descripcion, k = null) {
   const ws = (plano(descripcion).match(/[a-z0-9]+/g) || []);
   let i = 0;
   const conjunto = PREFIJOS_CONJUNTO.has(ws[0]);
   if (conjunto) i = ws[1] === 'de' ? 2 : 1;
   const inicio = ws.slice(i).map(singular).join(' ');
   let mejor = null;
-  for (const c of CONCEPTOS) {
+  const extra = k ? CONCEPTOS_CANAL.filter((c) => c.k === k) : [];
+  for (const c of extra.length ? [...CONCEPTOS, ...extra] : CONCEPTOS) {
     for (const n of c.nucleo) {
       const nn = plano(n).split(' ').map(singular).join(' ');
       if ((inicio + ' ').startsWith(nn + ' ') && (!mejor || nn.length > mejor.largo)) mejor = { k: c.k, largo: nn.length };
@@ -344,5 +357,5 @@ export const DUDOSAS = { piton: 'pistón', pitones: 'pistón', seyo: 'sello', se
 // Palabras de la calle que también son piezas: solo cuentan con una señal comercial en el mensaje.
 export const DEBILES = new Set(['llave', 'pico', 'cola', 'copa', 'barra', 'plato', 'cono', 'campo', 'campana', 'brazo', 'oreja', 'casco', 'correa', 'pesa', 'taza', 'piano', 'catre', 'chorizo', 'medidor', 'soporte', 'falda', 'separador', 'tapa']);
 
-export const conceptoPorClave = (k) => CONCEPTOS.find((c) => c.k === k) || null;
+export const conceptoPorClave = (k) => CONCEPTOS.find((c) => c.k === k) || CONCEPTOS_CANAL.find((c) => c.k === k) || null;
 export { simple };

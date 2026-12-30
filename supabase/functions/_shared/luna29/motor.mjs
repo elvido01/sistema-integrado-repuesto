@@ -9,7 +9,7 @@
 // llama decide el transporte (laboratorio: pantalla; agente: control final).
 
 import { plano, simple, reloj, dinero } from './texto.mjs';
-import { unirDiccionario, normalizar, conceptoPorClave } from './diccionario.mjs';
+import { unirDiccionario, normalizar, conceptoPorClave, conceptosActivos } from './diccionario.mjs';
 import { diccionarioDe } from '../luna31/conocimiento.mjs';
 import { prepararMetadatos, detectarMoto, nombreMoto } from './moto.mjs';
 import { tapadoNegado } from '../luna312/afirmaciones.mjs';
@@ -35,7 +35,8 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
   const t0 = performance.now();
   const norm = normalizar(texto, diccionario);
   const t1 = performance.now();
-  const pedido = descomponerPedido(norm.texto, { palabrasMoto: meta.palabras });
+  const conceptos = conceptosActivos(diccionario);
+  const pedido = descomponerPedido(norm.texto, { palabrasMoto: meta.palabras, conceptos });
   // «pistón marca Rhyno», «y de marca Gato original?»: esa marca es del REPUESTO; no cambia la moto.
   const hayPieza = pedido.items.length || contexto.hayItems;
   // 3.2: sin quitar la puntuación (con plano(), «no, la 125» quedaba «no la 125» y el 125 se leía NEGADO).
@@ -76,7 +77,7 @@ export function analizarMensaje(texto, { meta, diccionario, contexto = {} }) {
   else if (cod && !pedido.items.length && /\b(?:cod(?:igo)?|ref(?:erencia)?)\b/.test(plano(texto))) {
     pedido.items.push({ k: 'codigo', texto: cod[1], nombre: 'Artículo ' + cod[1], codigo: cod[1], cantidad: 1, sin: [], con: [], terminos_extra: [] });
   }
-  const intencion = clasificarIntencion(norm.texto, { ...contexto, moto, soloMoto: !!moto && !pedido.items.length });
+  const intencion = clasificarIntencion(norm.texto, { ...contexto, conceptos, moto, soloMoto: !!moto && !pedido.items.length });
   // 3.1.2: «la mía no es Sport», «no es la V1, es la V10» con piezas ya pedidas: aclara la moto o la versión; se vuelve a
   // evaluar lo pedido (antes caía en «otro» y se derivaba).
   if (contexto.hayItems && !pedido.items.length && ['otro', 'saludo'].includes(intencion.intencion) && (tap.tapadas.length || tap.correccion)) {

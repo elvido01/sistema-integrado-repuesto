@@ -72,7 +72,7 @@ export function evaluarCandidato(item, fila, moto, { nivel } = {}) {
 
   // 1. ¿Es esa pieza? (cómo empieza la descripción).
   if (nivel !== 1) {
-    const dc = conceptoDeDescripcion(fila.descripcion);
+    const dc = conceptoDeDescripcion(fila.descripcion, item.k);
     if (dc.k && dc.k !== item.k) {
       if (c.variantes?.[dc.k]) dudas.push(c.variantes[dc.k]);
       else motivos.push(`es otra pieza (${dc.k.replace('_', ' ')})`);

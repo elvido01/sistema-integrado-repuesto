@@ -1,0 +1,108 @@
+{
+ "motor": "PGlite en memoria (sin Supabase)",
+ "aplicada_en_produccion": false,
+ "aprobadas": 25,
+ "total": 25,
+ "pruebas": [
+  {
+   "prueba": "WhatsApp e Instagram: el selector contesta lo mismo que antes",
+   "ok": true
+  },
+  {
+   "prueba": "WhatsApp sigue «controlado» al 50 %",
+   "ok": true
+  },
+  {
+   "prueba": "TikTok en simulación: motor anterior siempre (el flujo desplegado no cambia)",
+   "ok": true
+  },
+  {
+   "prueba": "otra empresa: sin fila de canal, sin cambios",
+   "ok": true
+  },
+  {
+   "prueba": "volver a correrla no duplica nada",
+   "ok": true
+  },
+  {
+   "prueba": "sin sesión no se cambia el canal",
+   "ok": true
+  },
+  {
+   "prueba": "WhatsApp no se puede tocar por aquí",
+   "ok": true
+  },
+  {
+   "prueba": "controlado: reparte por porcentaje propio",
+   "ok": true
+  },
+  {
+   "prueba": "y WhatsApp no se mueve",
+   "ok": true
+  },
+  {
+   "prueba": "3 errores y el gasto de TikTok NO revierten WhatsApp",
+   "ok": true
+  },
+  {
+   "prueba": "…y sí apagan TikTok (interruptor de emergencia)",
+   "ok": true
+  },
+  {
+   "prueba": "queda en el historial",
+   "ok": true
+  },
+  {
+   "prueba": "un video puede tener varios productos y entran como «propuesta»",
+   "ok": true
+  },
+  {
+   "prueba": "otra empresa u otro canal no lo ven",
+   "ok": true
+  },
+  {
+   "prueba": "no se aprueba con un código de otra empresa",
+   "ok": true
+  },
+  {
+   "prueba": "la persona aprueba y queda con fecha de revisión",
+   "ok": true
+  },
+  {
+   "prueba": "la tabla no tiene precio ni existencia",
+   "ok": true
+  },
+  {
+   "prueba": "una sola oportunidad abierta por conversación, sin perder lo ya pedido",
+   "ok": true
+  },
+  {
+   "prueba": "no se registra en una conversación de otra empresa",
+   "ok": true
+  },
+  {
+   "prueba": "la bandeja muestra las de la empresa",
+   "ok": true
+  },
+  {
+   "prueba": "otra empresa no ve la bandeja",
+   "ok": true
+  },
+  {
+   "prueba": "resolver la cierra y otra solicitud abre una nueva",
+   "ok": true
+  },
+  {
+   "prueba": "authenticated no toca las tablas ni las funciones de servicio",
+   "ok": true
+  },
+  {
+   "prueba": "la reversión deja el selector y la salud idénticos",
+   "ok": true
+  },
+  {
+   "prueba": "y no queda nada de 3.2.6",
+   "ok": true
+  }
+ ]
+}

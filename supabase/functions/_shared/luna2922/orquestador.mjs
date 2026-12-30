@@ -227,6 +227,7 @@ export async function orquestarTurno(entrada) {
   const contradiccion = contradiccionVisual(motor.moto, ficha.fotos || []);
   if (contradiccion && ficha.motocicleta) ficha.motocicleta.contradiccion_foto = contradiccion;
   ficha.intencion_anterior = estado.ultima_intencion || null;
+  if (entrada.canal) ficha.canal = entrada.canal; // 3.2.6: contexto del canal (video compartido, a qué responde «sí»…). WhatsApp no lo manda.
   ficha.interpretacion_motor = { intencion: analisis.intencion.intencion, secundarias: analisis.intencion.secundarias, piezas: analisis.pedido.items.length,
     moto: analisis.moto ? analisis.moto.texto : null, normalizacion: (analisis.norm?.traza || []).slice(0, 5).map((n) => `${n.de}→${n.a}`) };
   marca('contexto_ms', t);

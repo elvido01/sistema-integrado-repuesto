@@ -170,13 +170,13 @@ export async function explorarAlternativas(item, { fuente, contador, presupuesto
     consultas.push({ nivel: 'A', termino, marca: null, modelo: null, resultados: Array.isArray(r) ? r.length : null, error });
     for (const f of r || []) if (f?.codigo && !filas.has(f.codigo)) filas.set(f.codigo, f);
     // Con suficientes candidatos con existencia, no hace falta seguir.
-    if ([...filas.values()].filter((f) => conceptoDeDescripcion(f.descripcion).k === item.k && Number(f.existencia) > 0).length >= maxCandidatos) break;
+    if ([...filas.values()].filter((f) => conceptoDeDescripcion(f.descripcion, item.k).k === item.k && Number(f.existencia) > 0).length >= maxCandidatos) break;
   }
   const candidatos = [], descartados = [];
   const fuera = new Set(excluir.filter(Boolean));
   for (const f of filas.values()) {
     if (fuera.has(f.codigo)) continue;
-    const dc = conceptoDeDescripcion(f.descripcion);
+    const dc = conceptoDeDescripcion(f.descripcion, item.k);
     const base = { codigo: f.codigo, descripcion: f.descripcion, existencia: Math.max(0, Number(f.existencia) || 0) };
     if (dc.k !== item.k) { descartados.push({ ...base, motivo: dc.k ? `es otra pieza (${String(dc.k).replace('_', ' ')})` : `no es la pieza completa (${dc.cabeza || 'sin nombre'})` }); continue; }
     if (!(base.existencia > 0)) { descartados.push({ ...base, motivo: 'agotado' }); continue; }

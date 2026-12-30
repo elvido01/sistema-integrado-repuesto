@@ -350,7 +350,8 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
       } catch { /* sin consulta: el freno de crm-agente antes de enviar sigue */ }
     }, 3000);
     const tipo = actual.message_type === 'audio' && /^🎤/.test(actual.message_text || '') ? 'text' : (actual.message_type || 'text');
-    const r = await orquestarTurno({
+    const r = await (deps.orquestar || orquestarTurno)({ // 3.2.6: un canal con piloto propio (TikTok) trae su capa; WhatsApp no la pasa
+      ...(deps.orquestar ? { filas: orden } : {}),
       mensaje: { id: messageId, texto: actual.message_text || (tipo === 'image' ? '[mandó una foto]' : ''), cuando: Date.parse(actual.enviado_en || actual.created_at), tipo, tenant_id: conv.tenant_id },
       historial: hist, conversacion: { id: conversationId, tenant_id: conv.tenant_id, cliente_id: conv.cliente_id || null, canal: conv.platform },
       estado, ahora, consolidar: true,
@@ -385,7 +386,7 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
       conocimiento: [...new Set([...((r.busquedas || []).find((b) => b.item_id === l.item_id)?.conocimiento || []).map((x) => x.id), ...dicc])].slice(0, 10),
       ...(sombra ? { sombra: [...new Set([...sombraDe(l), ...sombraDicc])].slice(0, 10) } : {}) }));
     const decision = {
-      modo, version: `${VERSION_PRODUCCION} (${VERSION_ORQUESTADOR}, ${VERSION_PROMPT_2923}, ${VERSION_MOTOR})`, accion: r.accion, texto: r.texto,
+      modo, version: `${deps.version || VERSION_PRODUCCION} (${VERSION_ORQUESTADOR}, ${VERSION_PROMPT_2923}, ${VERSION_MOTOR})`, accion: r.accion, texto: r.texto,
       motivo: r.motivo, resumen_interno: r.resumen_interno, intencion: r.intencion_luna || r.intencion?.intencion || null,
       supervisor: r.supervisor ? { propuesta_autorizada: r.supervisor.propuesta_autorizada, texto_sustituido: r.supervisor.texto_sustituido, rechazadas: r.supervisor.rechazadas, regeneraciones: r.supervisor.regeneraciones } : null,
       herramientas: r.herramientas || [], busquedas, fotos: fotos.map((f) => ({ estado: f.estado, resumen: f.resumen })), intervencion: r.intervencion || null,
@@ -411,13 +412,14 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     if (fallo) return { ok: false, error: decision.error, accion: null, decision_id: g?.decision_id };
     return { ok: true, accion: r.accion, texto: r.texto, resumen_interno: r.resumen_interno, motivo: r.motivo, aviso_nuevo: !!g?.aviso_nuevo, decision_id: g?.decision_id,
       forzado_humano: forzado || retiradoAntes, llego_otro: llegoOtro, falta_modelo: !!r.falta_modelo,
-      intervencion: r.intervencion || null, costo_usd: decision.costo_usd, version: decision.version };
+      intervencion: r.intervencion || null, costo_usd: decision.costo_usd, version: decision.version,
+      ...(deps.orquestar ? { oportunidad: r.oportunidad || null, sugerencia_interna: r.sugerencia_interna || null } : {}) };
   } catch (e) {
     if (vigia) clearInterval(vigia);
     const error = String(e?.message || e).replace(/sk-[\w*-]+/g, '[clave]').slice(0, 400);
     const usd = registro.reduce((s, x) => s + (x.costo || 0), 0);
     await admin.rpc('luna_prod_guardar', { p_conversation_id: conversationId, p_message_id: messageId, p_estado: null,
-      p_decision: { modo, version: VERSION_PRODUCCION, accion: null, error, auditoria_busqueda: { v: 1, escenario: 'E', escenarios: ['E'], realizada: null, motivo_sin_busqueda: 'error del motor antes de terminar: la búsqueda no quedó registrada' }, costo_usd: usd, llamadas: registro.length, ms: Date.now() - T0, motor_anterior: motorAnterior } }).then(() => {}, () => {});
+      p_decision: { modo, version: deps.version || VERSION_PRODUCCION, accion: null, error, auditoria_busqueda: { v: 1, escenario: 'E', escenarios: ['E'], realizada: null, motivo_sin_busqueda: 'error del motor antes de terminar: la búsqueda no quedó registrada' }, costo_usd: usd, llamadas: registro.length, ms: Date.now() - T0, motor_anterior: motorAnterior } }).then(() => {}, () => {});
     return { ok: false, error, accion: null };
   }
 }

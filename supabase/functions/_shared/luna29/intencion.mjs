@@ -98,10 +98,10 @@ const DISPONE = /\b(?:tiene[sn]?|hay|disponible|queda[sn]?|manejan|venden|tendra
 const PERSONAL = /\b(?:mi amor|mi vida|te quiero|cumpleanos|la familia|el agua|la luz se fue|el video (?:es|de)|chiste|jaja+|bendicion mama)\b/;
 
 /** Las piezas que nombra el texto (claves de concepto). */
-export function piezasNombradas(texto) {
+export function piezasNombradas(texto, conceptos = CONCEPTOS) {
   const t = plano(texto);
   // 3.2.2: una aparición dentro de otra más larga no es otra pieza («muela DEL SELECTOR» = una pieza, no muela + selector).
-  const hits = CONCEPTOS.flatMap((c) => [...t.matchAll(new RegExp(c.patron.source, 'g'))].map((m) => ({ k: c.k, ini: m.index, fin: m.index + m[0].length })));
+  const hits = conceptos.flatMap((c) => [...t.matchAll(new RegExp(c.patron.source, 'g'))].map((m) => ({ k: c.k, ini: m.index, fin: m.index + m[0].length })));
   const vivas = hits.filter((h) => !hits.some((o) => o !== h && o.ini <= h.ini && o.fin >= h.fin && (o.fin - o.ini) > (h.fin - h.ini)));
   return [...new Set(vivas.map((h) => h.k))];
 }
@@ -113,7 +113,7 @@ export function piezasNombradas(texto) {
 export function clasificarIntencion(texto, contexto = {}) {
   const t = plano(texto);
   const senales = [];
-  const piezas = piezasNombradas(t);
+  const piezas = piezasNombradas(t, contexto.conceptos);
   const hallados = REGLAS.filter((r) => r.re.test(t)).map((r) => r.intencion);
   let intencion = null, confianza = 0.9;
 
