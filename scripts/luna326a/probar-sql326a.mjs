@@ -1,4 +1,5 @@
 // Luna 3.2.6-A — migración, bandeja, permisos, videos (ciclo completo con el motor) y reversión, en un Postgres desechable en memoria.
+// (3.2.6-B) Permisos nuevos y reversión que no borra. La evidencia de 3.2.6-A no se pisa: el resultado va a docs/evidencias/luna326b/regresion-sql326a.json.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { crearBase, leerSql, M, O, U } from './base-local.mjs';
 import { orquestarCanal } from '../../supabase/functions/_shared/luna326/turno.mjs';
@@ -9,7 +10,8 @@ const R = [], ok = (n, v, d) => { R.push({ prueba: n, ok: !!v, ...(v ? {} : { de
 const { db, q, como, rpc, falla } = await crearBase({ migrar: false });
 const fns = () => q(`select p.oid::regprocedure::text f, pg_get_functiondef(p.oid) d from pg_proc p where proname like 'luna326%' or proname in ('_luna_canal_motor', 'luna_prod_motor_para', 'luna_prod_salud') order by 1`);
 const cols = () => q(`select table_name, column_name, is_nullable from information_schema.columns where table_name in ('oportunidades', 'publicaciones', 'publicacion_productos') order by 1, 2`), idx = () => q(`select indexname from pg_indexes where tablename = 'oportunidades' order by 1`);
-await db.exec(leerSql('luna_326_canales.sql')); const F0 = await fns(), C0 = await cols(), I0 = await idx();
+const sel0 = async () => q(`select proname, pg_get_functiondef(oid) d from pg_proc where proname in ('luna_prod_motor_para', 'luna_prod_salud') order by 1`), S0 = JSON.stringify(await sel0());
+await db.exec(leerSql('luna_326_canales.sql'));
 await db.exec(leerSql('luna_326a_cierre.sql')); await db.exec(leerSql('luna_326a_cierre.sql')); ok('se puede correr dos veces', true);
 const wa = await q(`select public.luna_prod_motor_para(id) r from public.sales_conversations where platform = 'whatsapp' and tenant_id = '${M}'`);
 ok('WhatsApp sigue «controlado» al 50 %', wa.every((x) => x.r.porcentaje === 50 && x.r.modo_empresa === 'controlado'));
@@ -30,18 +32,19 @@ ok('no se registra en una conversación de otra empresa', /no es de esa empresa/
 // permisos
 const [farol, botella] = [(await filas(cs[0])).find((x) => x.pieza === 'Farol').id, (await filas(cs[0])).find((x) => x.pieza === 'Botella').id], ac = (id, a, p = {}) => rpc('luna326_oportunidad_accion', { p_id: id, p_accion: a, p }), no = (id, a, p = {}) => falla('luna326_oportunidad_accion', { p_id: id, p_accion: a, p });
 await como(null, null); ok('sin sesión no se ve nada', /sin permiso/.test(await falla('luna326_oportunidades', { p_canal: null }) || ''));
-await como(U.ajeno, O); ok('otra empresa no ve ni toca', (await rpc('luna326_oportunidades', { p_canal: null })).filas.length === 0 && /no es de tu empresa/.test(await no(farol, 'resolver', { motivo: 'x' })));
-await como(U.vendedorA, M); const L = await rpc('luna326_oportunidades', { p_canal: 'tiktok' }); ok('quien es administrador en OTRA empresa aquí es solo vendedor', L.papel === 'vendedor' && L.filas.length === 5, L.papel);
+await como(U.ajeno, O); ok('otra empresa no ve ni toca', (await rpc('luna326_oportunidades', { p_canal: null })).filas.length === 0 && /no existe o no la puedes ver/.test(await no(farol, 'resolver', { motivo: 'x' })));
+await como(U.vendedorA, M); const L = await rpc('luna326_oportunidades', { p_canal: 'tiktok' }); ok('quien es administrador en OTRA empresa aquí es solo vendedor', L.papel === 'vendedor' && L.filas.length === 5 && L.personas.length === 0, L.papel);
 ok('la lista no expone el id de la empresa', L.filas.every((x) => !('tenant_id' in x)));
-ok('vendedor: no asigna a otros ni descarta', /supervisor o el administrador/.test(await no(farol, 'asignar', { responsable: U.vendedorB })) && /supervisor o el administrador/.test(await no(farol, 'descartar', { motivo: 'x' })));
-await ac(farol, 'tomar'); await como(U.vendedorB); ok('otro vendedor no trabaja lo que ya tiene dueño', /otra persona/.test(await no(farol, 'resolver', { motivo: 'x' })));
-await como(U.supervisor); await ac(farol, 'asignar', { responsable: U.vendedorB }); ok('supervisor cambia el responsable; no puede poner a alguien de otra empresa', (await filas(cs[0])).find((x) => x.id === farol).responsable === U.vendedorB && /no es de tu empresa/.test(await no(farol, 'asignar', { responsable: U.ajeno })));
+ok('vendedor: lo que está libre primero se toma', /primero tómala/.test(await no(farol, 'resolver', { motivo: 'x' })));
+await ac(farol, 'tomar'); ok('vendedor: no asigna a otros ni descarta', /supervisor o el administrador/.test(await no(farol, 'asignar', { responsable: U.vendedorB })) && /supervisor o el administrador/.test(await no(farol, 'descartar', { motivo: 'x' })));
+await como(U.vendedorB); ok('otro vendedor no trabaja lo que ya tiene dueño', /otra persona/.test(await no(farol, 'resolver', { motivo: 'x' })));
+await como(U.supervisor); await ac(farol, 'asignar', { responsable: U.vendedorB }); ok('supervisor cambia el responsable; no puede poner a alguien de otra empresa', (await filas(cs[0])).find((x) => x.id === farol).responsable === U.vendedorB && /no puede atender el CRM/.test(await no(farol, 'asignar', { responsable: U.ajeno })));
 ok('el historial guarda responsable y estado de antes y de después', await (async () => { const h = (await q(`select * from luna_prod.oportunidades_historial where oportunidad_id = '${farol}' and accion = 'asignar'`))[0]; return h.responsable_antes === U.vendedorA && h.responsable_despues === U.vendedorB && h.estado_antes === 'esperando_precio' && h.estado_despues === 'esperando_precio' && h.por === U.supervisor; })());
 await como(U.vendedorB); ok('resolver exige motivo', /motivo/.test(await no(farol, 'resolver'))); await ac(farol, 'estado', { estado: 'esperando_disponibilidad' }); await ac(farol, 'resolver', { motivo: 'Se le consiguió', evidencia: { mensaje: 'respuesta del vendedor' } });
 let x = (await filas(cs[0])).find((y) => y.id === farol); ok('resuelta guarda quién, cuándo, motivo y estado anterior', !x.abierta && x.estado === 'resuelta' && x.resuelta_por === U.vendedorB && x.resuelta_en && x.motivo_resolucion === 'Se le consiguió' && x.estado_anterior === 'esperando_disponibilidad');
 ok('y la evidencia queda en el historial', (await q(`select evidencia e from luna_prod.oportunidades_historial where oportunidad_id = '${farol}' and accion = 'resolver'`))[0].e.mensaje === 'respuesta del vendedor');
 await reg(cs[0], 8, { ...dos, solicitud: 'y las botellas?', mencionadas: ['Botella'] }); ok('lo ya resuelto no se reabre porque el cliente hable de otra cosa', (await filas(cs[0])).length === 2);
-await ac(farol, 'reabrir'); x = (await filas(cs[0])).find((y) => y.id === farol); ok('reabrir la devuelve a su estado y conserva el historial', x.abierta && x.estado === 'esperando_disponibilidad' && x.reabierta_en && (await q(`select count(*)::int n from luna_prod.oportunidades_historial where oportunidad_id = '${farol}'`))[0].n >= 6, x);
+ok('reabrir es de jefes', /supervisor o el administrador/.test(await no(farol, 'reabrir'))); await como(U.supervisor); await ac(farol, 'reabrir'); x = (await filas(cs[0])).find((y) => y.id === farol); ok('reabrir la devuelve a su estado y conserva el historial', x.abierta && x.estado === 'esperando_disponibilidad' && x.reabierta_en && (await q(`select count(*)::int n from luna_prod.oportunidades_historial where oportunidad_id = '${farol}'`))[0].n >= 6, x);
 await ac(farol, 'resolver', { motivo: 'listo' }); await reg(cs[0], 9, { ...dos, solicitud: 'necesito otro farol', mencionadas: ['Farol'] }); ok('si vuelve a pedirla se abre una nueva y la resuelta queda en el historial', (await filas(cs[0])).filter((y) => y.pieza === 'Farol').length === 2);
 ok('reabrir la vieja con otra igual abierta se rechaza', /ya volvió a pedirla/.test(await no(farol, 'reabrir')));
 { const del = { estado: 'esperando_vendedor', solicitud: 'farol delantero', solicitudes: [{ pieza: 'Farol delantero', moto: 'CG200' }], mencionadas: ['farol'] }; await reg(cs[5], 20, del); await como(U.supervisor); await ac((await filas(cs[5]))[0].id, 'resolver', { motivo: 'listo' }); await reg(cs[5], 20, del); const igual = (await filas(cs[5])).length; await reg(cs[5], 21, del);
@@ -75,10 +78,10 @@ ok('el navegador no toca tablas ni funciones de servicio', !priv.a && !priv.b &&
 const sel = async (p) => q(`select (r->>'motor') m, (r->>'bucket')::int b from (select public.luna_prod_motor_para(id) r from public.sales_conversations where platform = '${p}' and tenant_id = '${M}') z`), wa0 = JSON.stringify(await sel('whatsapp'));
 await rpc('luna_prod_canal_cambiar', { p_canal: 'tiktok', p_modo: 'sombra', p_porcentaje: 0, p_emergencia: false, p_motivo: 'prueba' }); ok('sombra: TikTok se observa y WhatsApp no cambia', (await sel('tiktok')).every((y) => y.m === 'sombra') && JSON.stringify(await sel('whatsapp')) === wa0);
 await rpc('luna_prod_canal_cambiar', { p_canal: 'tiktok', p_modo: 'controlado', p_porcentaje: 25, p_emergencia: false, p_motivo: 'prueba' }); ok('TikTok al 25 % reparte por su cuenta y WhatsApp sigue igual al 50 %', (await sel('tiktok')).every((y) => y.m === (y.b < 25 ? 'nuevo' : 'anterior')) && JSON.stringify(await sel('whatsapp')) === wa0);
-// reversión
-await db.exec(leerSql('luna_326a_cierre_revertir.sql')); const F1 = await fns(), sinV = (l) => JSON.stringify(l);
-ok('la reversión deja las funciones, columnas e índices de 3.2.6', sinV(F0) === sinV(F1) && sinV(C0) === sinV(await cols()) && sinV(I0) === sinV(await idx()), { f: F1.filter((y, i) => y.d !== F0[i]?.d).map((y) => y.f), i: await idx() });
-await db.exec(leerSql('luna_326_canales_revertir.sql')); ok('y la de 3.2.6 después no deja nada', !(await q(`select 1 from pg_proc where proname like '%luna326%' union all select 1 from pg_class where relname like 'oportunidades%'`)).length);
+// reversión (3.2.6-B: no borra)
+const cuenta = () => q(`select (select count(*)::int from luna_prod.oportunidades) o, (select count(*)::int from luna_prod.oportunidades_historial) h, (select count(*)::int from luna_conocimiento.publicacion_productos) p`), n0 = JSON.stringify(await cuenta());
+await db.exec(leerSql('luna_326b_cierre_revertir_funcional.sql')); ok('la reversión deja el selector y la salud idénticos y conserva todas las filas', S0 === JSON.stringify(await sel0()) && n0 === JSON.stringify(await cuenta()), n0);
+for (const f of ['luna_326a_cierre_revertir.sql', 'luna_326_canales_revertir.sql']) { let e = null; try { await db.exec(leerSql(f)); } catch (x2) { e = x2.message; } ok(f + ' (la que borraba) ya no hace nada', /borraba datos/.test(e || '') && n0 === JSON.stringify(await cuenta()), e); }
 if (faltan.length) console.log('sin grabar', faltan.length, faltan.slice(0, 3));
 const n = R.filter((y) => y.ok).length; console.log(`${n}/${R.length}`);
-writeFileSync(new URL('../../docs/evidencias/luna326a/sql-local.json', import.meta.url), JSON.stringify({ motor: 'PGlite en memoria (sin Supabase)', aplicada_en_produccion: false, aprobadas: n, total: R.length, pruebas: R }, null, 1) + '\n'); if (n !== R.length) process.exitCode = 1;
+writeFileSync(new URL('../../docs/evidencias/luna326b/regresion-sql326a.json', import.meta.url), JSON.stringify({ motor: 'PGlite en memoria (sin Supabase)', aplicada_en_produccion: false, aprobadas: n, total: R.length, pruebas: R }, null, 1) + '\n'); if (n !== R.length) process.exitCode = 1;

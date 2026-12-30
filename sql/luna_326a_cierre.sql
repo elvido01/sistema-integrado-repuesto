@@ -1,8 +1,9 @@
 -- Luna 3.2.6-A — bandeja con persistencia real (una oportunidad por SOLICITUD, historial y permisos) y videos en el Centro de Aprendizaje.
 -- *** PREPARADO, NO APLICADO. *** Va DESPUÉS de sql/luna_326_canales.sql (se reemplazan sus funciones de oportunidades y videos).
 -- No toca ventas, compras, productos, existencias, consentimientos ni ningún canal. No envía nada.
--- Reversión: sql/luna_326a_cierre_revertir.sql (deja 3.2.6 como estaba).
+-- Reversión (no borra datos): sql/luna_326b_cierre_revertir_funcional.sql
 begin;
+select public._luna326_sellar(array['luna326_oportunidad(uuid,uuid,uuid,jsonb)', 'luna326_oportunidades(text,text)', 'luna326_oportunidad_accion(uuid,text,jsonb)', 'luna326_video(uuid,text,text)', 'luna326_video_proponer(uuid,jsonb)', 'luna326_videos(text)', 'luna326_video_decidir(uuid,text,jsonb,text)', '_luna326a_papel()', '_luna326a_papel_de(uuid,uuid)', '_luna326a_edita(uuid,uuid)', '_luna326a_privada(uuid)'], true);
 
 -- ── 1. Oportunidades: una por conversación + pieza + moto. Dos cosas distintas = dos filas; la misma cosa = la misma fila ──
 alter table luna_prod.oportunidades add column if not exists pieza text, add column if not exists pieza_clave text, add column if not exists moto_clave text, add column if not exists estado_anterior text,
@@ -71,10 +72,28 @@ begin
   return v_ids;
 end $f$;
 
--- ── 2. Quién puede qué. El papel sale de la EMPRESA ACTIVA, no de otra empresa de la misma persona ──
-create or replace function public._luna326a_papel() returns text language sql stable security definer set search_path to '' as $f$
-  select case when auth.uid() is null or t is null then null when r && array['owner', 'admin'] then 'administrador' when r && array['gerente', 'supervisor'] then 'supervisor' when cardinality(r) > 0 then 'vendedor' end
-  from (select t, array(select ue.rol from public.usuarios_empresas ue where ue.user_id = auth.uid() and ue.tenant_id = t union select coalesce(p.role, 'vendedor') from public.profiles p where p.id = auth.uid() and p.tenant_id = t) r from (select public.get_user_tenant() t) a) b $f$;
+-- ── 2. Quién puede qué (3.2.6-B). Denegar por defecto: pertenecer a la empresa NO da acceso al CRM ──
+-- La misma regla de la pantalla (RouteGuard/canAccess): dueño o administrador, o permiso explícito «whatsapp-crm» en user_module_permissions.
+-- El papel sale de la empresa ACTIVA. usuarios_empresas.rol = 'vendedor' es el valor que se le pone a cualquiera: por sí solo no dice nada.
+-- can_view = consultar · can_edit = tomar, cambiar estado, resolver. Módulo apagado para la empresa, cuenta suspendida o borrada: nada.
+create or replace function public._luna326a_papel_de(p_user uuid, p_tenant uuid) returns text language sql stable security definer set search_path to '' as $f$
+  select case
+    when p_user is null or p_tenant is null or cardinality(r) = 0 then null
+    when not exists (select 1 from auth.users a where a.id = p_user and a.deleted_at is null and (a.banned_until is null or a.banned_until <= now())) then null
+    when exists (select 1 from public.config_empresa c where c.tenant_id = p_tenant and 'whatsapp-crm' = any (coalesce(c.modulos_deshabilitados, '{}'::text[]))) then null
+    when r && array['owner', 'admin'] then 'administrador'
+    when not exists (select 1 from public.user_module_permissions m where m.user_id = p_user and m.module_key = 'whatsapp-crm' and m.can_view) then null
+    when r && array['gerente', 'supervisor'] then 'supervisor'
+    else 'vendedor' end
+  from (select array(select lower(coalesce(ue.rol, '')) from public.usuarios_empresas ue where ue.user_id = p_user and ue.tenant_id = p_tenant
+                     union select lower(coalesce(p.role, '')) from public.profiles p where p.id = p_user and p.tenant_id = p_tenant) r) x $f$;
+create or replace function public._luna326a_edita(p_user uuid, p_tenant uuid) returns boolean language sql stable security definer set search_path to '' as $f$
+  select coalesce(p = 'administrador' or (p is not null and exists (select 1 from public.user_module_permissions m where m.user_id = p_user and m.module_key = 'whatsapp-crm' and m.can_view and m.can_edit)), false)
+  from (select public._luna326a_papel_de(p_user, p_tenant) p) x $f$;
+create or replace function public._luna326a_papel() returns text language sql stable security definer set search_path to '' as $f$ select public._luna326a_papel_de(auth.uid(), public.get_user_tenant()) $f$;
+-- Conversación personal, interna o de un suplidor (la marcó una persona): solo la ve el dueño o administrador. Si no se sabe el modo, se trata como privada.
+create or replace function public._luna326a_privada(p_conv uuid) returns boolean language sql stable security definer set search_path to '' as $f$
+  select coalesce(public._luna_contacto_estado(p_conv)->>'modo', 'personal') in ('personal', 'interno', 'suplidor') $f$;
 
 drop function if exists public.luna326_oportunidad_accion(uuid, text, uuid), public.luna326_oportunidades(text, boolean);
 create or replace function public.luna326_oportunidades(p_canal text default null, p_cuales text default 'abiertas') returns jsonb
@@ -82,33 +101,43 @@ language plpgsql stable security definer set search_path to '' as $f$
 declare v_t uuid := public.get_user_tenant(); v_p text := public._luna326a_papel();
 begin
   if v_p is null then raise exception 'sin permiso' using errcode = '42501'; end if;
-  return jsonb_build_object('papel', v_p, 'yo', auth.uid(),
-    'personas', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'nombre', coalesce(p.full_name, 'Sin nombre')) order by p.full_name), '[]') from public.profiles p where p.tenant_id = v_t),
+  if p_cuales is null or p_cuales not in ('abiertas', 'cerradas', 'todas') then raise exception 'filtro inválido'; end if;
+  return jsonb_build_object('papel', v_p, 'yo', auth.uid(), 'edita', public._luna326a_edita(auth.uid(), v_t),
+    -- Solo quien puede asignar recibe nombres, y solo de personas activas que pueden atender el CRM.
+    'personas', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'nombre', coalesce(p.full_name, 'Sin nombre')) order by p.full_name), '[]') from public.profiles p
+       where v_p in ('administrador', 'supervisor') and (p.tenant_id = v_t or exists (select 1 from public.usuarios_empresas ue where ue.user_id = p.id and ue.tenant_id = v_t)) and public._luna326a_edita(p.id, v_t)),
     'filas', (select coalesce(jsonb_agg(f order by abierta desc, orden, desde), '[]') from (select o.abierta, case o.prioridad when 'alta' then 0 when 'media' then 1 else 2 end orden, o.creada_en desde,
         to_jsonb(o) - 'tenant_id' || jsonb_build_object('cliente', coalesce(c.customer_name, 'Cliente'), 'responsable_nombre', r.full_name, 'resuelta_por_nombre', q.full_name,
           'historial', (select coalesce(jsonb_agg(jsonb_build_object('accion', h.accion, 'antes', h.estado_antes, 'despues', h.estado_despues, 'motivo', h.motivo, 'por', u.full_name, 'a', a.full_name, 'en', h.creado_en) order by h.id), '[]')
              from (select * from luna_prod.oportunidades_historial z where z.oportunidad_id = o.id order by z.id desc limit 20) h left join public.profiles u on u.id = h.por left join public.profiles a on a.id = h.responsable_despues and h.accion in ('asignar', 'tomar'))) f
       from luna_prod.oportunidades o join public.sales_conversations c on c.id = o.conversation_id left join public.profiles r on r.id = o.responsable left join public.profiles q on q.id = o.resuelta_por
-      where o.tenant_id = v_t and (p_canal is null or o.canal = p_canal) and (p_cuales = 'todas' or o.abierta = (p_cuales = 'abiertas')) order by o.abierta desc, o.actualizada_en desc limit 300) x));
+      where o.tenant_id = v_t and (p_canal is null or o.canal = p_canal) and (p_cuales = 'todas' or o.abierta = (p_cuales = 'abiertas'))
+        -- Vendedor: lo suyo y lo que está libre para tomar. Lo de otra persona no lo ve.
+        and (v_p <> 'vendedor' or o.responsable = auth.uid() or (o.responsable is null and o.abierta))
+        and (v_p = 'administrador' or not public._luna326a_privada(o.conversation_id)) order by o.abierta desc, o.actualizada_en desc limit 300) x));
 end $f$;
 
--- Vendedor: toma lo que no tiene dueño y trabaja lo suyo. Supervisor y administrador: asignan, cambian de responsable y descartan. Nada escribe al cliente.
+-- Vendedor: toma lo que está libre y trabaja lo suyo. Supervisor y administrador: asignan, reabren y descartan. Nada escribe al cliente.
+-- Lo que no puede ver contesta igual que lo que no existe: no se confirma que esté ahí.
 create or replace function public.luna326_oportunidad_accion(p_id uuid, p_accion text, p jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path to '' as $f$
 declare o luna_prod.oportunidades%rowtype; v_t uuid := public.get_user_tenant(); v_p text := public._luna326a_papel(); yo uuid := auth.uid(); v_m text := nullif(trim(p->>'motivo'), ''); v_e text; v_r uuid; e0 text; r0 uuid; jefe boolean;
 begin
-  if v_p is null then raise exception 'sin permiso' using errcode = '42501'; end if;
+  if v_p is null or not public._luna326a_edita(yo, v_t) then raise exception 'sin permiso' using errcode = '42501'; end if;
   jefe := v_p in ('administrador', 'supervisor');
   select * into o from luna_prod.oportunidades where id = p_id and tenant_id = v_t for update;
-  if not found then raise exception 'esa oportunidad no es de tu empresa'; end if;
-  if not jefe and o.responsable is not null and o.responsable <> yo then raise exception 'la está atendiendo otra persona' using errcode = '42501'; end if;
+  if not found or (v_p <> 'administrador' and public._luna326a_privada(o.conversation_id)) then raise exception 'esa oportunidad no existe o no la puedes ver' using errcode = '42501'; end if;
+  if not jefe and o.responsable is distinct from yo then
+    if o.responsable is not null then raise exception 'la está atendiendo otra persona' using errcode = '42501'; end if;
+    if p_accion is distinct from 'tomar' then raise exception 'primero tómala' using errcode = '42501'; end if;
+  end if;
   v_e := o.estado; v_r := o.responsable; e0 := o.estado; r0 := o.responsable;
   if p_accion in ('asignar', 'tomar', 'estado', 'resolver', 'descartar') and not o.abierta then raise exception 'está cerrada: primero hay que reabrirla'; end if;
   if p_accion = 'tomar' then v_r := yo;
   elsif p_accion = 'asignar' then
     if not jefe then raise exception 'asignar a otra persona es del supervisor o el administrador' using errcode = '42501'; end if;
     v_r := nullif(p->>'responsable', '')::uuid;
-    if v_r is not null and not exists (select 1 from public.profiles x where x.id = v_r and x.tenant_id = v_t) and not exists (select 1 from public.usuarios_empresas x where x.user_id = v_r and x.tenant_id = v_t) then raise exception 'esa persona no es de tu empresa'; end if;
+    if v_r is not null and not public._luna326a_edita(v_r, v_t) then raise exception 'esa persona no puede atender el CRM de tu empresa' using errcode = '42501'; end if;
   elsif p_accion = 'estado' then
     v_e := p->>'estado'; if v_e is null or v_e not in ('pendiente_respuesta', 'esperando_vendedor', 'esperando_identificacion', 'esperando_precio', 'esperando_disponibilidad', 'esperando_cliente', 'compromiso_pendiente') then raise exception 'estado inválido'; end if;
   elsif p_accion in ('resolver', 'descartar') then
@@ -116,10 +145,13 @@ begin
     if v_m is null then raise exception 'escribe el motivo'; end if;
     v_e := case p_accion when 'resolver' then 'resuelta' else 'descartada' end;
   elsif p_accion = 'reabrir' then
+    if not jefe then raise exception 'reabrir es del supervisor o el administrador' using errcode = '42501'; end if;
     if o.abierta then raise exception 'ya está abierta'; end if;
     if exists (select 1 from luna_prod.oportunidades x where x.conversation_id = o.conversation_id and x.abierta and x.pieza_clave is not distinct from o.pieza_clave and x.moto_clave is not distinct from o.moto_clave) then raise exception 'el cliente ya volvió a pedirla: hay una abierta igual'; end if;
     v_e := case when o.estado_anterior in ('esperando_identificacion', 'esperando_precio', 'esperando_disponibilidad', 'compromiso_pendiente') then o.estado_anterior else 'esperando_vendedor' end;
   else raise exception 'acción inválida'; end if;
+  -- Reabrir algo de quien ya no puede atender: vuelve a quedar libre.
+  if p_accion = 'reabrir' and v_r is not null and not public._luna326a_edita(v_r, v_t) then v_r := null; end if;
   update luna_prod.oportunidades x set estado = v_e, abierta = v_e not in ('resuelta', 'descartada'), estado_anterior = case when v_e <> o.estado then o.estado else x.estado_anterior end, responsable = v_r, actualizada_en = clock_timestamp(),
     motivo_resolucion = case when p_accion in ('resolver', 'descartar') then left(v_m, 400) else x.motivo_resolucion end, resuelta_en = case when p_accion in ('resolver', 'descartar') then now() when p_accion = 'reabrir' then null else x.resuelta_en end,
     resuelta_por = case when p_accion in ('resolver', 'descartar') then yo when p_accion = 'reabrir' then null else x.resuelta_por end, reabierta_en = case when p_accion = 'reabrir' then now() else x.reabierta_en end where x.id = p_id returning * into o;
@@ -163,6 +195,7 @@ create or replace function public.luna326_videos(p_estado text default 'pendient
 language plpgsql stable security definer set search_path to '' as $f$
 declare v_t uuid := public._luna_motor_admin();
 begin
+  if public._luna326a_papel() is distinct from 'administrador' then raise exception 'sin permiso' using errcode = '42501'; end if;
   return (select coalesce(jsonb_agg(jsonb_build_object('id', u.id, 'canal', u.canal, 'publicacion_id', u.publicacion_id, 'enlace', case when u.canal = 'tiktok' then 'https://www.tiktok.com/player/v1/' || u.publicacion_id end, 'estado', u.estado, 'veces', u.veces, 'contexto', u.contexto, 'nota', u.nota, 'actualizado_en', u.actualizado_en,
       -- Miniatura y descripción: solo si la publicación es NUESTRA (social_posts); de un video ajeno no hay nada que mostrar.
       'propia', s.id is not null, 'miniatura', s.thumbnail_url, 'descripcion', coalesce(left(coalesce(s.description, s.title), 400), u.descripcion),
@@ -177,6 +210,7 @@ create or replace function public.luna326_video_decidir(p_publicacion uuid, p_de
 language plpgsql security definer set search_path to '' as $f$
 declare v_t uuid := public._luna_motor_admin(); u luna_conocimiento.publicaciones%rowtype; x jsonb; pr record; n int := 0; v uuid; ids uuid[] := '{}';
 begin
+  if public._luna326a_papel() is distinct from 'administrador' then raise exception 'sin permiso' using errcode = '42501'; end if;
   select * into u from luna_conocimiento.publicaciones where id = p_publicacion and tenant_id = v_t for update;
   if not found then raise exception 'ese video no es de tu empresa'; end if;
   if p_decision = 'aprobar' then
@@ -202,10 +236,13 @@ end $f$;
 
 -- ── 4. Permisos ──
 do $g$ declare f text; begin
-  foreach f in array array['luna326_oportunidad(uuid,uuid,uuid,jsonb)', 'luna326_video(uuid,text,text)', 'luna326_video_proponer(uuid,jsonb)', '_luna326a_papel()', '_luna326a_clave(text)', '_luna326a_estado(text)'] loop
+  foreach f in array array['luna326_oportunidad(uuid,uuid,uuid,jsonb)', 'luna326_video(uuid,text,text)', 'luna326_video_proponer(uuid,jsonb)', '_luna326a_clave(text)', '_luna326a_estado(text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated'; execute 'grant execute on function public.' || f || ' to service_role'; end loop;
   foreach f in array array['luna326_oportunidades(text,text)', 'luna326_oportunidad_accion(uuid,text,jsonb)', 'luna326_videos(text)', 'luna326_video_decidir(uuid,text,jsonb,text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon'; execute 'grant execute on function public.' || f || ' to authenticated'; end loop;
+  foreach f in array array['_luna326a_papel()', '_luna326a_papel_de(uuid,uuid)', '_luna326a_edita(uuid,uuid)', '_luna326a_privada(uuid)'] loop
+    execute 'revoke all on function public.' || f || ' from public, anon, authenticated, service_role'; end loop;
 end $g$;
 update luna_prod.canales set version = 'luna-3.2.6-A' where canal = 'tiktok' and version = 'luna-3.2.6';
+select public._luna326_sellar(array['luna326_oportunidad(uuid,uuid,uuid,jsonb)', 'luna326_oportunidades(text,text)', 'luna326_oportunidad_accion(uuid,text,jsonb)', 'luna326_video(uuid,text,text)', 'luna326_video_proponer(uuid,jsonb)', 'luna326_videos(text)', 'luna326_video_decidir(uuid,text,jsonb,text)', '_luna326a_papel()', '_luna326a_papel_de(uuid,uuid)', '_luna326a_edita(uuid,uuid)', '_luna326a_privada(uuid)'], false);
 commit;

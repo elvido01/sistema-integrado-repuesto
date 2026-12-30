@@ -33,7 +33,8 @@ import { promoEnRespuesta } from '../_shared/promoDeLaPregunta.mjs';
 import { diceCuantas, diceQueNoHay, ofreceOtraPieza, esCharla, esOfertaDeSuplidor, pidePersona, temaDeDinero, esIlegible, horarioDeLaTienda, pideLlegar, preciosYaDichos, sinMotosRecordadas, soloInteres, soloPregunta, traePiezas, vieneAComprar, enlaceInventado } from '../_shared/agenteRespuesta.mjs';
 // (21/12/2026) Luna 2.9.2.4: motor comercial nuevo (orquestador + GPT-6 Luna) por empresa y por conversación.
 import { atenderMotorNuevo } from '../_shared/luna2924/produccion.mjs';
-import { atenderCanal, canalPropio, depsCanal } from '../_shared/luna326/runtime.mjs';
+import { atenderCanal, canalPropio } from '../_shared/luna326/runtime.mjs';
+import { evaluarSombra } from '../_shared/luna326/sombra.mjs';
 import { clasificarContexto, revisarAntesDeEnviar, turnoDelCliente, VERSION_CONTEXTO } from '../_shared/luna2925/contexto.mjs';
 
 const URL_BASE = Deno.env.get('SUPABASE_URL') ?? '';
@@ -136,10 +137,10 @@ async function atender(conversationId: string, messageId: string) {
   await new Promise((r) => setTimeout(r, ESPERA_MS));
   const admin = createClient(URL_BASE, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
   // (30/12/2026) Luna 3.2.6: canal con piloto PROPIO (TikTok). Sin fila en luna_prod.canales, en simulación o si algo falla: null = como siempre.
-  const canal = await canalPropio(admin, conversationId);
+  const llego = Date.now(), canal = await canalPropio(admin, conversationId, ['tiktok'], { messageId });
   if (canal?.motor === 'nuevo') { await atenderPorCanal(admin, conversationId, messageId, canal); return; }
   try { await atenderSiempre(admin, conversationId, messageId); }
-  finally { if (canal?.motor === 'sombra') await sombraDeCanal(admin, conversationId, messageId, canal); }
+  finally { if (canal?.motor === 'sombra') await sombraDeCanal(admin, conversationId, messageId, canal, llego); }
 }
 
 async function atenderPorCanal(admin: any, conversationId: string, messageId: string, sel: any) {
@@ -161,15 +162,11 @@ async function atenderPorCanal(admin: any, conversationId: string, messageId: st
   if (r?.error) console.error('[crm-agente] luna 3.2.6', r.error);
 }
 
-// Sombra del canal: propone y guarda la decisión para comparar; no envía ni avisa.
-async function sombraDeCanal(admin: any, conversationId: string, messageId: string, sel: any) {
-  try {
-    const { data: pre, error } = await admin.rpc('luna_contexto_previo', { p_conversation_id: conversationId, p_message_id: messageId });
-    if (error || pre?.protegido) return;
-    const r: any = await atenderMotorNuevo({ conversationId, messageId, modo: 'sombra' }, depsCanal(depsNuevo(admin), { admin, tenant_id: sel.tenant_id, canal: sel.canal }));
-    if (!r.ok && r.error) console.error('[crm-agente] sombra 3.2.6', r.error);
-    await admin.rpc('luna_prod_salud_canal', { p_tenant: sel.tenant_id, p_canal: sel.canal });
-  } catch (e) { console.error('[crm-agente] sombra 3.2.6', e?.message || e); }
+// Sombra del canal (3.2.6-B): corre DESPUÉS del motor activo y solo escribe su propia evaluación (_shared/luna326/sombra.mjs).
+// No recibe enviarDelAgente ni avisar, y sus errores y su gasto no cuentan para nadie más.
+async function sombraDeCanal(admin: any, conversationId: string, messageId: string, sel: any, ahora: number) {
+  const r: any = await evaluarSombra({ admin, conversationId, messageId, sel, ahora }, { motor: atenderMotorNuevo, base: depsNuevo(admin) });
+  if (r.error) console.error('[crm-agente] sombra 3.2.6-B', r.error);
 }
 
 async function atenderSiempre(admin: any, conversationId: string, messageId: string) {
@@ -259,7 +256,9 @@ async function atenderSiempre(admin: any, conversationId: string, messageId: str
     // (21/12/2026) Luna 2.9.2.4: ¿qué motor atiende esta conversación? Lo decide la base (luna_prod.config,
     // asignación estable por conversación). Los comentarios siguen siempre con el anterior. Si el selector
     // falla, contesta el anterior (nunca se queda sin atender por esto).
-    const sel = p.tipo_mensaje === 'comment' ? { motor: 'anterior' } : await motorPara(admin, conversationId);
+    let sel: any = p.tipo_mensaje === 'comment' ? { motor: 'anterior' } : await motorPara(admin, conversationId);
+    // 3.2.6-B: un canal con piloto propio no entra por el camino de WhatsApp. Si se llegó hasta aquí, contesta el anterior.
+    if (sel.origen === 'canal' && sel.motor === 'nuevo') sel = { ...sel, motor: 'anterior' };
     if (ctx.activo) await registrarContexto(admin, conversationId, messageId, { ...ctx.r, motor: sel.motor });
     if (sel.motor === 'nuevo') { await atenderNuevo({ admin, conversationId, messageId, p, accionId, cerrar, ventana: sel.ventana_agrupar_s, ctx }); return; }
     sombra = sel.motor === 'sombra' && sel.origen !== 'canal'; // la del canal corre aparte (3.2.6)

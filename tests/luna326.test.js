@@ -98,7 +98,7 @@ describe('envíos', () => {
 function mundo({ motivo = null, protegido = false, envio = { ok: true, message_id: 'x1' }, motor = {}, reservado = false } = {}) {
   const L = { rpc: [], envios: [], avisos: [], acciones: [], motor: 0 };
   const admin = {
-    rpc: async (n, p) => { L.rpc.push([n, p]); return { data: n === 'luna_contexto_previo' ? { existe: true, protegido } : n === 'luna326_oportunidad' ? 'op1' : {}, error: null }; },
+    rpc: async (n, p) => { L.rpc.push([n, p]); return { data: n === 'luna_contexto_previo' ? { existe: true, protegido } : n === 'luna_prod_motor_para' ? { motor: 'nuevo', origen: 'canal' } : n === 'luna326_oportunidad' ? 'op1' : {}, error: null }; },
     from: () => ({ insert: (f) => ({ select: () => ({ single: async () => (reservado ? { data: null, error: { code: '23505' } } : (L.acciones.push(f), { data: { id: 'a1' }, error: null })) }) }), update: (f) => ({ eq: () => ({ select: async () => (L.acciones.push(f), { data: [{ id: 'a1' }], error: null }) }) }) }),
   };
   const F = { base: {}, esperar: async () => {}, revisar: async () => ({ ok: true }), puede: async () => (motivo ? { actuar: false, motivo } : { actuar: true, tenant_id: A, platform: 'tiktok', pregunta: 'precio del aro' }),

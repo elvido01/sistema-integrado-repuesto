@@ -1,5 +1,5 @@
 // (30/12/2026) Luna 3.2.6-A — «Oportunidades sin atender» GUARDADA. Una fila por SOLICITUD (no por mensaje); quién puede qué lo decide la base
-// (administrador y supervisor: todo; vendedor: lo suyo y lo que no tiene dueño). Aquí NADA le escribe al cliente: se abre la conversación.
+// (3.2.6-B: hace falta el permiso «Sales Hub»; administrador y supervisor: todas; vendedor: las suyas y las libres). Aquí NADA le escribe al cliente: se abre la conversación.
 // Mientras la base no tenga sql/luna_326a_cierre.sql, el dueño o administrador ve la versión de solo lectura.
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
@@ -21,6 +21,7 @@ export default function OportunidadesLuna({ tenantId, esAdmin = false }) {
   const { openPanel } = usePanels();
   const [d, setD] = useState(null);
   const [sinBase, setSinBase] = useState(false);
+  const [sinPermiso, setSinPermiso] = useState(false);
   const [canal, setCanal] = useState('');
   const [estado, setEstado] = useState('abiertas');
   const [error, setError] = useState('');
@@ -33,12 +34,13 @@ export default function OportunidadesLuna({ tenantId, esAdmin = false }) {
   const cargar = useCallback(async () => {
     setCargando(true); setError('');
     const { data, error: e } = await supabase.rpc('luna326_oportunidades', { p_canal: null, p_cuales: 'todas' });
-    if (e) { if (noExiste(e)) setSinBase(true); else setError(e.message); } else setD(data);
+    if (e) { setD(null); if (noExiste(e)) setSinBase(true); else if (e.code === '42501') setSinPermiso(true); else setError(e.message); } else { setSinPermiso(false); setD(data); }
     setCargando(false);
   }, []);
   useEffect(() => { cargar(); }, [cargar, tenantId]);
 
   if (sinBase) return esAdmin ? <OportunidadesLunaLectura tenantId={tenantId} /> : null;
+  if (sinPermiso) return null; // la base dijo que esta persona no tiene el CRM: ni el título
   const accion = async (f, a, p = {}) => {
     setOcupada(f.id); setError('');
     const { data, error: e } = await supabase.rpc('luna326_oportunidad_accion', { p_id: f.id, p_accion: a, p });
@@ -68,7 +70,7 @@ export default function OportunidadesLuna({ tenantId, esAdmin = false }) {
       </div>
       {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
       {d && !visibles.length && <p className="mt-3 text-xs text-slate-500">No hay solicitudes en este filtro.</p>}
-      <ul className="mt-2 divide-y">{visibles.map((f) => { const p = permisosDe(d.papel, f, d.yo), b = busquedas[f.id], abierto = ver === f.id, off = ocupada === f.id; return (
+      <ul className="mt-2 divide-y">{visibles.map((f) => { const p = permisosDe(d.papel, f, d.yo, d.edita), b = busquedas[f.id], abierto = ver === f.id, off = ocupada === f.id; return (
         <li key={f.id} data-oportunidad={f.id} className="grid gap-3 py-3 text-xs md:grid-cols-[1.4fr_1.6fr_1.2fr_auto]">
           <div>
             <p className="font-semibold text-slate-800">{f.pieza || 'Pieza sin identificar'}{f.moto ? ` · ${f.moto}` : ''}</p>

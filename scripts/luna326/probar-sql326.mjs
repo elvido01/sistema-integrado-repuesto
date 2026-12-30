@@ -51,34 +51,11 @@ ok('3 errores y el gasto de TikTok NO revierten WhatsApp', s1.ok && s1.errores_3
 const s2 = (await q(`select public.luna_prod_salud_canal('${M}', 'tiktok') r`))[0].r;
 ok('…y sí apagan TikTok (interruptor de emergencia)', !s2.ok && (await motores()).filter((x) => x.platform === 'tiktok').every((x) => x.m === 'anterior'), s2);
 ok('queda en el historial', (await q(`select count(*)::int n from luna_prod.canales_historial where automatico`))[0].n === 1);
-// videos
-const V = '9000000000000001';
-await q(`select public.luna326_video_proponer('${M}', $1)`, [{ canal: 'tiktok', publicacion_id: V, pieza: 'aro', codigo: 'P-1' }]);
-await q(`select public.luna326_video_proponer('${M}', $1)`, [{ canal: 'tiktok', publicacion_id: V, pieza: 'goma' }]);
-let v = (await q(`select public.luna326_video('${M}', 'tiktok', '${V}') r`))[0].r;
-ok('un video puede tener varios productos y entran como «propuesta»', v.asociaciones.length === 2 && v.asociaciones.every((a) => a.estado === 'propuesta'), v);
-ok('otra empresa u otro canal no lo ven', !(await q(`select public.luna326_video('${O}', 'tiktok', '${V}') r`))[0].r.asociaciones.length && !(await q(`select public.luna326_video('${M}', 'instagram', '${V}') r`))[0].r.asociaciones.length);
-const pid = (await q(`select id from luna_conocimiento.publicacion_productos where codigo = 'P-1'`))[0].id;
-ok('no se aprueba con un código de otra empresa', /no es de tu empresa/.test(await falla(`select public.luna326_video_decidir('${pid}', 'aprobada', '{"codigo":"P-AJENO"}')`) || ''));
-await q(`select public.luna326_video_decidir('${pid}', 'aprobada', '{}')`);
-v = (await q(`select public.luna326_video('${M}', 'tiktok', '${V}') r`))[0].r; ok('la persona aprueba y queda con fecha de revisión', v.asociaciones.some((a) => a.estado === 'aprobada' && a.revisar_en));
-ok('la tabla no tiene precio ni existencia', !(await q(`select column_name c from information_schema.columns where table_schema = 'luna_conocimiento'`)).some((x) => /precio|exist|costo/.test(x.c)));
-// oportunidades
-const op = { estado: 'esperando_vendedor', solicitud: 'leva', solicitudes: [{ pieza: 'Leva' }], dato_faltante: ['modelo'], hallazgos: [{ codigo: 'X' }] };
-const id1 = (await q(`select public.luna326_oportunidad('${M}', '${ct}', null, $1) id`, [op]))[0].id;
-const id2 = (await q(`select public.luna326_oportunidad('${M}', '${ct}', null, $1) id`, [{ ...op, estado: 'esperando_cliente', solicitudes: [], hallazgos: [] }]))[0].id;
-const fila = (await q(`select * from luna_prod.oportunidades`))[0];
-ok('una sola oportunidad abierta por conversación, sin perder lo ya pedido', id1 === id2 && fila.solicitudes.length === 1 && fila.hallazgos.length === 1);
-ok('no se registra en una conversación de otra empresa', /no es de esa empresa/.test(await falla(`select public.luna326_oportunidad('${O}', '${ct}', null, '{"estado":"x"}')`) || ''));
-ok('la bandeja muestra las de la empresa', (await q(`select * from public.luna326_oportunidades('tiktok')`)).length === 1);
-await db.exec(`set t.tenant = '${O}'`); ok('otra empresa no ve la bandeja', (await q(`select * from public.luna326_oportunidades()`)).length === 0); await db.exec(`set t.tenant = '${M}'`);
-await q(`select public.luna326_oportunidad_accion('${id1}', 'resolver')`); ok('resolver la cierra y otra solicitud abre una nueva', (await q(`select public.luna326_oportunidad('${M}', '${ct}', null, $1) id`, [op]))[0].id !== id1);
-ok('authenticated no toca las tablas ni las funciones de servicio', (await q(`select has_table_privilege('authenticated', 'luna_prod.oportunidades', 'select') t, has_function_privilege('authenticated', 'public.luna326_oportunidad(uuid,uuid,uuid,jsonb)', 'execute') f, has_function_privilege('anon', 'public.luna326_oportunidades(text,boolean)', 'execute') a`)).every((x) => !x.t && !x.f && !x.a));
-// reversión
-await db.exec(sql('luna_326_canales_revertir.sql'));
+// Videos y oportunidades: desde 3.2.6-B viven solo en luna_326a_cierre.sql (scripts/luna326a/probar-sql326a.mjs).
+await db.exec(sql('luna_326b_cierre_revertir_funcional.sql'));
 const defDesp = await defs();
 ok('la reversión deja el selector y la salud idénticos', JSON.stringify(defAntes) === JSON.stringify(defDesp), defDesp.map((x, i) => x.d === defAntes[i].d));
-ok('y no queda nada de 3.2.6', !(await q(`select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relname in ('canales', 'oportunidades', 'publicaciones') union all select 1 from pg_proc where proname like 'luna326%'`)).length);
+ok('y el canal y su historial se conservan', (await q('select (select count(*)::int from luna_prod.canales) c, (select count(*)::int from luna_prod.canales_historial) h')).every((x) => x.c === 1 && x.h >= 3));
 const n = R.filter((x) => x.ok).length; console.log(`${n}/${R.length}`);
-writeFileSync(new URL('../../docs/evidencias/luna326/sql-local.json', import.meta.url), JSON.stringify({ motor: 'PGlite en memoria (sin Supabase)', aplicada_en_produccion: false, aprobadas: n, total: R.length, pruebas: R }, null, 1) + '\n');
+writeFileSync(new URL('../../docs/evidencias/luna326b/regresion-sql326.json', import.meta.url), JSON.stringify({ motor: 'PGlite en memoria (sin Supabase)', aplicada_en_produccion: false, aprobadas: n, total: R.length, pruebas: R }, null, 1) + '\n');
 if (n !== R.length) process.exitCode = 1;

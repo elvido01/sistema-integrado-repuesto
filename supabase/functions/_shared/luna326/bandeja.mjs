@@ -36,10 +36,13 @@ export function filaDe({ conv, mensajes = [], accion = null, registrada = null, 
 /** Estados de la bandeja guardada (sql/luna_326a_cierre.sql). El color y el orden son de la pantalla. */
 export const ESTADOS_BANDEJA = { pendiente_respuesta: 'Pendiente de respuesta', esperando_vendedor: 'Esperando vendedor', esperando_identificacion: 'Esperando identificación', esperando_precio: 'Esperando precio', esperando_disponibilidad: 'Esperando disponibilidad',
   esperando_cliente: 'Esperando cliente', compromiso_pendiente: 'Compromiso pendiente', envio_fallido: 'Envío fallido', resuelta: 'Resuelta', descartada: 'Descartada justificadamente' };
-/** Qué puede hacer cada papel (la base lo vuelve a exigir). f = fila guardada, yo = id de la persona. */
-export function permisosDe(papel, f, yo) {
-  const jefe = ['administrador', 'supervisor'].includes(papel), mia = !f.responsable || f.responsable === yo, puede = jefe || (papel === 'vendedor' && mia);
-  return { tomar: f.abierta && puede && f.responsable !== yo, asignar: f.abierta && jefe, estado: f.abierta && puede, resolver: f.abierta && puede, descartar: f.abierta && jefe, reabrir: !f.abierta && puede };
+/**
+ * Qué puede hacer cada papel (la base lo vuelve a exigir: sql/luna_326a_cierre.sql). f = fila guardada, yo = id de la persona,
+ * edita = tiene permiso de EDITAR el CRM. Sin papel o sin edición: nada. Vendedor: toma lo libre y trabaja solo lo suyo.
+ */
+export function permisosDe(papel, f, yo, edita = false) {
+  const jefe = !!edita && ['administrador', 'supervisor'].includes(papel), vende = !!edita && papel === 'vendedor', mia = !!yo && f.responsable === yo, trabaja = jefe || (vende && mia);
+  return { tomar: f.abierta && !mia && (jefe || (vende && !f.responsable)), asignar: f.abierta && jefe, estado: f.abierta && trabaja, resolver: f.abierta && trabaja, descartar: f.abierta && jefe, reabrir: !f.abierta && jefe };
 }
 export const ordenarFilas = (fs) => [...fs].sort((a, b) => Number(b.abierta) - Number(a.abierta) || ORDEN[a.prioridad] - ORDEN[b.prioridad] || b.esperando_ms - a.esperando_ms);
 export const espera = (ms) => { const h = ms / 3600e3; return !ms ? '—' : h < 1 ? `${Math.max(1, Math.round(ms / 60e3))} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} días`; };

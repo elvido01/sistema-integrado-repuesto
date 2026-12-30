@@ -3,8 +3,28 @@
 --
 -- Compatibilidad: un canal SIN fila en luna_prod.canales sigue exactamente luna_prod.config (WhatsApp: 3.2.5, 50 %). Esta migración solo
 -- crea la fila de TikTok, en «simulacion»: el selector sigue contestando «anterior», o sea que el flujo desplegado no cambia.
--- Reversión: sql/luna_326_canales_revertir.sql
+-- (3.2.6-B) Las funciones de oportunidades y videos viven solo en sql/luna_326a_cierre.sql: aquí quedaban versiones viejas que solo pedían ser miembro de la empresa.
+-- Orden: este archivo → luna_326a_cierre.sql → luna_326b_cierre_sombra.sql. Se puede volver a correr. Reversión (no borra datos): sql/luna_326b_cierre_revertir_funcional.sql
 begin;
+do $x$ begin if to_regclass('luna_resguardo.canales') is not null then raise exception 'los datos de 3.2.6 están en luna_resguardo: primero luna_326b_cierre_restaurar_retiro.sql'; end if; end $x$;
+
+-- ── 0. Sello: si otra persona cambió después una función de esta etapa, no se pisa: se detiene y dice cuál ──
+create table if not exists luna_prod.sellos_326 (funcion text primary key, md5 text not null, sellado_en timestamptz not null default now());
+alter table luna_prod.sellos_326 enable row level security; revoke all on luna_prod.sellos_326 from public, anon, authenticated;
+create or replace function public._luna326_sellar(p text[], p_verificar boolean) returns void language plpgsql security definer set search_path to '' as $f$
+declare f text; h text; s text;
+begin
+  foreach f in array p loop
+    h := (select md5(replace(pg_get_functiondef(o), E'\r', '')) from (select to_regprocedure('public.' || f) o) x where o is not null);
+    select md5 into s from luna_prod.sellos_326 where funcion = f;
+    if p_verificar then
+      if h is not null and s is not null and h <> s then raise exception 'la función % cambió después de instalarse: revisar antes de reemplazarla', f; end if;
+    elsif h is null then raise exception 'falta la función %', f;
+    else insert into luna_prod.sellos_326 values (f, h, now()) on conflict (funcion) do update set md5 = excluded.md5, sellado_en = now(); end if;
+  end loop;
+end $f$;
+revoke all on function public._luna326_sellar(text[], boolean) from public, anon, authenticated, service_role;
+select public._luna326_sellar(array['_luna_canal_motor(uuid,text,integer)', '_luna_canal_asignar(uuid,text,uuid)', 'luna_prod_salud_canal(uuid,text)', 'luna_prod_canal_cambiar(text,text,integer,boolean,text)'], true);
 
 -- ── 1. Configuración por canal ─────────────────────────────────────────────
 create table if not exists luna_prod.canales (
@@ -31,12 +51,25 @@ language sql stable security definer set search_path to '' as $f$
   from luna_prod.canales c where c.tenant_id = p_tenant and c.canal = p_canal
 $f$;
 
+-- (3.2.6-B) Con motor «nuevo» la conversación tiene que existir en luna_prod.conversaciones: sin esa fila luna_prod_tomar nunca da el candado y TikTok no contestaría.
+create or replace function public._luna_canal_asignar(p_tenant uuid, p_canal text, p_conversation_id uuid) returns jsonb
+language plpgsql security definer set search_path to '' as $f$
+declare v_b int := (((hashtext(p_conversation_id::text)::bigint % 100) + 100) % 100)::int; r jsonb := public._luna_canal_motor(p_tenant, p_canal, v_b);
+begin
+  if r->>'motor' = 'nuevo' then
+    insert into luna_prod.conversaciones (conversation_id, tenant_id, asignado, asignado_en, bucket, ultima_actividad) values (p_conversation_id, p_tenant, 'nuevo', now(), v_b, now())
+    on conflict (conversation_id) do update set asignado_en = case when luna_prod.conversaciones.asignado is distinct from 'nuevo' then now() else luna_prod.conversaciones.asignado_en end,
+      asignado = 'nuevo', bucket = excluded.bucket, ultima_actividad = now(), actualizado_en = now();
+  end if;
+  return r;
+end $f$;
+
 do $patch$
 declare d text := replace(pg_get_functiondef('public.luna_prod_motor_para(uuid)'::regprocedure), E'\r\n', E'\n');
   ancla text := E'  select * into v_cfg from luna_prod.config where tenant_id = v_conv.tenant_id;\n';
   nuevo text := E'  -- (3.2.6) piloto por canal: con fila propia manda ella; sin fila, todo igual que antes.\n'
     || E'  if exists (select 1 from luna_prod.canales k where k.tenant_id = v_conv.tenant_id and k.canal = v_conv.platform) then\n'
-    || E'    return public._luna_canal_motor(v_conv.tenant_id, v_conv.platform, (((hashtext(p_conversation_id::text)::bigint % 100) + 100) % 100)::int);\n'
+    || E'    return public._luna_canal_asignar(v_conv.tenant_id, v_conv.platform, p_conversation_id);\n'
     || E'  end if;\n';
 begin
   if position('(3.2.6)' in d) > 0 then raise notice 'motor_para: ya estaba'; return; end if;
@@ -110,106 +143,27 @@ create table if not exists luna_conocimiento.publicacion_productos (
   check (estado <> 'aprobada' or (aprobado_por is not null and aprobado_en is not null)), check (codigo is not null or pieza is not null));
 create unique index if not exists publicacion_productos_uno on luna_conocimiento.publicacion_productos (publicacion, coalesce(codigo, ''), coalesce(pieza, ''), coalesce(modelo, ''));
 
--- Lo que lee Luna (servicio): asociaciones de ESA empresa y canal; y la publicación propia ligada a un producto (social_posts).
-create or replace function public.luna326_video(p_tenant uuid, p_canal text, p_publicacion text) returns jsonb
-language sql stable security definer set search_path to '' as $f$
-  select jsonb_build_object(
-    'propia', (select jsonb_build_object('producto_id', s.producto_id, 'codigo', p.codigo, 'descripcion', left(coalesce(s.description, s.title), 300)) from public.social_posts s join public.productos p on p.id = s.producto_id and p.tenant_id = s.tenant_id
-                where s.tenant_id = p_tenant and s.platform = p_canal and (s.external_post_id = p_publicacion or s.external_url like '%/video/' || p_publicacion) and p_publicacion ~ '^[0-9]{8,25}$' order by s.created_at desc limit 1),
-    'asociaciones', coalesce((select jsonb_agg(jsonb_build_object('tenant_id', x.tenant_id, 'canal', u.canal, 'estado', x.estado, 'codigo', x.codigo, 'pieza', x.pieza, 'marca', x.marca, 'modelo', x.modelo, 'variante', x.variante, 'revisar_en', x.revisar_en))
-                from luna_conocimiento.publicaciones u join luna_conocimiento.publicacion_productos x on x.publicacion = u.id and x.tenant_id = u.tenant_id
-                where u.tenant_id = p_tenant and u.canal = p_canal and u.publicacion_id = p_publicacion and x.estado in ('propuesta', 'aprobada')), '[]'::jsonb))
-$f$;
--- Luna solo PROPONE; aprobar es de una persona.
-create or replace function public.luna326_video_proponer(p_tenant uuid, p jsonb) returns uuid
-language plpgsql security definer set search_path to '' as $f$
-declare v uuid; r uuid;
-begin
-  if coalesce(p->>'publicacion_id', '') !~ '^[0-9]{8,25}$' then raise exception 'id de publicación inválido'; end if;
-  insert into luna_conocimiento.publicaciones (tenant_id, canal, cuenta, publicacion_id) values (p_tenant, p->>'canal', coalesce(p->>'cuenta', '-'), p->>'publicacion_id')
-  on conflict (tenant_id, canal, publicacion_id) do update set cuenta = excluded.cuenta returning id into v;
-  insert into luna_conocimiento.publicacion_productos (tenant_id, publicacion, codigo, pieza, marca, modelo, evidencia) values (p_tenant, v, nullif(p->>'codigo', ''), nullif(p->>'pieza', ''), nullif(p->>'marca', ''), nullif(p->>'modelo', ''), coalesce(p->'evidencia', '{}'))
-  on conflict do nothing returning id into r;
-  return r;
-end $f$;
-create or replace function public.luna326_video_decidir(p_id uuid, p_estado text, p_datos jsonb default '{}') returns jsonb
-language plpgsql security definer set search_path to '' as $f$
-declare v_t uuid := public._luna_motor_admin(); r luna_conocimiento.publicacion_productos%rowtype; v_p record;
-begin
-  if v_t is null then raise exception 'solo el dueño o un administrador' using errcode = '42501'; end if;
-  if p_estado not in ('aprobada', 'rechazada', 'retirada') then raise exception 'estado inválido'; end if;
-  if nullif(p_datos->>'codigo', '') is not null then
-    select id, codigo into v_p from public.productos where tenant_id = v_t and codigo = p_datos->>'codigo' order by id limit 1;
-    if not found then raise exception 'ese código no es de tu empresa'; end if;
-  end if;
-  update luna_conocimiento.publicacion_productos set estado = p_estado, codigo = coalesce(nullif(p_datos->>'codigo', ''), codigo), producto_id = coalesce((select id from public.productos where tenant_id = v_t and codigo = p_datos->>'codigo' order by id limit 1), producto_id),
-    pieza = coalesce(nullif(p_datos->>'pieza', ''), pieza), variante = coalesce(nullif(p_datos->>'variante', ''), variante), presentacion = coalesce(nullif(p_datos->>'presentacion', ''), presentacion),
-    aprobado_por = case when p_estado = 'aprobada' then auth.uid() end, aprobado_en = case when p_estado = 'aprobada' then now() end, revisar_en = case when p_estado = 'aprobada' then now() + interval '180 days' end
-   where id = p_id and tenant_id = v_t returning * into r;
-  if not found then raise exception 'esa asociación no es de tu empresa'; end if;
-  return jsonb_build_object('ok', true, 'id', r.id, 'estado', r.estado, 'codigo', r.codigo);
-end $f$;
-
 -- ── 5. Oportunidades: lo que pidió un cliente no desaparece porque se derivó, se omitió o estaba cerrado ──
 create table if not exists luna_prod.oportunidades (
   id uuid primary key default gen_random_uuid(), tenant_id uuid not null, conversation_id uuid not null references public.sales_conversations(id) on delete cascade, canal text not null, message_id uuid,
   estado text not null, abierta boolean not null default true, prioridad text not null default 'media', solicitud text, solicitudes jsonb not null default '[]', moto text, informacion jsonb not null default '{}',
   motivo text, motivo_omision text, dato_faltante text[] not null default '{}', busquedas jsonb not null default '[]', hallazgos jsonb not null default '[]', accion_recomendada text, sugerencia jsonb,
   responsable uuid, fuera_de_horario boolean not null default false, creada_en timestamptz not null default now(), actualizada_en timestamptz not null default now(), resuelta_en timestamptz, resuelta_por uuid);
-create unique index if not exists oportunidades_una_abierta on luna_prod.oportunidades (conversation_id) where abierta;
 create index if not exists oportunidades_bandeja on luna_prod.oportunidades (tenant_id, abierta, canal, actualizada_en desc);
-
-create or replace function public.luna326_oportunidad(p_tenant uuid, p_conversation_id uuid, p_message_id uuid, p jsonb) returns uuid
-language plpgsql security definer set search_path to '' as $f$
-declare v uuid; v_canal text;
-begin
-  select platform into v_canal from public.sales_conversations where id = p_conversation_id and tenant_id = p_tenant;
-  if not found then raise exception 'la conversación no es de esa empresa'; end if;
-  if p->>'estado' in ('resuelta', 'agradecimiento', 'despedida', 'reaccion', 'spam', 'personal', 'sin_solicitud') then
-    update luna_prod.oportunidades set abierta = false, estado = 'resuelta', resuelta_en = now(), actualizada_en = now() where conversation_id = p_conversation_id and abierta and p->>'estado' = 'resuelta' returning id into v;
-    return v;
-  end if;
-  insert into luna_prod.oportunidades as o (tenant_id, conversation_id, canal, message_id, estado, prioridad, solicitud, solicitudes, moto, informacion, motivo, motivo_omision, dato_faltante, busquedas, hallazgos, accion_recomendada, sugerencia, fuera_de_horario)
-  values (p_tenant, p_conversation_id, v_canal, p_message_id, p->>'estado', coalesce(p->>'prioridad', 'media'), left(p->>'solicitud', 400), coalesce(p->'solicitudes', '[]'), p->>'moto', coalesce(p->'informacion_dada', '{}'), left(p->>'motivo', 300),
-    left(p->>'motivo_omision', 300), coalesce(array(select jsonb_array_elements_text(p->'dato_faltante')), '{}'), coalesce(p->'busquedas', '[]'), coalesce(p->'hallazgos', '[]'), left(p->>'accion_recomendada', 300), nullif(p->'sugerencia', 'null'::jsonb), coalesce((p->>'fuera_de_horario')::boolean, false))
-  on conflict (conversation_id) where abierta do update set message_id = excluded.message_id, estado = excluded.estado, prioridad = excluded.prioridad, solicitud = excluded.solicitud,
-    solicitudes = case when jsonb_array_length(excluded.solicitudes) > 0 then excluded.solicitudes else o.solicitudes end, moto = coalesce(excluded.moto, o.moto), informacion = o.informacion || excluded.informacion, motivo = excluded.motivo,
-    motivo_omision = excluded.motivo_omision, dato_faltante = excluded.dato_faltante, busquedas = case when jsonb_array_length(excluded.busquedas) > 0 then excluded.busquedas else o.busquedas end,
-    hallazgos = case when jsonb_array_length(excluded.hallazgos) > 0 then excluded.hallazgos else o.hallazgos end, accion_recomendada = excluded.accion_recomendada, sugerencia = excluded.sugerencia, fuera_de_horario = excluded.fuera_de_horario, actualizada_en = now()
-  returning id into v;
-  return v;
-end $f$;
-create or replace function public.luna326_oportunidades(p_canal text default null, p_abiertas boolean default true) returns setof luna_prod.oportunidades
-language sql stable security definer set search_path to '' as $f$
-  select o.* from luna_prod.oportunidades o where public._luna_es_miembro() and o.tenant_id = public.get_user_tenant() and (p_canal is null or o.canal = p_canal) and (p_abiertas is null or o.abierta = p_abiertas)
-  order by o.abierta desc, o.actualizada_en desc limit 200
-$f$;
-create or replace function public.luna326_oportunidad_accion(p_id uuid, p_accion text, p_responsable uuid default null) returns jsonb
-language plpgsql security definer set search_path to '' as $f$
-declare r luna_prod.oportunidades%rowtype; v_t uuid := public.get_user_tenant();
-begin
-  if not public._luna_es_miembro() or v_t is null then raise exception 'sin permiso' using errcode = '42501'; end if;
-  if p_accion = 'asignar' then
-    if not exists (select 1 from public.profiles x where x.id = p_responsable and x.tenant_id = v_t) then raise exception 'esa persona no es de tu empresa'; end if;
-    update luna_prod.oportunidades set responsable = p_responsable, actualizada_en = now() where id = p_id and tenant_id = v_t returning * into r;
-  elsif p_accion = 'resolver' then update luna_prod.oportunidades set abierta = false, estado = 'resuelta', resuelta_en = now(), resuelta_por = auth.uid(), actualizada_en = now() where id = p_id and tenant_id = v_t returning * into r;
-  else raise exception 'acción inválida'; end if;
-  if r.id is null then raise exception 'esa oportunidad no es de tu empresa'; end if;
-  return jsonb_build_object('ok', true, 'id', r.id, 'estado', r.estado, 'abierta', r.abierta);
-end $f$;
 
 -- ── 6. Permisos: nada directo; las funciones de servicio solo para service_role ──
 alter table luna_prod.canales enable row level security; alter table luna_prod.canales_historial enable row level security; alter table luna_prod.oportunidades enable row level security;
 alter table luna_conocimiento.publicaciones enable row level security; alter table luna_conocimiento.publicacion_productos enable row level security;
 revoke all on luna_prod.canales, luna_prod.canales_historial, luna_prod.oportunidades, luna_conocimiento.publicaciones, luna_conocimiento.publicacion_productos from public, anon, authenticated;
 do $g$ declare f text; begin
-  foreach f in array array['_luna_canal_motor(uuid,text,int)', 'luna_prod_salud_canal(uuid,text)', 'luna326_video(uuid,text,text)', 'luna326_video_proponer(uuid,jsonb)', 'luna326_oportunidad(uuid,uuid,uuid,jsonb)'] loop
+  foreach f in array array['_luna_canal_motor(uuid,text,int)', '_luna_canal_asignar(uuid,text,uuid)', 'luna_prod_salud_canal(uuid,text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated'; execute 'grant execute on function public.' || f || ' to service_role'; end loop;
-  foreach f in array array['luna_prod_canal_cambiar(text,text,int,boolean,text)', 'luna326_video_decidir(uuid,text,jsonb)', 'luna326_oportunidades(text,boolean)', 'luna326_oportunidad_accion(uuid,text,uuid)'] loop
+  foreach f in array array['luna_prod_canal_cambiar(text,text,int,boolean,text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon'; execute 'grant execute on function public.' || f || ' to authenticated'; end loop;
 end $g$;
 
 -- ── 7. TikTok en simulación (cero envíos del motor nuevo). WhatsApp, Instagram y Messenger: sin fila = sin cambios ──
 insert into luna_prod.canales (tenant_id, canal, modo, porcentaje, version, tope_usd_dia, motivo)
 values ('00000000-0000-0000-0000-000000000001', 'tiktok', 'simulacion', 0, 'luna-3.2.6', 1, 'etapa 3.2.6: preparada, sin activar') on conflict do nothing;
+select public._luna326_sellar(array['_luna_canal_motor(uuid,text,integer)', '_luna_canal_asignar(uuid,text,uuid)', 'luna_prod_salud_canal(uuid,text)', 'luna_prod_canal_cambiar(text,text,integer,boolean,text)'], false);
 commit;

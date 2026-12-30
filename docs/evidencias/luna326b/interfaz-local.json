@@ -1,0 +1,180 @@
+{
+ "donde": "Chrome sin ventana, 127.0.0.1, Postgres desechable, datos inventados",
+ "rpc_usadas": [
+  "luna326_oportunidades",
+  "luna326_oportunidad_accion",
+  "get_productos_paginados",
+  "luna31_panel",
+  "luna31_conflictos",
+  "luna326_videos",
+  "luna31_productos",
+  "luna326_video_decidir"
+ ],
+ "intentos_externos_bloqueados": [
+  "https://fonts.googleapis.com"
+ ],
+ "aprobadas": 40,
+ "total": 40,
+ "pruebas": [
+  {
+   "prueba": "abre la bandeja con las solicitudes",
+   "ok": true
+  },
+  {
+   "prueba": "dos piezas de una conversación = dos filas",
+   "ok": true
+  },
+  {
+   "prueba": "filtra por canal",
+   "ok": true
+  },
+  {
+   "prueba": "filtra por estado (envío fallido)",
+   "ok": true
+  },
+  {
+   "prueba": "videos sin identificar",
+   "ok": true
+  },
+  {
+   "prueba": "compromisos, con la sugerencia de Luna",
+   "ok": true
+  },
+  {
+   "prueba": "asigna un vendedor",
+   "ok": true
+  },
+  {
+   "prueba": "al recargar sigue asignada",
+   "ok": true
+  },
+  {
+   "prueba": "cambia el responsable",
+   "ok": true
+  },
+  {
+   "prueba": "busca en el inventario (solo lectura) y avisa que hay que confirmar",
+   "ok": true
+  },
+  {
+   "prueba": "abre la conversación correcta",
+   "ok": true
+  },
+  {
+   "prueba": "P15 supervisor: asignar, estado, resolver y descartar en todas",
+   "ok": true
+  },
+  {
+   "prueba": "P15 administrador: igual",
+   "ok": true
+  },
+  {
+   "prueba": "P15 en «Responsable» solo salen personas que atienden el CRM",
+   "ok": true
+  },
+  {
+   "prueba": "P15 vendedor: no ve lo de otra persona y lo libre solo se puede tomar",
+   "ok": true
+  },
+  {
+   "prueba": "P15 vendedor: la llamada directa, sin botón, la rechaza la base",
+   "ok": true
+  },
+  {
+   "prueba": "P15 solo consulta: ve, sin un solo botón de cambio",
+   "ok": true
+  },
+  {
+   "prueba": "P15 solo consulta: la base también lo rechaza",
+   "ok": true
+  },
+  {
+   "prueba": "P15 caja (sin CRM): la bandeja ni aparece",
+   "ok": true
+  },
+  {
+   "prueba": "P15 caja: la llamada directa se rechaza sin datos",
+   "ok": true
+  },
+  {
+   "prueba": "vendedor toma una sin dueño",
+   "ok": true
+  },
+  {
+   "prueba": "sin motivo no se puede guardar",
+   "ok": true
+  },
+  {
+   "prueba": "resuelta: sale de las abiertas",
+   "ok": true
+  },
+  {
+   "prueba": "al recargar sigue resuelta, con quién y motivo",
+   "ok": true
+  },
+  {
+   "prueba": "el historial cuenta lo que pasó",
+   "ok": true
+  },
+  {
+   "prueba": "P15 vendedor: no reabre",
+   "ok": true
+  },
+  {
+   "prueba": "reabierta y se conserva al recargar",
+   "ok": true
+  },
+  {
+   "prueba": "si otra persona la tomó mientras tanto, la base lo rechaza y se ve el aviso",
+   "ok": true
+  },
+  {
+   "prueba": "otra empresa: bandeja vacía",
+   "ok": true
+  },
+  {
+   "prueba": "Luna pregunta por el video y muestra lo que dijo el cliente",
+   "ok": true
+  },
+  {
+   "prueba": "la propuesta no viene aprobada",
+   "ok": true
+  },
+  {
+   "prueba": "aprobado: sale de los pendientes",
+   "ok": true
+  },
+  {
+   "prueba": "al recargar sigue identificado",
+   "ok": true
+  },
+  {
+   "prueba": "corregido: Luna recupera solo el producto correcto",
+   "ok": true
+  },
+  {
+   "prueba": "P15 vendedor en «Videos»: solo el aviso, ninguna decisión",
+   "ok": true
+  },
+  {
+   "prueba": "P15 vendedor: aprobar un video por llamada directa se rechaza",
+   "ok": true
+  },
+  {
+   "prueba": "sin la migración, un vendedor no ve nada roto",
+   "ok": true
+  },
+  {
+   "prueba": "cero llamadas comerciales o de envío",
+   "ok": true
+  },
+  {
+   "prueba": "cero conexiones fuera de esta máquina (la hoja de estilos pide su tipografía a Google Fonts: bloqueada)",
+   "ok": true
+  },
+  {
+   "prueba": "cero errores de la página",
+   "ok": true
+  }
+ ]
+}

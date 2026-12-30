@@ -1,0 +1,192 @@
+{
+ "motor": "PGlite en memoria (sin Supabase)",
+ "aplicada_en_produccion": false,
+ "aprobadas": 46,
+ "total": 46,
+ "pruebas": [
+  {
+   "prueba": "se puede correr dos veces",
+   "ok": true
+  },
+  {
+   "prueba": "WhatsApp sigue «controlado» al 50 %",
+   "ok": true
+  },
+  {
+   "prueba": "TikTok sigue en simulación (motor anterior)",
+   "ok": true
+  },
+  {
+   "prueba": "dos piezas = dos oportunidades; el webhook repetido no duplica",
+   "ok": true
+  },
+  {
+   "prueba": "cada una guarda solo lo suyo",
+   "ok": true
+  },
+  {
+   "prueba": "si vuelve a escribir se actualiza la que hay",
+   "ok": true
+  },
+  {
+   "prueba": "el video sin identificar pasa a ser «aro» y luego recibe la moto, en la MISMA fila",
+   "ok": true
+  },
+  {
+   "prueba": "«gracias» no abre ni cierra",
+   "ok": true
+  },
+  {
+   "prueba": "dos registros a la vez: sin duplicados",
+   "ok": true
+  },
+  {
+   "prueba": "no se registra en una conversación de otra empresa",
+   "ok": true
+  },
+  {
+   "prueba": "sin sesión no se ve nada",
+   "ok": true
+  },
+  {
+   "prueba": "otra empresa no ve ni toca",
+   "ok": true
+  },
+  {
+   "prueba": "quien es administrador en OTRA empresa aquí es solo vendedor",
+   "ok": true
+  },
+  {
+   "prueba": "la lista no expone el id de la empresa",
+   "ok": true
+  },
+  {
+   "prueba": "vendedor: lo que está libre primero se toma",
+   "ok": true
+  },
+  {
+   "prueba": "vendedor: no asigna a otros ni descarta",
+   "ok": true
+  },
+  {
+   "prueba": "otro vendedor no trabaja lo que ya tiene dueño",
+   "ok": true
+  },
+  {
+   "prueba": "supervisor cambia el responsable; no puede poner a alguien de otra empresa",
+   "ok": true
+  },
+  {
+   "prueba": "el historial guarda responsable y estado de antes y de después",
+   "ok": true
+  },
+  {
+   "prueba": "resolver exige motivo",
+   "ok": true
+  },
+  {
+   "prueba": "resuelta guarda quién, cuándo, motivo y estado anterior",
+   "ok": true
+  },
+  {
+   "prueba": "y la evidencia queda en el historial",
+   "ok": true
+  },
+  {
+   "prueba": "lo ya resuelto no se reabre porque el cliente hable de otra cosa",
+   "ok": true
+  },
+  {
+   "prueba": "reabrir es de jefes",
+   "ok": true
+  },
+  {
+   "prueba": "reabrir la devuelve a su estado y conserva el historial",
+   "ok": true
+  },
+  {
+   "prueba": "si vuelve a pedirla se abre una nueva y la resuelta queda en el historial",
+   "ok": true
+  },
+  {
+   "prueba": "reabrir la vieja con otra igual abierta se rechaza",
+   "ok": true
+  },
+  {
+   "prueba": "«farol» vuelve a abrir «farol delantero»; el mismo mensaje repetido no",
+   "ok": true
+  },
+  {
+   "prueba": "descartada justificadamente (solo jefes, con motivo)",
+   "ok": true
+  },
+  {
+   "prueba": "un fallo de envío queda como «envío fallido»",
+   "ok": true
+  },
+  {
+   "prueba": "1 · video desconocido: Luna lo dice y deja una PROPUESTA",
+   "ok": true
+  },
+  {
+   "prueba": "2 · con la propuesta sin aprobar, el video sigue sin identificar",
+   "ok": true
+  },
+  {
+   "prueba": "un vendedor no decide videos",
+   "ok": true
+  },
+  {
+   "prueba": "3 · el administrador ve la pregunta una sola vez, con lo que dijo el cliente",
+   "ok": true
+  },
+  {
+   "prueba": "no acepta un código de otra empresa",
+   "ok": true
+  },
+  {
+   "prueba": "4 · aprobar varios y luego corregir deja solo el correcto",
+   "ok": true
+  },
+  {
+   "prueba": "5 · otra consulta del MISMO video recupera el producto y consulta el inventario de hoy",
+   "ok": true
+  },
+  {
+   "prueba": "no se guardó precio ni existencia",
+   "ok": true
+  },
+  {
+   "prueba": "otra empresa u otro canal no lo recuperan",
+   "ok": true
+  },
+  {
+   "prueba": "«información insuficiente» lo retira de lo que usa Luna",
+   "ok": true
+  },
+  {
+   "prueba": "el navegador no toca tablas ni funciones de servicio",
+   "ok": true
+  },
+  {
+   "prueba": "sombra: TikTok se observa y WhatsApp no cambia",
+   "ok": true
+  },
+  {
+   "prueba": "TikTok al 25 % reparte por su cuenta y WhatsApp sigue igual al 50 %",
+   "ok": true
+  },
+  {
+   "prueba": "la reversión deja el selector y la salud idénticos y conserva todas las filas",
+   "ok": true
+  },
+  {
+   "prueba": "luna_326a_cierre_revertir.sql (la que borraba) ya no hace nada",
+   "ok": true
+  },
+  {
+   "prueba": "luna_326_canales_revertir.sql (la que borraba) ya no hace nada",
+   "ok": true
+  }
+ ]
+}

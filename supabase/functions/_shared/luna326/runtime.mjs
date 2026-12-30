@@ -14,15 +14,26 @@ import { TODOS } from './catalogo.mjs';
 const PERSONA = /persona est[aá] atendiendo|agente pausado en esta/i;
 const TOPE = /veces hoy en esta conversaci|tope diario/i;
 
-/** ¿Este canal tiene piloto propio? null = seguir como siempre (canal sin fila, función sin instalar, error o simulación). */
-export async function canalPropio(admin, conversationId, canales = ['tiktok']) {
+/** ¿Este canal tiene piloto propio? null = seguir como siempre (canal sin fila, función sin instalar, error, simulación, comentario o la base tarda: nunca retrasa al motor activo). */
+export async function canalPropio(admin, conversationId, canales = ['tiktok'], { messageId = null, limiteMs = 1500 } = {}) {
+  let reloj;
+  try { return await Promise.race([buscarCanal(admin, conversationId, canales, messageId), new Promise((ok) => { reloj = setTimeout(() => ok(null), limiteMs); })]); } finally { clearTimeout(reloj); }
+}
+async function buscarCanal(admin, conversationId, canales, messageId) {
   try {
     const { data: c } = await admin.from('sales_conversations').select('id, tenant_id, platform').eq('id', conversationId).maybeSingle();
     if (!c || !canales.includes(c.platform)) return null;
     const { data, error } = await admin.rpc('luna_prod_motor_para', { p_conversation_id: conversationId });
     if (error || data?.origen !== 'canal' || data.simulacion || !['nuevo', 'sombra'].includes(data.motor)) return null;
+    // Los comentarios públicos siguen siempre con el motor anterior.
+    if (messageId) { const { data: m, error: em } = await admin.from('sales_messages').select('id, message_type').eq('id', messageId).maybeSingle(); if (em || m?.message_type === 'comment') return null; }
     return { ...data, tenant_id: c.tenant_id, canal: c.platform };
   } catch { return null; }
+}
+
+/** Justo antes de enviar: ¿sigue siendo Luna quien contesta aquí? Si alguien apagó el canal mientras pensaba (o no se puede saber), no sale nada. */
+export async function sigueEnElCanal(admin, conversationId) {
+  try { const { data, error } = await admin.rpc('luna_prod_motor_para', { p_conversation_id: conversationId }); return !error && data?.origen === 'canal' && data.motor === 'nuevo'; } catch { return false; }
 }
 
 /** Piezas que el cliente nombró en ESTE mensaje: solo esas pueden volver a abrir algo que una persona ya cerró. */
@@ -99,6 +110,7 @@ export async function atenderCanal({ admin, conversationId, messageId, sel, espe
       const rv = await F.revisar(r.texto, !!r.falta_modelo);
       if (!rv.ok) callado = 'revisión antes de enviar: ' + rv.motivo; else if (rv.texto) r.texto = rv.texto;
       if (!callado) { p = { ...p, ...(await F.puede(accionId)) }; if (!p.actuar) callado = 'al enviar: ' + (p.motivo || 'sin permiso'); } // pudo contestar una persona mientras tanto
+      if (!callado && !(await sigueEnElCanal(admin, conversationId))) callado = 'al enviar: apagaron el motor nuevo de este canal';
       if (!callado) {
         const e = await F.enviar(p, accionId, r.texto, { motor: 'luna-2924', version: VERSION_326, decision_id: r.decision_id, accion: r.accion });
         envio = { ...estadoEnvio({ fila: { status: e.ok ? 'sent' : 'failed', external_message_id: e.ok ? e.message_id : null }, error: e.ok ? null : e.error || 'no salió' }), message_id: e.message_id || null };
@@ -109,6 +121,7 @@ export async function atenderCanal({ admin, conversationId, messageId, sel, espe
       const motivo = callado || (envio.estado === 'desconocida' ? 'no se sabe si TikTok recibió la respuesta: revisar antes de volver a escribir' : 'la respuesta no salió: ' + envio.error);
       await oportunidad(op || { solicitud: p.pregunta || null }, { estado: envio ? 'envio_fallido' : 'esperando_vendedor', prioridad: 'alta', motivo_omision: motivo, sugerencia: { accion: r.accion, texto: r.texto, para: 'equipo' } });
       await marcar(false, envio?.message_id || null, motivo); await cerrar({ decision: envio ? 'error' : 'omitido', respuesta: r.texto, motivo: 'Luna 3.2.6: ' + motivo, enviado_message_id: envio?.message_id || null });
+      if (!envio && /apagaron/.test(motivo)) await F.avisar(p.cliente, 'se apagó el motor nuevo mientras preparaba la respuesta: contéstale tú', r.texto);
       if (envio) await F.avisar(p.cliente, envio.estado === 'desconocida' ? motivo : 'el agente contestó pero el mensaje NO SALIÓ: contéstale tú', r.texto);
       await salud(); return { fin: envio ? envio.estado : 'callado', motivo, envio };
     }
