@@ -33,6 +33,7 @@ create table luna_prod.eventos (id bigint generated always as identity, tenant_i
     await db.exec(`insert into luna_prod.config values ('${M}', 'controlado', 50, '{whatsapp}', 3, 3, 20);
 insert into public.profiles values ('${U.admin}', '${M}', 'admin', 'Administración (prueba)'), ('${U.supervisor}', '${M}', 'supervisor', 'Supervisión (prueba)'), ('${U.vendedorA}', '${M}', 'seller', 'Vendedor A (prueba)'), ('${U.vendedorB}', '${M}', 'seller', 'Vendedor B (prueba)'), ('${U.ajeno}', '${O}', 'admin', 'Otra empresa');
 insert into public.usuarios_empresas values ('${U.vendedorA}', '${O}', 'admin');
+insert into public.usuarios_empresas select id, tenant_id, case when role = 'admin' then 'admin' else 'vendedor' end from public.profiles where tenant_id is not null; -- como en producción: toda persona tiene su fila
 insert into auth.users select id from public.profiles; insert into public.config_empresa values ('${M}'), ('${O}');
 insert into public.user_module_permissions values ('${U.supervisor}', 'whatsapp-crm', true, true), ('${U.vendedorA}', 'whatsapp-crm', true, true), ('${U.vendedorB}', 'whatsapp-crm', true, true);
 insert into public.sales_conversations (id, tenant_id, platform, customer_name) select md5('c' || g)::uuid, case when g > 90 then '${O}'::uuid else '${M}'::uuid end, case when g % 3 = 0 then 'tiktok' when g % 3 = 1 then 'whatsapp' else 'instagram' end, 'Cliente de prueba ' || g from generate_series(1, 100) g;
@@ -42,5 +43,7 @@ insert into public.productos (tenant_id, codigo, descripcion) values ('${M}', 'P
   const como = async (u, t = M) => db.exec(`set t.uid = '${u || ''}'; set t.tenant = '${t || ''}'`);
   const rpc = async (n, args) => { const ks = Object.keys(args); return (await q(`select public.${n}(${ks.map((k, i) => `${k} => $${i + 1}`).join(', ')}) r`, ks.map((k) => args[k])))[0].r; };
   const falla = async (n, args) => { try { await rpc(n, args); return null; } catch (e) { return e.message; } };
-  return { db, q, como, rpc, falla };
+  // Reversión global (3.2.6-B.1): solo la corre la plataforma, sin sesión de empresa y declarando cuántas empresas tienen piloto encendido.
+  const revertirPlataforma = async () => { await como(null, null); const n = (await q(`select count(distinct tenant_id)::int n from luna_prod.canales where modo <> 'anterior' and not emergencia`))[0].n; await db.exec(`set luna.autoriza_reversion_global = 'PLATAFORMA prueba 2026-12-30'; set luna.empresas_con_piloto = '${n}'`); await db.exec(leerSql('luna_326b_cierre_revertir_plataforma.sql')); };
+  return { db, q, como, rpc, falla, revertirPlataforma };
 }

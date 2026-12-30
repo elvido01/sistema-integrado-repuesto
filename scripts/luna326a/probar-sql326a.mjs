@@ -1,5 +1,5 @@
 // Luna 3.2.6-A — migración, bandeja, permisos, videos (ciclo completo con el motor) y reversión, en un Postgres desechable en memoria.
-// (3.2.6-B) Permisos nuevos y reversión que no borra. La evidencia de 3.2.6-A no se pisa: el resultado va a docs/evidencias/luna326b/regresion-sql326a.json.
+// (3.2.6-B) Permisos nuevos y reversión que no borra. La evidencia de 3.2.6-A no se pisa: el resultado va a docs/evidencias/luna326b1/regresion-sql326a.json.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { crearBase, leerSql, M, O, U } from './base-local.mjs';
 import { orquestarCanal } from '../../supabase/functions/_shared/luna326/turno.mjs';
@@ -7,7 +7,7 @@ import { depsCanal } from '../../supabase/functions/_shared/luna326/runtime.mjs'
 import { proveedorSimulado } from '../../supabase/functions/_shared/luna2922/proveedores.mjs';
 import { fuenteGrabada } from '../luna326/examen326.mjs';
 const R = [], ok = (n, v, d) => { R.push({ prueba: n, ok: !!v, ...(v ? {} : { detalle: d }) }); console.log(v ? '✓' : '✗', n, v ? '' : JSON.stringify(d)?.slice(0, 600)); };
-const { db, q, como, rpc, falla } = await crearBase({ migrar: false });
+const { db, q, como, rpc, falla, revertirPlataforma } = await crearBase({ migrar: false });
 const fns = () => q(`select p.oid::regprocedure::text f, pg_get_functiondef(p.oid) d from pg_proc p where proname like 'luna326%' or proname in ('_luna_canal_motor', 'luna_prod_motor_para', 'luna_prod_salud') order by 1`);
 const cols = () => q(`select table_name, column_name, is_nullable from information_schema.columns where table_name in ('oportunidades', 'publicaciones', 'publicacion_productos') order by 1, 2`), idx = () => q(`select indexname from pg_indexes where tablename = 'oportunidades' order by 1`);
 const sel0 = async () => q(`select proname, pg_get_functiondef(oid) d from pg_proc where proname in ('luna_prod_motor_para', 'luna_prod_salud') order by 1`), S0 = JSON.stringify(await sel0());
@@ -80,8 +80,8 @@ await rpc('luna_prod_canal_cambiar', { p_canal: 'tiktok', p_modo: 'sombra', p_po
 await rpc('luna_prod_canal_cambiar', { p_canal: 'tiktok', p_modo: 'controlado', p_porcentaje: 25, p_emergencia: false, p_motivo: 'prueba' }); ok('TikTok al 25 % reparte por su cuenta y WhatsApp sigue igual al 50 %', (await sel('tiktok')).every((y) => y.m === (y.b < 25 ? 'nuevo' : 'anterior')) && JSON.stringify(await sel('whatsapp')) === wa0);
 // reversión (3.2.6-B: no borra)
 const cuenta = () => q(`select (select count(*)::int from luna_prod.oportunidades) o, (select count(*)::int from luna_prod.oportunidades_historial) h, (select count(*)::int from luna_conocimiento.publicacion_productos) p`), n0 = JSON.stringify(await cuenta());
-await db.exec(leerSql('luna_326b_cierre_revertir_funcional.sql')); ok('la reversión deja el selector y la salud idénticos y conserva todas las filas', S0 === JSON.stringify(await sel0()) && n0 === JSON.stringify(await cuenta()), n0);
+await revertirPlataforma(); ok('la reversión deja el selector y la salud idénticos y conserva todas las filas', S0 === JSON.stringify(await sel0()) && n0 === JSON.stringify(await cuenta()), n0);
 for (const f of ['luna_326a_cierre_revertir.sql', 'luna_326_canales_revertir.sql']) { let e = null; try { await db.exec(leerSql(f)); } catch (x2) { e = x2.message; } ok(f + ' (la que borraba) ya no hace nada', /borraba datos/.test(e || '') && n0 === JSON.stringify(await cuenta()), e); }
 if (faltan.length) console.log('sin grabar', faltan.length, faltan.slice(0, 3));
 const n = R.filter((y) => y.ok).length; console.log(`${n}/${R.length}`);
-writeFileSync(new URL('../../docs/evidencias/luna326b/regresion-sql326a.json', import.meta.url), JSON.stringify({ motor: 'PGlite en memoria (sin Supabase)', aplicada_en_produccion: false, aprobadas: n, total: R.length, pruebas: R }, null, 1) + '\n'); if (n !== R.length) process.exitCode = 1;
+writeFileSync(new URL('../../docs/evidencias/luna326b1/regresion-sql326a.json', import.meta.url), JSON.stringify({ motor: 'PGlite en memoria (sin Supabase)', aplicada_en_produccion: false, aprobadas: n, total: R.length, pruebas: R }, null, 1) + '\n'); if (n !== R.length) process.exitCode = 1;

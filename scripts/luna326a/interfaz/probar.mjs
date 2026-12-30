@@ -12,7 +12,7 @@ const AQUI = fileURLToPath(new URL('.', import.meta.url)), RAIZ = fileURLToPath(
 const R = [], ok = (n, v, d) => { R.push({ prueba: n, ok: !!v, ...(v ? {} : { detalle: d }) }); console.log(v ? '✓' : '✗', n, v ? '' : JSON.stringify(d)?.slice(0, 500)); };
 const { db, q, como, rpc } = await crearBase();
 Object.assign(U, { caja: '50000000-0000-0000-0000-000000000001', soloVer: '50000000-0000-0000-0000-000000000006' });
-await db.exec(`insert into public.profiles values ('${U.caja}', '${M}', 'seller', 'Caja (prueba)'), ('${U.soloVer}', '${M}', 'seller', 'Solo consulta (prueba)'); insert into auth.users values ('${U.caja}'), ('${U.soloVer}'); insert into public.user_module_permissions values ('${U.caja}', 'cierre-caja', true, true), ('${U.soloVer}', 'whatsapp-crm', true, false)`);
+await db.exec(`insert into public.profiles values ('${U.caja}', '${M}', 'seller', 'Caja (prueba)'), ('${U.soloVer}', '${M}', 'seller', 'Solo consulta (prueba)'); insert into public.usuarios_empresas values ('${U.caja}', '${M}', 'vendedor'), ('${U.soloVer}', '${M}', 'vendedor'); insert into auth.users values ('${U.caja}'), ('${U.soloVer}'); insert into public.user_module_permissions values ('${U.caja}', 'cierre-caja', true, true), ('${U.soloVer}', 'whatsapp-crm', true, false)`);
 // ── Datos inventados ──
 const cs = (await q(`select id, platform from public.sales_conversations where tenant_id = '${M}' order by platform desc, id`)), tk = cs.filter((c) => c.platform === 'tiktok'), wa = cs.filter((c) => c.platform === 'whatsapp'), m = (n) => '40000000-0000-0000-0000-' + String(n).padStart(12, '0');
 const reg = (c, n, p) => rpc('luna326_oportunidad', { p_tenant: M, p_conversation_id: c.id, p_message_id: m(n), p });

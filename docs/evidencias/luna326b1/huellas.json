@@ -1,0 +1,82 @@
+{
+ "base": "60e081d4f",
+ "candado": {
+  "bloquea": true,
+  "pendientes": [
+   "sql/luna_326a_cierre.sql",
+   "sql/luna_326a_cierre_revertir.sql",
+   "sql/luna_326b_cierre_emergencia.sql",
+   "sql/luna_326b_cierre_restaurar_retiro.sql",
+   "sql/luna_326b_cierre_retiro_estructural.sql",
+   "sql/luna_326b_cierre_revertir_plataforma.sql",
+   "sql/luna_326b_cierre_sombra.sql"
+  ],
+  "aprobado_por_claude": false
+ },
+ "archivos": {
+  "scripts/luna326/probar-sql326.mjs": {
+   "sha256": "b296ec0b1bff7125fc47a0b632579ae20b241702c877950a4ce19515dc6b11c4",
+   "en_candado": false
+  },
+  "scripts/luna326a/base-local.mjs": {
+   "sha256": "728f3fb47dd157e35086cf92ca89ea4c3d493f58c946881a0c661920c04f7cb8",
+   "en_candado": false
+  },
+  "scripts/luna326a/interfaz/probar.mjs": {
+   "sha256": "fb09ad1bd322492c3970a1007b19ee64379282387b35dce1e86ff1d57c1a5a98",
+   "en_candado": false
+  },
+  "scripts/luna326a/probar-sql326a.mjs": {
+   "sha256": "1a9a0084393f01b62b2aa42143c30c84a6b78c0138b14fa91defe849560f0c36",
+   "en_candado": false
+  },
+  "scripts/luna326b/huellas.mjs": {
+   "sha256": "2b53c274299705b42356c63107e733b2a39a869e93bb48417aa4e016e5c13765",
+   "en_candado": false
+  },
+  "scripts/luna326b/probar326b.mjs": {
+   "sha256": "b3150653d8ce015ed58243f4da4795c986317cfacef4dadbad13fe12cdb920ff",
+   "en_candado": false
+  },
+  "scripts/luna326b1/probar326b1.mjs": {
+   "sha256": "4892aed4aa2e9f1d91bdeb5d7bd3dce5624378c1e237384e5c3f23043bbc1809",
+   "en_candado": false
+  },
+  "sql/luna_326_canales.sql": {
+   "sha256": "58f1ee8556b9c21ce934aa8fc94d881ae80b975da0aefbfca7a09028f4c84eb7",
+   "en_candado": false
+  },
+  "sql/luna_326_canales_revertir.sql": {
+   "sha256": "84f44145a0f05ae07308df37930afdda91732b6209674d2ebb0c0e44099c952d",
+   "en_candado": false
+  },
+  "sql/luna_326a_cierre.sql": {
+   "sha256": "9c96b9bbaa620767e8a2d37be9f646d4db2ee97b3ca6a47fbf8549481f933062",
+   "en_candado": true
+  },
+  "sql/luna_326a_cierre_revertir.sql": {
+   "sha256": "93c630d27f62be33a1d71ee906604efc7bc85fd43783592dd385c7375430aed0",
+   "en_candado": true
+  },
+  "sql/luna_326b_cierre_emergencia.sql": {
+   "sha256": "aad09ce858d59b5a46511ee20d93fcb1c96b0baa773444f5b99bfe7f9c7d3c84",
+   "en_candado": true
+  },
+  "sql/luna_326b_cierre_restaurar_retiro.sql": {
+   "sha256": "3b30207b9300ac09edcd23fcd5b2909a1c9f32a4c6f80142b6374ecd683ba49c",
+   "en_candado": true
+  },
+  "sql/luna_326b_cierre_retiro_estructural.sql": {
+   "sha256": "f4901d9ba8d45df6f432af8190aeecb19b57c7f27e2de3dac16087f1d17556d2",
+   "en_candado": true
+  },
+  "sql/luna_326b_cierre_revertir_plataforma.sql": {
+   "sha256": "d2dd040b08f2b045e09e517fbfcb340bafe1a5cb6120fecb07f690e3204b8bc8",
+   "en_candado": true
+  },
+  "sql/luna_326b_cierre_sombra.sql": {
+   "sha256": "c6e5dc67ee35029ee85b5c9cdc892776dd6b6536c1524cc78baa438dd6b04fe6",
+   "en_candado": true
+  }
+ }
+}

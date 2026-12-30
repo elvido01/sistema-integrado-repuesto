@@ -2,6 +2,8 @@
 
 Repuestos Morla · 30/12/2026 · rama `feat/mercancias-filtros` · base `65b2a7744` (3.2.6-A)
 
+> **Actualizado por 3.2.6-B.1** (`docs/CRM_LUNA_ETAPA_3_2_6_B_1_AUDITORIA_CODEX.md`): `luna_326b_cierre_revertir_funcional.sql` ahora es `luna_326b_cierre_revertir_plataforma.sql`, solo para toda la plataforma. Las secciones 10, 27 y 28 y el riesgo R4 se leen con ese informe.
+
 **Nada de esto está publicado, desplegado ni migrado.** Etiquetas usadas: **[I]** implementado en el repositorio · **[L]** probado localmente (Postgres desechable, datos inventados) · **[P]** verificado en producción solo en lectura · **[Pub]** pendiente de publicación · **[Aut]** pendiente de autorización.
 
 ## 1. Resumen ejecutivo

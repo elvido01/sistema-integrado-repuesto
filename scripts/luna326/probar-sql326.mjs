@@ -6,6 +6,7 @@ const { PGlite } = await import(pathToFileURL(process.env.PGLITE + '/node_module
 const F = JSON.parse(readFileSync(process.env.FUNCIONES, 'utf8')), M = '00000000-0000-0000-0000-000000000001', O = '00000000-0000-0000-0000-000000000002', U = '10000000-0000-0000-0000-000000000001';
 const db = new PGlite(), q = async (s, p) => (await db.query(s, p)).rows, sql = (f) => readFileSync(new URL('../../sql/' + f, import.meta.url), 'utf8');
 await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create schema luna_prod; create schema luna_conocimiento;
+create table auth.users (id uuid primary key, banned_until timestamptz, deleted_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('t.uid', true), '')::uuid $$;
 create function public.get_user_tenant() returns uuid language sql stable as $$ select nullif(current_setting('t.tenant', true), '')::uuid $$;
 create table public.profiles (id uuid, tenant_id uuid, role text); create table public.usuarios_empresas (user_id uuid, tenant_id uuid, rol text);
@@ -19,7 +20,7 @@ create table luna_prod.decisiones (id uuid default gen_random_uuid(), tenant_id 
 create table luna_prod.consumo (dia date, tenant_id uuid, modo text, usd numeric);
 create table luna_prod.eventos (id bigint generated always as identity, tenant_id uuid, tipo text, de text, a text, porcentaje int, motivo text, detalle jsonb, por uuid);`);
 for (const f of ['luna_prod_revertir', '_luna_motor_admin', '_luna_es_miembro', 'luna_prod_motor_para', 'luna_prod_salud']) await db.exec(F[f]);
-await db.exec(`insert into luna_prod.config values ('${M}', 'controlado', 50, '{whatsapp}', 3, 3, 20); insert into public.profiles values ('${U}', '${M}', 'owner');
+await db.exec(`insert into luna_prod.config values ('${M}', 'controlado', 50, '{whatsapp}', 3, 3, 20); insert into public.profiles values ('${U}', '${M}', 'owner'); insert into auth.users values ('${U}'); insert into public.usuarios_empresas values ('${U}', '${M}', 'owner');
 insert into public.sales_conversations select md5('c' || g)::uuid, case when g > 90 then '${O}'::uuid else '${M}'::uuid end, case when g % 3 = 0 then 'tiktok' when g % 3 = 1 then 'whatsapp' else 'instagram' end from generate_series(1, 100) g;
 insert into public.productos (tenant_id, codigo) values ('${M}', 'P-1'), ('${O}', 'P-AJENO');`);
 const R = []; const ok = (n, v, d) => { R.push({ prueba: n, ok: !!v, ...(v ? {} : { detalle: d }) }); console.log(v ? '✓' : '✗', n, v ? '' : JSON.stringify(d)); };
@@ -52,10 +53,10 @@ const s2 = (await q(`select public.luna_prod_salud_canal('${M}', 'tiktok') r`))[
 ok('…y sí apagan TikTok (interruptor de emergencia)', !s2.ok && (await motores()).filter((x) => x.platform === 'tiktok').every((x) => x.m === 'anterior'), s2);
 ok('queda en el historial', (await q(`select count(*)::int n from luna_prod.canales_historial where automatico`))[0].n === 1);
 // Videos y oportunidades: desde 3.2.6-B viven solo en luna_326a_cierre.sql (scripts/luna326a/probar-sql326a.mjs).
-await db.exec(sql('luna_326b_cierre_revertir_funcional.sql'));
+await db.exec(`set t.uid = ''; set luna.autoriza_reversion_global = 'PLATAFORMA prueba 2026-12-30'; set luna.empresas_con_piloto = '0'`); await db.exec(sql('luna_326b_cierre_revertir_plataforma.sql'));
 const defDesp = await defs();
 ok('la reversión deja el selector y la salud idénticos', JSON.stringify(defAntes) === JSON.stringify(defDesp), defDesp.map((x, i) => x.d === defAntes[i].d));
 ok('y el canal y su historial se conservan', (await q('select (select count(*)::int from luna_prod.canales) c, (select count(*)::int from luna_prod.canales_historial) h')).every((x) => x.c === 1 && x.h >= 3));
 const n = R.filter((x) => x.ok).length; console.log(`${n}/${R.length}`);
-writeFileSync(new URL('../../docs/evidencias/luna326b/regresion-sql326.json', import.meta.url), JSON.stringify({ motor: 'PGlite en memoria (sin Supabase)', aplicada_en_produccion: false, aprobadas: n, total: R.length, pruebas: R }, null, 1) + '\n');
+writeFileSync(new URL('../../docs/evidencias/luna326b1/regresion-sql326.json', import.meta.url), JSON.stringify({ motor: 'PGlite en memoria (sin Supabase)', aplicada_en_produccion: false, aprobadas: n, total: R.length, pruebas: R }, null, 1) + '\n');
 if (n !== R.length) process.exitCode = 1;

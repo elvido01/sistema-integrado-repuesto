@@ -1,4 +1,5 @@
--- NIVEL 1 — EMERGENCIA de TikTok (Repuestos Morla). Apaga el motor nuevo y la sombra; el motor anterior sigue contestando.
+-- NIVEL 1 — EMERGENCIA INDIVIDUAL: TikTok de Repuestos Morla y nada más.
+-- Con sesión de administrador, lo normal es el nivel 2: select public.luna_prod_canal_revertir('tiktok', 'motivo'); Apaga el motor nuevo y la sombra; el motor anterior sigue contestando.
 -- No borra nada, no toca WhatsApp y se puede repetir. Lo mismo desde la app, con sesión de administrador:
 --   select public.luna_prod_canal_cambiar('tiktok', 'anterior', 0, true, 'motivo');
 -- Un mensaje que el motor nuevo ya esté preparando se revisa otra vez justo antes de enviar: no sale y queda para una persona.

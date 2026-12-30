@@ -1,0 +1,666 @@
+{
+ "donde": "PGlite en memoria, datos inventados, GPT falso, red bloqueada",
+ "aplicada_en_produccion": false,
+ "gasto_openai_usd": 0,
+ "aprobadas": 114,
+ "total": 114,
+ "resultados": {
+  "N03": {
+   "titulo": "Nivel 3 (excepcional): se guarda aparte y se recupera",
+   "pruebas": [
+    {
+     "n": "sin autorización no corre",
+     "ok": true
+    },
+    {
+     "n": "sin la reversión funcional antes, tampoco",
+     "ok": true
+    },
+    {
+     "n": "si algo ajeno depende de las tablas, se detiene",
+     "ok": true
+    },
+    {
+     "n": "todo quedó en luna_resguardo, igual",
+     "ok": true
+    },
+    {
+     "n": "nadie lee el resguardo",
+     "ok": true
+    },
+    {
+     "n": "no se puede reinstalar encima",
+     "ok": true
+    },
+    {
+     "n": "restaurado: idéntico y funcionando",
+     "ok": true
+    }
+   ],
+   "actas": [
+    {
+     "tabla": "canales",
+     "origen": "luna_prod",
+     "filas": 1
+    },
+    {
+     "tabla": "canales_historial",
+     "origen": "luna_prod",
+     "filas": 2
+    },
+    {
+     "tabla": "oportunidades",
+     "origen": "luna_prod",
+     "filas": 4
+    },
+    {
+     "tabla": "oportunidades_historial",
+     "origen": "luna_prod",
+     "filas": 9
+    },
+    {
+     "tabla": "sombra_memoria",
+     "origen": "luna_prod",
+     "filas": 1
+    },
+    {
+     "tabla": "sombra_evaluaciones",
+     "origen": "luna_prod",
+     "filas": 1
+    },
+    {
+     "tabla": "publicaciones",
+     "origen": "luna_conocimiento",
+     "filas": 2
+    },
+    {
+     "tabla": "publicacion_productos",
+     "origen": "luna_conocimiento",
+     "filas": 3
+    }
+   ],
+   "aprobadas": 7,
+   "total": 7
+  },
+  "P03": {
+   "titulo": "Vendedor autorizado: lo suyo y lo que está libre",
+   "pruebas": [
+    {
+     "n": "ve lo libre y no lo de otra persona",
+     "ok": true
+    },
+    {
+     "n": "no recibe la lista de empleados",
+     "ok": true
+    },
+    {
+     "n": "sin tomarla no la cambia ni la resuelve",
+     "ok": true
+    },
+    {
+     "n": "la toma",
+     "ok": true
+    },
+    {
+     "n": "otra persona ya no la puede tomar",
+     "ok": true
+    },
+    {
+     "n": "cambia el estado de la suya",
+     "ok": true
+    },
+    {
+     "n": "no puede asignar",
+     "ok": true
+    },
+    {
+     "n": "no puede asignar",
+     "ok": true
+    },
+    {
+     "n": "no puede descartar",
+     "ok": true
+    },
+    {
+     "n": "la de otra persona: tomar rechazado",
+     "ok": true
+    },
+    {
+     "n": "la de otra persona: estado rechazado",
+     "ok": true
+    },
+    {
+     "n": "la de otra persona: resolver rechazado",
+     "ok": true
+    },
+    {
+     "n": "la de otra persona: reabrir rechazado",
+     "ok": true
+    },
+    {
+     "n": "la de otra persona: asignar rechazado",
+     "ok": true
+    },
+    {
+     "n": "la de otra persona: descartar rechazado",
+     "ok": true
+    },
+    {
+     "n": "resuelve la suya con motivo",
+     "ok": true
+    },
+    {
+     "n": "no la reabre",
+     "ok": true
+    },
+    {
+     "n": "conversación marcada personal: ni la ve ni la toca (tampoco el supervisor); el administrador sí",
+     "ok": true
+    },
+    {
+     "n": "no aprueba videos ni cambia pilotos",
+     "ok": true
+    },
+    {
+     "n": "permiso solo de consulta: mira y no escribe",
+     "ok": true
+    }
+   ],
+   "aprobadas": 20,
+   "total": 20
+  },
+  "P04": {
+   "titulo": "Empleado sin CRM: nada, tampoco llamando a la función",
+   "pruebas": [
+    {
+     "n": "caja: las funciones del navegador lo rechazan",
+     "ok": true
+    },
+    {
+     "n": "almacen: las funciones del navegador lo rechazan",
+     "ok": true
+    },
+    {
+     "n": "mecanica: las funciones del navegador lo rechazan",
+     "ok": true
+    },
+    {
+     "n": "contable: las funciones del navegador lo rechazan",
+     "ok": true
+    },
+    {
+     "n": "supSinCrm: las funciones del navegador lo rechazan",
+     "ok": true
+    },
+    {
+     "n": "quitado: las funciones del navegador lo rechazan",
+     "ok": true
+    },
+    {
+     "n": "suspendido: las funciones del navegador lo rechazan",
+     "ok": true
+    },
+    {
+     "n": "borrado: las funciones del navegador lo rechazan",
+     "ok": true
+    },
+    {
+     "n": "sinEmpresa: las funciones del navegador lo rechazan",
+     "ok": true
+    },
+    {
+     "n": "superadmin: las funciones del navegador lo rechazan",
+     "ok": true
+    },
+    {
+     "n": "ni sin querer cambió una fila",
+     "ok": true
+    },
+    {
+     "n": "módulo apagado para la empresa: tampoco los autorizados",
+     "ok": true
+    },
+    {
+     "n": "las funciones internas no se pueden llamar desde el navegador (ni el administrador)",
+     "ok": true
+    }
+   ],
+   "aprobadas": 13,
+   "total": 13
+  },
+  "P05": {
+   "titulo": "Aislamiento entre empresas",
+   "pruebas": [
+    {
+     "n": "la otra empresa solo ve lo suyo, con su gente",
+     "ok": true
+    },
+    {
+     "n": "y Morla no ve lo de ella",
+     "ok": true
+    },
+    {
+     "n": "tomar sobre una ajena: contesta igual que si no existiera",
+     "ok": true
+    },
+    {
+     "n": "asignar sobre una ajena: contesta igual que si no existiera",
+     "ok": true
+    },
+    {
+     "n": "resolver sobre una ajena: contesta igual que si no existiera",
+     "ok": true
+    },
+    {
+     "n": "descartar sobre una ajena: contesta igual que si no existiera",
+     "ok": true
+    },
+    {
+     "n": "reabrir sobre una ajena: contesta igual que si no existiera",
+     "ok": true
+    },
+    {
+     "n": "estado sobre una ajena: contesta igual que si no existiera",
+     "ok": true
+    },
+    {
+     "n": "la fila no cambió",
+     "ok": true
+    },
+    {
+     "n": "cambiar de empresa activa sin pertenecer: nada",
+     "ok": true
+    },
+    {
+     "n": "administrador allá, vendedor acá",
+     "ok": true
+    },
+    {
+     "n": "videos: la otra empresa ni los ve ni los decide",
+     "ok": true
+    },
+    {
+     "n": "productos: no se vincula un código ajeno",
+     "ok": true
+    },
+    {
+     "n": "responsables: no se asigna a alguien de la otra",
+     "ok": true
+    },
+    {
+     "n": "historial: el de la otra no aparece en ninguna fila",
+     "ok": true
+    }
+   ],
+   "aprobadas": 15,
+   "total": 15
+  },
+  "P07": {
+   "titulo": "Responsable inválido",
+   "pruebas": [
+    {
+     "n": "no se asigna a: caja",
+     "ok": true
+    },
+    {
+     "n": "no se asigna a: supSinCrm",
+     "ok": true
+    },
+    {
+     "n": "no se asigna a: soloVer",
+     "ok": true
+    },
+    {
+     "n": "no se asigna a: quitado",
+     "ok": true
+    },
+    {
+     "n": "no se asigna a: suspendido",
+     "ok": true
+    },
+    {
+     "n": "no se asigna a: borrado",
+     "ok": true
+    },
+    {
+     "n": "no se asigna a: ajeno",
+     "ok": true
+    },
+    {
+     "n": "no se asigna a: sinEmpresa",
+     "ok": true
+    },
+    {
+     "n": "ni a alguien que no existe, ni a algo que no es una persona",
+     "ok": true
+    },
+    {
+     "n": "la lista trae exactamente a quien puede atender, solo id y nombre",
+     "ok": true
+    },
+    {
+     "n": "la fila sigue sin responsable",
+     "ok": true
+    }
+   ],
+   "aprobadas": 11,
+   "total": 11
+  },
+  "P08": {
+   "titulo": "Reversión funcional: no se pierde nada",
+   "pruebas": [
+    {
+     "n": "las 6 tablas, fila por fila, idénticas",
+     "ok": true
+    },
+    {
+     "n": "ninguna estaba vacía (la prueba vale)",
+     "ok": true
+    },
+    {
+     "n": "tablas ajenas sin tocar",
+     "ok": true
+    },
+    {
+     "n": "el selector y la salud son byte a byte los de antes de 3.2.6",
+     "ok": true
+    },
+    {
+     "n": "WhatsApp contesta igual",
+     "ok": true
+    },
+    {
+     "n": "TikTok: motor anterior",
+     "ok": true
+    },
+    {
+     "n": "la configuración anterior del canal queda en el historial",
+     "ok": true
+    },
+    {
+     "n": "nadie puede llamar las funciones nuevas mientras tanto",
+     "ok": true
+    },
+    {
+     "n": "repetirla no cambia nada",
+     "ok": true
+    },
+    {
+     "n": "ningún script de reversión tiene DROP TABLE, TRUNCATE, DELETE ni DROP COLUMN",
+     "ok": true
+    },
+    {
+     "n": "si otra persona cambió el selector: se detiene sin tocar nada",
+     "ok": true
+    }
+   ],
+   "antes": {
+    "luna_prod.oportunidades": {
+     "filas": 4,
+     "md5": "8a4c11db7ce3274c395f1bc8257c6476"
+    },
+    "luna_prod.oportunidades_historial": {
+     "filas": 9,
+     "md5": "b326f7b1c01e72c4041d138cc6ac05d3"
+    },
+    "luna_conocimiento.publicaciones": {
+     "filas": 2,
+     "md5": "ce83273d5f4527b851c1324c82b05bdb"
+    },
+    "luna_conocimiento.publicacion_productos": {
+     "filas": 3,
+     "md5": "1d18c4603d7f83dcbee14caedfb5c7ee"
+    },
+    "luna_prod.sombra_memoria": {
+     "filas": 1,
+     "md5": "d3fc65741df7825b8f64a8aea6cf1a5a"
+    },
+    "luna_prod.sombra_evaluaciones": {
+     "filas": 1,
+     "md5": "aedf977c4d32e298431e520a2a288c95"
+    }
+   },
+   "despues": {
+    "luna_prod.oportunidades": {
+     "filas": 4,
+     "md5": "8a4c11db7ce3274c395f1bc8257c6476"
+    },
+    "luna_prod.oportunidades_historial": {
+     "filas": 9,
+     "md5": "b326f7b1c01e72c4041d138cc6ac05d3"
+    },
+    "luna_conocimiento.publicaciones": {
+     "filas": 2,
+     "md5": "ce83273d5f4527b851c1324c82b05bdb"
+    },
+    "luna_conocimiento.publicacion_productos": {
+     "filas": 3,
+     "md5": "1d18c4603d7f83dcbee14caedfb5c7ee"
+    },
+    "luna_prod.sombra_memoria": {
+     "filas": 1,
+     "md5": "d3fc65741df7825b8f64a8aea6cf1a5a"
+    },
+    "luna_prod.sombra_evaluaciones": {
+     "filas": 1,
+     "md5": "aedf977c4d32e298431e520a2a288c95"
+    }
+   },
+   "aprobadas": 11,
+   "total": 11
+  },
+  "P09": {
+   "titulo": "Reactivación: reaparece todo",
+   "pruebas": [
+    {
+     "n": "mismas filas",
+     "ok": true
+    },
+    {
+     "n": "la bandeja muestra lo mismo: responsables, estados, motivos e historial",
+     "ok": true
+    },
+    {
+     "n": "el video aprobado sigue aprobado con su producto",
+     "ok": true
+    },
+    {
+     "n": "se puede seguir trabajando",
+     "ok": true
+    },
+    {
+     "n": "los permisos volvieron iguales",
+     "ok": true
+    },
+    {
+     "n": "TikTok NO se enciende solo",
+     "ok": true
+    },
+    {
+     "n": "volver a instalar no pisa una función que otra persona cambió",
+     "ok": true
+    }
+   ],
+   "aprobadas": 7,
+   "total": 7
+  },
+  "P10": {
+   "titulo": "Sombra con transporte trampa: solo queda la evaluación",
+   "pruebas": [
+    {
+     "n": "el selector dice sombra",
+     "ok": true
+    },
+    {
+     "n": "evaluó",
+     "ok": true
+    },
+    {
+     "n": "ninguna tabla real cambió (12 comparadas por contenido)",
+     "ok": true
+    },
+    {
+     "n": "solo llamó lecturas y sus dos funciones",
+     "ok": true
+    },
+    {
+     "n": "no vio la respuesta activa ni nada posterior",
+     "ok": true
+    },
+    {
+     "n": "la decisión activa se anotó después, sin copiar su texto",
+     "ok": true
+    },
+    {
+     "n": "no guarda el razonamiento del modelo",
+     "ok": true
+    },
+    {
+     "n": "mide costo y tiempo",
+     "ok": true
+    },
+    {
+     "n": "la base impide marcar una evaluación como enviada",
+     "ok": true
+    },
+    {
+     "n": "diez intentos de salirse: bloqueados",
+     "ok": true
+    },
+    {
+     "n": "un error de la sombra se queda en la sombra",
+     "ok": true
+    },
+    {
+     "n": "la comparación junta las dos decisiones y avisa que son estimaciones",
+     "ok": true
+    }
+   ],
+   "comparacion_ejemplo": {
+    "aviso": "Estimaciones a partir de propuestas que no se enviaron: no son ventas recuperadas ni confirmadas.",
+    "filas": 2,
+    "activo": {
+     "derivo": 0,
+     "respondio": 1,
+     "con_precio": 1
+    },
+    "sombra": {
+     "cotizaria": 0,
+     "derivaria": 0,
+     "responderia": 0
+    },
+    "errores": 1,
+    "omitidos": 0,
+    "costo_usd": 0.00053,
+    "evaluados": 1,
+    "ms_promedio": 355,
+    "sin_terminar": 0,
+    "costo_promedio_usd": 0.000525,
+    "costo_diario_estimado": {
+     "25%": 0.00009,
+     "50%": 0.00018,
+     "75%": 0.00026,
+     "100%": 0.00035
+    },
+    "con_intervencion_humana": 1,
+    "oportunidades_potenciales": 0,
+    "derivaciones_que_podrian_evitarse": 0
+   },
+   "aprobadas": 12,
+   "total": 12
+  },
+  "P11": {
+   "titulo": "Duplicados y mensajes consecutivos",
+   "pruebas": [
+    {
+     "n": "el mismo webhook tres veces: una evaluación",
+     "ok": true
+    },
+    {
+     "n": "y repetirlo no gasta",
+     "ok": true
+    },
+    {
+     "n": "dos seguidos: solo se evalúa el último",
+     "ok": true
+    },
+    {
+     "n": "dos a la vez en la misma conversación: la segunda se omite",
+     "ok": true
+    },
+    {
+     "n": "comentarios, mensajes nuestros, contactos protegidos o de otra conversación: ni se reservan",
+     "ok": true
+    },
+    {
+     "n": "tope propio de gasto: se omite sin llamar al modelo",
+     "ok": true
+    },
+    {
+     "n": "nada de esto apareció como decisión, mensaje enviado ni oportunidad",
+     "ok": true
+    }
+   ],
+   "aprobadas": 7,
+   "total": 7
+  },
+  "P13": {
+   "titulo": "Interruptor de emergencia",
+   "pruebas": [
+    {
+     "n": "de partida contesta el motor nuevo",
+     "ok": true
+    },
+    {
+     "n": "y puede tomar la conversación (existe su fila de estado)",
+     "ok": true
+    },
+    {
+     "n": "apagado mientras Luna pensaba: no sale, queda para una persona y se avisa",
+     "ok": true
+    },
+    {
+     "n": "todo TikTok vuelve al motor anterior",
+     "ok": true
+    },
+    {
+     "n": "repetirlo no duplica el historial",
+     "ok": true
+    },
+    {
+     "n": "WhatsApp intacto",
+     "ok": true
+    },
+    {
+     "n": "lo guardado sigue ahí (solo se sumó la solicitud que quedó sin contestar)",
+     "ok": true
+    },
+    {
+     "n": "la bandeja sigue funcionando",
+     "ok": true
+    },
+    {
+     "n": "también apaga la sombra",
+     "ok": true
+    },
+    {
+     "n": "solo una persona autorizada lo vuelve a encender",
+     "ok": true
+    }
+   ],
+   "aprobadas": 10,
+   "total": 10
+  },
+  "red": {
+   "titulo": "Cero red y cero gasto",
+   "pruebas": [
+    {
+     "n": "ningún intento de conexión",
+     "ok": true
+    }
+   ],
+   "aprobadas": 1,
+   "total": 1
+  }
+ }
+}

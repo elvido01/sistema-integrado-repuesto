@@ -1,6 +1,6 @@
 -- Luna 3.2.6-B — sombra de un canal, AISLADA del motor que contesta.
 -- *** PREPARADO, NO APLICADO. No activa nada: la fila de TikTok sigue en «simulacion» hasta que una persona autorizada la cambie. ***
--- Va DESPUÉS de luna_326_canales.sql y luna_326a_cierre.sql. Se puede volver a correr. Reversión: sql/luna_326b_cierre_revertir_funcional.sql
+-- Va DESPUÉS de luna_326_canales.sql y luna_326a_cierre.sql. Se puede volver a correr. Retiro de toda la plataforma: sql/luna_326b_cierre_revertir_plataforma.sql
 --
 -- Aislamiento: la sombra escribe SOLO en estas dos tablas. No usa luna_prod.decisiones, consumo, aprendizaje, avisos, conversaciones ni oportunidades:
 -- ni su candado, ni su memoria, ni su gasto, ni sus errores tocan al motor activo ni a WhatsApp.
@@ -64,6 +64,12 @@ begin
   select * into e from luna_prod.sombra_evaluaciones where conversation_id = p_conversation_id and message_id = p_message_id order by creada_en desc limit 1 for update;
   if not found then raise exception 'esa evaluación no está reservada'; end if;
   if e.estado <> 'en_proceso' then return jsonb_build_object('ok', false, 'duplicado', true, 'motivo', 'esa evaluación ya se cerró'); end if;
+  -- (3.2.6-B.1) Revirtieron o apagaron el canal mientras evaluaba: queda lo gastado, pero ni propuesta ni memoria.
+  if not exists (select 1 from luna_prod.canales k where k.tenant_id = e.tenant_id and k.canal = e.canal and k.modo = 'sombra' and not k.emergencia) then
+    update luna_prod.sombra_evaluaciones set estado = 'omitida', motivo_omision = 'el canal se apagó durante la evaluación', costo_usd = greatest(0, coalesce((p_decision->>'costo_usd')::numeric, 0)), ms = (p_decision->>'ms')::int, terminada_en = now() where id = e.id;
+    update luna_prod.sombra_memoria set bloqueo_hasta = null, bloqueo_msg = null where conversation_id = p_conversation_id and bloqueo_msg = p_message_id;
+    return jsonb_build_object('ok', false, 'duplicado', true, 'motivo', 'el canal se apagó durante la evaluación');
+  end if;
   select created_at into v_m from public.sales_messages where id = p_message_id;
   select x.id, x.decision, x.intencion, x.motivo, x.respuesta, x.modelo, x.herramientas, x.enviado_message_id, x.created_at into a from public.crm_agente_acciones x where x.conversation_id = p_conversation_id and x.message_id = p_message_id order by x.created_at desc limit 1;
   update luna_prod.sombra_evaluaciones set estado = case when p_decision->>'error' is not null then 'error' else 'evaluada' end, error = left(p_decision->>'error', 300),
@@ -80,7 +86,7 @@ end $f$;
 -- La comparación, para el dueño o un administrador. Las cifras a 25/50/75/100 % son ESTIMACIONES de costo y de casos: no son ventas.
 create or replace function public.luna326b_sombra_comparacion(p_desde date, p_hasta date) returns jsonb
 language plpgsql stable security definer set search_path to '' as $f$
-declare v_t uuid := public._luna_motor_admin(); v_r jsonb;
+declare v_t uuid := public._luna326_admin(); v_r jsonb;
 begin
   if public._luna326a_papel() is distinct from 'administrador' then raise exception 'sin permiso' using errcode = '42501'; end if;
   if p_desde is null or p_hasta is null or p_hasta < p_desde or p_hasta - p_desde > 92 then raise exception 'rango de fechas inválido'; end if;

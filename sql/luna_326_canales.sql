@@ -4,7 +4,8 @@
 -- Compatibilidad: un canal SIN fila en luna_prod.canales sigue exactamente luna_prod.config (WhatsApp: 3.2.5, 50 %). Esta migración solo
 -- crea la fila de TikTok, en «simulacion»: el selector sigue contestando «anterior», o sea que el flujo desplegado no cambia.
 -- (3.2.6-B) Las funciones de oportunidades y videos viven solo en sql/luna_326a_cierre.sql: aquí quedaban versiones viejas que solo pedían ser miembro de la empresa.
--- Orden: este archivo → luna_326a_cierre.sql → luna_326b_cierre_sombra.sql. Se puede volver a correr. Reversión (no borra datos): sql/luna_326b_cierre_revertir_funcional.sql
+-- Orden: este archivo → luna_326a_cierre.sql → luna_326b_cierre_sombra.sql. Se puede volver a correr. Volver atrás UN canal de UNA empresa (lo normal):
+-- select public.luna_prod_canal_revertir('tiktok', 'motivo');  Retirar 3.2.6 de TODA la plataforma (excepcional): sql/luna_326b_cierre_revertir_plataforma.sql
 begin;
 do $x$ begin if to_regclass('luna_resguardo.canales') is not null then raise exception 'los datos de 3.2.6 están en luna_resguardo: primero luna_326b_cierre_restaurar_retiro.sql'; end if; end $x$;
 
@@ -24,7 +25,7 @@ begin
   end loop;
 end $f$;
 revoke all on function public._luna326_sellar(text[], boolean) from public, anon, authenticated, service_role;
-select public._luna326_sellar(array['_luna_canal_motor(uuid,text,integer)', '_luna_canal_asignar(uuid,text,uuid)', 'luna_prod_salud_canal(uuid,text)', 'luna_prod_canal_cambiar(text,text,integer,boolean,text)'], true);
+select public._luna326_sellar(array['_luna_canal_motor(uuid,text,integer)', '_luna_canal_asignar(uuid,text,uuid)', 'luna_prod_salud_canal(uuid,text)', 'luna_prod_canal_cambiar(text,text,integer,boolean,text)', 'luna_prod_canal_revertir(text,text)', '_luna326_rol(uuid,uuid)', '_luna326_admin()'], true);
 
 -- ── 1. Configuración por canal ─────────────────────────────────────────────
 create table if not exists luna_prod.canales (
@@ -115,20 +116,53 @@ begin
   execute replace(replace(replace(d, a1, n1), a2, n2), a3, n3);
 end $patch$;
 
--- Cambiar un canal: solo dueño/administrador, con motivo e historial. WhatsApp NO se maneja por aquí en esta etapa.
-create or replace function public.luna_prod_canal_cambiar(p_canal text, p_modo text, p_porcentaje int default 0, p_emergencia boolean default false, p_motivo text default null) returns jsonb
-language plpgsql security definer set search_path to '' as $f$
-declare v_t uuid := public._luna_motor_admin(); v_a luna_prod.canales%rowtype; v_d luna_prod.canales%rowtype;
+-- (3.2.6-B.1) Administrador VIGENTE. Una sesión emitida antes no basta: se mira la cuenta, la membresía y el rol de ahora mismo.
+-- No se refuerza _luna_motor_admin() porque también manda sobre WhatsApp (luna_motor_cambiar, luna_motor_regresar…): esta es propia de 3.2.6.
+-- Qué rol manda: en la empresa de su perfil, profiles.role (es lo único que cambia la pantalla de Usuarios; usuarios_empresas.rol se queda viejo al
+-- quitarle el cargo a alguien); en las demás empresas, usuarios_empresas.rol. Sin fila en usuarios_empresas no hay membresía. Lo que falte = nada.
+create or replace function public._luna326_rol(p_user uuid, p_tenant uuid) returns text language sql stable security definer set search_path to '' as $f$
+  select nullif(lower(trim(case when p.tenant_id = p_tenant then p.role else ue.rol end)), '')
+  from auth.users a join public.profiles p on p.id = a.id join public.usuarios_empresas ue on ue.user_id = a.id and ue.tenant_id = p_tenant
+  where a.id = p_user and a.deleted_at is null and (a.banned_until is null or a.banned_until <= now()) limit 1 $f$;
+create or replace function public._luna326_admin() returns uuid language plpgsql stable security definer set search_path to '' as $f$
+declare t uuid := public.get_user_tenant(); u uuid := auth.uid();
 begin
-  if v_t is null then raise exception 'solo el dueño o un administrador' using errcode = '42501'; end if;
+  if t is null or u is null then raise exception 'Sin empresa activa' using errcode = '42501'; end if;
+  if coalesce(public._luna326_rol(u, t), '') not in ('owner', 'admin') then raise exception 'Solo el dueño o un administrador con la cuenta activa' using errcode = '42501'; end if;
+  return t;
+end $f$;
+
+-- Cambiar un canal: solo dueño/administrador, con motivo e historial. Si está en emergencia sigue apagado hasta decir p_emergencia => false. WhatsApp NO se maneja por aquí en esta etapa.
+create or replace function public.luna_prod_canal_cambiar(p_canal text, p_modo text, p_porcentaje int default 0, p_emergencia boolean default null, p_motivo text default null) returns jsonb
+language plpgsql security definer set search_path to '' as $f$
+declare v_t uuid := public._luna326_admin(); v_a luna_prod.canales%rowtype; v_d luna_prod.canales%rowtype;
+begin
   if p_canal is distinct from 'tiktok' then raise exception 'en esta etapa solo se configura TikTok'; end if;
   if coalesce(trim(p_motivo), '') = '' then raise exception 'escribe el motivo'; end if;
   select * into v_a from luna_prod.canales where tenant_id = v_t and canal = p_canal for update;
   if not found then raise exception 'el canal no tiene piloto configurado'; end if;
-  update luna_prod.canales set modo = p_modo, porcentaje = coalesce(p_porcentaje, 0), emergencia = coalesce(p_emergencia, false), motivo = left(p_motivo, 300), actualizado_por = auth.uid(), actualizado_en = now()
+  update luna_prod.canales set modo = p_modo, porcentaje = coalesce(p_porcentaje, 0), emergencia = coalesce(p_emergencia, emergencia), motivo = left(p_motivo, 300), actualizado_por = auth.uid(), actualizado_en = now()
    where tenant_id = v_t and canal = p_canal returning * into v_d;
   insert into luna_prod.canales_historial (tenant_id, canal, antes, despues, motivo, por) values (v_t, p_canal, to_jsonb(v_a), to_jsonb(v_d), left(p_motivo, 300), auth.uid());
   return to_jsonb(v_d) - 'actualizado_por';
+end $f$;
+
+-- (3.2.6-B.1) Volver atrás UN canal de la empresa activa: motor anterior, 0 %, sombra detenida y emergencia puesta. Es la reversión normal.
+-- Solo toca la fila de ese canal: ni otras empresas, ni otros canales, ni funciones, ni permisos, ni la bandeja, ni un dato comercial.
+-- Repetirla no hace nada. Para volver a encender: luna_prod_canal_cambiar(…, p_emergencia => false, …); la configuración anterior queda en el historial.
+create or replace function public.luna_prod_canal_revertir(p_canal text, p_motivo text) returns jsonb
+language plpgsql security definer set search_path to '' as $f$
+declare v_t uuid := public._luna326_admin(); v_a luna_prod.canales%rowtype; v_d luna_prod.canales%rowtype;
+begin
+  if p_canal is distinct from 'tiktok' then raise exception 'en esta etapa solo se revierte TikTok'; end if;
+  if coalesce(trim(p_motivo), '') = '' then raise exception 'escribe el motivo'; end if;
+  select * into v_a from luna_prod.canales where tenant_id = v_t and canal = p_canal for update;
+  if not found then raise exception 'el canal no tiene piloto configurado'; end if;
+  if v_a.modo = 'anterior' and v_a.porcentaje = 0 and v_a.emergencia then return jsonb_build_object('ok', true, 'canal', p_canal, 'ya_estaba', true, 'modo', v_a.modo); end if;
+  update luna_prod.canales set modo = 'anterior', porcentaje = 0, emergencia = true, motivo = left('reversión: ' || trim(p_motivo), 300), actualizado_por = auth.uid(), actualizado_en = now()
+   where tenant_id = v_t and canal = p_canal returning * into v_d;
+  insert into luna_prod.canales_historial (tenant_id, canal, antes, despues, motivo, por) values (v_t, p_canal, to_jsonb(v_a), to_jsonb(v_d), v_d.motivo, auth.uid());
+  return jsonb_build_object('ok', true, 'canal', p_canal, 'ya_estaba', false, 'modo', v_d.modo, 'antes', jsonb_build_object('modo', v_a.modo, 'porcentaje', v_a.porcentaje, 'emergencia', v_a.emergencia));
 end $f$;
 
 -- ── 4. Publicaciones ↔ productos (muchos a muchos). SIN precios ni existencias: eso siempre se consulta en el momento ──
@@ -158,12 +192,13 @@ revoke all on luna_prod.canales, luna_prod.canales_historial, luna_prod.oportuni
 do $g$ declare f text; begin
   foreach f in array array['_luna_canal_motor(uuid,text,int)', '_luna_canal_asignar(uuid,text,uuid)', 'luna_prod_salud_canal(uuid,text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated'; execute 'grant execute on function public.' || f || ' to service_role'; end loop;
-  foreach f in array array['luna_prod_canal_cambiar(text,text,int,boolean,text)'] loop
+  foreach f in array array['luna_prod_canal_cambiar(text,text,int,boolean,text)', 'luna_prod_canal_revertir(text,text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon'; execute 'grant execute on function public.' || f || ' to authenticated'; end loop;
+  revoke all on function public._luna326_rol(uuid, uuid), public._luna326_admin() from public, anon, authenticated, service_role;
 end $g$;
 
 -- ── 7. TikTok en simulación (cero envíos del motor nuevo). WhatsApp, Instagram y Messenger: sin fila = sin cambios ──
 insert into luna_prod.canales (tenant_id, canal, modo, porcentaje, version, tope_usd_dia, motivo)
 values ('00000000-0000-0000-0000-000000000001', 'tiktok', 'simulacion', 0, 'luna-3.2.6', 1, 'etapa 3.2.6: preparada, sin activar') on conflict do nothing;
-select public._luna326_sellar(array['_luna_canal_motor(uuid,text,integer)', '_luna_canal_asignar(uuid,text,uuid)', 'luna_prod_salud_canal(uuid,text)', 'luna_prod_canal_cambiar(text,text,integer,boolean,text)'], false);
+select public._luna326_sellar(array['_luna_canal_motor(uuid,text,integer)', '_luna_canal_asignar(uuid,text,uuid)', 'luna_prod_salud_canal(uuid,text)', 'luna_prod_canal_cambiar(text,text,integer,boolean,text)', 'luna_prod_canal_revertir(text,text)', '_luna326_rol(uuid,uuid)', '_luna326_admin()'], false);
 commit;

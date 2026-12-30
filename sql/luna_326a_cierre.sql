@@ -1,7 +1,7 @@
 -- Luna 3.2.6-A — bandeja con persistencia real (una oportunidad por SOLICITUD, historial y permisos) y videos en el Centro de Aprendizaje.
 -- *** PREPARADO, NO APLICADO. *** Va DESPUÉS de sql/luna_326_canales.sql (se reemplazan sus funciones de oportunidades y videos).
 -- No toca ventas, compras, productos, existencias, consentimientos ni ningún canal. No envía nada.
--- Reversión (no borra datos): sql/luna_326b_cierre_revertir_funcional.sql
+-- Retiro de toda la plataforma (no borra datos): sql/luna_326b_cierre_revertir_plataforma.sql
 begin;
 select public._luna326_sellar(array['luna326_oportunidad(uuid,uuid,uuid,jsonb)', 'luna326_oportunidades(text,text)', 'luna326_oportunidad_accion(uuid,text,jsonb)', 'luna326_video(uuid,text,text)', 'luna326_video_proponer(uuid,jsonb)', 'luna326_videos(text)', 'luna326_video_decidir(uuid,text,jsonb,text)', '_luna326a_papel()', '_luna326a_papel_de(uuid,uuid)', '_luna326a_edita(uuid,uuid)', '_luna326a_privada(uuid)'], true);
 
@@ -74,19 +74,17 @@ end $f$;
 
 -- ── 2. Quién puede qué (3.2.6-B). Denegar por defecto: pertenecer a la empresa NO da acceso al CRM ──
 -- La misma regla de la pantalla (RouteGuard/canAccess): dueño o administrador, o permiso explícito «whatsapp-crm» en user_module_permissions.
--- El papel sale de la empresa ACTIVA. usuarios_empresas.rol = 'vendedor' es el valor que se le pone a cualquiera: por sí solo no dice nada.
+-- El papel sale de la empresa ACTIVA y del rol vigente (_luna326_rol, en luna_326_canales.sql: cuenta activa + membresía). usuarios_empresas.rol = 'vendedor' es el valor que se le pone a cualquiera: por sí solo no dice nada.
 -- can_view = consultar · can_edit = tomar, cambiar estado, resolver. Módulo apagado para la empresa, cuenta suspendida o borrada: nada.
 create or replace function public._luna326a_papel_de(p_user uuid, p_tenant uuid) returns text language sql stable security definer set search_path to '' as $f$
   select case
-    when p_user is null or p_tenant is null or cardinality(r) = 0 then null
-    when not exists (select 1 from auth.users a where a.id = p_user and a.deleted_at is null and (a.banned_until is null or a.banned_until <= now())) then null
+    when r is null then null
     when exists (select 1 from public.config_empresa c where c.tenant_id = p_tenant and 'whatsapp-crm' = any (coalesce(c.modulos_deshabilitados, '{}'::text[]))) then null
-    when r && array['owner', 'admin'] then 'administrador'
+    when r in ('owner', 'admin') then 'administrador'
     when not exists (select 1 from public.user_module_permissions m where m.user_id = p_user and m.module_key = 'whatsapp-crm' and m.can_view) then null
-    when r && array['gerente', 'supervisor'] then 'supervisor'
+    when r in ('gerente', 'supervisor') then 'supervisor'
     else 'vendedor' end
-  from (select array(select lower(coalesce(ue.rol, '')) from public.usuarios_empresas ue where ue.user_id = p_user and ue.tenant_id = p_tenant
-                     union select lower(coalesce(p.role, '')) from public.profiles p where p.id = p_user and p.tenant_id = p_tenant) r) x $f$;
+  from (select public._luna326_rol(p_user, p_tenant) r) x $f$;
 create or replace function public._luna326a_edita(p_user uuid, p_tenant uuid) returns boolean language sql stable security definer set search_path to '' as $f$
   select coalesce(p = 'administrador' or (p is not null and exists (select 1 from public.user_module_permissions m where m.user_id = p_user and m.module_key = 'whatsapp-crm' and m.can_view and m.can_edit)), false)
   from (select public._luna326a_papel_de(p_user, p_tenant) p) x $f$;
@@ -193,7 +191,7 @@ end $f$;
 
 create or replace function public.luna326_videos(p_estado text default 'pendiente') returns jsonb
 language plpgsql stable security definer set search_path to '' as $f$
-declare v_t uuid := public._luna_motor_admin();
+declare v_t uuid := public._luna326_admin();
 begin
   if public._luna326a_papel() is distinct from 'administrador' then raise exception 'sin permiso' using errcode = '42501'; end if;
   return (select coalesce(jsonb_agg(jsonb_build_object('id', u.id, 'canal', u.canal, 'publicacion_id', u.publicacion_id, 'enlace', case when u.canal = 'tiktok' then 'https://www.tiktok.com/player/v1/' || u.publicacion_id end, 'estado', u.estado, 'veces', u.veces, 'contexto', u.contexto, 'nota', u.nota, 'actualizado_en', u.actualizado_en,
@@ -208,7 +206,7 @@ end $f$;
 drop function if exists public.luna326_video_decidir(uuid, text, jsonb);
 create or replace function public.luna326_video_decidir(p_publicacion uuid, p_decision text, p_productos jsonb default '[]', p_nota text default null) returns jsonb
 language plpgsql security definer set search_path to '' as $f$
-declare v_t uuid := public._luna_motor_admin(); u luna_conocimiento.publicaciones%rowtype; x jsonb; pr record; n int := 0; v uuid; ids uuid[] := '{}';
+declare v_t uuid := public._luna326_admin(); u luna_conocimiento.publicaciones%rowtype; x jsonb; pr record; n int := 0; v uuid; ids uuid[] := '{}';
 begin
   if public._luna326a_papel() is distinct from 'administrador' then raise exception 'sin permiso' using errcode = '42501'; end if;
   select * into u from luna_conocimiento.publicaciones where id = p_publicacion and tenant_id = v_t for update;

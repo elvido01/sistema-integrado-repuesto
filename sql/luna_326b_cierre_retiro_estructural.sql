@@ -1,6 +1,6 @@
--- NIVEL 3 — RETIRO ESTRUCTURAL (excepcional). NO forma parte de la reversión normal y necesita su propia autorización escrita del dueño.
+-- NIVEL 4 — RETIRO ESTRUCTURAL (excepcional). NO forma parte de la reversión normal y necesita su propia autorización escrita del dueño.
 -- No borra: MUEVE las tablas de 3.2.6 a un esquema privado (luna_resguardo) con sus datos, índices y relaciones, cuenta antes y después y se deshace todo si no cuadra.
--- Requisitos: haber corrido antes luna_326b_cierre_revertir_funcional.sql y, en la MISMA sesión:
+-- Requisitos: haber corrido antes luna_326b_cierre_revertir_plataforma.sql y, en la MISMA sesión:
 --   set luna.autoriza_retiro_326 = 'AUTORIZADO <quién> <fecha>';
 -- Recuperación: sql/luna_326b_cierre_restaurar_retiro.sql
 begin;
@@ -9,7 +9,7 @@ declare t text; v_aut text := coalesce(current_setting('luna.autoriza_retiro_326
 begin
   if v_aut !~ '^AUTORIZADO \S+' then raise exception 'falta la autorización independiente del dueño'; end if;
   if to_regclass('luna_prod.canales') is null then raise exception 'no hay nada que retirar (o ya se retiró)'; end if;
-  if position('3.2.6' in pg_get_functiondef('public.luna_prod_motor_para(uuid)'::regprocedure) || pg_get_functiondef('public.luna_prod_salud(uuid)'::regprocedure)) > 0 or exists (select 1 from luna_prod.canales where modo <> 'anterior' or not emergencia) then raise exception 'primero la reversión funcional'; end if;
+  if position('3.2.6' in pg_get_functiondef('public.luna_prod_motor_para(uuid)'::regprocedure) || pg_get_functiondef('public.luna_prod_salud(uuid)'::regprocedure)) > 0 or exists (select 1 from luna_prod.canales where modo <> 'anterior' or not emergencia) then raise exception 'primero la reversión global de plataforma'; end if;
   -- Nada ajeno puede depender de estas tablas (vistas o llaves foráneas desde otras tablas).
   select string_agg(distinct c.conrelid::regclass::text, ', ') into dep from pg_constraint c where c.contype = 'f' and c.confrelid in ('luna_prod.oportunidades'::regclass, 'luna_conocimiento.publicaciones'::regclass, 'luna_conocimiento.publicacion_productos'::regclass)
     and c.conrelid not in ('luna_prod.oportunidades_historial'::regclass, 'luna_conocimiento.publicacion_productos'::regclass);

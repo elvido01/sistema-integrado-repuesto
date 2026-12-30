@@ -1,0 +1,573 @@
+{
+ "donde": "PGlite en memoria, dos empresas inventadas, red bloqueada",
+ "aplicada_en_produccion": false,
+ "gasto_openai_usd": 0,
+ "aprobadas": 72,
+ "total": 72,
+ "resultados": {
+  "B01": {
+   "titulo": "Administrador activo",
+   "pruebas": [
+    {
+     "n": "activa la sombra, cambia el porcentaje y queda en el historial",
+     "ok": true
+    },
+    {
+     "n": "ve la comparación y los videos",
+     "ok": true
+    },
+    {
+     "n": "revierte",
+     "ok": true
+    },
+    {
+     "n": "a quien ascendieron en la pantalla de Usuarios (perfil admin, fila de empresa vieja) sí entra",
+     "ok": true
+    },
+    {
+     "n": "quien administra otra empresa por usuarios_empresas administra allá, no aquí",
+     "ok": true
+    }
+   ],
+   "aprobadas": 5,
+   "total": 5
+  },
+  "B02": {
+   "titulo": "Administrador suspendido con la sesión todavía abierta",
+   "pruebas": [
+    {
+     "n": "antes de suspenderlo podía",
+     "ok": true
+    },
+    {
+     "n": "las 7 operaciones: rechazadas",
+     "ok": true
+    },
+    {
+     "n": "y ninguna escribió",
+     "ok": true
+    },
+    {
+     "n": "la bandeja también",
+     "ok": true
+    },
+    {
+     "n": "cuando se vence la suspensión vuelve a entrar",
+     "ok": true
+    }
+   ],
+   "aprobadas": 5,
+   "total": 5
+  },
+  "B03": {
+   "titulo": "Administrador eliminado, sin membresía o con el cargo retirado",
+   "pruebas": [
+    {
+     "n": "le quitaron el cargo en la pantalla de Usuarios (la fila de empresa sigue diciendo admin)",
+     "ok": true
+    },
+    {
+     "n": "en la bandeja tampoco entra: no tiene «Sales Hub»",
+     "ok": true
+    },
+    {
+     "n": "perfil admin sin membresía",
+     "ok": true
+    },
+    {
+     "n": "usuario que no existe",
+     "ok": true
+    },
+    {
+     "n": "administrador de B con la empresa A puesta a la fuerza",
+     "ok": true
+    },
+    {
+     "n": "sesión sin empresa activa",
+     "ok": true
+    },
+    {
+     "n": "ninguna escribió",
+     "ok": true
+    },
+    {
+     "n": "cuenta marcada como eliminada",
+     "ok": true
+    },
+    {
+     "n": "le quitaron la membresía",
+     "ok": true
+    },
+    {
+     "n": "cuenta borrada (perfil huérfano)",
+     "ok": true
+    },
+    {
+     "n": "le quitaron el cargo en la segunda empresa",
+     "ok": true
+    }
+   ],
+   "aprobadas": 11,
+   "total": 11
+  },
+  "B04": {
+   "titulo": "Usuario sin privilegios",
+   "pruebas": [
+    {
+     "n": "vendedor",
+     "ok": true
+    },
+    {
+     "n": "caja",
+     "ok": true
+    },
+    {
+     "n": "supervisor",
+     "ok": true
+    },
+    {
+     "n": "anónimo",
+     "ok": true
+    },
+    {
+     "n": "sesión vacía",
+     "ok": true
+    },
+    {
+     "n": "ninguna escribió",
+     "ok": true
+    },
+    {
+     "n": "las validaciones internas no las ejecuta nadie",
+     "ok": true
+    },
+    {
+     "n": "la función no acepta empresa: con otra firma no existe",
+     "ok": true
+    },
+    {
+     "n": "solo TikTok, con motivo",
+     "ok": true
+    }
+   ],
+   "aprobadas": 9,
+   "total": 9
+  },
+  "B05": {
+   "titulo": "Reversión individual entre dos empresas",
+   "pruebas": [
+    {
+     "n": "de partida: A sombra, B 25 %, WhatsApp 50 % y 75 %",
+     "ok": true
+    },
+    {
+     "n": "TikTok de A: motor anterior, 0 %, en emergencia",
+     "ok": true
+    },
+    {
+     "n": "WhatsApp de A: igual, conversación por conversación, al 50 %",
+     "ok": true
+    },
+    {
+     "n": "Instagram de A: igual",
+     "ok": true
+    },
+    {
+     "n": "TikTok de B: igual, al 25 %",
+     "ok": true
+    },
+    {
+     "n": "WhatsApp de B: igual, al 75 %",
+     "ok": true
+    },
+    {
+     "n": "todas las funciones y sus permisos: idénticos",
+     "ok": true
+    },
+    {
+     "n": "permisos y RLS de las tablas: idénticos",
+     "ok": true
+    },
+    {
+     "n": "historial: quién, empresa, canal, cuándo, motivo y configuración anterior; solo en A",
+     "ok": true
+    },
+    {
+     "n": "la bandeja sigue abierta para A y para B",
+     "ok": true
+    },
+    {
+     "n": "la emergencia (nivel 1) tampoco toca a B",
+     "ok": true
+    }
+   ],
+   "antes_despues": {
+    "tkA": [
+     {
+      "modo": "sombra",
+      "porcentaje": 0,
+      "nuevo": 0,
+      "sombra": 30,
+      "anterior": 0
+     },
+     {
+      "modo": "anterior",
+      "porcentaje": 0,
+      "nuevo": 0,
+      "sombra": 0,
+      "anterior": 30
+     }
+    ],
+    "waA": [
+     {
+      "modo": "controlado",
+      "porcentaje": 50,
+      "nuevo": 9,
+      "sombra": 0,
+      "anterior": 21
+     },
+     {
+      "modo": "controlado",
+      "porcentaje": 50,
+      "nuevo": 9,
+      "sombra": 0,
+      "anterior": 21
+     }
+    ],
+    "tkB": [
+     {
+      "modo": "controlado",
+      "porcentaje": 25,
+      "nuevo": 7,
+      "sombra": 0,
+      "anterior": 26
+     },
+     {
+      "modo": "controlado",
+      "porcentaje": 25,
+      "nuevo": 7,
+      "sombra": 0,
+      "anterior": 26
+     }
+    ],
+    "waB": [
+     {
+      "modo": "controlado",
+      "porcentaje": 75,
+      "nuevo": 26,
+      "sombra": 0,
+      "anterior": 8
+     },
+     {
+      "modo": "controlado",
+      "porcentaje": 75,
+      "nuevo": 26,
+      "sombra": 0,
+      "anterior": 8
+     }
+    ]
+   },
+   "aprobadas": 11,
+   "total": 11
+  },
+  "B06": {
+   "titulo": "Conservación de datos de las dos empresas",
+   "pruebas": [
+    {
+     "n": "17 tablas idénticas, fila por fila",
+     "ok": true
+    },
+    {
+     "n": "las seis de Luna tenían datos de las dos empresas",
+     "ok": true
+    },
+    {
+     "n": "la función no borra ni cambia estructuras",
+     "ok": true
+    }
+   ],
+   "antes": {
+    "luna_prod.oportunidades": {
+     "filas": 6,
+     "md5": "aaf870271c59b986cf046b72f5ff71b0"
+    },
+    "luna_prod.oportunidades_historial": {
+     "filas": 10,
+     "md5": "11118d3f4e587fb285cedab1242b283d"
+    },
+    "luna_conocimiento.publicaciones": {
+     "filas": 4,
+     "md5": "1fc43cdbe22cf6a21de5c6dd8f73940b"
+    },
+    "luna_conocimiento.publicacion_productos": {
+     "filas": 6,
+     "md5": "bbb9bb532331d55210a70d6eafa157ea"
+    },
+    "luna_prod.sombra_memoria": {
+     "filas": 2,
+     "md5": "d1f4b24905774f268f3c9364bbede5fa"
+    },
+    "luna_prod.sombra_evaluaciones": {
+     "filas": 2,
+     "md5": "cde5ff6dabda4a025369bb178ab9441b"
+    },
+    "luna_prod.config": {
+     "filas": 2,
+     "md5": "12fa5dfb7b2627caa1965655c5dcebf4"
+    },
+    "luna_prod.decisiones": {
+     "filas": 0,
+     "md5": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "luna_prod.consumo": {
+     "filas": 0,
+     "md5": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "public.user_module_permissions": {
+     "filas": 3,
+     "md5": "caf9db9cf885b9c31bf3c8873b8fc8f5"
+    },
+    "public.usuarios_empresas": {
+     "filas": 10,
+     "md5": "e14e5771eff1a4ae190a270144f3c10d"
+    },
+    "public.profiles": {
+     "filas": 10,
+     "md5": "5c3f51d464643e1bb0c8bbb2bd4befd6"
+    },
+    "public.config_empresa": {
+     "filas": 2,
+     "md5": "6dae255b8572e7ed09b4fc6bbd60ef32"
+    },
+    "public.sales_messages": {
+     "filas": 2,
+     "md5": "a3bf45f88261fc0a2ac5b7ba0d51fe35"
+    },
+    "public.sales_conversations": {
+     "filas": 160,
+     "md5": "d0ea5fec6ca23fc34e502002b291417d"
+    },
+    "public.crm_agente_acciones": {
+     "filas": 0,
+     "md5": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "public.productos": {
+     "filas": 3,
+     "md5": "e2dd499bed7223f291f0680d8ce7f651"
+    }
+   },
+   "despues": {
+    "luna_prod.oportunidades": {
+     "filas": 6,
+     "md5": "aaf870271c59b986cf046b72f5ff71b0"
+    },
+    "luna_prod.oportunidades_historial": {
+     "filas": 10,
+     "md5": "11118d3f4e587fb285cedab1242b283d"
+    },
+    "luna_conocimiento.publicaciones": {
+     "filas": 4,
+     "md5": "1fc43cdbe22cf6a21de5c6dd8f73940b"
+    },
+    "luna_conocimiento.publicacion_productos": {
+     "filas": 6,
+     "md5": "bbb9bb532331d55210a70d6eafa157ea"
+    },
+    "luna_prod.sombra_memoria": {
+     "filas": 2,
+     "md5": "d1f4b24905774f268f3c9364bbede5fa"
+    },
+    "luna_prod.sombra_evaluaciones": {
+     "filas": 2,
+     "md5": "cde5ff6dabda4a025369bb178ab9441b"
+    },
+    "luna_prod.config": {
+     "filas": 2,
+     "md5": "12fa5dfb7b2627caa1965655c5dcebf4"
+    },
+    "luna_prod.decisiones": {
+     "filas": 0,
+     "md5": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "luna_prod.consumo": {
+     "filas": 0,
+     "md5": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "public.user_module_permissions": {
+     "filas": 3,
+     "md5": "caf9db9cf885b9c31bf3c8873b8fc8f5"
+    },
+    "public.usuarios_empresas": {
+     "filas": 10,
+     "md5": "e14e5771eff1a4ae190a270144f3c10d"
+    },
+    "public.profiles": {
+     "filas": 10,
+     "md5": "5c3f51d464643e1bb0c8bbb2bd4befd6"
+    },
+    "public.config_empresa": {
+     "filas": 2,
+     "md5": "6dae255b8572e7ed09b4fc6bbd60ef32"
+    },
+    "public.sales_messages": {
+     "filas": 2,
+     "md5": "a3bf45f88261fc0a2ac5b7ba0d51fe35"
+    },
+    "public.sales_conversations": {
+     "filas": 160,
+     "md5": "d0ea5fec6ca23fc34e502002b291417d"
+    },
+    "public.crm_agente_acciones": {
+     "filas": 0,
+     "md5": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "public.productos": {
+     "filas": 3,
+     "md5": "e2dd499bed7223f291f0680d8ce7f651"
+    }
+   },
+   "aprobadas": 3,
+   "total": 3
+  },
+  "B07": {
+   "titulo": "Idempotencia y reactivación",
+   "pruebas": [
+    {
+     "n": "repetirla: «ya estaba», sin otra fila de historial ni otra fecha",
+     "ok": true
+    },
+    {
+     "n": "dos clics seguidos: igual",
+     "ok": true
+    },
+    {
+     "n": "volver a correr las migraciones no lo enciende",
+     "ok": true
+    },
+    {
+     "n": "cambiar el modo sin decir que se levanta la emergencia: sigue apagado",
+     "ok": true
+    },
+    {
+     "n": "con la orden explícita vuelve a la sombra",
+     "ok": true
+    },
+    {
+     "n": "los datos de antes siguen ahí y se ven igual",
+     "ok": true
+    }
+   ],
+   "aprobadas": 6,
+   "total": 6
+  },
+  "B08": {
+   "titulo": "Reversión global protegida",
+   "pruebas": [
+    {
+     "n": "sin autorización se detiene y dice cuál es la individual",
+     "ok": true
+    },
+    {
+     "n": "con autorización pero sin declarar las empresas: se detiene y dice cuántas hay",
+     "ok": true
+    },
+    {
+     "n": "declarando una sola (creyendo que era individual): se detiene",
+     "ok": true
+    },
+    {
+     "n": "con sesión de administrador de empresa: rechazada aunque declare todo",
+     "ok": true
+    },
+    {
+     "n": "tampoco con los roles del navegador ni de servicio",
+     "ok": true
+    },
+    {
+     "n": "ningún intento cambió nada",
+     "ok": true
+    },
+    {
+     "n": "la plataforma, con las dos declaraciones, sí",
+     "ok": true
+    },
+    {
+     "n": "la autorización se gasta: repetir pide otra",
+     "ok": true
+    },
+    {
+     "n": "y no perdió datos",
+     "ok": true
+    }
+   ],
+   "aprobadas": 9,
+   "total": 9
+  },
+  "B09": {
+   "titulo": "Operación en curso",
+   "pruebas": [
+    {
+     "n": "de partida el motor nuevo contesta una vez",
+     "ok": true
+    },
+    {
+     "n": "y el mismo webhook otra vez no",
+     "ok": true
+    },
+    {
+     "n": "revierten mientras Luna piensa: no se envía, se avisa a una persona",
+     "ok": true
+    },
+    {
+     "n": "la solicitud queda en la bandeja esperando vendedor",
+     "ok": true
+    },
+    {
+     "n": "webhook repetido de ese mensaje: el motor anterior tampoco lo contesta por segunda vez",
+     "ok": true
+    },
+    {
+     "n": "mensaje que llega después: lo atiende solo el motor anterior",
+     "ok": true
+    },
+    {
+     "n": "en B el piloto siguió vivo",
+     "ok": true
+    },
+    {
+     "n": "sombra a medias al revertir: se cierra como omitida, con su costo, sin propuesta ni memoria ni candado",
+     "ok": true
+    },
+    {
+     "n": "y no se reserva ninguna más",
+     "ok": true
+    }
+   ],
+   "aprobadas": 9,
+   "total": 9
+  },
+  "B10": {
+   "titulo": "Integridad del motor",
+   "pruebas": [
+    {
+     "n": "huella de EX-0200",
+     "ok": true
+    },
+    {
+     "n": "desde 60e081d4f no cambió ni una función, ni la web, ni dist",
+     "ok": true
+    },
+    {
+     "n": "el paquete corresponde al código",
+     "ok": true
+    },
+    {
+     "n": "cero conexiones de red",
+     "ok": true
+    }
+   ],
+   "aprobadas": 4,
+   "total": 4
+  }
+ }
+}
