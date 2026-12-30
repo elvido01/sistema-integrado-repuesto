@@ -317,7 +317,7 @@ export default function CrmAgentePage() {
       {tenantId && <AdministradorIA key={tenantId} tenantId={tenantId} />}
       {tenantId && profile?.id && ['owner','admin'].includes(profile.role) &&
         <LunaPrivada key={tenantId + profile.id} tenantId={tenantId} />}
-      {tenantId && ['owner','admin'].includes(profile?.role) && <React.Suspense fallback={null}><OportunidadesLuna key={'luna326-' + tenantId} tenantId={tenantId} /></React.Suspense>}
+      {tenantId && profile?.id && <React.Suspense fallback={null}><OportunidadesLuna key={'luna326-' + tenantId} tenantId={tenantId} esAdmin={['owner','admin'].includes(profile.role)} /></React.Suspense>}
       {/* (19/12/2026) Luna 2.9.2.2: decisiones, comparador y compromisos — SOLO simulación (datos ficticios, sin red). */}
       {tenantId && profile?.id && ['owner','admin'].includes(profile.role) && <LunaDecisiones key={'luna2922-' + tenantId} />}
       {LaboratorioLuna && tenantId && ['owner','admin'].includes(profile?.role) && <React.Suspense fallback={null}><LaboratorioLuna key={'luna-lab-' + tenantId} /></React.Suspense>}

@@ -5,13 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CONCEPTOS, conceptoDeDescripcion } from '../../../supabase/functions/_shared/luna29/diccionario.mjs';
 import { plano } from '../../../supabase/functions/_shared/luna29/texto.mjs';
+import { VideosLuna } from '@/components/whatsapp/VideosLuna';
 import { interpretarEnsenanza } from '../../../supabase/functions/_shared/luna32/ensenanza.mjs';
 
 // (23/12/2026) Luna 3.1 — CENTRO DE APRENDIZAJE DE LUNA (dueño/administrador; la base lo exige en cada llamada).
 // Luna detecta lo que no sabe y pregunta; una PERSONA enseña y aprueba. Nada se aprende solo, nada cambia las
 // instrucciones de Luna, no se guardan precios ni existencias (se leen del inventario en cada consulta).
 const SECCIONES = [
-  ['resumen', 'Resumen'], ['ensenar', 'Enseñar a Luna'], ['pregunta', 'Luna me pregunta'], ['motos', 'Reconocimiento de motocicletas'], ['piezas', 'Reconocimiento de piezas'],
+  ['resumen', 'Resumen'], ['ensenar', 'Enseñar a Luna'], ['pregunta', 'Luna me pregunta'], ['motos', 'Reconocimiento de motocicletas'], ['piezas', 'Reconocimiento de piezas'], ['videos', 'Videos de clientes'],
   ['no_encontrados', 'Productos no encontrados'], ['compat', 'Compatibilidades'], ['diccionario', 'Diccionario de repuestos'],
   ['vendedores', 'Aprender de vendedores'], ['correcciones', 'Correcciones comerciales'], ['banco', 'Banco de conocimiento'],
   ['oportunidades', 'Oportunidades de venta'], ['historial', 'Historial y rendimiento'],
@@ -633,6 +634,7 @@ export function CentroAprendizajeLuna() {
     {seccion === 'pregunta' && <ListaPreguntas onCambio={R} />}
     {seccion === 'motos' && <Motos onCambio={R} />}
     {seccion === 'piezas' && <Fotos clases={['repuesto']} onCambio={R} />}
+    {seccion === 'videos' && <VideosLuna BuscarProducto={BuscarProducto} />}
     {seccion === 'no_encontrados' && <ListaPreguntas tipo="producto_no_encontrado" vacio="Luna no tiene productos no encontrados pendientes." onCambio={R} />}
     {seccion === 'compat' && <div className="space-y-3"><Compatibilidades onCambio={R} /><ListaPreguntas tipo="compatibilidad" vacio="Sin compatibilidades por confirmar." onCambio={R} /></div>}
     {seccion === 'diccionario' && <div className="space-y-3"><NuevoSinonimo onCambio={R} /><Banco tipo="expresion" onCambio={R} /></div>}

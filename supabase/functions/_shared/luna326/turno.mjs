@@ -1,127 +1,27 @@
-// Luna 3.2.6 — UN TURNO de un canal que no es WhatsApp (hoy: TikTok). NO es otro agente: prepara la entrada del canal, llama al MISMO
-// orquestador (orquestarTurno: memoria, GPT-6 Luna, inventario, supervisor) y completa lo que el canal necesita. Nunca envía nada.
+// Luna 3.2.6-A — UN TURNO de un canal que no es WhatsApp (hoy: TikTok). NO es otro agente: junta la EVIDENCIA del canal y del catálogo, llama
+// al MISMO orquestador (orquestarTurno: memoria, GPT-6 Luna, inventario, supervisor) y revisa lo que el modelo escribió. Nunca envía nada.
 //
-//   mensajes del canal → videos → ¿a qué responde lo corto? → piezas que nadie entiende → orquestador → evidencia del catálogo
-//   → respuesta o sugerencia interna → OPORTUNIDAD (siempre queda registrado qué se pidió y qué falta)
+//   mensajes → videos → ¿a qué responde lo corto? → producto anterior EXACTO → catálogo (con su relación con la moto) → GPT-6 Luna redacta con
+//   esa evidencia → controles del canal (una regeneración con el motivo) → solo si persiste, un texto seguro por código → OPORTUNIDAD
 //
-// Con una persona atendiendo no se contesta: se deja la sugerencia y la solicitud nueva queda anotada. Fuera de horario se trabaja
-// igual (lo que cambia es que no se promete que alguien contesta ahora).
+// `origen_texto` dice quién escribió lo que sale: modelo · modelo_regenerada · modelo_con_agregado_del_codigo · sustituida_por_codigo · omision.
+// Con una persona atendiendo no se contesta: se deja la sugerencia y la solicitud nueva queda anotada.
 import { orquestarTurno, estadoInicial2922 } from '../luna2922/orquestador.mjs';
 import { analizarMensaje } from '../luna29/motor.mjs';
 import { prepararMetadatos } from '../luna29/moto.mjs';
-import { unirDiccionario, conceptoDeDescripcion, conceptoPorClave, CONCEPTOS, CONCEPTOS_CANAL, ENTRADAS_CANAL } from '../luna29/diccionario.mjs';
-import { piezasNombradas } from '../luna29/intencion.mjs';
+import { unirDiccionario, ENTRADAS_CANAL } from '../luna29/diccionario.mjs';
 import { diccionarioDe } from '../luna31/conocimiento.mjs';
-import { plano, singular } from '../luna29/texto.mjs';
+import { plano } from '../luna29/texto.mjs';
 import { capacidades, entradaDe, puedeResponder, recortar } from './canales.mjs';
 import { resolverVideo, propuestaPublicacion } from './videos.mjs';
+import { aplicarTurno, estadoInicial } from '../luna29/estado.mjs';
 import { clasificarConversacion, leerMensaje, accionPara, PAUSA_HUMANA_MS } from './pendientes.mjs';
+import { ATRIBUTOS, DEICTICO, DONDE_CONSEGUIR, SI_VENDEN, UBICACION, NOTA_RELACION, art, conArt, lista, FEM, aclararDesconocida, claseDicha, completarModelo, esMarcaRepuesto, explorar, piezaDesconocida } from './catalogo.mjs';
+import { fichaDe, identificar, recordar, situacion, verificar } from './productos.mjs';
+import { origenDe, preguntaModelo, revisarTexto } from './controles.mjs';
+import { agruparFotos, DICE_RELACION } from './fotos.mjs';
 
-export const VERSION_326 = 'luna-3.2.6';
-const TODOS = [...CONCEPTOS, ...CONCEPTOS_CANAL];
-const lista = (xs, y = 'y') => (xs.length > 1 ? xs.slice(0, -1).join(', ') + ` ${y} ` + xs.at(-1) : xs[0] || '');
-const FEM = /^(?:culata|botella|leva|careta|bomba|banda|goma|mica|junta|tapa|cadena|bujia|bateria|bobina|catalina|corona|manecilla|palanca|cola|estrella|valvula|horquilla)/;
-const PLURAL = (n) => /s$/.test(plano(n).split(' ')[0]);
-const art = (n) => (FEM.test(plano(n)) ? (PLURAL(n) ? 'las' : 'la') : PLURAL(n) ? 'los' : 'el');
-const conArt = (n) => `${art(n)} ${n}`;
-const UBICACION = /\b(?:(?:en )?donde (?:son|estan|es|queda\w*|se ubican|estan ubicados)|ubicacion|(?:cual es )?(?:la|su) direccion|en que parte (?:estan|son))\b/;
-const DEICTICO = /\b(?:disponible|precio|cuanto|cuesta|vale|lo tienen?|la tienen?|es[ea]|est[ea]|eso|hay)\b/;
-const DONDE_CONSEGUIR = /\b(?:donde|quien|algun lugar)\b.*\b(?:consegu\w*|consig\w*|encontrar\w*|tenga|venda\w*|comprar\w*)\b/;
-const SI_VENDEN = /\b(?:venden?|venta|tienen?|trabajan)\b.*\b(?:repuestos?|piezas?|partes?)\b/;
-const POSICION = { delantero: 'delantero', delantera: 'delantero', alante: 'delantero', trasero: 'trasero', trasera: 'trasero', atras: 'trasero' };
-const ATRIBUTOS = [[/\breforzad[oa]s?\b/, 'reforzado', /REFORZ/i], [/\binvertid[oa]s?\b/, 'invertida', /INVERT|INVR|INV\./i], [/\bgraduables?\b/, 'graduable', /GRADUAB/i]];
-const COMUNES = new Set(('completo completa original nuevo nueva moto motor pasola para tiene tienen precio cuanto esta este esa ese quiero necesito solo solamente saludos buenas buenos dias tardes noches amigo hermano gracias por favor '
-  + 'delantero delantera trasero trasera atras alante izquierdo derecho derecha izquierda saliendo sale disponible parte pieza piezas repuesto repuestos goma color negro rojo azul blanco modelo marca').split(' '));
-
-function distancia(a, b) {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[a.length][b.length];
-}
-const esAnio = (w) => /^(?:199\d|20[0-3]\d)$/.test(w), esCc = (w) => /^\d{2,4}$/.test(w) && +w >= 50 && +w <= 1300 && !esAnio(w);
-
-/** Palabra puesta donde va la pieza y que ni el diccionario ni el catálogo conocen («el juego gastos 200», «liderazgo delantero»). No se inventa qué es. */
-export function piezaDesconocida(texto, { meta }) {
-  const ws = plano(texto).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
-  const conocida = (w) => COMUNES.has(w) || meta.palabras.has(w) || piezasNombradas(w, TODOS).length > 0;
-  const cc = ws.find(esCc) || null, anio = ws.find(esAnio) || null;
-  for (let i = 0; i < ws.length; i++) {
-    const j = ['de', 'del', 'para'].includes(ws[i + 1]) ? i + 2 : i + 1;
-    if (/^(?:juegos?|jgo|kit|set)$/.test(ws[i]) && /^[a-z]{4,}$/.test(ws[j] || '') && !conocida(ws[j])) return { tipo: 'juego', palabra: ws[j], cc, anio };
-    if (POSICION[ws[i + 1]] && /^[a-z]{5,}$/.test(ws[i]) && !conocida(ws[i])) return { tipo: 'posicion', palabra: ws[i], posicion: POSICION[ws[i + 1]], cc, anio };
-  }
-  return null;
-}
-
-/** Aclaración concreta con lo que SÍ hay en el catálogo (nunca dice qué era la palabra). */
-async function aclararDesconocida(p, { meta, fuente, moto }) {
-  const s = singular(p.palabra), traza = [];
-  // ¿Se parece a una marca o modelo registrados? («gastos» ~ GATO). Solo se pregunta.
-  const cerca = moto?.modelo ? null : [...meta.palabras].filter((w) => /^[a-z]{4,}$/.test(w)).map((w) => ({ w, d: Math.min(distancia(s, w), distancia(p.palabra, w)) }))
-    .filter((x) => x.d <= (s.length >= 7 ? 2 : 1)).sort((a, b) => a.d - b.d || b.w.length - a.w.length)[0]?.w || null;
-  const buscar = async (termino) => { const f = await fuente.buscar({ termino, limite: 60 }); traza.push({ termino, resultados: f.length }); return f; };
-  let filas = [];
-  const familia = moto?.modelo ? plano(moto.modelo).split(/\s*\d/)[0].trim() : null;
-  if (p.tipo === 'juego') { for (const t of ['juego', 'jgo', 'kit']) filas.push(...await buscar(t)); filas = filas.filter((f) => (!p.cc || f.descripcion.includes(p.cc)) && (!cerca || plano(f.descripcion + ' ' + (f.marca_nombre || '')).includes(cerca))); }
-  else filas = (await buscar(p.posicion + (familia ? ' ' + familia : ''))).filter((f) => !moto?.cc || !/\d{3}/.test(f.descripcion) || f.descripcion.includes(moto.cc));
-  const cuenta = new Map();
-  for (const f of filas) {
-    const c = conceptoDeDescripcion(f.descripcion), k = conceptoPorClave(c.k);
-    if (!k || k.k === 'kit' || !(Number(f.existencia) > 0) || (p.tipo === 'juego' && !c.conjunto)) continue;
-    cuenta.set(k.nombre, (cuenta.get(k.nombre) || 0) + 1);
-  }
-  const op = [...cuenta].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n]) => n);
-  const motoHip = cerca ? [cerca.charAt(0).toUpperCase() + cerca.slice(1), p.cc].filter(Boolean).join(' ') : null;
-  let texto;
-  if (p.tipo === 'juego') {
-    const paraCual = motoHip || moto?.texto || null, anio = p.anio ? ` del ${p.anio}` : '';
-    texto = motoHip ? `¿Es un juego para una ${motoHip}${anio}? ` : `¿De qué moto es el juego${p.cc || p.anio ? ` (me dices ${[p.cc, p.anio].filter(Boolean).join(', ')})` : ''}? `;
-    texto += op.length ? `¿Cuál necesitas: ${op.map((o) => 'el de ' + o).join(', ')} u otro?` : '¿Qué piezas trae ese juego?';
-    return { texto, falta: ['qué juego es', ...(paraCual && !motoHip ? [] : ['confirmar la moto'])], hipotesis: motoHip ? { moto: motoHip, por: `«${p.palabra}» se parece a una marca registrada (sin confirmar)` } : null, opciones: op, busquedas: traza };
-  }
-  texto = `¿A qué pieza ${p.posicion === 'delantero' ? 'delantera' : 'trasera'}${moto?.texto ? ` de la ${moto.texto}` : ''} te refieres con «${p.palabra}»?${op.length ? ` ¿${lista(op.map((o) => (art(o) === 'el' ? 'Al ' : 'A ' + art(o) + ' ') + o), 'o').replace(/, A/g, ', a').replace(/ o A/g, ' o a')}?` : ''}`;
-  return { texto, falta: ['qué pieza es «' + p.palabra + '»'], hipotesis: null, opciones: op, busquedas: traza };
-}
-
-/** «CG x1000» con «250» dicho antes: familia + cilindrada = un modelo REGISTRADO (CG250). Si no está registrado, no se completa. */
-export function completarModelo(texto, { meta, cc }) {
-  if (!cc) return texto;
-  return String(texto).replace(/\b([a-z]{2,3})\b(?! ?\d)/gi, (w) => (meta.porClave?.get(plano(w) + cc) ? w.toUpperCase() + cc : w));
-}
-
-// Marcas que son de MOTOS (las demás del catálogo —GTS, VINI, ENDURIX…— son marcas del repuesto y no dicen para qué moto es).
-const MARCAS_MOTO = ['honda', 'yamaha', 'suzuki', 'kawasaki', 'loncin', 'tauro', 'tvs', 'bajaj', 'gato', 'x1000', 'haojue', 'jialing', 'zongshen', 'lifan', 'keeway', 'pulsar', 'platina', 'tremoto'];
-/** Relación de una fila del catálogo con la moto del cliente, SOLO por lo que el catálogo registra. */
-export function relacionDe(fila, moto) {
-  if (!moto) return 'sin_moto';
-  const t = plano([fila.descripcion, fila.marca_nombre, fila.modelo_nombre].join(' ')), junto = t.replace(/ /g, '');
-  const modelo = moto.modelo || moto.modelo_texto || null, marca = moto.marca ? plano(moto.marca) : null;
-  const mod = modelo ? plano(modelo).replace(/ /g, '') : null, conMarca = marca ? (' ' + t + ' ').includes(' ' + marca + ' ') : null;
-  const conModelo = mod ? junto.includes(mod) || (moto.modelo && plano(fila.modelo_nombre || '').split(/[ ,·]+/).includes(plano(modelo).split(' ')[0]) && !/\d/.test(modelo)) : null;
-  const deOtraMoto = marca && MARCAS_MOTO.some((x) => x !== marca && !(mod || '').includes(x) && (' ' + t + ' ').includes(' ' + x + ' '));
-  if (conModelo && (conMarca !== false || !marca || !deOtraMoto)) return 'misma_moto';
-  if (conModelo) return 'mismo_modelo_otra_marca';
-  if (conMarca) return mod ? 'otra_moto_misma_marca' : 'misma_marca';
-  return 'otra_moto';
-}
-
-/** Lo que hay en el catálogo de esa pieza (incluye existencia 0). Evidencia INTERNA: una pieza parecida no es una compatible. */
-async function explorar(fuente, item, moto) {
-  const c = conceptoPorClave(item.k), consultas = [];
-  if (!c) return { pieza: item.nombre, consultas, filas: [] };
-  const mapa = new Map();
-  for (const termino of [...new Set([c.buscar[0], moto?.marca ? `${c.buscar[0]} ${moto.marca}` : null, moto?.modelo ? `${c.buscar[0]} ${moto.modelo}` : null].filter(Boolean))]) {
-    try { const f = await fuente.buscar({ termino, limite: 60 }); consultas.push({ termino, resultados: f.length }); for (const x of f) mapa.set(x.codigo, x); }
-    catch (e) { consultas.push({ termino, error: String(e?.message || e).slice(0, 60) }); }
-  }
-  const ORDEN = { misma_moto: 0, misma_marca: 1, mismo_modelo_otra_marca: 2, otra_moto_misma_marca: 3, sin_moto: 4, otra_moto: 5 };
-  const filas = [...mapa.values()].filter((f) => conceptoDeDescripcion(f.descripcion, item.k).k === item.k)
-    .map((f) => ({ codigo: f.codigo, descripcion: String(f.descripcion).trim(), existencia: Number(f.existencia) || 0, precio: Number(f.precio) || null, relacion: relacionDe(f, moto) }))
-    .sort((a, b) => ORDEN[a.relacion] - ORDEN[b.relacion] || (b.existencia > 0) - (a.existencia > 0)).slice(0, 8);
-  return { pieza: item.nombre, k: item.k, consultas, filas };
-}
-
+export const VERSION_326 = 'luna-3.2.6-A';
 const PASA = /\b(?:le paso|lo paso|dejame confirmar|te confirm\w*|te respondo|tu mensaje al equipo)\b/;
 /** ¿La respuesta no dice nada de lo que el cliente pidió? (entonces se compone una con la evidencia) */
 function esGenerica(texto, piezas) {
@@ -131,11 +31,12 @@ function esGenerica(texto, piezas) {
   return PASA.test(t) || /\bque pieza necesitas\b/.test(t);
 }
 
-const nuevoCanal = () => ({ videos: {}, procesados: [] });
+const nuevoCanal = () => ({ videos: {}, procesados: [], productos: [] });
+const rd = (n) => 'RD$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 
 /**
  * entrada = la de orquestarTurno (+ `filas` crudas opcionales para leer media_url). opc = { canal, humanoActivo, videos (deps de resolverVideo), orquestar }.
- * Devuelve lo mismo que orquestarTurno + { sugerencia_interna, oportunidad, canal326 }.
+ * Devuelve lo mismo que orquestarTurno + { sugerencia_interna, oportunidad, canal326, origen_texto }.
  */
 export async function orquestarCanal(entrada, opc = {}) {
   const canal = opc.canal || entrada.conversacion?.canal, cap = capacidades(canal);
@@ -163,7 +64,7 @@ export async function orquestarCanal(entrada, opc = {}) {
   const persona = hist.filter((h) => h.quien === 'vendedor').at(-1) || null;
   const humanoActivo = opc.humanoActivo ?? (!!persona && ahora - persona.cuando < PAUSA_HUMANA_MS);
   const abierta = entrada.estadoTienda?.abierta_ahora ?? null;
-  const L = { mensajes: turno.map((m) => ({ id: m.id, clase: m.clase, lectura: leerMensaje(m, hist.slice(0, hist.indexOf(m) < 0 ? hist.length : hist.indexOf(m))).clase })) };
+  const L = { mensajes: turno.map((m) => ({ id: m.id, clase: m.clase, ...(({ clase, abre }) => ({ lectura: clase, abre }))(leerMensaje(m, hist.slice(0, hist.indexOf(m) < 0 ? hist.length : hist.indexOf(m)))) })) };
 
   // ── Videos del hilo (los de las últimas 48 h) ──
   const idsVideo = [...new Set([...hist, msg].filter((m) => m.video && ahora - m.cuando < 48 * 3600e3).map((m) => m.video))].slice(-3);
@@ -186,125 +87,163 @@ export async function orquestarCanal(entrada, opc = {}) {
   const direccion = deUbicacion.length && tienda?.direccion1 ? String(tienda.direccion1).replace(/\s+,/g, ',').replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '') : null;
   let texto = comerciales.join('\n');
   const an = analizar(texto || ' ', { hayItems: previo.piezas.length > 0, moto: previo.moto });
-  const notas = [];
-  let r = null, exploraciones = [], aclaracion = null, historico = null;
+  const notas = [], correcciones = [];
+  let r = null, aclaracion = null, historico = null;
+  const delCliente = [...anteriores.filter((h) => h.quien === 'cliente').map((h) => h.texto_cliente), ...textos], dichoTodo = plano(delCliente.join(' '));
+  const clase = claseDicha(dichoTodo), omitir = (motivo) => ({ accion: 'omitir', decision: 'omitir', texto: null, motivo, estado, sin_modelo: true, falta: [], llamadas_modelo: 0, consultas: 0, busquedas: [], cotizacion: null, supervisor: { autorizada: true, bloqueos: [] } });
 
-  const directo = (accion, t, motivo, falta = []) => ({ accion, decision: accion, texto: t, motivo, estado, sin_modelo: true, falta, llamadas_modelo: 0, consultas: 0, busquedas: [], cotizacion: null, supervisor: { autorizada: true, bloqueos: [], por: 'texto sin precios, existencias ni compatibilidades' } });
+  // ── 1. Cierres, reacciones, publicidad o asunto personal: no necesitan respuesta (ni gastar) ──
+  const lecturas = L.mensajes.map((x) => x.lectura);
+  if (lecturas.every((x) => ['agradecimiento', 'despedida', 'reaccion', 'spam', 'personal', 'vacio'].includes(x))) r = { ...omitir('no necesita respuesta: ' + lecturas.at(-1)), motivo_omision: lecturas.at(-1) };
 
-  // ── 1. Solo un video, o «¿está disponible?» señalándolo ──
-  const senala = (comerciales.length > 0 || turno.every((m) => !m.texto_cliente)) && turno.every((m) => m.clase !== 'foto') && !an.pedido.items.length && !previo.piezas.length && (!texto || DEICTICO.test(plano(texto))) && !DONDE_CONSEGUIR.test(plano(texto)) && !SI_VENDEN.test(plano(texto)) && !piezaDesconocida(texto, { meta });
-  if (video && senala) {
-    if (video.estado === 'identificado' && video.productos.length) {
-      const cods = video.productos.map((p) => p.codigo).filter(Boolean);
-      texto = [texto, `Precio y disponibilidad de ${cods.length === 1 ? 'código ' + cods[0] : lista(video.productos.map((p) => [p.pieza, p.marca, p.modelo].filter(Boolean).join(' ') || p.codigo))}`].filter(Boolean).join('. ');
-      notas.push('video identificado por ' + video.evidencia);
-    } else r = directo('aclarar', `${video.estado === 'orientativo' && video.pieza ? `¿Te interesa ${conArt(video.pieza)} del video? ¿De qué moto es la tuya?` : 'No puedo abrir el video desde aquí. ¿Qué pieza del video te interesa y de qué moto es?'}`, 'video sin producto identificado: se pide un dato concreto', ['pieza del video', 'moto']);
-  }
+  if (!r && humanoActivo) notas.push('una persona de la tienda está atendiendo: lo que escribas NO se le manda al cliente, es una SUGERENCIA para esa persona. Escribe la respuesta a lo último que preguntó; no omitas');
 
-  // ── 2. Una palabra que no se conoce en el lugar de la pieza ──
+  // ── 2. HECHOS del canal, antes de que el modelo escriba ──
+  const motoRef = an.moto?.modelo || (an.moto && !previo.moto?.modelo) ? an.moto : previo.moto || an.moto || null;
+  const conModelo = !!(motoRef?.modelo || motoRef?.modelo_texto);
+  // 2a. Un video, o «¿está disponible?» señalándolo.
+  const senala = !r && !!video && turno.every((m) => m.clase !== 'foto') && (comerciales.length > 0 || turno.every((m) => !m.texto_cliente)) && !an.pedido.items.length && !previo.piezas.length && (!texto || DEICTICO.test(plano(texto))) && !DONDE_CONSEGUIR.test(plano(texto)) && !SI_VENDEN.test(plano(texto)) && !piezaDesconocida(texto, { meta });
+  let variosDelVideo = null;
+  if (senala && video.estado === 'identificado' && video.productos.length) {
+    // El código aprobado entra como PRODUCTO pedido, no como texto: «código X-1454» se leía como una moto y «RM718» no se reconocía.
+    const conCodigo = video.productos.filter((p) => p.codigo);
+    if (conCodigo.length === 1) {
+      const items = conCodigo.map((p) => ({ de_publicacion: true, k: 'codigo', texto: p.codigo, nombre: [p.pieza || 'artículo del video', p.marca, p.modelo].filter(Boolean).join(' '), codigo: p.codigo, cantidad: 1, specs: {}, sin: [], con: [], terminos_extra: [] }));
+      estado.motor = aplicarTurno(estado.motor || estadoInicial(), { moto: null, pedido: { items, operaciones: [] }, intencion: 'solicitud_cotizacion' }, ahora);
+      texto ||= '¿Qué precio tiene?';
+    } else if (conCodigo.length) {
+      variosDelVideo = [...new Set(video.productos.map((p) => [p.pieza, p.marca, p.modelo].filter(Boolean).join(' ')).filter(Boolean))].slice(0, 4);
+      notas.push(`en ese video hay varios productos${variosDelVideo.length > 1 ? ': ' + variosDelVideo.join(', ') : ''}: pregunta cuál le interesa; sin precio todavía`);
+    } else texto = [texto, `Precio y disponibilidad de ${lista(video.productos.map((p) => [p.pieza, p.marca, p.modelo].filter(Boolean).join(' ')).filter(Boolean))}`].filter(Boolean).join('. ');
+    notas.push('el producto del video está identificado por ' + video.evidencia + '; precio y existencia, los de hoy' + (conModelo ? '' : '. No ha dicho su moto: di que falta confirmar que le sirva'));
+  } else if (video && videoSinVer && !r) notas.push(`compartió un video que NO se puede ver ni identificar desde aquí${video.pieza ? ` (su descripción habla de ${video.pieza}, sin confirmar)` : ''}: no digas que lo viste. Aprovecha lo que ya escribió y pregunta solo lo que falte`);
+  // 2b. Una palabra que no se conoce en el lugar de la pieza.
   const rara = !r && !an.pedido.items.some((x) => x.k !== 'kit') ? piezaDesconocida(comerciales.join(' '), { meta }) : null;
   if (rara) {
-    aclaracion = await aclararDesconocida(rara, { meta, fuente, moto: previo.moto?.modelo ? previo.moto : an.moto?.modelo ? an.moto : null });
-    r = directo('aclarar', aclaracion.texto, `no se reconoce «${rara.palabra}»: se pregunta con lo que hay en el catálogo`, aclaracion.falta);
-    r.consultas = aclaracion.busquedas.length;
+    aclaracion = await aclararDesconocida(rara, { meta, fuente, moto: motoRef?.modelo ? motoRef : null });
+    notas.push(`«${rara.palabra}» no es una pieza ni una moto conocida; no supongas qué es${aclaracion.hipotesis ? `. Podría ser la marca ${aclaracion.hipotesis.moto} (hipótesis sin confirmar: pregúntala)` : ''}${aclaracion.opciones.length ? `. En el catálogo, con lo que dijo, hay ${rara.tipo === 'juego' ? 'juegos de' : 'piezas como'}: ${aclaracion.opciones.join(', ')}` : ''}${rara.anio ? `. ${rara.anio} es el año` : ''}${rara.tipo === 'juego' ? '. En un solo mensaje pregunta qué juego necesita y confirma la moto' : '. Pregunta a qué pieza se refiere'}; sin precio`);
   }
-
-  // ── 3. «Sí, por favor» a lo que la tienda ofreció ──
-  const acepta = !r && leerMensaje(msg, hist).clase === 'aceptacion' && tiendaDijo;
-  if (acepta && !an.pedido.items.length) {
-    const at = analizar(tiendaDijo.texto);
-    const piezas = previo.piezas.length ? previo.piezas : at.pedido.items, moto = previo.moto?.texto || at.moto?.texto || null;
+  // 2c. «Sí, por favor» a lo que la tienda ofreció: ¿cuál producto era EXACTAMENTE y cómo está hoy?
+  const acepta = !r && !rara && !an.pedido.items.length && leerMensaje(msg, hist).clase === 'aceptacion' && tiendaDijo;
+  let piezas = an.pedido.items.filter((x) => x.k !== 'codigo');
+  if (acepta) {
+    const at = analizar(tiendaDijo.texto); piezas = previo.piezas.length ? previo.piezas : at.pedido.items;
     if (piezas.length) {
-      const pedidoAntes = anteriores.filter((h) => h.quien === 'cliente').map((h) => h.texto_cliente).join(' ');
-      historico = { precio: (String(tiendaDijo.texto).match(/(?:último|ultimo) precio[^.]*?RD\$\s?([\d,.]*\d)/i) || [])[1] || null, agotado: /agotad/i.test(tiendaDijo.texto), dicho_en: tiendaDijo.cuando, nota: 'precio anterior: no es el vigente' };
-      texto = `${textos.join('. ')}. Precio y disponibilidad de ${lista(piezas.map((p) => p.nombre.toLowerCase()))}${moto ? ' para ' + moto : ''}`;
-      notas.push(`el cliente acepta lo que la tienda ofreció («${String(tiendaDijo.texto).slice(-60)}»): verificar hoy`);
-      an.atributosDe = pedidoAntes;
+      const motoTxt = previo.moto?.texto || at.moto?.texto || null;
+      texto = `${textos.join('. ')}. Precio y disponibilidad de ${lista(piezas.map((p) => p.nombre.toLowerCase()))}${motoTxt ? ' para ' + motoTxt : ''}`;
     }
   }
+  // 2d. El catálogo de cada pieza, con su relación con la moto (incluye existencia 0).
+  const exploraciones = [], yaExplorada = (k) => exploraciones.some((e) => e.k === k);
+  if (!r && !rara) for (const it of (piezas.length ? piezas : previo.piezas).slice(-3)) if (it.k && !['codigo', 'kit'].includes(it.k) && !yaExplorada(it.k)) exploraciones.push(await explorar(fuente, it, motoRef, { clase }));
+  const atributosPedidos = ATRIBUTOS.filter(([re]) => re.test(dichoTodo));
+  if (acepta && piezas.length) {
+    const agotado = /agotad/i.test(tiendaDijo.texto);
+    historico = { ...identificar({ texto: tiendaDijo.texto, cuando: tiendaDijo.cuando, mensaje_id: tiendaDijo.id, memoria: estado.canal326.productos, candidatas: exploraciones.flatMap((e) => e.todas), meta, atributos: atributosPedidos.map((a) => a[1]) }), agotado, dicho_en: tiendaDijo.cuando };
+    if (historico.producto) { try { historico.hoy = await verificar(fuente, historico.producto); } catch { historico.hoy = null; } historico.consultado_en = ahora; estado.canal326.productos = recordar(estado.canal326.productos, [historico.producto]); }
+    historico.situacion = situacion(historico);
+    notas.push('aceptó que se verificara lo que la tienda le había ofrecido. ' + (historico.situacion === 'agotado' ? `Era exactamente «${historico.producto.descripcion}» y HOY ese sigue en existencia 0. Cualquier otra referencia es otra opción, no la misma`
+      : historico.situacion === 'disponible' ? `Era exactamente «${historico.producto.descripcion}» y HOY ese SÍ tiene existencia` : 'No está identificado cuál producto exacto era: di que falta verificarlo; que otra referencia esté agotada o disponible no dice nada de ese'));
+  }
+  // 2e. ¿Trabajamos esa moto? ¿Dónde estamos? ¿Dónde la consigue? ¿Qué es X1000?
+  let siVenden = null;
+  if (!r && SI_VENDEN.test(plano(texto)) && motoRef?.modelo && !piezas.length) { const f = await fuente.buscar({ termino: motoRef.modelo, limite: 60 }); siVenden = { termino: motoRef.modelo, resultados: f.length, hay: f.filter((x) => Number(x.existencia) > 0).length };
+    notas.push(siVenden.hay ? `pregunta si vendemos repuestos de ${motoRef.texto}: SÍ, el catálogo tiene ${siVenden.hay} artículos con existencia para esa moto` : `el catálogo no muestra artículos con existencia para ${motoRef.texto}`); }
+  const donde = textos.some((t) => DONDE_CONSEGUIR.test(plano(t)));
+  if (donde) notas.push('pregunta dónde conseguirla: no hay un lugar ni un suplidor confirmado; dilo y deja su solicitud con el equipo');
+  if (direccion) notas.push(`también pregunta dónde estamos: ${direccion}`);
+  if (!r && esMarcaRepuesto(motoRef?.marca) && !conModelo) notas.push(`en nuestro inventario ${motoRef.marca} es la marca de REPUESTOS para motos de varios fabricantes; no dice qué ${clase || 'moto'} es ni que una pieza ${motoRef.marca} le sirva`);
+  if (clase) notas.push(`el cliente tiene una ${clase}: no le ofrezcas ni menciones piezas de otro tipo de moto`);
+  const grupoFotos = agruparFotos([...hist, msg].filter((m) => m.quien === 'cliente'), { pieza: (piezas.at(-1) || previo.piezas.at(-1))?.nombre || null });
+  const vistas = (entrada.fotos || []).some((f) => f.estado === 'analizada');
+  if (grupoFotos) notas.push(`mandó ${grupoFotos.cantidad} foto(s)${grupoFotos.pieza ? ` de ${conArt(grupoFotos.pieza.toLowerCase())}` : ''}: ${DICE_RELACION[grupoFotos.relacion]}${vistas ? '' : '. Todavía no se han analizado: no digas qué se ve'}. No pidas otra foto igual; si falta algo, pide un dato concreto`);
+  const modeloPreguntado = !rara && !conModelo && anteriores.some((h) => h.quien !== 'cliente' && preguntaModelo(h.texto));
+  if (modeloPreguntado) notas.push('el modelo de la moto ya se le preguntó: no repitas esa pregunta; si hace falta, pide otro dato concreto (cilindraje, código grabado, medida)');
 
-  // ── 3b. Cierres, reacciones, publicidad o asunto personal: no necesitan respuesta (ni gastar) ──
-  const lecturas = L.mensajes.map((x) => x.lectura);
-  if (!r && lecturas.every((x) => ['agradecimiento', 'despedida', 'reaccion', 'spam', 'personal', 'vacio'].includes(x))) r = { ...directo('omitir', null, 'no necesita respuesta: ' + lecturas.at(-1)), motivo_omision: lecturas.at(-1) };
-
-  // ── 4. El orquestador de siempre ──
+  // ── 3. GPT-6 Luna redacta con esa evidencia; los controles del canal van dentro de su única regeneración ──
+  const relacionDeLinea = (l) => exploraciones.find((e) => e.k === l.k)?.filas.find((f) => f.codigo === l.codigo)?.relacion || null;
+  const ctx = (lineas) => {
+    // Una línea que el motor encontró pero que el catálogo registra para OTRA moto no se afirma: es parecida, no compatible.
+    const dudosas = lineas.filter((l) => l.codigo && l.compatibilidad_registrada !== 'COMPATIBLE_CONFIRMADO' && (/^(?:mismo_modelo_otra_marca|otra_moto|otra_moto_misma_marca|otra_clase|misma_marca_de_repuesto|misma_clase)$/.test(relacionDeLinea(l) || '') && !!(motoRef?.marca || clase)));
+    const deEsas = exploraciones.flatMap((e) => e.filas).filter((f) => lineas.some((l) => l.codigo === f.codigo));
+    const atributos = atributosPedidos.filter(([, , enCatalogo]) => lineas.some((l) => l.codigo && /botella|amortiguador/.test(l.k)) && !deEsas.some((f) => enCatalogo.test(f.descripcion))).map((a) => a[1]);
+    return { video: videoSinVer ? 'sin_ver' : null, fotos: { hay: !!grupoFotos, vistas }, historico, acepta: !!acepta, lineas, dudosas, exploraciones, clase, moto: motoRef, atributos, rara: rara?.palabra || null, raraJuego: rara?.tipo === 'juego', dondeConseguir: donde, direccion, modeloPreguntado, siVenden };
+  };
+  const pedidas = () => [...new Set([...(piezas.length ? piezas : previo.piezas).map((x) => x.nombre)])];
+  const debeSugerir = humanoActivo && L.mensajes.some((x) => x.abre);
+  const controlar = (t, lineas) => { if (!t) return debeSugerir ? [{ tipo: 'sin_sugerencia', afirmacion: 'respuesta', motivo: 'tu texto es una SUGERENCIA para la persona que atiende (no se manda al cliente): escribe la respuesta a lo que preguntó, no omitas' }] : [];
+    const c = ctx(lineas), b = revisarTexto(t, c), sinNada = lineas.length > 0 && lineas.every((l) => l.estado === 'no_encontrado' || c.dudosas.includes(l));
+    if (sinNada && esGenerica(t, pedidas())) b.push({ tipo: 'generica', afirmacion: 'respuesta', motivo: `no dice nada de lo que pidió (${lista(pedidas())}): di qué pasa con cada pieza según el catálogo` });
+    if (variosDelVideo && !(/\?/.test(t) && /\bcual(?:es)?\b|\bvideo\b/.test(plano(t)))) b.push({ tipo: 'generica', afirmacion: 'video', motivo: 'ese video tiene varios productos: pregunta cuál le interesa' });
+    if (senala && videoSinVer && !/\?/.test(t || '')) b.push({ tipo: 'generica', afirmacion: 'video', motivo: 'no se sabe qué pieza del video quiere: pregúntaselo de forma concreta (la pieza y la moto)' });
+    return b; };
   if (!r) {
     if (!texto && direccion) texto = deUbicacion.join('\n');
-    if (videoSinVer) notas.push('el cliente compartió un video de TikTok que NO se puede ver ni identificar: no digas que lo viste');
-    const sinTexto = !texto && msg.clase === 'foto';
+    const catalogo = exploraciones.map((e) => ({ pieza: e.pieza, encontrados: e.filas.filter((f) => f.relacion !== 'otra_clase').slice(0, 5).map((f) => ({ articulo: f.descripcion, hoy: f.existencia > 0 ? 'con existencia' : 'agotado', relacion: NOTA_RELACION[f.relacion] })) }));
     r = await (opc.orquestar || orquestarTurno)({ ...entrada, conversacion: { ...conv, canal }, estado, consolidar: false,
       historial: hist.map((h) => (h.clase === 'foto' ? { ...h, tipo: 'image' } : { ...h, tipo: 'text' })),
-      mensaje: { ...entrada.mensaje, texto: texto || msg.texto, tipo: sinTexto ? 'image' : 'text' },
+      mensaje: { ...entrada.mensaje, texto: texto || msg.texto, tipo: !texto && msg.clase === 'foto' ? 'image' : 'text' },
       fuentes: { ...entrada.fuentes, diccionarioEmpresa: dicEmpresa }, opciones: { ...(entrada.opciones || {}), pausaHumanaMs: 0, ...(humanoActivo ? { revisionEnvio: false } : {}) }, // la sugerencia interna no se frena por haber una persona
-      canal: { nombre: canal, notas, ...(video ? { video: { estado: video.estado, pieza: video.pieza || null } } : {}) } });
+      revisarCanal: (x, cot) => controlar(x.respuesta, cot?.lineas || []),
+      canal: { nombre: canal, ...(humanoActivo ? { sugerencia_interna: true } : {}), hechos: notas, ...(video ? { video: { estado: video.estado, pieza: video.pieza || null } } : {}), ...(catalogo.length ? { catalogo } : {}) } });
     r.estado.canal326 = estado.canal326;
   }
 
-  // ── 5. Evidencia del catálogo para cada pieza pedida y respuesta completa ──
-  const moto = r.estado?.motor?.moto || previo.moto || an.moto || null;
-  const lineas = r.cotizacion?.lineas || [];
-  const abiertas = (r.estado?.motor?.items || []).filter((x) => x.estado !== 'eliminado');
-  if (!r.sin_modelo) for (const it of (lineas.length ? lineas : abiertas).slice(-3)) if (it.k && it.k !== 'codigo') exploraciones.push(await explorar(fuente, it, moto));
-  const nombres = abiertas.map((x) => x.nombre);
-  const explDe = (l) => exploraciones.find((e) => e.k === l.k);
-  const dichoTodo = plano([...anteriores.filter((h) => h.quien === 'cliente').map((h) => h.texto_cliente), ...textos].join(' '));
-  // Una línea que el motor encontró pero que el catálogo registra para OTRA marca no se afirma: es parecida, no compatible.
-  const dudosas = lineas.filter((l) => l.codigo && moto?.marca && explDe(l)?.filas.find((f) => f.codigo === l.codigo)?.relacion.match(/mismo_modelo_otra_marca|otra_moto/)
-    && l.compatibilidad_registrada !== 'COMPATIBLE_CONFIRMADO');
-  const correcciones = [];
-  const sinConfirmar = [...new Set([...lineas.filter((l) => l.estado === 'no_encontrado'), ...dudosas])];
-  if (!r.sin_modelo && sinConfirmar.length && sinConfirmar.length === lineas.length && (dudosas.length || esGenerica(r.texto, nombres) || !r.texto)) {
-    const n = sinConfirmar.map((l) => { const a = ATRIBUTOS.find(([re]) => re.test(dichoTodo) && /botella|amortiguador/.test(l.k)); return conArt((l.nombre + (a ? ' ' + a[1] : '')).toLowerCase()); });
-    // Lo parecido solo se menciona sin precio ni código, y solo si de verdad es del mismo tipo (una botella normal no es una invertida).
-    const parecidas = exploraciones.map((e) => { const at = ATRIBUTOS.find(([re]) => re.test(dichoTodo) && /botella|amortiguador/.test(e.k)); const f = e.filas.filter((x) => x.existencia > 0 && x.relacion !== 'misma_moto' && (!at || at[2].test(x.descripcion))); return f.length ? { n: e.pieza.toLowerCase(), marca: f.some((x) => x.relacion === 'otra_moto_misma_marca') } : null; }).filter(Boolean);
-    const otras = parecidas.map((x) => x.n), deMarca = parecidas.length && parecidas.every((x) => x.marca) ? 'otras ' + moto.marca.charAt(0) + moto.marca.slice(1).toLowerCase() : 'otras motos';
-    r.texto = `Para tu ${moto?.texto || 'moto'} no me aparece ${n.length > 1 ? 'ni ' + n.join(' ni ') : n[0]} en el inventario.${otras.length ? ` Tengo ${lista(otras)} de ${deMarca}, pero no está confirmado que ${otras.length > 1 ? 'les' : 'le'} sirva${otras.length > 1 ? 'n' : ''} a la tuya.` : ''} Le paso tu solicitud al equipo para que la revise.`;
-    r.accion = r.decision = 'derivar'; correcciones.push('respuesta compuesta con lo que dice el catálogo');
+  // ── 4. Lo que salió: ¿pasa los controles? Si no, un texto seguro (y queda dicho que lo escribió el código) ──
+  const moto = r.estado?.motor?.moto || motoRef || null, lineas = r.cotizacion?.lineas || [];
+  const abiertas = (r.estado?.motor?.items || []).filter((x) => x.estado !== 'eliminado'), nombres = abiertas.map((x) => x.nombre);
+  if (!r.sin_modelo && !rara) for (const it of (lineas.length ? lineas : abiertas).slice(-3)) if (it.k && !['codigo', 'kit'].includes(it.k) && !yaExplorada(it.k)) exploraciones.push(await explorar(fuente, it, moto, { clase }));
+  const c4 = ctx(lineas), dudosas = c4.dudosas, buenas = lineas.filter((l) => l.codigo && l.estado !== 'agotado' && !dudosas.includes(l) && Number.isInteger(l.precio ?? l.precio_unitario));
+  const deMoto = moto?.texto ? ` para tu ${clase && !plano(moto.texto).includes(clase) ? clase + ' ' : ''}${moto.texto}` : '';
+  const seguro = () => {
+    if (rara) return ['aclarar', aclaracion.texto, aclaracion.falta];
+    if (acepta && historico) {
+      const n = conArt((piezas[0]?.nombre || 'producto').toLowerCase()), N = n.charAt(0).toUpperCase() + n.slice(1), sit = historico.situacion, ag = FEM.test(plano(n.split(' ')[1])) ? 'agotada' : 'agotado';
+      const mia = buenas.find((l) => l.codigo === historico.producto?.codigo), otra = buenas.find((l) => l.codigo !== historico.producto?.codigo), precio = (l) => rd((l.precio ?? l.precio_unitario) / 100);
+      const p1 = sit === 'agotado' ? `${N} que habíamos consultado continúa ${ag}.` : sit === 'disponible' ? `${N} que habíamos consultado ya aparece con existencia${mia ? ` a ${precio(mia)}` : ''}.` : `Todavía falta verificar cuál era exactamente ${n} que te mencionamos.`;
+      const p2 = otra && sit !== 'disponible' ? ` Encontré otra opción por ${precio(otra)}, pero falta confirmar ${c4.atributos.length ? `si es ${lista(c4.atributos)} y ` : ''}si corresponde exactamente a tu ${moto?.texto || 'moto'}.` : ' Le paso tu solicitud al equipo para que la confirme.';
+      return [otra && sit !== 'disponible' ? 'cotizar' : 'derivar', p1 + p2, []];
+    }
+    if (donde && nombres.length) return ['derivar', `No tengo un lugar confirmado para recomendarte ${conArt(nombres.at(-1).toLowerCase())}${moto?.texto ? ' de tu ' + moto.texto : ''}. Le paso tu solicitud al equipo por si se puede conseguir.`, []];
+    if (siVenden?.hay) return ['aclarar', `Sí, tenemos repuestos para la ${moto.texto}. ¿Qué pieza necesitas?`, ['pieza']];
+    if (variosDelVideo) return ['aclarar', variosDelVideo.length > 1 ? `En ese video hay varios productos: ${lista(variosDelVideo)}. ¿Cuál te interesa?` : 'En ese video hay varios productos. ¿Cuál te interesa?', ['producto del video']];
+    if (senala) return ['aclarar', video.pieza ? `¿Te interesa ${conArt(video.pieza)} del video? ¿De qué moto es la tuya?` : 'No puedo abrir el video desde aquí. ¿Qué pieza del video te interesa y de qué moto es?', ['pieza del video', 'moto']];
+    if (nombres.length && !moto?.modelo && !moto?.modelo_texto) {
+      const n = conArt(nombres.at(-1).toLowerCase());
+      if (!modeloPreguntado) return ['aclarar', `Para confirmarte ${n} me falta saber cuál es tu ${clase || 'moto'}: ¿marca, modelo y cilindraje?`, ['modelo de la moto']];
+      return ['derivar', `Con lo que me mandaste le paso al equipo tu solicitud de ${n}${deMoto}, para que confirme cuál es y si se puede pedir.`, []];
+    }
+    if (direccion && !nombres.length) return ['responder', `Estamos en ${direccion}.`, []];
+    const faltan = lineas.filter((l) => l.estado === 'no_encontrado' || dudosas.includes(l));
+    if (faltan.length) {
+      const deAtributo = (l) => { const a = atributosPedidos.find(() => /botella|amortiguador/.test(l.k)); return conArt((l.nombre + (a ? ' ' + a[1] : '')).toLowerCase()); };
+      const parecidas = exploraciones.filter((e) => e.filas.some((f) => f.existencia > 0 && !['misma_moto', 'otra_clase'].includes(f.relacion) && atributosPedidos.every((a) => !/botella|amortiguador/.test(e.k) || a[2].test(f.descripcion)))).map((e) => e.pieza.toLowerCase());
+      const n = faltan.map(deAtributo);
+      return ['derivar', `Para tu ${moto?.texto || 'moto'} no me aparece ${n.length > 1 ? 'ni ' + n.join(' ni ') : n[0]} en el inventario.${parecidas.length ? ` Tengo ${lista(parecidas)} de otras motos, pero no está confirmado que ${parecidas.length > 1 ? 'les sirvan' : 'le sirva'} a la tuya.` : ''} Le paso tu solicitud al equipo para que la revise.`, []];
+    }
+    return ['derivar', nombres.length ? `Le paso al equipo tu solicitud de ${lista([...new Set(nombres)].map((x) => conArt(x.toLowerCase())))}${deMoto} para que te la confirme.` : 'Le paso tu mensaje al equipo para que te responda por aquí.', []];
+  };
+  let sustituida = false; const porque = [];
+  if (r.texto || (r.accion === 'derivar' && !r.sin_modelo) || (debeSugerir && !r.sin_modelo)) {
+    let malos = r.texto ? controlar(r.texto, lineas) : [{ tipo: 'sin_texto', motivo: 'no quedó texto' }];
+    if (r.texto && malos.length === 1 && malos[0].tipo === 'falta_direccion') { r.texto = `Estamos en ${direccion}. ${r.texto}`; correcciones.push('dirección de la configuración de la tienda agregada'); malos = []; }
+    if (r.texto_neutro && !malos.length && (nombres.length || senala || rara)) malos = [{ tipo: 'texto_neutro', motivo: 'el supervisor dejó un texto que no atiende lo pedido' }];
+    if (malos.length) {
+      const [accion, t, falta] = seguro(); porque.push(...malos.map((m) => m.motivo));
+      r = { ...r, texto: direccion && !plano(t).includes(plano(direccion).slice(0, 12)) ? `Estamos en ${direccion}. ${t}` : t, accion, decision: accion, falta: [...new Set([...(r.falta || []), ...falta])] };
+      sustituida = true; correcciones.push('texto seguro del código: ' + malos.map((m) => m.tipo).join(', '));
+    }
   }
-  // «¿Venden repuestos para X?»: sí o no, según el catálogo.
-  if (!lineas.length && SI_VENDEN.test(plano(texto)) && moto?.modelo && !abiertas.length) {
-    const f = await fuente.buscar({ termino: moto.modelo, limite: 60 });
-    const hay = f.filter((x) => Number(x.existencia) > 0).length;
-    exploraciones.push({ pieza: null, k: null, consultas: [{ termino: moto.modelo, resultados: f.length }], filas: [] });
-    if (hay) { r.texto = `Sí, tenemos repuestos para la ${moto.texto}. ¿Qué pieza necesitas?`; r.accion = r.decision = 'aclarar'; correcciones.push('contesta si trabajamos esa moto (catálogo)'); }
-  }
-  // Marca sin modelo: se dice lo que SÍ aparece de esa marca (disponible o agotado) y se pregunta el modelo UNA vez. Si ya se
-  // preguntó y el cliente siguió describiendo la pieza, no se le repite: la solicitud pasa completa al equipo.
-  const itMarca = !r.sin_modelo && moto?.estado === 'solo_marca' ? [...exploraciones].reverse().find((e) => e.filas.some((f) => f.relacion === 'misma_marca')) : null;
-  const huboFotos = turno.some((m) => m.clase === 'foto') || hist.some((m) => m.clase === 'foto');
-  if (itMarca && ['aclarar', 'derivar'].includes(r.accion)) {
-    const n = itMarca.pieza.toLowerCase(), clave = 'modelo|' + itMarca.k + '|' + plano(moto.marca), de = itMarca.filas.filter((f) => f.relacion === 'misma_marca'), hay = de.find((f) => f.existencia > 0) || null, f = hay || de[0];
-    const preg = estado.canal326.preguntas || [];
-    if (!preg.includes(clave)) {
-      const modelo = (f.descripcion.match(/\b[A-Z]{2,3} ?\d{3}\b/) || [])[0] || null;
-      r.texto = `De ${n} ${moto.marca} me aparece la de ${modelo || 'otro modelo'}${/\b(\d) ?PCS\b/i.test(f.descripcion) ? ` (juego de ${f.descripcion.match(/\b(\d) ?PCS\b/i)[1]} piezas)` : ''}${hay ? '' : `, pero ahora mismo está ${FEM.test(plano(n)) ? 'agotada' : 'agotado'}`}. ¿La tuya es ${modelo || 'de ese modelo'}?`;
-      r.accion = r.decision = 'aclarar'; estado.canal326.preguntas = [...preg, clave]; correcciones.push('dice lo que hay de esa marca y pregunta el modelo');
-    } else if (!preg.includes('caso|' + clave)) {
-      r.texto = `Gracias, con ${huboFotos ? 'las fotos y ' : ''}lo que me dices le paso al equipo tu solicitud de ${conArt(n)} para ${moto.texto}, para que confirme cuál es y si se puede pedir.`;
-      r.accion = r.decision = 'derivar'; estado.canal326.preguntas = [...preg, 'caso|' + clave]; correcciones.push('no repite la pregunta del modelo: pasa el caso completo');
-    } else { r.texto = `Anotado, lo agrego a tu solicitud de ${conArt(n)} para ${moto.texto}.`; r.accion = r.decision = 'responder'; correcciones.push('detalle agregado al caso ya pasado'); }
-    r.estado.canal326 = estado.canal326;
-  }
-  // Agotada: se nombra cuál (con su relación) en vez de un «aparece agotada» a secas.
-  if (acepta && historico?.agotado && r.accion !== 'aclarar' && r.texto && /RD\$/.test(r.texto) && exploraciones.some((e) => e.filas.some((f) => f.existencia <= 0 && f.relacion === 'misma_moto'))) {
-    r.texto = `Lo verifiqué: el que te mencionaron sigue agotado. ${r.texto}`; correcciones.push('aclara que el anterior sigue agotado');
-  }
-  const porConfirmar = [];
-  // Lo que pidió con un atributo que la ficha del producto no dice («reforzado»): se avisa.
-  for (const [re, nombre, enCatalogo] of ATRIBUTOS) if (re.test(dichoTodo) && r.texto && /RD\$/.test(r.texto) && ['cotizar', 'cotizar_parcial', 'responder'].includes(r.accion)) {
-    const f = lineas.flatMap((l) => explDe(l)?.filas.filter((x) => x.codigo === l.codigo) || []);
-    if (f.length && !f.some((x) => enCatalogo.test(x.descripcion)) && !plano(r.texto).includes(nombre)) { r.texto = r.texto.replace(/\n*¿Te interesa\?\s*$/, '').trim() + `\nEl inventario no dice si es ${nombre}; eso te lo confirma el equipo.`; correcciones.push('atributo sin confirmar: ' + nombre); porConfirmar.push('si es ' + nombre); }
-  }
-  // «¿Dónde la consigo?»: no se inventan suplidores ni lugares.
-  if (textos.some((t) => DONDE_CONSEGUIR.test(plano(t))) && nombres.length) {
-    r.texto = `No tengo un lugar confirmado para recomendarte ${conArt(nombres.at(-1).toLowerCase())}${moto?.texto ? ' de tu ' + moto.texto : ''}. Le paso tu solicitud al equipo por si se puede conseguir.`;
-    r.accion = r.decision = 'derivar'; correcciones.push('sin suplidor confirmado: no se recomienda ninguno');
-  }
-  // Pregunta por la dirección junto con otra cosa: se contestan las dos.
-  if (direccion && !r.texto && !comerciales.length && r.accion !== 'omitir') { r.texto = `Estamos en ${direccion}.`; r.accion = r.decision = 'responder'; correcciones.push('dirección de la configuración de la tienda'); }
-  else if (direccion && r.texto && !plano(r.texto).includes(plano(direccion).slice(0, 12))) { r.texto = `Estamos en ${direccion}. ${r.texto}`; correcciones.push('dirección de la configuración de la tienda'); }
-  if (videoSinVer && !r.sin_modelo && r.accion === 'aclarar' && r.texto && turno.some((m) => m.video) && !/video/i.test(r.texto)) { r.texto = /^Sí,/.test(r.texto) ? `${r.texto} El video no lo puedo abrir desde aquí.` : `No puedo abrir el video desde aquí. ${r.texto}`; correcciones.push('no finge haber visto el video'); }
+  const porConfirmar = r.texto && /RD\$/.test(r.texto) ? c4.atributos.map((a) => 'si es ' + a) : [];
+  if (acepta && historico && /^falta/.test(historico.situacion)) porConfirmar.push('cuál era el producto que se le ofreció');
   if (r.texto) r.texto = recortar(r.texto, canal);
+  const origen = origenDe({ r, final: r.texto, corregido: { sustituida } });
+  // Lo que se le informó queda en la memoria exacta (precio y existencia de ESE momento: nunca se usan como vigentes).
+  if (r.texto) { const cods = new Set(lineas.filter((l) => l.codigo && r.texto.includes(Number((l.precio ?? l.precio_unitario ?? 0) / 100).toLocaleString('en-US'))).map((l) => l.codigo));
+    const fichas = exploraciones.flatMap((e) => e.filas).filter((f) => cods.has(f.codigo)).map((f) => fichaDe(f, { precio_informado: f.precio, existencia_anterior: f.existencia, consultado_en: ahora, mensaje_id: msg.id, motivo: 'informado al cliente', atributos: atributosPedidos.map((a) => a[1]),
+      confirmacion: f.relacion === 'misma_moto' ? 'compatible_segun_catalogo' : 'alternativa_por_verificar', certeza: f.relacion === 'misma_moto' ? 'media' : 'baja' }));
+    if (fichas.length) estado.canal326.productos = recordar(estado.canal326.productos, fichas); }
+  if (r.estado) r.estado.canal326 = estado.canal326;
 
   // ── 6. ¿Sale, se sugiere o se guarda? ──
   const permiso = puedeResponder({ canal, historial: [...hist, msg], ahora });
@@ -337,15 +276,15 @@ export async function orquestarCanal(entrada, opc = {}) {
     solicitud: textos.join(' / ').slice(0, 300) || msg.texto, solicitudes, moto: moto?.modelo || moto?.modelo_texto || moto?.marca ? moto.texto : null,
     informacion_dada: { piezas: nombres, moto: moto?.texto || null, anio: rara?.anio || moto?.anio || null, fotos: [...hist, msg].filter((m) => m.clase === 'foto').length, videos: idsVideo.length },
     motivo: motivoOmision || r.motivo || null, motivo_omision: motivoOmision, dato_faltante: falta, fuera_de_horario: abierta === false,
-    busquedas: [...exploraciones.flatMap((e) => e.consultas.map((q) => ({ pieza: e.pieza, ...q }))), ...(aclaracion?.busquedas || [])],
-    hallazgos: exploraciones.flatMap((e) => e.filas.map((f) => ({ pieza: e.pieza, ...f }))).slice(0, 12), historico,
+    busquedas: [...(siVenden ? [{ pieza: null, termino: siVenden.termino, resultados: siVenden.resultados }] : []), ...exploraciones.flatMap((e) => e.consultas.map((q) => ({ pieza: e.pieza, ...q }))), ...(aclaracion?.busquedas || [])],
+    hallazgos: exploraciones.flatMap((e) => e.filas.map((f) => ({ pieza: e.pieza, ...f, que_es: historico?.producto?.codigo === f.codigo ? 'producto_solicitado' : f.relacion === 'misma_moto' ? 'compatible_segun_catalogo' : 'alternativa_por_verificar' }))).slice(0, 12), historico, fotos: grupoFotos,
     accion_recomendada: humanoActivo ? 'Contestar lo nuevo (ver la sugerencia de Luna).' : porConfirmar.length ? 'Confirmar ' + porConfirmar.join(' y ') + ' y avisarle.' : casoAbierto ? 'Revisar la solicitud y contestarle.' : r.accion === 'aclarar' ? 'Esperar el dato que se le pidió.' : accionPara(c.estado),
     responsable: humanoActivo ? 'vendedor que atiende' : casoAbierto || porConfirmar.length ? 'sin asignar' : 'Luna', sugerencia,
   };
   const aprendizaje = [];
-  if (videoSinVer && nombres.length) { const p = propuestaPublicacion({ video, tenant_id: conv.tenant_id, canal, pieza: nombres.at(-1), moto, codigos: lineas.map((l) => l.codigo).filter(Boolean), mensaje_id: msg.id }); if (p) aprendizaje.push(p); }
+  if (videoSinVer && nombres.length && turno.concat(anteriores).some((m) => m.video)) { const p = propuestaPublicacion({ video, tenant_id: conv.tenant_id, canal, pieza: nombres.at(-1), moto, codigos: lineas.map((l) => l.codigo).filter(Boolean), mensaje_id: msg.id }); if (p) aprendizaje.push(p); }
   if (rara) aprendizaje.push({ tipo: 'nombre_desconocido', palabra: rara.palabra, estado: 'propuesta', contexto: { cc: rara.cc, anio: rara.anio, posicion: rara.posicion || null } });
-  if (turno.some((m) => m.clase === 'foto') && nombres.length) aprendizaje.push({ tipo: 'foto_de_pieza', pieza: nombres.at(-1), moto: moto?.texto || null, estado: 'propuesta', fotos: turno.filter((m) => m.clase === 'foto').map((m) => m.id) });
-  return { ...r, estado: r.estado || estado, version_canal: VERSION_326, sugerencia_interna: sugerencia, oportunidad, propuesta_aprendizaje: aprendizaje, correcciones_canal: correcciones,
-    canal326: { lectura: L, notas, video: video ? { estado: video.estado, nivel: video.nivel, pasos: video.pasos } : null, humano_activo: humanoActivo, fuera_de_horario: abierta === false, permiso, texto_al_motor: r.sin_modelo ? null : texto } };
+  if (turno.some((m) => m.clase === 'foto') && nombres.length) aprendizaje.push({ tipo: 'foto_de_pieza', pieza: nombres.at(-1), moto: moto?.texto || null, estado: 'propuesta', fotos: grupoFotos?.ids || [], relacion: grupoFotos?.relacion || null });
+  return { ...r, estado: r.estado || estado, version_canal: VERSION_326, sugerencia_interna: sugerencia, oportunidad, propuesta_aprendizaje: aprendizaje, correcciones_canal: correcciones, origen_texto: origen, motivos_sustitucion: porque,
+    canal326: { lectura: L, notas, historico, productos: estado.canal326.productos, video: video ? { estado: video.estado, nivel: video.nivel, pasos: video.pasos } : null, humano_activo: humanoActivo, fuera_de_horario: abierta === false, permiso, texto_al_motor: r.sin_modelo ? null : texto } };
 }

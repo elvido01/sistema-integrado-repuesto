@@ -43,7 +43,7 @@ export function armarCotizacion(items, busquedas, { empresa, ahora } = {}) {
       // Lo que se PIDIÓ (el supervisor vuelve a comparar el producto contra esto).
       pedido: { k: it.k, lado: it.lado || null, posicion: it.posicion || null, color: it.color || null, specs: it.specs || {}, medida: it.medida || null,
         complemento: it.complemento || '', sin: it.sin || [], con: it.con || [], original: !!it.original, de_par: !!it.de_par, ambiguo_cantidad: !!it.ambiguo_cantidad, juego: !!it.juego,
-        alterno: !!it.alterno, marca_pieza: it.marca_pieza || null },
+        alterno: !!it.alterno, marca_pieza: it.marca_pieza || null, ...(it.de_publicacion ? { de_publicacion: true } : {}) }, // 3.2.6-A: solo TikTok, código aprobado por una persona
       cantidad_solicitada: it.cantidad, cantidad_disponible: disp,
       precio_unitario: Number.isInteger(precio) ? precio : null,
       importe: cuenta ? precio * cantidadCobrable : 0,

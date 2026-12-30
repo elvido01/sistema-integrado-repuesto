@@ -125,7 +125,7 @@ export function transporteProduccion({ fetchOpenAI, apiKey, registro = [], fallo
 }
 
 /** Fotos del cliente (últimas 24 h): se analizan una sola vez; la interpretación queda en la memoria. */
-export async function fotosDelTurno({ filas, estado, ahora, analizar }) {
+export async function fotosDelTurno({ filas, estado, ahora, analizar, maximo = FOTOS_POR_TURNO }) {
   const vistas = { ...(estado?.fotos_produccion || {}) };
   const recientes = (filas || []).filter((m) => m.sender_type === 'user' && m.message_type === 'image' && ahora - Date.parse(m.enviado_en || m.created_at) < 24 * 3600000);
   const salida = [];
@@ -133,7 +133,7 @@ export async function fotosDelTurno({ filas, estado, ahora, analizar }) {
   for (const m of recientes.slice(-3)) {
     if (vistas[m.id]) { salida.push({ mensaje_id: m.id, ...vistas[m.id], reutilizada: true }); continue; }
     if (!m.media_url) { vistas[m.id] = { estado: 'no_descargada', resumen: 'la foto no llegó (el canal no la entregó): no se pudo ver' }; salida.push({ mensaje_id: m.id, ...vistas[m.id] }); continue; }
-    if (analizadas >= FOTOS_POR_TURNO || !analizar) { salida.push({ mensaje_id: m.id, estado: 'pendiente' }); continue; }
+    if (analizadas >= maximo || !analizar) { salida.push({ mensaje_id: m.id, estado: 'pendiente' }); continue; }
     analizadas++;
     try {
       const v = await analizar(m.media_url, m.message_text || '');
@@ -321,14 +321,14 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     const transporteVision = transporteProduccion({ fetchOpenAI, apiKey, registro, fallos: fallosVision });
     // Visión con GPT-6 Luna (modelo autorizado); la interpretación se guarda y no se vuelve a pagar.
     const analizar = async (url, pie) => {
-      const lista = await abrirFoto(url, { zernioKey, fetchImpl });
+      const lista = await (deps.abrirFoto || abrirFoto)(url, { zernioKey, fetchImpl });
       if (!lista) throw new Error('no se pudo descargar la foto');
       return reconocerFoto(LUNA, [{ url: lista }], pie, async (body) => {
       const r = await transporteVision(contratoOpenAI({ ...body, model: LUNA }));
       return { ok: true, status: 200, json: async () => r.json };
       });
     };
-    const { fotos, vistas } = await fotosDelTurno({ filas: orden, estado, ahora, analizar });
+    const { fotos, vistas } = await fotosDelTurno({ filas: orden, estado, ahora, analizar, maximo: deps.fotosPorTurno }); // 3.2.6-A: TikTok manda 3; WhatsApp sigue igual
     const proveedor = proveedorGPT6LunaReal({ autorizacion: true, transporte, empresa: { nombre: meta?.tienda?.nombre || 'la tienda' }, maxSalida: 900 });
     // ¿Escribió otra vez el cliente mientras Luna pensaba? (se consulta cada 3 s; el orquestador lo mira antes de autorizar)
     let llegoOtro = false;
@@ -413,7 +413,7 @@ export async function atenderMotorNuevo({ conversationId, messageId, modo = 'nue
     return { ok: true, accion: r.accion, texto: r.texto, resumen_interno: r.resumen_interno, motivo: r.motivo, aviso_nuevo: !!g?.aviso_nuevo, decision_id: g?.decision_id,
       forzado_humano: forzado || retiradoAntes, llego_otro: llegoOtro, falta_modelo: !!r.falta_modelo,
       intervencion: r.intervencion || null, costo_usd: decision.costo_usd, version: decision.version,
-      ...(deps.orquestar ? { oportunidad: r.oportunidad || null, sugerencia_interna: r.sugerencia_interna || null } : {}) };
+      ...(deps.orquestar ? { oportunidad: r.oportunidad || null, sugerencia_interna: r.sugerencia_interna || null, propuesta_aprendizaje: r.propuesta_aprendizaje || [] } : {}) };
   } catch (e) {
     if (vigia) clearInterval(vigia);
     const error = String(e?.message || e).replace(/sk-[\w*-]+/g, '[clave]').slice(0, 400);

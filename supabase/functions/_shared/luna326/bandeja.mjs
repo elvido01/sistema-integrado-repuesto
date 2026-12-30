@@ -33,5 +33,13 @@ export function filaDe({ conv, mensajes = [], accion = null, registrada = null, 
     motivo_omision: registrada?.motivo_omision || (accion && accion.decision !== 'respondio' ? accion.motivo : null) || null, hallazgos: registrada?.hallazgos || [], sugerencia: registrada?.sugerencia?.texto || null, accion: registrada?.accion_recomendada || accionPara(c.estado),
     video_sin_identificar: video && !piezas.length, sin_respuesta: c.abierta && !hist.some((h) => h.quien !== 'cliente' && h.cuando > (c.desde || 0) && !['fallida', 'desconocida'].includes(h.envio?.estado)), ventana: puedeResponder({ canal: conv.platform, historial: hist, ahora }), registrada: registrada?.id || null };
 }
+/** Estados de la bandeja guardada (sql/luna_326a_cierre.sql). El color y el orden son de la pantalla. */
+export const ESTADOS_BANDEJA = { pendiente_respuesta: 'Pendiente de respuesta', esperando_vendedor: 'Esperando vendedor', esperando_identificacion: 'Esperando identificación', esperando_precio: 'Esperando precio', esperando_disponibilidad: 'Esperando disponibilidad',
+  esperando_cliente: 'Esperando cliente', compromiso_pendiente: 'Compromiso pendiente', envio_fallido: 'Envío fallido', resuelta: 'Resuelta', descartada: 'Descartada justificadamente' };
+/** Qué puede hacer cada papel (la base lo vuelve a exigir). f = fila guardada, yo = id de la persona. */
+export function permisosDe(papel, f, yo) {
+  const jefe = ['administrador', 'supervisor'].includes(papel), mia = !f.responsable || f.responsable === yo, puede = jefe || (papel === 'vendedor' && mia);
+  return { tomar: f.abierta && puede && f.responsable !== yo, asignar: f.abierta && jefe, estado: f.abierta && puede, resolver: f.abierta && puede, descartar: f.abierta && jefe, reabrir: !f.abierta && puede };
+}
 export const ordenarFilas = (fs) => [...fs].sort((a, b) => Number(b.abierta) - Number(a.abierta) || ORDEN[a.prioridad] - ORDEN[b.prioridad] || b.esperando_ms - a.esperando_ms);
 export const espera = (ms) => { const h = ms / 3600e3; return !ms ? '—' : h < 1 ? `${Math.max(1, Math.round(ms / 60e3))} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} días`; };

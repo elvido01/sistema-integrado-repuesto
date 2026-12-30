@@ -227,6 +227,8 @@ export async function orquestarTurno(entrada) {
   const contradiccion = contradiccionVisual(motor.moto, ficha.fotos || []);
   if (contradiccion && ficha.motocicleta) ficha.motocicleta.contradiccion_foto = contradiccion;
   ficha.intencion_anterior = estado.ultima_intencion || null;
+  // 3.2.6-A: el canal decide él si se envía; con una persona atendiendo pide una SUGERENCIA interna y el agente no debe callarla.
+  if (entrada.canal?.sugerencia_interna && ficha.conversacion?.humano_activo) ficha.conversacion = { ...ficha.conversacion, humano_activo: false, estado: 'sugerencia_para_el_vendedor' };
   if (entrada.canal) ficha.canal = entrada.canal; // 3.2.6: contexto del canal (video compartido, a qué responde «sí»…). WhatsApp no lo manda.
   ficha.interpretacion_motor = { intencion: analisis.intencion.intencion, secundarias: analisis.intencion.secundarias, piezas: analisis.pedido.items.length,
     moto: analisis.moto ? analisis.moto.texto : null, normalizacion: (analisis.norm?.traza || []).slice(0, 5).map((n) => `${n.de}→${n.a}`) };
@@ -334,7 +336,7 @@ export async function orquestarTurno(entrada) {
   const contextoSup = (r) => {
     const prueba = decidirIntervencion({ ...baseInt, accion: 'derivar', intencion: novedad ? 'producto' : interpretacion.intencion, novedad });
     const caso = prueba.casos.find((c) => c.id === prueba.intervencion?.id);
-    return { textoCliente: consolidado, acuse, despedida: analisis.intencion.intencion === 'despedida', intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion,
+    return { textoCliente: consolidado, acuse, ...(entrada.canal ? { marcaMoto: motor.moto?.marca || null } : {}), despedida: analisis.intencion.intencion === 'despedida', intervencionAbierta: (estado.intervenciones || []).some(abierta) && !prueba.intervencion?.nueva, avisoNuevo: !!prueba.aviso, hayCasoAbierto: (estado.intervenciones || []).some(abierta), caso: caso?.estado, accion: r?.accion,
       afirmacionSuelta, omisionMotivo: afirmacionSuelta && r?.accion === 'omitir' ? 'confirmacion_sin_pregunta_pendiente' : null, novedad: !!novedad && (estado.intervenciones || []).some(abierta) };
   };
   // 3.2.5: la MISMA revisión que hace crm-agente antes de enviar, ahora aquí: si bloquea algo recuperable, el agente recibe el motivo
@@ -344,6 +346,8 @@ export async function orquestarTurno(entrada) {
     : revisarAntesDeEnviar({ texto: r.respuesta, historial: [...hist, { id: msg.id, quien: 'cliente', texto, tipo: msg.tipo || 'text', cuando: msg.cuando || ahora }], ahora, faltaModelo: faltaModelo() });
   const EXPLICA = { compromiso_fuera_de_contexto: 'el cliente no preguntó por ese pendiente: atiende lo que acaba de mandar (la foto, la pieza o el dato nuevo) y no hables del pendiente',
     repite_lo_mismo: 'es casi igual a lo que ya le dijiste: aporta algo nuevo o pregunta el dato que falta', repite_moto: 'la moto ya la dijo: no la preguntes', repite_foto: 'ya mandó la foto: no pidas otra sin decir qué detalle falta' };
+  // 3.2.6-A: controles propios del canal (TikTok). Sin `revisarCanal` (WhatsApp) no hace nada.
+  const delCanal = (r) => (typeof entrada.revisarCanal === 'function' && r ? entrada.revisarCanal(r, ctx.motor.ultimo?.cotizacion || null) : []);
   const recuperacion = { bloqueo: null, regenero: false, salida: null };
   const borradores = []; // cada propuesta del agente y lo que dijo el supervisor (respuesta original → validación → corrección)
   try {
@@ -365,10 +369,11 @@ export async function orquestarTurno(entrada) {
       // «tras_despedida» es un silencio válido (no se le hacen más preguntas): no se rehace.
       const vacia = entrada.opciones?.revisionEnvio && sup.autorizada && ['responder', 'aclarar', 'cotizar', 'cotizar_parcial'].includes(redaccion.accion) && !String(redaccion.respuesta || '').trim();
       const recuperable = vacia ? [{ afirmacion: 'envio', motivo: `la acción es «${redaccion.accion}» pero no escribiste la respuesta: escríbela (o usa omitir/derivar si de verdad corresponde)` }] : !rv.ok && EXPLICA[rv.tipo] ? [{ afirmacion: 'envio', motivo: `${rv.motivo}: ${EXPLICA[rv.tipo]}` }] : [];
+      const canalDice = delCanal(redaccion); recuperable.push(...canalDice);
       borradores.push({ intento: intentos + 1, accion: redaccion.accion, respuesta: redaccion.respuesta ? sinDatosPersonales(redaccion.respuesta) : null, autorizada: sup.autorizada && !recuperable.length, bloqueos: [...sup.bloqueos, ...recuperable] });
       if (sup.autorizada && !recuperable.length) { if (recuperacion.bloqueo) recuperacion.salida = 'regenerada'; break; }
       bloqueosPrevios = [...sup.bloqueos, ...recuperable];
-      recuperacion.bloqueo = recuperacion.bloqueo || (vacia ? 'respuesta_vacia' : recuperable.length ? rv.tipo : 'supervisor: ' + String(sup.bloqueos[0]?.motivo || '').slice(0, 120));
+      recuperacion.bloqueo = recuperacion.bloqueo || (vacia ? 'respuesta_vacia' : canalDice.length ? 'canal: ' + canalDice[0].tipo : recuperable.length ? rv.tipo : 'supervisor: ' + String(sup.bloqueos[0]?.motivo || '').slice(0, 120));
       recuperacion.regenero = recuperacion.regenero || intentos < pres.regeneraciones;
       intentos++;
     } while (intentos <= pres.regeneraciones);

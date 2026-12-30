@@ -223,6 +223,7 @@ export function supervisarTurno({ redaccion, interpretacion, ficha, evidencias, 
   const cantidades = new Set([...lineas.flatMap((l) => [l.cantidad, l.existencia]), ...e('consultar_existencia').map((x) => x.datos?.existencia)].filter(Number.isFinite));
   for (const m of t.matchAll(R.cantidad)) {
     const n = Number(m[1] || m[2]);
+    if (contexto.marcaMoto && plano(contexto.marcaMoto) === m[0].trim().replace(/ /g, '')) continue; // 3.2.6-A (solo canales nuevos): «X1000» es una marca, no «x 1000»
     chequear('cantidad con respaldo', !lineas.length || cantidades.has(n), m[0].trim(), 'usa una cantidad que el cliente no pidió');
   }
   return { autorizada: bloqueos.length === 0, bloqueos, comprobaciones };

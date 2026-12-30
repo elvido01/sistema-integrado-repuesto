@@ -6,7 +6,7 @@ import { CONCEPTOS, CONCEPTOS_CANAL } from '../luna29/diccionario.mjs';
 import { senalesDe } from '../luna2925/contexto.mjs';
 import { entradaDe } from './canales.mjs';
 
-export const VERSION_PENDIENTES = 'pendientes-326.1';
+export const VERSION_PENDIENTES = 'pendientes-326A.1';
 const TODOS = [...CONCEPTOS, ...CONCEPTOS_CANAL];
 const H = 3600e3;
 export const PAUSA_HUMANA_MS = 2 * H; // la misma de crm_agente_puede
@@ -21,7 +21,7 @@ const ABIERTOS = new Set(['pendiente_respuesta', 'solicitud_sin_resolver', 'espe
 export const esAbierto = (e) => ABIERTOS.has(e);
 
 const GRACIAS = /^(?:ok(?:ey|ay)?|okk+|dale|perfecto|(?:esta|ta) bien|listo|bien|entendido|de acuerdo|vale|excelente|(?:muchas |mil )?gracias|bendiciones|amen|a la orden|igualmente|hermano|amigo|jefe|manito)(?: (?:ok|dale|gracias|muchas gracias|bendiciones|hermano|amigo|jefe|manito|bien|esta bien))*$/;
-const LUEGO = /\b(?:te (?:escribo|aviso|llamo|confirmo|hablo) (?:luego|despues|manana|ahorita|mas tarde)|(?:luego|despues|manana|mas tarde) (?:te|les?|paso|hablamos|escribo|aviso|nos)|yo (?:te )?aviso|hasta luego|nos vemos|que descanse|chao|bye|buenas noches)\b/;
+const LUEGO = /\b(?:te (?:escribo|aviso|llamo|confirmo|hablo) (?:luego|despues|manana|ahorita|mas tarde)|(?:luego|despues|manana|mas tarde) (?:te|les?|paso|hablamos|escribo|aviso|nos)|yo (?:te )?aviso|(?:le|te|les) (?:estare|voy a estar) \w+ndo|(?:mas|para mas) adelante|(?:cualquier cosa|si acaso) (?:te|le|les)? ?(?:aviso|escribo|llamo)|estamos en contacto|hasta luego|nos vemos|que descanse|chao|bye|buenas noches)\b/;
 const SPAM = /\b(?:gana(?:r)? dinero|seguidores|inversion garantizada|criptomoneda|bitcoin|haz clic|promociona tu (?:cuenta|negocio)|crecer tu cuenta|prestamo inmediato)\b/;
 const PRECIO = /\b(?:precio|cuanto|cuesta|vale|sale|saliendo|costo)\b/, DISPONIBLE = /\b(?:disponible|disponib\w*|tienen?|tienes|hay|existencia|venden?|venta|conseguir\w*|consigui\w*|consigo|pedir|llego|lo mio)\b/;
 const PREGUNTA = /\?|\b(?:donde|cuanto|cual|cuando|como|que precio|quien|puede[ns]?|tienen?|para el mio|para la mia)\b/;
@@ -44,6 +44,9 @@ export function leerMensaje(m, anteriores = []) {
   if (SPAM.test(t)) return { clase: 'spam', abre: false, porque: 'publicidad' };
   const s = leerSolo(m);
   if (s.solicita) return { clase: 'solicitud', abre: true, ...s, porque: 'pide algo concreto' };
+  // «Gracias» solo cierra aunque la tienda haya terminado preguntando; «ok», «dale» o «sí, gracias» contestan.
+  if (/^(?:muchas |mil |ok(?:ey|ay)? )?gracias\b/.test(t) && GRACIAS.test(t) && !/^ok/.test(t)) return { clase: 'agradecimiento', abre: false, porque: 'agradece' };
+  if (/\?/.test(crudo) && t.split(' ').length > 1) return { clase: 'pregunta', abre: true, porque: 'hace una pregunta' };
   if (AFIRMA.test(t) && preguntaPendiente) return { clase: 'aceptacion', abre: true, porque: OFRECE.test(plano(tienda.texto)) ? 'acepta lo que la tienda ofreció' : 'responde a la pregunta de la tienda' };
   if (GRACIAS.test(t) && !preguntaPendiente) return { clase: 'agradecimiento', abre: false, porque: 'acuse o agradecimiento' };
   if (LUEGO.test(t)) return { clase: 'despedida', abre: false, porque: 'se despide o vuelve después' };
@@ -80,11 +83,11 @@ export function clasificarConversacion(historial = [], { ahora = Date.now(), com
   const lecturas = H0.map((h, i) => (h.quien === 'cliente' ? { h, l: leerMensaje(h, H0.slice(0, i)) } : null)).filter(Boolean);
   const despues = lecturas.filter((x) => !ultTienda || x.h.cuando > ultTienda.cuando);
   const abren = despues.filter((x) => x.l.abre);
-  const solicitudes = lecturas.filter((x) => x.l.clase === 'solicitud' || x.l.clase === 'aceptacion');
+  const solicitudes = lecturas.filter((x) => ['solicitud', 'pregunta'].includes(x.l.clase) || x.l.clase === 'aceptacion');
   const desde = (abren[0] || despues[0])?.h.cuando ?? null;
   const ultSolicitud = (abren.at(-1) || solicitudes.at(-1))?.h || null;
   const base = { version: VERSION_PENDIENTES, humano_activo: humanoActivo, ultima_solicitud: ultSolicitud ? entradaDe(ultSolicitud).texto : null, mensaje_id: ultSolicitud?.id || null,
-    desde, esperando_ms: desde ? ahora - desde : 0, solicitudes_nuevas: abren.filter((x) => x.l.clase === 'solicitud').length, lecturas: despues.map((x) => ({ id: x.h.id, clase: x.l.clase, abre: x.l.abre, porque: x.l.porque })) };
+    desde, esperando_ms: desde ? ahora - desde : 0, solicitudes_nuevas: abren.filter((x) => ['solicitud', 'pregunta'].includes(x.l.clase)).length, lecturas: despues.map((x) => ({ id: x.h.id, clase: x.l.clase, abre: x.l.abre, porque: x.l.porque })) };
   const r = (estado, porque, extra = {}) => ({ ...base, estado, etiqueta: ETIQUETAS[estado], abierta: esAbierto(estado), porque, prioridad: prioridadDe(estado, base, ahora), ...extra });
 
   if (resuelta && (!abren.length || resuelta > abren.at(-1).h.cuando)) return r('resuelta', 'la marcó resuelta una persona');
@@ -97,7 +100,7 @@ export function clasificarConversacion(historial = [], { ahora = Date.now(), com
     if (video && nada) return r('video_pendiente', 'mandó un video y nadie lo identificó', { video: true });
     if (u.every((l) => l.clase === 'foto')) return r('foto_pendiente', 'mandó una foto que nadie revisó');
     if (u.some((l) => l.clase === 'aceptacion')) return r('esperando_disponibilidad', 'aceptó que se le verificara y nadie volvió');
-    if (persona && !u.some((l) => l.clase === 'solicitud')) return r('esperando_vendedor', 'respondió al vendedor y sigue esperando');
+    if (persona && !u.some((l) => ['solicitud', 'pregunta'].includes(l.clase))) return r('esperando_vendedor', 'respondió al vendedor y sigue esperando');
     if (PRECIO.test(t)) return r('esperando_precio', 'preguntó el precio');
     if (DISPONIBLE.test(t)) return r('esperando_disponibilidad', 'preguntó si hay');
     return r(solicitudes.length ? 'solicitud_sin_resolver' : 'pendiente_respuesta', 'escribió y nadie le contestó');

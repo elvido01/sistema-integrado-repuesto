@@ -1,98 +1,111 @@
-// (30/12/2026) Luna 3.2.6 — «Oportunidades sin atender» (primera versión: TikTok). Lee las conversaciones de la empresa (RLS) y dice qué
-// quedó pendiente con el mismo clasificador del agente. NO envía, no asigna y no guarda nada en la base: asignar y resolver quedan en esta
-// pantalla hasta que se autorice sql/luna_326_canales.sql.
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+// (30/12/2026) Luna 3.2.6-A — «Oportunidades sin atender» GUARDADA. Una fila por SOLICITUD (no por mensaje); quién puede qué lo decide la base
+// (administrador y supervisor: todo; vendedor: lo suyo y lo que no tiene dueño). Aquí NADA le escribe al cliente: se abre la conversación.
+// Mientras la base no tenga sql/luna_326a_cierre.sql, el dueño o administrador ve la versión de solo lectura.
+import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { usePanels } from '@/contexts/PanelContext';
 import { Button } from '@/components/ui/button';
 import { RefreshCw } from 'lucide-react';
-import { filaDe, ordenarFilas, espera, FILTROS } from '../../../supabase/functions/_shared/luna326/bandeja.mjs';
+import OportunidadesLunaLectura from '@/components/whatsapp/OportunidadesLunaLectura';
+import { ESTADOS_BANDEJA, permisosDe, espera } from '../../../supabase/functions/_shared/luna326/bandeja.mjs';
 
-const DIAS = 30;
-const COLOR = { alta: 'bg-red-100 text-red-800', media: 'bg-amber-100 text-amber-800', baja: 'bg-slate-100 text-slate-700', ninguna: 'bg-slate-50 text-slate-500' };
+const COLOR = { alta: 'bg-red-100 text-red-800', media: 'bg-amber-100 text-amber-800' };
+const CANALES = { tiktok: 'TikTok', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Messenger' };
+const ACCION = { creada: 'Creada', tomar: 'La tomó', asignar: 'Asignada', estado: 'Cambió el estado', resolver: 'Resuelta', descartar: 'Descartada', reabrir: 'Reabierta' };
 const fecha = (t) => (t ? new Date(t).toLocaleString('es-DO', { timeZone: 'America/Santo_Domingo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
 const pesos = (n) => 'RD$' + Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: 2 });
+const noExiste = (e) => e?.code === 'PGRST202' || e?.code === '42883' || /could not find the function/i.test(e?.message || '');
+const Enlace = ({ children, ...p }) => <button type="button" className="block text-left text-blue-700 underline" {...p}>{children}</button>;
 
-export default function OportunidadesLuna({ tenantId }) {
+export default function OportunidadesLuna({ tenantId, esAdmin = false }) {
   const { openPanel } = usePanels();
-  const [datos, setDatos] = useState([]);
-  const [personas, setPersonas] = useState([]);
-  const [filtro, setFiltro] = useState('todas');
-  const [cargando, setCargando] = useState(false);
+  const [d, setD] = useState(null);
+  const [sinBase, setSinBase] = useState(false);
+  const [canal, setCanal] = useState('');
+  const [estado, setEstado] = useState('abiertas');
   const [error, setError] = useState('');
-  const [local, setLocal] = useState({}); // { [conversación]: { resuelta, responsable, busqueda } } — solo en esta pantalla
+  const [cargando, setCargando] = useState(false);
+  const [ocupada, setOcupada] = useState(null);
+  const [cierre, setCierre] = useState(null); // { id, accion, motivo }
+  const [ver, setVer] = useState(null);
+  const [busquedas, setBusquedas] = useState({});
 
   const cargar = useCallback(async () => {
     setCargando(true); setError('');
-    try {
-      const { data: convs, error: e1 } = await supabase.from('sales_conversations').select('id, platform, customer_name, assigned_to, last_message_at, metadata')
-        .eq('tenant_id', tenantId).eq('platform', 'tiktok').gte('last_message_at', new Date(Date.now() - DIAS * 864e5).toISOString()).order('last_message_at', { ascending: false }).limit(60);
-      if (e1) throw e1;
-      const ids = (convs || []).map((c) => c.id);
-      const [porConv, { data: accs }, { data: gente }] = await Promise.all([
-        Promise.all(ids.map(async (id) => {
-          const { data, error: e } = await supabase.from('sales_messages').select('id, conversation_id, sender_type, message_type, message_text, media_url, status, raw_data, external_message_id, enviado_en, created_at')
-            .eq('conversation_id', id).order('created_at', { ascending: false }).limit(60);
-          if (e) throw e;
-          return [id, (data || []).sort((a, b) => Date.parse(a.enviado_en || a.created_at) - Date.parse(b.enviado_en || b.created_at))];
-        })),
-        ids.length ? supabase.from('crm_agente_acciones').select('conversation_id, decision, motivo, created_at').in('conversation_id', ids).order('created_at', { ascending: false }).limit(500) : { data: [] },
-        supabase.from('profiles').select('id, full_name').eq('tenant_id', tenantId).order('full_name').limit(100),
-      ]);
-      const mapa = new Map(porConv);
-      setPersonas(gente || []);
-      setDatos((convs || []).map((conv) => ({ conv, mensajes: mapa.get(conv.id) || [], accion: (accs || []).find((a) => a.conversation_id === conv.id) || null })));
-    } catch (e) { setError(e?.message || String(e)); } finally { setCargando(false); }
-  }, [tenantId]);
-  useEffect(() => { cargar(); }, [cargar]);
+    const { data, error: e } = await supabase.rpc('luna326_oportunidades', { p_canal: null, p_cuales: 'todas' });
+    if (e) { if (noExiste(e)) setSinBase(true); else setError(e.message); } else setD(data);
+    setCargando(false);
+  }, []);
+  useEffect(() => { cargar(); }, [cargar, tenantId]);
 
-  const responsables = useMemo(() => new Map(personas.map((p) => [p.id, p.full_name || 'Sin nombre'])), [personas]);
-  const filas = useMemo(() => ordenarFilas(datos.map((d) => filaDe({ ...d, responsables, resuelta: local[d.conv.id]?.resuelta || null }))), [datos, responsables, local]);
-  const visibles = filas.filter(FILTROS.find((f) => f[0] === filtro)[2]);
-  const poner = (id, x) => setLocal((l) => ({ ...l, [id]: { ...(l[id] || {}), ...x } }));
-
+  if (sinBase) return esAdmin ? <OportunidadesLunaLectura tenantId={tenantId} /> : null;
+  const accion = async (f, a, p = {}) => {
+    setOcupada(f.id); setError('');
+    const { data, error: e } = await supabase.rpc('luna326_oportunidad_accion', { p_id: f.id, p_accion: a, p });
+    if (e) setError(e.message); else if (!data?.ok) setError('No se guardó.'); else setCierre(null);
+    await cargar(); if (e) setError(e.message);
+    setOcupada(null);
+  };
   // Inventario de hoy, solo lectura (incluye agotados). No dice que le sirva a la moto.
   const buscar = async (f) => {
-    const termino = window.prompt('¿Qué pieza busco en el inventario?', f.producto || '');
-    if (!termino?.trim()) return;
-    const { data, error: e } = await supabase.rpc('get_productos_paginados', { p_limit: 6, p_offset: 0, p_search_term: termino.trim(), p_marca_filter: null, p_modelo_filter: null, p_include_zero_stock: true });
-    poner(f.id, { busqueda: { termino: termino.trim(), error: e?.message || null, productos: data || [] } });
+    const termino = window.prompt('¿Qué pieza busco en el inventario?', f.pieza || '')?.trim();
+    if (!termino) return;
+    const { data, error: e } = await supabase.rpc('get_productos_paginados', { p_limit: 6, p_offset: 0, p_search_term: termino, p_marca_filter: null, p_modelo_filter: null, p_include_zero_stock: true });
+    setBusquedas((b) => ({ ...b, [f.id]: { termino, error: e?.message, productos: data || [] } })); setVer(f.id);
   };
+  const todas = d?.filas || [], delCanal = todas.filter((f) => !canal || f.canal === canal);
+  const pasa = { abiertas: (f) => f.abierta, mias: (f) => f.abierta && f.responsable === d?.yo, sin_dueno: (f) => f.abierta && !f.responsable }, visibles = delCanal.filter(pasa[estado] || ((f) => f.estado === estado));
+  const opcion = (k, n) => <option key={k} value={k}>{n} ({delCanal.filter(pasa[k] || ((f) => f.estado === k)).length})</option>;
 
   return (
     <details className="rounded-xl border bg-white p-4 text-sm" open>
-      <summary className="cursor-pointer font-semibold text-slate-800">Oportunidades sin atender · TikTok ({filas.filter((f) => f.abierta).length} abiertas)</summary>
-      <p className="my-2 text-xs text-slate-600">Últimos {DIAS} días. Aquí no se envía nada: abre la conversación para contestar. Asignar y marcar resuelta todavía no se guardan (se pierden al salir).</p>
-      <div className="flex flex-wrap items-center gap-1">
-        {FILTROS.map(([k, n, fn]) => <button key={k} type="button" onClick={() => setFiltro(k)} className={`rounded-full border px-2 py-1 text-xs ${filtro === k ? 'bg-slate-800 text-white' : 'bg-white'}`}>{n} ({filas.filter(fn).length})</button>)}
+      <summary className="cursor-pointer font-semibold text-slate-800">Oportunidades sin atender ({todas.filter((f) => f.abierta).length} abiertas)</summary>
+      <p className="my-2 text-xs text-slate-600">Aquí no se envía nada: abre la conversación para contestar. Lo que asignes o resuelvas queda guardado con tu nombre.</p>
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <select aria-label="Canal" className="rounded border px-2 py-1" value={canal} onChange={(e) => setCanal(e.target.value)}><option value="">Todos los canales</option>{[...new Set(todas.map((f) => f.canal))].map((c) => <option key={c} value={c}>{CANALES[c] || c}</option>)}</select>
+        <select aria-label="Estado" className="rounded border px-2 py-1" value={estado} onChange={(e) => setEstado(e.target.value)}>{opcion('abiertas', 'Abiertas')}{opcion('mias', 'Asignadas a mí')}{opcion('sin_dueno', 'Sin responsable')}{Object.entries(ESTADOS_BANDEJA).map(([k, n]) => opcion(k, n))}</select>
         <Button variant="outline" size="sm" className="ml-auto" onClick={cargar} disabled={cargando}><RefreshCw className={`mr-1 h-4 w-4 ${cargando ? 'animate-spin' : ''}`} />Actualizar</Button>
       </div>
-      {error && <p className="mt-2 text-xs text-red-700">No se pudo cargar: {error}</p>}
-      {!cargando && !error && !visibles.length && <p className="mt-3 text-xs text-slate-500">No hay conversaciones en este filtro.</p>}
-      {!!visibles.length && <div className="mt-2 overflow-x-auto"><table className="w-full min-w-[1100px] text-xs">
-        <thead><tr className="border-b text-left text-slate-500">{['Canal', 'Fecha', 'Esperando', 'Última solicitud', 'Producto · moto', 'Estado', 'Responsable', 'Por qué no se atendió', 'Búsqueda', 'Qué hacer', ''].map((h, i) => <th key={i} className="p-1.5 font-medium">{h}</th>)}</tr></thead>
-        <tbody>{visibles.map((f) => { const l = local[f.id] || {}; return (
-          <tr key={f.id} className="border-b align-top">
-            <td className="p-1.5">TikTok<br /><span className="text-slate-500">{f.cliente}</span></td>
-            <td className="whitespace-nowrap p-1.5">{fecha(f.fecha)}</td>
-            <td className="whitespace-nowrap p-1.5">{f.abierta ? espera(f.esperando_ms) : '—'}<br /><span className={`rounded px-1 ${COLOR[f.prioridad]}`}>{f.prioridad}</span></td>
-            <td className="max-w-[200px] p-1.5">{f.ultima_solicitud || '—'}</td>
-            <td className="p-1.5">{f.producto || (f.video_sin_identificar ? 'Video sin identificar' : '—')}{f.moto ? ` · ${f.moto}` : ''}</td>
-            <td className="p-1.5" title={f.porque}>{f.etiqueta}{!f.ventana.ok && f.abierta && <><br /><span className="text-red-700">{f.ventana.motivo}</span></>}</td>
-            <td className="p-1.5"><select className="max-w-[120px] rounded border" value={l.responsable || ''} onChange={(e) => poner(f.id, { responsable: e.target.value })}>
-              <option value="">{f.responsable || 'Sin asignar'}</option>{personas.map((p) => <option key={p.id} value={p.id}>{p.full_name || 'Sin nombre'}</option>)}</select></td>
-            <td className="max-w-[180px] p-1.5">{f.motivo_omision || '—'}</td>
-            <td className="max-w-[230px] p-1.5">{l.busqueda ? <>{l.busqueda.error ? <span className="text-red-700">{l.busqueda.error}</span> : l.busqueda.productos.length ? l.busqueda.productos.map((p) => <p key={p.id || p.codigo}><b>{p.codigo}</b> {p.descripcion} · {Number(p.existencia) > 0 ? `${p.existencia} · ${pesos(p.precio)}` : 'agotado'}</p>) : `«${l.busqueda.termino}»: no aparece`}
-              {!l.busqueda.error && !!l.busqueda.productos.length && <p className="text-slate-500">Confirma que le sirva a la moto.</p>}</> : '—'}</td>
-            <td className="max-w-[180px] p-1.5">{f.accion || '—'}{f.sugerencia && <p className="mt-1 rounded bg-violet-50 p-1">Luna sugiere: {f.sugerencia}</p>}</td>
-            <td className="space-y-1 whitespace-nowrap p-1.5">
-              <button type="button" className="block text-blue-700 underline" onClick={() => openPanel('whatsapp-crm', { conversationId: f.id })}>Abrir conversación</button>
-              <button type="button" className="block text-blue-700 underline" onClick={() => buscar(f)}>Revisar producto</button>
-              <button type="button" className="block text-blue-700 underline" onClick={() => poner(f.id, { resuelta: l.resuelta ? null : Date.now() })}>{l.resuelta ? 'Reabrir' : 'Marcar resuelta'}</button>
-              <button type="button" className="block cursor-not-allowed text-slate-400" disabled title="Escribiría al cliente: se habilita cuando se autorice TikTok">Pedir identificación</button>
-            </td>
-          </tr>); })}</tbody>
-      </table></div>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
+      {d && !visibles.length && <p className="mt-3 text-xs text-slate-500">No hay solicitudes en este filtro.</p>}
+      <ul className="mt-2 divide-y">{visibles.map((f) => { const p = permisosDe(d.papel, f, d.yo), b = busquedas[f.id], abierto = ver === f.id, off = ocupada === f.id; return (
+        <li key={f.id} data-oportunidad={f.id} className="grid gap-3 py-3 text-xs md:grid-cols-[1.4fr_1.6fr_1.2fr_auto]">
+          <div>
+            <p className="font-semibold text-slate-800">{f.pieza || 'Pieza sin identificar'}{f.moto ? ` · ${f.moto}` : ''}</p>
+            <p className="text-slate-600">{f.cliente} · {CANALES[f.canal] || f.canal}</p>
+            <p className="mt-1 text-slate-500">{f.abierta ? <>Espera {espera(Date.now() - Date.parse(f.creada_en))} {COLOR[f.prioridad] && <span className={`rounded px-1 ${COLOR[f.prioridad]}`}>{f.prioridad}</span>}</> : <>{fecha(f.resuelta_en)} · {f.resuelta_por_nombre || '—'}</>}</p>
+          </div>
+          <div>
+            <p>«{f.solicitud || '—'}»</p>
+            {f.motivo_resolucion && !f.abierta && <p className="mt-1 text-slate-600">Motivo: {f.motivo_resolucion}</p>}
+            {f.motivo_omision && f.abierta && <p className="mt-1 text-slate-500">{f.motivo_omision}</p>}
+            {f.sugerencia?.texto && <p className="mt-1 rounded bg-violet-50 p-1.5">Luna sugiere: {f.sugerencia.texto}</p>}
+          </div>
+          <div className="space-y-1">
+            {p.estado ? <select aria-label="Estado de la solicitud" className="w-full rounded border px-1 py-1" disabled={off} value={f.estado} onChange={(e) => accion(f, 'estado', { estado: e.target.value })}>
+              {Object.entries(ESTADOS_BANDEJA).filter(([k]) => k === f.estado || !['resuelta', 'descartada', 'envio_fallido'].includes(k)).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select> : <p className="font-medium">{ESTADOS_BANDEJA[f.estado] || f.estado}</p>}
+            {p.asignar ? <select aria-label="Responsable" className="w-full rounded border px-1 py-1" disabled={off} value={f.responsable || ''} onChange={(e) => accion(f, 'asignar', { responsable: e.target.value })}>
+              <option value="">Sin responsable</option>{d.personas.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select> : <p className="text-slate-600">{f.responsable_nombre || 'Sin responsable'}</p>}
+          </div>
+          <div className="space-y-1 whitespace-nowrap">
+            <Enlace onClick={() => openPanel('whatsapp-crm', { conversationId: f.conversation_id })}>Abrir conversación</Enlace>
+            <Enlace onClick={() => setVer(abierto ? null : f.id)}>{abierto ? 'Ocultar detalle' : 'Ver detalle'}</Enlace>
+            <Enlace onClick={() => buscar(f)}>Buscar en inventario</Enlace>
+            {p.tomar && <Enlace disabled={off} onClick={() => accion(f, 'tomar')}>Tomarla</Enlace>}
+            {p.resolver && <Enlace disabled={off} onClick={() => setCierre({ id: f.id, accion: 'resolver', motivo: '' })}>Marcar resuelta</Enlace>}
+            {p.descartar && <Enlace disabled={off} onClick={() => setCierre({ id: f.id, accion: 'descartar', motivo: '' })}>Descartar</Enlace>}
+            {p.reabrir && <Enlace disabled={off} onClick={() => accion(f, 'reabrir')}>Reabrir</Enlace>}
+          </div>
+          {cierre?.id === f.id && <form className="flex flex-wrap items-center gap-2 rounded bg-slate-50 p-2 md:col-span-4" onSubmit={(e) => { e.preventDefault(); accion(f, cierre.accion, { motivo: cierre.motivo }); }}>
+            <label className="flex flex-1 items-center gap-2">{cierre.accion === 'resolver' ? '¿Cómo se resolvió?' : '¿Por qué se descarta?'}<input autoFocus aria-label="Motivo" className="min-w-[200px] flex-1 rounded border px-2 py-1" maxLength={400} value={cierre.motivo} onChange={(e) => setCierre({ ...cierre, motivo: e.target.value })} /></label>
+            <Button type="submit" size="sm" disabled={off || !cierre.motivo.trim()}>Guardar</Button><Button type="button" size="sm" variant="ghost" onClick={() => setCierre(null)}>Cancelar</Button></form>}
+          {abierto && <div className="grid gap-3 rounded bg-slate-50 p-2 md:col-span-4 md:grid-cols-3">
+            <div><p className="font-semibold">Lo que encontró Luna</p>{(f.hallazgos || []).length ? f.hallazgos.slice(0, 6).map((h, i) => <p key={i}><b>{h.codigo}</b> {h.descripcion} · {Number(h.existencia) > 0 ? 'había existencia' : 'agotado'}</p>) : <p className="text-slate-500">Nada en el inventario.</p>}
+              {!!(f.dato_faltante || []).length && <p className="mt-1">Falta: {f.dato_faltante.join(', ')}</p>}{f.accion_recomendada && <p className="mt-1">Qué hacer: {f.accion_recomendada}</p>}</div>
+            <div><p className="font-semibold">Inventario de hoy</p>{!b ? <p className="text-slate-500">Usa «Buscar en inventario».</p> : b.error ? <p className="text-red-700">{b.error}</p> : !b.productos.length ? <p>«{b.termino}»: no aparece.</p> : <>{b.productos.map((x) => <p key={x.id || x.codigo}><b>{x.codigo}</b> {x.descripcion} · {Number(x.existencia) > 0 ? `${x.existencia} · ${pesos(x.precio)}` : 'agotado'}</p>)}<p className="text-slate-500">Confirma que le sirva a la moto.</p></>}</div>
+            <div><p className="font-semibold">Historial</p>{(f.historial || []).map((h, i) => <p key={i}>{fecha(h.en)} · {ACCION[h.accion] || h.accion}{h.a ? ` a ${h.a}` : ''}{h.antes && h.antes !== h.despues ? `: ${ESTADOS_BANDEJA[h.antes] || h.antes} → ${ESTADOS_BANDEJA[h.despues] || h.despues}` : ''}{h.por ? ` · ${h.por}` : ' · Luna'}{h.motivo ? ` · ${h.motivo}` : ''}</p>)}</div>
+          </div>}
+        </li>); })}</ul>
     </details>
   );
 }

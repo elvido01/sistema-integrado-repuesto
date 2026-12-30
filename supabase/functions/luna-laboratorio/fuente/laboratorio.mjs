@@ -25,6 +25,8 @@ import { indiceConocimiento, huellaConocimiento } from '../../_shared/luna31/con
 import { contratoOpenAI, LUNA } from '../../_shared/crmModelos.mjs';
 import { UNIDADES_311, correrUnidad, contextoCache, prohibidosDe } from '../../../../scripts/luna311/casos-gpt.mjs';
 import { UNIDADES_312, correrUnidad312, contextoCache312, prohibidosDe312 } from '../../../../scripts/luna312/casos-gpt312.mjs';
+import { UNIDADES_326A, VERSION_CASOS_326A, casoDe } from '../../../../scripts/luna326a/unidades326a.mjs';
+import { correrCaso as correrCaso326A } from '../../../../scripts/luna326a/correr326a.mjs';
 import { UNIDADES_32, correrUnidad32, contextoCache32, prohibidosDe32, pruebaPara, MORLA_REAL, PARES_MORLA } from '../../../../scripts/luna32/casos-gpt32.mjs';
 import { correrVisual32 } from '../../../../scripts/luna32/casos-visual32.mjs';
 import { EMPRESA_A } from '../../_shared/luna29/catalogoFicticio.mjs';
@@ -159,7 +161,7 @@ const uso = (p) => ({ llamadas: p.llamadas, reutilizadas: p.reutilizadas, modelo
 const recortar = (c) => ({ ...c, turnos: c.turnos.map((t) => ({ ...t, texto: t.texto ? sinDatosPersonales(String(t.texto)).slice(0, 1200) : null })) });
 const criterios = (ok, texto = '') => ok.map(([nombre, v, d]) => ({ nombre, resultado: v ? 'PASS' : 'FAIL', detalle: v ? '' : sinDatosPersonales(String(d ?? texto ?? '')).slice(0, 220) }));
 
-const CORRER = {
+export const CORRER_PARA_PRUEBAS = {
   async verificacion({ red, leerClave, transporte, rpc, trabajo }) {
     const C = [];
     C.push(['existe la credencial en el servidor (valor nunca mostrado)', !!leerClave()]);
@@ -244,6 +246,16 @@ const CORRER = {
     const m = await fuente.inv('metadatos');
     let prov = null;
     let aprobado;
+    // 3.2.6-A: T01–T07 de TikTok con el turno por canal. Inventario y conocimiento aprobado en solo lectura; sin transporte de salida.
+    if (trabajo.tipo === 'casos32' && UNIDADES_326A.includes(clave)) {
+      if (trabajo.tenant !== '00000000-0000-0000-0000-000000000001') throw fatal('Empresa incorrecta');
+      const conocimiento = indiceConocimiento(await rpc('luna_lab_conocimiento', { p_tenant: trabajo.tenant }), { tenant: trabajo.tenant });
+      prov = nuevoProveedor(nuevoTransporte({ contexto: { examen: VERSION_CASOS_326A, conocimiento: huellaConocimiento(conocimiento) } }), { nombre: m.tienda?.nombre || 'Repuestos Morla' });
+      const { estado, ...caso } = await correrCaso326A(casoDe(clave), { fuente, metadatos: { marcas: m.marcas, modelos: m.modelos }, tienda: m.tienda, conocimiento, proveedor: prov });
+      if (falla) throw falla.infra ? pausa('el inventario no respondió') : fatal('inventario: ' + limpio(falla));
+      sinFatal(prov);
+      return { veredicto: 'HECHO', resultado: { ...caso, conocimiento: conocimiento.total, uso: uso(prov), modelos_respuesta: [...prov.modelos_respuesta], consultado: new Date().toISOString() } };
+    }
     const par = trabajo.tipo === 'casos32' && Object.hasOwn(PARES_MORLA, clave);
     if (par && trabajo.tenant !== '00000000-0000-0000-0000-000000000001') throw fatal('Empresa incorrecta');
     if (trabajo.tipo === 'casos32' && (Object.hasOwn(MORLA_REAL, clave) || (par && clave[0] === 'B'))) {
@@ -303,6 +315,7 @@ const CORRER = {
     return { veredicto: 'HECHO', resultado: { ...salida, texto: salida.texto ? String(salida.texto).slice(0, 800) : null, instancia, proceso: AISLADO, uso: uso(p) }, memoria: { conversacion: paso.conv, empresa: paso.tenant, estado, instancia } };
   },
 };
+const CORRER = CORRER_PARA_PRUEBAS;
 const EJECUTOR = { verificacion: 'verificacion', piloto: 'conversacion', examen100: 'conversacion', envio830: 'envio830', morla: 'morla', memoria: 'memoria', examen20: 'conversacion', variantes: 'conversacion', aprendizaje54: 'aprendizaje311', generalizacion20: 'aprendizaje311', stryker311: 'aprendizaje311', integral311: 'aprendizaje311', stryker312: 'aprendizaje312', compat312: 'aprendizaje312', generalizacion312: 'aprendizaje312', ineditas32: 'aprendizaje32', casos32: 'aprendizaje32', conocimiento100: 'conocimiento100', visual32: 'visual32' };
 
 /** Resumen al terminar. «aprobado» decide si la cadena sigue. */

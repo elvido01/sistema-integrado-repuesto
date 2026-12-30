@@ -1,0 +1,4 @@
+// Sustituye a src/lib/customSupabaseClient.js SOLO en el banco local: habla con el Postgres desechable de la misma máquina. Sin claves, sin Supabase.
+const pedir = async (cuerpo) => (await fetch('/banco', { method: 'POST', body: JSON.stringify({ ...cuerpo, uid: new URLSearchParams(location.search).get('u') }) })).json();
+const prohibido = (que) => new Proxy(() => {}, { get: (_, k) => (k === 'then' ? undefined : prohibido(que + '.' + String(k))), apply: () => { pedir({ prohibido: que }); throw new Error('banco local: ' + que + ' no está permitido'); } });
+export const supabase = { rpc: (n, args) => pedir({ rpc: n, args: args || {} }), from: prohibido('from'), functions: prohibido('functions'), storage: prohibido('storage'), auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) }, channel: prohibido('channel') };

@@ -57,8 +57,8 @@ export function supervisar({ cotizacion, texto, menciona = [], ahora, empresa, m
       else if (!(ev.existencia > 0)) fallas.set(l.item_id, 'existencia en cero o negativa');
       else if (!COMPAT_OK.has(ev.compatibilidad) || (moto?.modelo && ev.compatibilidad === 'sin_moto')) fallas.set(l.item_id, 'compatibilidad sin verificar');
       else if (!PROVISIONAL.has(l.estado)) fallas.set(l.item_id, 'estado no cotizable');
-      else if (l.pedido && (() => { const r = evaluarCandidato(l.pedido, { descripcion: l.descripcion, modelo_nombre: ev.modelos, marca_nombre: ev.marca_producto }, moto?.modelo ? moto : null); return r.motivos.length; })()) {
-        const r = evaluarCandidato(l.pedido, { descripcion: l.descripcion, modelo_nombre: ev.modelos, marca_nombre: ev.marca_producto }, moto?.modelo ? moto : null);
+      else if (l.pedido && (() => { const r = evaluarCandidato(l.pedido, { descripcion: l.descripcion, modelo_nombre: ev.modelos, marca_nombre: ev.marca_producto }, moto?.modelo ? moto : null, l.pedido.de_publicacion ? { nivel: 1 } : undefined); return r.motivos.length; })()) {
+        const r = evaluarCandidato(l.pedido, { descripcion: l.descripcion, modelo_nombre: ev.modelos, marca_nombre: ev.marca_producto }, moto?.modelo ? moto : null, l.pedido.de_publicacion ? { nivel: 1 } : undefined);
         fallas.set(l.item_id, 'el producto no corresponde a lo pedido: ' + r.motivos.join('; '));
       }
       else if (l.estado === 'disponible' && ev.existencia < l.cantidad_solicitada) fallas.set(l.item_id, 'cantidad insuficiente no informada');

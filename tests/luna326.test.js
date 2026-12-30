@@ -2,7 +2,8 @@
 // aislamiento, piloto por canal, duplicados, fallos del proveedor, respeto a la persona y cero envíos. Sin red, sin GPT, sin base.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { examen, huellaCasos } from '../scripts/luna326/examen326.mjs';
+import { huellaCasos } from '../scripts/luna326/examen326.mjs';
+import { examen } from '../scripts/luna326a/examen326a.mjs'; // 3.2.6-A: los mismos casos con la evidencia antes de redactar
 import { CASOS_326 } from '../scripts/luna326/casos326.mjs';
 import { orquestarCanal } from '../supabase/functions/_shared/luna326/turno.mjs';
 import { motorDe, PROPUESTA_326 } from '../supabase/functions/_shared/luna326/piloto.mjs';
@@ -17,7 +18,7 @@ import { analizarMensaje } from '../supabase/functions/_shared/luna29/motor.mjs'
 import { prepararMetadatos } from '../supabase/functions/_shared/luna29/moto.mjs';
 
 const A = '00000000-0000-0000-0000-000000000001', B = '00000000-0000-0000-0000-000000000002';
-const grabado = JSON.parse(readFileSync(new URL('../docs/evidencias/luna326/inventario-grabado.json', import.meta.url), 'utf8'));
+const grabado = JSON.parse(readFileSync(new URL('../docs/evidencias/luna326a/inventario-grabado.json', import.meta.url), 'utf8'));
 let R;
 beforeAll(async () => { R = await examen(grabado); }, 60000);
 
@@ -106,7 +107,7 @@ function mundo({ motivo = null, protegido = false, envio = { ok: true, message_i
   return { L, correr: () => atenderCanal({ admin, conversationId: 'c1', messageId: 'm1', sel: { tenant_id: A, canal: 'tiktok' } }, F), op: () => L.rpc.filter((x) => x[0] === 'luna326_oportunidad').map((x) => x[1].p) };
 }
 describe('recorrido dentro de crm-agente (todo simulado)', () => {
-  it('camino normal: un envío y la oportunidad registrada', async () => { const w = mundo(); expect((await w.correr()).fin).toBe('responder'); expect(w.L.envios.length).toBe(1); expect(w.op().length).toBe(1); expect(w.L.deps.version).toBe('luna-3.2.6'); });
+  it('camino normal: un envío y la oportunidad registrada', async () => { const w = mundo(); expect((await w.correr()).fin).toBe('responder'); expect(w.L.envios.length).toBe(1); expect(w.op().length).toBe(1); expect(w.L.deps.version).toBe('luna-3.2.6-A'); });
   it('contacto protegido: ni se lee', async () => { const w = mundo({ protegido: true }); expect((await w.correr()).fin).toBe('protegido'); expect(w.L.motor + w.L.envios.length + w.L.acciones.length).toBe(0); });
   it('persona atendiendo: cero envíos, sugerencia y oportunidad', async () => { const w = mundo({ motivo: 'una persona está atendiendo esta conversación', motor: { accion: 'omitir', texto: null, sugerencia_interna: { texto: 'sug' }, oportunidad: { estado: 'esperando_vendedor' } } }); expect((await w.correr()).fin).toBe('omitido'); expect(w.L.envios.length).toBe(0); expect(w.op()[0].estado).toBe('esperando_vendedor'); });
   it('webhook repetido: no contesta dos veces', async () => { const w = mundo({ reservado: true }); expect((await w.correr()).fin).toBe('duplicado'); expect(w.L.motor + w.L.envios.length).toBe(0); });

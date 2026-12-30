@@ -19,6 +19,7 @@ import { CASOS_323A } from '../luna323a/casos323a.mjs';
 import { CASOS_325 } from '../luna325/casos325.mjs';
 import { revisarAntesDeEnviar } from '../../supabase/functions/_shared/luna2925/contexto.mjs';
 import { CASOS32 } from './casos32.mjs';
+import { UNIDADES_326A } from '../luna326a/unidades326a.mjs';
 import { VISUAL32 } from './casos-visual32.mjs';
 import { TODAS } from '../luna2923/criterios.mjs';
 
@@ -68,7 +69,7 @@ export const PARES_MORLA = Object.fromEntries(consultasMorla.flatMap((ms, i) =>
   ['A', 'B'].map(m => [m + 'M' + String(i + 1).padStart(2, '0'), ms])));
 export const UNIDADES_32 = {
   ineditas32: INEDITAS32.flatMap((g) => [`A-${g.id}`, `B-${g.id}`]),
-  casos32: [...CASOS32.map((c) => c.id), ...Object.keys(MORLA_REAL), ...Object.keys(PARES_MORLA)],
+  casos32: [...CASOS32.map((c) => c.id), ...Object.keys(MORLA_REAL), ...Object.keys(PARES_MORLA), ...UNIDADES_326A],
   conocimiento100: TODAS.map((x) => x.c.id),
   visual32: VISUAL32.map((c) => c.id),
 };

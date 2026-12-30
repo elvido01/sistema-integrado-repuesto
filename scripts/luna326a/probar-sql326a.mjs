@@ -1,0 +1,84 @@
+// Luna 3.2.6-A — migración, bandeja, permisos, videos (ciclo completo con el motor) y reversión, en un Postgres desechable en memoria.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { crearBase, leerSql, M, O, U } from './base-local.mjs';
+import { orquestarCanal } from '../../supabase/functions/_shared/luna326/turno.mjs';
+import { depsCanal } from '../../supabase/functions/_shared/luna326/runtime.mjs';
+import { proveedorSimulado } from '../../supabase/functions/_shared/luna2922/proveedores.mjs';
+import { fuenteGrabada } from '../luna326/examen326.mjs';
+const R = [], ok = (n, v, d) => { R.push({ prueba: n, ok: !!v, ...(v ? {} : { detalle: d }) }); console.log(v ? '✓' : '✗', n, v ? '' : JSON.stringify(d)?.slice(0, 600)); };
+const { db, q, como, rpc, falla } = await crearBase({ migrar: false });
+const fns = () => q(`select p.oid::regprocedure::text f, pg_get_functiondef(p.oid) d from pg_proc p where proname like 'luna326%' or proname in ('_luna_canal_motor', 'luna_prod_motor_para', 'luna_prod_salud') order by 1`);
+const cols = () => q(`select table_name, column_name, is_nullable from information_schema.columns where table_name in ('oportunidades', 'publicaciones', 'publicacion_productos') order by 1, 2`), idx = () => q(`select indexname from pg_indexes where tablename = 'oportunidades' order by 1`);
+await db.exec(leerSql('luna_326_canales.sql')); const F0 = await fns(), C0 = await cols(), I0 = await idx();
+await db.exec(leerSql('luna_326a_cierre.sql')); await db.exec(leerSql('luna_326a_cierre.sql')); ok('se puede correr dos veces', true);
+const wa = await q(`select public.luna_prod_motor_para(id) r from public.sales_conversations where platform = 'whatsapp' and tenant_id = '${M}'`);
+ok('WhatsApp sigue «controlado» al 50 %', wa.every((x) => x.r.porcentaje === 50 && x.r.modo_empresa === 'controlado'));
+ok('TikTok sigue en simulación (motor anterior)', (await q(`select public.luna_prod_motor_para(id) r from public.sales_conversations where platform = 'tiktok' and tenant_id = '${M}'`)).every((x) => x.r.motor === 'anterior' && x.r.simulacion));
+const cs = (await q(`select id from public.sales_conversations where platform = 'tiktok' and tenant_id = '${M}' order by id`)).map((x) => x.id), m = (n) => '30000000-0000-0000-0000-' + String(n).padStart(12, '0');
+const reg = (c, n, p) => rpc('luna326_oportunidad', { p_tenant: M, p_conversation_id: c, p_message_id: m(n), p }), filas = (c) => q(`select * from luna_prod.oportunidades where conversation_id = '${c}' order by creada_en, pieza`);
+// dos solicitudes en un mensaje, repetición, dato posterior
+const dos = { estado: 'esperando_vendedor', solicitud: 'farol y botellas', solicitudes: [{ pieza: 'Farol', moto: 'Loncin SX3' }, { pieza: 'Botella', moto: 'Loncin SX3' }], mencionadas: ['Farol', 'Botella'], hallazgos: [{ pieza: 'Farol', codigo: 'F1' }, { pieza: 'Botella', codigo: 'B1' }] };
+await reg(cs[0], 1, dos); await reg(cs[0], 1, dos); let f = await filas(cs[0]);
+ok('dos piezas = dos oportunidades; el webhook repetido no duplica', f.length === 2 && f.every((x) => x.mensajes.length === 1), f.map((x) => x.pieza));
+ok('cada una guarda solo lo suyo', f.every((x) => x.hallazgos.length === 1 && x.hallazgos[0].pieza === x.pieza));
+await reg(cs[0], 2, { ...dos, solicitud: '¿qué pasó con el farol?', estado: 'esperando_precio', mencionadas: ['Farol'] }); f = await filas(cs[0]); ok('si vuelve a escribir se actualiza la que hay', f.length === 2 && f.every((x) => x.estado === 'esperando_precio' && x.estado_anterior === 'esperando_vendedor'));
+await reg(cs[1], 3, { estado: 'video_pendiente', solicitudes: [] }); await reg(cs[1], 4, { estado: 'esperando_cliente', solicitudes: [{ pieza: 'Aro', moto: null }], mencionadas: ['Aro'] }); await reg(cs[1], 5, { estado: 'esperando_cliente', solicitudes: [{ pieza: 'Aro', moto: 'CG200' }], mencionadas: [] }); f = await filas(cs[1]);
+ok('el video sin identificar pasa a ser «aro» y luego recibe la moto, en la MISMA fila', f.length === 1 && f[0].pieza === 'Aro' && f[0].moto === 'CG200' && f[0].mensajes.length === 3, f);
+await reg(cs[1], 6, { estado: 'agradecimiento', solicitudes: [] }); ok('«gracias» no abre ni cierra', (await filas(cs[1])).length === 1 && (await filas(cs[1]))[0].abierta);
+await Promise.all([reg(cs[2], 7, dos), reg(cs[2], 7, dos)]); ok('dos registros a la vez: sin duplicados', (await filas(cs[2])).length === 2);
+ok('no se registra en una conversación de otra empresa', /no es de esa empresa/.test(await falla('luna326_oportunidad', { p_tenant: O, p_conversation_id: cs[0], p_message_id: m(1), p: dos }) || ''));
+// permisos
+const [farol, botella] = [(await filas(cs[0])).find((x) => x.pieza === 'Farol').id, (await filas(cs[0])).find((x) => x.pieza === 'Botella').id], ac = (id, a, p = {}) => rpc('luna326_oportunidad_accion', { p_id: id, p_accion: a, p }), no = (id, a, p = {}) => falla('luna326_oportunidad_accion', { p_id: id, p_accion: a, p });
+await como(null, null); ok('sin sesión no se ve nada', /sin permiso/.test(await falla('luna326_oportunidades', { p_canal: null }) || ''));
+await como(U.ajeno, O); ok('otra empresa no ve ni toca', (await rpc('luna326_oportunidades', { p_canal: null })).filas.length === 0 && /no es de tu empresa/.test(await no(farol, 'resolver', { motivo: 'x' })));
+await como(U.vendedorA, M); const L = await rpc('luna326_oportunidades', { p_canal: 'tiktok' }); ok('quien es administrador en OTRA empresa aquí es solo vendedor', L.papel === 'vendedor' && L.filas.length === 5, L.papel);
+ok('la lista no expone el id de la empresa', L.filas.every((x) => !('tenant_id' in x)));
+ok('vendedor: no asigna a otros ni descarta', /supervisor o el administrador/.test(await no(farol, 'asignar', { responsable: U.vendedorB })) && /supervisor o el administrador/.test(await no(farol, 'descartar', { motivo: 'x' })));
+await ac(farol, 'tomar'); await como(U.vendedorB); ok('otro vendedor no trabaja lo que ya tiene dueño', /otra persona/.test(await no(farol, 'resolver', { motivo: 'x' })));
+await como(U.supervisor); await ac(farol, 'asignar', { responsable: U.vendedorB }); ok('supervisor cambia el responsable; no puede poner a alguien de otra empresa', (await filas(cs[0])).find((x) => x.id === farol).responsable === U.vendedorB && /no es de tu empresa/.test(await no(farol, 'asignar', { responsable: U.ajeno })));
+ok('el historial guarda responsable y estado de antes y de después', await (async () => { const h = (await q(`select * from luna_prod.oportunidades_historial where oportunidad_id = '${farol}' and accion = 'asignar'`))[0]; return h.responsable_antes === U.vendedorA && h.responsable_despues === U.vendedorB && h.estado_antes === 'esperando_precio' && h.estado_despues === 'esperando_precio' && h.por === U.supervisor; })());
+await como(U.vendedorB); ok('resolver exige motivo', /motivo/.test(await no(farol, 'resolver'))); await ac(farol, 'estado', { estado: 'esperando_disponibilidad' }); await ac(farol, 'resolver', { motivo: 'Se le consiguió', evidencia: { mensaje: 'respuesta del vendedor' } });
+let x = (await filas(cs[0])).find((y) => y.id === farol); ok('resuelta guarda quién, cuándo, motivo y estado anterior', !x.abierta && x.estado === 'resuelta' && x.resuelta_por === U.vendedorB && x.resuelta_en && x.motivo_resolucion === 'Se le consiguió' && x.estado_anterior === 'esperando_disponibilidad');
+ok('y la evidencia queda en el historial', (await q(`select evidencia e from luna_prod.oportunidades_historial where oportunidad_id = '${farol}' and accion = 'resolver'`))[0].e.mensaje === 'respuesta del vendedor');
+await reg(cs[0], 8, { ...dos, solicitud: 'y las botellas?', mencionadas: ['Botella'] }); ok('lo ya resuelto no se reabre porque el cliente hable de otra cosa', (await filas(cs[0])).length === 2);
+await ac(farol, 'reabrir'); x = (await filas(cs[0])).find((y) => y.id === farol); ok('reabrir la devuelve a su estado y conserva el historial', x.abierta && x.estado === 'esperando_disponibilidad' && x.reabierta_en && (await q(`select count(*)::int n from luna_prod.oportunidades_historial where oportunidad_id = '${farol}'`))[0].n >= 6, x);
+await ac(farol, 'resolver', { motivo: 'listo' }); await reg(cs[0], 9, { ...dos, solicitud: 'necesito otro farol', mencionadas: ['Farol'] }); ok('si vuelve a pedirla se abre una nueva y la resuelta queda en el historial', (await filas(cs[0])).filter((y) => y.pieza === 'Farol').length === 2);
+ok('reabrir la vieja con otra igual abierta se rechaza', /ya volvió a pedirla/.test(await no(farol, 'reabrir')));
+{ const del = { estado: 'esperando_vendedor', solicitud: 'farol delantero', solicitudes: [{ pieza: 'Farol delantero', moto: 'CG200' }], mencionadas: ['farol'] }; await reg(cs[5], 20, del); await como(U.supervisor); await ac((await filas(cs[5]))[0].id, 'resolver', { motivo: 'listo' }); await reg(cs[5], 20, del); const igual = (await filas(cs[5])).length; await reg(cs[5], 21, del);
+  ok('«farol» vuelve a abrir «farol delantero»; el mismo mensaje repetido no', igual === 1 && (await filas(cs[5])).length === 2); }
+await como(U.supervisor); await ac(botella, 'descartar', { motivo: 'era para otra tienda' }); ok('descartada justificadamente (solo jefes, con motivo)', (await filas(cs[0])).find((y) => y.id === botella).estado === 'descartada');
+await reg(cs[2], 10, { ...dos, estado: 'envio_fallido' }); ok('un fallo de envío queda como «envío fallido»', (await filas(cs[2])).every((y) => y.estado === 'envio_fallido'));
+// videos: ciclo completo con el motor (video del caso T03, id inventado)
+const G = JSON.parse(readFileSync(new URL('../../docs/evidencias/luna326a/inventario-grabado.json', import.meta.url), 'utf8')), V = '9000000003000', aro = Object.values(G.consultas).flat().find((p) => /^ARO /i.test(p?.descripcion || '') && p.existencia > 0);
+await q(`insert into public.productos (tenant_id, codigo, descripcion) values ('${M}', $1, $2)`, [aro.codigo, aro.descripcion]);
+const admin = { rpc: async (n, a) => { try { return { data: await rpc(n, a), error: null }; } catch (error) { return { data: null, error }; } } }, faltan = [];
+const fuente0 = fuenteGrabada(G, faltan), fuente = { ...fuente0, buscar: async (a) => (a.termino && String(a.termino).toLowerCase() === aro.codigo.toLowerCase() ? [aro] : fuente0.buscar(a)) }; let consultasCodigo = 0; const bus = fuente.buscar; fuente.buscar = async (a) => { if (String(a.termino).toLowerCase() === aro.codigo.toLowerCase()) consultasCodigo++; return bus(a); };
+const turno = async (id, texto, historial = []) => { const deps = depsCanal({}, { admin, tenant_id: M, canal: 'tiktok' }); return { r: await deps.orquestar({ mensaje: { id: id + 'b', texto, cuando: 2e6, tipo: 'text', tenant_id: M }, historial: [...historial, { id: id + 'a', quien: 'cliente', texto: '📎 Video compartido', cuando: 1e6, tipo: 'unknown', media_url: `https://www.tiktok.com/player/v1/${V}` }], conversacion: { id, tenant_id: M, canal: 'tiktok' }, ahora: 2.1e6,
+  fuentes: { inventario: fuente, metadatos: G.metadatos, tienda: G.metadatos.tienda, sistema: null, conocimiento: null }, opciones: { revisionEnvio: true }, proveedor: proveedorSimulado() }), deps }; };
+const t1 = await turno('v1', 'Que precio tiene solo el aro?'), ap = t1.r.propuesta_aprendizaje.find((y) => y.publicacion_id);
+ok('1 · video desconocido: Luna lo dice y deja una PROPUESTA', t1.r.canal326.video.estado === 'sin_identificar' && ap?.estado === 'propuesta' && ap.pieza === 'aro', ap);
+await rpc('luna326_video_proponer', { p_tenant: M, p: { ...ap, dijo: 'solo el aro' } }); await rpc('luna326_video_proponer', { p_tenant: M, p: { ...ap, dijo: 'solo el aro' } });
+ok('2 · con la propuesta sin aprobar, el video sigue sin identificar', (await turno('v2', 'Que precio tiene?')).r.canal326.video.estado === 'sin_identificar');
+await como(U.vendedorB); ok('un vendedor no decide videos', /administrador/.test(await falla('luna326_videos', { p_estado: 'pendiente' }) || ''));
+await como(U.admin); const pend = await rpc('luna326_videos', { p_estado: 'pendiente' }); ok('3 · el administrador ve la pregunta una sola vez, con lo que dijo el cliente', pend.length === 1 && pend[0].veces === 2 && pend[0].contexto.length === 1 && pend[0].propia === false && pend[0].miniatura === null, pend);
+ok('no acepta un código de otra empresa', /no es de tu empresa/.test(await falla('luna326_video_decidir', { p_publicacion: pend[0].id, p_decision: 'aprobar', p_productos: JSON.stringify([{ codigo: 'P-AJENO' }]) }) || ''));
+const dec = (d, p = []) => rpc('luna326_video_decidir', { p_publicacion: pend[0].id, p_decision: d, p_productos: JSON.stringify(p), p_nota: null });
+await dec('aprobar', [{ codigo: 'P-1', pieza: 'aro', unidad: 'unidad' }, { codigo: 'P-2', pieza: 'aro' }]); await dec('aprobar', [{ codigo: aro.codigo, pieza: 'aro', unidad: 'unidad', compatibilidades: 'verificar medida' }]);
+const as = (await rpc('luna326_video', { p_tenant: M, p_canal: 'tiktok', p_publicacion: V })).asociaciones; ok('4 · aprobar varios y luego corregir deja solo el correcto', as.length === 1 && as[0].codigo === aro.codigo && as[0].estado === 'aprobada' && as[0].unidad === 'unidad', as);
+consultasCodigo = 0; const t2 = await turno('v3', 'Que precio tiene?'); ok('5 · otra consulta del MISMO video recupera el producto y consulta el inventario de hoy', t2.r.canal326.video.estado === 'identificado' && consultasCodigo > 0 && t2.r.cotizacion?.lineas?.some((l) => l.codigo === aro.codigo), { v: t2.r.canal326.video, l: t2.r.cotizacion?.lineas?.map((l) => l.codigo), t: t2.r.texto });
+ok('no se guardó precio ni existencia', !(await q(`select column_name c from information_schema.columns where table_schema = 'luna_conocimiento'`)).some((y) => /precio|exist|costo/.test(y.c)));
+ok('otra empresa u otro canal no lo recuperan', !(await rpc('luna326_video', { p_tenant: O, p_canal: 'tiktok', p_publicacion: V })).asociaciones.length && !(await rpc('luna326_video', { p_tenant: M, p_canal: 'instagram', p_publicacion: V })).asociaciones.length);
+await dec('insuficiente'); ok('«información insuficiente» lo retira de lo que usa Luna', !(await rpc('luna326_video', { p_tenant: M, p_canal: 'tiktok', p_publicacion: V })).asociaciones.length && (await rpc('luna326_videos', { p_estado: 'insuficiente' })).length === 1);
+const priv = (await q(`select has_table_privilege('authenticated', 'luna_prod.oportunidades', 'select') a, has_table_privilege('authenticated', 'luna_prod.oportunidades_historial', 'select') b, has_function_privilege('authenticated', 'public.luna326_oportunidad(uuid,uuid,uuid,jsonb)', 'execute') c, has_function_privilege('anon', 'public.luna326_oportunidades(text,text)', 'execute') d, has_function_privilege('anon', 'public.luna326_video_decidir(uuid,text,jsonb,text)', 'execute') e, has_function_privilege('authenticated', 'public.luna326_oportunidades(text,text)', 'execute') si`))[0];
+ok('el navegador no toca tablas ni funciones de servicio', !priv.a && !priv.b && !priv.c && !priv.d && !priv.e && priv.si, priv);
+// TikTok 25 % / sombra sin tocar WhatsApp
+const sel = async (p) => q(`select (r->>'motor') m, (r->>'bucket')::int b from (select public.luna_prod_motor_para(id) r from public.sales_conversations where platform = '${p}' and tenant_id = '${M}') z`), wa0 = JSON.stringify(await sel('whatsapp'));
+await rpc('luna_prod_canal_cambiar', { p_canal: 'tiktok', p_modo: 'sombra', p_porcentaje: 0, p_emergencia: false, p_motivo: 'prueba' }); ok('sombra: TikTok se observa y WhatsApp no cambia', (await sel('tiktok')).every((y) => y.m === 'sombra') && JSON.stringify(await sel('whatsapp')) === wa0);
+await rpc('luna_prod_canal_cambiar', { p_canal: 'tiktok', p_modo: 'controlado', p_porcentaje: 25, p_emergencia: false, p_motivo: 'prueba' }); ok('TikTok al 25 % reparte por su cuenta y WhatsApp sigue igual al 50 %', (await sel('tiktok')).every((y) => y.m === (y.b < 25 ? 'nuevo' : 'anterior')) && JSON.stringify(await sel('whatsapp')) === wa0);
+// reversión
+await db.exec(leerSql('luna_326a_cierre_revertir.sql')); const F1 = await fns(), sinV = (l) => JSON.stringify(l);
+ok('la reversión deja las funciones, columnas e índices de 3.2.6', sinV(F0) === sinV(F1) && sinV(C0) === sinV(await cols()) && sinV(I0) === sinV(await idx()), { f: F1.filter((y, i) => y.d !== F0[i]?.d).map((y) => y.f), i: await idx() });
+await db.exec(leerSql('luna_326_canales_revertir.sql')); ok('y la de 3.2.6 después no deja nada', !(await q(`select 1 from pg_proc where proname like '%luna326%' union all select 1 from pg_class where relname like 'oportunidades%'`)).length);
+if (faltan.length) console.log('sin grabar', faltan.length, faltan.slice(0, 3));
+const n = R.filter((y) => y.ok).length; console.log(`${n}/${R.length}`);
+writeFileSync(new URL('../../docs/evidencias/luna326a/sql-local.json', import.meta.url), JSON.stringify({ motor: 'PGlite en memoria (sin Supabase)', aplicada_en_produccion: false, aprobadas: n, total: R.length, pruebas: R }, null, 1) + '\n'); if (n !== R.length) process.exitCode = 1;

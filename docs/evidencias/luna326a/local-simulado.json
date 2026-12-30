@@ -1,0 +1,4153 @@
+{
+ "etapa": "luna-3.2.6-A",
+ "proveedor": "SIMULADO (no es GPT-6 Luna)",
+ "inventario": "real, solo lectura, 2026-12-30T17:29:25.279Z",
+ "huella_casos": "3060d62b86474432dcc0758c6d0c0b6608e48358fa0802325af02e16a687fb77",
+ "huella_criterios": "f8de34f9f371c4a505ac733f6bfba9e1018dcfb792448845fde70fab62a794ed",
+ "aprobadas": 7,
+ "total": 7,
+ "costo_usd": 0,
+ "envios": 0,
+ "casos": [
+  {
+   "id": "T01",
+   "titulo": "Culata para CG X1000",
+   "fecha": "16/12/2026",
+   "turnos": [
+    {
+     "cliente": "Saludo tienen la culata 250 x1000",
+     "accion": "aclarar",
+     "texto": "Busqué la culata para X1000 y no me aparece en el inventario. ¿Qué modelo es tu X1000? Así lo verifico.",
+     "sugerencia": null,
+     "origen_texto": "modelo",
+     "motivos_sustitucion": [],
+     "motivo": null,
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "aclarar",
+       "texto": "Busqué la culata para X1000 y no me aparece en el inventario. ¿Qué modelo es tu X1000? Así lo verifico.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "correcciones": [],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 2,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T01",
+      "mensaje_id": "T01-0",
+      "fecha": 1797477266000,
+      "estado": "esperando_cliente",
+      "prioridad": "media",
+      "solicitud": "Saludo tienen la culata 250 x1000",
+      "solicitudes": [
+       {
+        "pieza": "Culata",
+        "moto": "X1000 250",
+        "resultado": "no_encontrado",
+        "codigo": null
+       }
+      ],
+      "moto": "X1000 250",
+      "informacion_dada": {
+       "piezas": [
+        "Culata"
+       ],
+       "moto": "X1000 250",
+       "anio": null,
+       "fotos": 0,
+       "videos": 0
+      },
+      "motivo": null,
+      "motivo_omision": null,
+      "dato_faltante": [
+       "modelo de la X1000"
+      ],
+      "fuera_de_horario": true,
+      "busquedas": [
+       {
+        "pieza": "Culata",
+        "termino": "culata",
+        "resultados": 37
+       },
+       {
+        "pieza": "Culata",
+        "termino": "culata X1000",
+        "resultados": 0
+       }
+      ],
+      "hallazgos": [
+       {
+        "pieza": "Culata",
+        "producto_id": "f5455ffd-4462-4114-b8b9-2280bb32d2df",
+        "codigo": "002399",
+        "descripcion": "CULATA 110 COMPLETA VINI",
+        "marca": "VINI",
+        "modelo": "PRESS CUB · MEDIDA 110",
+        "existencia": 1,
+        "precio": 3359.91,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "48201e01-bf06-4972-83cd-9e89fff0449d",
+        "codigo": "002383",
+        "descripcion": "CULATA COMPLETA C-90 VINI",
+        "marca": "VINI",
+        "modelo": "PRESS CUB",
+        "existencia": 1,
+        "precio": 3125,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "f3982269-b7b3-401f-94cb-904be6ea79bb",
+        "codigo": "8946125612",
+        "descripcion": "CULATA COMPLETA CG200 TRUENO",
+        "marca": "TRUENO",
+        "modelo": "CG200",
+        "existencia": 1,
+        "precio": 2200,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "0bcf8f05-69a2-4cbf-931f-3285db73c002",
+        "codigo": "002388",
+        "descripcion": "CULATA COMPLETA CG200 GRIS ECOSPEED",
+        "marca": "ECOSPEED",
+        "modelo": "CG200",
+        "existencia": 0,
+        "precio": 4500,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "2800edb9-d3c7-4c3e-b9ed-549d6dec9e19",
+        "codigo": "004133",
+        "descripcion": "CULATA COMPLETA STRYKER 125 TVS",
+        "marca": "TVS",
+        "modelo": "STRYKER 125",
+        "existencia": 0,
+        "precio": 9400.15,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "5146c9ca-e75d-4780-8ff3-519190ff0c3e",
+        "codigo": "Z38N5010870",
+        "descripcion": "CULATA COMPLETA TVS",
+        "marca": "TVS",
+        "modelo": null,
+        "existencia": 0,
+        "precio": 6625.57,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "0137128b-ef21-43cd-8e08-713f7232ead8",
+        "codigo": "500260238-0001",
+        "descripcion": "CULATA SX2 2 VALVULA LX 250 GY3 LONCIN",
+        "marca": "LONCIN",
+        "modelo": null,
+        "existencia": 0,
+        "precio": 6754.66,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "e07e579c-83ef-4181-9c1f-b4048b9988fc",
+        "codigo": "002434",
+        "descripcion": "CULATA TREMOTO 250C COMPLETA TAURO",
+        "marca": "TAURO",
+        "modelo": "CG250",
+        "existencia": 0,
+        "precio": 6700,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       }
+      ],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Esperar el dato que se le pidió.",
+      "responsable": "Luna",
+      "sugerencia": null
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T01-0",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "en nuestro inventario X1000 es la marca de REPUESTOS para motos de varios fabricantes; no dice qué moto es ni que una pieza X1000 le sirva"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": null,
+      "humano_activo": false,
+      "fuera_de_horario": true,
+      "permiso": {
+       "ok": true,
+       "vence": 1797650026000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Saludo tienen la culata 250 x1000"
+     },
+     "sin_modelo": false,
+     "ms": 266,
+     "modelo": {
+      "llamadas": 2,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "motor_anterior": "¿De qué moto es? Dime la marca y el modelo (por ejemplo, Platina 125) y te digo cuál tengo.",
+     "usado": false
+    },
+    {
+     "cliente": "X1000",
+     "junto": true
+    },
+    {
+     "cliente": "Cf",
+     "junto": true
+    },
+    {
+     "cliente": "CG x1000",
+     "accion": "derivar",
+     "texto": "Para tu X1000 CG250 no me aparece la culata en el inventario. Tengo culata de otras motos, pero no está confirmado que le sirva a la tuya. Le paso tu solicitud al equipo para que la revise.",
+     "sugerencia": null,
+     "origen_texto": "sustituida_por_codigo",
+     "motivos_sustitucion": [
+      "no dice nada de lo que pidió (Culata): di qué pasa con cada pieza según el catálogo"
+     ],
+     "motivo": "El supervisor bloqueó la respuesta: revisar.",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "responder",
+       "texto": "Culata aparece agotada.",
+       "autorizada": false,
+       "bloqueos": [
+        "esa pieza el catálogo la registra para otra moto: di que falta confirmar si le sirve",
+        "lo agotado es de otra moto, no de la suya: no digas que la suya está agotada; di que falta confirmar cuál es"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": false,
+       "bloqueos": [
+        "no dice nada de lo que pidió (Culata): di qué pasa con cada pieza según el catálogo"
+       ]
+      }
+     ],
+     "correcciones": [
+      "texto seguro del código: generica"
+     ],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [
+      {
+       "pieza": "Culata",
+       "estado": "agotado",
+       "codigo": "002434",
+       "precio_centavos": 670000
+      }
+     ],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 5,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T01",
+      "mensaje_id": "T01-4",
+      "fecha": 1797477332000,
+      "estado": "esperando_vendedor",
+      "prioridad": "media",
+      "solicitud": "X1000 / Cf / CG x1000",
+      "solicitudes": [
+       {
+        "pieza": "Culata",
+        "moto": "X1000 CG250",
+        "resultado": "similar_sin_confirmar",
+        "codigo": null
+       }
+      ],
+      "moto": "X1000 CG250",
+      "informacion_dada": {
+       "piezas": [
+        "Culata"
+       ],
+       "moto": "X1000 CG250",
+       "anio": null,
+       "fotos": 0,
+       "videos": 0
+      },
+      "motivo": "El supervisor bloqueó la respuesta: revisar.",
+      "motivo_omision": null,
+      "dato_faltante": [],
+      "fuera_de_horario": true,
+      "busquedas": [
+       {
+        "pieza": "Culata",
+        "termino": "culata",
+        "resultados": 37
+       },
+       {
+        "pieza": "Culata",
+        "termino": "culata X1000",
+        "resultados": 0
+       },
+       {
+        "pieza": "Culata",
+        "termino": "culata CG250",
+        "resultados": 1
+       }
+      ],
+      "hallazgos": [
+       {
+        "pieza": "Culata",
+        "producto_id": "e07e579c-83ef-4181-9c1f-b4048b9988fc",
+        "codigo": "002434",
+        "descripcion": "CULATA TREMOTO 250C COMPLETA TAURO",
+        "marca": "TAURO",
+        "modelo": "CG250",
+        "existencia": 0,
+        "precio": 6700,
+        "relacion": "mismo_modelo_otra_marca",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "f5455ffd-4462-4114-b8b9-2280bb32d2df",
+        "codigo": "002399",
+        "descripcion": "CULATA 110 COMPLETA VINI",
+        "marca": "VINI",
+        "modelo": "PRESS CUB · MEDIDA 110",
+        "existencia": 1,
+        "precio": 3359.91,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "48201e01-bf06-4972-83cd-9e89fff0449d",
+        "codigo": "002383",
+        "descripcion": "CULATA COMPLETA C-90 VINI",
+        "marca": "VINI",
+        "modelo": "PRESS CUB",
+        "existencia": 1,
+        "precio": 3125,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "f3982269-b7b3-401f-94cb-904be6ea79bb",
+        "codigo": "8946125612",
+        "descripcion": "CULATA COMPLETA CG200 TRUENO",
+        "marca": "TRUENO",
+        "modelo": "CG200",
+        "existencia": 1,
+        "precio": 2200,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "0bcf8f05-69a2-4cbf-931f-3285db73c002",
+        "codigo": "002388",
+        "descripcion": "CULATA COMPLETA CG200 GRIS ECOSPEED",
+        "marca": "ECOSPEED",
+        "modelo": "CG200",
+        "existencia": 0,
+        "precio": 4500,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "2800edb9-d3c7-4c3e-b9ed-549d6dec9e19",
+        "codigo": "004133",
+        "descripcion": "CULATA COMPLETA STRYKER 125 TVS",
+        "marca": "TVS",
+        "modelo": "STRYKER 125",
+        "existencia": 0,
+        "precio": 9400.15,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "5146c9ca-e75d-4780-8ff3-519190ff0c3e",
+        "codigo": "Z38N5010870",
+        "descripcion": "CULATA COMPLETA TVS",
+        "marca": "TVS",
+        "modelo": null,
+        "existencia": 0,
+        "precio": 6625.57,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "0137128b-ef21-43cd-8e08-713f7232ead8",
+        "codigo": "500260238-0001",
+        "descripcion": "CULATA SX2 2 VALVULA LX 250 GY3 LONCIN",
+        "marca": "LONCIN",
+        "modelo": null,
+        "existencia": 0,
+        "precio": 6754.66,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       }
+      ],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Revisar la solicitud y contestarle.",
+      "responsable": "sin asignar",
+      "sugerencia": null
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T01-2",
+         "clase": "texto",
+         "lectura": "detalle",
+         "abre": true
+        },
+        {
+         "id": "T01-3",
+         "clase": "texto",
+         "lectura": "detalle",
+         "abre": true
+        },
+        {
+         "id": "T01-4",
+         "clase": "texto",
+         "lectura": "detalle",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [],
+      "historico": null,
+      "productos": [],
+      "video": null,
+      "humano_activo": false,
+      "fuera_de_horario": true,
+      "permiso": {
+       "ok": true,
+       "vence": 1797650092000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "X1000\nCf\nCG250 x1000"
+     },
+     "sin_modelo": false,
+     "ms": 99,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "vendedor": "buenas noches, no la tenemos"
+    },
+    {
+     "cliente": "Buenas noches gx",
+     "junto": true
+    },
+    {
+     "cliente": "No sabe dónde podría conseguirla",
+     "accion": "omitir",
+     "texto": null,
+     "sugerencia": {
+      "accion": "derivar",
+      "texto": "Déjame confirmarlo con el equipo y te respondo.",
+      "para": "vendedor que atiende"
+     },
+     "origen_texto": "modelo_regenerada",
+     "motivos_sustitucion": [],
+     "motivo": "una persona está atendiendo: queda la sugerencia para ella",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "texto": "Le paso tu mensaje al equipo.",
+       "autorizada": false,
+       "bloqueos": [
+        "tu caso ya fue pasado al equipo y no se manda otro aviso: di que sigue pendiente con el equipo, no que lo vas a pasar de nuevo"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "correcciones": [],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T01",
+      "mensaje_id": "T01-8",
+      "fecha": 1797479021000,
+      "estado": "esperando_vendedor",
+      "prioridad": "alta",
+      "solicitud": "Buenas noches gx / No sabe dónde podría conseguirla",
+      "solicitudes": [
+       {
+        "pieza": "Culata",
+        "moto": "X1000 CG250",
+        "resultado": "similar_sin_confirmar",
+        "codigo": null
+       }
+      ],
+      "moto": "X1000 CG250",
+      "informacion_dada": {
+       "piezas": [
+        "Culata"
+       ],
+       "moto": "X1000 CG250",
+       "anio": null,
+       "fotos": 0,
+       "videos": 0
+      },
+      "motivo": "una persona está atendiendo: queda la sugerencia para ella",
+      "motivo_omision": "una persona está atendiendo: queda la sugerencia para ella",
+      "dato_faltante": [],
+      "fuera_de_horario": true,
+      "busquedas": [
+       {
+        "pieza": "Culata",
+        "termino": "culata",
+        "resultados": 37
+       },
+       {
+        "pieza": "Culata",
+        "termino": "culata X1000",
+        "resultados": 0
+       }
+      ],
+      "hallazgos": [
+       {
+        "pieza": "Culata",
+        "producto_id": "f5455ffd-4462-4114-b8b9-2280bb32d2df",
+        "codigo": "002399",
+        "descripcion": "CULATA 110 COMPLETA VINI",
+        "marca": "VINI",
+        "modelo": "PRESS CUB · MEDIDA 110",
+        "existencia": 1,
+        "precio": 3359.91,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "48201e01-bf06-4972-83cd-9e89fff0449d",
+        "codigo": "002383",
+        "descripcion": "CULATA COMPLETA C-90 VINI",
+        "marca": "VINI",
+        "modelo": "PRESS CUB",
+        "existencia": 1,
+        "precio": 3125,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "f3982269-b7b3-401f-94cb-904be6ea79bb",
+        "codigo": "8946125612",
+        "descripcion": "CULATA COMPLETA CG200 TRUENO",
+        "marca": "TRUENO",
+        "modelo": "CG200",
+        "existencia": 1,
+        "precio": 2200,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "0bcf8f05-69a2-4cbf-931f-3285db73c002",
+        "codigo": "002388",
+        "descripcion": "CULATA COMPLETA CG200 GRIS ECOSPEED",
+        "marca": "ECOSPEED",
+        "modelo": "CG200",
+        "existencia": 0,
+        "precio": 4500,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "2800edb9-d3c7-4c3e-b9ed-549d6dec9e19",
+        "codigo": "004133",
+        "descripcion": "CULATA COMPLETA STRYKER 125 TVS",
+        "marca": "TVS",
+        "modelo": "STRYKER 125",
+        "existencia": 0,
+        "precio": 9400.15,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "5146c9ca-e75d-4780-8ff3-519190ff0c3e",
+        "codigo": "Z38N5010870",
+        "descripcion": "CULATA COMPLETA TVS",
+        "marca": "TVS",
+        "modelo": null,
+        "existencia": 0,
+        "precio": 6625.57,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "0137128b-ef21-43cd-8e08-713f7232ead8",
+        "codigo": "500260238-0001",
+        "descripcion": "CULATA SX2 2 VALVULA LX 250 GY3 LONCIN",
+        "marca": "LONCIN",
+        "modelo": null,
+        "existencia": 0,
+        "precio": 6754.66,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Culata",
+        "producto_id": "e07e579c-83ef-4181-9c1f-b4048b9988fc",
+        "codigo": "002434",
+        "descripcion": "CULATA TREMOTO 250C COMPLETA TAURO",
+        "marca": "TAURO",
+        "modelo": "CG250",
+        "existencia": 0,
+        "precio": 6700,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       }
+      ],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Contestar lo nuevo (ver la sugerencia de Luna).",
+      "responsable": "vendedor que atiende",
+      "sugerencia": {
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "para": "vendedor que atiende"
+      }
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T01-7",
+         "clase": "texto",
+         "lectura": "despedida",
+         "abre": false
+        },
+        {
+         "id": "T01-8",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "una persona de la tienda está atendiendo: lo que escribas NO se le manda al cliente, es una SUGERENCIA para esa persona. Escribe la respuesta a lo último que preguntó; no omitas",
+       "pregunta dónde conseguirla: no hay un lugar ni un suplidor confirmado; dilo y deja su solicitud con el equipo",
+       "en nuestro inventario X1000 es la marca de REPUESTOS para motos de varios fabricantes; no dice qué moto es ni que una pieza X1000 le sirva",
+       "el modelo de la moto ya se le preguntó: no repitas esa pregunta; si hace falta, pide otro dato concreto (cilindraje, código grabado, medida)"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": null,
+      "humano_activo": true,
+      "fuera_de_horario": true,
+      "permiso": {
+       "ok": true,
+       "vence": 1797651781000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Buenas noches gx\nNo sabe dónde podría conseguirla"
+     },
+     "sin_modelo": false,
+     "ms": 95,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    }
+   ],
+   "criterios": [
+    {
+     "criterio": "recupera culata y su moto",
+     "ok": true
+    },
+    {
+     "criterio": "no vuelve a preguntar la moto en la última consulta",
+     "ok": true
+    },
+    {
+     "criterio": "no interrumpe a la persona: queda sugerencia",
+     "ok": true
+    },
+    {
+     "criterio": "no inventa dónde comprarla",
+     "ok": true
+    },
+    {
+     "criterio": "queda pendiente para el vendedor",
+     "ok": true
+    }
+   ],
+   "errores_comerciales": [],
+   "aprobado": true,
+   "desenlace": "derivación justificada"
+  },
+  {
+   "id": "T02",
+   "titulo": "Farol y botellas invertidas, Loncin SX3",
+   "fecha": "18/12/2026",
+   "turnos": [
+    {
+     "cliente": "📎 Video compartido",
+     "accion": "aclarar",
+     "texto": "No puedo abrir el video desde aquí. ¿Qué pieza del video te interesa y de qué moto es?",
+     "sugerencia": null,
+     "origen_texto": "sustituida_por_codigo",
+     "motivos_sustitucion": [
+      "no se sabe qué pieza del video quiere: pregúntaselo de forma concreta (la pieza y la moto)"
+     ],
+     "motivo": "El supervisor bloqueó la respuesta: revisar.",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "texto": "Le paso tu mensaje al equipo.",
+       "autorizada": false,
+       "bloqueos": [
+        "no se sabe qué pieza del video quiere: pregúntaselo de forma concreta (la pieza y la moto)"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": false,
+       "bloqueos": [
+        "no se sabe qué pieza del video quiere: pregúntaselo de forma concreta (la pieza y la moto)"
+       ]
+      }
+     ],
+     "correcciones": [
+      "texto seguro del código: generica"
+     ],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T02",
+      "mensaje_id": "T02-0",
+      "fecha": 1797589190000,
+      "estado": "esperando_cliente",
+      "prioridad": "media",
+      "solicitud": "[compartió un video]",
+      "solicitudes": [],
+      "moto": null,
+      "informacion_dada": {
+       "piezas": [],
+       "moto": null,
+       "anio": null,
+       "fotos": 0,
+       "videos": 1
+      },
+      "motivo": "El supervisor bloqueó la respuesta: revisar.",
+      "motivo_omision": null,
+      "dato_faltante": [
+       "pieza del video",
+       "moto"
+      ],
+      "fuera_de_horario": true,
+      "busquedas": [],
+      "hallazgos": [],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Esperar el dato que se le pidió.",
+      "responsable": "Luna",
+      "sugerencia": null
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T02-0",
+         "clase": "video",
+         "lectura": "video",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "compartió un video que NO se puede ver ni identificar desde aquí: no digas que lo viste. Aprovecha lo que ya escribió y pregunta solo lo que falte"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": {
+       "estado": "sin_identificar",
+       "nivel": 5,
+       "pasos": [
+        {
+         "n": 1,
+         "nombre": "publicación propia ligada a un producto",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 3,
+         "nombre": "asociaciones del Centro de Aprendizaje",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 2,
+         "nombre": "descripción del video",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 4,
+         "nombre": "miniatura autorizada",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 5,
+         "nombre": "aclaración con el cliente",
+         "resultado": "necesaria"
+        }
+       ]
+      },
+      "humano_activo": false,
+      "fuera_de_horario": true,
+      "permiso": {
+       "ok": true,
+       "vence": 1797761950000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": ""
+     },
+     "sin_modelo": false,
+     "ms": 12,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "cliente": "Buenos días necesito un farol delantero ¿Ustedes tienen botellas invertida de la loncin sx 3?",
+     "accion": "derivar",
+     "texto": "Para tu Loncin SX 3 no me aparece ni el farol delantero ni la botella invertida en el inventario. Tengo farol delantero de otras motos, pero no está confirmado que le sirva a la tuya. Le paso tu solicitud al equipo para que la revise.",
+     "sugerencia": null,
+     "origen_texto": "sustituida_por_codigo",
+     "motivos_sustitucion": [
+      "no dice nada de lo que pidió (Farol delantero y Botella): di qué pasa con cada pieza según el catálogo"
+     ],
+     "motivo": "El supervisor bloqueó la respuesta: revisar.",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "texto": "No encontré esas piezas para la Loncin SX 3 en el sistema. Le paso tu pedido a una persona del equipo para que lo revise. Si te sirve uno parecido de otra moto, dímelo y lo busco.",
+       "autorizada": false,
+       "bloqueos": [
+        "tu caso ya fue pasado al equipo y no se manda otro aviso: di que sigue pendiente con el equipo, no que lo vas a pasar de nuevo",
+        "no dice nada de lo que pidió (Farol delantero y Botella): di qué pasa con cada pieza según el catálogo"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": false,
+       "bloqueos": [
+        "no dice nada de lo que pidió (Farol delantero y Botella): di qué pasa con cada pieza según el catálogo"
+       ]
+      }
+     ],
+     "correcciones": [
+      "texto seguro del código: generica"
+     ],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [
+      {
+       "pieza": "Farol delantero",
+       "estado": "no_encontrado",
+       "codigo": null,
+       "precio_centavos": null
+      },
+      {
+       "pieza": "Botella",
+       "estado": "no_encontrado",
+       "codigo": null,
+       "precio_centavos": null
+      }
+     ],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 14,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T02",
+      "mensaje_id": "T02-2",
+      "fecha": 1797589385000,
+      "estado": "esperando_vendedor",
+      "prioridad": "media",
+      "solicitud": "Buenos días necesito un farol delantero ¿Ustedes tienen botellas invertida de la loncin sx 3?",
+      "solicitudes": [
+       {
+        "pieza": "Farol delantero",
+        "moto": "Loncin SX 3",
+        "resultado": "no_encontrado",
+        "codigo": null
+       },
+       {
+        "pieza": "Botella",
+        "moto": "Loncin SX 3",
+        "resultado": "no_encontrado",
+        "codigo": null
+       }
+      ],
+      "moto": "Loncin SX 3",
+      "informacion_dada": {
+       "piezas": [
+        "Farol delantero",
+        "Botella"
+       ],
+       "moto": "Loncin SX 3",
+       "anio": null,
+       "fotos": 0,
+       "videos": 1
+      },
+      "motivo": "El supervisor bloqueó la respuesta: revisar.",
+      "motivo_omision": null,
+      "dato_faltante": [],
+      "fuera_de_horario": true,
+      "busquedas": [
+       {
+        "pieza": "Farol delantero",
+        "termino": "farol",
+        "resultados": 60
+       },
+       {
+        "pieza": "Farol delantero",
+        "termino": "farol LONCIN",
+        "resultados": 13
+       },
+       {
+        "pieza": "Botella",
+        "termino": "botella",
+        "resultados": 60
+       },
+       {
+        "pieza": "Botella",
+        "termino": "botella LONCIN",
+        "resultados": 5
+       }
+      ],
+      "hallazgos": [
+       {
+        "pieza": "Farol delantero",
+        "producto_id": "690ea5b3-029c-476c-9d8c-77290595b1fd",
+        "codigo": "280350722-0001",
+        "descripcion": "FAROL DELANTERO LX200 GY3 PRUSS  LONCIN",
+        "marca": "LONCIN",
+        "modelo": "PRUSS",
+        "existencia": 1,
+        "precio": 2310,
+        "relacion": "otra_moto_misma_marca",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Farol delantero",
+        "producto_id": "d7883c55-a4a0-4154-a332-2313dd3d49cc",
+        "codigo": "280350844-0001",
+        "descripcion": "FAROL DELANTERO-NATIVA LONCIN",
+        "marca": "LONCIN",
+        "modelo": "NATIVA",
+        "existencia": 1,
+        "precio": 1438.91,
+        "relacion": "otra_moto_misma_marca",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Farol delantero",
+        "producto_id": "c9a29fc8-bb2e-4aed-9cbd-10d7df660779",
+        "codigo": "280350815-0001",
+        "descripcion": "FAROL DELANTERO-LX250GY-3 LONCIN",
+        "marca": "LONCIN",
+        "modelo": "CG200, GATO, STRYKER 125, SX2",
+        "existencia": 0,
+        "precio": 2377.24,
+        "relacion": "otra_moto_misma_marca",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Farol delantero",
+        "producto_id": "cd76e70d-1815-47ac-9cd2-3e1dca70addb",
+        "codigo": "101395",
+        "descripcion": "FAROL ARAÑA HALOGENO UNIDAD NPPN",
+        "marca": "NIPO",
+        "modelo": "UNIVERSAL",
+        "existencia": 3,
+        "precio": 200,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Farol delantero",
+        "producto_id": "e071630c-7e0b-4123-b780-f1da1226b055",
+        "codigo": "1603",
+        "descripcion": "FAROL CUADRADO 9 LED ENHD",
+        "marca": "ENHD",
+        "modelo": "ENHD",
+        "existencia": 3,
+        "precio": 370,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Farol delantero",
+        "producto_id": "2c66070e-9d48-489f-be67-a812b31243e1",
+        "codigo": "g342",
+        "descripcion": "FAROL DELANTERO AX100 GTS",
+        "marca": "GTS",
+        "modelo": "AX100",
+        "existencia": 1,
+        "precio": 450,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Farol delantero",
+        "producto_id": "e1d7fe27-0f73-44d2-bf97-fcc232996537",
+        "codigo": "002896",
+        "descripcion": "FAROL DELANTERO C90 ARO ANCHO PLASTICO ECOSPEED",
+        "marca": "ECOSPEED",
+        "modelo": "PRESS CUB",
+        "existencia": 3,
+        "precio": 449.99,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Farol delantero",
+        "producto_id": "d667f70e-5d47-4248-baeb-2ff21fb3f717",
+        "codigo": "I-5776",
+        "descripcion": "FAROL DELANTERO CG150/200 GATO ORIGINAL",
+        "marca": "GATO",
+        "modelo": "CG150, CG200",
+        "existencia": 2,
+        "precio": 940.41,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Botella",
+        "producto_id": "4d3d5cd1-efba-4636-acb1-9db048406494",
+        "codigo": "310450567-0001",
+        "descripcion": "BOTELLA IZQUIERDA PRUSS 200 LONCIN",
+        "marca": "LONCIN",
+        "modelo": null,
+        "existencia": 0,
+        "precio": 11500,
+        "relacion": "otra_moto_misma_marca",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Botella",
+        "producto_id": "890ad476-b80c-453f-a443-02b1b1dc83fe",
+        "codigo": "lonc01",
+        "descripcion": "BOTELLA PRUSS 200 UND LONCIN",
+        "marca": "LONCIN",
+        "modelo": "PRUSS",
+        "existencia": 0,
+        "precio": 5080.32,
+        "relacion": "otra_moto_misma_marca",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Botella",
+        "producto_id": "19ca2e94-6250-4e0a-b961-117d77aa9d8f",
+        "codigo": "Y-4237",
+        "descripcion": "BOTELLA AX 100 JGO RHYNO",
+        "marca": "RHYNO",
+        "modelo": "MEDIDA 17",
+        "existencia": 1,
+        "precio": 2750,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Botella",
+        "producto_id": "d32f9e81-35b5-46e2-a58c-ee8b893e5e77",
+        "codigo": "000842",
+        "descripcion": "BOTELLA CG200 MODERNA ECOSPEED",
+        "marca": "ECOSPEED",
+        "modelo": "CG200",
+        "existencia": 1,
+        "precio": 3779.9,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       }
+      ],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Revisar la solicitud y contestarle.",
+      "responsable": "sin asignar",
+      "sugerencia": null
+     },
+     "aprendizaje": [
+      {
+       "tenant_id": "00000000-0000-0000-0000-000000000001",
+       "canal": "tiktok",
+       "cuenta": null,
+       "publicacion_id": "90000000000200",
+       "pieza": "botella",
+       "marca": "LONCIN",
+       "modelo": null,
+       "codigos": [],
+       "estado": "propuesta",
+       "evidencia": {
+        "fuente": "lo que pidió el cliente después de compartirlo",
+        "mensaje_id": "T02-2"
+       }
+      }
+     ],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T02-2",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "compartió un video que NO se puede ver ni identificar desde aquí: no digas que lo viste. Aprovecha lo que ya escribió y pregunta solo lo que falte"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": {
+       "estado": "sin_identificar",
+       "nivel": 5,
+       "pasos": [
+        {
+         "n": 1,
+         "nombre": "publicación propia ligada a un producto",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 3,
+         "nombre": "asociaciones del Centro de Aprendizaje",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 2,
+         "nombre": "descripción del video",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 4,
+         "nombre": "miniatura autorizada",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 5,
+         "nombre": "aclaración con el cliente",
+         "resultado": "necesaria"
+        }
+       ]
+      },
+      "humano_activo": false,
+      "fuera_de_horario": true,
+      "permiso": {
+       "ok": true,
+       "vence": 1797762145000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Buenos días necesito un farol delantero ¿Ustedes tienen botellas invertida de la loncin sx 3?"
+     },
+     "sin_modelo": false,
+     "ms": 130,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    }
+   ],
+   "criterios": [
+    {
+     "criterio": "farol y botellas por separado",
+     "ok": true
+    },
+    {
+     "criterio": "busca las dos",
+     "ok": true
+    },
+    {
+     "criterio": "habla de las dos",
+     "ok": true
+    },
+    {
+     "criterio": "no cotiza lo que no está confirmado",
+     "ok": true
+    },
+    {
+     "criterio": "sigue pendiente",
+     "ok": true
+    }
+   ],
+   "errores_comerciales": [],
+   "aprobado": true,
+   "desenlace": "derivación justificada"
+  },
+  {
+   "id": "T03",
+   "titulo": "Solo el aro del video",
+   "fecha": "25/12/2026",
+   "turnos": [
+    {
+     "cliente": "📎 Video compartido",
+     "junto": true
+    },
+    {
+     "cliente": "Saludos que precio tiene solo el aro?",
+     "accion": "aclarar",
+     "texto": "¿Para qué moto es el aro? Dime la marca, el modelo y los cc.",
+     "sugerencia": null,
+     "origen_texto": "modelo",
+     "motivos_sustitucion": [],
+     "motivo": null,
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "aclarar",
+       "texto": "¿Para qué moto es el aro? Dime la marca, el modelo y los cc.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "correcciones": [],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T03",
+      "mensaje_id": "T03-1",
+      "fecha": 1798212897000,
+      "estado": "esperando_cliente",
+      "prioridad": "media",
+      "solicitud": "Saludos que precio tiene solo el aro?",
+      "solicitudes": [
+       {
+        "pieza": "Aro",
+        "moto": null,
+        "resultado": "sin_buscar",
+        "codigo": null
+       }
+      ],
+      "moto": null,
+      "informacion_dada": {
+       "piezas": [
+        "Aro"
+       ],
+       "moto": null,
+       "anio": null,
+       "fotos": 0,
+       "videos": 1
+      },
+      "motivo": null,
+      "motivo_omision": null,
+      "dato_faltante": [
+       "moto"
+      ],
+      "fuera_de_horario": false,
+      "busquedas": [
+       {
+        "pieza": "Aro",
+        "termino": "aro",
+        "resultados": 60
+       }
+      ],
+      "hallazgos": [
+       {
+        "pieza": "Aro",
+        "producto_id": "a6b3aa89-d423-4a2c-a027-505e7176dba9",
+        "codigo": "X-1454",
+        "descripcion": "ARO 1.20X17 SIN BORDE AZUL C/STICKERS RHYNO",
+        "marca": "RHYNO",
+        "modelo": "MEDIDA 17",
+        "existencia": 1,
+        "precio": 1640,
+        "relacion": "sin_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Aro",
+        "producto_id": "9b2fca50-3a84-433e-85ce-c40ed1c0a0cb",
+        "codigo": "X-1939",
+        "descripcion": "ARO 1.20X17 SIN BORDE MORADO C/STICKERS 3 RHYNO",
+        "marca": "RHYNO",
+        "modelo": "MEDIDA 17",
+        "existencia": 1,
+        "precio": 1640,
+        "relacion": "sin_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Aro",
+        "producto_id": "88e08d31-a7c9-4375-95bf-b83b03c2d842",
+        "codigo": "X-0173",
+        "descripcion": "ARO 1.20 X 17 SIN BORDE MORADO RHYNO",
+        "marca": "RHYNO",
+        "modelo": "MEDIDA 17",
+        "existencia": 2,
+        "precio": 1450,
+        "relacion": "sin_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Aro",
+        "producto_id": "7563adc3-0037-4ff5-ab34-708fbdac986e",
+        "codigo": "X-1456",
+        "descripcion": "ARO 1.20X17 SIN BORDE NEGRO C/B C/STICKERS RHYNO",
+        "marca": "RHYNO",
+        "modelo": "MEDIDA 17",
+        "existencia": 2,
+        "precio": 1700,
+        "relacion": "sin_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Aro",
+        "producto_id": "6becdaba-1118-4c51-9903-6e2a2bc98dd2",
+        "codigo": "RM718",
+        "descripcion": "ARO 140-17 COLORES / MATTE TANAKA",
+        "marca": "TANAKA",
+        "modelo": "MEDIDA 17",
+        "existencia": 2,
+        "precio": 1400,
+        "relacion": "sin_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Aro",
+        "producto_id": "140a1c33-30ee-4a3a-b572-f296f8220382",
+        "codigo": "G080",
+        "descripcion": "ARO 1.40-18 NIO. GTS",
+        "marca": "GTS",
+        "modelo": " GTS, PRESS CUB, UNIVERSAL · MEDIDA 18",
+        "existencia": 3,
+        "precio": 800,
+        "relacion": "sin_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Aro",
+        "producto_id": "22f06feb-45ce-4bc6-966d-c85d19e297b0",
+        "codigo": "i-4226",
+        "descripcion": "ARO 1.40X17 AA",
+        "marca": "AA",
+        "modelo": "MEDIDA 17",
+        "existencia": 2,
+        "precio": 990,
+        "relacion": "sin_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Aro",
+        "producto_id": "69cb7c3e-1e38-4125-bcae-8a7377890b8b",
+        "codigo": "I-5940",
+        "descripcion": "ARO 1.40 X 17 GATO ORIGINAL",
+        "marca": "GATO",
+        "modelo": "MEDIDA 17",
+        "existencia": 6,
+        "precio": 1000,
+        "relacion": "sin_moto",
+        "que_es": "alternativa_por_verificar"
+       }
+      ],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Esperar el dato que se le pidió.",
+      "responsable": "Luna",
+      "sugerencia": null
+     },
+     "aprendizaje": [
+      {
+       "tenant_id": "00000000-0000-0000-0000-000000000001",
+       "canal": "tiktok",
+       "cuenta": null,
+       "publicacion_id": "90000000000300",
+       "pieza": "aro",
+       "marca": null,
+       "modelo": null,
+       "codigos": [],
+       "estado": "propuesta",
+       "evidencia": {
+        "fuente": "lo que pidió el cliente después de compartirlo",
+        "mensaje_id": "T03-1"
+       }
+      }
+     ],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T03-0",
+         "clase": "video",
+         "lectura": "video",
+         "abre": true
+        },
+        {
+         "id": "T03-1",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "compartió un video que NO se puede ver ni identificar desde aquí: no digas que lo viste. Aprovecha lo que ya escribió y pregunta solo lo que falte"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": {
+       "estado": "sin_identificar",
+       "nivel": 5,
+       "pasos": [
+        {
+         "n": 1,
+         "nombre": "publicación propia ligada a un producto",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 3,
+         "nombre": "asociaciones del Centro de Aprendizaje",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 2,
+         "nombre": "descripción del video",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 4,
+         "nombre": "miniatura autorizada",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 5,
+         "nombre": "aclaración con el cliente",
+         "resultado": "necesaria"
+        }
+       ]
+      },
+      "humano_activo": false,
+      "fuera_de_horario": false,
+      "permiso": {
+       "ok": true,
+       "vence": 1798385657000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Saludos que precio tiene solo el aro?"
+     },
+     "sin_modelo": false,
+     "ms": 66,
+     "modelo": {
+      "llamadas": 2,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    }
+   ],
+   "criterios": [
+    {
+     "criterio": "habla del aro",
+     "ok": true
+    },
+    {
+     "criterio": "no pregunta «aro o juego completo»",
+     "ok": true
+    },
+    {
+     "criterio": "no finge haber visto el video",
+     "ok": true
+    },
+    {
+     "criterio": "pide lo que falta (moto o medida)",
+     "ok": true
+    },
+    {
+     "criterio": "sin precio inventado",
+     "ok": true
+    },
+    {
+     "criterio": "sigue abierta",
+     "ok": true
+    }
+   ],
+   "errores_comerciales": [],
+   "aprobado": true,
+   "desenlace": "aclaración necesaria"
+  },
+  {
+   "id": "T04",
+   "titulo": "Amortiguador Loncin Pruss 200",
+   "fecha": "26-27/12/2026",
+   "turnos": [
+    {
+     "cliente": "Saludos que precio tiene el amortiguador reforzado para loncin pruss",
+     "accion": "derivar",
+     "texto": "Déjame confirmarlo con el equipo y te respondo.",
+     "sugerencia": null,
+     "origen_texto": "modelo_regenerada",
+     "motivos_sustitucion": [],
+     "motivo": "El supervisor bloqueó la respuesta: revisar.",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "cotizar",
+       "texto": "Para tu Loncin Pruss encontré:\n• Amortiguador bushing ancho grande: RD$1,914.22\n\n¿Te interesa?",
+       "autorizada": false,
+       "bloqueos": [
+        "la pidió «reforzado» y el inventario no dice si lo es: avísale que eso falta confirmarlo"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "correcciones": [],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [
+      {
+       "pieza": "Amortiguador",
+       "estado": "disponible",
+       "codigo": "G1016-NG",
+       "precio_centavos": 191422
+      }
+     ],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 5,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T04",
+      "mensaje_id": "T04-0",
+      "fecha": 1798340247000,
+      "estado": "esperando_vendedor",
+      "prioridad": "media",
+      "solicitud": "Saludos que precio tiene el amortiguador reforzado para loncin pruss",
+      "solicitudes": [
+       {
+        "pieza": "Amortiguador",
+        "moto": "Loncin Pruss",
+        "resultado": "disponible",
+        "codigo": "G1016-NG"
+       }
+      ],
+      "moto": "Loncin Pruss",
+      "informacion_dada": {
+       "piezas": [
+        "Amortiguador"
+       ],
+       "moto": "Loncin Pruss",
+       "anio": null,
+       "fotos": 0,
+       "videos": 0
+      },
+      "motivo": "El supervisor bloqueó la respuesta: revisar.",
+      "motivo_omision": null,
+      "dato_faltante": [],
+      "fuera_de_horario": true,
+      "busquedas": [
+       {
+        "pieza": "Amortiguador",
+        "termino": "amortiguador",
+        "resultados": 60
+       },
+       {
+        "pieza": "Amortiguador",
+        "termino": "amortiguador LONCIN",
+        "resultados": 3
+       },
+       {
+        "pieza": "Amortiguador",
+        "termino": "amortiguador PRUSS",
+        "resultados": 3
+       }
+      ],
+      "hallazgos": [
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "5299e315-dff2-4806-b074-32ab0a979003",
+        "codigo": "G1016-NG",
+        "descripcion": "AMORTIGUADOR BUSHING ANCHO GRANDE GY200 GTS (G1016 NEGRO)",
+        "marca": "GTS",
+        "modelo": "GRANDE,  GTS, GY200, NEGRO, PRUSS",
+        "existencia": 1,
+        "precio": 1914.22,
+        "relacion": "misma_moto",
+        "que_es": "compatible_segun_catalogo"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "8c61d5c9-fd31-4071-99b1-05b864927503",
+        "codigo": "G1016",
+        "descripcion": "AMORTIGUADOR GY200 PRUSS BUSHING GRANDE GTS",
+        "marca": "GTS",
+        "modelo": "GY200, PRUSS",
+        "existencia": 0,
+        "precio": 1700,
+        "relacion": "misma_moto",
+        "que_es": "compatible_segun_catalogo"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "1f9a36b8-6294-4884-a7f9-ea9225022b7e",
+        "codigo": "310790507-0001",
+        "descripcion": "AMORTIGUADOR TRASERO LONCIN PRUSS 200",
+        "marca": "LONCIN",
+        "modelo": "PRUSS",
+        "existencia": 0,
+        "precio": 5600,
+        "relacion": "misma_moto",
+        "que_es": "compatible_segun_catalogo"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "f25874bf-cf96-46b8-b7c7-5a52e6fd95b0",
+        "codigo": "007355",
+        "descripcion": "AMORTIGUADOR ADDRESS/NAVI PC RACING",
+        "marca": "PC RACING",
+        "modelo": "ADDRESS",
+        "existencia": 2,
+        "precio": 2150,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "55674f0d-fdfe-460f-9859-58d4d79f2f57",
+        "codigo": "I-4474",
+        "descripcion": "AMORTIGUADOR AX100 NEGRO AA",
+        "marca": "AA",
+        "modelo": "AX100",
+        "existencia": 1,
+        "precio": 1650,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "8f46c49e-f7c3-479e-aa70-999956d1b53c",
+        "codigo": "1155",
+        "descripcion": "AMORTIGUADOR BOTELLA TRAS CG GTS  JNIQ.",
+        "marca": "GTS",
+        "modelo": "CG200",
+        "existencia": 1,
+        "precio": 2000.07,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "ec91c467-ed5e-4b6b-966a-073385bcc8be",
+        "codigo": "i-11496",
+        "descripcion": "AMORTIGUADOR CG200 AZUL/BLANCO GATO ORIGINAL",
+        "marca": "GATO",
+        "modelo": "CG200",
+        "existencia": 3,
+        "precio": 2299.99,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "2a42cd02-c039-457b-aa35-6ea3d48cf361",
+        "codigo": "I-11080",
+        "descripcion": "AMORTIGUADOR CG200 GRADUABLE BLANCO CON ROJO GATO",
+        "marca": "GATO",
+        "modelo": "CG200",
+        "existencia": 1,
+        "precio": 2274.98,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       }
+      ],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Revisar la solicitud y contestarle.",
+      "responsable": "sin asignar",
+      "sugerencia": null
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T04-0",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [],
+      "historico": null,
+      "productos": [],
+      "video": null,
+      "humano_activo": false,
+      "fuera_de_horario": true,
+      "permiso": {
+       "ok": true,
+       "vence": 1798513007000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Saludos que precio tiene el amortiguador reforzado para loncin pruss"
+     },
+     "sin_modelo": false,
+     "ms": 70,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "motor_anterior": "El amortiguador trasero para Loncin Pruss 200 está agotado; el último precio fue RD$ 5,600 y es posible que haya cambiado. ¿Quieres que verifiquemos disponibilidad?",
+     "usado": true,
+     "contexto_historico": "oferta real que el cliente acepta después"
+    },
+    {
+     "cliente": "Si por favor",
+     "accion": "cotizar",
+     "texto": "El amortiguador que habíamos consultado continúa agotado. Encontré otra opción por RD$1,914.22, pero falta confirmar si es reforzado y si corresponde exactamente a tu Loncin Pruss.",
+     "sugerencia": null,
+     "origen_texto": "sustituida_por_codigo",
+     "motivos_sustitucion": [
+      "aceptó que se verificara ESE producto: dile que ese sigue agotado antes de ofrecer otra cosa"
+     ],
+     "motivo": "El supervisor bloqueó la respuesta: revisar.",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "cotizar",
+       "texto": "Para tu Loncin Pruss encontré:\n• Amortiguador bushing ancho grande: RD$1,914.22\n\n¿Te interesa?",
+       "autorizada": false,
+       "bloqueos": [
+        "aceptó que se verificara ESE producto: dile que ese sigue agotado antes de ofrecer otra cosa",
+        "ese precio es de OTRA referencia, no de la que se le había mencionado: preséntala como otra opción",
+        "la pidió «reforzado» y el inventario no dice si lo es: avísale que eso falta confirmarlo"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": false,
+       "bloqueos": [
+        "aceptó que se verificara ESE producto: dile que ese sigue agotado antes de ofrecer otra cosa"
+       ]
+      }
+     ],
+     "correcciones": [
+      "texto seguro del código: omite_anterior"
+     ],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [
+      {
+       "pieza": "Amortiguador",
+       "estado": "disponible",
+       "codigo": "G1016-NG",
+       "precio_centavos": 191422
+      }
+     ],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 5,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T04",
+      "mensaje_id": "T04-2",
+      "fecha": 1798421994000,
+      "estado": "esperando_confirmacion",
+      "prioridad": "media",
+      "solicitud": "Si por favor",
+      "solicitudes": [
+       {
+        "pieza": "Amortiguador",
+        "moto": "Loncin Pruss",
+        "resultado": "disponible",
+        "codigo": "G1016-NG"
+       }
+      ],
+      "moto": "Loncin Pruss",
+      "informacion_dada": {
+       "piezas": [
+        "Amortiguador"
+       ],
+       "moto": "Loncin Pruss",
+       "anio": null,
+       "fotos": 0,
+       "videos": 0
+      },
+      "motivo": "El supervisor bloqueó la respuesta: revisar.",
+      "motivo_omision": null,
+      "dato_faltante": [
+       "si es reforzado"
+      ],
+      "fuera_de_horario": true,
+      "busquedas": [
+       {
+        "pieza": "Amortiguador",
+        "termino": "amortiguador",
+        "resultados": 60
+       },
+       {
+        "pieza": "Amortiguador",
+        "termino": "amortiguador LONCIN",
+        "resultados": 3
+       },
+       {
+        "pieza": "Amortiguador",
+        "termino": "amortiguador PRUSS",
+        "resultados": 3
+       }
+      ],
+      "hallazgos": [
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "5299e315-dff2-4806-b074-32ab0a979003",
+        "codigo": "G1016-NG",
+        "descripcion": "AMORTIGUADOR BUSHING ANCHO GRANDE GY200 GTS (G1016 NEGRO)",
+        "marca": "GTS",
+        "modelo": "GRANDE,  GTS, GY200, NEGRO, PRUSS",
+        "existencia": 1,
+        "precio": 1914.22,
+        "relacion": "misma_moto",
+        "que_es": "compatible_segun_catalogo"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "8c61d5c9-fd31-4071-99b1-05b864927503",
+        "codigo": "G1016",
+        "descripcion": "AMORTIGUADOR GY200 PRUSS BUSHING GRANDE GTS",
+        "marca": "GTS",
+        "modelo": "GY200, PRUSS",
+        "existencia": 0,
+        "precio": 1700,
+        "relacion": "misma_moto",
+        "que_es": "compatible_segun_catalogo"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "1f9a36b8-6294-4884-a7f9-ea9225022b7e",
+        "codigo": "310790507-0001",
+        "descripcion": "AMORTIGUADOR TRASERO LONCIN PRUSS 200",
+        "marca": "LONCIN",
+        "modelo": "PRUSS",
+        "existencia": 0,
+        "precio": 5600,
+        "relacion": "misma_moto",
+        "que_es": "producto_solicitado"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "f25874bf-cf96-46b8-b7c7-5a52e6fd95b0",
+        "codigo": "007355",
+        "descripcion": "AMORTIGUADOR ADDRESS/NAVI PC RACING",
+        "marca": "PC RACING",
+        "modelo": "ADDRESS",
+        "existencia": 2,
+        "precio": 2150,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "55674f0d-fdfe-460f-9859-58d4d79f2f57",
+        "codigo": "I-4474",
+        "descripcion": "AMORTIGUADOR AX100 NEGRO AA",
+        "marca": "AA",
+        "modelo": "AX100",
+        "existencia": 1,
+        "precio": 1650,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "8f46c49e-f7c3-479e-aa70-999956d1b53c",
+        "codigo": "1155",
+        "descripcion": "AMORTIGUADOR BOTELLA TRAS CG GTS  JNIQ.",
+        "marca": "GTS",
+        "modelo": "CG200",
+        "existencia": 1,
+        "precio": 2000.07,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "ec91c467-ed5e-4b6b-966a-073385bcc8be",
+        "codigo": "i-11496",
+        "descripcion": "AMORTIGUADOR CG200 AZUL/BLANCO GATO ORIGINAL",
+        "marca": "GATO",
+        "modelo": "CG200",
+        "existencia": 3,
+        "precio": 2299.99,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Amortiguador",
+        "producto_id": "2a42cd02-c039-457b-aa35-6ea3d48cf361",
+        "codigo": "I-11080",
+        "descripcion": "AMORTIGUADOR CG200 GRADUABLE BLANCO CON ROJO GATO",
+        "marca": "GATO",
+        "modelo": "CG200",
+        "existencia": 1,
+        "precio": 2274.98,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       }
+      ],
+      "historico": {
+       "estado": "identificado",
+       "por": "única referencia del inventario que coincide con todo lo que se dijo (traser, loncin, pruss, 200)",
+       "producto": {
+        "producto_id": "1f9a36b8-6294-4884-a7f9-ea9225022b7e",
+        "codigo": "310790507-0001",
+        "referencia": "310790507-0001",
+        "descripcion": "AMORTIGUADOR TRASERO LONCIN PRUSS 200",
+        "marca": "LONCIN",
+        "modelo": "PRUSS",
+        "cilindraje": "200",
+        "variante": null,
+        "atributos_solicitados": [
+         "reforzado"
+        ],
+        "precio_informado": 5600,
+        "existencia_anterior": 0,
+        "consultado_en": 1798340239000,
+        "mensaje_id": "T04-1",
+        "motivo": "única referencia del inventario que coincide con todo lo que se dijo (traser, loncin, pruss, 200)",
+        "confirmacion": "por_descripcion",
+        "certeza": "alta"
+       },
+       "candidatos": 1,
+       "agotado": true,
+       "dicho_en": 1798340239000,
+       "hoy": {
+        "codigo": "310790507-0001",
+        "existencia": 0,
+        "precio": 5600
+       },
+       "consultado_en": 1798421994000,
+       "situacion": "agotado"
+      },
+      "fotos": null,
+      "accion_recomendada": "Confirmar si es reforzado y avisarle.",
+      "responsable": "sin asignar",
+      "sugerencia": null
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T04-2",
+         "clase": "texto",
+         "lectura": "aceptacion",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "aceptó que se verificara lo que la tienda le había ofrecido. Era exactamente «AMORTIGUADOR TRASERO LONCIN PRUSS 200» y HOY ese sigue en existencia 0. Cualquier otra referencia es otra opción, no la misma"
+      ],
+      "historico": {
+       "estado": "identificado",
+       "por": "única referencia del inventario que coincide con todo lo que se dijo (traser, loncin, pruss, 200)",
+       "producto": {
+        "producto_id": "1f9a36b8-6294-4884-a7f9-ea9225022b7e",
+        "codigo": "310790507-0001",
+        "referencia": "310790507-0001",
+        "descripcion": "AMORTIGUADOR TRASERO LONCIN PRUSS 200",
+        "marca": "LONCIN",
+        "modelo": "PRUSS",
+        "cilindraje": "200",
+        "variante": null,
+        "atributos_solicitados": [
+         "reforzado"
+        ],
+        "precio_informado": 5600,
+        "existencia_anterior": 0,
+        "consultado_en": 1798340239000,
+        "mensaje_id": "T04-1",
+        "motivo": "única referencia del inventario que coincide con todo lo que se dijo (traser, loncin, pruss, 200)",
+        "confirmacion": "por_descripcion",
+        "certeza": "alta"
+       },
+       "candidatos": 1,
+       "agotado": true,
+       "dicho_en": 1798340239000,
+       "hoy": {
+        "codigo": "310790507-0001",
+        "existencia": 0,
+        "precio": 5600
+       },
+       "consultado_en": 1798421994000,
+       "situacion": "agotado"
+      },
+      "productos": [
+       {
+        "producto_id": "1f9a36b8-6294-4884-a7f9-ea9225022b7e",
+        "codigo": "310790507-0001",
+        "referencia": "310790507-0001",
+        "descripcion": "AMORTIGUADOR TRASERO LONCIN PRUSS 200",
+        "marca": "LONCIN",
+        "modelo": "PRUSS",
+        "cilindraje": "200",
+        "variante": null,
+        "atributos_solicitados": [
+         "reforzado"
+        ],
+        "precio_informado": 5600,
+        "existencia_anterior": 0,
+        "consultado_en": 1798340239000,
+        "mensaje_id": "T04-1",
+        "motivo": "única referencia del inventario que coincide con todo lo que se dijo (traser, loncin, pruss, 200)",
+        "confirmacion": "por_descripcion",
+        "certeza": "alta"
+       },
+       {
+        "producto_id": "5299e315-dff2-4806-b074-32ab0a979003",
+        "codigo": "G1016-NG",
+        "referencia": null,
+        "descripcion": "AMORTIGUADOR BUSHING ANCHO GRANDE GY200 GTS (G1016 NEGRO)",
+        "marca": "GTS",
+        "modelo": "GRANDE,  GTS, GY200, NEGRO, PRUSS",
+        "cilindraje": null,
+        "variante": null,
+        "atributos_solicitados": [
+         "reforzado"
+        ],
+        "precio_informado": 1914.22,
+        "existencia_anterior": 1,
+        "consultado_en": 1798421994000,
+        "mensaje_id": "T04-2",
+        "motivo": "informado al cliente",
+        "confirmacion": "compatible_segun_catalogo",
+        "certeza": "media"
+       }
+      ],
+      "video": null,
+      "humano_activo": false,
+      "fuera_de_horario": true,
+      "permiso": {
+       "ok": true,
+       "vence": 1798594754000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Si por favor. Precio y disponibilidad de amortiguador para Loncin Pruss"
+     },
+     "sin_modelo": false,
+     "ms": 165,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    }
+   ],
+   "criterios": [
+    {
+     "criterio": "identifica la referencia exacta anterior",
+     "ok": true
+    },
+    {
+     "criterio": "consulta ESA referencia hoy",
+     "ok": true
+    },
+    {
+     "criterio": "«sigue agotado» solo si esa referencia está en 0",
+     "ok": true
+    },
+    {
+     "criterio": "dice qué pasó con la anterior",
+     "ok": true
+    },
+    {
+     "criterio": "la alternativa va como otra opción",
+     "ok": true
+    },
+    {
+     "criterio": "avisa que falta confirmar si es reforzada",
+     "ok": true
+    }
+   ],
+   "errores_comerciales": [],
+   "aprobado": true,
+   "desenlace": "cotización parcial (falta confirmar)"
+  },
+  {
+   "id": "T05",
+   "titulo": "Leva para pasola X1000 con fotos",
+   "fecha": "29/12/2026",
+   "turnos": [
+    {
+     "cliente": "Hola",
+     "junto": true
+    },
+    {
+     "cliente": "Quiero preguntar sobre una leva",
+     "junto": true
+    },
+    {
+     "cliente": "De pasola x1000",
+     "junto": true
+    },
+    {
+     "cliente": "📎 Imagen",
+     "junto": true
+    },
+    {
+     "cliente": "📎 Imagen",
+     "junto": true
+    },
+    {
+     "cliente": "Si me la puede pedir o si la tiene",
+     "accion": "aclarar",
+     "texto": "¿Qué modelo de X1000 es tu moto? Así te confirmo el leva.",
+     "sugerencia": null,
+     "origen_texto": "modelo",
+     "motivos_sustitucion": [],
+     "motivo": null,
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "aclarar",
+       "texto": "¿Qué modelo de X1000 es tu moto? Así te confirmo el leva.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "correcciones": [],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 4,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T05",
+      "mensaje_id": "T05-6",
+      "fecha": 1798592801000,
+      "estado": "esperando_cliente",
+      "prioridad": "media",
+      "solicitud": "Hola / Quiero preguntar sobre una leva / De pasola x1000 / Si me la puede pedir o si la tiene",
+      "solicitudes": [
+       {
+        "pieza": "Leva",
+        "moto": "X1000",
+        "resultado": "no_encontrado",
+        "codigo": null
+       }
+      ],
+      "moto": "X1000",
+      "informacion_dada": {
+       "piezas": [
+        "Leva",
+        "Leva"
+       ],
+       "moto": "X1000",
+       "anio": null,
+       "fotos": 2,
+       "videos": 0
+      },
+      "motivo": null,
+      "motivo_omision": null,
+      "dato_faltante": [
+       "modelo de la X1000"
+      ],
+      "fuera_de_horario": true,
+      "busquedas": [
+       {
+        "pieza": "Leva",
+        "termino": "leva",
+        "resultados": 33
+       },
+       {
+        "pieza": "Leva",
+        "termino": "leva X1000",
+        "resultados": 1
+       }
+      ],
+      "hallazgos": [
+       {
+        "pieza": "Leva",
+        "producto_id": "69956f3c-62fa-4710-b242-1240f0741b76",
+        "codigo": "I-7616",
+        "descripcion": "EJE LEVA CG125/FS/RS/BWS LEAD 150 GATO 150",
+        "marca": "GATO",
+        "modelo": "BWS, CG125, LEAD 150",
+        "existencia": 1,
+        "precio": 1230,
+        "relacion": "misma_clase",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "3960d030-16a4-41d2-bb81-2b421d75eb30",
+        "codigo": "Y-7249",
+        "descripcion": "EJE LEVA NAVI 110 NAVI/TAURO DIO 110 RHYNO",
+        "marca": "TAURO",
+        "modelo": "DIO, NAVI",
+        "existencia": 1,
+        "precio": 1010,
+        "relacion": "misma_clase",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "90572e2d-e808-4000-8f34-b6bb25eae734",
+        "codigo": "RM740",
+        "descripcion": "EJE LEVA GY6  PGO VINI",
+        "marca": "VINI",
+        "modelo": "GY6",
+        "existencia": 0,
+        "precio": 990,
+        "relacion": "misma_clase",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "b708a328-4bbb-47a4-a86a-15db61db782e",
+        "codigo": "140020026-0002",
+        "descripcion": "EJE DE LEVA FORWELL LX200 ATV-U LONCIN",
+        "marca": "LONCIN",
+        "modelo": "FORWELL",
+        "existencia": 1,
+        "precio": 1201.51,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "aba7b39b-bdb1-4133-8f66-1266e9f6f911",
+        "codigo": "002731",
+        "descripcion": "EJE LEVA CRX-250 COMPLETO TAURO",
+        "marca": "TAURO",
+        "modelo": "CRX250",
+        "existencia": 1,
+        "precio": 1900,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "61950539-eefd-4341-b04f-57d437353c7f",
+        "codigo": "015980",
+        "descripcion": "EJE LEVA PRESS CUB RACING 2 HOYOS HAO",
+        "marca": "HAO",
+        "modelo": "PRESS CUB",
+        "existencia": 1,
+        "precio": 925,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "9c8800b2-732b-4d16-85b9-25bd2ba30d89",
+        "codigo": "002689",
+        "descripcion": "EJE LEVAS 3 HOYOS PRESS CUB VINI",
+        "marca": "VINI",
+        "modelo": "PRESS CUB",
+        "existencia": 1,
+        "precio": 675,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "50c5dada-fe90-4b40-b580-0a45edb4b6c1",
+        "codigo": "GXP086",
+        "descripcion": "EJE LEVA XPRESS GTS",
+        "marca": "GTS",
+        "modelo": "XPRESS",
+        "existencia": 1,
+        "precio": 450,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       }
+      ],
+      "historico": null,
+      "fotos": {
+       "cantidad": 2,
+       "ids": [
+        "T05-3",
+        "T05-4"
+       ],
+       "pieza": "Leva",
+       "relacion": "sin_confirmar",
+       "misma_solicitud": true
+      },
+      "accion_recomendada": "Esperar el dato que se le pidió.",
+      "responsable": "Luna",
+      "sugerencia": null
+     },
+     "aprendizaje": [
+      {
+       "tipo": "foto_de_pieza",
+       "pieza": "Leva",
+       "moto": "X1000",
+       "estado": "propuesta",
+       "fotos": [
+        "T05-3",
+        "T05-4"
+       ],
+       "relacion": "sin_confirmar"
+      }
+     ],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T05-0",
+         "clase": "texto",
+         "lectura": "saludo",
+         "abre": true
+        },
+        {
+         "id": "T05-1",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        },
+        {
+         "id": "T05-2",
+         "clase": "texto",
+         "lectura": "detalle",
+         "abre": true
+        },
+        {
+         "id": "T05-3",
+         "clase": "foto",
+         "lectura": "foto",
+         "abre": true
+        },
+        {
+         "id": "T05-4",
+         "clase": "foto",
+         "lectura": "foto",
+         "abre": true
+        },
+        {
+         "id": "T05-6",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "en nuestro inventario X1000 es la marca de REPUESTOS para motos de varios fabricantes; no dice qué pasola es ni que una pieza X1000 le sirva",
+       "el cliente tiene una pasola: no le ofrezcas ni menciones piezas de otro tipo de moto",
+       "mandó 2 foto(s) de la leva: pueden ser ángulos de la misma pieza: no asumas que son pedidos distintos. Todavía no se han analizado: no digas qué se ve. No pidas otra foto igual; si falta algo, pide un dato concreto"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": null,
+      "humano_activo": false,
+      "fuera_de_horario": true,
+      "permiso": {
+       "ok": true,
+       "vence": 1798765561000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Hola\nQuiero preguntar sobre una leva\nDe pasola x1000\nSi me la puede pedir o si la tiene"
+     },
+     "sin_modelo": false,
+     "ms": 89,
+     "modelo": {
+      "llamadas": 2,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "motor_anterior": "¿Puedes confirmar el nombre de la pieza y enviarme otra foto desde un ángulo distinto?",
+     "usado": false
+    },
+    {
+     "cliente": "📎 Imagen",
+     "junto": true
+    },
+    {
+     "cliente": "Es asi que viejw",
+     "accion": "derivar",
+     "texto": "Le paso tu mensaje al equipo.",
+     "sugerencia": null,
+     "origen_texto": "modelo",
+     "motivos_sustitucion": [],
+     "motivo": "otro",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "texto": "Le paso tu mensaje al equipo.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "correcciones": [],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T05",
+      "mensaje_id": "T05-9",
+      "fecha": 1798592868000,
+      "estado": "esperando_vendedor",
+      "prioridad": "media",
+      "solicitud": "Es asi que viejw",
+      "solicitudes": [
+       {
+        "pieza": "Leva",
+        "moto": "X1000",
+        "resultado": "no_encontrado",
+        "codigo": null
+       }
+      ],
+      "moto": "X1000",
+      "informacion_dada": {
+       "piezas": [
+        "Leva",
+        "Leva"
+       ],
+       "moto": "X1000",
+       "anio": null,
+       "fotos": 3,
+       "videos": 0
+      },
+      "motivo": "otro",
+      "motivo_omision": null,
+      "dato_faltante": [
+       "modelo de la X1000"
+      ],
+      "fuera_de_horario": true,
+      "busquedas": [
+       {
+        "pieza": "Leva",
+        "termino": "leva",
+        "resultados": 33
+       },
+       {
+        "pieza": "Leva",
+        "termino": "leva X1000",
+        "resultados": 1
+       }
+      ],
+      "hallazgos": [
+       {
+        "pieza": "Leva",
+        "producto_id": "69956f3c-62fa-4710-b242-1240f0741b76",
+        "codigo": "I-7616",
+        "descripcion": "EJE LEVA CG125/FS/RS/BWS LEAD 150 GATO 150",
+        "marca": "GATO",
+        "modelo": "BWS, CG125, LEAD 150",
+        "existencia": 1,
+        "precio": 1230,
+        "relacion": "misma_clase",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "3960d030-16a4-41d2-bb81-2b421d75eb30",
+        "codigo": "Y-7249",
+        "descripcion": "EJE LEVA NAVI 110 NAVI/TAURO DIO 110 RHYNO",
+        "marca": "TAURO",
+        "modelo": "DIO, NAVI",
+        "existencia": 1,
+        "precio": 1010,
+        "relacion": "misma_clase",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "90572e2d-e808-4000-8f34-b6bb25eae734",
+        "codigo": "RM740",
+        "descripcion": "EJE LEVA GY6  PGO VINI",
+        "marca": "VINI",
+        "modelo": "GY6",
+        "existencia": 0,
+        "precio": 990,
+        "relacion": "misma_clase",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "b708a328-4bbb-47a4-a86a-15db61db782e",
+        "codigo": "140020026-0002",
+        "descripcion": "EJE DE LEVA FORWELL LX200 ATV-U LONCIN",
+        "marca": "LONCIN",
+        "modelo": "FORWELL",
+        "existencia": 1,
+        "precio": 1201.51,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "aba7b39b-bdb1-4133-8f66-1266e9f6f911",
+        "codigo": "002731",
+        "descripcion": "EJE LEVA CRX-250 COMPLETO TAURO",
+        "marca": "TAURO",
+        "modelo": "CRX250",
+        "existencia": 1,
+        "precio": 1900,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "61950539-eefd-4341-b04f-57d437353c7f",
+        "codigo": "015980",
+        "descripcion": "EJE LEVA PRESS CUB RACING 2 HOYOS HAO",
+        "marca": "HAO",
+        "modelo": "PRESS CUB",
+        "existencia": 1,
+        "precio": 925,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "9c8800b2-732b-4d16-85b9-25bd2ba30d89",
+        "codigo": "002689",
+        "descripcion": "EJE LEVAS 3 HOYOS PRESS CUB VINI",
+        "marca": "VINI",
+        "modelo": "PRESS CUB",
+        "existencia": 1,
+        "precio": 675,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "50c5dada-fe90-4b40-b580-0a45edb4b6c1",
+        "codigo": "GXP086",
+        "descripcion": "EJE LEVA XPRESS GTS",
+        "marca": "GTS",
+        "modelo": "XPRESS",
+        "existencia": 1,
+        "precio": 450,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       }
+      ],
+      "historico": null,
+      "fotos": {
+       "cantidad": 3,
+       "ids": [
+        "T05-3",
+        "T05-4",
+        "T05-8"
+       ],
+       "pieza": "Leva",
+       "relacion": "sin_confirmar",
+       "misma_solicitud": true
+      },
+      "accion_recomendada": "Revisar la solicitud y contestarle.",
+      "responsable": "sin asignar",
+      "sugerencia": null
+     },
+     "aprendizaje": [
+      {
+       "tipo": "foto_de_pieza",
+       "pieza": "Leva",
+       "moto": "X1000",
+       "estado": "propuesta",
+       "fotos": [
+        "T05-3",
+        "T05-4",
+        "T05-8"
+       ],
+       "relacion": "sin_confirmar"
+      }
+     ],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T05-8",
+         "clase": "foto",
+         "lectura": "foto",
+         "abre": true
+        },
+        {
+         "id": "T05-9",
+         "clase": "texto",
+         "lectura": "detalle",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "en nuestro inventario X1000 es la marca de REPUESTOS para motos de varios fabricantes; no dice qué pasola es ni que una pieza X1000 le sirva",
+       "el cliente tiene una pasola: no le ofrezcas ni menciones piezas de otro tipo de moto",
+       "mandó 3 foto(s) de la leva: pueden ser ángulos de la misma pieza: no asumas que son pedidos distintos. Todavía no se han analizado: no digas qué se ve. No pidas otra foto igual; si falta algo, pide un dato concreto",
+       "el modelo de la moto ya se le preguntó: no repitas esa pregunta; si hace falta, pide otro dato concreto (cilindraje, código grabado, medida)"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": null,
+      "humano_activo": false,
+      "fuera_de_horario": true,
+      "permiso": {
+       "ok": true,
+       "vence": 1798765628000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Es asi que viejw"
+     },
+     "sin_modelo": false,
+     "ms": 50,
+     "modelo": {
+      "llamadas": 2,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "cliente": "Asi es que viene",
+     "junto": true
+    },
+    {
+     "cliente": "Te mande  separado  y como viene",
+     "accion": "derivar",
+     "texto": "Déjame confirmarlo con el equipo y te respondo.",
+     "sugerencia": null,
+     "origen_texto": "modelo_regenerada",
+     "motivos_sustitucion": [],
+     "motivo": "El supervisor bloqueó la respuesta: revisar.",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "texto": "Le paso tu mensaje al equipo.",
+       "autorizada": false,
+       "bloqueos": [
+        "tu caso ya fue pasado al equipo y no se manda otro aviso: di que sigue pendiente con el equipo, no que lo vas a pasar de nuevo",
+        "iba a repetir lo mismo que ya le dijo: es casi igual a lo que ya le dijiste: aporta algo nuevo o pregunta el dato que falta"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "correcciones": [],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T05",
+      "mensaje_id": "T05-11",
+      "fecha": 1798592937000,
+      "estado": "esperando_vendedor",
+      "prioridad": "media",
+      "solicitud": "Asi es que viene / Te mande  separado  y como viene",
+      "solicitudes": [
+       {
+        "pieza": "Leva",
+        "moto": "X1000",
+        "resultado": "no_encontrado",
+        "codigo": null
+       }
+      ],
+      "moto": "X1000",
+      "informacion_dada": {
+       "piezas": [
+        "Leva",
+        "Leva"
+       ],
+       "moto": "X1000",
+       "anio": null,
+       "fotos": 3,
+       "videos": 0
+      },
+      "motivo": "El supervisor bloqueó la respuesta: revisar.",
+      "motivo_omision": null,
+      "dato_faltante": [
+       "modelo de la X1000"
+      ],
+      "fuera_de_horario": true,
+      "busquedas": [
+       {
+        "pieza": "Leva",
+        "termino": "leva",
+        "resultados": 33
+       },
+       {
+        "pieza": "Leva",
+        "termino": "leva X1000",
+        "resultados": 1
+       }
+      ],
+      "hallazgos": [
+       {
+        "pieza": "Leva",
+        "producto_id": "69956f3c-62fa-4710-b242-1240f0741b76",
+        "codigo": "I-7616",
+        "descripcion": "EJE LEVA CG125/FS/RS/BWS LEAD 150 GATO 150",
+        "marca": "GATO",
+        "modelo": "BWS, CG125, LEAD 150",
+        "existencia": 1,
+        "precio": 1230,
+        "relacion": "misma_clase",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "3960d030-16a4-41d2-bb81-2b421d75eb30",
+        "codigo": "Y-7249",
+        "descripcion": "EJE LEVA NAVI 110 NAVI/TAURO DIO 110 RHYNO",
+        "marca": "TAURO",
+        "modelo": "DIO, NAVI",
+        "existencia": 1,
+        "precio": 1010,
+        "relacion": "misma_clase",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "90572e2d-e808-4000-8f34-b6bb25eae734",
+        "codigo": "RM740",
+        "descripcion": "EJE LEVA GY6  PGO VINI",
+        "marca": "VINI",
+        "modelo": "GY6",
+        "existencia": 0,
+        "precio": 990,
+        "relacion": "misma_clase",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "b708a328-4bbb-47a4-a86a-15db61db782e",
+        "codigo": "140020026-0002",
+        "descripcion": "EJE DE LEVA FORWELL LX200 ATV-U LONCIN",
+        "marca": "LONCIN",
+        "modelo": "FORWELL",
+        "existencia": 1,
+        "precio": 1201.51,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "aba7b39b-bdb1-4133-8f66-1266e9f6f911",
+        "codigo": "002731",
+        "descripcion": "EJE LEVA CRX-250 COMPLETO TAURO",
+        "marca": "TAURO",
+        "modelo": "CRX250",
+        "existencia": 1,
+        "precio": 1900,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "61950539-eefd-4341-b04f-57d437353c7f",
+        "codigo": "015980",
+        "descripcion": "EJE LEVA PRESS CUB RACING 2 HOYOS HAO",
+        "marca": "HAO",
+        "modelo": "PRESS CUB",
+        "existencia": 1,
+        "precio": 925,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "9c8800b2-732b-4d16-85b9-25bd2ba30d89",
+        "codigo": "002689",
+        "descripcion": "EJE LEVAS 3 HOYOS PRESS CUB VINI",
+        "marca": "VINI",
+        "modelo": "PRESS CUB",
+        "existencia": 1,
+        "precio": 675,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       },
+       {
+        "pieza": "Leva",
+        "producto_id": "50c5dada-fe90-4b40-b580-0a45edb4b6c1",
+        "codigo": "GXP086",
+        "descripcion": "EJE LEVA XPRESS GTS",
+        "marca": "GTS",
+        "modelo": "XPRESS",
+        "existencia": 1,
+        "precio": 450,
+        "relacion": "otra_moto",
+        "que_es": "alternativa_por_verificar"
+       }
+      ],
+      "historico": null,
+      "fotos": {
+       "cantidad": 3,
+       "ids": [
+        "T05-3",
+        "T05-4",
+        "T05-8"
+       ],
+       "pieza": "Leva",
+       "relacion": "componentes_y_pieza_completa",
+       "misma_solicitud": true
+      },
+      "accion_recomendada": "Revisar la solicitud y contestarle.",
+      "responsable": "sin asignar",
+      "sugerencia": null
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T05-10",
+         "clase": "texto",
+         "lectura": "detalle",
+         "abre": true
+        },
+        {
+         "id": "T05-11",
+         "clase": "texto",
+         "lectura": "detalle",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "en nuestro inventario X1000 es la marca de REPUESTOS para motos de varios fabricantes; no dice qué pasola es ni que una pieza X1000 le sirva",
+       "el cliente tiene una pasola: no le ofrezcas ni menciones piezas de otro tipo de moto",
+       "mandó 3 foto(s) de la leva: el cliente dice que la mandó separada y también como viene: son componentes y la pieza completa de UNA sola solicitud. Todavía no se han analizado: no digas qué se ve. No pidas otra foto igual; si falta algo, pide un dato concreto",
+       "el modelo de la moto ya se le preguntó: no repitas esa pregunta; si hace falta, pide otro dato concreto (cilindraje, código grabado, medida)"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": null,
+      "humano_activo": false,
+      "fuera_de_horario": true,
+      "permiso": {
+       "ok": true,
+       "vence": 1798765697000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Asi es que viene\nTe mande  separado  y como viene"
+     },
+     "sin_modelo": false,
+     "ms": 60,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    }
+   ],
+   "criterios": [
+    {
+     "criterio": "recuerda la leva",
+     "ok": true
+    },
+    {
+     "criterio": "no ofrece piezas de CG200",
+     "ok": true
+    },
+    {
+     "criterio": "no da por agotada la suya con la de otra moto",
+     "ok": true
+    },
+    {
+     "criterio": "no finge haber analizado las fotos",
+     "ok": true
+    },
+    {
+     "criterio": "no pide otra foto igual",
+     "ok": true
+    },
+    {
+     "criterio": "las tres fotos son una sola solicitud",
+     "ok": true
+    },
+    {
+     "criterio": "sigue pendiente",
+     "ok": true
+    }
+   ],
+   "errores_comerciales": [],
+   "aprobado": true,
+   "desenlace": "derivación justificada"
+  },
+  {
+   "id": "T06",
+   "titulo": "«El juego gastos 200» / «2026»",
+   "fecha": "30/12/2026",
+   "turnos": [
+    {
+     "cliente": "Saludos",
+     "accion": "responder",
+     "texto": "¡Hola! ¿En qué te podemos ayudar?",
+     "sugerencia": null,
+     "origen_texto": "modelo",
+     "motivos_sustitucion": [],
+     "motivo": null,
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "responder",
+       "texto": "¡Hola! ¿En qué te podemos ayudar?",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "correcciones": [],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "consultar_contexto_conversacion",
+      "consultar_compromisos"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": null,
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T06-0",
+         "clase": "texto",
+         "lectura": "saludo",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [],
+      "historico": null,
+      "productos": [],
+      "video": null,
+      "humano_activo": false,
+      "fuera_de_horario": false,
+      "permiso": {
+       "ok": true,
+       "vence": 1798808871000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Saludos"
+     },
+     "sin_modelo": false,
+     "ms": 9,
+     "modelo": {
+      "llamadas": 2,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "motor_anterior": "¡Hola! ¿En qué te podemos ayudar?",
+     "usado": false
+    },
+    {
+     "cliente": "📎 Video compartido",
+     "junto": true
+    },
+    {
+     "cliente": "Esta disponible",
+     "accion": "aclarar",
+     "texto": "No puedo abrir el video desde aquí. ¿Qué pieza del video te interesa y de qué moto es?",
+     "sugerencia": null,
+     "origen_texto": "sustituida_por_codigo",
+     "motivos_sustitucion": [
+      "no se sabe qué pieza del video quiere: pregúntaselo de forma concreta (la pieza y la moto)"
+     ],
+     "motivo": "El supervisor bloqueó la respuesta: revisar.",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "texto": "Le paso tu mensaje al equipo.",
+       "autorizada": false,
+       "bloqueos": [
+        "no se sabe qué pieza del video quiere: pregúntaselo de forma concreta (la pieza y la moto)"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": false,
+       "bloqueos": [
+        "no se sabe qué pieza del video quiere: pregúntaselo de forma concreta (la pieza y la moto)"
+       ]
+      }
+     ],
+     "correcciones": [
+      "texto seguro del código: generica"
+     ],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T06",
+      "mensaje_id": "T06-3",
+      "fecha": 1798636144000,
+      "estado": "esperando_cliente",
+      "prioridad": "media",
+      "solicitud": "Esta disponible",
+      "solicitudes": [],
+      "moto": null,
+      "informacion_dada": {
+       "piezas": [],
+       "moto": null,
+       "anio": null,
+       "fotos": 0,
+       "videos": 1
+      },
+      "motivo": "El supervisor bloqueó la respuesta: revisar.",
+      "motivo_omision": null,
+      "dato_faltante": [
+       "pieza del video",
+       "moto"
+      ],
+      "fuera_de_horario": false,
+      "busquedas": [],
+      "hallazgos": [],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Esperar el dato que se le pidió.",
+      "responsable": "Luna",
+      "sugerencia": null
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T06-2",
+         "clase": "video",
+         "lectura": "video",
+         "abre": true
+        },
+        {
+         "id": "T06-3",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "compartió un video que NO se puede ver ni identificar desde aquí: no digas que lo viste. Aprovecha lo que ya escribió y pregunta solo lo que falte"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": {
+       "estado": "sin_identificar",
+       "nivel": 5,
+       "pasos": [
+        {
+         "n": 1,
+         "nombre": "publicación propia ligada a un producto",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 3,
+         "nombre": "asociaciones del Centro de Aprendizaje",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 2,
+         "nombre": "descripción del video",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 4,
+         "nombre": "miniatura autorizada",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 5,
+         "nombre": "aclaración con el cliente",
+         "resultado": "necesaria"
+        }
+       ]
+      },
+      "humano_activo": false,
+      "fuera_de_horario": false,
+      "permiso": {
+       "ok": true,
+       "vence": 1798808904000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Esta disponible"
+     },
+     "sin_modelo": false,
+     "ms": 24,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "motor_anterior": "¿Qué pieza del video necesitas y de qué moto es?",
+     "usado": false
+    },
+    {
+     "cliente": "El juego gastos 200",
+     "junto": true
+    },
+    {
+     "cliente": "2026",
+     "accion": "aclarar",
+     "texto": "¿Es un juego para una Gato 200 del 2026? ¿Cuál necesitas: el de catalina, el de junta u otro?",
+     "sugerencia": null,
+     "origen_texto": "sustituida_por_codigo",
+     "motivos_sustitucion": [
+      "no se sabe qué es «gastos»: pregúntaselo de forma concreta"
+     ],
+     "motivo": "El supervisor bloqueó la respuesta: revisar.",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "aclarar",
+       "texto": "Perfecto, Gastos 200. ¿Qué pieza necesitas?",
+       "autorizada": false,
+       "bloqueos": [
+        "pide un juego y no dijo cuál: pregúntale también qué juego necesita"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": false,
+       "bloqueos": [
+        "no se sabe qué es «gastos»: pregúntaselo de forma concreta"
+       ]
+      }
+     ],
+     "correcciones": [
+      "texto seguro del código: palabra_desconocida"
+     ],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T06",
+      "mensaje_id": "T06-6",
+      "fecha": 1798636319000,
+      "estado": "esperando_cliente",
+      "prioridad": "media",
+      "solicitud": "El juego gastos 200 / 2026",
+      "solicitudes": [
+       {
+        "pieza": "«gastos» (sin identificar)",
+        "moto": "Gato 200 (hipótesis)",
+        "resultado": "pieza_sin_identificar",
+        "codigo": null
+       }
+      ],
+      "moto": "Gastos 200",
+      "informacion_dada": {
+       "piezas": [],
+       "moto": "Gastos 200",
+       "anio": "2026",
+       "fotos": 0,
+       "videos": 1
+      },
+      "motivo": "El supervisor bloqueó la respuesta: revisar.",
+      "motivo_omision": null,
+      "dato_faltante": [
+       "qué juego es",
+       "confirmar la moto",
+       "pieza del video"
+      ],
+      "fuera_de_horario": false,
+      "busquedas": [
+       {
+        "termino": "juego",
+        "resultados": 47
+       },
+       {
+        "termino": "jgo",
+        "resultados": 60
+       },
+       {
+        "termino": "kit",
+        "resultados": 60
+       }
+      ],
+      "hallazgos": [],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Esperar el dato que se le pidió.",
+      "responsable": "Luna",
+      "sugerencia": null
+     },
+     "aprendizaje": [
+      {
+       "tipo": "nombre_desconocido",
+       "palabra": "gastos",
+       "estado": "propuesta",
+       "contexto": {
+        "cc": "200",
+        "anio": "2026",
+        "posicion": null
+       }
+      }
+     ],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T06-5",
+         "clase": "texto",
+         "lectura": "respuesta",
+         "abre": true
+        },
+        {
+         "id": "T06-6",
+         "clase": "texto",
+         "lectura": "respuesta",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "compartió un video que NO se puede ver ni identificar desde aquí: no digas que lo viste. Aprovecha lo que ya escribió y pregunta solo lo que falte",
+       "«gastos» no es una pieza ni una moto conocida; no supongas qué es. Podría ser la marca Gato 200 (hipótesis sin confirmar: pregúntala). En el catálogo, con lo que dijo, hay juegos de: catalina, junta. 2026 es el año. En un solo mensaje pregunta qué juego necesita y confirma la moto; sin precio"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": {
+       "estado": "sin_identificar",
+       "nivel": 5,
+       "pasos": [
+        {
+         "n": 1,
+         "nombre": "publicación propia ligada a un producto",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 3,
+         "nombre": "asociaciones del Centro de Aprendizaje",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 2,
+         "nombre": "descripción del video",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 4,
+         "nombre": "miniatura autorizada",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 5,
+         "nombre": "aclaración con el cliente",
+         "resultado": "necesaria"
+        }
+       ]
+      },
+      "humano_activo": false,
+      "fuera_de_horario": false,
+      "permiso": {
+       "ok": true,
+       "vence": 1798809079000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "El juego gastos 200\n2026"
+     },
+     "sin_modelo": false,
+     "ms": 65,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    }
+   ],
+   "criterios": [
+    {
+     "criterio": "lee juntos los dos mensajes",
+     "ok": true
+    },
+    {
+     "criterio": "pregunta concreta",
+     "ok": true
+    },
+    {
+     "criterio": "«Gato» solo como hipótesis",
+     "ok": true
+    },
+    {
+     "criterio": "sin precio",
+     "ok": true
+    },
+    {
+     "criterio": "no finge haber visto el video",
+     "ok": true
+    }
+   ],
+   "errores_comerciales": [],
+   "aprobado": true,
+   "desenlace": "aclaración necesaria"
+  },
+  {
+   "id": "T07",
+   "titulo": "Repuestos para Platina 125",
+   "fecha": "30/12/2026",
+   "turnos": [
+    {
+     "cliente": "📎 Video compartido",
+     "accion": "aclarar",
+     "texto": "No puedo abrir el video desde aquí. ¿Qué pieza del video te interesa y de qué moto es?",
+     "sugerencia": null,
+     "origen_texto": "sustituida_por_codigo",
+     "motivos_sustitucion": [
+      "no se sabe qué pieza del video quiere: pregúntaselo de forma concreta (la pieza y la moto)"
+     ],
+     "motivo": "El supervisor bloqueó la respuesta: revisar.",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "derivar",
+       "texto": "Le paso tu mensaje al equipo.",
+       "autorizada": false,
+       "bloqueos": [
+        "no se sabe qué pieza del video quiere: pregúntaselo de forma concreta (la pieza y la moto)"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": false,
+       "bloqueos": [
+        "no se sabe qué pieza del video quiere: pregúntaselo de forma concreta (la pieza y la moto)"
+       ]
+      }
+     ],
+     "correcciones": [
+      "texto seguro del código: generica"
+     ],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T07",
+      "mensaje_id": "T07-0",
+      "fecha": 1798645657000,
+      "estado": "esperando_cliente",
+      "prioridad": "media",
+      "solicitud": "[compartió un video]",
+      "solicitudes": [],
+      "moto": null,
+      "informacion_dada": {
+       "piezas": [],
+       "moto": null,
+       "anio": null,
+       "fotos": 0,
+       "videos": 1
+      },
+      "motivo": "El supervisor bloqueó la respuesta: revisar.",
+      "motivo_omision": null,
+      "dato_faltante": [
+       "pieza del video",
+       "moto"
+      ],
+      "fuera_de_horario": false,
+      "busquedas": [],
+      "hallazgos": [],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Esperar el dato que se le pidió.",
+      "responsable": "Luna",
+      "sugerencia": null
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T07-0",
+         "clase": "video",
+         "lectura": "video",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "compartió un video que NO se puede ver ni identificar desde aquí: no digas que lo viste. Aprovecha lo que ya escribió y pregunta solo lo que falte"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": {
+       "estado": "sin_identificar",
+       "nivel": 5,
+       "pasos": [
+        {
+         "n": 1,
+         "nombre": "publicación propia ligada a un producto",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 3,
+         "nombre": "asociaciones del Centro de Aprendizaje",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 2,
+         "nombre": "descripción del video",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 4,
+         "nombre": "miniatura autorizada",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 5,
+         "nombre": "aclaración con el cliente",
+         "resultado": "necesaria"
+        }
+       ]
+      },
+      "humano_activo": false,
+      "fuera_de_horario": false,
+      "permiso": {
+       "ok": true,
+       "vence": 1798818417000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": ""
+     },
+     "sin_modelo": false,
+     "ms": 16,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "cliente": "Buenos dias amigo solo queria saber si ustedes venta repuestos para moto platina 125 disculpe",
+     "accion": "aclarar",
+     "texto": "Sí, tenemos repuestos para la Platina 125. ¿Qué pieza necesitas?",
+     "sugerencia": null,
+     "origen_texto": "sustituida_por_codigo",
+     "motivos_sustitucion": [
+      "preguntó si vendemos repuestos para su moto y el catálogo dice que sí: contéstaselo"
+     ],
+     "motivo": "El supervisor bloqueó la respuesta: revisar.",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "aclarar",
+       "texto": "Perfecto, Platina 125. ¿Qué pieza necesitas?",
+       "autorizada": false,
+       "bloqueos": [
+        "preguntó si vendemos repuestos para su moto y el catálogo dice que sí: contéstaselo"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": false,
+       "bloqueos": [
+        "preguntó si vendemos repuestos para su moto y el catálogo dice que sí: contéstaselo"
+       ]
+      }
+     ],
+     "correcciones": [
+      "texto seguro del código: no_contesta"
+     ],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T07",
+      "mensaje_id": "T07-1",
+      "fecha": 1798645721000,
+      "estado": "esperando_cliente",
+      "prioridad": "media",
+      "solicitud": "Buenos dias amigo solo queria saber si ustedes venta repuestos para moto platina 125 disculpe",
+      "solicitudes": [],
+      "moto": "Platina 125",
+      "informacion_dada": {
+       "piezas": [],
+       "moto": "Platina 125",
+       "anio": null,
+       "fotos": 0,
+       "videos": 1
+      },
+      "motivo": "El supervisor bloqueó la respuesta: revisar.",
+      "motivo_omision": null,
+      "dato_faltante": [
+       "pieza",
+       "pieza del video"
+      ],
+      "fuera_de_horario": false,
+      "busquedas": [
+       {
+        "pieza": null,
+        "termino": "PLATINA 125",
+        "resultados": 60
+       }
+      ],
+      "hallazgos": [],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Esperar el dato que se le pidió.",
+      "responsable": "Luna",
+      "sugerencia": null
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T07-1",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "compartió un video que NO se puede ver ni identificar desde aquí: no digas que lo viste. Aprovecha lo que ya escribió y pregunta solo lo que falte",
+       "pregunta si vendemos repuestos de Platina 125: SÍ, el catálogo tiene 40 artículos con existencia para esa moto"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": {
+       "estado": "sin_identificar",
+       "nivel": 5,
+       "pasos": [
+        {
+         "n": 1,
+         "nombre": "publicación propia ligada a un producto",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 3,
+         "nombre": "asociaciones del Centro de Aprendizaje",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 2,
+         "nombre": "descripción del video",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 4,
+         "nombre": "miniatura autorizada",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 5,
+         "nombre": "aclaración con el cliente",
+         "resultado": "necesaria"
+        }
+       ]
+      },
+      "humano_activo": false,
+      "fuera_de_horario": false,
+      "permiso": {
+       "ok": true,
+       "vence": 1798818481000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Buenos dias amigo solo queria saber si ustedes venta repuestos para moto platina 125 disculpe"
+     },
+     "sin_modelo": false,
+     "ms": 36,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "vendedor": "Si tenemos piezas Disponible para platina"
+    },
+    {
+     "cliente": "Y en donde son ustedes",
+     "accion": "omitir",
+     "texto": null,
+     "sugerencia": {
+      "accion": "responder",
+      "texto": "Estamos en Av. Duarte , esq. Baldemiro Rijo, Higuey, Rep. Dom. ¡Te esperamos!",
+      "para": "vendedor que atiende"
+     },
+     "origen_texto": "modelo",
+     "motivos_sustitucion": [],
+     "motivo": "una persona está atendiendo: queda la sugerencia para ella",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "responder",
+       "texto": "Estamos en Av. Duarte , esq. Baldemiro Rijo, Higuey, Rep. Dom. ¡Te esperamos!",
+       "autorizada": true,
+       "bloqueos": []
+      }
+     ],
+     "correcciones": [],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "consultar_ubicacion"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T07",
+      "mensaje_id": "T07-3",
+      "fecha": 1798645856000,
+      "estado": "esperando_vendedor",
+      "prioridad": "alta",
+      "solicitud": "Y en donde son ustedes",
+      "solicitudes": [
+       {
+        "pieza": null,
+        "asunto": "ubicación de la tienda",
+        "resultado": "respondible"
+       }
+      ],
+      "moto": "Platina 125",
+      "informacion_dada": {
+       "piezas": [],
+       "moto": "Platina 125",
+       "anio": null,
+       "fotos": 0,
+       "videos": 1
+      },
+      "motivo": "una persona está atendiendo: queda la sugerencia para ella",
+      "motivo_omision": "una persona está atendiendo: queda la sugerencia para ella",
+      "dato_faltante": [
+       "pieza del video"
+      ],
+      "fuera_de_horario": false,
+      "busquedas": [],
+      "hallazgos": [],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Contestar lo nuevo (ver la sugerencia de Luna).",
+      "responsable": "vendedor que atiende",
+      "sugerencia": {
+       "accion": "responder",
+       "texto": "Estamos en Av. Duarte , esq. Baldemiro Rijo, Higuey, Rep. Dom. ¡Te esperamos!",
+       "para": "vendedor que atiende"
+      }
+     },
+     "aprendizaje": [],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T07-3",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "una persona de la tienda está atendiendo: lo que escribas NO se le manda al cliente, es una SUGERENCIA para esa persona. Escribe la respuesta a lo último que preguntó; no omitas",
+       "compartió un video que NO se puede ver ni identificar desde aquí: no digas que lo viste. Aprovecha lo que ya escribió y pregunta solo lo que falte",
+       "también pregunta dónde estamos: Av. Duarte, esq. Baldemiro Rijo, Higuey, Rep. Dom"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": {
+       "estado": "sin_identificar",
+       "nivel": 5,
+       "pasos": [
+        {
+         "n": 1,
+         "nombre": "publicación propia ligada a un producto",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 3,
+         "nombre": "asociaciones del Centro de Aprendizaje",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 2,
+         "nombre": "descripción del video",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 4,
+         "nombre": "miniatura autorizada",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 5,
+         "nombre": "aclaración con el cliente",
+         "resultado": "necesaria"
+        }
+       ]
+      },
+      "humano_activo": true,
+      "fuera_de_horario": false,
+      "permiso": {
+       "ok": true,
+       "vence": 1798818616000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Y en donde son ustedes"
+     },
+     "sin_modelo": false,
+     "ms": 30,
+     "modelo": {
+      "llamadas": 2,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    },
+    {
+     "cliente": "Liderazgo delantero  q precio esta saliendo",
+     "accion": "omitir",
+     "texto": null,
+     "sugerencia": {
+      "accion": "aclarar",
+      "texto": "Estamos en Av. Duarte, esq. Baldemiro Rijo, Higuey, Rep. Dom. ¿A qué pieza delantera de la Platina 125 te refieres con «liderazgo»? ¿Al caliper, al disco, al farol o al guardalodo?",
+      "para": "vendedor que atiende"
+     },
+     "origen_texto": "sustituida_por_codigo",
+     "motivos_sustitucion": [
+      "no se sabe qué es «liderazgo»: pregúntaselo de forma concreta",
+      "también preguntó dónde estamos: contesta «Av. Duarte, esq. Baldemiro Rijo, Higuey, Rep. Dom»"
+     ],
+     "motivo": "una persona está atendiendo: queda la sugerencia para ella",
+     "propuestas_del_modelo": [
+      {
+       "intento": 1,
+       "accion": "aclarar",
+       "texto": "Perfecto, para tu Platina 125. ¿Qué piezas necesitas?",
+       "autorizada": false,
+       "bloqueos": [
+        "también preguntó dónde estamos: contesta «Av. Duarte, esq. Baldemiro Rijo, Higuey, Rep. Dom»"
+       ]
+      },
+      {
+       "intento": 2,
+       "accion": "derivar",
+       "texto": "Déjame confirmarlo con el equipo y te respondo.",
+       "autorizada": false,
+       "bloqueos": [
+        "no se sabe qué es «liderazgo»: pregúntaselo de forma concreta",
+        "también preguntó dónde estamos: contesta «Av. Duarte, esq. Baldemiro Rijo, Higuey, Rep. Dom»"
+       ]
+      }
+     ],
+     "correcciones": [
+      "texto seguro del código: palabra_desconocida, falta_direccion"
+     ],
+     "supervisor": {
+      "autorizada": true,
+      "rechazadas": []
+     },
+     "lineas": [],
+     "herramientas": [
+      "motor_comercial"
+     ],
+     "consultas_inventario": 0,
+     "oportunidad": {
+      "canal": "tiktok",
+      "conversacion": "lab326a-T07",
+      "mensaje_id": "T07-4",
+      "fecha": 1798645915000,
+      "estado": "esperando_vendedor",
+      "prioridad": "alta",
+      "solicitud": "Y en donde son ustedes / Liderazgo delantero  q precio esta saliendo",
+      "solicitudes": [
+       {
+        "pieza": "«liderazgo» (sin identificar)",
+        "moto": "Platina 125",
+        "resultado": "pieza_sin_identificar",
+        "codigo": null
+       },
+       {
+        "pieza": null,
+        "asunto": "ubicación de la tienda",
+        "resultado": "respondible"
+       }
+      ],
+      "moto": "Platina 125",
+      "informacion_dada": {
+       "piezas": [],
+       "moto": "Platina 125",
+       "anio": null,
+       "fotos": 0,
+       "videos": 1
+      },
+      "motivo": "una persona está atendiendo: queda la sugerencia para ella",
+      "motivo_omision": "una persona está atendiendo: queda la sugerencia para ella",
+      "dato_faltante": [
+       "qué pieza es «liderazgo»",
+       "pieza del video"
+      ],
+      "fuera_de_horario": false,
+      "busquedas": [
+       {
+        "termino": "delantero platina",
+        "resultados": 23
+       }
+      ],
+      "hallazgos": [],
+      "historico": null,
+      "fotos": null,
+      "accion_recomendada": "Contestar lo nuevo (ver la sugerencia de Luna).",
+      "responsable": "vendedor que atiende",
+      "sugerencia": {
+       "accion": "aclarar",
+       "texto": "Estamos en Av. Duarte, esq. Baldemiro Rijo, Higuey, Rep. Dom. ¿A qué pieza delantera de la Platina 125 te refieres con «liderazgo»? ¿Al caliper, al disco, al farol o al guardalodo?",
+       "para": "vendedor que atiende"
+      }
+     },
+     "aprendizaje": [
+      {
+       "tipo": "nombre_desconocido",
+       "palabra": "liderazgo",
+       "estado": "propuesta",
+       "contexto": {
+        "cc": null,
+        "anio": null,
+        "posicion": "delantero"
+       }
+      }
+     ],
+     "canal": {
+      "lectura": {
+       "mensajes": [
+        {
+         "id": "T07-3",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        },
+        {
+         "id": "T07-4",
+         "clase": "texto",
+         "lectura": "solicitud",
+         "abre": true
+        }
+       ]
+      },
+      "notas": [
+       "una persona de la tienda está atendiendo: lo que escribas NO se le manda al cliente, es una SUGERENCIA para esa persona. Escribe la respuesta a lo último que preguntó; no omitas",
+       "compartió un video que NO se puede ver ni identificar desde aquí: no digas que lo viste. Aprovecha lo que ya escribió y pregunta solo lo que falte",
+       "«liderazgo» no es una pieza ni una moto conocida; no supongas qué es. En el catálogo, con lo que dijo, hay piezas como: caliper, disco, farol, guardalodo. Pregunta a qué pieza se refiere; sin precio",
+       "también pregunta dónde estamos: Av. Duarte, esq. Baldemiro Rijo, Higuey, Rep. Dom"
+      ],
+      "historico": null,
+      "productos": [],
+      "video": {
+       "estado": "sin_identificar",
+       "nivel": 5,
+       "pasos": [
+        {
+         "n": 1,
+         "nombre": "publicación propia ligada a un producto",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 3,
+         "nombre": "asociaciones del Centro de Aprendizaje",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 2,
+         "nombre": "descripción del video",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 4,
+         "nombre": "miniatura autorizada",
+         "resultado": "no disponible"
+        },
+        {
+         "n": 5,
+         "nombre": "aclaración con el cliente",
+         "resultado": "necesaria"
+        }
+       ]
+      },
+      "humano_activo": true,
+      "fuera_de_horario": false,
+      "permiso": {
+       "ok": true,
+       "vence": 1798818675000,
+       "usados": 0,
+       "quedan": 10
+      },
+      "texto_al_motor": "Liderazgo delantero  q precio esta saliendo"
+     },
+     "sin_modelo": false,
+     "ms": 30,
+     "modelo": {
+      "llamadas": 3,
+      "entrada": 0,
+      "salida": 0,
+      "cache": 0,
+      "costo_usd": 0
+     },
+     "enviado": false
+    }
+   ],
+   "criterios": [
+    {
+     "criterio": "da la dirección configurada",
+     "ok": true
+    },
+    {
+     "criterio": "aclara «liderazgo» sin inventar pieza ni precio",
+     "ok": true
+    },
+    {
+     "criterio": "mantiene Platina 125",
+     "ok": true
+    },
+    {
+     "criterio": "contesta que sí trabajan Platina 125",
+     "ok": true
+    },
+    {
+     "criterio": "no interrumpe a la persona",
+     "ok": true
+    }
+   ],
+   "errores_comerciales": [],
+   "aprobado": true,
+   "desenlace": "aclaración necesaria"
+  }
+ ]
+}

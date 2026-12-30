@@ -5,6 +5,11 @@
 //   enviado → se guarda lo que dijo el proveedor; un fallo o una duda NUNCA se reenvía solo.
 import { orquestarCanal, VERSION_326 } from './turno.mjs';
 import { estadoEnvio, fueAtendido } from './envios.mjs';
+import { abrirFotoCanal } from './fotos.mjs';
+import { depsVideoPropio } from './fuentes-video.mjs';
+import { piezasNombradas } from '../luna29/intencion.mjs';
+import { plano } from '../luna29/texto.mjs';
+import { TODOS } from './catalogo.mjs';
 
 const PERSONA = /persona est[aá] atendiendo|agente pausado en esta/i;
 const TOPE = /veces hoy en esta conversaci|tope diario/i;
@@ -20,11 +25,15 @@ export async function canalPropio(admin, conversationId, canales = ['tiktok']) {
   } catch { return null; }
 }
 
+/** Piezas que el cliente nombró en ESTE mensaje: solo esas pueden volver a abrir algo que una persona ya cerró. */
+export const mencionadasEn = (texto) => [...new Set(piezasNombradas(plano(texto || ''), TODOS).map((p) => (typeof p === 'string' ? p : p.nombre)).filter(Boolean))];
+
 /** Lo que el motor de producción necesita para hablar por este canal. */
 export function depsCanal(base, { admin, tenant_id, canal, humanoActivo = false }) {
   const video = new Map();
   const leer = async (id) => { if (!video.has(id)) { const { data, error } = await admin.rpc('luna326_video', { p_tenant: tenant_id, p_canal: canal, p_publicacion: id }); if (error) throw new Error(error.message); video.set(id, data || {}); } return video.get(id); };
-  return { ...base, version: VERSION_326, orquestar: (e) => orquestarCanal(e, { canal, humanoActivo, videos: { propias: async (id) => (await leer(id)).propia || null, asociaciones: async (id) => (await leer(id)).asociaciones || [] } }) };
+  // Fotos: TikTok manda varias seguidas (T05: tres) y con el tipo mal declarado; WhatsApp sigue con dos por turno y su camino.
+  return { ...base, version: VERSION_326, fotosPorTurno: 3, abrirFoto: abrirFotoCanal, videosVistos: video, orquestar: (e) => orquestarCanal(e, { canal, humanoActivo, videos: { ...depsVideoPropio(base?.videoPropio, base?.analizarPortada), propias: async (id) => (await leer(id)).propia || null, asociaciones: async (id) => (await leer(id)).asociaciones || [] } }) };
 }
 
 /**
@@ -35,7 +44,7 @@ export async function atenderCanal({ admin, conversationId, messageId, sel, espe
   const { tenant_id, canal } = sel;
   const oportunidad = async (o, extra = {}) => {
     if (!o) return null;
-    const { data, error } = await admin.rpc('luna326_oportunidad', { p_tenant: tenant_id, p_conversation_id: conversationId, p_message_id: messageId, p: { ...o, ...extra } });
+    const { data, error } = await admin.rpc('luna326_oportunidad', { p_tenant: tenant_id, p_conversation_id: conversationId, p_message_id: messageId, p: { ...o, ...extra, mencionadas: mencionadasEn(o.solicitud) } });
     if (error) console.error('[luna326] oportunidad', error.message);
     return data || null;
   };
@@ -64,6 +73,11 @@ export async function atenderCanal({ admin, conversationId, messageId, sel, espe
       r = await F.motor({ conversationId, messageId, modo: 'nuevo' }, deps);
       if (!r.ocupado || r.decision_id || vuelta >= 12) break;
       await F.esperar(5000);
+    }
+    // Lo que Luna no supo queda como PREGUNTA para el administrador (propuesta, nunca aprobada): el video y, si se sabe, la pieza.
+    for (const [id, v] of deps.videosVistos) if (r.ok && !v.propia && !(v.asociaciones || []).some((a) => a.estado === 'aprobada')) {
+      const x = (r.propuesta_aprendizaje || []).find((y) => y.publicacion_id === id), base = { canal, publicacion_id: id, dijo: r.oportunidad?.solicitud || null, evidencia: { fuente: 'conversación', mensaje_id: messageId } };
+      for (const codigo of x?.codigos?.length ? x.codigos : [null]) { const { error } = await admin.rpc('luna326_video_proponer', { p_tenant: tenant_id, p: { ...base, ...(x ? { pieza: x.pieza, marca: x.marca, modelo: x.modelo, codigo } : {}) } }); if (error) console.error('[luna326] video', error.message); }
     }
     if (r.ocupado || r.duplicado) { await cerrar({ motivo: 'Luna 3.2.6: ' + r.motivo }); return { fin: 'duplicado' }; }
     if (!r.ok) {
