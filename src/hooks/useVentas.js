@@ -1031,69 +1031,26 @@ export const useVentas = () => {
     const { data: compraLaHermana } = await supabase.rpc('compra_la_hermana');
     if (compraLaHermana === true) return;
 
-    const { data: productos, error } = await supabase
-      .from('productos')
-      .select('id, codigo, descripcion, min_stock, max_stock, suplidor_id, activo, traido_de, naturaleza, solo_por_encargo')
-      .in('id', productIds);
-
-    if (error || !productos?.length) {
-      console.warn('[Ventas] No se pudo verificar reposicion automatica:', error?.message);
+    // (31/12/2026) Cuánto pedir lo decide la base con la MISMA regla de la Orden
+    // Automática: descuenta lo que ya está en la orden, lo que viene en camino y
+    // los equivalentes. Antes cada venta sumaba otra vez todo lo que faltaba.
+    const { data: reponer, error } = await supabase.rpc('reposicion_por_venta', { p_ids: productIds });
+    if (error) {
+      console.warn('[Ventas] No se pudo verificar reposicion automatica:', error.message);
+      toast({ title: 'Reposición sin revisar', description: 'La venta se grabó, pero no se pudo revisar si hay que reponer. La Orden Automática lo recoge.' });
       return;
     }
 
     const enviados = [];
-    const sinSuplidor = [];
+    const sinSuplidor = (reponer || []).filter((r) => r.motivo === 'sin_suplidor').map((r) => r.codigo);
 
-    // Las existencias, TODAS A LA VEZ. Esto preguntaba una por una, en fila:
-    // una venta de ocho renglones eran ocho viajes al servidor esperándose
-    // unos a otros. Ahora salen juntos y se espera una sola vez.
-    // Pieza traída del catálogo de otra empresa del grupo: la repone esa
-    // empresa, no esta (sql/vender_catalogo_hermano.sql).
-    // (13/11/2026) Un servicio o un inmueble no tiene existencia que reponer:
-    // antes salia el aviso rojo 'Reposicion pendiente ... SERV-GENERAL' en cada venta.
-    // (01/12/2026) "Solo por encargo" (No pedir más): vender la última no la vuelve a pedir.
-    const activos = productos.filter((p) => p.activo && !p.traido_de && !p.solo_por_encargo && (p.naturaleza || 'bien') === 'bien');
-    const existencias = await Promise.all(activos.map(async (p) => {
-      const { data, error } = await supabase.rpc('get_stock_actual', { producto_uuid: p.id });
-      return { id: p.id, existencia: Number(data || 0), error };
-    }));
-    const existenciaPorId = new Map(existencias.map((e) => [e.id, e]));
-
-    for (const producto of activos) {
-      const minStock = Number(producto.min_stock || 0);
-      const medida = existenciaPorId.get(producto.id);
-
-      if (medida?.error) {
-        console.warn('[Ventas] No se pudo calcular existencia para reposicion:', producto.codigo, medida.error.message);
-        continue;
-      }
-
-      const existenciaFinal = medida?.existencia ?? 0;
-      // Saltar si el producto aun tiene stock suficiente:
-      //  - Con min_stock configurado: skip si existencia > min_stock.
-      //  - Sin min_stock: solo repone cuando llega a 0 o negativo (el producto
-      //    se acaba de vender, asi que sabemos que tiene rotacion real).
-      if (minStock > 0) {
-        if (existenciaFinal > minStock) continue;
-      } else {
-        if (existenciaFinal > 0) continue;
-      }
-
-      if (!producto.suplidor_id) {
-        sinSuplidor.push(producto.codigo);
-        continue;
-      }
-
-      // Objetivo: max_stock, min_stock, o al menos 1 (si nada esta configurado).
-      const objetivoBase = Math.max(minStock, 1);
-      const objetivo = Math.max(Number(producto.max_stock || 0), objetivoBase);
-      const cantidadSugerida = Math.max(1, Math.ceil(objetivo - existenciaFinal));
-      const result = await sendProductToOrdenCompra(producto, { quantity: cantidadSugerida });
-
+    // Las lentas y caras no entran solas: salen en "Lentas: decide tú" de la orden.
+    for (const r of (reponer || []).filter((x) => x.motivo === 'pedir' && Number(x.cantidad) > 0)) {
+      const result = await sendProductToOrdenCompra({ id: r.producto_id, codigo: r.codigo }, { quantity: Number(r.cantidad), automatico: true });
       if (result.success) {
-        enviados.push(producto.codigo);
+        enviados.push(r.codigo);
       } else {
-        console.warn('[Ventas] Reposicion automatica no enviada:', producto.codigo, result.message);
+        console.warn('[Ventas] Reposicion automatica no enviada:', r.codigo, result.message);
       }
     }
 

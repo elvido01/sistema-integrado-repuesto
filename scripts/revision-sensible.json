@@ -340,7 +340,7 @@
     "src/components/ventas/VentasTable.jsx": "ea37ab94cbea29f8",
     "src/contexts/ComprasContext.jsx": "b13374173cfc10f7",
     "src/contexts/FacturacionContext.jsx": "62d061043619e679",
-    "src/hooks/useVentas.js": "0da4ff8df26db104",
+    "src/hooks/useVentas.js": "05af30a4b4c45148",
     "src/lib/almacenUtils.js": "8db6d7fc5022fc4f",
     "src/lib/chasisFactura.js": "f2bdf117932626a9",
     "src/lib/comisionUnidad.js": "dedd9a888a8d9320",
@@ -368,7 +368,7 @@
     "src/pages/ListaChasisPrestamosPage.jsx": "b1b70541508a15c1",
     "src/pages/NominaPage.jsx": "6be48f0f62f10ad9",
     "src/pages/NotaCreditoFinancieraPage.jsx": "60f22f98d7f187ac",
-    "src/pages/OrdenCompraPage.jsx": "903dfe80a1bd4c67",
+    "src/pages/OrdenCompraPage.jsx": "7e2c4f025370a2fa",
     "src/pages/OrdenCompraPage.jsx.bak": "110571cb948515bc",
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
     "src/pages/PagoSuplidoresPage.jsx": "d86c0802d0b036ca",
@@ -383,7 +383,7 @@
     "src/repositories/inventario/productosRepository.js": "76ff7ca5354624bf",
     "src/repositories/ventas/facturasRepository.js": "4adec86b83d8196e",
     "src/services/comprasInteligentesService.js": "38f50108ac180fa0",
-    "src/services/sendToOrdenCompra.js": "80c9086a1e10ed14",
+    "src/services/sendToOrdenCompra.js": "63f8ee8445eb8f70",
     "supabase/functions/dgii-callback/deno.json": "39b1cba2499fdc2a",
     "supabase/functions/dgii-callback/import_map.json": "3d5861c491100d4a",
     "supabase/functions/dgii-callback/index.ts": "bb6a9eb0238cd9d4",
@@ -554,19 +554,12 @@
     "sql/luna_326b_cierre_retiro_estructural.sql": "aa66272bb7fd6369",
     "sql/luna_326b_cierre_revertir_plataforma.sql": "b4ab6fda929b9958",
     "sql/luna_326b_cierre_sombra.sql": "d77c6b7c6078f858",
-    "src/lib/reimprimirRecibo.js": "465bde182fa6b3d4"
+    "src/lib/reimprimirRecibo.js": "465bde182fa6b3d4",
+    "sql/orden_compra_regla_unica.sql": "3881ecda228ebcb4",
+    "src/components/compras/AvisosReposicion.jsx": "435d4966adc2a223",
+    "src/lib/ordenCompraReposicion.js": "0fe83327b5af265a"
   },
   "historial": [
-    {
-      "fecha": "2026-11-28",
-      "nota": "code-review high: 4 SQL de config de MotoPrestamos Caminero Morla sin hallazgos (tipo, nombre, carta_ruta, solicitudes_compras); agente CRM: 7 importantes corregidos (re-chequeo antes de enviar, carrera con webhook Meta, mensajes viejos, envio sin info, eco del agente, avisos, plan en la base) + config_empresa por tenant en hermes-sugerir",
-      "archivos": [
-        "sql/motoprestamos_caminero_morla_carta_ruta.sql",
-        "sql/motoprestamos_caminero_morla_financiera.sql",
-        "sql/motoprestamos_caminero_morla_nombre.sql",
-        "sql/motoprestamos_caminero_morla_solicitudes_compras.sql"
-      ]
-    },
     {
       "fecha": "2026-11-28",
       "nota": "code-review high: Carta de Ruta y Solicitudes de Compras filtradas por empresa activa (superadmin veia todas); 2 importantes corregidos (spinner sin empresa, busqueda sin empresa) + vendedores por empresa",
@@ -1061,6 +1054,18 @@
       "nota": "code-review high (2 pasadas) de recibos con letra de impresora: 8 + 2 hallazgos, los 10 corregidos y con pruebas; los 2 ultimos arreglos sin tercera pasada",
       "archivos": [
         "src/pages/ReciboIngresoPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-31",
+      "nota": "code-review high: tres revisiones, 31 hallazgos corregidos; los arreglos de la tercera se probaron con pruebas y ensayos revertidos, sin cuarta revision",
+      "archivos": [
+        "sql/orden_compra_regla_unica.sql",
+        "src/components/compras/AvisosReposicion.jsx",
+        "src/hooks/useVentas.js",
+        "src/lib/ordenCompraReposicion.js",
+        "src/pages/OrdenCompraPage.jsx",
+        "src/services/sendToOrdenCompra.js"
       ]
     }
   ]

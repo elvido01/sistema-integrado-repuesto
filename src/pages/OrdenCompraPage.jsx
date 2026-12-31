@@ -28,6 +28,11 @@ import SuplidorSearchModal from '@/components/compras/SuplidorSearchModal';
 // import AgenteCambioSuplidor from '@/components/compras/AgenteCambioSuplidor'; // desactivado temporalmente
 import SuplidorVirtualMenu from '@/components/compras/SuplidorVirtualMenu';
 import SugerenciasSuplidorVirtual from '@/components/compras/SugerenciasSuplidorVirtual';
+import { LentasPorDecidir, ParecidasConExistencia } from '@/components/compras/AvisosReposicion';
+import {
+  vaEnLaOrden, recepcionDeLinea, cantidadPorRecibir, mezclarSugeridas, seQuedaEnBorrador,
+  conciliarLineas, disponibleParaOrden, cubrirConParecida, fechaDeLinea, cerradaNoSuplida, pisarConservandoRecibido,
+} from '@/lib/ordenCompraReposicion';
 import RelacionarEquivalentesDialog from '@/components/products/RelacionarEquivalentesDialog';
 import useVerProducto from '@/hooks/useVerProducto';
 import { getPresupuestoCompras, analizarOrdenActual, asesorCompras } from '@/services/comprasInteligentesService';
@@ -59,7 +64,7 @@ const DECISION_OPTIONS = {
 };
 
 // Va en la orden: tanto lo pendiente de confirmar como lo ya confirmado
-const isDetallePedidoHoy = (detalle) => ['pedir_hoy', 'pedido', 'pendiente_ult_compra', 'agotado_en_venta'].includes(detalle?.decision_estado || DECISION_DEFAULT);
+const isDetallePedidoHoy = vaEnLaOrden;
 
 import SuplidorVirtualPage from '@/pages/SuplidorVirtualPage';
 import AciertoComprasPage from '@/pages/AciertoComprasPage';
@@ -104,6 +109,24 @@ export const desgloseLinea = (detalle, aplicarItbis, itbisIncluido) => {
   return { base: bruto, itbis: bruto * pct, importe: bruto * (1 + pct) };
 };
 
+export const calcularTotalesOrden = (lista, aplicarItbis, itbisIncluido) => {
+  const t = { total_exento: 0, total_gravado: 0, descuento_total: 0, itbis_total: 0, total_orden: 0 };
+  (lista || []).forEach((d) => {
+    if (!isDetallePedidoHoy(d)) return;
+    const subtotal = (parseFloat(d.cantidad) || 0) * (parseFloat(d.precio) || 0);
+    t.descuento_total += subtotal * ((parseFloat(d.descuento_pct) || 0) / 100);
+    const g = desgloseLinea(d, aplicarItbis, itbisIncluido);
+    if (normalizeTaxRate(d.itbis_pct) > 0 && aplicarItbis) {
+      t.total_gravado += g.base;
+      t.itbis_total += g.itbis;
+    } else {
+      t.total_exento += g.base;
+    }
+  });
+  t.total_orden = t.total_gravado + t.total_exento + t.itbis_total;
+  return t;
+};
+
 const stripReceptionFields = (detalle) => {
   const {
     cantidad_pedida,
@@ -112,6 +135,10 @@ const stripReceptionFields = (detalle) => {
     estado_linea,
     decision_estado,
     decision_motivo,
+    cerrada_motivo,
+    cerrada_at,
+    reclamada_at,
+    reclamada_en_orden,
     ...legacyDetalle
   } = detalle;
   return legacyDetalle;
@@ -199,6 +226,11 @@ const OrdenCompraPage = () => {
   const [detalles, setDetalles] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  // Lo que había en la orden al abrirla: { id de línea → { producto_id, cantidad } }.
+  // Sirve para no borrar al grabar lo que una venta le agregó mientras tanto.
+  const cargadasRef = useRef(new Map());
+  const cerradasRef = useRef(new Set()); // "no suplida" marcadas aquí: no se borran
+  const [lentas, setLentas] = useState([]); // propuestas lentas y caras: las decide una persona
   const [mostrarInteligente, setMostrarInteligente] = useState(false);
   const [sugerenciaCompra, setSugerenciaCompra] = useState(null);
   // Sube de número cuando hay que volver a preguntar por los pendientes.
@@ -1050,6 +1082,8 @@ const OrdenCompraPage = () => {
   // --- ACTIONS ---
   const handleNew = () => {
     clearDraft(DRAFT_KEY);
+    cargadasRef.current = new Map();
+    cerradasRef.current = new Set();
     setSelectedProveedor(null);
     setOrden({
       numero: '',
@@ -1158,6 +1192,8 @@ const OrdenCompraPage = () => {
 
       if (error) throw error;
 
+      cerradasRef.current.add(String(detalle.id));
+      cargadasRef.current.delete(String(detalle.id)); // la base ya no la cuenta como pedida
       setDetalles((prev) => prev.filter((d) => d.id !== detalle.id));
       soltarEdicionDe(detalle.id);
       toast({
@@ -1247,10 +1283,15 @@ const OrdenCompraPage = () => {
       if (orderError) throw orderError;
 
       // 2. Fetch details
-      const { data: detailsData, error: detailsError } = await supabase
+      const { data: todas, error: detailsError } = await supabase
         .from('ordenes_compra_detalle')
         .select('*')
         .eq('orden_compra_id', orderId);
+      if (detailsError) throw detailsError;
+      // Lo "no suplido" quedó cerrado: sigue en la base, pero no vuelve a la orden
+      // (se sumaba al total y se le imprimía otra vez al suplidor).
+      const cerradasBase = (todas || []).filter(cerradaNoSuplida);
+      const detailsData = (todas || []).filter(d => !cerradaNoSuplida(d));
 
       // 3. Enrich details with current product stock (existencia)
       let enhancedDetails = detailsData;
@@ -1275,6 +1316,8 @@ const OrdenCompraPage = () => {
             decision_estado: detail.decision_estado || DECISION_DEFAULT,
             decision_motivo: detail.decision_motivo || null,
             existencia: stockVal || 0,
+            _cantidad_cargada: Number(detail.cantidad) || 0,
+            _decision_cargada: detail.decision_estado || DECISION_DEFAULT,
             _activo: detail.producto_id ? (prodMap[detail.producto_id]?.activo !== false) : true,
             _min_stock: detail.producto_id ? Number(prodMap[detail.producto_id]?.min_stock || 0) : 0,
           };
@@ -1284,26 +1327,25 @@ const OrdenCompraPage = () => {
         const antes = enhancedDetails.length;
         enhancedDetails = enhancedDetails.filter(d => d._activo);
         desactivadosOmitidos = antes - enhancedDetails.length;
-        // En TODO borrador Pendiente, quitar tambien las lineas YA REPUESTAS:
-        // los borradores acumulan lineas historicas y si el producto llego por
-        // otra compra queda pidiendo de mas (misma regla inversa del auto-envio
-        // de ventas: se necesita si existencia <= minimo, o <= 0 sin minimo).
+        // En un borrador Pendiente, quitar tambien las lineas YA REPUESTAS (llego
+        // por otra compra). Lo decide la MISMA cuenta que las propuso: con la regla
+        // vieja (tiene existencia = sobra) se caian piezas que aun estaban cortas.
         // Ordenes ya Enviadas/Recibidas no se tocan.
         const esBorradorPendiente = (orderData.estado || 'Pendiente') === 'Pendiente';
         if (esBorradorPendiente) {
           const antes2 = enhancedDetails.length;
-          enhancedDetails = enhancedDetails.filter(d => {
-            if (!d.producto_id) return true;
-            const min = d._min_stock;
-            const exist = Number(d.existencia) || 0;
-            const necesita = min > 0 ? exist <= min : exist <= 0;
-            return necesita;
-          });
+          const { data: evaluadas, error: evalErr } = await supabase.rpc('borrador_ya_repuesto', { p_orden_id: orderId });
+          if (evalErr) console.warn('[OrdenCompra] borrador_ya_repuesto:', evalErr.message);
+          const cubiertas = evalErr ? null : new Map((evaluadas || []).map(r => [String(r.producto_id), r.cubierta]));
+          enhancedDetails = enhancedDetails.filter(d => seQuedaEnBorrador(d, cubiertas));
           repuestosOmitidos = antes2 - enhancedDetails.length;
         }
       }
 
       // 4. Set states
+      const visibles = new Set(enhancedDetails.map(d => String(d.id)));
+      cargadasRef.current = new Map((detailsData || []).map(d => [String(d.id), { oculta: !visibles.has(String(d.id)), producto_id: d.producto_id, cantidad: Number(d.cantidad) || 0, pide: isDetallePedidoHoy(d) }]));
+      cerradasRef.current = new Set(cerradasBase.map(d => String(d.id)));
       setSelectedProveedor(orderData.proveedores);
       setOrden({
         ...orderData,
@@ -1389,7 +1431,7 @@ const OrdenCompraPage = () => {
       const detallesPendientes = (detailsData || [])
         .map((detail) => ({
           ...detail,
-          cantidad: Number(detail.cantidad_pendiente ?? detail.cantidad ?? 0),
+          cantidad: cantidadPorRecibir(detail, selected.estado),
         }))
         .filter((detail) => Number(detail.cantidad || 0) > 0);
 
@@ -1492,37 +1534,22 @@ const OrdenCompraPage = () => {
   }), [selectedProveedor, orden, detalles]);
 
   useAutoDraft(DRAFT_KEY, draftData, 400);
-  const totals = useMemo(() => {
-    let total_exento = 0;
-    let total_gravado = 0;
-    let descuento_total = 0;
-    let itbis_total = 0;
-
-    detalles.forEach((d) => {
-      if (!isDetallePedidoHoy(d)) return;
-      const cantidad = parseFloat(d.cantidad) || 0;
-      const precio = parseFloat(d.precio) || 0;
-      const descPct = (parseFloat(d.descuento_pct) || 0) / 100;
-      const itbisPct = normalizeTaxRate(d.itbis_pct);
-
-      const subtotal = cantidad * precio;
-      const descMonto = subtotal * descPct;
-      const base = subtotal - descMonto;
-
-      descuento_total += descMonto;
-
-      const g = desgloseLinea(d, orden.aplicar_itbis, orden.itbis_incluido);
-      if (itbisPct > 0 && orden.aplicar_itbis) {
-        total_gravado += g.base;
-        itbis_total += g.itbis;
-      } else {
-        total_exento += g.base;
-      }
+  const totals = useMemo(
+    () => calcularTotalesOrden(detalles, orden.aplicar_itbis, orden.itbis_incluido),
+    [detalles, orden.aplicar_itbis, orden.itbis_incluido]
+  );
+  // Al editar una orden ya enviada, su propio monto no se resta dos veces.
+  const [restadoPropio, setRestadoPropio] = useState(0);
+  useEffect(() => {
+    let cancel = false;
+    setRestadoPropio(0);
+    if (!orden.id || orden.estado !== 'Enviada') return undefined;
+    supabase.rpc('enviado_sin_llegar_de_orden', { p_orden_id: orden.id }).then(({ data }) => {
+      if (!cancel) setRestadoPropio(Number(data) || 0);
     });
-
-    const total_orden = total_gravado + total_exento + itbis_total;
-    return { total_exento, total_gravado, descuento_total, itbis_total, total_orden };
-  }, [detalles, orden.aplicar_itbis, orden.itbis_incluido]);
+    return () => { cancel = true; };
+  }, [orden.id, orden.estado, presupuestoV2]);
+  const disponibleOrden = useMemo(() => disponibleParaOrden(presupuestoV2, restadoPropio), [presupuestoV2, restadoPropio]);
 
   const decisionTotals = useMemo(() => {
     return detalles.reduce((acc, d) => {
@@ -1648,72 +1675,32 @@ const OrdenCompraPage = () => {
       return;
     }
 
-    // Intentar v2 primero (con conciencia de grupos), fallback al v1 si no existe
-    let data, error;
-    let usedV2 = false;
-    try {
-      const v2Res = await supabase.rpc('get_productos_para_orden_automatica_v2', {
-        p_suplidor_id: selectedProveedor.id,
-      });
-      if (!v2Res.error) {
-        data = v2Res.data;
-        usedV2 = true;
-      } else {
-        throw v2Res.error;
-      }
-    } catch (_) {
-      const v1Res = await supabase.rpc('get_productos_para_orden_automatica', {
-        p_suplidor_id: selectedProveedor.id,
-      });
-      data = v1Res.data;
-      error = v1Res.error;
-    }
-    setIsGenerating(false);
-
+    // Sin plan B: la versión vieja no conoce los equivalentes y pedía doble callada.
+    const { data, error } = await supabase.rpc('get_productos_para_orden_automatica_v2', {
+      p_suplidor_id: selectedProveedor.id,
+    });
     if (error) {
+      setIsGenerating(false);
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: `No se pudieron obtener los productos bajo stock. ${error.code === '57014' ? 'El cálculo tardó demasiado (timeout) — reintenta.' : (error.message || '')}`,
+        title: 'No se pudo calcular la orden',
+        description: error.code === '57014' ? 'El cálculo tardó demasiado: vuelve a darle.' : (error.message || ''),
       });
       return;
     }
-    if (!data || data.length === 0) {
-      toast({ title: 'Sin productos', description: 'No hay productos bajo el stock mínimo para este suplidor.' });
-      return;
-    }
 
-    // Deduplicar resultados de la RPC (puede devolver el mismo producto más de una vez)
-    const uniqueData = data.filter((p, index, self) =>
-      index === self.findIndex(x => x.id === p.id)
-    );
-
-    // Contadores de ajustes por grupos
-    let ajustesAumentados = 0;
-    let ajustesReducidos = 0;
-    let ajustesEliminados = 0;
-
-    const newDetalles = uniqueData
-      .filter(p => !detalles.find(d => d.producto_id === p.id || d.codigo === p.codigo))
+    const unicas = (data || []).filter((p, i, self) => i === self.findIndex(x => x.id === p.id));
+    const sugeridas = unicas
       .map((p) => {
-        const sugeridaOriginal = p.cantidad_sugerida || Math.max(1, Math.ceil((p.max_stock || p.min_stock || 0) - (p.existencia || 0)));
-        // En v2: usar cantidad_ajustada si vino, sino la sugerida normal
-        const cantidadFinal = (usedV2 && p.cantidad_ajustada !== null && p.cantidad_ajustada !== undefined)
-          ? p.cantidad_ajustada
-          : sugeridaOriginal;
-        // Contar ajustes
-        if (usedV2 && p.razon_ajuste) {
-          if (cantidadFinal === 0) ajustesEliminados++;
-          else if (cantidadFinal > sugeridaOriginal) ajustesAumentados++;
-          else if (cantidadFinal < sugeridaOriginal) ajustesReducidos++;
-        }
+        const original = Number(p.cantidad_sugerida) || 0;
+        const cantidad = Number(p.cantidad_ajustada ?? original) || 0;
         return {
           id: Date.now() + Math.random(),
           producto_id: p.id,
           codigo: p.codigo,
           descripcion: p.descripcion,
-          cantidad: cantidadFinal,
-          sugerida: sugeridaOriginal,
+          cantidad,
+          sugerida: original,
           unidad: 'UND',
           precio: p.costo || p.precio || 0,
           descuento_pct: 0,
@@ -1722,27 +1709,123 @@ const OrdenCompraPage = () => {
           existencia: p.existencia ?? 0,
           decision_estado: DECISION_DEFAULT,
           decision_motivo: null,
-          // Metadata de grupo (si v2)
           _grupo_id: p.grupo_id || null,
           _grupo_nombre: p.grupo_nombre || null,
           _es_preferido: p.es_preferido,
           _razon_ajuste: p.razon_ajuste || null,
-          _cantidad_original: sugeridaOriginal,
+          _cantidad_original: original,
         };
       })
-      .filter(d => d.cantidad > 0);  // No mostrar las que el sistema decidio NO comprar
+      .filter(d => d.cantidad > 0);
 
-    setDetalles(prev => calculateAllImportes([...prev, ...newDetalles]));
-
-    const totalVentas90d = uniqueData.reduce((sum, p) => sum + (p.ventas_90d || 0), 0);
-
-    // Toast con resumen de ajustes
-    let desc = `${newDetalles.length} productos agregados. Ventas 90d: ${totalVentas90d} und.`;
-    if (usedV2 && (ajustesAumentados + ajustesReducidos + ajustesEliminados) > 0) {
-      desc += `\n🔗 Ajustes por grupos: ${ajustesAumentados} aumentados, ${ajustesReducidos} reducidos, ${ajustesEliminados} eliminados (preferido cubre).`;
+    // Lentas y caras: no entran solas. Si no se pudo preguntar, entran como siempre.
+    const lentasPorId = new Map();
+    if (sugeridas.length > 0) {
+      const { data: lts, error: ltErr } = await supabase.rpc('piezas_lentas', { p_ids: sugeridas.map(s => s.producto_id) });
+      if (ltErr) console.warn('[OrdenCompra] piezas_lentas:', ltErr.message);
+      (lts || []).forEach(l => lentasPorId.set(l.producto_id, l.ultima_venta));
     }
-    toast({ title: 'Orden Automática Generada', description: desc, duration: 7000 });
+    setIsGenerating(false);
+
+    // Lo grabado de cada pieza: la base ya lo restó de lo que propone.
+    const grabadas = new Map();
+    const ocultas = new Set(); // las quitó el sistema al abrir, no la persona
+    cargadasRef.current.forEach((l) => {
+      if (l.producto_id && l.oculta) ocultas.add(String(l.producto_id));
+      if (l.producto_id && l.pide) grabadas.set(String(l.producto_id), (grabadas.get(String(l.producto_id)) || 0) + l.cantidad);
+    });
+    const actuales = detallesRef.current || [];
+    const mezcla = mezclarSugeridas(actuales, sugeridas, grabadas, { borrador: (orden.estado || 'Pendiente') === 'Pendiente', ocultas });
+    const entran = mezcla.nuevas.filter(s => !lentasPorId.has(s.producto_id));
+    const porDecidir = mezcla.nuevas
+      .filter(s => lentasPorId.has(s.producto_id))
+      .map(s => ({ ...s, ultima_venta: lentasPorId.get(s.producto_id) }));
+    setDetalles(calculateAllImportes([...mezcla.detalles, ...entran]));
+    setLentas(porDecidir);
+
+    const avisoDescartadas = mezcla.descartadas ? `${mezcla.descartadas} hace(n) falta, pero está(n) descartada(s) en esta orden: míralas con "Verlas", abajo` : null;
+    const avisoQuitadas = mezcla.quitadas ? `${mezcla.quitadas} que quitaste sigue(n) contando como pedida(s) hasta que grabes: graba y vuelve a darle` : null;
+    if (entran.length + mezcla.completadas + mezcla.yaEnviadas + porDecidir.length === 0) {
+      toast(avisoDescartadas || avisoQuitadas
+        ? { title: 'No se agregó nada', description: [avisoDescartadas, avisoQuitadas].filter(Boolean).join(' · ') + '.', duration: 9000 }
+        : { title: 'No hay que pedir nada más', description: 'Lo de este suplidor está cubierto con la existencia, lo que viene en camino y lo que ya está en la orden.' });
+      return;
+    }
+    const porGrupo = unicas.length - sugeridas.length;
+    toast({
+      title: 'Orden Automática Generada',
+      description: [
+        `${entran.length} pieza(s) agregada(s)`,
+        mezcla.completadas ? `${mezcla.completadas} que ya estaba(n) se completó(aron)` : null,
+        mezcla.yaEnviadas ? `${mezcla.yaEnviadas} de esta orden ya enviada hace(n) falta de más: pídela(s) en una orden nueva` : null,
+        porDecidir.length ? `${porDecidir.length} lenta(s) para que decidas abajo` : null,
+        porGrupo ? `${porGrupo} no se piden: las cubre una equivalente` : null,
+        avisoDescartadas,
+        avisoQuitadas,
+      ].filter(Boolean).join(' · ') + '.',
+      duration: 7000,
+    });
   };
+
+  // Existencia de cada parecida que ya se descontó en esta orden: dos líneas pueden
+  // parecerse a la misma pieza y sus unidades alcanzan una sola vez.
+  const usadasRef = useRef(new Map());
+  // Las lentas son de este suplidor y esta orden.
+  useEffect(() => { setLentas([]); usadasRef.current = new Map(); }, [selectedProveedor?.id, orden.id]);
+
+  // Se marca la pieza en el acto: esperar a grabar la orden lo perdía si no había más que pedir.
+  const lentaPorEncargo = async (l) => {
+    const { data, error } = await supabase.from('productos').update({ solo_por_encargo: true }).eq('id', l.producto_id).select('id');
+    if (error || !data?.length) {
+      toast({ variant: 'destructive', title: 'No se marcó', description: error?.message || 'No se pudo cambiar esa pieza.' });
+      return;
+    }
+    quitarLenta(l);
+    toast({ title: 'Solo por encargo', description: `${l.codigo}: ya no se propone sola. Se cambia en la ficha de la pieza.` });
+  };
+  const quitarLenta = (l) => setLentas(prev => prev.filter(x => x.producto_id !== l.producto_id));
+  const agregarLenta = (l, decision) => {
+    const { ultima_venta: _uv, ...linea } = l;
+    setDetalles(prev => (prev.some(d => d.producto_id === l.producto_id) ? prev : calculateAllImportes([...prev, {
+      ...linea,
+      decision_estado: decision,
+      decision_motivo: decision === DECISION_DEFAULT ? null : DECISION_OPTIONS[decision].label,
+    }])));
+    quitarLenta(l);
+  };
+
+  const parecidaEsLaMisma = (a, r) => {
+    setEqRefresh(v => v + 1);
+    if (r && r.combina_stock === false) {
+      toast({ title: 'Relacionadas', description: 'El grupo tiene colores distintos: cada una se sigue pidiendo aparte.' });
+      return;
+    }
+    const usada = usadasRef.current.get(a.parecida_id) || 0;
+    const queda = Math.max(0, Number(a.parecida_existencia || 0) - usada);
+    if (queda <= 0) {
+      toast({ title: 'Anotado: es la misma', description: 'Su existencia ya se descontó en otra línea: esta se sigue pidiendo.' });
+      return;
+    }
+    const linea = (detallesRef.current || []).find(d => d.producto_id === a.producto_id && isDetallePedidoHoy(d));
+    const lenta = lentas.find(x => x.producto_id === a.producto_id);
+    const usa = Math.min(queda, Number((linea || lenta)?.cantidad) || 0);
+    usadasRef.current.set(a.parecida_id, usada + usa);
+    if (lenta) {
+      // Lo que la parecida no cubre se sigue ofreciendo.
+      setLentas(prev => prev
+        .map(x => (x.producto_id === a.producto_id ? { ...x, cantidad: Number(x.cantidad) - usa, sugerida: Number(x.cantidad) - usa } : x))
+        .filter(x => x.cantidad > 0));
+    }
+    if (linea) {
+      setDetalles(prev => calculateAllImportes(prev.map(d => (d.id === linea.id ? cubrirConParecida(d, a.parecida_codigo, queda) : d))));
+    }
+    toast({ title: 'Anotado: es la misma', description: 'Se descontó la existencia de la otra. Desde ahora cuentan juntas al comprar.' });
+  };
+  const piezasParaComparar = useMemo(
+    // Solo en borrador: lo que ya se le pidió al suplidor no se cancela desde aquí.
+    () => (isVehicleDealer || (orden.estado || 'Pendiente') !== 'Pendiente' ? [] : [...detalles.filter(d => d.producto_id && isDetallePedidoHoy(d)), ...lentas]),
+    [detalles, lentas, isVehicleDealer, orden.estado]
+  );
 
   // Calcula el monto de compra sugerido (lo urgente) para el aviso junto a los botones.
   useEffect(() => {
@@ -1778,6 +1861,7 @@ const OrdenCompraPage = () => {
               monto_base_mensual:      presRaw.presupuesto_suplidor,
               comprado_mes:            presRaw.comprado_suplidor,
               disponible:              presRaw.disponible_suplidor,
+              disponible_bruto:        presRaw.disponible_bruto,
               color:                   presRaw.color,
               salud:                   presRaw.color === 'rojo' ? 'agotado' : presRaw.color === 'amarillo' ? 'limite_cerca' : 'sano',
               factor_salud:            presRaw.presupuesto_total_json?.factor_salud,
@@ -1789,6 +1873,7 @@ const OrdenCompraPage = () => {
               modo_distribucion:       presRaw.modo_distribucion,
               // payment-driven (v3):
               deuda_suplidor:          presRaw.deuda_suplidor,
+              enviado_sin_llegar:      presRaw.enviado_sin_llegar ?? presRaw.presupuesto_total_json?.enviado_sin_llegar,
               pagos_suplidor_30d:      presRaw.pagos_suplidor_30d,
               fondo_liberado:          presRaw.fondo_liberado,
               factor_recuperacion:     presRaw.factor_recuperacion,
@@ -1824,6 +1909,7 @@ const OrdenCompraPage = () => {
           presupuesto:  Number(presV2.monto_base_mensual || 0),  // tope mensual
           comprado:     Number(presV2.comprado_mes || 0),
           disponible:   Number(presV2.disponible || 0),
+          disponible_bruto: presV2.disponible_bruto,
           modo:         presV2.modo || 'auto',
           modo_distribucion: presV2.modo_distribucion,
           color:        presV2.color,
@@ -1832,6 +1918,7 @@ const OrdenCompraPage = () => {
           presupuesto_total: presV2.presupuesto_total,
           // payment-driven (v3): para el desglido en el panel
           deuda_suplidor:      Number(presV2.deuda_suplidor || 0),
+          enviado_sin_llegar:  Number(presV2.enviado_sin_llegar || 0),
           pagos_suplidor_30d:  Number(presV2.pagos_suplidor_30d || 0),
           fondo_liberado:      Number(presV2.fondo_liberado || 0),
           factor_recuperacion: Number(presV2.factor_recuperacion || 0.85),
@@ -1925,7 +2012,7 @@ const OrdenCompraPage = () => {
   // presupuesto disponible. Abre modal de preview antes de aplicar.
   const handleOptimizarOrden = async () => {
     if (!presupuestoV2 || !detalles?.length) return;
-    const objetivo = Number(presupuestoV2.disponible) || 0;
+    const objetivo = disponibleOrden;
     if (objetivo <= 0) {
       toast({ variant: 'destructive', title: 'Sin presupuesto', description: 'No queda disponible este mes para optimizar.' });
       return;
@@ -2017,7 +2104,7 @@ const OrdenCompraPage = () => {
     setPinGateInfo({
       motivo: 'SOLICITADO_POR_OPERADOR',
       monto_orden: Number(totals.total_orden) || 0,
-      disponible: Number(presupuestoV2?.disponible) || 0,
+      disponible: disponibleOrden,
       limite: Number(presupuestoV2?.limite_aprobacion) || 0,
       exceso: 0,
     });
@@ -2026,16 +2113,17 @@ const OrdenCompraPage = () => {
   };
 
   // Fase C v2: enviar orden a cola de aprobaciones en vez de grabar directo.
-  // Setea flag via_workflow en pinGateInfo y llama handleSave(true).
+  // Llama handleSave(true, { aCola: true }).
   // El handler detecta el flag y, en vez de loguear excepcion, llama el RPC
   // solicitar_aprobacion_orden que marca la orden pendiente.
   const enviarACola = async () => {
     if (!pinGateInfo) return;
     setEnviandoCola(true);
     try {
-      setPinGateInfo({ ...pinGateInfo, via_workflow: true });
       setWorkflowModalOpen(false);
-      await handleSave(true);
+      // Se pasa como dato: puesto en el estado, handleSave veía el valor viejo y la
+      // orden se grababa como excepción en vez de llegar a la cola.
+      await handleSave(true, { aCola: true });
     } catch (err) {
       toast({ variant: 'destructive', title: 'Error', description: err.message });
     } finally {
@@ -2099,8 +2187,22 @@ const OrdenCompraPage = () => {
     }
   };
 
-  const handleSave = async (bypassGate = false) => {
-    if (isSaving) return;
+  // Una sola vez a la vez: dos F10 seguidos no graban dos órdenes.
+  const guardandoRef = useRef(false);
+  const handleSave = async (bypassGate = false, opciones = {}) => {
+    if (guardandoRef.current) return;
+    guardandoRef.current = true;
+    try {
+      await guardarOrden(bypassGate === true, opciones);
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No se terminó de grabar', description: `${e.message}. Revisa la orden en la lista antes de repetir.` });
+    } finally {
+      guardandoRef.current = false;
+      setIsSaving(false);
+    }
+  };
+
+  const guardarOrden = async (bypassGate, { aCola = false } = {}) => {
     if (!selectedProveedor || detalles.length === 0) {
       toast({
         variant: 'destructive',
@@ -2120,13 +2222,54 @@ const OrdenCompraPage = () => {
       return;
     }
 
+    // Lo que una venta agregó (o lo que se recibió) mientras la orden estaba
+    // abierta se conserva: antes, al grabar, se borraba.
+    let lineas = detalles;
+    let previousDetailIds = [];
+    let sumadasMientrasTanto = 0;
+    if (isEditMode && orden.id) {
+      const { data: enBase, error: baseErr } = await supabase
+        .from('ordenes_compra_detalle')
+        .select('*')
+        .eq('orden_compra_id', orden.id);
+      if (baseErr) {
+        toast({ variant: 'destructive', title: 'No se grabó', description: `No se pudo revisar la orden: ${baseErr.message}` });
+        return;
+      }
+      const c = conciliarLineas({ cargadas: cargadasRef.current, enBase, detalles, cerradas: cerradasRef.current });
+      if (c.desaparecidas.length > 0) {
+        const seguir = confirm(
+          'Esta orden cambió en otra pantalla mientras la tenías abierta.\n\n'
+          + 'Aceptar: se graba la tuya encima.\nCancelar: no se graba; ábrela de nuevo para ver los cambios.'
+        );
+        if (!seguir) return;
+        const p = pisarConservandoRecibido({ enBase, detalles, cerradas: cerradasRef.current });
+        lineas = calculateAllImportes(p.detalles);
+        previousDetailIds = p.reemplazar;
+      } else {
+        lineas = calculateAllImportes(c.detalles);
+        previousDetailIds = c.reemplazar;
+        sumadasMientrasTanto = c.agregadas;
+      }
+    }
+
+    const totalesGrabar = calcularTotalesOrden(lineas, orden.aplicar_itbis, orden.itbis_incluido);
+
     if (!bypassGate && presupuestoV2?.control_estricto) {
-      const total = Number(totals.total_orden) || 0;
-      const dispo = Number(presupuestoV2.disponible) || 0;
+      const total = Number(totalesGrabar.total_orden) || 0;
+      const dispo = disponibleOrden;
       const limite = Number(presupuestoV2.limite_aprobacion) || 0;
       let motivo = null;
       if (total > dispo) motivo = 'EXCEDE_PRESUPUESTO_DISPONIBLE';
       else if (limite > 0 && total > limite) motivo = 'EXCEDE_LIMITE_APROBACION';
+      // Ya se aprobó (o ya está en la cola) por este monto o más: no se pide otra vez.
+      if (motivo && isEditMode && orden.id && ['aprobada', 'pendiente'].includes(orden.estado_aprobacion)) {
+        const { data: aprob } = await supabase
+          .from('compras_aprobaciones').select('monto')
+          .eq('orden_id', orden.id).eq('estado', orden.estado_aprobacion)
+          .order('created_at', { ascending: false }).limit(1).maybeSingle();
+        if (aprob && total <= Number(aprob.monto) + 0.01) motivo = null;
+      }
       if (motivo) {
         // Fase C: si workflow_aprobacion=true, abre modal de razon + envia a cola.
         if (presupuestoV2.workflow_aprobacion) {
@@ -2157,8 +2300,23 @@ const OrdenCompraPage = () => {
     }
 
     setIsSaving(true);
+    if (sumadasMientrasTanto > 0) {
+      toast({ title: 'Se sumó lo que entró mientras tanto', description: `${sumadasMientrasTanto} pieza(s) que se agregaron a la orden mientras la tenías abierta.` });
+    }
+
+    // Rechazada y corregida: si ya cabe y es por menos de lo que se rechazó (o la
+    // autorizó el supervisor con su PIN), deja de estar rechazada. Igual o más, no.
+    let rechazoResuelto = false;
+    if (isEditMode && orden.id && orden.estado_aprobacion === 'rechazada' && presupuestoV2 && !aCola) {
+      const { data: rech } = await supabase
+        .from('compras_aprobaciones').select('monto')
+        .eq('orden_id', orden.id).eq('estado', 'rechazada')
+        .order('created_at', { ascending: false }).limit(1).maybeSingle();
+      rechazoResuelto = bypassGate || (!!rech && Number(totalesGrabar.total_orden) < Number(rech.monto) - 0.01);
+    }
 
     const ordenData = {
+      ...(rechazoResuelto ? { estado_aprobacion: 'no_requerida' } : {}),
       numero: orden.numero,
       fecha_orden: formatDateForSupabase(orden.fecha_orden),
       fecha_vencimiento: formatDateForSupabase(orden.fecha_vencimiento),
@@ -2166,21 +2324,14 @@ const OrdenCompraPage = () => {
       aplicar_itbis: orden.aplicar_itbis,
       itbis_incluido: orden.itbis_incluido,
       suplidor_id: selectedProveedor.id,
-      ...totals,
+      ...totalesGrabar,
       // direccion_entrega: orden.direccion_entrega, // descomentar si existe en DB
     };
 
     let savedOrden;
     let ordenError;
-    let previousDetailIds = [];
 
     if (isEditMode && orden.id) {
-      const { data: previousDetails } = await supabase
-        .from('ordenes_compra_detalle')
-        .select('id')
-        .eq('orden_compra_id', orden.id);
-      previousDetailIds = (previousDetails || []).map((d) => d.id).filter(Boolean);
-
       const { data: updated, error: updateErr } = await supabase
         .from('ordenes_compra')
         .update(ordenData)
@@ -2210,20 +2361,14 @@ const OrdenCompraPage = () => {
       return;
     }
 
-    const detallesData = detalles.map((d) => {
-      const pedirHoy = isDetallePedidoHoy(d);
-      const cantidadPedida = pedirHoy ? Number(d.cantidad_pedida ?? d.cantidad ?? 0) : 0;
-      const cantidadRecibida = Number(d.cantidad_recibida ?? 0);
+    const detallesData = lineas.map((d) => {
       return {
         orden_compra_id: savedOrden.id,
         producto_id: d.producto_id,
         codigo: d.codigo,
         descripcion: d.descripcion,
         cantidad: d.cantidad,
-        cantidad_pedida: cantidadPedida,
-        cantidad_recibida: cantidadRecibida,
-        cantidad_pendiente: pedirHoy ? Math.max(0, cantidadPedida - cantidadRecibida) : 0,
-        estado_linea: pedirHoy ? (d.estado_linea || 'pendiente') : 'cancelada',
+        ...recepcionDeLinea(d, savedOrden.estado),
         decision_estado: d.decision_estado || DECISION_DEFAULT,
         decision_motivo: d.decision_motivo || null,
         unidad: d.unidad,
@@ -2231,6 +2376,7 @@ const OrdenCompraPage = () => {
         descuento_pct: d.descuento_pct,
         itbis_pct: d.itbis_pct,
         importe: d.importe,
+        created_at: fechaDeLinea(d),
       };
     });
 
@@ -2355,13 +2501,13 @@ const OrdenCompraPage = () => {
       }
 
       // Manejo post-save segun como se llego aqui
-      if (pinGateInfo?.via_workflow) {
+      if (aCola && pinGateInfo) {
         // Fase C: enviar a cola de aprobaciones (no grabar directo)
         try {
           const { error: solErr } = await supabase.rpc('solicitar_aprobacion_orden', {
             p_orden_id: savedOrden.id,
             p_motivo_gate: pinGateInfo.motivo,
-            p_monto: pinGateInfo.monto_orden,
+            p_monto: Number(totalesGrabar.total_orden) || 0,
             p_presupuesto_dispo: pinGateInfo.disponible,
             p_razon: pinReason || null,
           });
@@ -2383,7 +2529,7 @@ const OrdenCompraPage = () => {
             tenant_id: tenantId,
             orden_compra_id: savedOrden.id,
             usuario_id: userRes?.user?.id || null,
-            monto_orden: pinGateInfo.monto_orden,
+            monto_orden: Number(totalesGrabar.total_orden) || 0,
             presupuesto_dispo: pinGateInfo.disponible,
             razon: pinReason || `Override (${pinGateInfo.motivo})`,
           });
@@ -2407,7 +2553,9 @@ const OrdenCompraPage = () => {
       // Fase 1 (cierre del ciclo): imprimir ES el acto de pedir. Ofrecer
       // marcarla ENVIADA aquí mismo para que no dependa del botón aparte
       // (que se olvidaba y dejaba borradores fantasma para siempre).
-      if ((savedOrden.estado || 'Pendiente') === 'Pendiente'
+      // Si acaba de ir a la cola de aprobaciones, todavía no se le ha pedido.
+      if (!aCola && !['pendiente', 'rechazada'].includes(savedOrden.estado_aprobacion)
+          && (savedOrden.estado || 'Pendiente') === 'Pendiente'
           && confirm('¿Ya le pediste esta orden al suplidor?\n\nSe marcará como ENVIADA y contará como mercancía en camino (al recibir la compra se rebaja sola).')) {
         const { error: envErr } = await supabase.rpc('confirmar_orden_compra_enviada', { p_orden_id: savedOrden.id });
         if (envErr) {
@@ -2451,7 +2599,7 @@ const OrdenCompraPage = () => {
   const [compartiendo, setCompartiendo] = useState(false);
 
   const compartirPedidoWhatsApp = async (ordenRef, suplidorRef, lineas) => {
-    const filas = (lineas || []).filter(isDetallePedidoHoy);
+    const filas = (lineas || []).filter(d => isDetallePedidoHoy(d) && !cerradaNoSuplida(d));
     if (filas.length === 0) {
       toast({
         variant: 'destructive',
@@ -2470,9 +2618,9 @@ const OrdenCompraPage = () => {
         detalles: filas,
       });
 
-      const nombre = ['Pedido', ordenRef?.numero ? `ORD-${String(ordenRef.numero).padStart(4, '0')}` : null,
+      const nombre = ['Pedido', ordenRef?.numero ? (/^ORD/i.test(ordenRef.numero) ? ordenRef.numero : `ORD-${String(ordenRef.numero).padStart(4, '0')}`) : null,
         suplidorRef?.nombre]
-        .filter(Boolean).join('-').replace(/[^w.-]+/g, '_');
+        .filter(Boolean).join('-').replace(/[^\w.-]+/g, '_');
 
       const r = await compartirImagenes(imagenes, nombre);
       const sobran = r.cantidad > 1 ? ` Son ${r.cantidad} imágenes: las demás se descargaron.` : '';
@@ -2537,10 +2685,11 @@ const OrdenCompraPage = () => {
           <Button variant="ghost" className="h-10 flex flex-col items-center px-2 py-1 text-[10px]" disabled={!selectedOrderID} onClick={async () => {
             const current = orders.find(o => o.id === selectedOrderID);
             if (current) {
+              const lineasPedido = previewDetails.filter(d => isDetallePedidoHoy(d) && !cerradaNoSuplida(d));
               if (printMethod === 'pos') {
-                 printOrdenCompraPOS(current, current.proveedores, previewDetails, paperSize);
+                 printOrdenCompraPOS(current, current.proveedores, lineasPedido, paperSize);
               } else {
-                 generateOrderPDF(current, current.proveedores, previewDetails, empresa);
+                 generateOrderPDF(current, current.proveedores, lineasPedido, empresa);
               }
               // Fase 1: imprimir un borrador = entregarlo al suplidor.
               // Ofrecer marcarla ENVIADA de una vez (sin depender del boton aparte).
@@ -3402,6 +3551,14 @@ const OrdenCompraPage = () => {
         </div>
       )}
 
+      <LentasPorDecidir
+        lentas={lentas}
+        onPedir={(l) => agregarLenta(l, DECISION_DEFAULT)}
+        onAhoraNo={quitarLenta}
+        onPorEncargo={lentaPorEncargo}
+      />
+      <ParecidasConExistencia piezas={piezasParaComparar} onEsLaMisma={parecidaEsLaMisma} />
+
       {/* LO QUE ESTÁ ANOTADO EN EL SUPLIDOR VIRTUAL Y PARECE DE ESTE SUPLIDOR.
           Va al final de la lista: según se descarta lo que el suplidor no
           tiene, aquí aparece lo siguiente que preguntarle. */}
@@ -3605,12 +3762,12 @@ const OrdenCompraPage = () => {
             )}
 
             {/* Boton Optimizar Compra (Fase B v2) — aparece cuando la orden excede el presupuesto disponible */}
-            {presupuestoV2 && Number(totals.total_orden) > Number(presupuestoV2.disponible || 0) && Number(presupuestoV2.disponible || 0) > 0 && (
+            {presupuestoV2 && Number(totals.total_orden) > disponibleOrden && disponibleOrden > 0 && (
               <Button
                 onClick={handleOptimizarOrden}
                 disabled={optimizando || !detalles?.length}
                 className="bg-amber-500 hover:bg-amber-600 text-white font-bold"
-                title={`Tu orden de RD$ ${Number(totals.total_orden).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} excede el presupuesto disponible de RD$ ${Number(presupuestoV2.disponible).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}. Hacé click para recortar items sin rotación.`}
+                title={`Tu orden de RD$ ${Number(totals.total_orden).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} excede el presupuesto disponible de RD$ ${disponibleOrden.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}. Hacé click para recortar items sin rotación.`}
               >
                 {optimizando
                   ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Optimizando...</>
@@ -3660,7 +3817,7 @@ const OrdenCompraPage = () => {
               {/* Presupuesto/Recuperación: franja HORIZONTAL a lo ancho (ocupa menos alto) */}
               {(() => {
                 const presup = Number(sugerenciaCompra.presupuesto) || 0;
-                const dispOriginal = Number(sugerenciaCompra.disponible) || 0;
+                const dispOriginal = disponibleParaOrden(sugerenciaCompra, restadoPropio);
                 const ordenActual = Number(totals.total_orden) || 0;
                 const dispDespues = dispOriginal - ordenActual;
                 const ratioDisp = presup > 0 ? Math.max(0, dispDespues) / presup : 0;
@@ -3688,6 +3845,7 @@ const OrdenCompraPage = () => {
                           <span>Le pagaste (30d): <b className="text-emerald-700">RD$ {fmtRD(sugerenciaCompra.pagos_suplidor_30d)}</b></span>
                           <span>× {Number(sugerenciaCompra.factor_recuperacion || 0.85).toFixed(2)} = libera <b className="text-violet-700">RD$ {fmtRD(sugerenciaCompra.fondo_liberado)}</b></span>
                           <span>− compraste (30d): RD$ {fmtRD(sugerenciaCompra.comprado)}</span>
+                          {sugerenciaCompra.enviado_sin_llegar > 0 && <span>− pedido sin llegar: RD$ {fmtRD(sugerenciaCompra.enviado_sin_llegar)}</span>}
                           <span className="font-bold text-violet-700">= Disp: RD$ {fmtRD(dispOriginal)}</span>
                           {ordenActual > 0 && (
                             <>
@@ -3844,7 +4002,7 @@ const OrdenCompraPage = () => {
               ? <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               : <Share2 className="mr-2 h-4 w-4" />} WhatsApp
           </Button>
-          <Button className="h-9 px-8 bg-morla-blue hover:bg-morla-blue/90 text-white text-xs uppercase font-bold shadow-lg" onClick={handleSave} disabled={isSaving}>
+          <Button className="h-9 px-8 bg-morla-blue hover:bg-morla-blue/90 text-white text-xs uppercase font-bold shadow-lg" onClick={() => handleSave()} disabled={isSaving}>
             {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} F10 - Continuar
           </Button>
         </div>

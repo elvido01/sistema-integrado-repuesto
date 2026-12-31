@@ -2,6 +2,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { addDays } from 'date-fns';
 import { getCurrentDateInTimeZone, formatDateForSupabase } from '@/lib/dateUtils';
 import { normalizeTaxRate, calculateLineAmount } from '@/lib/taxUtils';
+import { vaEnLaOrden } from '@/lib/ordenCompraReposicion';
 
 const calculateDetailImporte = (detalle, aplicarItbis = true) =>
     calculateLineAmount(detalle, aplicarItbis);
@@ -63,6 +64,8 @@ export async function enviarALaHermana(product, quantity) {
  * @param {Object} product - El producto con al menos { id, codigo, descripcion }
  * @param {Object} options
  * @param {number} options.quantity - Cantidad a agregar o sumar en la orden.
+ * @param {boolean} options.automatico - La manda la venta, no una persona: si en la orden
+ *   ya decidieron no pedirla, se respeta. A mano, la línea descartada vuelve al pedido.
  * @returns {Promise<{success: boolean, message: string, orderNumero?: string, isNew?: boolean}>}
  */
 export async function sendProductToOrdenCompra(product, options = {}) {
@@ -151,7 +154,7 @@ export async function sendProductToOrdenCompra(product, options = {}) {
             // Check if product already exists in this order
             let { data: existingDetails, error: detailCheckError } = await supabase
                 .from('ordenes_compra_detalle')
-                .select('id, cantidad, cantidad_pedida, cantidad_recibida')
+                .select('id, cantidad, cantidad_pedida, cantidad_recibida, decision_estado')
                 .eq('orden_compra_id', orderId)
                 .eq('producto_id', productData.id)
                 .order('id', { ascending: true });
@@ -171,11 +174,19 @@ export async function sendProductToOrdenCompra(product, options = {}) {
                 return { success: false, message: 'Error al verificar detalles de la orden.' };
             }
 
-            const existingDetail = existingDetails?.[0] || null;
+            const existingDetail = existingDetails?.find(vaEnLaOrden) || existingDetails?.[0] || null;
 
             if (existingDetail) {
-                // Product already in order → increment quantity
-                const currentQty = (existingDetails || []).reduce((sum, detail) => sum + (parseFloat(detail.cantidad) || 0), 0);
+                const activas = existingDetails.filter(vaEnLaOrden);
+                const revive = activas.length === 0;
+                if (revive && options.automatico) {
+                    return { success: false, skipped: true, message: `${productData.codigo} está en la orden ${orderNumero}, pero ahí decidieron no pedirla.` };
+                }
+                if (revive && existingDetails.some((d) => d.decision_estado === 'por_encargo')) {
+                    return { success: false, message: `${productData.codigo} está como "Solo por encargo" en la orden ${orderNumero}. Cámbiala allí si la vas a pedir.` };
+                }
+                // Product already in order → increment quantity (lo descartado no suma)
+                const currentQty = activas.reduce((sum, detail) => sum + (parseFloat(detail.cantidad) || 0), 0);
                 const receivedQty = parseFloat(existingDetail.cantidad_recibida) || 0;
                 const newQty = currentQty + quantity;
                 const newPendingQty = Math.max(0, newQty - receivedQty);
@@ -196,6 +207,7 @@ export async function sendProductToOrdenCompra(product, options = {}) {
                         cantidad_pendiente: newPendingQty,
                         estado_linea: newPendingQty <= 0 ? 'recibida' : (receivedQty > 0 ? 'parcial' : 'pendiente'),
                         importe: newImporte,
+                        ...(revive ? { decision_estado: 'pedir_hoy', decision_motivo: null } : {}),
                     })
                     .eq('id', existingDetail.id);
 
@@ -211,7 +223,7 @@ export async function sendProductToOrdenCompra(product, options = {}) {
                     return { success: false, message: 'Error al actualizar la cantidad en la orden.' };
                 }
 
-                const duplicateIds = (existingDetails || []).slice(1).map(detail => detail.id);
+                const duplicateIds = (existingDetails || []).map(detail => detail.id).filter(id => id !== existingDetail.id);
                 if (duplicateIds.length > 0) {
                     await supabase
                         .from('ordenes_compra_detalle')
@@ -370,7 +382,7 @@ export async function sendProductToOrdenCompra(product, options = {}) {
 async function recalculateOrderTotals(orderId) {
     const { data: orden } = await supabase
         .from('ordenes_compra')
-        .select('aplicar_itbis')
+        .select('aplicar_itbis, itbis_incluido')
         .eq('id', orderId)
         .maybeSingle();
 
@@ -388,7 +400,7 @@ async function recalculateOrderTotals(orderId) {
     let descuento_total = 0;
     let itbis_total = 0;
 
-    detalles.forEach((d) => {
+    detalles.filter(vaEnLaOrden).forEach((d) => {
         const cantidad = parseFloat(d.cantidad) || 0;
         const precio = parseFloat(d.precio) || 0;
         const descPct = (parseFloat(d.descuento_pct) || 0) / 100;
@@ -401,8 +413,10 @@ async function recalculateOrderTotals(orderId) {
         descuento_total += descMonto;
 
         if (itbisPct > 0 && aplicarItbis) {
-            total_gravado += base;
-            itbis_total += base * itbisPct;
+            // El costo ya trae el ITBIS: se extrae, no se suma encima.
+            const neto = orden?.itbis_incluido ? base / (1 + itbisPct) : base;
+            total_gravado += neto;
+            itbis_total += neto * itbisPct;
         } else {
             total_exento += base;
         }
