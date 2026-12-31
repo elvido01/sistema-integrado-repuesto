@@ -114,7 +114,9 @@ export function RecomendacionesDelDia({ onEncargado, onUsar, onArteGratis = null
   // (21/11/2026) Publicada en el Paso 3: la tarjeta de esa pieza se cierra y
   // no se retoma (antes seguía ofreciendo "Volver a usarla").
   useEffect(() => {
-    const f = () => {
+    const f = (ev) => {
+      // Una publicación general (sin pieza) no cierra el encargo abierto.
+      if (!ev?.detail?.productoId) return;
       setEncargo((e) => {
         if (e?.trabajoId) ignorar(e.trabajoId);
         return null;

@@ -574,17 +574,45 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
     return 'subido';
   }, [media.video, videosSuplidor]);
 
+  // >>> PUBLICACIÓN GENERAL, SIN PIEZA (31/12/2026) <<<
+  // Un video propio ("FELIZ 2027") no promociona ningún producto: sale sin
+  // pieza, sin precio, sin estante y sin código de descuento. La base ya lo
+  // admitía (producto_id vacío = is_general); solo lo impedía esta pantalla.
+  // El título, si falta, es la primera línea del texto.
+  const precioUsado = producto ? precio : '';
+  const tituloFinal = titulo.trim() || (producto ? '' : (plataformasElegidas
+    .map((plat) => String(textos[plat] || '').trim().split('\n')[0].trim())
+    .find(Boolean) || '').slice(0, 90));
+
+  // Con video y sin imagen, los feed no pueden salir: se desmarcan solos y
+  // vuelven al llegar la imagen (o al vaciar el formulario).
+  const feedsQuitados = useRef([]);
+  useEffect(() => {
+    if (media.video && !media.imagen_feed) {
+      const feeds = elegidos.filter((c) => c.endsWith(':feed'));
+      if (!feeds.length) return;
+      feedsQuitados.current = feeds;
+      setElegidos((xs) => xs.filter((c) => !feeds.includes(c)));
+    } else if (feedsQuitados.current.length) {
+      const vuelven = feedsQuitados.current;
+      feedsQuitados.current = [];
+      setElegidos((xs) => [...new Set([...xs, ...vuelven])]);
+    }
+  }, [media.video, media.imagen_feed]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const problemas = useMemo(() => {
     const p = [];
     // El estante primero: es lo único que ninguna máquina puede comprobar.
-    if (!producto) p.push('Falta elegir la pieza.');
-    else if (!existenciaOk) p.push('Falta marcar "Fui al estante y la pieza está".');
-    if (!titulo.trim()) p.push('Falta el título.');
+    // Escribir un código sin elegirlo NO es una publicación general.
+    if (!producto) {
+      if (busqueda.trim()) p.push(`Escribiste «${busqueda.trim()}» pero no elegiste la pieza: búscala y elígela, o borra el texto para publicar sin pieza.`);
+    } else if (!existenciaOk) p.push('Falta marcar "Fui al estante y la pieza está".');
+    if (!tituloFinal) p.push('Falta el título.');
     if (!destinos.length) p.push('Elige al menos una red además del Estado de WhatsApp.');
     plataformasElegidas.forEach((plat) => {
       if (!textos[plat]?.trim()) p.push(`Falta el texto de ${plat}.`);
-      else if (precioEquivocado(textos[plat], precio)) {
-        p.push(`El texto de ${plat} dice RD$ ${precioEquivocado(textos[plat], precio)} y el precio es ${rd(precio)}.`);
+      else if (precioEquivocado(textos[plat], precioUsado)) {
+        p.push(`El texto de ${plat} dice RD$ ${precioEquivocado(textos[plat], precioUsado)} y el precio es ${rd(precioUsado)}.`);
       }
     });
     if (destinos.some((d) => d.placement === 'feed') && !media.imagen_feed) p.push('Falta la imagen del feed.');
@@ -596,10 +624,10 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
     if (conEstadoWhatsapp && !media.imagen_historia && !media.video) p.push('Para el Estado de WhatsApp falta la imagen de la historia o el video.');
     if (plataformasElegidas.includes('tiktok') && tiktokProblema) p.push(tiktokProblema);
     return p;
-  }, [producto, existenciaOk, titulo, destinos, conEstadoWhatsapp, plataformasElegidas, textos, precio, media, tiktokProblema]);
+  }, [producto, busqueda, existenciaOk, tituloFinal, destinos, conEstadoWhatsapp, plataformasElegidas, textos, precioUsado, media, tiktokProblema]);
 
   const limpiar = () => {
-    setBundle(null); setProducto(null); setTitulo(''); setBusqueda('');
+    setBundle(null); setProducto(null); setPrecio(''); setTitulo(''); setBusqueda('');
     setTextos({ facebook: '', instagram: '', tiktok: '', youtube: '' });
     setMedia({ imagen_feed: '', imagen_historia: '', video: '' });
     setExistenciaOk(false); setCuando(''); setConDescuento(true);
@@ -635,12 +663,12 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
       }
       if (!id) {
         const { data, error } = await supabase.rpc('promo_crear', {
-          p_titulo: titulo.trim(),
+          p_titulo: tituloFinal,
           p_producto_id: producto?.id || null,
-          p_precio: Number(precio) || null,
+          p_precio: Number(precioUsado) || null,
           p_textos: textos,
           p_media: {
-            ...mediaFinal, sin_descuento: !conDescuento,
+            ...mediaFinal, sin_descuento: !conDescuento || !producto,
             ...(plataformasElegidas.includes('tiktok') ? { tiktok: tiktokOpc } : {}),
           },
           p_destinos: destinos,
@@ -655,11 +683,13 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
       // carpeta. Repetirlo no duplica (la base lo ignora).
       if (conEstadoWhatsapp) {
         const { error } = await supabase.rpc('promo_whatsapp_pedir', {
-          p_bundle_id: id, p_titulo: titulo.trim(),
+          p_bundle_id: id, p_titulo: tituloFinal,
           p_imagen: mediaFinal.imagen_historia || null, p_video: mediaFinal.video || null,
         });
         if (error) throw error;
       }
+      // Sin pieza no hay estante que mirar, pero la base pide esta marca para
+      // aprobar cualquier publicación.
       const pasos = [
         ['promo_confirmar_existencia', { p_bundle_id: id }],
         ['promo_aprobar', { p_bundle_id: id }],
@@ -807,7 +837,9 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
 
       {/* ── La pieza ── */}
       <div className="mb-3 rounded border border-slate-200 p-3">
-        <div className="mb-2 text-xs font-bold text-slate-700">La pieza</div>
+        <div className="mb-2 text-xs font-bold text-slate-700">
+          La pieza <span className="font-normal text-slate-500">(opcional: déjala vacía si tu publicación no es de un producto)</span>
+        </div>
         <div className="flex flex-wrap gap-2">
           <input className="min-w-[220px] flex-1 rounded border px-2 py-1 text-xs" placeholder="Código o descripción"
             value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
@@ -826,7 +858,15 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
         )}
         {producto && (
           <div className="mt-2 rounded bg-slate-50 p-2 text-xs">
-            <div className="font-bold text-slate-800">{producto.codigo} — {producto.descripcion}</div>
+            <div className="flex items-start justify-between gap-2">
+              <span className="font-bold text-slate-800">{producto.codigo} — {producto.descripcion}</span>
+              {!bundle && (
+                <button type="button" className="shrink-0 text-red-600 underline"
+                  onClick={() => { setProducto(null); setPrecio(''); setBusqueda(''); setExistenciaOk(false); }}>
+                  Quitar la pieza
+                </button>
+              )}
+            </div>
             <div className="mt-1 flex flex-wrap items-center gap-3">
               <label className="flex items-center gap-1">
                 Precio a promocionar:
@@ -952,10 +992,10 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
             <div key={plat}>
               <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-slate-600">
                 <span>Texto de {plat}</span>
-                {textos[plat] && precioEquivocado(textos[plat], precio) && (
+                {textos[plat] && precioEquivocado(textos[plat], precioUsado) && (
                   <span className="text-red-600">precio equivocado</span>
                 )}
-                {textos[plat] && !precioEquivocado(textos[plat], precio) && !mencionaPrecio(textos[plat]) && (
+                {textos[plat] && producto && !precioEquivocado(textos[plat], precioUsado) && !mencionaPrecio(textos[plat]) && (
                   <span className="text-slate-400">sin precio (está bien si así lo quieres)</span>
                 )}
                 {/* El creativo escribe para Facebook e Instagram, no para
@@ -970,7 +1010,7 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
               </div>
               <textarea rows={3} className="w-full rounded border px-2 py-1 text-xs"
                 value={textos[plat]} onChange={(e) => setTextos((t) => ({ ...t, [plat]: e.target.value }))}
-                placeholder={precio ? `Texto para esta red (el precio es opcional: ${rd(precio)})` : 'Texto para esta red'} />
+                placeholder={precioUsado ? `Texto para esta red (el precio es opcional: ${rd(precioUsado)})` : 'Texto para esta red'} />
             </div>
           ))}
         </div>
@@ -999,17 +1039,23 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
         {plataformasElegidas.includes('tiktok') && (
           <TikTokOpciones opciones={tiktokOpc} onChange={setTiktokOpc} video={media.video} onProblema={setTiktokProblema} />
         )}
-        <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs"
+        {producto && <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs"
           title="Con descuento, cada red lleva su código (T, I, F, Y, W) con 5% en caja. Sin descuento no hay código.">
           <input type="checkbox" checked={conDescuento} onChange={(e) => setConDescuento(e.target.checked)} />
           <span><b>Con 5% de descuento</b> (código por red en el texto y en la página de la bio)</span>
-        </label>
+        </label>}
       </div>
 
       {problemas.length > 0 && (
         <ul className="mb-2 list-disc rounded border border-amber-300 bg-amber-50 px-6 py-2 text-[11px] text-amber-900">
           {problemas.map((p) => <li key={p}>{p}</li>)}
         </ul>
+      )}
+
+      {!producto && problemas.length === 0 && (
+        <p className="mb-2 text-[11px] text-slate-600">
+          Sale <b>sin pieza</b>, con el título «{tituloFinal}»: no lleva precio ni descuento y no mide ventas.
+        </p>
       )}
 
       {/* Dos botones, una decisión: cuándo sale. Programar pide la hora de
@@ -1097,7 +1143,8 @@ export default function PromocionPublicar({ prefill = null, onLibre = null }) {
               <div className="text-[10px] text-slate-500">
                 {p.precio ? `${rd(p.precio)} · ` : ''}
                 {p.programada ? `programada ${new Date(p.programada).toLocaleString('es-DO')}` : 'sin programar'}
-                {p.existencia_confirmada ? ' · existencia confirmada' : ' · SIN confirmar existencia'}
+                {/* Sin precio = publicación general: no hay existencia de la que hablar. */}
+                {p.precio ? (p.existencia_confirmada ? ' · existencia confirmada' : ' · SIN confirmar existencia') : ''}
               </div>
               {chatsDe[p.bundle_id] && <ChatsDeLaPromocion c={chatsDe[p.bundle_id]} />}
               {ventasDe[p.bundle_id] && <VentasDeLaPromocion v={ventasDe[p.bundle_id]} />}
