@@ -6,6 +6,7 @@ import { printHtmlSmart, printViaBrowser, isSilentPrintEnabled } from './printHt
 import { IDS_GENERICOS } from '@/lib/clienteGenerico';
 import { fechaCapitalVencimiento } from '@/lib/clienteDesdeSolicitud';
 import { importeLineaCompra, pctDescuentoTexto } from '@/lib/compraLinea';
+import { toast } from '@/components/ui/use-toast';
 
 // Emite una plantilla HTML. Si el usuario activó "impresión sin diálogo" y el
 // agente está corriendo, sale por el agente (silencioso); si no, por el
@@ -17,6 +18,56 @@ const emitirImpresion = (html, opts = {}) => {
     Promise.resolve(printHtmlSmart(html, opts)).catch(() => printViaBrowser(html));
   } catch (_) {
     printViaBrowser(html);
+  }
+};
+
+// ── Recibos con las LETRAS DE LA IMPRESORA (31/12/2026) ──────────────────
+// Una sola regla para el recibo de ingreso y el de pago, nuevos o reimpresos:
+//  · la PC que factura con letra de impresora (sin diálogo, Agente o QZ) saca
+//    así también los recibos, por el mismo motor;
+//  · la reimpresión ({ agente: true }) lo intenta siempre. Si nadie eligió
+//    Agente/QZ, solo cuando la impresora es térmica (una láser imprimiría símbolos);
+//  · si no se encuentra la impresora, sale la plantilla de siempre;
+//  · si el envío falla sin saberse si el papel salió, NO se repite: serían dos
+//    recibos de un cobro. Se avisa y la persona decide.
+const deEstaPC = (clave) => { try { return localStorage.getItem(clave); } catch (_) { return null; } };
+const facturaNativo = () => ['agent', 'qz'].includes(deEstaPC('ventas_printMethod'));
+
+/** Método de Recibo de Ingreso: el elegido en su pantalla o, si no, como factura esta PC. */
+export const metodoReciboIngreso = () => deEstaPC('recibo_ingreso_print_method') || (facturaNativo() ? 'native' : 'browser');
+
+// Errores que ocurren ANTES de que salga papel: ahí sí se puede usar la plantilla.
+const NO_IMPRIMIO = /OpenPrinter|no detectado|no se pudo (iniciar|escribir)|requerido|inv[aá]lid|demasiado grande/i;
+
+// nativo: true = letra de impresora; false = no, salvo "sin diálogo"; sin poner = como factura la PC.
+const emitirRecibo = async (armar, html, { nativo, ...opts } = {}) => {
+  const elegido = nativo ?? facturaNativo();   // la persona escogió Agente/QZ en esta PC
+  if (!elegido && !isSilentPrintEnabled() && !opts.agente) { emitirImpresion(html, opts); return; }
+  let enviado = false;
+  try {
+    const imp = await import('@/services/printerAdapter');
+    const escpos = armar(await import('@/services/escposReceipt'));
+    const ventas = deEstaPC('ventas_printMethod');
+    const pref = imp.getPreferredBackend();
+    const primero = ventas === 'qz' || (ventas !== 'agent' && !isSilentPrintEnabled() && pref === 'qz') ? 'qz' : 'agent';
+    // El otro motor solo si el primero no encuentra impresora y la PC no lo prohíbe.
+    const motores = primero === 'qz' ? ['qz', ...(pref === 'qz' ? [] : ['agent'])]
+      : ['agent', ...(nativo && pref !== 'agent' ? ['qz'] : [])];
+    let motor; let impresora; let error;
+    for (const m of motores) {
+      try { impresora = await imp.findReceiptPrinter(RECEIPT_PRINTER_NAMES, m); motor = m; break; } catch (err) { error = err; }
+    }
+    if (!motor) throw error;
+    if (!elegido && !imp.esTermica(impresora)) throw new Error(`${impresora} no es térmica`);
+    enviado = true;
+    await (motor === 'qz' ? imp.printEscPosPorQz : imp.printEscPosPorAgente)(impresora, escpos);
+  } catch (err) {
+    console.warn('[recibo] letra de la impresora:', err?.message || err);
+    if (enviado && !NO_IMPRIMIO.test(err?.message || '')) {
+      toast({ variant: 'destructive', title: 'La impresora no confirmó el recibo', description: 'Mira si salió el papel. Si no salió, reimprímelo desde Transacciones.' });
+      return;
+    }
+    emitirImpresion(html, opts);
   }
 };
 
@@ -1045,7 +1096,7 @@ export const printDevolucionPOS = (devolucion, factura, cliente, details) => {
   emitirImpresion(html, { tipo: 'ticket', anchoMM: 72 });
 };
 
-export const printReciboPOS = (reciboData) => {
+export const printReciboPOS = (reciboData, { nativo } = {}) => {
   const { numero, fecha, clienteNombre, balanceAnterior, totalPagado, balanceActual, abonos, formasPago, concepto } = reciboData;
   // (25/11/2026) Sin facturas abonadas (cobro del colegio, otros ingresos): sale
   // el concepto y no los balances del cliente, que ahí no aplican.
@@ -1160,10 +1211,10 @@ export const printReciboPOS = (reciboData) => {
     </html>
   `;
 
-  emitirImpresion(html, { tipo: 'ticket', anchoMM: 72 });
+  return emitirRecibo((m) => m.buildReciboIngresoEscPos(reciboData, _empresaConfig), html, { tipo: 'ticket', anchoMM: 72, nativo });
 };
 
-export const printRecibo4Pulgadas = (reciboData, { agente = false } = {}) => {
+export const printRecibo4Pulgadas = (reciboData, { agente = false, nativo } = {}) => {
   const { numero, fecha, clienteNombre, balanceAnterior, totalPagado, balanceActual, abonos, formasPago, concepto } = reciboData;
   // (25/11/2026) Sin facturas abonadas (cobro del colegio, otros ingresos): sale
   // el concepto y no los balances del cliente, que ahí no aplican.
@@ -1276,7 +1327,7 @@ export const printRecibo4Pulgadas = (reciboData, { agente = false } = {}) => {
     </html>
   `;
 
-  emitirImpresion(html, { tipo: 'ticket', anchoMM: 72, agente });
+  return emitirRecibo((m) => m.buildReciboIngresoEscPos(reciboData, _empresaConfig), html, { tipo: 'ticket', anchoMM: 72, agente, nativo });
 };
 
 // Comprobante de NOTA DE CREDITO (financiera) — mismo formato del recibo
@@ -1493,7 +1544,7 @@ export const printReciboPagoFinancieraPOS = (data, paperSize = '4inch', { agente
     </html>
   `;
 
-  emitirImpresion(html, { tipo: 'ticket', anchoMM: 72, agente });
+  return emitirRecibo((m) => m.buildReciboPagoEscPos(data, _empresaConfig), html, { tipo: 'ticket', anchoMM: 72, agente });
 };
 
 // ── Helper interno: imprime un HTML POS (agente sin diálogo o navegador) ──
@@ -2266,53 +2317,10 @@ export const printFacturaQZ = async (factura) => {
   }
 };
 
-/**
- * Print recibo de ingreso via QZ Tray (raw ESC/POS → Star SP100 native font).
- */
-export const printReciboIngresoQZ = async (reciboData) => {
-  try {
-    const { buildReciboIngresoEscPos } = await import('@/services/escposReceipt');
-    const { findReceiptPrinter, printRawEscPos } = await import('@/services/printerAdapter');
-
-    const printerName = await findReceiptPrinter(RECEIPT_PRINTER_NAMES);
-    const escpos = buildReciboIngresoEscPos(reciboData, _empresaConfig);
-
-    console.log("[QZ-POS] Imprimiendo recibo de ingreso via ESC/POS...");
-    await printRawEscPos(printerName, escpos);
-    console.log("[QZ-POS] Recibo enviado exitosamente.");
-    return true;
-  } catch (err) {
-    console.error("[QZ-POS] Error al imprimir recibo:", err);
-    throw err;
-  }
-};
-
-/**
- * (31/12/2026) Reimprime un recibo de ingreso como salió el original: con el
- * método que esta PC usa en Recibo de Ingreso y por el Motoflow Print Agent.
- * Sin agente, por el método propio de la PC (QZ) y, si tampoco, el navegador.
- */
-export const reimprimirReciboIngreso = async (reciboData) => {
-  let metodo = 'browser';
-  try { metodo = localStorage.getItem('recibo_ingreso_print_method') || metodo; } catch (_) { /* sin storage */ }
-  if (metodo !== 'browser') {
-    try {
-      const { agentIsAvailable, findReceiptPrinter, printEscPosPorAgente } = await import('@/services/printerAdapter');
-      if (await agentIsAvailable()) {
-        const { buildReciboIngresoEscPos } = await import('@/services/escposReceipt');
-        const impresora = await findReceiptPrinter(RECEIPT_PRINTER_NAMES);
-        // Directo al agente, sin tocar la preferencia guardada de la PC.
-        await printEscPosPorAgente(impresora, buildReciboIngresoEscPos(reciboData, _empresaConfig));
-      } else {
-        await printReciboIngresoQZ(reciboData);
-      }
-      return;
-    } catch (err) {
-      console.warn('[recibo] impresión nativa falló, uso la plantilla:', err?.message || err);
-    }
-  }
-  printRecibo4Pulgadas(reciboData, { agente: true });
-};
+/** (31/12/2026) Reimprime un recibo de ingreso con la letra de la impresora. */
+export const reimprimirReciboIngreso = (reciboData) => printRecibo4Pulgadas(reciboData, {
+  agente: true, nativo: metodoReciboIngreso() === 'native',
+});
 
 /**
  * Print cotización via QZ Tray (raw ESC/POS → Star SP100 native font).

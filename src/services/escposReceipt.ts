@@ -2,6 +2,7 @@ import QRCode from 'qrcode';
 import { importeLineaCompra, pctDescuentoTexto } from '@/lib/compraLinea';
 import { pieMotoFlowVisible, pieMotoFlowLineasTexto } from '@/lib/pieMotoFlow';
 import { numeroRecibo, NOTA_FISCAL_COLEGIO } from '@/lib/printColegio';
+import { formatInTimeZone } from '@/lib/dateUtils';
 /**
  * ESC/POS command builder for Star TSP143 receipt printer.
  * Generates raw text commands for native printer font output via QZ Tray.
@@ -181,6 +182,7 @@ interface EmpresaConfig {
     ciudad?: string;
     telefono?: string;
     rnc?: string;
+    razonSocial?: string;
 }
 
 function buildHeader(empresa?: EmpresaConfig, overrideName?: string): string {
@@ -681,6 +683,19 @@ export function buildCotizacionEscPos(
 // RECIBO DE INGRESO
 // ═══════════════════════════════════════════════════════════
 
+// Encabezado de los recibos: la dirección completa (en varias líneas) y la
+// razón social si es distinta del nombre, como en la plantilla.
+function encabezadoRecibo(empresa?: EmpresaConfig): string[] {
+    const nombre = (empresa?.nombre || 'MotoFlow').trim().toUpperCase();
+    const razon = (empresa?.razonSocial || '').trim();
+    return [
+        ...wrapLines(nombre).map((l) => CMD.BOLD_ON + centerLine(l) + CMD.BOLD_OFF),
+        ...[empresa?.direccion, empresa?.ciudad, empresa?.telefono, razon.toUpperCase() !== nombre ? razon : '',
+            empresa?.rnc ? `RNC: ${empresa.rnc}` : ''].flatMap((t) => wrapLines(t || '').map(centerLine)),
+        '',
+    ];
+}
+
 interface ReciboIngresoData {
     numero?: number | string;
     fecha?: string;
@@ -708,14 +723,16 @@ export function buildReciboIngresoEscPos(
     const fechaStr = recibo.fecha
         ? new Date(recibo.fecha).toLocaleDateString('es-DO', { day: 'numeric', month: 'numeric', year: 'numeric' })
         : 'N/A';
-    const horaStr = new Date(recibo.hora || Date.now()).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit', hour12: false });
-    const numeroStr = `RI-${String(recibo.numero || 'N/A').padStart(6, '0')}`;
+    const horaStr = formatInTimeZone(new Date(recibo.hora || Date.now()), 'hh:mm a');
+    // El número ya viene con su prefijo ('RI-000360'): salía «RI-RI-000360».
+    const num = String(recibo.numero || 'N/A');
+    const numeroStr = /^\d+$/.test(num) ? `RI-${num.padStart(6, '0')}` : num;
 
     const lines: string[] = [];
 
     lines.push(CMD.INIT + ESC_TABLA_437);   // (09/11/2026) tabla 437: ñ y tildes (en la Star la pone ajustarParaImpresora)
-    lines.push(buildHeader(empresa));
-    lines.push(CMD.DOUBLE_H);
+    lines.push(...encabezadoRecibo(empresa));
+    // (31/12/2026) Tamaño normal, como la factura (iba todo a doble alto).
     lines.push(CMD.BOLD_ON + centerLine('RECIBO DE INGRESO') + CMD.BOLD_OFF);
     lines.push('');
 
@@ -769,10 +786,110 @@ export function buildReciboIngresoEscPos(
     lines.push('');
     lines.push('Recibido por: ____________________________');
     lines.push(...pieMotoFlowLineas());
-    lines.push(CMD.NORMAL);
     lines.push(CMD.FEED_3);
     lines.push(CMD.CUT);
 
+    return textoTicket(lines.join(CMD.LF));
+}
+
+// ═══════════════════════════════════════════════════════════
+// RECIBO DE PAGO de financiamiento (31/12/2026)
+// ═══════════════════════════════════════════════════════════
+// Lo mismo que printReciboPagoFinancieraPOS, con las letras de la impresora.
+
+interface ReciboPagoData {
+    numero?: number | string;
+    fecha?: string | Date;
+    hora?: string | null;
+    clienteNombre?: string;
+    clienteCodigo?: string | null;
+    totalPagado?: number;
+    sobrante?: number;
+    balanceAnterior?: number;
+    balanceActual?: number;
+    formaPago?: string;
+    cuenta?: string | null;
+    banco?: string | null;
+    comentarios?: string | null;
+    cobrador?: string | null;
+    usuario?: string;
+    detalles?: Array<{
+        documento?: string;
+        descripcion?: string | null;
+        referencia?: string;
+        fecha?: string;
+        monto?: number | null;       // null = no se sabe: no se imprime
+        abono?: number;
+        pendiente?: number | null;
+    }>;
+}
+
+export function buildReciboPagoEscPos(recibo: ReciboPagoData, empresa?: EmpresaConfig): string {
+    const n2 = (v: unknown) => fmt(Number(v || 0));
+    const negrita = (t: string) => CMD.BOLD_ON + t + CMD.BOLD_OFF;
+    const lines: string[] = [];
+    const parrafo = (t: string, fuerte = false) => {
+        for (const l of wrapLines(t)) lines.push(fuerte ? negrita(l) : l);
+    };
+    const centrado = (t?: string, fuerte = false) => {
+        for (const l of wrapLines(t || '')) lines.push(fuerte ? negrita(centerLine(l)) : centerLine(l));
+    };
+
+    lines.push(CMD.INIT + ESC_TABLA_437);
+    lines.push(...encabezadoRecibo(empresa));
+    lines.push(negrita(centerLine('RECIBO DE PAGO')));
+    lines.push('');
+
+    const fecha = formatInTimeZone(new Date(recibo.fecha || Date.now()), 'dd-MM-yyyy');
+    const hora = formatInTimeZone(new Date(recibo.hora || Date.now()), 'hh:mm a');
+    lines.push(leftRight(`No. Recibo: ${recibo.numero || 'N/A'}`, hora));
+    lines.push(`Fecha: ${fecha}`);
+    lines.push(negrita(`MONTO: ${n2(recibo.totalPagado)}`));
+    if (recibo.cobrador) parrafo(`COBRADOR: ${String(recibo.cobrador).toUpperCase()}`);
+    lines.push('');
+    lines.push('HEMOS RECIBIDO DE:');
+    parrafo(String(recibo.clienteNombre || 'N/A').toUpperCase(), true);
+    if (recibo.clienteCodigo) lines.push(`CODIGO: ${recibo.clienteCodigo}`);
+    if (recibo.comentarios) {
+        lines.push('');
+        lines.push('POR CONCEPTO DE:');
+        parrafo(String(recibo.comentarios).toUpperCase(), true);
+    }
+
+    lines.push(dashLine());
+    const afectados = (recibo.detalles || []).filter((d) => Number(d.abono || 0) > 0);
+    afectados.forEach((d, i) => {
+        if (i) lines.push('');
+        parrafo(`Documento : ${d.documento || ''}`, true);
+        if (d.descripcion) parrafo(`Descripción: ${d.descripcion}`);
+        parrafo(`Referencia: ${d.referencia || ''}`);
+        const f = String(d.fecha || '').split('T')[0].split('-');
+        lines.push(`Fecha: ${f.length === 3 ? `${f[2]}-${f[1]}-${f[0]}` : ''}`);
+        if (d.monto != null) lines.push(leftRight('Monto:', n2(d.monto)));
+        lines.push(negrita(leftRight('Abono:', n2(d.abono))));
+        if (d.pendiente != null) lines.push(leftRight('Pendiente:', n2(d.pendiente)));
+    });
+    if (afectados.length) lines.push(dashLine());
+
+    lines.push(leftRight('Balance Anterior:', n2(recibo.balanceAnterior)));
+    lines.push(negrita(leftRight('Abono a Cuenta:', n2(recibo.totalPagado))));
+    if (Number(recibo.sobrante || 0) > 0) lines.push(leftRight('Sobrante:', n2(recibo.sobrante)));
+    lines.push(negrita(leftRight('Balance Actual:', n2(recibo.balanceActual))));
+    lines.push(dashLine());
+
+    parrafo(String(recibo.formaPago || 'EFECTIVO').toUpperCase());
+    if (recibo.cuenta) parrafo(`REF: ${recibo.cuenta}`);
+    if (recibo.banco) parrafo(`BANCO: ${String(recibo.banco).toUpperCase()}`);
+
+    lines.push('', '', '');   // espacio para firmar
+    lines.push(centerLine('_'.repeat(26)));
+    lines.push(centerLine('Recibido por'));
+    if (recibo.usuario) centrado(String(recibo.usuario).toUpperCase(), true);
+    lines.push('');
+    lines.push(negrita(centerLine('*** GRACIAS POR SU PAGO ***')));
+    lines.push(...pieMotoFlowLineas());
+    lines.push(CMD.FEED_3);
+    lines.push(CMD.CUT);
     return textoTicket(lines.join(CMD.LF));
 }
 

@@ -112,6 +112,18 @@ export async function listPrinters(): Promise<{ source: 'agent' | 'qz'; names: s
     return { source: 'qz', names: list };
 }
 
+async function impresorasDe(motor: 'agent' | 'qz'): Promise<string[]> {
+    if (motor === 'qz') return (await import('./qzTrayService')).qzListAllPrinters();
+    try {
+        return (await agentListPrinters()).map((p) => p.name);
+    } catch (err) {
+        // El agente a veces no lista a tiempo pero sí imprime: la guardada sirve.
+        const saved = localStorage.getItem(QZ_RECEIPT_KEY);
+        if (saved && (await agentIsAvailable())) return [saved];
+        throw err;
+    }
+}
+
 async function listPrintersForKind(
     kind: 'receipt' | 'label',
     preferred: string[] = [],
@@ -140,8 +152,11 @@ async function listPrintersForKind(
  *   2. Coincidencias por nombre en `preferred[]`
  *   3. Heurísticas (POS/thermal/receipt)
  */
-export async function findReceiptPrinter(preferred: string[] = []): Promise<string> {
-    const { source, names } = await listPrintersForKind('receipt', preferred);
+export async function findReceiptPrinter(preferred: string[] = [], motor?: 'agent' | 'qz'): Promise<string> {
+    // Con `motor` se busca donde se va a imprimir, sin tocar la preferencia de la PC.
+    const { source, names } = motor
+        ? { source: motor, names: await impresorasDe(motor) }
+        : await listPrintersForKind('receipt', preferred);
 
     // 1. localStorage (la que eligió el usuario en Configuración)
     const saved = localStorage.getItem(QZ_RECEIPT_KEY);
@@ -280,6 +295,17 @@ export async function printEscPosPorAgente(printerName: string, escpos: string, 
     // busca bytes de corte y podría tocar los datos de la imagen.
     await agentPrintRaw(printerName, imagenAntes + ajustarParaImpresora(printerName, escpos), { format: 'escpos' });
 }
+
+/** Lo mismo por QZ Tray, sin tocar la preferencia guardada. */
+export async function printEscPosPorQz(printerName: string, escpos: string) {
+    const { qzPrintRawEscPos } = await import('./qzTrayService');
+    await qzPrintRawEscPos(printerName, ajustarParaImpresora(printerName, escpos));
+}
+
+/** ¿Entiende texto ESC/POS? Una láser imprimiría símbolos (y diría que todo bien). */
+export const esTermica = (printerName: string): boolean => getTipoImpresora() !== 'auto'
+    // De 58 mm no: el texto va a 42 columnas y no cabe. Las Epson XP son de tinta.
+    || !/58|epson\s*xp/i.test(String(printerName || '')) && /star|tsp|epson tm|\btm-|\bpos\b|pos-?\s?80|xp-?\s?\d|xprinter|thermal|t[eé]rmica|receipt|recibo|ticket|80\s?mm|bixolon/i.test(String(printerName || ''));
 
 export async function printRawEpl(printerName: string, epl: string) {
     return printRaw(printerName, epl, { format: 'epl' });

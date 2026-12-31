@@ -56,12 +56,12 @@ describe('recibo de pago de financiamiento', () => {
     expect(lineasDelPago({ pago: p, detalle: d })[0]).toMatchObject({ referencia: 'Interés 11/2026', fecha: '2026-10-29' });
     expect(lineasDelPago({ pago: p, detalle: d, conAnterior: new Set(['i']) })[0].referencia).toBe('013/012');
   });
-  it('sale el ticket RECIBO DE PAGO, con la fecha correcta y por el agente', () => {
+  it('sale el ticket RECIBO DE PAGO, con la fecha correcta y por el agente', async () => {
     const datos = {
       numero: '0000003', hora: pago.created_at, clienteNombre: 'Cliente', totalPagado: 10000,
       balanceAnterior: 113580, balanceActual: 103580, detalles: lineasDelPago({ pago, detalle }),
     };
-    printReciboPagoFinancieraPOS({ ...datos, fecha: fechaDeRecibo('2026-12-31') }, '4inch', { agente: true });
+    await printReciboPagoFinancieraPOS({ ...datos, fecha: fechaDeRecibo('2026-12-31') }, '4inch', { agente: true });
     const re = html.ultimo;
     expect(re.o.agente).toBe(true);
     expect(re.h).toContain('RECIBO DE PAGO');
@@ -69,7 +69,7 @@ describe('recibo de pago de financiamiento', () => {
     expect(re.h).toContain('11:02');
     expect(re.h).toContain('103,580.00');
     // El original (al cobrar) dibuja exactamente lo mismo.
-    printReciboPagoFinancieraPOS({ ...datos, fecha: new Date('2026-12-31T00:00:00-04:00') });
+    await printReciboPagoFinancieraPOS({ ...datos, fecha: new Date('2026-12-31T00:00:00-04:00') });
     expect(html.ultimo.h).toBe(re.h);
     expect(html.ultimo.o.agente).toBe(false);
   });

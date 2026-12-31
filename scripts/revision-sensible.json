@@ -372,7 +372,7 @@
     "src/pages/OrdenCompraPage.jsx.bak": "110571cb948515bc",
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
     "src/pages/PagoSuplidoresPage.jsx": "d86c0802d0b036ca",
-    "src/pages/ReciboIngresoPage.jsx": "384baf2af4afa3b5",
+    "src/pages/ReciboIngresoPage.jsx": "2dbc3f55e3876249",
     "src/pages/ReciboPagoFinancieraPage.jsx": "5e54523024efed55",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
@@ -557,14 +557,6 @@
     "src/lib/reimprimirRecibo.js": "465bde182fa6b3d4"
   },
   "historial": [
-    {
-      "fecha": "2026-11-26",
-      "nota": "code-review high: salto NCF limitado a empresas sin ninguna secuencia y tipos sin RNC; pagares 28895/28845 verificados en BD (original sin NCF/saldo inicial/ITBIS, las 6 iguales); casilla movida",
-      "archivos": [
-        "sql/cxp_motores_del_sur_28895_en_pagares.sql",
-        "src/hooks/useVentas.js"
-      ]
-    },
     {
       "fecha": "2026-11-28",
       "nota": "code-review high: 4 SQL de config de MotoPrestamos Caminero Morla sin hallazgos (tipo, nombre, carta_ruta, solicitudes_compras); agente CRM: 7 importantes corregidos (re-chequeo antes de enviar, carrera con webhook Meta, mensajes viejos, envio sin info, eco del agente, avisos, plan en la base) + config_empresa por tenant en hermes-sugerir",
@@ -1062,6 +1054,13 @@
       "archivos": [
         "src/lib/reimprimirRecibo.js",
         "src/pages/ReciboPagoFinancieraPage.jsx"
+      ]
+    },
+    {
+      "fecha": "2026-12-31",
+      "nota": "code-review high (2 pasadas) de recibos con letra de impresora: 8 + 2 hallazgos, los 10 corregidos y con pruebas; los 2 ultimos arreglos sin tercera pasada",
+      "archivos": [
+        "src/pages/ReciboIngresoPage.jsx"
       ]
     }
   ]

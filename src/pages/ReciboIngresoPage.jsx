@@ -15,7 +15,7 @@ import { usePanels } from '@/contexts/PanelContext';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import ClienteSearchModal from '@/components/ventas/ClienteSearchModal';
-import { printReciboPOS, printRecibo4Pulgadas, printReciboIngresoQZ } from '@/lib/printPOS';
+import { printReciboPOS, printRecibo4Pulgadas, metodoReciboIngreso } from '@/lib/printPOS';
 import { generateReciboPDF, generateFacturaPDF } from '@/components/common/PDFGenerator';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { calcularDevuelta } from '@/lib/reciboDevuelta';
@@ -44,7 +44,7 @@ const ReciboIngresoPage = ({ extraData }) => {
   const [datosCliente, setDatosCliente] = useState({ balance_anterior: 0, ultimo_pago: null });
   const [isClienteSearchModalOpen, setIsClienteSearchModalOpen] = useState(false);
   const [tipoPapel, setTipoPapel] = useState('4 Pulgadas');
-  const [metodoImpresion, setMetodoImpresion] = useState(() => localStorage.getItem('recibo_ingreso_print_method') || 'browser');
+  const [metodoImpresion, setMetodoImpresion] = useState(metodoReciboIngreso);
 
   // Info del cliente seleccionado (para mostrar teléfono, dirección, etc.)
   const selectedClientInfo = useMemo(() => {
@@ -266,24 +266,9 @@ const ReciboIngresoPage = ({ extraData }) => {
         };
 
         if (tipoPapel === '80mm' || tipoPapel === '4 Pulgadas') {
-          if (metodoImpresion === 'browser') {
-            if (tipoPapel === '80mm') {
-              printReciboPOS(dataForPrint);
-            } else {
-              printRecibo4Pulgadas(dataForPrint);
-            }
-          } else {
-            try {
-              await printReciboIngresoQZ(dataForPrint);
-            } catch (err) {
-              console.error('[QZ] Fallback a HTML:', err);
-              if (tipoPapel === '80mm') {
-                printReciboPOS(dataForPrint);
-              } else {
-                printRecibo4Pulgadas(dataForPrint);
-              }
-            }
-          }
+          const nativo = metodoImpresion === 'native';
+          if (tipoPapel === '80mm') printReciboPOS(dataForPrint, { nativo });
+          else printRecibo4Pulgadas(dataForPrint, { nativo });
         } else {
           generateReciboPDF(dataForPrint, clientFullInfo, dataForPrint.abonos, dataForPrint.formasPago);
         }
