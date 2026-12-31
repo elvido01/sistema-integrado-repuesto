@@ -373,7 +373,7 @@
     "src/pages/PagoComisionesPage.jsx": "93b599205d8ae46c",
     "src/pages/PagoSuplidoresPage.jsx": "d86c0802d0b036ca",
     "src/pages/ReciboIngresoPage.jsx": "384baf2af4afa3b5",
-    "src/pages/ReciboPagoFinancieraPage.jsx": "76c1da92d6b5c8af",
+    "src/pages/ReciboPagoFinancieraPage.jsx": "5e54523024efed55",
     "src/pages/ReporteComprasPage.jsx": "854bc2b94bec3750",
     "src/pages/ReportesDGIIPage.jsx": "2b95abd59c5e83ef",
     "src/pages/SolicitudesComprasPage.jsx": "c51f59242bbd6afb",
@@ -553,17 +553,10 @@
     "sql/luna_326b_cierre_restaurar_retiro.sql": "df6f13f7cc080702",
     "sql/luna_326b_cierre_retiro_estructural.sql": "aa66272bb7fd6369",
     "sql/luna_326b_cierre_revertir_plataforma.sql": "b4ab6fda929b9958",
-    "sql/luna_326b_cierre_sombra.sql": "d77c6b7c6078f858"
+    "sql/luna_326b_cierre_sombra.sql": "d77c6b7c6078f858",
+    "src/lib/reimprimirRecibo.js": "465bde182fa6b3d4"
   },
   "historial": [
-    {
-      "fecha": "2026-11-26",
-      "nota": "code-review high: vencimiento e-CF propuesto y vigilado; corregido: regla por rango (piso = 1ra carga, techo = año que viene) para no fallar en renovaciones, nunca sugiere fecha pasada, sin aviso hasta leer las secuencias, confirmación después de archivo/contraseña; SQL pagarés 28845 con concat_ws (ya aplicado, verificado)",
-      "archivos": [
-        "sql/cxp_motores_del_sur_28845_en_pagares.sql",
-        "src/components/configuracion/DgiiCertificadoUploader.jsx"
-      ]
-    },
     {
       "fecha": "2026-11-26",
       "nota": "code-review high: salto NCF limitado a empresas sin ninguna secuencia y tipos sin RNC; pagares 28895/28845 verificados en BD (original sin NCF/saldo inicial/ITBIS, las 6 iguales); casilla movida",
@@ -1061,6 +1054,14 @@
         "sql/luna_326b_cierre_retiro_estructural.sql",
         "sql/luna_326b_cierre_revertir_plataforma.sql",
         "sql/luna_326b_cierre_sombra.sql"
+      ]
+    },
+    {
+      "fecha": "2026-12-31",
+      "nota": "code-review high: 11 hallazgos en la reimpresion de recibos, 10 corregidos con pruebas; queda el tamano de letra cuando el original salio por el navegador (aceptado por el dueno). Las correcciones no tuvieron segunda revision",
+      "archivos": [
+        "src/lib/reimprimirRecibo.js",
+        "src/pages/ReciboPagoFinancieraPage.jsx"
       ]
     }
   ]

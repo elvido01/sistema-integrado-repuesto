@@ -476,5 +476,5 @@ describe('2.9.2.1 · Evidencia de corrección (formato luna_correccion_v1, < 800
     expect(new TextEncoder().encode(JSON.stringify(e)).length).toBeLessThan(8000);
     expect(e.total_piezas).toBe(60);
     expect(e.formato).toBe('luna_correccion_v1');
-  });
+  }, 30000); // el import compila una pantalla pesada: con la PC cargada pasaba de 5 s
 });
