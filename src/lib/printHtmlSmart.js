@@ -142,12 +142,14 @@ export function printViaBrowser(html) {
  * @param {number} [opts.anchoMM]  ancho del papel térmico (72 para 80mm, 48 para 58mm).
  * @param {number} [opts.copies=1]
  * @param {string[]} [opts.preferPrinter]  nombres de impresora preferidos.
+ * @param {boolean} [opts.agente]  intenta el agente aunque esta PC no tenga
+ *   encendido "imprimir sin diálogo" (las reimpresiones de recibos).
  * @returns {Promise<{ backend: 'agent'|'browser' }>}
  */
 export async function printHtmlSmart(html, opts = {}) {
-    const { tipo = 'ticket', anchoMM, copies = 1, preferPrinter = [] } = opts;
+    const { tipo = 'ticket', anchoMM, copies = 1, preferPrinter = [], agente = false } = opts;
 
-    if (isSilentPrintEnabled()) {
+    if (agente || isSilentPrintEnabled()) {
         try {
             if (!(await agentIsAvailable())) throw new Error('agente no disponible');
             const { htmlToPngBase64, DOTS_80MM, DOTS_58MM } = await import('@/services/escposRaster');

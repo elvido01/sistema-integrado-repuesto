@@ -1163,14 +1163,16 @@ export const printReciboPOS = (reciboData) => {
   emitirImpresion(html, { tipo: 'ticket', anchoMM: 72 });
 };
 
-export const printRecibo4Pulgadas = (reciboData) => {
+export const printRecibo4Pulgadas = (reciboData, { agente = false } = {}) => {
   const { numero, fecha, clienteNombre, balanceAnterior, totalPagado, balanceActual, abonos, formasPago, concepto } = reciboData;
   // (25/11/2026) Sin facturas abonadas (cobro del colegio, otros ingresos): sale
   // el concepto y no los balances del cliente, que ahí no aplican.
   const sinFacturas = !(abonos || []).length;
+  // Reimpresión de la que no se sabe el balance de aquel día: sin balances.
+  const sinBalances = sinFacturas || balanceActual == null;
   const escTxt = (x) => String(x ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const fechaStr = formatInTimeZone(new Date(fecha), 'd/L/yyyy');
-  const horaStr = formatInTimeZone(new Date(), 'hh:mm a');
+  const horaStr = formatInTimeZone(new Date(reciboData.hora || Date.now()), 'hh:mm a');
 
   const html = `
     <!DOCTYPE html>
@@ -1251,7 +1253,7 @@ export const printRecibo4Pulgadas = (reciboData) => {
       </table>
 
       <div style="margin-top: 10px; background: #f9f9f9; padding: 5px; border: 1px solid #ddd;">
-        ${sinFacturas ? '' : `<div style="display: flex; justify-content: space-between; font-size: 13px;">
+        ${sinBalances ? '' : `<div style="display: flex; justify-content: space-between; font-size: 13px;">
           <span>Balance Anterior:</span>
           <span>${formatCurrency(balanceAnterior)}</span>
         </div>`}
@@ -1259,7 +1261,7 @@ export const printRecibo4Pulgadas = (reciboData) => {
           <span>TOTAL PAGADO:</span>
           <span>${formatCurrency(totalPagado)}</span>
         </div>
-        ${sinFacturas ? '' : `<div style="display: flex; justify-content: space-between; font-size: 13.5px; margin-top: 4px;">
+        ${sinBalances ? '' : `<div style="display: flex; justify-content: space-between; font-size: 13.5px; margin-top: 4px;">
           <span class="bold">Balance Actual:</span>
           <span class="bold">${formatCurrency(balanceActual)}</span>
         </div>`}
@@ -1274,7 +1276,7 @@ export const printRecibo4Pulgadas = (reciboData) => {
     </html>
   `;
 
-  emitirImpresion(html, { tipo: 'ticket', anchoMM: 72 });
+  emitirImpresion(html, { tipo: 'ticket', anchoMM: 72, agente });
 };
 
 // Comprobante de NOTA DE CREDITO (financiera) — mismo formato del recibo
@@ -1381,7 +1383,7 @@ export const printNotaCreditoPOS = (notaData) => {
 //         balanceAnterior, balanceActual, formaPago, cuenta, banco,
 //         comentarios, cobrador, detalles:[{documento, referencia, fecha,
 //         monto, abono, pendiente}] }
-export const printReciboPagoFinancieraPOS = (data, paperSize = '4inch') => {
+export const printReciboPagoFinancieraPOS = (data, paperSize = '4inch', { agente = false } = {}) => {
   const {
     numero, fecha, hora, clienteNombre, clienteCodigo, totalPagado, sobrante,
     balanceAnterior, balanceActual, formaPago, cuenta, banco,
@@ -1460,9 +1462,9 @@ export const printReciboPagoFinancieraPOS = (data, paperSize = '4inch') => {
           ${d.descripcion ? `<div>Descripción: <span class="bold">${escHtml(d.descripcion)}</span></div>` : ''}
           <div>Referencia: ${d.referencia || ''}</div>
           <div>Fecha: ${d.fecha ? formatInTimeZone(new Date(`${String(d.fecha).split('T')[0]}T12:00:00`), 'dd-MM-yyyy') : ''}</div>
-          <div>Monto: ${formatCurrency(d.monto)}</div>
+          ${d.monto == null ? '' : `<div>Monto: ${formatCurrency(d.monto)}</div>`}
           <div class="bold">Abono: ${formatCurrency(d.abono)}</div>
-          <div>Pendiente: ${formatCurrency(d.pendiente)}</div>
+          ${d.pendiente == null ? '' : `<div>Pendiente: ${formatCurrency(d.pendiente)}</div>`}
         </div>
       `).join('')}
       ${afectados.length ? '<div class="separator"></div>' : ''}
@@ -1491,7 +1493,7 @@ export const printReciboPagoFinancieraPOS = (data, paperSize = '4inch') => {
     </html>
   `;
 
-  emitirImpresion(html, { tipo: 'ticket', anchoMM: 72 });
+  emitirImpresion(html, { tipo: 'ticket', anchoMM: 72, agente });
 };
 
 // ── Helper interno: imprime un HTML POS (agente sin diálogo o navegador) ──
@@ -2283,6 +2285,33 @@ export const printReciboIngresoQZ = async (reciboData) => {
     console.error("[QZ-POS] Error al imprimir recibo:", err);
     throw err;
   }
+};
+
+/**
+ * (31/12/2026) Reimprime un recibo de ingreso como salió el original: con el
+ * método que esta PC usa en Recibo de Ingreso y por el Motoflow Print Agent.
+ * Sin agente, por el método propio de la PC (QZ) y, si tampoco, el navegador.
+ */
+export const reimprimirReciboIngreso = async (reciboData) => {
+  let metodo = 'browser';
+  try { metodo = localStorage.getItem('recibo_ingreso_print_method') || metodo; } catch (_) { /* sin storage */ }
+  if (metodo !== 'browser') {
+    try {
+      const { agentIsAvailable, findReceiptPrinter, printEscPosPorAgente } = await import('@/services/printerAdapter');
+      if (await agentIsAvailable()) {
+        const { buildReciboIngresoEscPos } = await import('@/services/escposReceipt');
+        const impresora = await findReceiptPrinter(RECEIPT_PRINTER_NAMES);
+        // Directo al agente, sin tocar la preferencia guardada de la PC.
+        await printEscPosPorAgente(impresora, buildReciboIngresoEscPos(reciboData, _empresaConfig));
+      } else {
+        await printReciboIngresoQZ(reciboData);
+      }
+      return;
+    } catch (err) {
+      console.warn('[recibo] impresión nativa falló, uso la plantilla:', err?.message || err);
+    }
+  }
+  printRecibo4Pulgadas(reciboData, { agente: true });
 };
 
 /**

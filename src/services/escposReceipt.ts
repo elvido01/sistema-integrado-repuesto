@@ -688,6 +688,7 @@ interface ReciboIngresoData {
     balanceAnterior?: number;
     totalPagado?: number;
     balanceActual?: number;
+    hora?: string | null;   // reimpresión: la hora del original
     abonos?: Array<{
         referencia?: string;
         monto_abono?: number;
@@ -707,7 +708,7 @@ export function buildReciboIngresoEscPos(
     const fechaStr = recibo.fecha
         ? new Date(recibo.fecha).toLocaleDateString('es-DO', { day: 'numeric', month: 'numeric', year: 'numeric' })
         : 'N/A';
-    const horaStr = new Date().toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const horaStr = new Date(recibo.hora || Date.now()).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit', hour12: false });
     const numeroStr = `RI-${String(recibo.numero || 'N/A').padStart(6, '0')}`;
 
     const lines: string[] = [];
@@ -757,9 +758,10 @@ export function buildReciboIngresoEscPos(
 
     // ── Totales ──
     lines.push(dashLine());
-    if (!sinFacturas) lines.push(totalsRow('Balance Anterior:', fmt(recibo.balanceAnterior || 0)));
+    const sinBalances = sinFacturas || recibo.balanceActual == null;   // reimpresión sin balance conocido
+    if (!sinBalances) lines.push(totalsRow('Balance Anterior:', fmt(recibo.balanceAnterior || 0)));
     lines.push(CMD.BOLD_ON + totalsRow('TOTAL PAGADO:', fmt(recibo.totalPagado || 0)) + CMD.BOLD_OFF);
-    if (!sinFacturas) lines.push(CMD.BOLD_ON + totalsRow('Balance Actual:', fmt(recibo.balanceActual || 0)) + CMD.BOLD_OFF);
+    if (!sinBalances) lines.push(CMD.BOLD_ON + totalsRow('Balance Actual:', fmt(recibo.balanceActual || 0)) + CMD.BOLD_OFF);
 
     // ── Footer ──
     lines.push('');

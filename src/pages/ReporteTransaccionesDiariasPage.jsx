@@ -18,7 +18,8 @@ import { cn } from '@/lib/utils';
 import { usePanels } from '@/contexts/PanelContext';
 import { generateTransaccionesReportePDF, generateFacturaPDF, generateFacturaCartaPDF, generateDevolucionPDF, generateReciboPDF } from '@/components/common/PDFGenerator';
 import { printListaTransacciones } from '@/lib/printListaTransacciones';
-import { printReciboIngresoQZ, printRecibo4Pulgadas, printDevolucionPOS, printNotaCreditoPOS, printFacturaPOS, imprimirFactura } from '@/lib/printPOS';
+import { reimprimirReciboIngreso, printReciboPagoFinancieraPOS, printDevolucionPOS, printNotaCreditoPOS, printFacturaPOS, imprimirFactura } from '@/lib/printPOS';
+import { balancesDeEntonces, datosReciboPago, fechaDeRecibo } from '@/lib/reimprimirRecibo';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 
 const ReporteTransaccionesDiariasPage = () => {
@@ -280,9 +281,18 @@ const ReporteTransaccionesDiariasPage = () => {
           }
         }
 
+        // (31/12/2026) Cobro de financiamiento: su ticket original es el RECIBO
+        // DE PAGO (cuotas, balances y firma), no el recibo de abono a facturas.
+        if (recibo.prestamo_pago_id) {
+          const datos = await datosReciboPago(recibo.prestamo_pago_id, tenantId);
+          let papel = '4inch';
+          try { papel = localStorage.getItem('recibo_financiera_paper') || papel; } catch (_) { /* sin storage */ }
+          printReciboPagoFinancieraPOS(datos, papel, { agente: true });
+          return;
+        }
+
         const abonos = (recibo.recibos_ingreso_detalle || []).map(d => ({
           referencia: d.facturas?.numero ? `FT-${d.facturas.numero}` : 'N/A',
-          monto_pendiente: d.monto_abonado,
           monto_abono: d.monto_abonado
         }));
         const formasPago = Array.isArray(recibo.formas_pago)
@@ -293,28 +303,19 @@ const ReporteTransaccionesDiariasPage = () => {
             }))
           : [{ forma: 'EFECTIVO', referencia: '', monto: recibo.monto_pagado || 0 }];
 
-        const totalPagado = formasPago.reduce((sum, p) => sum + (parseFloat(p.monto) || 0), 0);
-        const balanceActual = parseFloat(recibo.clientes?.balance || 0);
-        const balanceAnterior = balanceActual + totalPagado;
-
-        const reciboData = {
+        // Los balances del momento del recibo, no los que el cliente tiene hoy.
+        const balances = abonos.length ? await balancesDeEntonces(recibo, tenantId) : {};
+        await reimprimirReciboIngreso({
           numero: recibo.numero,
-          fecha: recibo.fecha,
+          fecha: fechaDeRecibo(recibo.fecha),
+          hora: recibo.created_at,
           clienteNombre: recibo.clientes?.nombre || 'N/A',
-          balanceAnterior,
-          totalPagado,
-          balanceActual,
+          ...balances,
+          totalPagado: recibo.monto_pagado,
           abonos,
           formasPago,
           concepto: recibo.concepto || '',
-        };
-
-        try {
-          await printReciboIngresoQZ(reciboData);
-        } catch (printErr) {
-          console.error('[RI] Fallback a HTML:', printErr);
-          printRecibo4Pulgadas(reciboData);
-        }
+        });
       } else if (prefix === 'NC') {
         // prestamo_notas_credito.numero guarda el texto completo (NC-0000001)
         const { data: nota, error } = await supabase

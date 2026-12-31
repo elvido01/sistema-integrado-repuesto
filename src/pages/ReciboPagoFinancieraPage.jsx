@@ -17,6 +17,7 @@ import { ChevronDown, Loader2, Save, X, Search, FilePlus, Gavel, Printer, Pencil
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { printReciboPagoFinancieraPOS } from '@/lib/printPOS';
+import { datosReciboPago } from '@/lib/reimprimirRecibo';
 import ClienteSearchModal from '@/components/ventas/ClienteSearchModal';
 import OtrasTransaccionesModal from '@/components/financiera/OtrasTransaccionesModal';
 import { round2 } from '@/components/financiera/amortizacion';
@@ -89,12 +90,6 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
   // Nombre del usuario logueado — sale debajo de "Recibido por" en el recibo
   const usuarioActual = profile?.full_name || profile?.nombre_completo || user?.email || '';
 
-  // En reimpresiones se muestra quien HIZO el recibo (si se sabe); si no, el logueado
-  const nombreUsuarioDePago = async (createdBy) => {
-    if (!createdBy) return usuarioActual;
-    const { data: prof } = await supabase.from('profiles').select('full_name, email').eq('id', createdBy).maybeSingle();
-    return prof?.full_name || prof?.email || usuarioActual;
-  };
   const { closePanel, activePanel } = usePanels();
   const { setSidebarOpen } = useLayout();
   const lastAutoClienteKeyRef = useRef(null);
@@ -245,7 +240,7 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
       // para poder REIMPRIMIR el recibo con el formato del ticket móvil.
       const { data: pago } = await supabase
         .from('prestamo_pagos')
-        .select('id, numero, fecha, forma_pago, cobrador, comentarios, cuenta_numero, banco, total_pagado, balance_anterior, balance_actual')
+        .select('id, tenant_id, numero, fecha, forma_pago, cobrador, comentarios, cuenta_numero, banco, total_pagado, balance_anterior, balance_actual')
         .eq('cliente_id', clienteId).eq('anulado', false)
         .order('fecha', { ascending: false }).order('created_at', { ascending: false })
         .limit(1).maybeSingle();
@@ -405,24 +400,11 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
         setReimpVista(null);
         return;
       }
-      const [{ data: cli }, { data: det }] = await Promise.all([
+      const [{ data: cli }, printData] = await Promise.all([
         supabase.from('clientes').select('nombre, codigo, rnc, direccion').eq('id', pago.cliente_id).maybeSingle(),
-        supabase.from('prestamo_pago_detalle')
-          .select('abono_total, cuota:cuota_id (numero_cuota, fecha_vencimiento, monto_cuota, capital, interes, capital_pagado, interes_pagado, prestamos(numero, plazo_cuotas, descripcion))')
-          .eq('pago_id', pago.id),
+        datosReciboPago(pago.id, pago.tenant_id, usuarioActual),
       ]);
-      const detalles = (det || []).map((d) => {
-        const q = d.cuota;
-        return {
-          documento: cleanLoanNumber(q?.prestamos?.numero || ''),
-          descripcion: descripcionPropia(q?.prestamos?.descripcion),
-          referencia: q ? `${String(q.numero_cuota).padStart(3, '0')}/${String(q.prestamos?.plazo_cuotas || 0).padStart(3, '0')}` : '',
-          fecha: q?.fecha_vencimiento || pago.fecha,
-          monto: q?.monto_cuota || d.abono_total,
-          abono: d.abono_total,
-          pendiente: q ? Math.max(round2((Number(q.capital) - Number(q.capital_pagado)) + (Number(q.interes) - Number(q.interes_pagado))), 0) : 0,
-        };
-      });
+      const detalles = printData.detalles;
       setReimpVista({
         pago,
         clienteNombre: cli?.nombre || '—',
@@ -433,23 +415,7 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
           referencia: d.referencia, descripcion: descripcionPrestamo(d.descripcion), monto: d.monto,
           pendiente: d.pendiente, abono: d.abono,
         })),
-        printData: {
-          numero: pago.numero,
-          fecha: pago.fecha,
-          hora: pago.created_at || null,
-          usuario: await nombreUsuarioDePago(pago.created_by),
-          clienteNombre: cli?.nombre,
-          clienteCodigo: cli?.codigo || cli?.rnc || null,
-          totalPagado: pago.total_pagado,
-          balanceAnterior: pago.balance_anterior,
-          balanceActual: pago.balance_actual,
-          formaPago: pago.forma_pago,
-          cuenta: pago.cuenta_numero || null,
-          banco: pago.banco || null,
-          comentarios: pago.comentarios || null,
-          cobrador: pago.cobrador || null,
-          detalles,
-        },
+        printData,
       });
       setReimpNumero(pago.numero);
     } catch (e) {
@@ -461,7 +427,7 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
 
   const imprimirReimpresion = () => {
     if (!reimpVista) return;
-    printReciboPagoFinancieraPOS(reimpVista.printData, paperSize);
+    printReciboPagoFinancieraPOS(reimpVista.printData, paperSize, { agente: true });
   };
 
   const salirReimpresion = () => { setReimpNumero(null); setReimpVista(null); };
@@ -748,34 +714,11 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
   const reimprimirUltimoPago = async () => {
     const p = ultimoPago?.pago;
     if (!p) return;
-    printReciboPagoFinancieraPOS({
-      numero: p.numero,
-      fecha: p.fecha,
-      hora: p.created_at || null,
-      usuario: await nombreUsuarioDePago(p.created_by),
-      clienteNombre: cliente?.nombre,
-      clienteCodigo: cliente?.codigo || cliente?.rnc || null,
-      totalPagado: p.total_pagado,
-      balanceAnterior: p.balance_anterior,
-      balanceActual: p.balance_actual,
-      formaPago: p.forma_pago,
-      cuenta: p.cuenta_numero || null,
-      banco: p.banco || null,
-      comentarios: p.comentarios || null,
-      cobrador: p.cobrador || null,
-      detalles: (ultimoPago.detalle || []).map((d) => {
-        const q = d.prestamo_cuotas;
-        return {
-          documento: cleanLoanNumber(q?.prestamos?.numero || ''),
-          descripcion: descripcionPropia(q?.prestamos?.descripcion),
-          referencia: q ? `${String(q.numero_cuota).padStart(3, '0')}/${String(q.prestamos?.plazo_cuotas || 0).padStart(3, '0')}` : '',
-          fecha: q?.fecha_vencimiento || p.fecha,
-          monto: q?.monto_cuota || d.abono_total,
-          abono: d.abono_total,
-          pendiente: q ? Math.max(round2((Number(q.capital) - Number(q.capital_pagado)) + (Number(q.interes) - Number(q.interes_pagado))), 0) : 0,
-        };
-      }),
-    }, paperSize);
+    try {
+      printReciboPagoFinancieraPOS(await datosReciboPago(p.id, p.tenant_id, usuarioActual), paperSize, { agente: true });
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'No se pudo reimprimir el recibo', description: e.message });
+    }
   };
 
   const handleGrabar = async () => {
@@ -1131,8 +1074,8 @@ const ReciboPagoFinancieraPage = ({ extraData = null }) => {
                     <td className="px-2 py-1 font-bold text-blue-900">{r.origen}</td>
                     <td className="px-2 py-1">{r.referencia}</td>
                     <td className="px-2 py-1">{r.descripcion}</td>
-                    <td className="px-2 py-1 text-right">{fmt(r.monto)}</td>
-                    <td className="px-2 py-1 text-right">{fmt(r.pendiente)}</td>
+                    <td className="px-2 py-1 text-right">{r.monto == null ? '—' : fmt(r.monto)}</td>
+                    <td className="px-2 py-1 text-right">{r.pendiente == null ? '—' : fmt(r.pendiente)}</td>
                     <td className="px-2 py-1 text-right font-bold text-emerald-700">{fmt(r.abono)}</td>
                   </tr>
                 ))}
