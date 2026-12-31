@@ -11,23 +11,18 @@ Reglas no obvias que NO se derivan trivialmente de leer el código. Si cambias a
 
 ## Reposición automática (ventas → orden de compra)
 
-Implementado en `enviarReposicionAutomatica` en [src/hooks/useVentas.js](../src/hooks/useVentas.js) (~líneas 542-614).
+Desde el 31/12/2026 la venta, la Orden Automática y el borrador usan **una sola cuenta**: `_calculo_reposicion` ([sql/orden_compra_regla_unica.sql](../sql/orden_compra_regla_unica.sql)). No la repitas en JS.
 
-**Cuándo dispara:**
-- Producto vendido tiene `suplidor_id` asignado y está `activo`
-- Si tiene `min_stock > 0`: dispara cuando `existencia ≤ min_stock` (NO espera al 0)
-- Si NO tiene `min_stock`: dispara solo cuando `existencia ≤ 0`
+- **Cuándo:** `existencia del grupo + en camino + en borrador ≤ punto de reorden` (el mínimo, o la venta diaria × la cobertura de ese suplidor).
+- **Cuánto:** lo que falta para el objetivo, restando lo que viene y lo que ya está en borrador.
+- **Vendida en una sola factura en 180 días:** se repone al acabarse o en su mínimo; esa venta no se multiplica.
+- **Lentas** (costo ≥ RD$1,000, una factura o ninguna en 180 días, sin mínimo): no entran solas; salen en «Lentas: decide tú».
+- **En camino** cuenta desde `fecha_enviada` y caduca según `dias_caducidad_orden`.
+- **Dealers:** mínimo/máximo, restando lo ya pedido.
+- **Presupuesto:** resta las órdenes `Enviada` de 21 días o menos que no han llegado.
+- **Aprobación:** una orden pendiente de aprobar o rechazada no se puede marcar `Enviada`.
 
-**Cuánto compra:**
-```
-objetivo = max(max_stock, max(min_stock, 1))
-cantidad_sugerida = ceil(objetivo - existencia_actual)  # mínimo 1
-```
-
-**Dónde lo agrega:**
-- Busca orden `Pendiente` del `productos.suplidor_id` (el campo del producto, NO del cliente)
-- Si existe: suma cantidad si el producto ya está, o agrega línea nueva. **Refresca `fecha_orden` a hoy**
-- Si NO existe: crea orden nueva con vencimiento +15 días
+La venta llama a `reposicion_por_venta` desde `enviarReposicionAutomatica` en [src/hooks/useVentas.js](../src/hooks/useVentas.js). Las reglas de la pantalla están en [src/lib/ordenCompraReposicion.js](../src/lib/ordenCompraReposicion.js).
 
 ## Envío manual a Orden de Compra
 
@@ -89,9 +84,9 @@ score_final = max(0, score - penalty)
 
 `get_productos_para_orden_automatica_v2` envuelve el v1 y para cada línea cuyo producto está en grupo:
 
-- Si `grupo_stock_combinado ≥ grupo_demanda_30d × 1.5` → `cantidad_ajustada = 0` ("Grupo ya tiene N días de stock")
-- Si es **preferido** (⭐) → aumenta para cubrir déficit total del grupo, no solo el suyo
-- Si es **sustituto** → reduce a 30% de la cantidad original ("el ⭐ cubre el grueso")
+- Si el grupo tiene 1.5 veces su venta de 30 días **y está por encima de su mínimo** → no se pide
+- Se pide **una sola pieza** del grupo: la preferida (⭐), que cubre el déficit de todos
+- Si el suplidor no tuvo la preferida en los últimos 30 días → la que sigue
 
 UI muestra badge 🔗 con popover explicativo en las líneas ajustadas.
 
